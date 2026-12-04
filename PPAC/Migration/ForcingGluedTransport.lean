@@ -73,9 +73,7 @@ def RootMap (b f c g : M.Carrier .set) : Prop := ∀ C E,
   PureKuratowski.PairMember M C E g ↔ ∃ x y,
     PureKuratowski.PairMember M x C b ∧ PureKuratowski.PairMember M x y f ∧ PureKuratowski.PairMember M y E c
 
-project_model rootMap {m} (b f c g) ↔ RootMap
-  atom_rules []
-  using [object_iff, source_encoding, source_edge]
+infer_project_model rootMap {m} (b f c g) ↔ RootMap
 
 theorem exists_rootMap (hM : FirstOrder.Theory.Models M nativeZF)
     {X Y Q Z b f c : M.Carrier .set}

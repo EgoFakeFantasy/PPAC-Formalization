@@ -46,8 +46,6 @@ def Encoding (WW Options zero one q code : M.Carrier .set) : Prop :=
 
 
 project_model encoding {m} (WW Options zero one q code) ↔ Encoding
-  atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
   using [source_encoding, ConstructionRequestSchedule.probeCode, ConstructionRequestSchedule.mergerCode,
     extensional_eq, project_source_rule ForcingSupportSize.mapsTo, ConstructionRequestPadding.padding]
 

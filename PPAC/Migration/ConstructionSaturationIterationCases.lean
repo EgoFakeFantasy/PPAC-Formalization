@@ -143,12 +143,9 @@ certify_project_model context {m} (w Q R top D mul e mark H C zero one u K mu le
 
 
 def caseValue {m : Nat} (w Q R top D mul e mark H C zero one K mu J S output : Fin m) : Project.Formula 1 m :=
-  project_from Case {m} (w Q R top D mul e mark H C zero one K mu J S output) atom_rules [
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
+  project_from Case {m} (w Q R top D mul e mark H C zero one K mu J S output) atom_rules []
 
-certify_project_model caseValue {m} (w Q R top D mul e mark H C zero one K mu J S output) ↔ Case hM
-  using [extensional_eq, ConstructionTowerInitial.value, project_shape_rule isSuccessor,
-    ConstructionSaturationSuccessor.value, ConstructionTowerHistoryLimit.value]
+infer_project_contract caseValue {m} (w Q R top D mul e mark H C zero one K mu J S output) ↔ Case hM
 
 
 end PPAC.Migration.ConstructionSaturationIterationCases

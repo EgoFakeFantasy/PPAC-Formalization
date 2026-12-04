@@ -43,24 +43,17 @@ theorem step_unique (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨rfl,rfl,rfl⟩ := ConstructionComponentVertices.contraction_unique hM hm hv hS hT hA hB
   exact ConstructionComponentCarrier.code_unique hM hCode hCode'
 
-project_model step {m} (D I mul q r U n v) ↔ Step
-  atom_rules []
-  using [ConstructionComponentCarrier.code, ConstructionComponentVertices.vertex,
-    ConstructionComponentVertices.arrow]
+infer_project_model step {m} (D I mul q r U n v) ↔ Step
 
 def encodedArrow {m : Nat} (D I mul q v w n : Fin m) : Project.Formula 1 m :=
   project_from EncodedArrow {m} (D I mul q v w n) atom_rules []
 
-certify_project_model encodedArrow {m} (D I mul q v w n) ↔ EncodedArrow
-  using [ConstructionComponentCarrier.code, ConstructionComponentVertices.vertex,
-    ConstructionComponentVertices.arrow]
+infer_project_contract encodedArrow {m} (D I mul q v w n) ↔ EncodedArrow
 
 def encodedCommon {m : Nat} (D I mul q v w : Fin m) : Project.Formula 1 m :=
   project_from EncodedCommon {m} (D I mul q v w) atom_rules []
 
-certify_project_model encodedCommon {m} (D I mul q v w) ↔ EncodedCommon
-  using [ConstructionComponentCarrier.code, ConstructionComponentVertices.vertex,
-    ConstructionComponentVertices.common]
+infer_project_contract encodedCommon {m} (D I mul q v w) ↔ EncodedCommon
 
 
 /-- Replacement constructs the unique contraction map on the full ideal. -/
@@ -155,9 +148,7 @@ model_theorem component_cofinal_chain ⟪modelWithDirectedChoice⟫
       ConstructionComponentVertices.compose hm hzVertex hT hZ hTail hProduct⟩
 
 project_model chain {m} (w D I mul q zero v X f) ↔ Chain
-  atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
-    NatLe ↦ (model_args% ConstructionBaseCostBound.natLeF)]
+  atom_rules [NatLe ↦ (model_args% ConstructionBaseCostBound.natLeF)]
   using [source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo,
     ConstructionBaseCostBound.natLeF, encodedArrow, encodedCommon]
 

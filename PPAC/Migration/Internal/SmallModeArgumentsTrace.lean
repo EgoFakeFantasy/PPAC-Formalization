@@ -25,11 +25,9 @@ theorem at_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (hk :
     (hm : Derives Γ (SyntaxNumeralSyntax.numeral k mode))
     (hc : Derives Γ (OriginalTransformRowSyntax.row 2 w mode depth parameter input output r)) :
     Derives Γ ((HornLookupConditionSyntax.condition w r).iff (outcomes w mode depth parameter input output)) := by
-  obtain_object B := HornUniversalTraceSyntax.value w.castSucc (Fin.last m)
-    from (HornUniversalTraceValue.exists_value hZ w) in Δ : Γ
+  obtain_object hB : B from (HornUniversalTraceValue.exists_value hZ w) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hm => hm1 : SyntaxNumeralSyntax.numeral_rename,
     hc => hc1 : OriginalTransformRowSyntax.row_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := at_row_value (ZFContext.under hZ B) k hk _ _ _ _ _ _ _ _ hw1 hm1 hc1 hB
   simpa only [Formula.raise, Formula.iff, Formula.rename, HornLookupConditionSyntax.condition_rename, outcomes_rename] using ho
 

@@ -47,24 +47,18 @@ theorem lex_pair {p q i j k l : M.Carrier .set}
     exact h
   · exact fun h => ⟨i,j,k,l,hp,hq,h⟩
 
-project_model point {m} (kappa Indices p) ↔ Point
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
-  using [source_encoding, source_edge, kuratowski_code]
+infer_project_model point {m} (kappa Indices p) ↔ Point
 
 def lex {m : Nat} (p q : Fin m) : Project.Formula 1 m :=
-  project_from Lex {m} (p q) atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  project_from Lex {m} (p q) atom_rules []
 
-certify_project_model lex {m} (p q) ↔ Lex
-  using [kuratowski_code, extensional_eq]
+infer_project_contract lex {m} (p q) ↔ Lex
 
 def hit {m : Nat} (X i j : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (.mem (.bound 0) (.bound X.succ)) (PureKuratowskiProject.code (.bound 0) (.bound i.succ)
   (.bound j.succ))))
 
-certify_project_model hit {m} (X i j) ↔ Hit
-  using [kuratowski_code]
+infer_project_contract hit {m} (X i j) ↔ Hit
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF)
     {kappa Indices : M.Carrier .set} (hI : FunctionOn kappa Indices) :

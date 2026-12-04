@@ -18,8 +18,7 @@ def intersections {m : Nat} (D N mul mulN f : Fin m) : Project.Formula 1 m :=
   N.succ.succ.succ.succ.succ.succ mulN.succ.succ.succ.succ.succ.succ 2 1 0)))))))))))
 
 
-certify_project_model intersections {m} (D N mul mulN f) ↔ Intersections
-  using [source_encoding, source_edge, joinProperty]
+infer_project_contract intersections {m} (D N mul mulN f) ↔ Intersections
 
 
 def common {m : Nat} (D N mul mulN f : Fin m) : Project.Formula 1 m :=
@@ -35,15 +34,12 @@ def common {m : Nat} (D N mul mulN f : Fin m) : Project.Formula 1 m :=
   D.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ 3 0))))))))))))
 
 
-certify_project_model common {m} (D N mul mulN f) ↔ Common
-  using [source_encoding, source_edge, project_source_rule ConstructionBaseMonoid.divides]
+infer_project_contract common {m} (D N mul mulN f) ↔ Common
 
 def conservative {m : Nat} (D N mul mulN f : Fin m) : Project.Formula 1 m :=
   .conj (ProjectSyntax.encode id (Source.SetLanguage.injection f D N))
     (.conj (factorConservation N mulN f) (.conj (intersections D N mul mulN f) (common D N mul mulN f)))
 
-certify_project_model conservative {m} (D N mul mulN f) ↔ Conservative
-  using [source_encoding, project_source_rule ForcingSupportSize.injection, factorConservation, intersections,
-    common]
+infer_project_contract conservative {m} (D N mul mulN f) ↔ Conservative
 
 end PPAC.Migration.ConstructionProbeConservativeSyntax

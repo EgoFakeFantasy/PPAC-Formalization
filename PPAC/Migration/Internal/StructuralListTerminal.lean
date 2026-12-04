@@ -21,7 +21,7 @@ theorem terminal_link {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e l
   apply eliminate_row w f p _ hr
   have hZ3 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc) R
   have hs3 : Derives Δ (successor l.castSucc.castSucc.castSucc p.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using GraphInsertElimination.under_three hs R
-  have ht3 : Derives Δ (trace w.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc e.castSucc.castSucc.castSucc l.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) := by
+  have ht3 : Derives Δ (raised_coords% trace 3 (w z e l d f n)) := by
     simpa only [Formula.raise, trace_rename] using GraphInsertElimination.under_three ht R
   have hR : Derives Δ R := .hyp (Or.inl rfl)
   have hjl := OmegaUniversal.successor_unique _ _ _ (ZFContext.arithmetic hZ3).base.extensionality (.conjL hR) hs3
@@ -29,8 +29,7 @@ theorem terminal_link {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e l
   have hbn := GraphProperties.single_valued _ _ _ _ _ (ZFContext.arithmetic hZ3).base.extensionality
     (.conjL (sequence_at _ _ _ _ _ _ _ ht3)) hedge (last_at _ _ _ _ _ _ _ ht3)
   have hstep := step_output_subst _ _ _ _ hbn (.conjR (.conjR (.conjR hR)))
-  have hout := intro_terminal _ _ _ _ _ (.conjL (.conjR hR)) hstep
-  simpa only [Formula.raise, terminal_rename] using hout
+  close_raised [terminal_rename] from intro_terminal _ _ _ _ _ (.conjL (.conjR hR)) hstep
 
 theorem step_nil_disjoint {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (nilCode w n)) (hs : Derives Γ (step w a n)) : Derives Γ .bot := by
@@ -59,7 +58,7 @@ theorem known_tail_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e
   have ha := terminal_link hZ _ _ _ _ _ _ _ _ hs hf
   obtain_object [change] hA : A := (edge f.castSucc p.castSucc (Fin.last m)).conj (step w.castSucc (Fin.last m) n.castSucc)
     from ha in Ξ : Γ
-  have hf1 : Derives Ξ (trace w.castSucc z.castSucc e.castSucc l.castSucc d.castSucc f.castSucc n.castSucc) := by simpa only [Formula.raise, trace_rename] using under hf A
+  have hf1 : Derives Ξ (raised_coords% trace 1 (w z e l d f n)) := by simpa only [Formula.raise, trace_rename] using under hf A
   have haW := Derives.impE (SequenceSyntax.bounded_at _ _ _ _ (.conjR (sequence_at _ _ _ _ _ _ _ hf1))) (.conjL hA)
   let H := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (consCode w.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc)
   let Δ := Context.add H (Context.image Formula.raise Ξ)
@@ -71,6 +70,5 @@ theorem known_tail_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e
   have hedge2 : Derives Δ (edge f.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc) := by simpa only [Formula.raise, edge_rename] using under (Derives.conjL hA) H
   have hH : Derives Δ H := .hyp (Or.inl rfl)
   have heq := StructuralConsUnique.injective hZ2 _ _ _ _ _ _ hw2 (.conjL hH) (under haW H) (lift hh) (lift ht) (.conjR hH) hc2
-  have hout := GraphPointwiseSyntax.edge_subst_output _ _ _ _ (.conjR heq) hedge2
-  simpa only [Formula.raise, edge_rename] using hout
+  close_raised [edge_rename] from GraphPointwiseSyntax.edge_subst_output _ _ _ _ (.conjR heq) hedge2
 end PPAC.Migration.Internal.StructuralListTerminal

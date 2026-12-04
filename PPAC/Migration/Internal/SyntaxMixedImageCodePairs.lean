@@ -46,8 +46,7 @@ theorem term_lists {m} {Γ : Context m} (w r s a b c d R S : Fin m)
 
 theorem exists_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b c d R S : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (termLists w a b c d R S)) : Derives Γ (existsGraphs w a b c d R S) := by
-  obtain_object B := encoded w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc R.castSucc
-    from (SyntaxMixedImageCodeExistence.exists_graph hZ w a c d R hw (.conjL hi)) in Ξ : Γ
+  obtain_object B from (SyntaxMixedImageCodeExistence.exists_graph hZ w a c d R hw (.conjL hi)) in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hs1 : Derives Ξ (termList w.castSucc b.castSucc c.castSucc d.castSucc S.castSucc) := of_eq (termList_rename w b c d S Fin.castSucc) (under (.conjR hi) B)
   obtain_object D := encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc S.castSucc.castSucc
@@ -60,16 +59,15 @@ theorem exists_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b c
 
 theorem exists_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c d : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (SyntaxTermImageSyntax.maps w r s a b c d)) : Derives Γ (existsCodes w r s a b c d) := by
-  obtain_object B := encoded w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m)
-    from (SyntaxMixedImageCodeExistence.exists_code hZ w r a c d hw (.conjL hi)) in Ξ : Γ
+  obtain_object B from (SyntaxMixedImageCodeExistence.exists_code hZ w r a c d hw (.conjL hi)) in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hs1 : Derives Ξ (SyntaxTermImageSyntax.imageMap w.castSucc s.castSucc b.castSucc c.castSucc d.castSucc) := of_eq (SyntaxTermImageSyntax.imageMap_rename w s b c d Fin.castSucc) (under (.conjR hi) B)
-  obtain_object D := encoded w.castSucc.castSucc s.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1))
+  obtain_object D := raised_coords% encoded 2 (w s b c d) (Fin.last (m+1))
     from (SyntaxMixedImageCodeExistence.exists_code (ZFContext.under hZ B) w.castSucc s.castSucc b.castSucc c.castSucc d.castSucc hw1 hs1) in Δ : Ξ
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
-  have hb2 : Derives Δ (encoded w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc) := of_eq (by simp only [B, Formula.raise, encoded_rename]) (under hB D)
+  have hb2 : Derives Δ (raised_coords% encoded 2 (w r a c d) (Fin.last m).castSucc) := of_eq (by simp only [B, Formula.raise, encoded_rename]) (under hB D)
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have ho := intro_codes w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (.conjI hb2 hD)
+  have ho := raised_coords% intro_codes 2 (w r s a b c d) (Fin.last m).castSucc (Fin.last (m+1)) (.conjI hb2 hD)
   exact of_eq (by simp only [Formula.raise, existsCodes_rename]) ho
 
 theorem graphs_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c d R S u v : Fin m)

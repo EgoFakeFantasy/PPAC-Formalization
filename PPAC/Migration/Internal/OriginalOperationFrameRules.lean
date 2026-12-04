@@ -72,13 +72,13 @@ theorem binder_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : B
     Derives Γ (liftedFrame three w mode depth P a b c I J R S A C K H D) := by
   have hi := identity three w mode depth P a b c I J R S hF
   have hc := SyntaxCodedMixedBinderTyping.input_of_lifted w R S a b a c A C K H hl
-  obtain_object B := SyntaxMapLiftSyntax.codedLift w.castSucc a.castSucc a.castSucc I.castSucc A.castSucc C.castSucc (Fin.last m)
+  obtain_object B := raised_coords% SyntaxMapLiftSyntax.codedLift 1 (w a a I A C) (Fin.last m)
     from (SyntaxMapLift.exists_code hZ w a a I A C hw (SyntaxIdentityCode.map_code w a I hi) (.conjL (.conjR hc)) (.conjR (.conjR hc))) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hF => hf1 : frame_rename, hd => hd1 : successor_rename,
     hl => hl1 : SyntaxCodedMixedBinderSyntax.lifted_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have he := binder_at (ZFContext.under hZ B) three w.castSucc mode.castSucc depth.castSucc P.castSucc a.castSucc b.castSucc c.castSucc I.castSucc J.castSucc R.castSucc S.castSucc A.castSucc C.castSucc (Fin.last m) K.castSucc H.castSucc D.castSucc hw1 hf1 hd1 hB hl1
-  have ht := intro_liftedFrame three w.castSucc mode.castSucc depth.castSucc P.castSucc a.castSucc b.castSucc c.castSucc I.castSucc J.castSucc R.castSucc S.castSucc A.castSucc C.castSucc K.castSucc H.castSucc D.castSucc (Fin.last m) hB he
+  have ht := raised_coords% (intro_liftedFrame three) 1 (w mode depth P a b c I J R S A C K H D) (Fin.last m) hB he
   exact of_eq (liftedFrame_rename three w mode depth P a b c I J R S A C K H D Fin.castSucc).symm ht
 
 end PPAC.Migration.Internal.OriginalOperationFrameRules

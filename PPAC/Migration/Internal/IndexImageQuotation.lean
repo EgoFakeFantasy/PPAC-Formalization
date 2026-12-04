@@ -24,16 +24,14 @@ private theorem same_field_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hmem : Derives Γ (.mem i a)) (hi : Derives Γ (SyntaxNumeralSyntax.numeral j.val i))
     (hp : Derives Γ (SchemaIndexQuotation.value j.val (indices j) r)) :
     Derives Γ ((field w T i q).iff (field w L i q)) := by
-  obtain_object hP : P := (Source.Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral (indices j) (Fin.last m))
-    from (SyntaxNumerals.exists_numeral hZ (indices j) w hw) in Δ : Γ
+  obtain_object hP : P from (SyntaxNumerals.exists_numeral hZ (indices j) w hw) in Δ : Γ
   have hZ1 := ZFContext.under hZ P
   move_facts (under · P) with [hw => hw1, hc => hc1 : converted_rename]
-  have hr1 : Derives Δ (SyntaxMapCodeSyntax.encoded w.castSucc r.castSucc a.castSucc (SyntaxTermSyntax.limit bound c.castSucc d.castSucc) I.castSucc) :=
-    of_eq (by simp only [Formula.raise,SyntaxMapCodeSyntax.encoded_rename,SyntaxTermSyntax.limit_map]) (under hr P)
+  carry_facts Δ via (under · P) with [hr ⇒ hr1 normalize [Formula.raise,SyntaxMapCodeSyntax.encoded_rename,SyntaxTermSyntax.limit_map]]
   move_facts (under · P) with [hL => hL1 : TermImageQuotationSyntax.images_rename,
     hi => hi1 : SyntaxNumeralSyntax.numeral_rename, hp => hp1 : SchemaIndexQuotation.value_rename]
   have he := SchemaIndexQuotation.value_at _ _ _ _ _ hp1 hi1 (.conjR hP)
-  have hT := IndexTermImageCodeFields.at_edge hZ1 bound w.castSucc I.castSucc T.castSucc a.castSucc c.castSucc d.castSucc r.castSucc i.castSucc (Fin.last m) q.castSucc hc1 hr1 he
+  have hT := raised_coords% (IndexTermImageCodeFields.at_edge hZ1 bound) 1 (w I T a c d r i) (Fin.last m) q.castSucc hc1 hr1 he
   have hF := TermImageQuotationFields.field_at hZ1 values w.castSucc L.castSucc j i.castSucc q.castSucc hw1 hL1 hi1
   have hTree : Derives Δ ((field w.castSucc L.castSucc i.castSucc q.castSucc).iff
       (OriginalTreeQuotationSyntax.tree (.node (SyntaxVariableSyntax.tag bound) [leaf (indices j)]) w.castSucc q.castSucc)) :=
@@ -69,31 +67,23 @@ theorem converted_images {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hZ1 := ZFContext.under hZ P
   move_facts (under · P) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename,
     hc => hc1 : converted_rename]
-  have hr1 : Derives Δ (SyntaxMapCodeSyntax.encoded w.castSucc r.castSucc a.castSucc (SyntaxTermSyntax.limit bound c.castSucc d.castSucc) I.castSucc) :=
-    of_eq (by simp only [Formula.raise,SyntaxMapCodeSyntax.encoded_rename,SyntaxTermSyntax.limit_map]) (under hr P)
+  carry_facts Δ via (under · P) with [hr ⇒ hr1 normalize [Formula.raise,SyntaxMapCodeSyntax.encoded_rename,SyntaxTermSyntax.limit_map]]
   have hp1 (j : Fin values.length) : Derives Δ (SchemaIndexQuotation.value j.val (indices j) r.castSucc) :=
     of_eq (SchemaIndexQuotation.value_rename _ _ r Fin.castSucc) (under (hp j) P)
   have hAgree : Derives Δ (StructuralListCodeSyntax.agree w.castSucc a.castSucc T.castSucc (Fin.last m)) := by
-    assume_object [2] B : Source.Formula.mem (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc
-      in_context Ξ := (Context.image Formula.raise (Context.image Formula.raise Δ)) with_fact hB
+    assume_object [2] B in_context Ξ with_fact hB
     have hZ3 := SyntaxRenameBinders.zf_under_2 hZ1 B
-    have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,omega_rename]) (SyntaxRenameBinders.under_2 hw1 B)
-    have ha3 : Derives Ξ (SyntaxNumeralSyntax.numeral values.length a.castSucc.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha1 B)
-    have hc3 : Derives Ξ (converted bound w.castSucc.castSucc.castSucc I.castSucc.castSucc.castSucc T.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,converted_rename]) (SyntaxRenameBinders.under_2 hc1 B)
-    have hr3 : Derives Ξ (SyntaxMapCodeSyntax.encoded w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc
-        (SyntaxTermSyntax.limit bound c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc) I.castSucc.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,SyntaxMapCodeSyntax.encoded_rename,SyntaxTermSyntax.limit_map]) (SyntaxRenameBinders.under_2 hr1 B)
-    have hL3 : Derives Ξ (TermImageQuotationSyntax.images values w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,TermImageQuotationSyntax.images_rename]) (SyntaxRenameBinders.under_2 (.conjR hP) B)
+    carry_facts Ξ via (SyntaxRenameBinders.under_2 · B) with [hw1 ⇒ hw3 normalize [Formula.raise,omega_rename] ,
+      ha1 ⇒ ha3 normalize [Formula.raise,SyntaxNumeralSyntax.numeral_rename] ,
+      hc1 ⇒ hc3 normalize [Formula.raise,converted_rename] ,
+      hr1 ⇒ hr3 normalize [Formula.raise,SyntaxMapCodeSyntax.encoded_rename,SyntaxTermSyntax.limit_map] ,
+      (.conjR hP) ⇒ hL3 normalize [Formula.raise,TermImageQuotationSyntax.images_rename]]
     have hp3 (j : Fin values.length) : Derives Ξ (SchemaIndexQuotation.value j.val (indices j) r.castSucc.castSucc.castSucc) :=
       of_eq (by simp only [Formula.raise,SchemaIndexQuotation.value_rename]) (SyntaxRenameBinders.under_2 (hp1 j) B)
     have hBelow := Derives.impE (.conjL (SyntaxNumeralMembers.member_iff hZ3 values.length a.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc ha3)) hB
     apply Derives.impE (SyntaxPositionSyntax.below_imp values.length (Fin.last (m+1)).castSucc _ ?_) hBelow
     intro j
-    assume_object J : SyntaxNumeralSyntax.numeral j.val (Fin.last (m+1)).castSucc with_fact hJ
+    assume_object J with_fact hJ
     exact same_field_at (ZFContext.add hZ3 J) values bound indices shape _ _ _ _ _ _ _ _ _ _ j
       (add hw3 J) (add hc3 J) (add hr3 J) (add hL3 J) (add hB J) hJ (add (hp3 j) J)
   have ht := IndexTermImageCodeTyping.term_list bound _ _ _ _ _ _ hc1

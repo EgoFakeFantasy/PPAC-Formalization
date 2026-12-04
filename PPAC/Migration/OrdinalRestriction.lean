@@ -55,10 +55,8 @@ theorem comparable_subset {m} {Γ : Context m} (a b : Fin m)
   apply Derives.allI
   apply Derives.allI
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hs' : Derives Δ (subset b.castSucc.castSucc a.castSucc.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hs)
-  have hc' : Derives Δ (comparable a.castSucc.castSucc) := by
-    simpa only [Formula.raise, comparable_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hc)
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hs) ⇒ hs' normalize [Formula.raise, subset_rename],
+    (Derives.rename Fin.castSucc hc) ⇒ hc' normalize [Formula.raise, comparable_rename]]
   apply Derives.impI
   apply Derives.impI
   let Γq := Context.add (.mem (Fin.last (m+1)) b.castSucc.castSucc)

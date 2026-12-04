@@ -22,7 +22,7 @@ theorem exists_prefix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c
   move_facts (under · G) with [hf => hf1 : imageMap_rename, hz => hz1 : SyntaxTermSyntax.term_rename,
     hA => hA1 : successor_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
-  have hp : Derives Δ (prefixed w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc z.castSucc A.castSucc (Fin.last m)) :=
+  have hp : Derives Δ (raised_coords% prefixed 1 (w f a c d z A) (Fin.last m)) :=
     .conjI hf1 (.conjI hz1 (.conjI hA1 (.conjI (.conjL hG) (.conjR hG))))
   exact of_eq (existsPrefix_rename w f a c d z A Fin.castSucc).symm
     (intro_exists _ _ _ _ _ _ _ _ hp)

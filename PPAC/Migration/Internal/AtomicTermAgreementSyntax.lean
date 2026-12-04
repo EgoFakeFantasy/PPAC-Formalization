@@ -29,7 +29,7 @@ theorem checked_iff_run {m} {Γ : Context m} (w R S a b c d n q : Fin m)
 theorem checked_input_subst {m} {Γ : Context m} (w R S a b c d x X y : Fin m)
     (he : Derives Γ (.equal x X)) (hp : Derives Γ (TermTransformProgramSyntax.checked w R S a b c d x y)) :
     Derives Γ (TermTransformProgramSyntax.checked w R S a b c d X y) := by
-  let P := TermTransformProgramSyntax.checked w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m) y.castSucc
+  let P := raised_coords% TermTransformProgramSyntax.checked 1 (w R S a b c d) (Fin.last m) y.castSucc
   have h0 : P.instantiate x = TermTransformProgramSyntax.checked w R S a b c d x y := by simp only [P, Formula.instantiate, TermTransformProgramSyntax.checked_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have h1 : P.instantiate X = TermTransformProgramSyntax.checked w R S a b c d X y := by simp only [P, Formula.instantiate, TermTransformProgramSyntax.checked_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hp))

@@ -80,8 +80,7 @@ model_theorem exists_complement_tower ⟪orderedModelWithDirectedChoice⟫
 
 
 def complement {m : Nat} (K N mul mark : Fin m) : Project.Formula 1 m :=
-  project_from Complement {m} (K N mul mark) atom_rules [
-    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1]))]
+  project_from Complement {m} (K N mul mark) atom_rules []
 
 
 

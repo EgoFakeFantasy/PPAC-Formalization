@@ -57,13 +57,11 @@ theorem data_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     have hn1 : Derives Δ (environmentNat 3 w.castSucc (fun k => (env k).castSucc)) := of_eq (environmentNat_rename 3 w env Fin.castSucc) (under (add hn E) X)
     have hX : Derives Δ X := .hyp (Or.inl rfl)
     have heP := StructuralConsCore.exists_cons hZ1 w.castSucc (Fin.last m) (env 2).castSucc hw1 (.conjL hX) (environmentNat_at _ _ hn1 (2 : Fin 3))
-    obtain_object P := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (StructuralListSyntax.consCode w.castSucc.castSucc (Fin.last m).castSucc (env 2).castSucc.castSucc (Fin.last (m+1)))
-      from heP in Ξ : Δ
+    obtain_object P from heP in Ξ : Δ
     have hZ2 := ZFContext.under hZ1 P
     have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (omega_rename _ Fin.castSucc) (under hw1 P)
     have heT := SyntaxNumerals.exists_numeral hZ2 2 w.castSucc.castSucc hw2
-    obtain_object T := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last (m+2)))
-      from heT in Xi3 : Ξ
+    obtain_object hT : T from heT in Xi3 : Ξ
     have hZ3 := ZFContext.under hZ2 T
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Xi3 p.raise.raise.raise := under (under (under (add hp E) X) P) T
     move_facts lift with [hw => hw3, hn => hn3 : environmentNat_rename]
@@ -72,7 +70,6 @@ theorem data_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     have hS3 : Derives Xi3 (SyntaxAtomSyntax.zeroScalar w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxAtomSyntax.zeroScalar_rename]) (under (under (.conjR hX) P) T)
     have hP : Derives Ξ P := .hyp (Or.inl rfl)
     have hP3 : Derives Xi3 (StructuralListSyntax.consCode w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (env 2).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc) := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ Fin.castSucc) (under (.conjR hP) T)
-    have hT : Derives Xi3 T := .hyp (Or.inl rfl)
     have hSG : Derives Xi3 (graph (Expr.node (.literal 0) []) w.castSucc.castSucc.castSucc (fun k => (env k).castSucc.castSucc.castSucc) (Fin.last m).castSucc.castSucc) := by
       simpa only [List.ofFn_zero] using HornExprForest.constructor_graph 0 0 (Fin.elim0 : Fin 0 → Expr 3) w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (fun k => (env k).castSucc.castSucc.castSucc) Fin.elim0 (fun i => Fin.elim0 i) hS3
     have hA : Derives Xi3 (graph (.var (2 : Fin 3)) w.castSucc.castSucc.castSucc (fun k => (env k).castSucc.castSucc.castSucc) (env 2).castSucc.castSucc.castSucc) := .conjI (environmentNat_at _ _ hn3 (2 : Fin 3)) (.eqRefl _)

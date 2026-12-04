@@ -28,12 +28,10 @@ theorem at_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x b f 
     let Δ := Context.add K (Context.image Formula.raise Ξ)
     apply Derives.exE (p := K) (.hyp (Or.inl rfl))
     have hZ1 := ZFContext.under (ZFContext.add hZ (advancedCode w x b f)) K
-    have hk1 : Derives Δ (successor k.castSucc b.castSucc) := by
-      simpa only [Formula.raise, successor_rename] using under (add hk (advancedCode w x b f)) K
+    carry_facts Δ via (under · K) with [(add hk (advancedCode w x b f)) ⇒ hk1 normalize [Formula.raise, successor_rename]]
     have hK : Derives Δ K := .hyp (Or.inl rfl)
     have he := InsertLogic.unique _ _ _ _ (ZFContext.arithmetic hZ1).base.extensionality (.conjL hK) hk1
-    have hout := FormulaCodeTransport.code_bound _ _ _ _ _ he (.conjR hK)
-    simpa only [Formula.raise, formulaCode_rename] using hout
+    close_raised [formulaCode_rename] from FormulaCodeTransport.code_bound _ _ _ _ _ he (.conjR hK)
   · apply Derives.impI
     exact intro_advanced _ _ _ _ k (add hk _) (.hyp (Or.inl rfl))
 end PPAC.Migration.Internal.FormulaCodeBranchSyntax

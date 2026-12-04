@@ -82,26 +82,22 @@ certify_project_model componentPoint {m} (D I mul q objects maps root p) ↔ Com
 def component {m : Nat} (D I mul q objects maps root P : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound P.succ)) (componentPoint D.succ I.succ mul.succ q.succ objects.succ maps.succ root.succ 0)))
 
-certify_project_model component {m} (D I mul q objects maps root P) ↔ Component
-  using [object_iff, componentPoint]
+infer_project_contract component {m} (D I mul q objects maps root P) ↔ Component
 
 def eqClass {m : Nat} (D I mul q objects maps P p C : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound C.succ)) (.conj (.mem (.bound 0) (.bound P.succ)) (ForcingComponentMatches.matching D.succ I.succ mul.succ q.succ objects.succ maps.succ p.succ 0))))
 
-certify_project_model eqClass {m} (D I mul q objects maps P p C) ↔ Class
-  using [object_iff, ForcingComponentMatches.matching]
+infer_project_contract eqClass {m} (D I mul q objects maps P p C) ↔ Class
 
 def classes {m : Nat} (D I mul q objects maps P Q : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound Q.succ)) (.existsE (.conj (.mem (.bound 0) (.bound P.succ.succ)) (eqClass D.succ.succ I.succ.succ mul.succ.succ q.succ.succ objects.succ.succ maps.succ.succ P.succ.succ 0 1)))))
 
-certify_project_model classes {m} (D I mul q objects maps P Q) ↔ Classes
-  using [object_iff, eqClass]
+infer_project_contract classes {m} (D I mul q objects maps P Q) ↔ Classes
 
 def projection {m : Nat} (D I mul q objects maps P pr : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ 1 0)) (.conj (.mem (.bound 1) (.bound P.succ.succ)) (eqClass D.succ.succ I.succ.succ mul.succ.succ q.succ.succ objects.succ.succ maps.succ.succ P.succ.succ 1 0)))))
 
-certify_project_model projection {m} (D I mul q objects maps P pr) ↔ Projection
-  using [object_iff, source_encoding, source_edge, eqClass]
+infer_project_contract projection {m} (D I mul q objects maps P pr) ↔ Projection
 
 def toGlued {m : Nat} (w X Q pr b : Fin m) : Project.Formula 1 m :=
   (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo b X Q)) (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge b.succ.succ 1 0)) (.conj (.mem (.bound 1) (.bound X.succ.succ)) (.existsE (.conj (ProjectSyntax.encode id (PairSyntax.ordered 0 w.succ.succ.succ 2)) (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ.succ 0 1)))))))))

@@ -64,6 +64,27 @@ private def atomHead? (env : Environment) (f : Expr) : Option Name :=
   | .proj n i _ => (getStructureFields env n)[i]?.map (n ++ ·)
   | _ => none
 
+private def projectPrimitive? (name : Name) : TermElabM (Option Term) := do
+  -- These constructors are supplied by the importing construction module.
+  let enc := mkIdent `PPAC.Migration.ProjectSyntax.encode
+  match name with
+  | `Ne =>
+    let eq := mkIdent `YesMetaZFC.SetTheory.Definitional.Project.Formula.extensionalEq
+    return some (← `((.neg ($eq (.bound coord[1]) (.bound coord[0])))))
+  | `PPAC.Migration.ForcingSupportSize.Injection =>
+    let atom := mkIdent `PPAC.Migration.Source.SetLanguage.injection
+    return some (← `(($enc id ($atom coord[0] coord[2] coord[1]))))
+  | `PPAC.Migration.ForcingSupportSize.MapsTo =>
+    let atom := mkIdent `PPAC.Migration.Source.SetLanguage.mapsTo
+    return some (← `(($enc id ($atom coord[0] coord[2] coord[1]))))
+  | `PPAC.Migration.ForcingConditionGraphs.FunctionOn =>
+    let atom := mkIdent `PPAC.Migration.Source.SetLanguage.functionOn
+    return some (← `(($enc id ($atom coord[0] coord[1]))))
+  | `YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureKuratowski.Code =>
+    let code := mkIdent `YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureKuratowskiProject.code
+    return some (← `(($code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))))
+  | _ => return none
+
 private partial def compileModel (scope : ProjectScope) (rules : Array (Name × Syntax))
     (e : Expr) : TermElabM Term := do
   let e := e.consumeMData
@@ -90,6 +111,7 @@ private partial def compileModel (scope : ProjectScope) (rules : Array (Name × 
   for (key, template) in rules do
     if key == name || key == name.getString!.toName then
       return ⟨← fillAtom scope args template⟩
+  if let some primitive ← projectPrimitive? name then return ⟨← fillAtom scope args primitive.raw⟩
   let cname := name.getString!
   let primitive? : Option Term ← match cname with
     | "PairMember" => do
@@ -219,5 +241,88 @@ elab_rules : command
     elabCommand (← `(def $f {$arity : Nat} $binders* : $form 1 $arity :=
       project_from $head {$arity} ($xs*) atom_rules [$rules,*]))
     elabCommand (← `(certify_project_model $f {$arity} ($xs*) ↔ $pred using [$hs,*]))
+
+/-! Read the atomic children of a Project formula without unfolding their definitions.
+The existing explicit certificate forms remain available for formulas whose intended
+rewrite order, specialized semantic lemma or choice of closure rule is different. -/
+private inductive ProjectChild where
+  | standard (name : Name)
+  | source (name : Name)
+  | shape (name : Name)
+  deriving BEq, Inhabited
+
+private partial def formulaChildren (env : Environment) (e : Expr)
+    (acc : Array ProjectChild := #[]) : Except String (Array ProjectChild) := do
+  let add (a : Array ProjectChild) (h : ProjectChild) := if a.contains h then a else a.push h
+  let e := e.consumeMData
+  if let .lam _ _ b _ := e then return ← formulaChildren env b acc
+  let some n := e.getAppFn.constName? | throw "expected a named Project formula constructor"
+  let args := e.getAppArgs
+  let last := args.back!
+  if n.getPrefix == `YesMetaZFC.SetTheory.Definitional.Formula then
+    match n.getString! with
+    | "iff" | "conj" | "disj" | "imp" =>
+      let acc := if n.getString! == "iff" then add acc (.standard `object_iff) else acc
+      return ← formulaChildren env last (← formulaChildren env args[args.size - 2]! acc)
+    | "existsE" | "forallE" | "neg" => return ← formulaChildren env last acc
+    | "mem" | "falsum" | "truth" => return acc
+    | _ => throw s!"unsupported Project constructor {n}"
+  if n == `PPAC.Migration.ProjectSyntax.encode then
+    let acc := add acc (.standard `source_encoding)
+    let some q := last.getAppFn.constName? | throw "expected a named encoded source formula"
+    if q == `PPAC.Migration.Source.SetLanguage.edge then return add acc (.standard `source_edge)
+    let q := match q with
+      | `PPAC.Migration.Source.SetLanguage.mapsTo => `PPAC.Migration.ForcingSupportSize.mapsTo
+      | `PPAC.Migration.Source.SetLanguage.injection => `PPAC.Migration.ForcingSupportSize.injection
+      | `PPAC.Migration.Source.SetLanguage.functionOn => `PPAC.Migration.ForcingConditionGraphs.functionOn
+      | _ => q
+    unless env.contains (q.appendAfter "_semantics") do throw s!"no source interpretation for {q}"
+    return add acc (.source q)
+  if n == `YesMetaZFC.SetTheory.Definitional.Project.Formula.extensionalEq then
+    return add acc (.standard `extensional_eq)
+  if n.getString! == "code" && n.getPrefix.getString! == "PureKuratowskiProject" then
+    return add acc (.standard `kuratowski_code)
+  if n.getPrefix == `YesMetaZFC.SetTheory.Definitional.Project.Formula then
+    return add acc (.shape (Name.mkSimple n.getString!))
+  unless env.contains (n.appendAfter "_freeClosed") && env.contains (n.appendAfter "_semantics") do
+    throw s!"no paired closure and interpretation for {n}"
+  return add acc (.standard n)
+
+syntax "infer_project_contract " ident "{" ident "}" "(" ident+ ")" " ↔ " term : command
+open Lean.Elab.Command in
+elab_rules : command
+  | `(infer_project_contract $f:ident {$arity:ident} ($xs:ident*) ↔ $pred:term) => do
+    let n ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo f
+    let some value := (← getConstInfo n).value? | throwErrorAt f "expected a Project formula definition"
+    let .ok children := formulaChildren (← getEnv) value | throwErrorAt f "explicit certificate hints required"
+    let hints ← children.mapM fun k => do
+      match k with
+      | .standard name => `(projectHint| $(mkIdent name):ident)
+      | .shape name => `(projectHint| project_shape_rule $(mkIdent name):ident)
+      | .source name => `(projectHint| project_source_rule $(mkIdent name):ident)
+    elabCommand (← `(certify_project_model $f {$arity} ($xs*) ↔ $pred using [$hints,*]))
+
+/-- Define the Project formula and infer its two public contracts from its atomic children. -/
+syntax "infer_project_model " ident "{" ident "}" "(" ident+ ")" " ↔ " term
+  (" atom_rules " "[" projectAtomRule,* "]")? : command
+open Lean.Elab.Command in
+elab_rules : command
+  | `(infer_project_model $f:ident {$arity:ident} ($xs:ident*) ↔ $pred:term
+       $[atom_rules [$rules:projectAtomRule,*]]?) => do
+    let head ← match pred with
+      | `($p:ident) => pure p
+      | `($p:ident $_:ident) => pure p
+      | _ => throwErrorAt pred "expected a named model predicate"
+    let binders ← xs.mapM fun x => `(bracketedBinder| ($x : Fin $arity))
+    let form := mkIdent `YesMetaZFC.SetTheory.Definitional.Project.Formula
+    let atoms := rules.map (·.getElems) |>.getD #[]
+    elabCommand (← `(def $f {$arity : Nat} $binders* : $form 1 $arity :=
+      project_from $head {$arity} ($xs*) atom_rules [$atoms,*]))
+    elabCommand (← `(infer_project_contract $f {$arity} ($xs*) ↔ $pred))
+
+/-- The default reification has no overrides for atomic relation symbols. -/
+macro "project_model " f:ident "{" arity:ident "}" "(" xs:ident+ ")" " ↔ " pred:term
+    " using " "[" hs:projectHint,* "]" : command =>
+  `(project_model $f {$arity} ($xs*) ↔ $pred atom_rules [] using [$hs,*])
 
 end PPAC.Migration

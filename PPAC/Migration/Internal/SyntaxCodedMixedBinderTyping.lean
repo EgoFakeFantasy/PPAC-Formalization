@@ -30,7 +30,7 @@ theorem input_of_lifted {m} {Γ : Context m} (w R S a b c d A C K H : Fin m)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hi := SyntaxMixedImageBinderFiber.input_of_lifted w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) (.conjL (.conjR hB))
   have hL := SyntaxMixedImageCodePairs.term_lists w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc (.conjL hB)
-  have ho : Derives Δ (input w.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc) := .conjI hL (.conjR hi)
+  have ho : Derives Δ (raised_coords% input 4 (w R S a b c d A C)) := .conjI hL (.conjR hi)
   exact of_eq (by simp only [Formula.raise, input_rename]) ho
 
 end PPAC.Migration.Internal.SyntaxCodedMixedBinderTyping

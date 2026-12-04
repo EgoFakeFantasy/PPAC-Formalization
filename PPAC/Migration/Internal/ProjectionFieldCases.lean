@@ -60,8 +60,7 @@ theorem positive_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
   have hZ1 := HornBinderRules.zf_body 4 hZ B
   move_facts (HornBinderRules.under_body 4 · B) with [hw => hw1, hr => hr1 : ProjectionTraceSyntax.fieldRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hv1 : Derives Δ (ProjectionTraceSetSyntax.value (old 4 w) (old 4 V)) :=
-    of_eq (ProjectionTraceSetSyntax.value_rename w V (old 4)) (HornBinderRules.under_body 4 hv B)
+  carry_facts Δ via (HornBinderRules.under_body 4 · B) with [hv ⇒ hv1 := (ProjectionTraceSetSyntax.value_rename w V (old 4))]
   have hpre : Derives Δ (HornRuleSyntax.premise ProjectionFieldConstructors.positivePremise (old 4 w) (old 4 V) (slot 4)) :=
     .conjL (.conjR (.conjR (.conjR (.conjR hB))))
   have hquery := Derives.impE (.conjL (ProjectionTracePremises.premise_iff ProjectionFieldConstructors.positivePremise (old 4 w) (old 4 V) (slot 4) hv1)) hpre

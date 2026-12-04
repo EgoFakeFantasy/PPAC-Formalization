@@ -17,7 +17,6 @@ def Value (z o p a b : M.Carrier .set) : Prop :=
     (¬ PureKuratowski.PairMember M a o p ∧ b = z)
 
 project_model value {m} (z o p a b) ↔ Value
-  atom_rules []
   using [closure_rule (ProjectSyntax.freeClosed), extensional_eq,
     interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)), source_edge]
 
@@ -32,8 +31,6 @@ def Rows (C B z o p R : M.Carrier .set) : Prop := MapsTo C B R ∧ ∀ a b,
   PureKuratowski.PairMember M a b R ↔ (Project.FirstOrderSemantics.reduct M).mem a C ∧ Value z o p a b
 
 project_model rows {m} (C B z o p R) ↔ Rows
-  atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
   using [object_iff, interpretation_rule (value_semantics hM), source_encoding, closure_rule (value_freeClosed),
     source_edge, project_source_rule ForcingSupportSize.mapsTo]
 

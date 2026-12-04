@@ -61,9 +61,8 @@ theorem step_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n s
     (hi : Derives Γ (property w a n)) (hs : Derives Γ (successor s n)) : Derives Γ (property w a s) := by
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
-  have hw' : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc hw
-  have hi' : Derives Δ (property w.castSucc a.castSucc n.castSucc) := by simpa only [Formula.raise, property_rename] using Derives.rename Fin.castSucc hi
-  have hs' : Derives Δ (successor s.castSucc n.castSucc) := by simpa only [Formula.raise, successor_rename] using Derives.rename Fin.castSucc hs
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [hw ⇒ hw' normalize [Formula.raise, omega_rename],
+    hi ⇒ hi' normalize [Formula.raise, property_rename], hs ⇒ hs' normalize [Formula.raise, successor_rename]]
   apply Derives.impI
   exact step_point (ZFContext.add (ZFContext.rename hZ Fin.castSucc) _) _ _ _ _ _ (add hw' _) (add (Derives.rename Fin.castSucc ha) _) (add (Derives.rename Fin.castSucc hn) _) (add hi' _) (add hs' _) (.hyp (Or.inl rfl))
 

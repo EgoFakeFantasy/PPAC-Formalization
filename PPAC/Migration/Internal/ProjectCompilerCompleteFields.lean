@@ -49,7 +49,7 @@ theorem binary_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : 
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw X) Y)
   have hb2 : Derives Δ (.mem b.castSucc.castSucc w.castSucc.castSucc) := under (under hb X) Y
   have hz2 : Derives Δ (empty z.castSucc.castSucc) := of_eq (by simp only [Formula.raise, empty_rename]) (under (under hz X) Y)
-  have hd2 : Derives Δ (SyntaxLogicalSyntax.binaryCode kind w.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxLogicalSyntax.binaryCode_rename]) (under (under (Derives.conjL hd) X) Y)
+  have hd2 : Derives Δ (raised_coords% (SyntaxLogicalSyntax.binaryCode kind) 2 (w x y n)) := of_eq (by simp only [Formula.raise, SyntaxLogicalSyntax.binaryCode_rename]) (under (under (Derives.conjL hd) X) Y)
   have ho := ProjectCompilerCompleteConstructors.binary_output (ZFContext.under (ZFContext.under hZ X) Y) kind
     w.castSucc.castSucc n.castSucc.castSucc b.castSucc.castSucc z.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc
     (Fin.last m).castSucc (Fin.last (m+1)) hw2 hb2 hz2 hd2 hX2 hY

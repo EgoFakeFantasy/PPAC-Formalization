@@ -31,9 +31,8 @@ theorem choices_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b z 
   apply ProofTreeRootSyntax.disjoin_elim (modes.map (fun mode => uniformCase mode w b z n r)) (.equal q r) (add hr A)
   intro Y hY
   obtain ⟨c,_,rfl⟩ := List.mem_map.mp hY
-  assume_object B : uniformCase c w b z n r in_context Δ := (Context.add A Γ)
+  assume_object B in_context Δ with_fact hB
   have hA : Derives Δ A := .hyp (Or.inr (Or.inl rfl))
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact uniform_unique (ZFContext.add (ZFContext.add hZ A) B) a c w b z n q r (add (add hw A) B) (add (add hI A) B) hA hB
 
 theorem actual_cases_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b z n q r : Fin m)

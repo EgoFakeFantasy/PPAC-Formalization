@@ -32,8 +32,7 @@ theorem pairName_semantics {n : Nat} (v : Fin n → M.Carrier .set) (t sigma tau
 
 theorem exists_pairName (hM : FirstOrder.Theory.Models M nativeZF) (t sigma tau : M.Carrier .set) :
     ∃ output, PairName t sigma tau output := by
-  obtain ⟨a, ha⟩ := KuratowskiZF.exists_code hM sigma t
-  obtain ⟨b, hb⟩ := KuratowskiZF.exists_code hM tau t
+  obtain_pair_codes hM [a ha := sigma t, b hb := tau t]
   obtain ⟨output, ho⟩ := SetTheory.KP.exists_pair
     (SetTheory.ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) a b
   exact ⟨output, a, b, ha, hb, ho⟩

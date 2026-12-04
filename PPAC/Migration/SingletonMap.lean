@@ -31,20 +31,15 @@ theorem exists_map {m} {Γ : Context m} (x y : Fin m)
     have hd := pairing_instance x.castSucc x.castSucc hpairP
     obtain_object [change] D := pair (Fin.last (m+1)) x.castSucc.castSucc x.castSucc.castSucc from hd in Γd : Γp
     have resultD : Derives Γd (existsMap x.castSucc.castSucc y.castSucc.castSucc) := by
-      have hpD : Derives Γd (ordered (Fin.last m).castSucc x.castSucc.castSucc y.castSucc.castSucc) := by
-        simpa only [Formula.raise, P, ordered_rename] using under hpP D
+      carry_facts Γd via (under · D) with [hpP ⇒ hpD normalize [Formula.raise, P, ordered_rename]]
       have hdD : Derives Γd D := .hyp (Or.inl rfl)
       move_facts (under · D) with [hpairP => hpairD : closed_rename, hextP => hextD : closed_rename]
       have hf := pairing_instance (Fin.last m).castSucc (Fin.last m).castSucc hpairD
       obtain_object [change] F := pair (Fin.last (m+2)) (Fin.last m).castSucc.castSucc (Fin.last m).castSucc.castSucc
         from hf in Γf : Γd
       have resultF : Derives Γf (existsMap x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc) := by
-        have hpF : Derives Γf (ordered (Fin.last m).castSucc.castSucc
-            x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc) := by
-          simpa only [Formula.raise, ordered_rename] using under hpD F
-        have hdF : Derives Γf (pair (Fin.last (m+1)).castSucc
-            x.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) := by
-          simpa only [Formula.raise, D, pair_rename] using under hdD F
+        carry_facts Γf via (under · F) with [hpD ⇒ hpF normalize [Formula.raise, ordered_rename],
+          hdD ⇒ hdF normalize [Formula.raise, D, pair_rename]]
         have hfF : Derives Γf F := .hyp (Or.inl rfl)
         have hextF : Derives Γf (Source.SetLanguage.extensionality.rename Fin.elim0) := by
           simpa only [Formula.raise, closed_rename] using under hextD F

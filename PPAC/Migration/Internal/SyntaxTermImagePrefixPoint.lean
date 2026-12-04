@@ -8,9 +8,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem shifted_empty_conflict {m} {Γ : Context m} (f a i q : Fin m)
     (hi : Derives Γ (empty i)) (hv : Derives Γ (shifted f a i q)) : Derives Γ .bot := by
-  obtain_object B := shiftedBody f a i q from hv in Δ : Γ
+  obtain_object hB : B from hv in Δ : Γ
   have hi1 : Derives Δ (empty i.castSucc) := of_eq (empty_rename i Fin.castSucc) (under hi B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact .impE (OmegaStructureAlgebra.successor_not_empty _ _ (.conjL (.conjR hB))) hi1
 
 theorem zero_iff {m} {Γ : Context m} (f a z i q : Fin m) (hi : Derives Γ (empty i)) :
@@ -39,9 +38,8 @@ theorem successor_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f
     have hi1 : Derives Δ (successor i.castSucc k.castSucc) := of_eq (successor_rename i k Fin.castSucc) (under (add hi V) B)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have eq := SyntaxIndexLiftOrder.successor_injective hZ1 _ _ _ _ hw1 hk1 hi1 (.conjL (.conjR hB))
-    have ho := Derives.conjI (mem_subst (eq_symm eq) (.conjL hB))
+    close_raised [Formula.rename, edge_rename] using Derives.conjI (mem_subst (eq_symm eq) (.conjL hB))
       (IterationValues.edge_subst_input _ _ _ _ (eq_symm eq) (.conjR (.conjR hB)))
-    exact of_eq (by simp only [Formula.raise, Formula.rename, edge_rename]) ho
 
 theorem successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a z i q k : Fin m)
     (hw : Derives Γ (omega w)) (hk : Derives Γ (.mem k w)) (hi : Derives Γ (successor i k)) :

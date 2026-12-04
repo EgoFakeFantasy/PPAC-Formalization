@@ -15,19 +15,14 @@ theorem exists_insert {m} {Γ : Context m} (a x : Fin m)
     have hp := pairing_instance a.castSucc (Fin.last m) hpairS
     obtain_object [change] P := pair (Fin.last (m+1)) a.castSucc.castSucc (Fin.last m).castSucc from hp in Γp : Γs
     have resultP : Derives Γp (insertExists a.castSucc.castSucc x.castSucc.castSucc) := by
-      have hsP : Derives Γp (pair (Fin.last m).castSucc x.castSucc.castSucc x.castSucc.castSucc) := by
-        simpa only [Formula.raise, S, pair_rename] using under hsS P
+      carry_facts Γp via (under · P) with [hsS ⇒ hsP normalize [Formula.raise, S, pair_rename]]
       have hpP : Derives Γp P := .hyp (Or.inl rfl)
-      have huP : Derives Γp (Source.SetLanguage.union.rename Fin.elim0) := by
-        simpa only [Formula.raise, closed_rename] using under huS P
+      carry_facts Γp via (under · P) with [huS ⇒ huP : (Source.SetLanguage.union.rename Fin.elim0) by_simp [Formula.raise, closed_rename]]
       have hb := union_instance (Fin.last (m+1)) huP
       obtain_object [change] B := unionOf (Fin.last (m+2)) (Fin.last (m+1)).castSucc from hb in Γb : Γp
       have resultB : Derives Γb (insertExists a.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) := by
-        have hsB : Derives Γb (pair (Fin.last m).castSucc.castSucc
-            x.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) := by
-          simpa only [Formula.raise, pair_rename] using under hsP B
-        have hpB : Derives Γb (pair (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc) := by
-          simpa only [Formula.raise, P, pair_rename] using under hpP B
+        carry_facts Γb via (under · B) with [hsP ⇒ hsB normalize [Formula.raise, pair_rename],
+          hpP ⇒ hpB normalize [Formula.raise, P, pair_rename]]
         have huB : Derives Γb B := .hyp (Or.inl rfl)
         have hi := InsertLogic.from_union (Fin.last (m+2)) a.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc
           (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc hsB hpB huB

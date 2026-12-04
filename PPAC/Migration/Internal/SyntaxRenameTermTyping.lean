@@ -12,9 +12,8 @@ theorem source_branch {m} {Γ : Context m} (bound : Bool) (w r a n q : Fin m)
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_branch bound w r a n q _ hh
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ho := SyntaxTermSyntax.intro_branch bound w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc
-    (Fin.last m).castSucc (.conjL hB) (.conjL (.conjR (.conjR hB)))
-  simpa only [Formula.raise, SyntaxTermSyntax.branch_rename] using ho
+  close_raised [SyntaxTermSyntax.branch_rename] from SyntaxTermSyntax.intro_branch bound w.castSucc.castSucc
+    a.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (.conjL hB) (.conjL (.conjR (.conjR hB)))
 
 theorem target_branch {m} {Γ : Context m} (bound : Bool) (w r a c n q : Fin m)
     (hm : Derives Γ (indexMap w r a c)) (hh : Derives Γ (branch bound w r a n q)) :
@@ -22,13 +21,11 @@ theorem target_branch {m} {Γ : Context m} (bound : Bool) (w r a c n q : Fin m)
   let B := branchBody bound w r a n q
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_branch bound w r a n q _ hh
-  have hm2 : Derives Δ (indexMap w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc) := by
-    simpa only [Formula.raise, indexMap_rename] using OrderedPairElimination.under_two hm B
+  carry_facts Δ via (OrderedPairElimination.under_two · B) with [hm ⇒ hm2 normalize [Formula.raise, indexMap_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hj := edge_target _ _ _ _ _ _ hm2 (.conjL (.conjR hB))
-  have ho := SyntaxTermSyntax.intro_branch bound w.castSucc.castSucc c.castSucc.castSucc q.castSucc.castSucc
-    (Fin.last (m+1)) hj (.conjR (.conjR (.conjR hB)))
-  simpa only [Formula.raise, SyntaxTermSyntax.branch_rename] using ho
+  close_raised [SyntaxTermSyntax.branch_rename] from SyntaxTermSyntax.intro_branch bound w.castSucc.castSucc
+    c.castSucc.castSucc q.castSucc.castSucc (Fin.last (m+1)) hj (.conjR (.conjR (.conjR hB)))
 
 theorem source_term {m} {Γ : Context m} (w r s a b c d n q : Fin m)
     (hh : Derives Γ (renamed w r s a b c d n q)) : Derives Γ (term w a b n) := by

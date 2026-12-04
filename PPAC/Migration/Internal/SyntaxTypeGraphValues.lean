@@ -35,8 +35,7 @@ theorem value_of_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c f d
   move_facts (under · U) with [hd => hd1 : ordinal_rename, hf => hf1 : graph_rename, hy => hy1 : edge_rename]
   have hU : Derives Δ U := .hyp (Or.inl rfl)
   have heq := against_value hZ1 _ _ _ _ _ _ _ hd1 (under hn U) hf1 hy1 hU
-  have hout := output_subst _ _ _ _ _ (eq_symm heq) hU
-  simpa only [Formula.raise, evaluation_rename] using hout
+  close_raised [evaluation_rename] from output_subst _ _ _ _ _ (eq_symm heq) hU
 
 theorem edge_of_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c f d n y s g : Fin m)
     (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (graph w c f d))
@@ -57,6 +56,5 @@ theorem edge_of_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c f d
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ D
   move_facts (OrderedPairElimination.under_two · D) with [hd => hd2 : ordinal_rename, hf => hf2 : graph_rename]
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have hout := edge_of_data hZ2 _ _ _ _ _ _ _ _ hd2 (OrderedPairElimination.under_two hn D) hf2 hD
-  simpa only [Formula.raise, edge_rename] using hout
+  close_raised [edge_rename] from edge_of_data hZ2 _ _ _ _ _ _ _ _ hd2 (OrderedPairElimination.under_two hn D) hf2 hD
 end PPAC.Migration.Internal.SyntaxTypeGraphValues

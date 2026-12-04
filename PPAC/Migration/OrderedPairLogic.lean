@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceCoordinates
 import PPAC.Migration.MoveFacts
 import PPAC.Migration.OrderedPairWitnesses
 
@@ -18,16 +19,10 @@ theorem characterization {m} {Γ : Context m} (p q x y a b : Fin m)
   let Bq := witnesses q.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc
   let Γq := Context.add Bq (Context.image Formula.raise (Context.image Formula.raise Γp))
   apply eliminate q.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc R.raise.raise hqP
-  have heQ : Derives Γq (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under_two heP Bq
-  have hpQ : Derives Γq (bundle p.castSucc.castSucc.castSucc.castSucc
-      x.castSucc.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc
-      (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc) := by
-    simpa only [Formula.raise, Bp, witnesses, bundle_rename] using under_two hpP Bq
+  carry_facts Γq via (under_two · Bq) with [heP ⇒ heQ : (Source.SetLanguage.extensionality.rename Fin.elim0) by_simp [Formula.raise, closed_rename],
+    hpP ⇒ hpQ normalize [Formula.raise, Bp, witnesses, bundle_rename]]
   have hqQ : Derives Γq Bq := .hyp (Or.inl rfl)
-  have hresult := characterization_bundle p.castSucc.castSucc.castSucc.castSucc
-    q.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc
-    y.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc
+  have hresult := raised_coords% characterization_bundle 4 (p q x y a b)
     (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc
     (Fin.last (m+2)).castSucc (Fin.last (m+3)) heQ hpQ hqQ
   simpa only [R, Formula.raise, Formula.iff, Formula.rename] using hresult

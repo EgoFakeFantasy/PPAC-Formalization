@@ -27,10 +27,9 @@ theorem binary_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fi
   let B := binaryCaseBody kind w a b n
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Γ)))
   apply eliminate_binary kind w a b n _ hc
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_2 hw B)
-  have he2 : Derives Δ (earlier w.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (under_2 he B)
-  have hr2 : Derives Δ (identityCode w.castSucc.castSucc a.castSucc.castSucc R.castSucc.castSucc) := of_eq (by simp only [Formula.raise, identityCode_rename]) (under_2 hr B)
-  have hs2 : Derives Δ (identityCode w.castSucc.castSucc b.castSucc.castSucc S.castSucc.castSucc) := of_eq (by simp only [Formula.raise, identityCode_rename]) (under_2 hs B)
+  carry_facts Δ via (under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename],
+    he ⇒ he2 normalize [Formula.raise, earlier_rename], hr ⇒ hr2 normalize [Formula.raise, identityCode_rename],
+    hs ⇒ hs2 normalize [Formula.raise, identityCode_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := SyntaxIdentityLogical.binary_step (zf_under_2 hZ B) kind w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hw2 he2 hr2 hs2 (.conjL hB) (.conjL (.conjR hB)) (.conjL (.conjR (.conjR hB))) (.conjR (.conjR (.conjR hB)))
   exact of_eq (by simp only [Formula.raise, self_rename]) ho
@@ -62,10 +61,8 @@ theorem from_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b n
 
 theorem property_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (earlier w n)) : Derives Γ (property w n) := by
-  assume_object [4] I : input w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) n.castSucc.castSucc.castSucc.castSucc
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [4] I in_context Δ with_fact hI
   have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_4 hw I)
   have he4 : Derives Δ (earlier w.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (under_4 he I)
-  have hI : Derives Δ I := .hyp (Or.inl rfl)
   exact from_code (zf_under_4 hZ I) w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) n.castSucc.castSucc.castSucc.castSucc hw4 he4 (.conjL (.conjR hI)) (.conjR (.conjR hI)) (.conjL hI)
 end PPAC.Migration.Internal.SyntaxIdentityPoint

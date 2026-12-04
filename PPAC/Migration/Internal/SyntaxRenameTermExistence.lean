@@ -23,15 +23,13 @@ theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool
   let Δ := Context.add Q (Context.image Formula.raise Ξ)
   change Derives Ξ (.ex Q) at hc
   apply Derives.exE hc
-  have hn2 : Derives Δ (code bound w.castSucc.castSucc i.castSucc.castSucc n.castSucc.castSucc) := by
-    simpa only [Formula.raise, code_rename] using under hn1 Q
+  carry_facts Δ via (under · Q) with [hn1 ⇒ hn2 normalize [Formula.raise, code_rename]]
   have hi2 : Derives Δ (.mem i.castSucc.castSucc a.castSucc.castSucc) := under (under hi J) Q
-  have hEdge : Derives Δ (edge r.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc) := by
-    simpa only [J, Formula.raise, edge_rename] using under (Derives.conjL (.conjR hJ)) Q
+  carry_facts Δ via (under · Q) with [(Derives.conjL (.conjR hJ)) ⇒ hEdge normalize [J, Formula.raise, edge_rename]]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
-  have hb := intro_branch bound w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc
+  have hb := raised_coords% (intro_branch bound) 2 (w r a n)
     (Fin.last (m+1)) i.castSucc.castSucc (Fin.last m).castSucc hi2 hEdge hn2 (.conjR hQ)
-  have ho : Derives Δ (existsBranch bound w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc) := by
+  have ho : Derives Δ (raised_coords% (existsBranch bound) 2 (w r a n)) := by
     apply Derives.exI (Fin.last (m+1))
     simp only [Formula.instantiate, Formula.rename, branch_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
     exact .conjI (.conjL hQ) hb
@@ -57,14 +55,13 @@ theorem from_exists_branch {m} {Γ : Context m} (bound : Bool) (w r s a b c d n 
   let Δ := Context.add Q (Context.image Formula.raise Γ)
   change Derives Γ (.ex Q) at he
   apply Derives.exE he
-  have hm1 : Derives Δ (maps w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc) := by
-    simpa only [Formula.raise, maps_rename] using under hm Q
+  carry_facts Δ via (under · Q) with [hm ⇒ hm1 normalize [Formula.raise, maps_rename]]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hb : Derives Δ (branch bound w.castSucc (selectMap bound r.castSucc s.castSucc)
       (SyntaxTermSyntax.limit bound a.castSucc b.castSucc) n.castSucc (Fin.last m)) := by
     simpa only [selectMap_map, SyntaxTermSyntax.limit_map] using Derives.conjR hQ
   have hr := intro_renamed bound _ _ _ _ _ _ _ _ _ hm1 hb
-  have ho : Derives Δ (existsRenamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc) := by
+  have ho : Derives Δ (raised_coords% existsRenamed 1 (w r s a b c d n)) := by
     apply Derives.exI (Fin.last m)
     simp only [Formula.instantiate, Formula.rename, renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
     exact .conjI (.conjL hQ) hr

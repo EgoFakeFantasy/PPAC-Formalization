@@ -14,12 +14,12 @@ theorem row_at_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n h p 
   apply SyntaxRenameBinders.eliminate_2 B _ hr
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
-  have hp2 : Derives Δ (state w.castSucc.castSucc i.castSucc.castSucc y.castSucc.castSucc p.castSucc.castSucc) := of_eq (by simp only [Formula.raise, state_rename]) (SyntaxRenameBinders.under_2 hp B)
+  have hp2 : Derives Δ (raised_coords% state 2 (w i y p)) := of_eq (by simp only [Formula.raise, state_rename]) (SyntaxRenameBinders.under_2 hp B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hEq := LookupTableState.same_fields hZ2 w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc y.castSucc.castSucc p.castSucc.castSucc hw2 (.conjL hB) hp2
   have hRun := LookupTableState.run_subst_index w.castSucc.castSucc h.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc (.conjL hEq) (.conjR hB)
   exact of_eq (by simp only [Formula.raise, run_rename])
-    (LookupTableState.run_subst_output w.castSucc.castSucc h.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1)) y.castSucc.castSucc (.conjR hEq) hRun)
+    (raised_coords% LookupTableState.run_subst_output 2 (w h n i) (Fin.last (m+1)) y.castSucc.castSucc (.conjR hEq) hRun)
 
 theorem member_at_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n h v p i y : Fin m)
     (hw : Derives Γ (omega w)) (hv : Derives Γ (value w n h v)) (hp : Derives Γ (state w i y p)) :

@@ -59,8 +59,6 @@ theorem exists_places (hM : FirstOrder.Theory.Models M nativeZF) {A I : M.Carrie
 
 
 project_model value {m} (A base i q) ↔ Value
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
   using [source_encoding, project_source_rule ForcingWithTopCarrier.empty,
     project_source_rule ForcingWithTopCarrier.single, interpretation_rule (KuratowskiZF.code_correct hM),
     extensional_eq, closure_rule (PureKuratowskiProject.code)]
@@ -69,15 +67,13 @@ project_model value {m} (A base i q) ↔ Value
 def graph {m : Nat} (I A base Schedule : Fin m) : Project.Formula 1 m :=
   project_from Graph {m} (I A base Schedule) atom_rules []
 
-certify_project_model graph {m} (I A base Schedule) ↔ Graph
-  using [object_iff, source_encoding, source_edge, value]
+infer_project_contract graph {m} (I A base Schedule) ↔ Graph
 
 
 def places {m : Nat} (A Place : Fin m) : Project.Formula 1 m :=
   project_from Places {m} (A Place) atom_rules []
 
-certify_project_model places {m} (A Place) ↔ Places
-  using [object_iff, source_encoding, source_edge, project_source_rule ForcingWithTopCarrier.single]
+infer_project_contract places {m} (A Place) ↔ Places
 
 
 /-- All underlying CompleteRound schedule/index/placement data. The chosen

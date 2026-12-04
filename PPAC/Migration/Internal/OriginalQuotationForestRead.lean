@@ -45,8 +45,7 @@ theorem field_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (children : L
       have hZ3 := ZFContext.under hZ2 I
       have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 I)
       have hC : Derives Δ C := .hyp (Or.inl rfl)
-      have hC3 : Derives Ξ (consState head tail w.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc) :=
-        of_eq (by simp only [C, consBody, Formula.raise, consState_rename]) (under hC I)
+      carry_facts Ξ via (under · I) with [hC ⇒ hC3 normalize [C, consBody, Formula.raise, consState_rename]]
       have hI : Derives Ξ I := .hyp (Or.inl rfl)
       have hhW := OriginalTreeQuotationProperties.tree_range hZ3 head w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc hw3 (.conjL hC3)
       have htW := OriginalTreeQuotationProperties.forest_range hZ3 tail w.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc hw3 (.conjL (.conjR hC3))

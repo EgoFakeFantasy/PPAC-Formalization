@@ -41,13 +41,10 @@ def Detectors (D I chain X reps det : M.Carrier .set) : Prop := MapsTo X I det �
 def point {m : Nat} (D chain n x : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge chain.succ.succ.succ.succ.succ n.succ.succ.succ.succ.succ 4)) (.conj (ConstructionComponentCarrier.code 4 3 2 1) (.conj (ProjectSyntax.encode id (ForcingSupportedNames.range D.succ.succ.succ.succ.succ 3 0)) (.mem (.bound x.succ.succ.succ.succ.succ) (.bound 0))))))))))
 
-certify_project_model point {m} (D chain n x) ↔ Point
-  using [source_encoding, source_edge, ConstructionComponentCarrier.code,
-    project_source_rule ForcingSupportedNames.range]
+infer_project_contract point {m} (D chain n x) ↔ Point
 
 def representatives {m : Nat} (H Q reps : Fin m) : Project.Formula 1 m :=
-  project_from Representatives {m} (H Q reps) atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
+  project_from Representatives {m} (H Q reps) atom_rules []
 
 certify_project_model representatives {m} (H Q reps) ↔ Representatives
   using [source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo]
@@ -55,13 +52,10 @@ certify_project_model representatives {m} (H Q reps) ↔ Representatives
 def nonidentity {m : Nat} (w D chain Q reps N : Fin m) : Project.Formula 1 m :=
   project_from Nonidentity {m} (w D chain Q reps N) atom_rules []
 
-certify_project_model nonidentity {m} (w D chain Q reps N) ↔ Nonidentity
-  using [object_iff, source_encoding, source_edge, ForcingTailCovariance.tailFixes]
+infer_project_contract nonidentity {m} (w D chain Q reps N) ↔ Nonidentity
 
 def detects {m : Nat} (D chain reps p x : Fin m) : Project.Formula 1 m :=
-  project_from Detects {m} (D chain reps p x) atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0])),
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
+  project_from Detects {m} (D chain reps p x) atom_rules []
 
 certify_project_model detects {m} (D chain reps p x) ↔ Detects
   using [interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)),
@@ -69,8 +63,7 @@ certify_project_model detects {m} (D chain reps p x) ↔ Detects
     closure_rule (PureKuratowskiProject.code), closure_rule (Project.Formula.extensionalEq)]
 
 def detectors {m : Nat} (D I chain X reps det : Fin m) : Project.Formula 1 m :=
-  project_from Detectors {m} (D I chain X reps det) atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
+  project_from Detectors {m} (D I chain X reps det) atom_rules []
 
 certify_project_model detectors {m} (D I chain X reps det) ↔ Detectors
   using [source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo, detects]

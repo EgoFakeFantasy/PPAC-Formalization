@@ -139,7 +139,6 @@ theorem row_exists (hM : FirstOrder.Theory.Models M nativeZF)
       (ZF.countable_insert_l I hZF hw (ZF.countable_insert_l I hZF hw (hCount x Y0 hY0) hY1) hY2) hY3⟩
 
 project_model factor {m} (D mul e x y z) ↔ Factor
-  atom_rules []
   using [interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)),
     source_encoding, project_source_rule ForcingDiagramOrder.product,
     project_source_rule ConstructionBaseMonoid.divides]
@@ -164,16 +163,12 @@ def row {m : Nat} (D mul e deps x y Y : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound (0 : Fin (m+1))) (.bound Y.succ)) (operation D.succ mul.succ e.succ
   deps.succ x.succ y.succ (0 : Fin (m+1)))))
 
-certify_project_model row {m} (D mul e deps x y Y) ↔ Row
-  using [object_iff, operation]
+infer_project_contract row {m} (D mul e deps x y Y) ↔ Row
 
 def Candidate (D mul e deps q Y : M.Carrier .set) : Prop :=
   ∃ x y, PureKuratowski.Code M q x y ∧ Row D mul e deps x y Y
 
-project_model candidate {m} (D mul e deps q Y) ↔ Candidate
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
-  using [kuratowski_code, row]
+infer_project_model candidate {m} (D mul e deps q Y) ↔ Candidate
 
 theorem exists_operation_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e P deps B : M.Carrier .set}
@@ -310,9 +305,7 @@ model_theorem exists_countable_conservative ⟪modelWithDirectedChoice⟫
   exact ⟨S,B,G,inc,hResult⟩
 
 project_model dependencies {m} (w D deps) ↔ Dependencies
-  atom_rules [
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
-    MemberSubset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
+  atom_rules [MemberSubset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
   using [interpretation_rule (Project.Formula.satisfies_subset_iff), source_encoding, source_edge,
     project_source_rule ForcingConditionGraphs.functionOn, project_source_rule ForcingSupportSize.small]
 

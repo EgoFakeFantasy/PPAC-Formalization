@@ -654,8 +654,7 @@ private theorem from_members {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     Derives Γ (correct w z n) := by
   unfold correct
   let b := Fin.last m
-  assume_object [1] T : formulaCode w.castSucc n.castSucc b z.castSucc
-    in_context Δ := (Context.image Formula.raise Γ) with_fact t
+  assume_object [1] T in_context Δ with_fact t
   have hZ1 := ZFContext.under hZ T
   move_facts (under · T) with [hw => hw1, hz => hz1 : empty_rename, ih => ih1 : below_rename]
   have cases := Derives.impE (.conjL (FormulaCodeRecursive.recursive_iff hZ1 w.castSucc n.castSucc b z.castSucc hw1)) t

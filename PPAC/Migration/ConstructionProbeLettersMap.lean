@@ -66,7 +66,6 @@ def Graph (S projection projectionN f g : M.Carrier .set) : Prop := ∀ s t,
     Value projection projectionN f s t
 
 project_model value {m} (projection projectionN f s t) ↔ Value
-  atom_rules []
   using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product]
 
 theorem value_unique {w D N mul mulN e node F G projection projectionN f s t u : M.Carrier .set}

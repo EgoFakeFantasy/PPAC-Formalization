@@ -63,8 +63,7 @@ theorem agree_tails {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s h t
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w)) (hk : Derives Γ (.mem k w)) (hu : Derives Γ (.mem u w))
     (ha : Derives Γ (consCode w h t a)) (hb : Derives Γ (consCode w k u b)) (he : Derives Γ (agree w s a b)) : Derives Γ (agree w r t u) := by
-  assume_object [2] M : Formula.mem (Fin.last m).castSucc r.castSucc.castSucc
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] M in_context Δ
   have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) M
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ p.raise.raise := add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hp)) M
   move_facts lift with [hw => hw2, hs => hs2 : successor_rename, ha => ha2, hb => hb2, he => he2 : agree_rename]

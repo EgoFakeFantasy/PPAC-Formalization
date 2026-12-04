@@ -88,9 +88,7 @@ theorem move_common (hM : FirstOrder.Theory.Models M nativeZF)
 def move {m : Nat} (D I mul q pi v V : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionComponentCarrier.code v.succ.succ.succ.succ 3 2 1) (.conj (ConstructionComponentCarrier.code V.succ.succ.succ.succ 0 2 1) (.conj (ConstructionComponentVertices.vertex D.succ.succ.succ.succ I.succ.succ.succ.succ mul.succ.succ.succ.succ q.succ.succ.succ.succ 3 2 1) (.conj (ConstructionComponentVertices.vertex D.succ.succ.succ.succ I.succ.succ.succ.succ mul.succ.succ.succ.succ q.succ.succ.succ.succ 0 2 1) (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D.succ.succ.succ.succ pi.succ.succ.succ.succ 3 0))))))))))
 
-certify_project_model move {m} (D I mul q pi v V) ↔ Move
-  using [ConstructionComponentCarrier.code, ConstructionComponentVertices.vertex, source_encoding,
-    project_source_rule ForcingConditionGraphs.compositionGraph]
+infer_project_contract move {m} (D I mul q pi v V) ↔ Move
 
 def graph {m : Nat} (D I mul q pi vertices g : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge g.succ.succ 1 0))

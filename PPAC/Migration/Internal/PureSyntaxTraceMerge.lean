@@ -16,7 +16,7 @@ theorem join_closed {m} {Γ : Context m} (w R S U : Fin m)
     (hu : Derives Γ (BinaryUnionSyntax.joined U R S))
     (hr : Derives Γ (PureSyntaxTrace.closed w R)) (hs : Derives Γ (PureSyntaxTrace.closed w S)) :
     Derives Γ (PureSyntaxTrace.closed w U) := by
-  assume_object [1] M : Formula.mem (Fin.last m) U.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   move_facts (under · M) with [hu => hu1 : BinaryUnionSyntax.joined_rename, hr => hr1 : PureSyntaxTrace.closed_rename,
     hs => hs1 : PureSyntaxTrace.closed_rename]
   have hR := BinaryUnionSyntax.includes_left _ _ _ hu1
@@ -39,16 +39,13 @@ theorem join_witness {m} {Γ : Context m} (w r s R S U : Fin m)
 theorem two_conditions {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s : Fin m)
     (hr : Derives Γ (PureSyntaxTrace.condition w r)) (hs : Derives Γ (PureSyntaxTrace.condition w s)) :
     Derives Γ (pairCondition w r s) := by
-  obtain_object hR : R := PureSyntaxTrace.witness w.castSucc r.castSucc (Fin.last m) from hr in Δ : Γ
+  obtain_object hR : R from hr in Δ : Γ
   have hs1 : Derives Δ (PureSyntaxTrace.condition w.castSucc s.castSucc) := of_eq (PureSyntaxTrace.condition_rename w s Fin.castSucc) (under hs R)
-  obtain_object S := PureSyntaxTrace.witness w.castSucc.castSucc s.castSucc.castSucc (Fin.last (m+1)) from hs1 in Ξ : Δ
+  obtain_object hS : S from hs1 in Ξ : Δ
   have hR1 : Derives Ξ (PureSyntaxTrace.witness w.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc) := of_eq (PureSyntaxTrace.witness_rename _ _ _ Fin.castSucc) (under hR S)
-  have hS : Derives Ξ S := .hyp (Or.inl rfl)
-  obtain_object U := BinaryUnionSyntax.joined (Fin.last (m+2)) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc
-    from (BinaryUnionSyntax.exists_joined (ZFContext.under (ZFContext.under hZ R) S) (Fin.last m).castSucc (Fin.last (m+1))) in Θ : Ξ
+  obtain_object hU : U from (BinaryUnionSyntax.exists_joined (ZFContext.under (ZFContext.under hZ R) S) (Fin.last m).castSucc (Fin.last (m+1))) in Θ : Ξ
   have hR2 : Derives Θ (PureSyntaxTrace.witness w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc) := of_eq (PureSyntaxTrace.witness_rename _ _ _ Fin.castSucc) (under hR1 U)
   have hS1 : Derives Θ (PureSyntaxTrace.witness w.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc) := of_eq (PureSyntaxTrace.witness_rename _ _ _ Fin.castSucc) (under hS U)
-  have hU : Derives Θ U := .hyp (Or.inl rfl)
   have hp := join_witness _ _ _ _ _ _ hU hR2 hS1
   have he : Derives Θ (pairCondition w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc) := by
     apply Derives.exI (Fin.last (m+2))

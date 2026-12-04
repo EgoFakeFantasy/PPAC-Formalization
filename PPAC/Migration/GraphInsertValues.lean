@@ -15,16 +15,13 @@ theorem old_value {m} {Γ : Context m} (g f d p x y a b : Fin m)
   have he' : Derives Γ' (Source.SetLanguage.extensionality.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc he
   have hn' : Derives Γ' (Formula.mem x.castSucc d.castSucc).neg := Derives.rename Fin.castSucc hn
-  have hg' : Derives Γ' (insert g.castSucc f.castSucc p.castSucc) := by
-    simpa only [Formula.raise, insert_rename] using Derives.rename Fin.castSucc hg
-  have hp' : Derives Γ' (ordered p.castSucc x.castSucc y.castSucc) := by
-    simpa only [Formula.raise, ordered_rename] using Derives.rename Fin.castSucc hp
+  carry_facts Γ' via (Derives.rename Fin.castSucc) with [hg ⇒ hg' normalize [Formula.raise, insert_rename],
+    hp ⇒ hp' normalize [Formula.raise, ordered_rename]]
   have ha' : Derives Γ' (.mem a.castSucc d.castSucc) := Derives.rename Fin.castSucc ha
-  have hv' : Derives Γ' (valueAt f.castSucc a.castSucc b.castSucc) := by
-    simpa only [Formula.raise, valueAt_rename] using Derives.rename Fin.castSucc hv
+  carry_facts Γ' via (Derives.rename Fin.castSucc) with [hv ⇒ hv' normalize [Formula.raise, valueAt_rename]]
   apply Derives.impI
   let E := edge g.castSucc a.castSucc (Fin.last m)
-  have hc := edge_cases g.castSucc f.castSucc p.castSucc x.castSucc y.castSucc a.castSucc (Fin.last m)
+  have hc := raised_coords% edge_cases 1 (g f p x y a) (Fin.last m)
     (add he' E) (add hg' E) (add hp' E) (.hyp (Or.inl rfl))
   apply Derives.disjE hc
   · exact .impE (unique_at f.castSucc a.castSucc b.castSucc (Fin.last m) (add (add hv' E) _)) (.hyp (Or.inl rfl))
@@ -44,13 +41,11 @@ theorem new_value {m} {Γ : Context m} (g f d p x y : Fin m)
   have hf' : Derives Γ' (functionOn f.castSucc d.castSucc) := by
     simpa only [Formula.raise, functionOn_rename] using Derives.rename Fin.castSucc hf
   have hn' : Derives Γ' (Formula.mem x.castSucc d.castSucc).neg := Derives.rename Fin.castSucc hn
-  have hg' : Derives Γ' (insert g.castSucc f.castSucc p.castSucc) := by
-    simpa only [Formula.raise, insert_rename] using Derives.rename Fin.castSucc hg
-  have hp' : Derives Γ' (ordered p.castSucc x.castSucc y.castSucc) := by
-    simpa only [Formula.raise, ordered_rename] using Derives.rename Fin.castSucc hp
+  carry_facts Γ' via (Derives.rename Fin.castSucc) with [hg ⇒ hg' normalize [Formula.raise, insert_rename],
+    hp ⇒ hp' normalize [Formula.raise, ordered_rename]]
   apply Derives.impI
   let E := edge g.castSucc x.castSucc (Fin.last m)
-  have hc := edge_cases g.castSucc f.castSucc p.castSucc x.castSucc y.castSucc x.castSucc (Fin.last m)
+  have hc := raised_coords% edge_cases 1 (g f p x y x) (Fin.last m)
     (add he' E) (add hg' E) (add hp' E) (.hyp (Or.inl rfl))
   apply Derives.disjE hc
   · exact .botE (.impE (add (add hn' E) _)
@@ -64,14 +59,12 @@ theorem old_total {m} {Γ : Context m} (g f d p x y a : Fin m)
     Derives Γ (valueExists g a) := by
   have hv := Derives.impE (total_at f d a (.conjR hf)) ha
   obtain_object [change] V := valueAt f.castSucc a.castSucc (Fin.last m) from hv in Γv : Γ
-  have heV : Derives Γv (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he V
+  carry_facts Γv via (under · V) with [he ⇒ heV : (Source.SetLanguage.extensionality.rename Fin.elim0) by_simp [Formula.raise, closed_rename]]
   have hnV : Derives Γv (Formula.mem x.castSucc d.castSucc).neg := under hn V
   move_facts (under · V) with [hg => hgV : insert_rename, hp => hpV : ordered_rename]
   have haV : Derives Γv (.mem a.castSucc d.castSucc) := under ha V
   have hV : Derives Γv V := .hyp (Or.inl rfl)
-  have hr := value_exists g.castSucc a.castSucc (Fin.last m)
-    (old_value g.castSucc f.castSucc d.castSucc p.castSucc x.castSucc y.castSucc a.castSucc (Fin.last m)
+  close_raised [valueExists_rename] from value_exists g.castSucc a.castSucc (Fin.last m)
+    (raised_coords% old_value 1 (g f d p x y a) (Fin.last m)
       heV hnV hgV hpV haV hV)
-  simpa only [Formula.raise, valueExists_rename] using hr
 end PPAC.Migration.GraphInsertValues

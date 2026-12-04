@@ -109,8 +109,7 @@ def projected {m : Nat} (LS q c : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge LS.succ q.succ 0))
     (PureKuratowskiProject.code (.bound 0) (.bound q.succ) (.bound c.succ)))
 
-certify_project_model projected {m} (LS q c) ↔ Projected
-  using [source_encoding, source_edge, kuratowski_code]
+infer_project_contract projected {m} (LS q c) ↔ Projected
 
 def Graph (W LS C : M.Carrier .set) : Prop := ∀ q c, PureKuratowski.PairMember M q c C ↔
   (Project.FirstOrderSemantics.reduct M).mem q W ∧ Projected LS q c

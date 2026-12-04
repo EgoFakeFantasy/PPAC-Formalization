@@ -37,8 +37,7 @@ def rootGraph {m0 : Nat} (w D L e projection unit F : Fin m0) : Project.Formula 
   .forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ 1 0))
     (root w.succ.succ D.succ.succ L.succ.succ e.succ.succ projection.succ.succ unit.succ.succ 1 0)))
 
-certify_project_model rootGraph {m0} (w D L e projection unit F) ↔ RootGraph
-  using [object_iff, source_encoding, source_edge, root]
+infer_project_contract rootGraph {m0} (w D L e projection unit F) ↔ RootGraph
 
 model_theorem exists_root_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D L zero mul e C W projection unit : M.Carrier .set}

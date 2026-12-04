@@ -16,8 +16,7 @@ theorem step {m} {Γ : Context m} (x : Fin m)
   obtain_object [change] C := range (Fin.last m) x.castSucc from hc in Ξ : Γ
   move_facts (under · C) with [hBound => hBoundC : closed_rename, hEx => hExC : closed_rename,
     hMem => hMemC : closed_rename]
-  have htC : Derives Ξ (ReplacementPredicates.total matrix Fin.elim0 x.castSucc) := by
-    simpa only [Formula.raise, ReplacementPredicates.total_rename, empty_parameters] using under ht C
+  carry_facts Ξ via (under · C) with [ht ⇒ htC normalize [Formula.raise, ReplacementPredicates.total_rename, empty_parameters]]
   have hC : Derives Ξ C := .hyp (Or.inl rfl)
   simpa only [Formula.raise, cover_rename] using LayerRankBound.cover_from_range (Fin.last m) x.castSucc hBoundC hExC hMemC htC hC
 

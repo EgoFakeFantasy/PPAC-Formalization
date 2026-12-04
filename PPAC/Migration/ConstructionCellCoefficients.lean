@@ -22,8 +22,7 @@ def Finite (w S : M.Carrier .set) : Prop := ∃ n f,
       ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n ∧ PureKuratowski.PairMember M i x f
 
 def finite {m : Nat} (w S : Fin m) : Project.Formula 1 m :=
-  project_from Finite {m} (w S) atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
+  project_from Finite {m} (w S) atom_rules []
 
 model_formula_contract finite {m} (w S) ↔ Finite
   closed_by by

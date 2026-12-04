@@ -38,8 +38,7 @@ theorem shifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d i D I U V
     (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U)) (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w e V))
     (ht : Derives Γ (SyntaxTermSyntax.term w c e t)) (hv : Derives Γ (SyntaxVariableSyntax.code true w I t)) :
     Derives Γ ((boundValue w D I X q).iff (SyntaxRenameTermSyntax.renamed w U V c e C e t q)) := by
-  obtain_object E := successor (Fin.last m) I.castSucc
-    from (InsertExistence.exists_insert I I (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
+  obtain_object E from (InsertExistence.exists_insert I I (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw E)
   have hd1 : Derives Δ (.mem d.castSucc w.castSucc) := under hd E
   have hi1 : Derives Δ (.mem i.castSucc w.castSucc) := under hi E

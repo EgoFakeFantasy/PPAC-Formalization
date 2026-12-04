@@ -87,9 +87,7 @@ def successor {m : Nat} (w Q R top zero D mul e mark H C N mulN eN markN HN CN O
   (ConstructionPersistentProfiles.hasOldGates D N mul mulN O) (.conj (profiles w D N mul mulN O) (sizeBound
   w D N))))))
 
-certify_project_model successor {m} (w Q R top zero D mul e mark H C N mulN eN markN HN CN O) ↔ ConstructionRoundFields.Successor hM
-  using [objectFields, mapFields, ConstructionProbeOldEmbeddingSyntax.oldGraph,
-    ConstructionPersistentProfiles.hasOldGates, profiles, sizeBound]
+infer_project_contract successor {m} (w Q R top zero D mul e mark H C N mulN eN markN HN CN O) ↔ ConstructionRoundFields.Successor hM
 
 
 def mergerDone {m : Nat} (n D N mul mulN P O roots : Fin m) : Project.Formula 1 m :=
@@ -124,7 +122,6 @@ def step {m : Nat} (w Q R top zero D mul e mark H C N mulN eN markN HN CN f W G 
   (ConstructionProbeMappedPathSyntax.nodeMap f O baseW) (.conj (mapFields w Q D W mul G e unitW mark markW H
   C HL LC baseW) (.imp (profiles w D N mul mulN f) (profiles w D W mul G baseW)))))
 
-certify_project_model step {m} (w Q R top zero D mul e mark H C N mulN eN markN HN CN f W G unitW markW HL LC O baseW) ↔ ConstructionRoundStep.Step hM
-  using [successor, ConstructionProbeMappedPathSyntax.nodeMap, mapFields, profiles]
+infer_project_contract step {m} (w Q R top zero D mul e mark H C N mulN eN markN HN CN f W G unitW markW HL LC O baseW) ↔ ConstructionRoundStep.Step hM
 
 end PPAC.Migration.ConstructionRoundStepSyntax

@@ -20,7 +20,7 @@ theorem environment_subst_free {m} {Γ : Context m} (w I J R S a b c d T : Fin m
 theorem environment_subst_bound {m} {Γ : Context m} (w I J R S a b c d C : Fin m)
     (he : Derives Γ (.equal c C)) (hh : Derives Γ (IndexTermImageCodeSyntax.environment w I J R S a b c d)) :
     Derives Γ (IndexTermImageCodeSyntax.environment w I J R S a b C d) := by
-  let P := IndexTermImageCodeSyntax.environment w.castSucc I.castSucc J.castSucc R.castSucc S.castSucc a.castSucc b.castSucc (Fin.last m) d.castSucc
+  let P := raised_coords% IndexTermImageCodeSyntax.environment 1 (w I J R S a b) (Fin.last m) d.castSucc
   have e0 : P.instantiate c = IndexTermImageCodeSyntax.environment w I J R S a b c d := by
     simp only [P, Formula.instantiate, IndexTermImageCodeSyntax.environment_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have e1 : P.instantiate C = IndexTermImageCodeSyntax.environment w I J R S a b C d := by

@@ -14,11 +14,8 @@ theorem all_edges {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c u v
   apply Derives.allI
   apply Derives.allI
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)
-  have hh2 : Derives Δ (lifted w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc
-      u.castSucc.castSucc v.castSucc.castSucc g.castSucc.castSucc) := by
-    simpa only [Formula.raise, lifted_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hh)
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hw) ⇒ hw2 normalize [Formula.raise, omega_rename],
+    (Derives.rename Fin.castSucc hh) ⇒ hh2 normalize [Formula.raise, lifted_rename]]
   exact SyntaxIndexLift.edge_iff (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc)
     _ _ _ _ _ _ _ (Fin.last m).castSucc (Fin.last (m+1)) hw2 hh2
 
@@ -49,16 +46,14 @@ theorem successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c
     have hx : Derives Ξ (.ex T) := .conjR hd
     apply Derives.exE hx
     have hZ1 := ZFContext.under (ZFContext.add hZ E) T
-    have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw E) T
-    have hm1 : Derives Δ (indexMap w.castSucc r.castSucc a.castSucc c.castSucc) := by
-      simpa only [Formula.raise, indexMap_rename] using under (add (Derives.conjL hh) E) T
-    have hj1 : Derives Δ (successor j.castSucc l.castSucc) := by simpa only [Formula.raise, successor_rename] using under (add hj E) T
+    carry_facts Δ via (under · T) with [(add hw E) ⇒ hw1 normalize [Formula.raise, omega_rename],
+      (add (Derives.conjL hh) E) ⇒ hm1 normalize [Formula.raise, indexMap_rename],
+      (add hj E) ⇒ hj1 normalize [Formula.raise, successor_rename]]
     have hT : Derives Δ T := .hyp (Or.inl rfl)
     have htC := edge_target _ _ _ _ _ _ hm1 (.conjL hT)
     have htNat := StructuralListTraceOrder.member_member hZ1 _ _ _ hw1 (.conjR (.conjL hm1)) htC
     have hEq := SyntaxIndexLiftOrder.successor_injective hZ1 _ _ _ _ hw1 htNat (.conjR hT) hj1
-    have ho := GraphPointwiseSyntax.edge_subst_output _ _ _ _ hEq (.conjL hT)
-    simpa only [Formula.raise, edge_rename] using ho
+    close_raised [edge_rename] from GraphPointwiseSyntax.edge_subst_output _ _ _ _ hEq (.conjL hT)
   · apply Derives.impI
     have hv := intro_shifted r a i j k l (add hk (edge r k l)) (.hyp (Or.inl rfl)) (add hi _) (add hj _)
     exact .impE (add (.conjR he) _) (.disjR hv)

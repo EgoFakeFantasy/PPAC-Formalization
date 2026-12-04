@@ -214,14 +214,12 @@ def Indices (w D I mul q root chain graph : M.Carrier .set) : Prop :=
 def index {m : Nat} (D I mul q root chain i n : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge chain.succ i.succ 0)) (ConstructionComponentCofinal.encodedArrow D.succ I.succ mul.succ q.succ root.succ 0 n.succ)))
 
-certify_project_model index {m} (D I mul q root chain i n) ↔ Index
-  using [source_encoding, source_edge, ConstructionComponentCofinal.encodedArrow]
+infer_project_contract index {m} (D I mul q root chain i n) ↔ Index
 
 def alignment {m : Nat} (D I mul q root chain pi i n : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge chain.succ.succ i.succ.succ 1)) (.conj (ForcingComponentMove.move D.succ.succ I.succ.succ mul.succ.succ q.succ.succ pi.succ.succ 1 0) (ConstructionComponentCofinal.encodedArrow D.succ.succ I.succ.succ mul.succ.succ q.succ.succ root.succ.succ 0 n.succ.succ)))))
 
-certify_project_model alignment {m} (D I mul q root chain pi i n) ↔ Alignment
-  using [source_encoding, source_edge, ForcingComponentMove.move, ConstructionComponentCofinal.encodedArrow]
+infer_project_contract alignment {m} (D I mul q root chain pi i n) ↔ Alignment
 
 theorem exists_indices (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul e q zero root vertices chain : M.Carrier .set}

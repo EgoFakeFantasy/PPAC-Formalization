@@ -17,10 +17,8 @@ def gate {m : Nat} (w D S zero mul A W G q s g : Fin m) : Project.Formula 1 m :=
   (ConstructionBaseMonoid.divides W.succ G.succ q.succ 0)) (.neg (headSome w.succ D.succ S.succ 0 s.succ)))
   (headDiv w.succ D.succ S.succ zero.succ mul.succ A.succ g.succ 0))))
 
-certify_project_model headSome {m} (w D S q s) ↔ HeadSome
-  using [cons]
+infer_project_contract headSome {m} (w D S q s) ↔ HeadSome
 
-certify_project_model gate {m} (w D S zero mul A W G q s g) ↔ Gate
-  using [object_iff, source_encoding, project_source_rule ConstructionBaseMonoid.divides, headSome, headDiv]
+infer_project_contract gate {m} (w D S zero mul A W G q s g) ↔ Gate
 
 end PPAC.Migration.ConstructionProbeGatesSyntax

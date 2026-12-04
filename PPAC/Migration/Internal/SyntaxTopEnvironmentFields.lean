@@ -73,7 +73,7 @@ theorem instantiate_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a 
   have hZk := ZFContext.under hZ D
   move_facts (under · D) with [hw => hwk, hi => hik : empty_rename]
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have ho := instantiate_data_zero hZk w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc f.castSucc g.castSucc (Fin.last m) i.castSucc q.castSucc hwk hD hik
+  have ho := raised_coords% (instantiate_data_zero hZk) 1 (w a b A t f g) (Fin.last m) i.castSucc q.castSucc hwk hD hik
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, edge_rename]) ho
 
 theorem instantiate_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A t f g i j q : Fin m)
@@ -88,7 +88,7 @@ theorem instantiate_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a
   have hjk : Derives Δ (Formula.mem j.castSucc a.castSucc) := of_eq (by simp only [Formula.raise, Formula.rename]) (under hj D)
   have hik : Derives Δ (successor i.castSucc j.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (under hi D)
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have ho := instantiate_data_bound hZk w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc f.castSucc g.castSucc (Fin.last m) i.castSucc j.castSucc q.castSucc hwk hD hjk hik
+  have ho := raised_coords% (instantiate_data_bound hZk) 1 (w a b A t f g) (Fin.last m) i.castSucc j.castSucc q.castSucc hwk hD hjk hik
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, edge_rename, SyntaxVariableSyntax.code_rename]) ho
 
 theorem instantiate_free {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A t f g i q : Fin m)
@@ -101,7 +101,7 @@ theorem instantiate_free {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a 
   have hZk := ZFContext.under hZ D
   have hik : Derives Δ (Formula.mem i.castSucc b.castSucc) := of_eq (by simp only [Formula.raise, Formula.rename]) (under hi D)
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have ho := instantiate_data_free hZk w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc f.castSucc g.castSucc (Fin.last m) i.castSucc q.castSucc hD hik
+  have ho := raised_coords% (instantiate_data_free hZk) 1 (w a b A t f g) (Fin.last m) i.castSucc q.castSucc hD hik
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, edge_rename, SyntaxVariableSyntax.code_rename]) ho
 
 theorem abstract_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B f g i q : Fin m)
@@ -115,7 +115,7 @@ theorem abstract_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A
   have hwk : Derives Δ (omega w.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxAtomLogic.under_three hw D)
   have hik : Derives Δ (empty i.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, empty_rename]) (SyntaxAtomLogic.under_three hi D)
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have ho := abstract_data_zero hZk w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc B.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc g.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) i.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc hwk hD hik
+  have ho := raised_coords% (abstract_data_zero hZk) 3 (w a b A B f g) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) i.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc hwk hD hik
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, edge_rename, SyntaxVariableSyntax.code_rename]) ho
 
 theorem abstract_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B f g i j q : Fin m)
@@ -129,7 +129,7 @@ theorem abstract_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b 
   have hik : Derives Δ (Formula.mem i.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, Formula.rename]) (SyntaxAtomLogic.under_three hi D)
   have hjk : Derives Δ (successor j.castSucc.castSucc.castSucc i.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (SyntaxAtomLogic.under_three hj D)
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have ho := abstract_data_bound hZk w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc B.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc g.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) i.castSucc.castSucc.castSucc j.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc hD hik hjk
+  have ho := raised_coords% (abstract_data_bound hZk) 3 (w a b A B f g) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) i.castSucc.castSucc.castSucc j.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc hD hik hjk
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, edge_rename, SyntaxVariableSyntax.code_rename]) ho
 
 theorem abstract_free {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B f g i j q : Fin m)
@@ -144,7 +144,7 @@ theorem abstract_free {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A
   have hjk : Derives Δ (Formula.mem j.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, Formula.rename]) (SyntaxAtomLogic.under_three hj D)
   have hik : Derives Δ (successor i.castSucc.castSucc.castSucc j.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (SyntaxAtomLogic.under_three hi D)
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have ho := abstract_data_free hZk w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc B.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc g.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) i.castSucc.castSucc.castSucc j.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc hwk hD hjk hik
+  have ho := raised_coords% (abstract_data_free hZk) 3 (w a b A B f g) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) i.castSucc.castSucc.castSucc j.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc hwk hD hjk hik
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, edge_rename, SyntaxVariableSyntax.code_rename]) ho
 
 end PPAC.Migration.Internal.SyntaxTopEnvironmentFields

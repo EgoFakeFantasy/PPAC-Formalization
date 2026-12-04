@@ -88,15 +88,11 @@ theorem constant_node (hM : FirstOrder.Theory.Models M nativeZF) {w D mul e zero
     exact ⟨e,e,(hConst i e).mpr ⟨hi,rfl⟩,hm.1.1,hp⟩
 
 
-project_model wellFormed {m} (n D P) ↔ WellFormed
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
-  using [kuratowski_code]
+infer_project_model wellFormed {m} (n D P) ↔ WellFormed
 
 
 def element {m : Nat} (w D mul e zero one q : Fin m) : Project.Formula 1 m :=
-  project_from Element {m} (w D mul e zero one q) atom_rules [
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
+  project_from Element {m} (w D mul e zero one q) atom_rules []
 
 certify_project_model element {m} (w D mul e zero one q) ↔ Element
   using [ConstructionRequestSchedule.probeCode, ConstructionRequestSchedule.mergerCode, extensional_eq,
@@ -108,15 +104,13 @@ def carrier {m : Nat} (w D mul e zero one Requests : Fin m) : Project.Formula 1 
   (.forallE (.iff (.mem (.bound (0 : Fin (m+1))) (.bound Requests.succ)) (element w.succ D.succ mul.succ
   e.succ zero.succ one.succ (0 : Fin (m+1)))))
 
-certify_project_model carrier {m} (w D mul e zero one Requests) ↔ Carrier
-  using [object_iff, element]
+infer_project_contract carrier {m} (w D mul e zero one Requests) ↔ Carrier
 
 
 def constantNode {m : Nat} (w e node : Fin m) : Project.Formula 1 m :=
   project_from ConstantNode {m} (w e node) atom_rules []
 
-certify_project_model constantNode {m} (w e node) ↔ ConstantNode
-  using [object_iff, source_encoding, source_edge, extensional_eq]
+infer_project_contract constantNode {m} (w e node) ↔ ConstantNode
 
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set}
@@ -181,9 +175,7 @@ model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
       ∀ other, Carrier w D mul e zero one other → other = Requests := by
   obtain ⟨Requests,hR⟩ := exists_carrier hM hw D mul e zero one
   obtain ⟨node,hNode,hConst,hPath⟩ := constant_node hM hm hzw
-  obtain ⟨s,hs⟩ := KuratowskiZF.exists_code hM mark node
-  obtain ⟨t,ht⟩ := KuratowskiZF.exists_code hM e s
-  obtain ⟨q0,hq0⟩ := KuratowskiZF.exists_code hM zero t
+  obtain_pair_codes hM [s hs := mark node, t ht := e s, q0 hq0 := zero t]
   have hCode : ProbeCode zero e mark node q0 := ⟨t,s,hq0,ht,hs⟩
   exact ⟨Requests,node,q0,hR,hNode,hConst,hPath,hCode,
     (hR q0).mpr (Or.inl ⟨e,mark,node,hCode,hmark,hne,hPath⟩),ConstructionRequestSchedule.zero_ne_one hz hone,

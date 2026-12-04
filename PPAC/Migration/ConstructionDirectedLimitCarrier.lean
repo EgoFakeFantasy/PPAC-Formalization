@@ -25,8 +25,7 @@ def representatives {m : Nat} (J Domains C : Fin m) : Project.Formula 1 m :=
     (.conj (atStage J.succ.succ.succ Domains.succ.succ.succ 1 0)
       (PureKuratowskiProject.code (.bound 2) (.bound 1) (.bound 0))))))
 
-certify_project_model representatives {m} (J Domains C) ↔ Representatives
-  using [object_iff, atStage, kuratowski_code]
+infer_project_contract representatives {m} (J Domains C) ↔ Representatives
 
 theorem exists_representatives (hM : FirstOrder.Theory.Models M nativeZF) (J Domains : M.Carrier .set) :
     ∃ C, Representatives J Domains C := by
@@ -75,11 +74,8 @@ theorem related_trans {J E Domains F p q r : M.Carrier .set}
   obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
   exact ⟨i,x,k,z,hp,hr,meets_trans hE hT hxy hyz⟩
 
-project_model related {m} (J E Domains F p q) ↔ Related
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0])),
-    Meets ↦ (model_args% meets)]
-  using [kuratowski_code, meets]
+infer_project_model related {m} (J E Domains F p q) ↔ Related
+  atom_rules [Meets ↦ (model_args% meets)]
 
 def Class (J E Domains F C p c : M.Carrier .set) : Prop := ∀ q,
   (Project.FirstOrderSemantics.reduct M).mem q c ↔
@@ -89,8 +85,7 @@ def eqClass {m : Nat} (J E Domains F C p c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound C.succ)) (related J.succ E.succ Domains.succ F.succ p.succ 0)))
 
-certify_project_model eqClass {m} (J E Domains F C p c) ↔ Class
-  using [object_iff, related]
+infer_project_contract eqClass {m} (J E Domains F C p c) ↔ Class
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) (J E Domains F C p : M.Carrier .set) :
     ∃ c, Class J E Domains F C p c := by
@@ -180,8 +175,7 @@ theorem related_codes_iff {J E Domains F p q i x j y : M.Carrier .set}
     Related J E Domains F p q ↔ Meets J E Domains F i x j y := by
   constructor
   · rintro ⟨i',x',j',y',hp',hq',h⟩
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
+    identify_pair_codes [hp hp', hq hq']
     exact h
   · exact fun h => ⟨i,x,j,y,hp,hq,h⟩
 
@@ -359,13 +353,11 @@ def carrier {m : Nat} (J E Domains F C L : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound L.succ)) (.existsE (.conj (.mem (.bound 0) (.bound C.succ.succ))
     (eqClass J.succ.succ E.succ.succ Domains.succ.succ F.succ.succ C.succ.succ 0 1)))))
 
-certify_project_model carrier {m} (J E Domains F C L) ↔ Carrier
-  using [object_iff, eqClass]
+infer_project_contract carrier {m} (J E Domains F C L) ↔ Carrier
 
 def projectionGraph {m : Nat} (J E Domains F C projection : Fin m) : Project.Formula 1 m :=
   project_from Projection {m} (J E Domains F C projection) atom_rules [Class ↦ (model_args% eqClass)]
 
-certify_project_model projectionGraph {m} (J E Domains F C projection) ↔ Projection
-  using [object_iff, source_encoding, source_edge, eqClass]
+infer_project_contract projectionGraph {m} (J E Domains F C projection) ↔ Projection
 
 end PPAC.Migration.ConstructionDirectedLimitCarrier

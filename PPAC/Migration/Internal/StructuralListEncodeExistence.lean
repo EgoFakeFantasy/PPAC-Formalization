@@ -20,6 +20,5 @@ theorem exists_encoding {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l
   have hz2 : Derives Δ (empty (Fin.last m).castSucc) := by simpa only [Z, Formula.raise, empty_rename] using under (.conjR hZv) N
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   have hfields := StructuralListEncodeGraph.fields_from_zero hZ2 _ _ _ _ _ hw2 hf2 (under (under hl Z) N) hz2 (.conjR hN)
-  have hout := intro_encoding _ _ _ _ (.conjL (.conjL hN)) (.conjR (.conjL hN)) hfields
-  simpa only [Formula.raise, existsEncoding_rename] using hout
+  close_raised [existsEncoding_rename] from intro_encoding _ _ _ _ (.conjL (.conjL hN)) (.conjR (.conjL hN)) hfields
 end PPAC.Migration.Internal.StructuralListEncodeExistence

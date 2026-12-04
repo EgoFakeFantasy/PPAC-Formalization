@@ -139,13 +139,8 @@ private theorem free_index {m} {Γ : Context m} {w z b A B t I J R S L M K H x u
   have hE1 : Derives Δ2 E1 := .hyp (Or.inl rfl)
   have h2 := h1.in_body E1
   have hi2 : Derives Δ2 (.mem i.castSucc.castSucc b.castSucc.castSucc) := SourceLogic.under (SourceLogic.under hi E0) E1
-  have hx2 : Derives Δ2 (SyntaxVariableSyntax.code false w.castSucc.castSucc i.castSucc.castSucc x.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxVariableSyntax.code_rename])
-    (SourceLogic.under (SourceLogic.under hx E0) E1)
-  have hg : Derives Δ2 ((SyntaxMapCodeSyntax.encoded w.castSucc.castSucc (Fin.last m).castSucc b.castSucc.castSucc B.castSucc.castSucc J.castSucc.castSucc).conj
-    (SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc b.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc)) :=
-    of_eq (by simp only [E0, Formula.raise, Formula.rename, SyntaxMapCodeSyntax.encoded_rename,
-      SyntaxFreeShiftSyntax.shiftMap_rename]) (SourceLogic.under hE0 E1)
+  carry_facts Δ2 via (SourceLogic.under · E1) with [(SourceLogic.under hx E0) ⇒ hx2 normalize [Formula.raise, SyntaxVariableSyntax.code_rename] ,
+    hE0 ⇒ hg normalize [E0, Formula.raise, Formula.rename, SyntaxMapCodeSyntax.encoded_rename, SyntaxFreeShiftSyntax.shiftMap_rename]]
   have edge := Derives.impE (.conjR (SyntaxFreeShiftGraph.edge_iff b.castSucc.castSucc (Fin.last m).castSucc
     i.castSucc.castSucc (Fin.last (m+1)) (SyntaxFreeShiftGraph.to_graph _ _ _ _ (.conjR hg)))) (.conjI hi2 hE1)
   have hj := SyntaxIndexMapSyntax.edge_target w.castSucc.castSucc (Fin.last m).castSucc b.castSucc.castSucc B.castSucc.castSucc
@@ -206,30 +201,15 @@ theorem term_diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (ForcingTermDiagram.diagram w (four A A z A) (four b B B b)
       (four R L K R3) (four S M H S3)) := by
   apply OriginalUniversalBlock.intro_many 5
-  assume_object P : (ForcingTermDiagram.step (old 5 w) (four (old 5 A) (old 5 A) (old 5 z) (old 5 A))
-      (four (old 5 b) (old 5 B) (old 5 B) (old 5 b)) (four (old 5 R) (old 5 L) (old 5 K) (old 5 R3))
-      (four (old 5 S) (old 5 M) (old 5 H) (old 5 S3)) 0 (slot 5 0) (slot 5 1)).conj
-    ((ForcingTermDiagram.step (old 5 w) (four (old 5 A) (old 5 A) (old 5 z) (old 5 A))
-      (four (old 5 b) (old 5 B) (old 5 B) (old 5 b)) (four (old 5 R) (old 5 L) (old 5 K) (old 5 R3))
-      (four (old 5 S) (old 5 M) (old 5 H) (old 5 S3)) 1 (slot 5 1) (slot 5 2)).conj
-      ((ForcingTermDiagram.step (old 5 w) (four (old 5 A) (old 5 A) (old 5 z) (old 5 A))
-      (four (old 5 b) (old 5 B) (old 5 B) (old 5 b)) (four (old 5 R) (old 5 L) (old 5 K) (old 5 R3))
-      (four (old 5 S) (old 5 M) (old 5 H) (old 5 S3)) 2 (slot 5 2) (slot 5 3)).conj
-        (ForcingTermDiagram.step (old 5 w) (four (old 5 A) (old 5 A) (old 5 z) (old 5 A))
-      (four (old 5 b) (old 5 B) (old 5 B) (old 5 b)) (four (old 5 R) (old 5 L) (old 5 K) (old 5 R3))
-      (four (old 5 S) (old 5 M) (old 5 H) (old 5 S3)) 3 (slot 5 0) (slot 5 4))))
-    in_context Δ := (raisedContext 5 Γ) with_fact hP
+  assume_object P in_context Δ with_fact hP
   have hf5 := of_eq (frame_rename w z b A B t I J R S L M K H (old 5)) (HornBinderRules.under_body 5 hf P)
   have hZ5 := HornBinderRules.zf_body 5 hZ P
-  have h0 : Derives Δ (path (old 5 w) (old 5 z) (old 5 b) (old 5 A) (old 5 B)
-    (old 5 R) (old 5 S) (old 5 L) (old 5 M) (old 5 K) (old 5 H)
+  have h0 : Derives Δ (mapped_coords% path [old 5] (w z b A B R S L M K H)
     (slot 5 0) (slot 5 1) (slot 5 2) (slot 5 3)) :=
     .conjI (.conjL hP) (.conjI (.conjL (.conjR hP)) (.conjL (.conjR (.conjR hP))))
-  have eq0 := term hZ5 (old 5 w) (old 5 z) (old 5 b) (old 5 A) (old 5 B) (old 5 t)
-    (old 5 I) (old 5 J) (old 5 R) (old 5 S) (old 5 L) (old 5 M) (old 5 K) (old 5 H)
+  have eq0 := mapped_coords% (term hZ5) [old 5] (w z b A B t I J R S L M K H)
     (slot 5 0) (slot 5 1) (slot 5 2) (slot 5 3) hf5 h0
-  have id0 := ForcingBinderFormula.identity_term_output hZ5 (old 5 w) (old 5 A) (old 5 b)
-    (old 5 I) (old 5 J3) (old 5 R3) (old 5 S3) (slot 5 0) (slot 5 4)
+  have id0 := mapped_coords% (ForcingBinderFormula.identity_term_output hZ5) [old 5] (w A b I J3 R3 S3) (slot 5 0) (slot 5 4)
     (.conjL hf5) (.conjL (.conjR (.conjR (.conjR (.conjR hf5)))))
     (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w b J3 (old 5)) (HornBinderRules.under_body 5 hj P))
     (of_eq (IndexTermImageCodeSyntax.environment_rename w I J3 R3 S3 A b A b (old 5)) (HornBinderRules.under_body 5 he P))
@@ -430,14 +410,12 @@ theorem derive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z b A B t F 
     .conjI (.conjI hzN hbN) (.conjI ha (.conjR weakInput))
   have ht := SyntaxTopFormulaTyping.instantiate_target_type w z B A t U V inst
   have he := SyntaxTopFormulaExistence.abstract_exists hZ w z b A B V hw (.conjI hEnv ht)
-  obtain_object hE : E := SyntaxTopFormulaSyntax.abstracted w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc V.castSucc (Fin.last m)
-    from he in Δ : Γ
+  obtain_object hE : E from he in Δ : Γ
   have hi1 := of_eq (input_rename w z b A B t F U V Fin.castSucc) (SourceLogic.under hi E)
   have eq := from_operations (ZFContext.under hZ E) w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc t.castSucc
     F.castSucc U.castSucc V.castSucc (Fin.last m)
-    (with_abstract w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc t.castSucc F.castSucc U.castSucc V.castSucc (Fin.last m) hi1 hE)
-  let P := SyntaxTopFormulaSyntax.abstracted w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc
-    A.castSucc.castSucc B.castSucc.castSucc V.castSucc.castSucc (Fin.last (m+1))
+    (raised_coords% with_abstract 1 (w z b A B t F U V) (Fin.last m) hi1 hE)
+  let P := raised_coords% SyntaxTopFormulaSyntax.abstracted 2 (w z b A B V) (Fin.last (m+1))
   exact of_eq (by simp only [P, Formula.raise, Formula.instantiate, SyntaxTopFormulaSyntax.abstracted_rename,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
     (.eqSubst P eq (of_eq (by simp only [P, Formula.instantiate, SyntaxTopFormulaSyntax.abstracted_rename,

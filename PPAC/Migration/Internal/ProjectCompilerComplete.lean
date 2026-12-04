@@ -41,7 +41,8 @@ theorem output_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n b f
 theorem output_exists_without_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n b f : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (ProjectSourceCodeSyntax.sourceCode w n b f)) :
     Derives Γ (existsOutput w n b) := by
-  obtain_object hZ0 : Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m)) from (.conjL (.conjL hw)) in Δ : Γ
+  obtain_object hZ0 : Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
+    from (.conjL (.conjL hw)) in Δ : Γ
   move_facts (under · Z) with [hw => hw1, hc => hc1]
   exact of_eq (existsOutput_rename w n b Fin.castSucc).symm
     (output_exists (ZFContext.under hZ Z) w.castSucc n.castSucc b.castSucc f.castSucc (Fin.last m) hw1 (.conjR hZ0) hc1)

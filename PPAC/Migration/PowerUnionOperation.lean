@@ -12,13 +12,11 @@ theorem exists_operation {m} {Γ : Context m} (a h : Fin m)
     (hf : Derives Γ (functionOn h a)) : Derives Γ (existsOperation a h) := by
   have hex := PowerValueCollection.exists_range h a he hp hr hf
   obtain_object [change] C := PowerValueSyntax.range (Fin.last m) a.castSucc h.castSucc from hex in Γc : Γ
-  have huC : Derives Γc (Source.SetLanguage.union.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hu C
+  carry_facts Γc via (under · C) with [hu ⇒ huC : (Source.SetLanguage.union.rename Fin.elim0) by_simp [Formula.raise, closed_rename]]
   have hC : Derives Γc C := .hyp (Or.inl rfl)
   have hy := union_instance (Fin.last m) huC
   obtain_object [change] Y := unionOf (Fin.last (m+1)) (Fin.last m).castSucc from hy in Ξ : Γc
-  have hCY : Derives Ξ (PowerValueSyntax.range (Fin.last m).castSucc a.castSucc.castSucc h.castSucc.castSucc) := by
-    simpa only [Formula.raise, C, PowerValueSyntax.range_rename] using under hC Y
+  carry_facts Ξ via (under · Y) with [hC ⇒ hCY normalize [Formula.raise, C, PowerValueSyntax.range_rename]]
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have hop := intro_operation (Fin.last m).castSucc a.castSucc.castSucc h.castSucc.castSucc (Fin.last (m+1)) hCY hY
   have hout : Derives Ξ (existsOperation a.castSucc.castSucc h.castSucc.castSucc) := by
@@ -38,11 +36,8 @@ theorem unique {m} {Γ : Context m} (a h y z : Fin m)
   let Ξ := Context.add D (Context.image Formula.raise Γc)
   change Derives Γc (.ex D) at hzC
   apply Derives.exE (p := D) hzC
-  have heD : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under heC D
-  have hCD : Derives Ξ ((PowerValueSyntax.range (Fin.last m).castSucc a.castSucc.castSucc h.castSucc.castSucc).conj
-      (unionOf y.castSucc.castSucc (Fin.last m).castSucc)) := by
-    simpa only [Formula.raise, C, Formula.rename, PowerValueSyntax.range_rename, unionOf_rename] using under hC D
+  carry_facts Ξ via (under · D) with [heC ⇒ heD : (Source.SetLanguage.extensionality.rename Fin.elim0) by_simp [Formula.raise, closed_rename],
+    hC ⇒ hCD normalize [Formula.raise, C, Formula.rename, PowerValueSyntax.range_rename, unionOf_rename]]
   have hD : Derives Ξ D := .hyp (Or.inl rfl)
   have hEq := PowerValueCollection.range_unique (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc h.castSucc.castSucc
     heD (.conjL hCD) (.conjL hD)

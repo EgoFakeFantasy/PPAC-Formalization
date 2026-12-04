@@ -17,10 +17,7 @@ set_option maxHeartbeats 8000000
 def Domain (w D chain H G N K C B lo hi det S P : M.Carrier .set) : Prop := ∀ p,
   (Project.FirstOrderSemantics.reduct M).mem p P ↔ Condition S w p ∧ ConstructionGermGoodDense.Good w D chain H G N K C B lo hi det p
 
-project_model domain {m} (w D chain H G N K C B lo hi det S P) ↔ Domain
-  atom_rules []
-  using [object_iff, source_encoding, project_source_rule ForcingCohenConditions.condition,
-    ConstructionGermGoodDense.good]
+infer_project_model domain {m} (w D chain H G N K C B lo hi det S P) ↔ Domain
 
 theorem exists_domain (hM : FirstOrder.Theory.Models M nativeZF) (w D chain H G N K C B lo hi det S : M.Carrier .set) :
     ∃ P, Domain w D chain H G N K C B lo hi det S P := by
@@ -41,8 +38,6 @@ def Selector (w D chain H G N K C B lo hi det order S P f : M.Carrier .set) : Pr
     PureKuratowski.PairMember M p c f ↔ Condition S w p ∧ Selected w D chain H G N K C B lo hi det order p c
 
 project_model selector {m} (w D chain H G N K C B lo hi det order S P f) ↔ Selector
-  atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
   using [closure_rule (ProjectSyntax.freeClosed), object_iff, domain, ConstructionGermSelected.selected,
     interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)),
     project_source_rule ForcingSupportSize.mapsTo, project_source_rule ForcingCohenConditions.condition,

@@ -64,6 +64,5 @@ theorem at_element {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fi
   have hh := BoundedInduction.induction_on_set p (paramsUp ρ) (Fin.last m) hsB hfB
     (bounded_progressive p (paramsUp ρ) (Fin.last m) (.conjR hB) hpB)
   have hb := below_from_cover p (paramsUp ρ) (Fin.last m) a.castSucc (.conjL hB) hh
-  have hr := Derives.impE (progressive_at p (paramsUp ρ) a.castSucc hpB) hb
-  simpa only [Formula.raise, pred_rename] using hr
+  close_raised [pred_rename] from Derives.impE (progressive_at p (paramsUp ρ) a.castSucc hpB) hb
 end PPAC.Migration.SetInductionLogic

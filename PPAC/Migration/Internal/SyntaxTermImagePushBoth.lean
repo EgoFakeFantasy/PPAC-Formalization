@@ -30,16 +30,15 @@ theorem exists_both {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S c d
     (hw : Derives Γ (omega w)) (hm : Derives Γ (SyntaxIndexMapSyntax.maps w R S c d C D))
     (hi : Derives Γ (SyntaxTermImageSyntax.maps w r s a b c d)) :
     Derives Γ (existsBoth w R S c d C D r s a b) := by
-  obtain_object G := pushed w.castSucc R.castSucc S.castSucc c.castSucc d.castSucc C.castSucc D.castSucc r.castSucc a.castSucc (Fin.last m)
-    from (SyntaxTermImagePushGraph.exists_push hZ w R S c d C D r a hw (.conjL hi) hm) in Ξ : Γ
+  obtain_object G from (SyntaxTermImagePushGraph.exists_push hZ w R S c d C D r a hw (.conjL hi) hm) in Ξ : Γ
   move_facts (under · G) with [hw => hw1, hm => hm1 : SyntaxIndexMapSyntax.maps_rename]
   have hs1 : Derives Ξ (imageMap w.castSucc s.castSucc b.castSucc c.castSucc d.castSucc) := of_eq (imageMap_rename w s b c d Fin.castSucc) (under (.conjR hi) G)
-  obtain_object H := pushed w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc C.castSucc.castSucc D.castSucc.castSucc s.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))
+  obtain_object H := raised_coords% pushed 2 (w R S c d C D s b) (Fin.last (m+1))
     from (SyntaxTermImagePushGraph.exists_push (ZFContext.under hZ G) w.castSucc R.castSucc S.castSucc c.castSucc d.castSucc C.castSucc D.castSucc s.castSucc b.castSucc hw1 hs1 hm1) in Δ : Ξ
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
-  have hg2 : Derives Δ (pushed w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc C.castSucc.castSucc D.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc) := of_eq (by simp only [G, Formula.raise, pushed_rename]) (under hG H)
+  have hg2 : Derives Δ (raised_coords% pushed 2 (w R S c d C D r a) (Fin.last m).castSucc) := of_eq (by simp only [G, Formula.raise, pushed_rename]) (under hG H)
   have hH : Derives Δ H := .hyp (Or.inl rfl)
-  have ho := intro_exists w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc C.castSucc.castSucc D.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (.conjI hg2 hH)
+  have ho := raised_coords% intro_exists 2 (w R S c d C D r s a b) (Fin.last m).castSucc (Fin.last (m+1)) (.conjI hg2 hH)
   exact of_eq (by simp only [Formula.raise, existsBoth_rename]) ho
 
 theorem target_maps {m} {Γ : Context m} (w R S c d C D r s a b g h : Fin m)

@@ -98,8 +98,7 @@ certify_project_model value {m} (f p mulN i x v) ↔ Value
 def copyValue {m : Nat} (projection f p mulN c v : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ 1 0 c.succ.succ)) (value f.succ.succ p.succ.succ mulN.succ.succ 1 0 v.succ.succ)))
 
-certify_project_model copyValue {m} (projection f p mulN c v) ↔ CopyValue
-  using [source_encoding, project_source_rule ForcingDiagramOrder.product, value]
+infer_project_contract copyValue {m} (projection f p mulN c v) ↔ CopyValue
 
 /-- Construct the interpretation of the actual quotient; no representatives
 are chosen and no external quotient or choice function is introduced. -/

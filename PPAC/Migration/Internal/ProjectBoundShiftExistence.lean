@@ -9,10 +9,9 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i x : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxVariableSyntax.code true w i x)) : Derives Γ (existsOutput w x) := by
   have hi := SyntaxVariableDecode.index_natural true w i x hc
-  obtain_object J := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) i.castSucc)
+  obtain_object hJ : J := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) i.castSucc)
     from (Derives.impE (OmegaSyntax.step_at w i (.conjL hw)) hi) in Δ : Γ
   have hZ1 := ZFContext.under hZ J
-  have hJ : Derives Δ J := .hyp (Or.inl rfl)
   move_facts (under · J) with [hw => hw1, hc => hc1 : SyntaxVariableSyntax.code_rename]
   let Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
     (SyntaxVariableSyntax.code true w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
@@ -25,8 +24,7 @@ theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i x : Fin 
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have hs := intro_shifted w.castSucc.castSucc x.castSucc.castSucc (Fin.last (m+1)) i.castSucc.castSucc (Fin.last m).castSucc
     (.conjI hc2 (.conjI (.conjR hJ2) (.conjR hY)))
-  have ho := intro_exists w.castSucc.castSucc x.castSucc.castSucc (Fin.last (m+1)) (.conjL hY) hs
-  exact of_eq (by simp only [Formula.raise, existsOutput_rename]) ho
+  close_raised [existsOutput_rename] using intro_exists w.castSucc.castSucc x.castSucc.castSucc (Fin.last (m+1)) (.conjL hY) hs
 
 theorem exists_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b x : Fin m)
     (hw : Derives Γ (omega w)) (hx : Derives Γ (SyntaxTermSyntax.branch true w b x)) : Derives Γ (existsOutput w x) := by

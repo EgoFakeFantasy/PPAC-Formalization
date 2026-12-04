@@ -74,9 +74,6 @@ model_theorem exists_value ⟪constructibleOrderModel⟫
     ⟨raw,W,G,unitW,markW,HL,LC,O,baseW,roots,Out,identity,NewDomains,NewOut,hExt,hRaw,hGraph,hOut,hSelf,hPack⟩
   exact ⟨output,hV,fun other hOther => value_unique hM hOrder hOther hV⟩
 
-project_model value {m} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins next output) ↔ Value hM
-  atom_rules []
-  using [ConstructionTowerSuccessor.extended, ConstructionRoundSelection.pack, ConstructionTowerSuccessor.graph,
-    ConstructionDirectedWeightData.weightFamily, ConstructionTowerSuccessor.selfExtension]
+infer_project_model value {m} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins next output) ↔ Value hM
 
 end PPAC.Migration.ConstructionTowerCanonicalSuccessor

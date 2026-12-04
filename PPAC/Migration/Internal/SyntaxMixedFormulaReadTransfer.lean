@@ -20,9 +20,9 @@ theorem advanced_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h D x 
   have hD4 : Derives Δ (ordinal D.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [ordinal_rename]) (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hD))))
   have hx4 : Derives Δ (.mem x.castSucc.castSucc.castSucc.castSucc D.castSucc.castSucc.castSucc.castSucc) := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hx)))
   have hg4 : Derives Δ (SyntaxMixedFormulaRecursionSyntax.graph w.castSucc.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc.castSucc D.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [SyntaxMixedFormulaRecursionSyntax.graph_rename]) (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hg))))
-  exact conj_congr (SyntaxTypeLocalTransfer.iff_refl (SyntaxCodedMixedBinderSyntax.lifted w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc
+  exact conj_congr (SyntaxTypeLocalTransfer.iff_refl (raised_coords% SyntaxCodedMixedBinderSyntax.lifted 4 (w r s a b c d)
       (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))))
-    (SyntaxMixedFormulaJudgment.read_iff hZ4 w.castSucc.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc.castSucc D.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
+    (raised_coords% (SyntaxMixedFormulaJudgment.read_iff hZ4) 4 (w h D x) (Fin.last (m+2)).castSucc (Fin.last (m+3))
       (Fin.last m).castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc hD4 hx4 hg4)
 
 theorem check_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (advance : Bool) (w h D x r s a b c d q : Fin m)

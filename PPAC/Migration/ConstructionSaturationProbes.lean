@@ -54,9 +54,8 @@ theorem probes (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨eqW,eqG,eqUnit,eqMark,eqH,eqC,eqO,eqRequests,_⟩ :=
     ConstructionRoundSelection.pack_injective hPack hSavedPack
   subst W' G' unitW' markW' HW' CW' O' Requests'
-  obtain ⟨pairBN,hPairBN⟩ := KuratowskiZF.exists_code hM b0 node0
-  obtain ⟨pairA,hPairA⟩ := KuratowskiZF.exists_code hM a0 pairBN
-  obtain ⟨request,hCodeReq⟩ := KuratowskiZF.exists_code hM zero pairA
+  obtain_pair_codes hM [pairBN hPairBN := b0 node0, pairA hPairA := a0 pairBN,
+    request hCodeReq := zero pairA]
   have hCode : ConstructionRequestSchedule.ProbeCode zero a0 b0 node0 request :=
     ⟨pairA,pairBN,hCodeReq,hPairA,hPairBN⟩
   have hRequest := (hRequests request).mpr (Or.inl ⟨a0,b0,node0,hCode,hb0,hb0ne,hPath0⟩)
@@ -181,9 +180,7 @@ def probesF {m : Nat} (w K N mul mark a b node : Fin m) : Project.Formula 1 m :=
 
 
 def allProbes {m : Nat} (w K zero history kappa : Fin m) : Project.Formula 1 m :=
-  project_from AllProbes {m} (w K zero history kappa) atom_rules [
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0]))),
-    Probes ↦ (model_args% probesF)]
+  project_from AllProbes {m} (w K zero history kappa) atom_rules [Probes ↦ (model_args% probesF)]
 
 
 

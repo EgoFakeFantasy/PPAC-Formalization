@@ -59,9 +59,7 @@ theorem lower_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p 
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ L) R
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw L) R
   have hL : Derives Ξ L := .hyp (Or.inl rfl)
-  have hL2 : Derives Δ ((product w.castSucc.castSucc b.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc).conj
-      (sum w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc p.castSucc.castSucc)) := by
-    simpa only [L, lowerWitness, Formula.raise, Formula.rename, product_rename, sum_rename] using under hL R
+  carry_facts Δ via (under · R) with [hL ⇒ hL2 normalize [L, lowerWitness, Formula.raise, Formula.rename, product_rename, sum_rename]]
   have hR : Derives Δ R := .hyp (Or.inl rfl)
   exact lower_value_unique hZ2 _ _ _ _ _ _ _ hw2 (under (under ha L) R) (under (under hb L) R) (.conjL hL2) (.conjL hR) (.conjR hL2) (.conjR hR)
 
@@ -71,11 +69,10 @@ theorem upper_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p 
   let U := upperWitness w a b p
   let Ξ := Context.add U (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_upper w a b p _ hp
-  have hr2 : Derives Ξ (upper w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc r.castSucc.castSucc) := by
-    simpa only [Formula.raise, upper_rename] using OrderedPairElimination.under_two hr U
-  let V := upperWitness w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc r.castSucc.castSucc
+  carry_facts Ξ via (OrderedPairElimination.under_two · U) with [hr ⇒ hr2 normalize [Formula.raise, upper_rename]]
+  let V := raised_coords% upperWitness 2 (w a b r)
   let Δ := Context.add V (Context.image Formula.raise (Context.image Formula.raise Ξ))
-  apply eliminate_upper w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc r.castSucc.castSucc _ hr2
+  apply raised_coords% eliminate_upper 2 (w a b r) _ hr2
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise.raise.raise :=
     OrderedPairElimination.under_two (OrderedPairElimination.under_two h U) V
   have hZ4 : ZFContext.Evidence Δ := ZFContext.under_two (ZFContext.under_two hZ U) V

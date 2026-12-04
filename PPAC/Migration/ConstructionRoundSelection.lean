@@ -25,14 +25,8 @@ def Pack (W G e mark H C O base roots output : M.Carrier .set) : Prop :=
 theorem pack_exists (hM : FirstOrder.Theory.Models M nativeZF)
     (W G e mark H C O base roots : M.Carrier .set) :
     ∃ output, Pack W G e mark H C O base roots output := by
-  obtain ⟨t7,h7⟩ := KuratowskiZF.exists_code hM base roots
-  obtain ⟨t6,h6⟩ := KuratowskiZF.exists_code hM O t7
-  obtain ⟨t5,h5⟩ := KuratowskiZF.exists_code hM C t6
-  obtain ⟨t4,h4⟩ := KuratowskiZF.exists_code hM H t5
-  obtain ⟨t3,h3⟩ := KuratowskiZF.exists_code hM mark t4
-  obtain ⟨t2,h2⟩ := KuratowskiZF.exists_code hM e t3
-  obtain ⟨t1,h1⟩ := KuratowskiZF.exists_code hM G t2
-  obtain ⟨output,h0⟩ := KuratowskiZF.exists_code hM W t1
+  obtain_pair_codes hM [t7 h7 := base roots, t6 h6 := O t7, t5 h5 := C t6, t4 h4 := H t5, t3 h3 := mark t4,
+    t2 h2 := e t3, t1 h1 := G t2, output h0 := W t1]
   exact ⟨output,t1,t2,t3,t4,t5,t6,t7,h0,h1,h2,h3,h4,h5,h6,h7⟩
 
 theorem pack_injective {W G e mark H C O base roots W' G' e' mark' H' C' O' base' roots' output : M.Carrier .set}
@@ -42,15 +36,13 @@ theorem pack_injective {W G e mark H C O base roots W' G' e' mark' H' C' O' base
       O = O' ∧ base = base' ∧ roots = roots' := by
   obtain ⟨t1,t2,t3,t4,t5,t6,t7,h0,h1,h2,h3,h4,h5,h6,h7⟩ := hp
   obtain ⟨s1,s2,s3,s4,s5,s6,s7,g0,g1,g2,g3,g4,g5,g6,g7⟩ := hq
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective h0 g0
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective h1 g1
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective h2 g2
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective h3 g3
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective h4 g4
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective h5 g5
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective h6 g6
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective h7 g7
+  identify_pair_codes [h0 g0, h1 g1, h2 g2, h3 g3, h4 g4, h5 g5, h6 g6, h7 g7]
   exact ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+
+/-- Identify the fields of two presentations of the same nine-slot code. -/
+macro "identify_pack " h:term:max k:term:max &"subst" "[" xs:ident,* "]" : tactic => do
+  let fields := xs.getElems
+  `(tactic| (obtain ⟨e0,e1,e2,e3,e4,e5,e6,e7,e8⟩ := pack_injective $h $k; subst $fields:ident*))
 
 def Done (w D mul zero one request W G mark O base roots : M.Carrier .set) : Prop :=
   ConstructionRoundFresh.Completed w D mul zero one request W G mark O base roots
@@ -92,10 +84,7 @@ model_theorem candidate_exists (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨output,hPack⟩ := pack_exists hM W G unitW markW HL LC O baseW roots
     exact ⟨output,W,G,unitW,markW,HL,LC,O,baseW,roots,hPack,hStep,Or.inr ⟨n,P,hCode,hDone,hFresh⟩,hSource⟩
 
-project_model pack {m} (W G e mark H C O base roots output) ↔ Pack
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
-  using [kuratowski_code]
+infer_project_model pack {m} (W G e mark H C O base roots output) ↔ Pack
 
 
 def done {m : Nat} (w D mul zero one request W G mark O base roots : Fin m) : Project.Formula 1 m :=
@@ -114,9 +103,8 @@ model_theorem done_semantics ⟪modelFormulaEnvironment⟫
 
 
 
-project_model candidate {m} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request output) ↔ Candidate hM
+infer_project_model candidate {m} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request output) ↔ Candidate hM
   atom_rules [Step ↦ (model_args% ConstructionRoundStepSyntax.step)]
-  using [pack, ConstructionRoundStepSyntax.step, done, ConstructionRoundSource.provenance]
 
 def picked {m : Nat} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request output : Fin m) : Project.Formula 1 m :=
   project_from Picked {m} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request output) atom_rules [

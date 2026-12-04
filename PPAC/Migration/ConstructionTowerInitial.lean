@@ -141,8 +141,7 @@ project_model value {m} (w Q R top D mul e mark H C zero one output) ↔ Value h
     ObjectFields ↦ (model_args% ConstructionRoundStepSyntax.objectFields),
     MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[2])),
     MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields),
-    Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles),
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
+    Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles)]
   using [source_encoding, source_edge, ConstructionRoundStepSyntax.objectFields,
     project_source_rule ForcingSupportSize.mapsTo, project_source_rule ForcingConditionGraphs.identityGraph,
     ConstructionRoundStepSyntax.mapFields, ConstructionRoundStepSyntax.profiles,

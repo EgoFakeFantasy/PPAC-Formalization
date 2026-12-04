@@ -20,8 +20,7 @@ theorem identity_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound
   have hR : Derives Ξ R := .hyp (Or.inl rfl)
   obtain_object F := SyntaxVariableImageSyntax.mapped bound w.castSucc.castSucc (Fin.last m).castSucc (limit bound c.castSucc.castSucc d.castSucc.castSucc) c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1))
     from (of_eq (by simp only [F, SyntaxVariableImageSyntax.existsMap, limit_map]) (SyntaxVariableImageGraph.exists_map (ZFContext.under hZ R) bound w.castSucc (Fin.last m) (limit bound c.castSucc d.castSucc) c.castSucc d.castSucc hw1 (.conjI hc1 (.conjL hR)))) in Δ : Ξ
-  have hr2 : Derives Δ (SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc (limit bound c.castSucc.castSucc d.castSucc.castSucc) (Fin.last m).castSucc) :=
-    of_eq (by simp only [R, Formula.raise, SyntaxIdentityMapSyntax.identityMap_rename, limit_map]) (under hR F)
+  carry_facts Δ via (under · F) with [hR ⇒ hr2 normalize [R, Formula.raise, SyntaxIdentityMapSyntax.identityMap_rename, limit_map]]
   have hF : Derives Δ F := .hyp (Or.inl rfl)
   have hh := intro_identity bound w.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc hr2 hF
   have ho : Derives Δ (existsIdentity bound w.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) := by
@@ -38,11 +37,10 @@ theorem shifted_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound 
   have hR : Derives Ξ R := .hyp (Or.inl rfl)
   obtain_object F := SyntaxVariableImageSyntax.mapped bound w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1))
     from (of_eq (by simp only [F, SyntaxVariableImageSyntax.existsMap]) (SyntaxVariableImageGraph.exists_map (ZFContext.under hZ R) bound w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc hw1 (.conjI hc1 (.conjL (.conjR hR))))) in Δ : Ξ
-  have hr2 : Derives Δ (SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc a.castSucc.castSucc (limit bound c.castSucc.castSucc d.castSucc.castSucc) (Fin.last m).castSucc) :=
-    of_eq (by simp only [R, Formula.raise, SyntaxFreeShiftSyntax.shiftMap_rename, limit_map]) (under hR F)
+  carry_facts Δ via (under · F) with [hR ⇒ hr2 normalize [R, Formula.raise, SyntaxFreeShiftSyntax.shiftMap_rename, limit_map]]
   have hF : Derives Δ F := .hyp (Or.inl rfl)
-  have hh := intro_shifted bound w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc hr2 hF
-  have ho : Derives Δ (existsShifted bound w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) := by
+  have hh := raised_coords% (intro_shifted bound) 2 (w a c d) (Fin.last (m+1)) (Fin.last m).castSucc hr2 hF
+  have ho : Derives Δ (raised_coords% (existsShifted bound) 2 (w a c d)) := by
     apply Derives.exI (Fin.last (m+1))
     exact of_eq (by simp only [Formula.instantiate, shifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hh
   exact of_eq (by simp only [Formula.raise, existsShifted_rename]) ho

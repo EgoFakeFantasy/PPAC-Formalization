@@ -40,9 +40,7 @@ def FactorsAt (W WN GN H x : M.Carrier .set) : Prop := ∀ y X Y q,
   (Project.FirstOrderSemantics.reduct M).mem q WN → Product GN X q Y →
     ∃ r, (Project.FirstOrderSemantics.reduct M).mem r W ∧ PureKuratowski.PairMember M r q H
 
-project_model factorsAt {m} (W WN GN H x) ↔ FactorsAt
-  atom_rules []
-  using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product]
+infer_project_model factorsAt {m} (W WN GN H x) ↔ FactorsAt
 
 model_theorem transport_factors (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}

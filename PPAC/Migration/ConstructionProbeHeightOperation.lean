@@ -17,9 +17,7 @@ def Affine (hM : FirstOrder.Theory.Models M nativeZF) (w Q O V s v y : M.Carrier
   ∃ o d p, PureKuratowski.PairMember M s o O ∧ PureKuratowski.PairMember M s d V ∧
     ConstructionCutProduct.Value hM w Q d v p ∧ ConstructionCutAddition.SumCut hM w Q o p y
 
-project_model affine {m} (w Q O V s v y) ↔ Affine hM
-  atom_rules []
-  using [source_encoding, source_edge, ConstructionCutProduct.value, ConstructionCutAddition.sumCut]
+infer_project_model affine {m} (w Q O V s v y) ↔ Affine hM
 
 model_theorem affine_total (hM : FirstOrder.Theory.Models M nativeZF) {w Q R S O V s v : M.Carrier .set}
     ⟪rationalCutCarrier⟫ (hO : MapsTo S R O) (hV : MapsTo S R V)
@@ -51,7 +49,6 @@ def Case (hM : FirstOrder.Theory.Models M nativeZF) (w Q R S zero O V s v y : M.
   (¬ ((Project.FirstOrderSemantics.reduct M).mem s S ∧ (Project.FirstOrderSemantics.reduct M).mem v R) ∧ y = zero)
 
 project_model operationCase {m} (w Q R S zero O V s v y) ↔ Case hM
-  atom_rules []
   using [interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)),
     affine]
 

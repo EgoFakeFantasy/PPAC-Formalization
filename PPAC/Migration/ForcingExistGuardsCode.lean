@@ -65,7 +65,7 @@ private theorem from_guard {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (hh : Derives Γ (SyntaxMixedImageHead.head w A f z x))
     (hT : Derives Γ (ForcingGuardCode.compiled true (reverseOrder R) w A f x T)) :
     Derives Γ (existsCompiled R w A B f j) := by
-  let P := ForcingConditionRebind.compiled w.castSucc A.castSucc f.castSucc B.castSucc j.castSucc T.castSucc (Fin.last m)
+  let P := raised_coords% ForcingConditionRebind.compiled 1 (w A f B j T) (Fin.last m)
   let Δ := Context.add P (Context.image Formula.raise Γ)
   apply Derives.exE (p := P) (ForcingConditionRebind.total hZ w A f B j T h.hw h.hB
     (ForcingGuardCode.compiled_type true (reverseOrder R) w A f x T hT))
@@ -87,8 +87,7 @@ private theorem from_guard {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
 private theorem from_head {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : Source.Formula (n+2))
     (w a A B f j z x : Fin m) (h : Inputs n Γ w a A B f j)
     (hh : Derives Γ (SyntaxMixedImageHead.head w A f z x)) : Derives Γ (existsCompiled R w A B f j) := by
-  obtain_object hT : T := ForcingGuardCode.compiled true (reverseOrder R) w.castSucc A.castSucc f.castSucc x.castSucc (Fin.last m)
-    from (ForcingGuardCode.total hZ true (reverseOrder R) w A f x h.hw h.hf (.conjR (.conjR hh))) in Δ : Γ
+  obtain_object hT : T from (ForcingGuardCode.total hZ true (reverseOrder R) w A f x h.hw h.hf (.conjR (.conjR hh))) in Δ : Γ
   have hh1 := of_eq (SyntaxMixedImageHead.head_rename w A f z x Fin.castSucc) (under hh T)
   have ho := from_guard (ZFContext.under hZ T) R w.castSucc a.castSucc A.castSucc B.castSucc f.castSucc j.castSucc z.castSucc x.castSucc (Fin.last m)
     (underInputs h T) hh1 hT

@@ -327,16 +327,13 @@ theorem with_free_map {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     let i := (Fin.last m).castSucc
     let y := Fin.last (m+1)
     let E := (Formula.mem i f.castSucc.castSucc).conj
-      (freeValue w.castSucc.castSucc a.castSucc.castSucc selected.castSucc.castSucc condition.castSucc.castSucc i y)
+      (raised_coords% freeValue 2 (w a selected condition) i y)
     let Δ := Context.add E (raisedContext 2 Γ)
     have hv : Derives Δ E := .hyp (Or.inl rfl)
-    have hw₂ : Derives Δ (omega w.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw E)
+    carry_facts Δ via (SyntaxRenameBinders.under_2 · E) with [hw ⇒ hw₂ normalize [Formula.raise, omega_rename]]
     have ha₂ := SyntaxRenameBinders.under_2 ha E
     have hf₂ := SyntaxRenameBinders.under_2 hf E
-    have hB₂ : Derives Δ (NaturalAdditionSyntax.sum w.castSucc.castSucc a.castSucc.castSucc
-        f.castSucc.castSucc B.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise, NaturalAdditionSyntax.sum_rename]) (SyntaxRenameBinders.under_2 hB E)
+    carry_facts Δ via (SyntaxRenameBinders.under_2 · E) with [hB ⇒ hB₂ normalize [Formula.raise, NaturalAdditionSyntax.sum_rename]]
     have hZ₂ := ZFContext.under_two hZ E
     have hi := StructuralListTraceOrder.member_member hZ₂ _ _ _ hw₂ hf₂ (.conjL hv)
     apply SourcePropositional.by_cases (.equal i selected.castSucc.castSucc) (.mem y B.castSucc.castSucc)
@@ -379,10 +376,8 @@ private theorem identity_into {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidenc
     let E := (Formula.mem i a.castSucc.castSucc).conj (.equal i y)
     let Δ := Context.add E (raisedContext 2 Γ)
     have he : Derives Δ E := .hyp (Or.inl rfl)
-    have hle : Derives Δ (NaturalAdditionBounds.below a.castSucc.castSucc B.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise, NaturalAdditionBounds.below_rename]) (SyntaxRenameBinders.under_2 le E)
-    have hw₂ : Derives Δ (omega w.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw E)
+    carry_facts Δ via (SyntaxRenameBinders.under_2 · E) with [le ⇒ hle normalize [Formula.raise, NaturalAdditionBounds.below_rename] ,
+      hw ⇒ hw₂ normalize [Formula.raise, omega_rename]]
     exact mem_subst (.conjR he) (member_of_below (ZFContext.under_two hZ E) _ _ _ _ hw₂
       (SyntaxRenameBinders.under_2 hB E) hle (.conjL he))
   exact .conjI (.conjI ha hB) (RelationGraph.sequence _ _ _ _ _ graph bounded)

@@ -18,12 +18,9 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c x y z 
     let Ξ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.add V Γ)))
     apply eliminate_shifted r a x y _ (.hyp (Or.inl rfl))
     have hZ2 := ZFContext.under_two (ZFContext.add hZ V) B
-    have hw2 : Derives Ξ (omega w.castSucc.castSucc) := by
-      simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two (add hw V) B
-    have hm2 : Derives Ξ (indexMap w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc) := by
-      simpa only [Formula.raise, indexMap_rename] using OrderedPairElimination.under_two (add hm V) B
-    have hz2 : Derives Ξ (value r.castSucc.castSucc a.castSucc.castSucc x.castSucc.castSucc z.castSucc.castSucc) := by
-      simpa only [Formula.raise, value_rename] using OrderedPairElimination.under_two (add hz V) B
+    carry_facts Ξ via (OrderedPairElimination.under_two · B) with [(add hw V) ⇒ hw2 normalize [Formula.raise, omega_rename],
+      (add hm V) ⇒ hm2 normalize [Formula.raise, indexMap_rename],
+      (add hz V) ⇒ hz2 normalize [Formula.raise, value_rename]]
     have hB : Derives Ξ B := .hyp (Or.inl rfl)
     have hkNat := StructuralListTraceOrder.member_member hZ2 _ _ _ hw2 (.conjL (.conjL hm2)) (.conjL (.conjL hB))
     have hd := at_successor hZ2 _ _ _ _ _ _ hw2 hkNat (.conjL (.conjR hB)) hz2
@@ -33,12 +30,9 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c x y z 
     have he : Derives Ξ (.ex L) := .conjR hd
     apply Derives.exE he
     have hZ3 := ZFContext.under hZ2 L
-    have hm3 : Derives Δ (indexMap w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc) := by
-      simpa only [Formula.raise, indexMap_rename] using under hm2 L
-    have he3 : Derives Δ (edge r.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc) := by
-      simpa only [Formula.raise, edge_rename] using under (Derives.conjR (.conjL hB)) L
-    have hy3 : Derives Δ (successor y.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc) := by
-      simpa only [Formula.raise, successor_rename] using under (Derives.conjR (.conjR hB)) L
+    carry_facts Δ via (under · L) with [hm2 ⇒ hm3 normalize [Formula.raise, indexMap_rename],
+      (Derives.conjR (.conjL hB)) ⇒ he3 normalize [Formula.raise, edge_rename],
+      (Derives.conjR (.conjR hB)) ⇒ hy3 normalize [Formula.raise, successor_rename]]
     have hL : Derives Δ L := .hyp (Or.inl rfl)
     have hEq := GraphProperties.single_valued _ _ _ _ _ (ZFContext.arithmetic hZ3).base.extensionality
       (.conjL (.conjR hm3)) he3 (.conjL hL)

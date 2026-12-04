@@ -4,13 +4,9 @@ import PPAC.Migration.Internal.NativeFormulaQuotationValueSyntax
 namespace PPAC.Migration.Internal.NativeFormulaQuotationValue
 open Source SourceAlgebra SourceLogic OmegaSyntax NativeSubstitutionSyntax NativeFormulaQuotationValueSyntax
 
-theorem at_candidate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {sb sf tb tf : PureSyntaxQuotation.Ctx}
+source_theorem at_candidate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {sb sf tb tf : PureSyntaxQuotation.Ctx}
     (input : PureSyntaxQuotation.Fm sb sf) (σ : Mapping sb tb tf) (τ : Mapping sf tb tf) (w R S a b c d n q : Fin m)
-    (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral sb.length a))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral sf.length b))
-    (hc : Derives Γ (SyntaxNumeralSyntax.numeral tb.length c))
-    (hd : Derives Γ (SyntaxNumeralSyntax.numeral tf.length d))
+    ⟪quotedSubstitutionScopes⟫
     (he : Derives Γ (environment σ τ w a b c d R S))
     (hn : Derives Γ (PureQuotationSyntax.formula input w n))
     (hq : Derives Γ (PureQuotationSyntax.formula (input.substituteMapped σ τ) w q)) :

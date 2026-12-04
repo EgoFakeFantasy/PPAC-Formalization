@@ -27,15 +27,12 @@ def Colimit (J E Domains F Muls Units Heights Costs Marks L projection G unit ma
     ConstructionDirectedLift.Universal J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC
 
 
-project_model colimit {m} (J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC) ↔ Colimit
+infer_project_model colimit {m} (J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC) ↔ Colimit
   atom_rules [
     Legs ↦ (model_args% ConstructionDirectedLiftSyntax.legs),
     MarkLegs ↦ (model_args% ConstructionDirectedLiftSyntax.markLegs),
     WeightedLegs ↦ (model_args% ConstructionDirectedLiftSyntax.weightedLegs),
     Universal ↦ (model_args% ConstructionDirectedLiftSyntax.universalProperty)]
-  using [ConstructionDirectedCocone.cocone, ConstructionDirectedLiftSyntax.legs,
-    ConstructionDirectedLiftSyntax.markLegs, ConstructionDirectedLiftSyntax.weightedLegs,
-    ConstructionDirectedLiftSyntax.universalProperty]
 
 model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     (J E Domains F Muls Units w Q R top Heights Costs Marks : M.Carrier .set)

@@ -16,8 +16,7 @@ theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b : Fin
   let Ξ := Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_view w a r _ hva
   have hA : Derives Ξ A := .hyp (Or.inl rfl)
-  have hvb2 : Derives Ξ (consView w.castSucc.castSucc b.castSucc.castSucc r.castSucc.castSucc) := by
-    simpa only [Formula.raise, consView_rename] using OrderedPairElimination.under_two hvb A
+  carry_facts Ξ via (OrderedPairElimination.under_two · A) with [hvb ⇒ hvb2 normalize [Formula.raise, consView_rename]]
   let B := consViewBody w.castSucc.castSucc b.castSucc.castSucc r.castSucc.castSucc
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Ξ))
   apply eliminate_view w.castSucc.castSucc b.castSucc.castSucc r.castSucc.castSucc _ hvb2
@@ -45,10 +44,9 @@ theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b : Fin
 theorem property_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hi : Derives Γ (property w r)) : Derives Γ (property w s) := by
-  assume_object [2] A : hasLength w.castSucc.castSucc (Fin.last m).castSucc s.castSucc.castSucc
-  assume_object B : hasLength w.castSucc.castSucc (Fin.last (m+1)) s.castSucc.castSucc
-  assume_object E : agree w.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    in_context Δ := (Context.add B (Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [2] A
+  assume_object B
+  assume_object E in_context Δ
   have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) A) B) E
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ p.raise.raise := add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hp)) A) B) E
   move_facts lift with [hw => hw2, hs => hs2 : successor_rename, hi => hi2 : property_rename]

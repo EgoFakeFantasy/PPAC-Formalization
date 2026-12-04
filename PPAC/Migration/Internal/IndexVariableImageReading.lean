@@ -19,8 +19,8 @@ theorem mapped_from_reads {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isB
   · assume_object E : edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
       in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
     have hZ2 := SyntaxRenameBinders.zf_under_2 hZ E
-    have hi2 : Derives Δ (SyntaxVariableImageSyntax.input isBound w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxVariableImageSyntax.input_rename]) (SyntaxRenameBinders.under_2 hi E)
-    have hf2 : Derives Δ (SyntaxTermImageSyntax.imageMap w.castSucc.castSucc f.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.imageMap_rename]) (SyntaxRenameBinders.under_2 hf E)
+    have hi2 : Derives Δ (raised_coords% (SyntaxVariableImageSyntax.input isBound) 2 (w r a c d)) := of_eq (by simp only [Formula.raise, SyntaxVariableImageSyntax.input_rename]) (SyntaxRenameBinders.under_2 hi E)
+    have hf2 : Derives Δ (raised_coords% SyntaxTermImageSyntax.imageMap 2 (w f a c d)) := of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.imageMap_rename]) (SyntaxRenameBinders.under_2 hf E)
     have hr2 : Derives Δ (reads isBound w.castSucc.castSucc r.castSucc.castSucc f.castSucc.castSucc) := of_eq (by simp only [Formula.raise, reads_rename]) (SyntaxRenameBinders.under_2 hr E)
     have hE : Derives Δ E := .hyp (Or.inl rfl)
     have hDomain := GraphProperties.domain_of_edge f.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (ZFContext.arithmetic hZ2).base.extensionality (SyntaxTermImageSyntax.image_function _ _ _ _ _ hf2) hE
@@ -33,12 +33,12 @@ theorem mapped_from_reads {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isB
     have hJ : Derives Ξ J := .hyp (Or.inl rfl)
     have hp := Derives.impE (at_indices isBound w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2)) (Fin.last (m+1)).castSucc hr3) hJ
     have hCode := Derives.impE (.conjL hp) hE3
-    have hType := SyntaxTermImageSyntax.image_type w.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc hf3 hE3
-    have hValue := SyntaxVariableImageSyntax.intro_value isBound w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hJ hCode hType
+    have hType := raised_coords% SyntaxTermImageSyntax.image_type 3 (w f a c d) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc hf3 hE3
+    have hValue := raised_coords% (SyntaxVariableImageSyntax.intro_value isBound) 3 (w r c d) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hJ hCode hType
     exact of_eq (by simp only [Formula.raise, Formula.rename, SyntaxVariableImageSyntax.value_rename]) (.conjI (under hDomain J) hValue)
-  · assume_object B : (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj (SyntaxVariableImageSyntax.value isBound w.castSucc.castSucc r.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
+  · assume_object B : (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj (raised_coords% (SyntaxVariableImageSyntax.value isBound) 2 (w r c d) (Fin.last m).castSucc (Fin.last (m+1)))
       in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ)) with_fact hB
-    let V := SyntaxVariableImageSyntax.body isBound w.castSucc.castSucc r.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+    let V := raised_coords% (SyntaxVariableImageSyntax.body isBound) 2 (w r c d) (Fin.last m).castSucc (Fin.last (m+1))
     let Ξ := Context.add V (Context.image Formula.raise Δ)
     apply Derives.exE (.conjR hB)
     have hr3 : Derives Ξ (reads isBound w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, reads_rename]) (under (SyntaxRenameBinders.under_2 hr B) V)

@@ -117,9 +117,7 @@ def objectFamily {m : Nat} (D diagrams objects : Fin m) : Project.Formula 1 m :=
       (ProjectSyntax.encode id (ForcingSupportedNames.range D.succ.succ 1 0)))))
 
 project_model mapRow {m} (objects z f) ↔ MapRow
-  atom_rules [
-    Code ↦ (ProjectSyntax.encode id (model_args% PairSyntax.ordered)),
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
+  atom_rules [Code ↦ (ProjectSyntax.encode id (model_args% PairSyntax.ordered))]
   using [source_encoding, interpretation_rule (KuratowskiZF.source_code), source_edge,
     project_source_rule ForcingSupportSize.mapsTo, project_source_rule ForcingConditionGraphs.identityGraph]
 

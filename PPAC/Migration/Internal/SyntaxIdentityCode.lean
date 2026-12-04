@@ -15,15 +15,13 @@ theorem diagonal_subst {m} {Γ : Context m} (r s : Fin m)
 
 theorem map_code {m} {Γ : Context m} (w a R : Fin m) (hi : Derives Γ (identityCode w a R)) :
     Derives Γ (mapCode w a a R) := by
-  obtain_object hB : B := (encoded w.castSucc (Fin.last m) a.castSucc a.castSucc R.castSucc).conj (diagonal (Fin.last m))
-    from hi in Δ : Γ
+  obtain_object hB : B from hi in Δ : Γ
   have ho := SyntaxMapCodeSyntax.intro_code w.castSucc (Fin.last m) a.castSucc a.castSucc R.castSucc (.conjL hB)
   exact of_eq (mapCode_rename w a a R Fin.castSucc).symm ho
 
 theorem at_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a R r : Fin m)
     (hi : Derives Γ (identityCode w a R)) (hr : Derives Γ (encoded w r a a R)) : Derives Γ (diagonal r) := by
-  obtain_object hB : B := (encoded w.castSucc (Fin.last m) a.castSucc a.castSucc R.castSucc).conj (diagonal (Fin.last m))
-    from hi in Δ : Γ
+  obtain_object hB : B from hi in Δ : Γ
   have hr1 : Derives Δ (encoded w.castSucc r.castSucc a.castSucc a.castSucc R.castSucc) := of_eq (encoded_rename w r a a R Fin.castSucc) (under hr B)
   have he := SyntaxMapCode.unique_graph (ZFContext.under hZ B) w.castSucc (Fin.last m) r.castSucc a.castSucc a.castSucc R.castSucc (.conjL hB) hr1
   exact of_eq (diagonal_rename r Fin.castSucc).symm (diagonal_subst _ _ he (.conjR hB))
@@ -31,9 +29,8 @@ theorem at_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a R r : Fi
 theorem exists_at_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a r : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (identityMap w a r)) : Derives Γ (SyntaxIdentityMapSyntax.existsCode w a) := by
   have he := SyntaxMapCodeExistence.exists_code hZ w r a a hw (.conjL hi)
-  obtain_object B := encoded w.castSucc r.castSucc a.castSucc a.castSucc (Fin.last m) from he in Δ : Γ
+  obtain_object hb : B from he in Δ : Γ
   have hd : Derives Δ (diagonal r.castSucc) := of_eq (diagonal_rename r Fin.castSucc) (under (.conjR hi) B)
-  have hb : Derives Δ B := .hyp (Or.inl rfl)
   have hc := SyntaxIdentityMapSyntax.intro_code w.castSucc a.castSucc r.castSucc (Fin.last m) hb hd
   have ho : Derives Δ (SyntaxIdentityMapSyntax.existsCode w.castSucc a.castSucc) := by
     apply Derives.exI (Fin.last m)

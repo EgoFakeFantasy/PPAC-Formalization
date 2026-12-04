@@ -181,9 +181,7 @@ def good {m : Nat} (D S mul A b n f x : Fin m) : Project.Formula 1 m :=
     f.succ x.succ))))
 
 def reduced {m : Nat} (w D S mul A b q : Fin m) : Project.Formula 1 m :=
-  project_from Reduced {m} (w D S mul A b q) atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
-    Code ↦ (ProjectSyntax.encode id (model_args% PairSyntax.ordered))]
+  project_from Reduced {m} (w D S mul A b q) atom_rules [Code ↦ (ProjectSyntax.encode id (model_args% PairSyntax.ordered))]
 
 theorem prefixHead_freeClosed {m : Nat} (D S mul A b n f x : Fin m) :
     (prefixHead D S mul A b n f x).FreeClosed := by

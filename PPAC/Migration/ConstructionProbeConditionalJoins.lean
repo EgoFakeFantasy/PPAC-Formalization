@@ -251,9 +251,7 @@ def ConeJoinAt (W G x : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem y W → (Project.FirstOrderSemantics.reduct M).mem z W →
   Divides W G x z → Divides W G y z → ∃ j, (Project.FirstOrderSemantics.reduct M).mem j W ∧ JoinProperty W G x y j
 
-project_model coneJoinAt {m} (W G x) ↔ ConeJoinAt
-  atom_rules []
-  using [source_encoding, project_source_rule ConstructionBaseMonoid.divides, joinProperty]
+infer_project_model coneJoinAt {m} (W G x) ↔ ConeJoinAt
 
 /-- The source Raw induction. y and the common multiple vary inside its pure schema. -/
 model_theorem cone_join (hM : FirstOrder.Theory.Models M nativeZF)

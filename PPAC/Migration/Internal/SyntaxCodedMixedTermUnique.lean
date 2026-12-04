@@ -13,9 +13,9 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d 
   apply SyntaxRenameBinders.eliminate_2 B _ hq
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
-  have hv2 : Derives Δ (substituted w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc v.castSucc.castSucc) := of_eq (by simp only [Formula.raise, substituted_rename]) (SyntaxRenameBinders.under_2 hv B)
+  have hv2 : Derives Δ (raised_coords% substituted 2 (w R S a b c d n v)) := of_eq (by simp only [Formula.raise, substituted_rename]) (SyntaxRenameBinders.under_2 hv B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hr := SyntaxCodedMixedTermGraphs.at_graphs hZ2 w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc v.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hB) hv2
+  have hr := raised_coords% (SyntaxCodedMixedTermGraphs.at_graphs hZ2) 2 (w R S a b c d n v) (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hB) hv2
   exact SyntaxMixedTermUnique.unique hZ2 w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc v.castSucc.castSucc hw2 (.conjR hB) hr
 
 end PPAC.Migration.Internal.SyntaxCodedMixedTermUnique

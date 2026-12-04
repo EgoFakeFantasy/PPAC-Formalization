@@ -66,9 +66,7 @@ theorem three_family (hM : FirstOrder.Theory.Models M nativeZF)
       PureKuratowski.PairMember M zero r F ∧ PureKuratowski.PairMember M one s F ∧
       PureKuratowski.PairMember M two t F := by
   have hKP := ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)
-  obtain ⟨zr,hzr⟩ := KuratowskiZF.exists_code hM zero r
-  obtain ⟨os,hos⟩ := KuratowskiZF.exists_code hM one s
-  obtain ⟨tt,htt⟩ := KuratowskiZF.exists_code hM two t
+  obtain_pair_codes hM [zr hzr := zero r, os hos := one s, tt htt := two t]
   obtain ⟨pair,hPair⟩ := KP.exists_pair hKP zr os
   obtain ⟨F,hF⟩ := KP.exists_insert hKP pair tt
   have hMem p : (Project.FirstOrderSemantics.reduct M).mem p F ↔ p = zr ∨ p = os ∨ p = tt := by

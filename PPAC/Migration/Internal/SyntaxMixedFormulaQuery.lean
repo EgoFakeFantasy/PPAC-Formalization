@@ -9,7 +9,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem contains_legal {m} {Γ : Context m} (w v r s a b c d q : Fin m)
     (hc : Derives Γ (contains w v r s a b c d q)) : Derives Γ (legal w r s a b c d q) := by
   let B := (Formula.mem (Fin.last m) v.castSucc).conj
-    (state w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc q.castSucc (Fin.last m))
+    (raised_coords% state 1 (w r s a b c d q) (Fin.last m))
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) hc
   have hB : Derives Δ B := .hyp (Or.inl rfl)

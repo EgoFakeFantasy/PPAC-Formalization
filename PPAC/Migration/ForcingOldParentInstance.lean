@@ -29,8 +29,7 @@ private theorem substitute_proof {m} {Γ : Context m} (hZ : ZFContext.Evidence �
   have hZ1 := ZFContext.under hZ P
   move_facts (under · P) with [hw => hw1, hz => hz1 : empty_rename,
     hx => hx1 : FreeSubstProgramSyntax.executed_rename]
-  have out := InternalProofOperations.substitution hZ1 test w.castSucc z.castSucc B.castSucc b.castSucc
-    L.castSucc N.castSucc F.castSucc (Fin.last m) hw1 hz1
+  have out := raised_coords% (InternalProofOperations.substitution hZ1 test) 1 (w z B b L N F) (Fin.last m) hw1 hz1
     (.conjI hx1 (.conjI (.conjL hP) (.conjL (.conjR hP))))
   apply of_eq (proved_rename test w z B N Fin.castSucc).symm
   let args : Fin 5 → Fin (m+1) :=
@@ -57,8 +56,7 @@ theorem raise_proof {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hWeak : Derives Γ (weakened w z b B F N))
     (hp : Derives Γ (proved test w z b F)) : Derives Γ (proved test w z B N) := by
   have hRen := Derives.impE (.conjL (SyntaxWeakenFreeUnique.at_codes_iff hZ w z b B F N I J hw hI hJ)) hWeak
-  obtain_object hC : C := SyntaxFreeSubstSyntax.codeConversion w.castSucc b.castSucc B.castSucc (Fin.last m) J.castSucc
-    from (SyntaxFreeSubstCode.from_map hZ w b B J hw (SyntaxFreeShiftCode.map_code w b B J hJ)) in Δ : Γ
+  obtain_object hC : C from (SyntaxFreeSubstCode.from_map hZ w b B J hw (SyntaxFreeShiftCode.map_code w b B J hJ)) in Δ : Γ
   have hZ1 := ZFContext.under hZ C
   move_facts (under · C) with [hw => hw1, hz => hz1 : empty_rename,
     hI => hI1 : SyntaxIdentityMapSyntax.identityCode_rename, hRen => hr1 : SyntaxRenameJudgmentSyntax.renamed_rename]
@@ -92,8 +90,7 @@ private theorem guarded_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (te
     (hI : Derives Γ (binaryCode 2 w G U I))
     (hp : Derives Γ (proved test w z B I)) : Derives Γ (implication test w z B G Y) := by
   have hY := SyntaxTopFormulaTyping.instantiate_target_type w z B A t F Y hInst
-  obtain_object hE : E := (Formula.mem (Fin.last m) w.castSucc).conj (binaryCode 2 w.castSucc G.castSucc Y.castSucc (Fin.last m))
-    from (exists_imp hZ w z B G Y hw hG hY) in Δ : Γ
+  obtain_object hE : E from (exists_imp hZ w z B G Y hw hG hY) in Δ : Γ
   have hproof := InternalProofQuantifier.guarded_eliminate (ZFContext.under hZ E) test
     w.castSucc z.castSucc B.castSucc A.castSucc F.castSucc t.castSucc Y.castSucc U.castSucc
     G.castSucc I.castSucc (Fin.last m)

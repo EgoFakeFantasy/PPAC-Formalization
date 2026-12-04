@@ -122,10 +122,7 @@ theorem arrowMap_comp {D mul objects maps v w t X Y Z b c d : M.Carrier .set}
     (hSys.2.2.1 p s r Op Os Or z2 z1 z3 g f h hp hs hr hz2 hz1 hz3 hg hf hh)
     (fun x hx => ((hZ x).mp hx).1) hc hb hd hcMap.1
 
-project_model vertexFiber {m} (D mul objects maps v X) ↔ VertexFiber
-  atom_rules []
-  using [ConstructionComponentCarrier.code, source_encoding, source_edge,
-    project_source_rule ForcingSystemFibers.fiber]
+infer_project_model vertexFiber {m} (D mul objects maps v X) ↔ VertexFiber
 
 theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul q diagrams objImage objects maps vertices : M.Carrier .set}

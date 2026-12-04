@@ -175,9 +175,7 @@ def Cap (D L A NC z t cap : M.Carrier .set) : Prop := ∃ f,
   Family D L A NC z t f ∧ ConstructionRealCuts.UpperBound f cap ∧
     ∀ c, ConstructionRealCuts.UpperBound f c → Subset cap c
 
-project_model costMember {m} (D L A NC z t cd) ↔ CostMember
-  atom_rules []
-  using [source_encoding, source_edge, ConstructionMergerCopyCones.reaches]
+infer_project_model costMember {m} (D L A NC z t cd) ↔ CostMember
 
 theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF) {D L A NC R z t : M.Carrier .set}
     (hNC : MapsTo L R NC) : ∃ f, Family D L A NC z t f ∧ Subset f R := by

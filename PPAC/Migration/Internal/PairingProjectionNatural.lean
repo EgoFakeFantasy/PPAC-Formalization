@@ -6,9 +6,8 @@ open Source SourceAlgebra SourceLogic OmegaSyntax PairingProjectionSyntax
 
 theorem raw_selected_positive {m} {Γ : Context m} (head : Bool) (w x y : Fin m)
     (hy : Derives Γ (selected true head w x y)) : Derives Γ (empty x).neg := by
-  obtain_object hB : B := body true head w.castSucc x.castSucc y.castSucc (Fin.last m) from hy in Δ : Γ
-  have hout := StructuralNodeProperties.positive w.castSucc _ _ x.castSucc (.conjR hB)
-  simpa only [Formula.raise, Formula.neg, Formula.rename, empty_rename] using hout
+  obtain_object hB : B from hy in Δ : Γ
+  close_raised [Formula.neg, Formula.rename, empty_rename] from StructuralNodeProperties.positive w.castSucc _ _ x.castSucc (.conjR hB)
 
 theorem raw_zero_unselected {m} {Γ : Context m} (head : Bool) (w x : Fin m)
     (hx : Derives Γ (empty x)) : Derives Γ (hasSelected true head w x).neg := by

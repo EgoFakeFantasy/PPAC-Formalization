@@ -12,12 +12,10 @@ theorem runs_of_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Na
     (hh : Derives Γ (ArgumentProgramFieldSyntax.fields w R S l n q)) : Derives Γ (runs k w R S xs ys) := by
   apply intro_runs
   intro j
-  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (numeral j.val (Fin.last m))
-    from (SyntaxNumerals.exists_numeral hZ j.val w hw) in Δ : Γ
+  obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ j.val w hw) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hl => hl1 : numeral_rename, hn => hn1 : forest_rename,
     hq => hq1 : forest_rename, hh => hh1 : ArgumentProgramFieldSyntax.fields_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hIndex := SyntaxNumeralMembers.index_member hZ1 k j l.castSucc (Fin.last m) hl1 (.conjR hB)
   have hNField := Derives.impE (.conjR (SyntaxForestFieldValues.field_at hZ1 k w.castSucc (fun t => (xs t).castSucc) n.castSucc j (Fin.last m) (xs j).castSucc hw1 hn1 (.conjR hB))) (.eqRefl _)
   have hQField := Derives.impE (.conjR (SyntaxForestFieldValues.field_at hZ1 k w.castSucc (fun t => (ys t).castSucc) q.castSucc j (Fin.last m) (ys j).castSucc hw1 hq1 (.conjR hB))) (.eqRefl _)
@@ -28,15 +26,11 @@ theorem fields_of_runs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Na
     (w R S l n q : Fin m) (xs ys : Fin k → Fin m) (hw : Derives Γ (omega w))
     (hl : Derives Γ (numeral k l)) (hn : Derives Γ (forest k w xs n)) (hq : Derives Γ (forest k w ys q))
     (hh : Derives Γ (runs k w R S xs ys)) : Derives Γ (ArgumentProgramFieldSyntax.fields w R S l n q) := by
-  assume_object [3] A : (Formula.mem (Fin.last m).castSucc.castSucc l.castSucc.castSucc.castSucc).conj
-    ((StructuralListFieldSyntax.field w.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc).conj
-      (StructuralListFieldSyntax.field w.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2))))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
+  assume_object [3] A in_context Δ with_fact hA
   have hZ3 := SyntaxAtomLogic.zf_under_three hZ A
   have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise.raise.raise := SyntaxAtomLogic.under_three h A
   move_facts lift with [hw => hw3, hl => hl3 : numeral_rename, hn => hn3 : forest_rename, hq => hq3 : forest_rename,
     hh => hh3 : runs_rename]
-  have hA : Derives Δ A := .hyp (Or.inl rfl)
   have hb := Derives.impE (.conjL (SyntaxNumeralMembers.member_iff hZ3 k _ _ hl3)) (.conjL hA)
   have hi : Derives Δ ((SyntaxPositionSyntax.below k (Fin.last m).castSucc.castSucc).imp
       (TermTransformProgramSyntax.run TermTransformProgramSyntax.termProgram w.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)))) := by

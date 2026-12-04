@@ -37,8 +37,7 @@ theorem data_range_unique (hM : FirstOrder.Theory.Models M nativeZF)
     (ha : PureKuratowski.PairMember M j A Images) (ha' : PureKuratowski.PairMember M j A' Images') : A = A' := by
   obtain ⟨Schedule,last,inner,Steps,Events,Roots,hp,hchart,_,hL,_,hr,_,_⟩ := hd
   obtain ⟨Schedule',last',inner',Steps',Events',Roots',hp',hchart',_,_,_,hr',_,_⟩ := hd'
-  obtain ⟨eJ,eS,el,eh,eF,eSteps,eEvents,eRoots,eL⟩ := ConstructionRoundSelection.pack_injective hp hp'
-  subst J' Schedule' last' inner' F' Steps' Events' Roots' L'
+  identify_pack hp hp' subst [J', Schedule', last', inner', F', Steps', Events', Roots', L']
   have eD := ConstructionTowerHistory.chart_unique hM 0 hchart hchart'
   subst Domains'
   have hj := function_input hr.2.2.2.2.1.1 ha
@@ -141,9 +140,7 @@ theorem flatValue_total (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨image,himage⟩ := value_total hM hv hB hf hr ht hi hJ hj
     exact ⟨image,Or.inr ⟨i,j,⟨p,hcode,hs⟩,himage⟩⟩
 
-project_model value {m} (history outerF kappa V zero traces i j A) ↔ Value
-  atom_rules []
-  using [source_encoding, source_edge, ConstructionBlockBoundary.realized]
+infer_project_model value {m} (history outerF kappa V zero traces i j A) ↔ Value
 
 def flatValue {m : Nat} (history outerF kappa V zero traces c A : Fin m) : Project.Formula 1 m :=
   project_from FlatValue {m} (history outerF kappa V zero traces c A) atom_rules []

@@ -67,8 +67,7 @@ def constructorLaws {m : Nat} (w D N S SN zero f g H : Fin m) : Project.Formula 
   SN.succ.succ.succ.succ.succ.succ 4 2 0))))))))))))
 
 
-certify_project_model constructorLaws {m} (w D N S SN zero f g H) ↔ ConstructorLaws
-  using [source_encoding, source_edge, old, cons]
+infer_project_contract constructorLaws {m} (w D N S SN zero f g H) ↔ ConstructorLaws
 
 
 def simulationLaws {m : Nat} (w D N S SN zero mul mulN A AN f H : Fin m) : Project.Formula 1 m :=

@@ -45,7 +45,7 @@ theorem finish {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b z x y : Fi
   let Γ4 := Context.add K3 (Context.image Formula.raise Γ3)
   apply Derives.exE (p := K3) (SyntaxConstructors.exists_constructor hZ3 1 9 w.castSucc.castSucc.castSucc (fun _ => (Fin.last (m+2))) hw3 (.conjI (Derives.conjL hK2) (.eqRefl w.castSucc.castSucc.castSucc)))
   have hK3 : Derives Γ4 K3 := .hyp (Or.inl rfl)
-  have hp4 : Derives Γ4 (prepared w.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc (fun i => (env i).castSucc.castSucc.castSucc.castSucc)) := by
+  have hp4 : Derives Γ4 (raised_coords% prepared 4 (w b z x y) (fun i => (env i).castSucc.castSucc.castSucc.castSucc)) := by
     simpa only [Formula.raise, prepared_rename] using (under (under (under (under hp K0) K1) K2) K3)
   have hC0 : Derives Γ4 (SyntaxNodeSyntax.constructor 3 2 w.castSucc.castSucc.castSucc.castSucc (SyntaxAtomSyntax.three (env 4).castSucc.castSucc.castSucc.castSucc (env 3).castSucc.castSucc.castSucc.castSucc (env 1).castSucc.castSucc.castSucc.castSucc) (Fin.last m).castSucc.castSucc.castSucc) := by
     simpa only [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.three_map] using (under (under (under (Derives.conjR hK0) K1) K2) K3)
@@ -56,7 +56,7 @@ theorem finish {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b z x y : Fi
   have hC3 : Derives Γ4 (SyntaxNodeSyntax.constructor 1 9 w.castSucc.castSucc.castSucc.castSucc (fun _ => (Fin.last (m+2)).castSucc) (Fin.last (m+3))) := by
     exact Derives.conjR hK3
   have he := ProjectSubsetAssembly.assemble (Γ := Γ4) w.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc (env 0).castSucc.castSucc.castSucc.castSucc (env 1).castSucc.castSucc.castSucc.castSucc (env 2).castSucc.castSucc.castSucc.castSucc (env 3).castSucc.castSucc.castSucc.castSucc (env 4).castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) (.conjL hp4) (.conjL (.conjR hp4)) (.conjL (.conjR (.conjR hp4))) (.conjL (.conjR (.conjR (.conjR hp4)))) (.conjR (.conjR (.conjR (.conjR hp4)))) hC0 hC1 hC2 hC3
-  have ho := ProjectSubsetSyntax.intro_exists w.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)) (.conjL hK3) he
+  have ho := raised_coords% ProjectSubsetSyntax.intro_exists 4 (w b z x y) (Fin.last (m+3)) (.conjL hK3) he
   exact of_eq (by simp only [Formula.raise, ProjectSubsetSyntax.existsOutput_rename]) ho
 
 end PPAC.Migration.Internal.ProjectSubsetFinish

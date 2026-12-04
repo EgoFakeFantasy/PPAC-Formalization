@@ -16,15 +16,13 @@ theorem matrix_backward {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.
   have hcode := ProofTreeConstructorFacts.range hZ (s.extra+2) s.tag w code env hw (.conjL (.conjR hm))
   have hc := mem_subst (.conjR (.conjR (.conjR hm))) (environmentNat_at w env hnat 1)
   have hi := SyntaxForestSyntax.intro_inputs 2 w (SetLanguage.args2 code conclusion) (fun i => Fin.cases hcode (fun j => Fin.cases hc (fun t => Fin.elim0 t) j) i)
-  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 2 1 w.castSucc (SetLanguage.args2 code.castSucc conclusion.castSucc) (Fin.last m))
-    from (SyntaxConstructors.exists_constructor hZ 2 1 w (SetLanguage.args2 code conclusion) hw hi) in Δ : Γ
+  obtain_object hB : B from (SyntaxConstructors.exists_constructor hZ 2 1 w (SetLanguage.args2 code conclusion) hw hi) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hm => hm1 : ProofTreeRootSyntax.matrix_rename,
     hn => hn1 : ProofTreeEntryFacts.node_rename]
   have he := Derives.conjR (Derives.conjR (Derives.conjR hm1))
   have hnat1 := Derives.conjL hm1
   have hp := Derives.impE (.conjR (ProofTreeBranchHead.payload_iff hZ1 s w.castSucc code.castSucc (fun i => (env i).castSucc) hw1 hnat1)) (.conjL (.conjR hm1))
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hh : Derives Δ (graph (ObjectProofTree.branch s true).head w.castSucc (fun i => (env i).castSucc) (Fin.last m)) := by
     apply Derives.impE (.conjR (HornExprConstructor.constructor_iff hZ1 2 1 (SetLanguage.args2 (ObjectProofTree.payload s) (.var 1)) w.castSucc (Fin.last m) (fun i => (env i).castSucc) (SetLanguage.args2 code.castSucc conclusion.castSucc) hw1 hnat1 ?_)) (.conjR hB)
     intro i

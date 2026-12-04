@@ -28,14 +28,11 @@ theorem recursor_step {n m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ
   change Derives Γ (.ex H) at hh
   apply Derives.exE (p := H) hh
   have hAH := ArithmeticContext.under hA H
-  have hwH : Derives Ξ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw H
+  carry_facts Ξ via (under · H) with [hw ⇒ hwH normalize [Formula.raise, omega_rename]]
   have hrH : Derives Ξ (.mem r.castSucc w.castSucc) := under hr H
   move_facts (under · H) with [hs => hsH : successor_rename, hsub => hsubH : RestrictionSyntax.subset_rename]
-  have hfH : Derives Ξ (functionOn f.castSucc d.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using under (.conjL hf) H
-  have huH : Derives Ξ (edge f.castSucc r.castSucc u.castSucc) := by
-    simpa only [Formula.raise, edge_rename] using under hu H
+  carry_facts Ξ via (under · H) with [(.conjL hf) ⇒ hfH normalize [Formula.raise, functionOn_rename],
+    hu ⇒ huH normalize [Formula.raise, edge_rename]]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
   have hfn := RestrictionFunction.function_restrict (Fin.last m) f.castSucc d.castSucc s.castSucc hfH hsubH (.conjL hH)
   have he := RestrictionEdges.restricted_edge (Fin.last m) f.castSucc s.castSucc r.castSucc u.castSucc (.conjL hH) huH
@@ -79,8 +76,7 @@ theorem trace_step {n m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ)
   have ht := GraphProperties.output_exists f d r (.conjL (.conjR hf)) hrd
   obtain_object [change] T := edge f.castSucc r.castSucc (Fin.last m) from ht in Ξ : Γ
   have hAT := ArithmeticContext.under hA T
-  have hwT : Derives Ξ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw T
+  carry_facts Ξ via (under · T) with [hw ⇒ hwT normalize [Formula.raise, omega_rename]]
   have hrT : Derives Ξ (.mem r.castSucc w.castSucc) := under hr T
   move_facts (under · T) with [hs => hsT : successor_rename, hsOrd => hsOrdT : ordinal_rename,
     hsub => hsubT : RestrictionSyntax.subset_rename]
@@ -114,8 +110,7 @@ theorem evaluation_step {n m} {Γ : Context m} (hA : ArithmeticContext.Evidence 
   let Ξ := Context.add V (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_evaluation p ρ w a s v _ hv
   have hAV := ArithmeticContext.under_two hA V
-  have hwV : Derives Ξ (omega w.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw V
+  carry_facts Ξ via (OrderedPairElimination.under_two · V) with [hw ⇒ hwV normalize [Formula.raise, omega_rename]]
   have hrV : Derives Ξ (.mem r.castSucc.castSucc w.castSucc.castSucc) := OrderedPairElimination.under_two hr V
   have hsV : Derives Ξ (successor s.castSucc.castSucc r.castSucc.castSucc) := by
     simpa only [Formula.raise, successor_rename] using OrderedPairElimination.under_two hs V

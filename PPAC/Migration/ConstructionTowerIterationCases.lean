@@ -178,8 +178,7 @@ certify_project_model context {m} (w Q R top D mul e mark H C zero one u lengthB
 
 
 def caseValue {m : Nat} (w Q R top D mul e mark H C zero one Schedule J S output : Fin m) : Project.Formula 1 m :=
-  project_from Case {m} (w Q R top D mul e mark H C zero one Schedule J S output) atom_rules [
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
+  project_from Case {m} (w Q R top D mul e mark H C zero one Schedule J S output) atom_rules []
 
 certify_project_model caseValue {m} (w Q R top D mul e mark H C zero one Schedule J S output) ↔ Case hM
   using [source_encoding, source_edge, extensional_eq, ConstructionTowerInitial.value,

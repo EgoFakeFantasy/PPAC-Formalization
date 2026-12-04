@@ -13,8 +13,7 @@ theorem singleton_irreflexive {m} {Γ : Context m} (x s : Fin m)
       using member_left s x x hs
   have hr := Derives.impE (foundation_instance s hf) hi
   obtain_object [change] Z := setMinimal s.castSucc (Fin.last m) from hr in Γz : Γ
-  have hsZ : Derives Γz (pair s.castSucc x.castSucc x.castSucc) := by
-    simpa only [Formula.raise, pair_rename] using under hs Z
+  carry_facts Γz via (under · Z) with [hs ⇒ hsZ normalize [Formula.raise, pair_rename]]
   have hZ : Derives Γz Z := .hyp (Or.inl rfl)
   have he := member_cases s.castSucc x.castSucc x.castSucc (Fin.last m) hsZ (.conjL hZ)
   have heq : Derives Γz (.equal (Fin.last m) x.castSucc) :=
@@ -31,7 +30,6 @@ theorem no_self_member {m} {Γ : Context m} (x : Fin m)
     (hp : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0)) : Derives Γ (Formula.mem x x).neg := by
   have he := pairing_instance x x hp
   obtain_object [change] S := pair (Fin.last m) x.castSucc x.castSucc from he in Γs : Γ
-  have hfS : Derives Γs (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hf S
+  carry_facts Γs via (under · S) with [hf ⇒ hfS : (Source.SetLanguage.foundation.rename Fin.elim0) by_simp [Formula.raise, closed_rename]]
   exact singleton_irreflexive x.castSucc (Fin.last m) hfS (.hyp (Or.inl rfl))
 end PPAC.Migration.ObjectIrreflexivity

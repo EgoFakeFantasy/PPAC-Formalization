@@ -23,10 +23,8 @@ theorem old_restriction {m} {Γ : Context m} (g f d p x y : Fin m)
   have hf' : Derives Δ (functionOn f.castSucc d.castSucc) := by
     simpa only [Formula.raise, functionOn_rename] using Derives.rename Fin.castSucc hf
   have hn' : Derives Δ (Formula.mem x.castSucc d.castSucc).neg := Derives.rename Fin.castSucc hn
-  have hi' : Derives Δ (insert g.castSucc f.castSucc p.castSucc) := by
-    simpa only [Formula.raise, insert_rename] using Derives.rename Fin.castSucc hi
-  have hp' : Derives Δ (ordered p.castSucc x.castSucc y.castSucc) := by
-    simpa only [Formula.raise, ordered_rename] using Derives.rename Fin.castSucc hp
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [hi ⇒ hi' normalize [Formula.raise, insert_rename],
+    hp ⇒ hp' normalize [Formula.raise, ordered_rename]]
   apply Derives.conjI
   · apply Derives.impI
     exact .conjI (InsertLogic.old_member g.castSucc f.castSucc p.castSucc (Fin.last m) (add hi' _) (.hyp (Or.inl rfl)))

@@ -9,7 +9,7 @@ theorem value_from_relation {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     (hx : Derives Γ (.mem x d)) (hy : Derives Γ (rel P ρ x y)) : Derives Γ (valueAt g x y) := by
   have he := build_edge hZ P ρ d g x y hg hx hy
   apply Derives.conjI he
-  assume_object [1] E : edge g.castSucc x.castSucc (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] E in_context Δ
   have hZ1 := ZFContext.under hZ E
   have ht1 : Derives Δ (total P (paramsUp ρ) d.castSucc) := by simpa only [Formula.raise, total_rename, paramsUp] using under ht E
   have hg1 : Derives Δ (pairGraph P (paramsUp ρ) d.castSucc g.castSucc) := by simpa only [Formula.raise, pairGraph_rename, paramsUp] using under hg E
@@ -29,13 +29,12 @@ theorem value_exists {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Fo
   have hg1 : Derives Δ (pairGraph P (paramsUp ρ) d.castSucc g.castSucc) := by simpa only [Formula.raise, pairGraph_rename, paramsUp] using under hg Y
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
   have hv := value_from_relation (ZFContext.under hZ Y) P _ _ _ _ _ ht1 hg1 (under hx Y) hY
-  have ho := GraphLogic.value_exists _ _ _ hv
-  simpa only [Formula.raise, valueExists_rename] using ho
+  close_raised [valueExists_rename] from GraphLogic.value_exists _ _ _ hv
 
 theorem function_on {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Formula (n+2)) (ρ : Fin n → Fin m)
     (d g : Fin m) (ht : Derives Γ (total P ρ d)) (hg : Derives Γ (pairGraph P ρ d g)) : Derives Γ (functionOn g d) := by
   apply Derives.conjI (entries P ρ d g hg)
-  assume_object [1] M : Formula.mem (Fin.last m) d.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   have ht1 : Derives Δ (total P (paramsUp ρ) d.castSucc) := by simpa only [Formula.raise, total_rename, paramsUp] using under ht M
   have hg1 : Derives Δ (pairGraph P (paramsUp ρ) d.castSucc g.castSucc) := by simpa only [Formula.raise, pairGraph_rename, paramsUp] using under hg M
   exact value_exists (ZFContext.under hZ M) P _ _ _ _ ht1 hg1 (.hyp (Or.inl rfl))

@@ -38,8 +38,7 @@ theorem slot_at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (g y i :
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply eliminate_slot g j y _ hs
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hi1 : Derives Δ (numeral j i.castSucc) := by
-    simpa only [Formula.raise, numeral_rename] using under hi B
+  carry_facts Δ via (under · B) with [hi ⇒ hi1 normalize [Formula.raise, numeral_rename]]
   have he := SyntaxNumerals.unique (ZFContext.under hZ B) j (Fin.last m) i.castSucc (.conjL hB) hi1
   simpa only [Formula.raise, edge_rename] using
     IterationValues.edge_subst_input g.castSucc (Fin.last m) i.castSucc y.castSucc he (.conjR hB)
@@ -50,8 +49,7 @@ theorem slot_natural {m} {Γ : Context m} (g w y : Fin m) (j : Nat)
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply eliminate_slot g j y _ hs
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hb1 : Derives Δ (SequenceSyntax.bounded g.castSucc w.castSucc) := by
-    simpa only [Formula.raise, SequenceSyntax.bounded_rename] using under hb B
+  carry_facts Δ via (under · B) with [hb ⇒ hb1 normalize [Formula.raise, SequenceSyntax.bounded_rename]]
   exact .impE (SequenceSyntax.bounded_at _ _ _ _ hb1) (.conjR hB)
 
 theorem inputs_of_slots {m} {Γ : Context m} (k : Nat) (w p l g : Fin m) (xs : Fin k → Fin m)
@@ -93,12 +91,9 @@ theorem all_edges {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w
   apply Derives.allI
   apply Derives.allI
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hf2 : Derives Δ (fields w.castSucc.castSucc p.castSucc.castSucc l.castSucc.castSucc g.castSucc.castSucc) := by
-    simpa only [Formula.raise, fields_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hf)
-  have hl2 : Derives Δ (numeral k l.castSucc.castSucc) := by
-    simpa only [Formula.raise, numeral_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hl)
-  have hs2 : Derives Δ (slots k g.castSucc.castSucc (fun j => (xs j).castSucc.castSucc)) := by
-    simpa only [Formula.raise, slots_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hs)
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hf) ⇒ hf2 normalize [Formula.raise, fields_rename],
+    (Derives.rename Fin.castSucc hl) ⇒ hl2 normalize [Formula.raise, numeral_rename],
+    (Derives.rename Fin.castSucc hs) ⇒ hs2 : (slots k g.castSucc.castSucc (fun j => (xs j).castSucc.castSucc)) by_simp [Formula.raise, slots_rename]]
   exact full_iff (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc)
     k _ _ _ _ _ (Fin.last m).castSucc (Fin.last (m+1)) hf2 hl2 hs2
 end PPAC.Migration.Internal.SyntaxFieldsFromSlots

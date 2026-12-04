@@ -15,12 +15,9 @@ theorem positive_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
   have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have hi2 : Derives Ξ (.mem i.castSucc.castSucc w.castSucc.castSucc) := SyntaxRenameBinders.under_2 hi B
-  have hs2 : Derives Ξ (successor s.castSucc.castSucc i.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, successor_rename]) (SyntaxRenameBinders.under_2 hs B)
-  have hc2 : Derives Ξ (correct w.castSucc.castSucc i.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, correct_rename]) (SyntaxRenameBinders.under_2 hc B)
-  have hy2 : Derives Ξ (RawCodeGetSyntax.get w.castSucc.castSucc x.castSucc.castSucc s.castSucc.castSucc y.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, RawCodeGetSyntax.get_rename]) (SyntaxRenameBinders.under_2 hy B)
+  carry_facts Ξ via (SyntaxRenameBinders.under_2 · B) with [hs ⇒ hs2 normalize [Formula.raise, successor_rename] ,
+    hc ⇒ hc2 normalize [Formula.raise, correct_rename] ,
+    hy ⇒ hy2 normalize [Formula.raise, RawCodeGetSyntax.get_rename]]
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have he := GodelUnpairExistence.preimage_exists hZ2 w.castSucc.castSucc (Fin.last (m+1)) hw2 (.conjR (.conjL hB))
   let C := GodelUnpairSyntax.witness w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc
@@ -28,18 +25,12 @@ theorem positive_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x
   let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Ξ))
   apply GodelUnpairSyntax.eliminate_preimage w.castSucc.castSucc (Fin.last (m+1)) _ he
   have hZ4 := SyntaxRenameBinders.zf_under_2 hZ2 C
-  have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw2 C)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · C) with [hw2 ⇒ hw4 normalize [Formula.raise, omega_rename]]
   have hi4 : Derives Δ (.mem i.castSucc.castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc.castSucc) := SyntaxRenameBinders.under_2 hi2 C
-  have hs4 : Derives Δ (successor s.castSucc.castSucc.castSucc.castSucc i.castSucc.castSucc.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, successor_rename]) (SyntaxRenameBinders.under_2 hs2 C)
-  have hc4 : Derives Δ (correct w.castSucc.castSucc.castSucc.castSucc i.castSucc.castSucc.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, correct_rename]) (SyntaxRenameBinders.under_2 hc2 C)
-  have hy4 : Derives Δ (RawCodeGetSyntax.get w.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, RawCodeGetSyntax.get_rename]) (SyntaxRenameBinders.under_2 hy2 C)
-  have hB4 : Derives Δ (StructuralNodeDecodeSyntax.witness w.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc
-      (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc) :=
-    of_eq (by simp only [B, Formula.raise, StructuralNodeDecodeSyntax.witness_rename]) (SyntaxRenameBinders.under_2 hB C)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · C) with [hs2 ⇒ hs4 normalize [Formula.raise, successor_rename] ,
+    hc2 ⇒ hc4 normalize [Formula.raise, correct_rename] ,
+    hy2 ⇒ hy4 normalize [Formula.raise, RawCodeGetSyntax.get_rename] ,
+    hB ⇒ hB4 normalize [B, Formula.raise, StructuralNodeDecodeSyntax.witness_rename]]
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   have htail := RawCodeProjection.intro_raw_pair false _ _ _ _ _ _ (.conjL (.conjL hB4)) (.conjR (.conjL hB4))
     (.conjL (.conjL hC)) (.conjR (.conjL hC)) (.conjR hB4) (.conjR hC)

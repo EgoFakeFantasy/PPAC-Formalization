@@ -16,22 +16,20 @@ theorem forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b a c L n q
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hJ := SyntaxFreeSubstCode.map_of_conversion w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc L.castSucc.castSucc (Fin.last (m+1)) (.conjL (.conjR hB))
+  have hJ := raised_coords% SyntaxFreeSubstCode.map_of_conversion 2 (w a c L) (Fin.last (m+1)) (.conjL (.conjR hB))
   have hc := Derives.conjR (SyntaxMapCodeDecode.contexts w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc (Fin.last (m+1)) hJ)
   have hx := FreeSubstImageCode.identity_image_exists hZ2 w.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc (Fin.last m).castSucc hw2 hc (.conjL hB)
-  obtain_object E := IndexTermImageCodeSyntax.converted true w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2)) b.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc
-    from hx in Ξ : Δ
+  obtain_object hE : E from hx in Ξ : Δ
   have hZ3 := ZFContext.under hZ2 E
   have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 E)
-  have hB3 : Derives Ξ ((SyntaxIdentityMapSyntax.identityCode w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc).conj ((SyntaxFreeSubstSyntax.codeConversion w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc).conj (SyntaxRenameJudgmentSyntax.renamed w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc b.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc))) := of_eq (by simp only [B, SyntaxFormulaFreeSubstSyntax.body, Formula.rename, SyntaxIdentityMapSyntax.identityCode_rename, SyntaxFreeSubstSyntax.codeConversion_rename, SyntaxRenameJudgmentSyntax.renamed_rename, Formula.raise]) (under hB E)
-  have hE : Derives Ξ E := .hyp (Or.inl rfl)
+  have hB3 : Derives Ξ ((SyntaxIdentityMapSyntax.identityCode w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc).conj ((raised_coords% SyntaxFreeSubstSyntax.codeConversion 3 (w a c L) (Fin.last (m+1)).castSucc).conj (SyntaxRenameJudgmentSyntax.renamed w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc b.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc))) := of_eq (by simp only [B, SyntaxFormulaFreeSubstSyntax.body, Formula.rename, SyntaxIdentityMapSyntax.identityCode_rename, SyntaxFreeSubstSyntax.codeConversion_rename, SyntaxRenameJudgmentSyntax.renamed_rename, Formula.raise]) (under hB E)
   have hI := SyntaxIdentityCode.map_code w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (.conjL hB3)
   have hb := Derives.conjL (SyntaxMapCodeDecode.contexts w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc hI)
-  have hFree := FreeSubstImageCode.same_code hZ3 w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc hw3 hb (.conjL (.conjR hB3))
+  have hFree := raised_coords% (FreeSubstImageCode.same_code hZ3) 3 (w a b c L) (Fin.last (m+1)).castSucc hw3 hb (.conjL (.conjR hB3))
   have hBridge := IndexFormulaRenameBridge.program_iff hZ3 w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) L.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc hw3 (.conjI hE hFree)
   have hRun := Derives.impE (.conjR hBridge) (.conjR (.conjR hB3))
-  have hL := SyntaxFreeSubstCode.list_of_conversion w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc (.conjL (.conjR hB3))
-  have ho := intro_executed w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2)) hL (.conjL hB3) hE hRun
+  have hL := raised_coords% SyntaxFreeSubstCode.list_of_conversion 3 (w a c L) (Fin.last (m+1)).castSucc (.conjL (.conjR hB3))
+  have ho := raised_coords% intro_executed 3 (w b a c L n q) (Fin.last m).castSucc.castSucc (Fin.last (m+2)) hL (.conjL hB3) hE hRun
   exact of_eq (by simp only [Formula.raise, executed_rename]) ho
 
 theorem reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b a c L n q : Fin m)
@@ -43,20 +41,18 @@ theorem reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b a c L n q
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hL2 : Derives Δ (SyntaxFreeSubstSyntax.termList w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc L.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxFreeSubstSyntax.termList_rename]) (SyntaxRenameBinders.under_2 (.conjL hq) B)
-  have hx := SyntaxFreeSubstCode.from_list hZ2 w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc L.castSucc.castSucc hw2 hL2
-  obtain_object E := SyntaxFreeSubstSyntax.codeConversion w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc (Fin.last (m+2))
-    from hx in Ξ : Δ
+  have hL2 : Derives Δ (raised_coords% SyntaxFreeSubstSyntax.termList 2 (w a c L)) := of_eq (by simp only [Formula.raise, SyntaxFreeSubstSyntax.termList_rename]) (SyntaxRenameBinders.under_2 (.conjL hq) B)
+  have hx := raised_coords% (SyntaxFreeSubstCode.from_list hZ2) 2 (w a c L) hw2 hL2
+  obtain_object hE : E from hx in Ξ : Δ
   have hZ3 := ZFContext.under hZ2 E
   have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 E)
-  have hB3 : Derives Ξ (ready w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc) := of_eq (by simp only [B, FreeSubstProgramSyntax.body, ready_rename, Formula.raise]) (under hB E)
-  have hE : Derives Ξ E := .hyp (Or.inl rfl)
+  have hB3 : Derives Ξ (raised_coords% ready 3 (w b a c L n q) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc) := of_eq (by simp only [B, FreeSubstProgramSyntax.body, ready_rename, Formula.raise]) (under hB E)
   have hI := SyntaxIdentityCode.map_code w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (.conjL hB3)
   have hb := Derives.conjL (SyntaxMapCodeDecode.contexts w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc hI)
-  have hFree := FreeSubstImageCode.same_code hZ3 w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc (Fin.last (m+2)) hw3 hb hE
+  have hFree := raised_coords% (FreeSubstImageCode.same_code hZ3) 3 (w a b c L) (Fin.last (m+2)) hw3 hb hE
   have hBridge := IndexFormulaRenameBridge.program_iff hZ3 w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2)) (Fin.last (m+1)).castSucc L.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc hw3 (.conjI (.conjL (.conjR hB3)) hFree)
   have hOld := Derives.impE (.conjL hBridge) (.conjR (.conjR hB3))
-  have ho := SyntaxFormulaFreeSubstSyntax.intro_substituted w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2)) (.conjL hB3) hE hOld
+  have ho := raised_coords% SyntaxFormulaFreeSubstSyntax.intro_substituted 3 (w b a c L n q) (Fin.last m).castSucc.castSucc (Fin.last (m+2)) (.conjL hB3) hE hOld
   exact of_eq (by simp only [Formula.raise, SyntaxFormulaFreeSubstSyntax.substituted_rename]) ho
 
 theorem executed_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b a c L n q : Fin m)

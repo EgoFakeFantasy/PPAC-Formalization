@@ -13,11 +13,9 @@ theorem term_unique {m} {Γ : Context m} (w mode depth parameter a b c d x y z :
     (hy : Derives Γ (OriginalTransformRowSyntax.run 1 w mode depth parameter x y))
     (hz : Derives Γ (OriginalTransformRowSyntax.run 1 w mode depth parameter x z)) : Derives Γ (.equal y z) := by
   have hf := OriginalNumericTermValueSyntax.promise_at w mode depth parameter a b c d x hp hx
-  obtain_object V := OriginalNumericTermValueSyntax.value w.castSucc mode.castSucc depth.castSucc parameter.castSucc c.castSucc d.castSucc x.castSucc (Fin.last m)
-    from hf in Δ : Γ
+  obtain_object hV : V from hf in Δ : Γ
   have hy1 : Derives Δ (OriginalTransformRowSyntax.run 1 w.castSucc mode.castSucc depth.castSucc parameter.castSucc x.castSucc y.castSucc) := of_eq (OriginalTransformRowSyntax.run_rename 1 w mode depth parameter x y Fin.castSucc) (under hy V)
   have hz1 : Derives Δ (OriginalTransformRowSyntax.run 1 w.castSucc mode.castSucc depth.castSucc parameter.castSucc x.castSucc z.castSucc) := of_eq (OriginalTransformRowSyntax.run_rename 1 w mode depth parameter x z Fin.castSucc) (under hz V)
-  have hV : Derives Δ V := .hyp (Or.inl rfl)
   have heY := OriginalNumericTermValueSyntax.unique _ _ _ _ _ _ _ _ _ hV hy1
   have heZ := OriginalNumericTermValueSyntax.unique _ _ _ _ _ _ _ _ _ hV hz1
   exact eq_trans heY (eq_symm heZ)
@@ -37,21 +35,19 @@ theorem field_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode 
   obtain_object X := (Formula.mem (Fin.last m) w.castSucc).conj (field w.castSucc n.castSucc i.castSucc (Fin.last m))
     from heX in Δ : Γ
   have heZ1 : Derives Δ (StructuralListFieldSyntax.existsField w.castSucc r.castSucc i.castSucc) := of_eq (existsField_rename w r i Fin.castSucc) (under heZ X)
-  obtain_object Z := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (field w.castSucc.castSucc r.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1)))
-    from heZ1 in Ξ : Δ
-  have hL2 : Derives Ξ (SyntaxMixedImageCodeSyntax.termList w.castSucc.castSucc k.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termList_rename]) (under (under hL X) Z)
-  have hp2 : Derives Ξ (OriginalNumericTermValueSyntax.promise w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc parameter.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) := of_eq (by simp only [Formula.raise, OriginalNumericTermValueSyntax.promise_rename]) (under (under hp X) Z)
-  have hq2 : Derives Ξ (fields w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc parameter.castSucc.castSucc k.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc) := of_eq (by simp only [Formula.raise, fields_rename]) (under (under hq X) Z)
-  have hr2 : Derives Ξ (fields w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc parameter.castSucc.castSucc k.castSucc.castSucc n.castSucc.castSucc r.castSucc.castSucc) := of_eq (by simp only [Formula.raise, fields_rename]) (under (under hr X) Z)
+  obtain_object hZval : Z from heZ1 in Ξ : Δ
+  have hL2 : Derives Ξ (raised_coords% SyntaxMixedImageCodeSyntax.termList 2 (w k a b n)) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termList_rename]) (under (under hL X) Z)
+  have hp2 : Derives Ξ (raised_coords% OriginalNumericTermValueSyntax.promise 2 (w mode depth parameter a b c d)) := of_eq (by simp only [Formula.raise, OriginalNumericTermValueSyntax.promise_rename]) (under (under hp X) Z)
+  have hq2 : Derives Ξ (raised_coords% fields 2 (w mode depth parameter k n q)) := of_eq (by simp only [Formula.raise, fields_rename]) (under (under hq X) Z)
+  have hr2 : Derives Ξ (raised_coords% fields 2 (w mode depth parameter k n r)) := of_eq (by simp only [Formula.raise, fields_rename]) (under (under hr X) Z)
   have hi2 : Derives Ξ (Formula.mem i.castSucc.castSucc k.castSucc.castSucc) := of_eq (by simp only [Formula.raise, Formula.rename]) (under (under hi X) Z)
-  have hy2 : Derives Ξ (field w.castSucc.castSucc q.castSucc.castSucc i.castSucc.castSucc y.castSucc.castSucc) := of_eq (by simp only [Formula.raise, field_rename]) (under (under hy X) Z)
+  have hy2 : Derives Ξ (raised_coords% field 2 (w q i y)) := of_eq (by simp only [Formula.raise, field_rename]) (under (under hy X) Z)
   have hX : Derives Δ X := .hyp (Or.inl rfl)
   have hX2 : Derives Ξ ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj (field w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc)) := of_eq (by simp only [X, Formula.raise, Formula.rename, field_rename]) (under hX Z)
-  have hZval : Derives Ξ Z := .hyp (Or.inl rfl)
-  have hTyped := SyntaxMixedImageCodeFields.field_type w.castSucc.castSucc k.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc hL2 hi2 (.conjR hX2)
-  have hRunY := fields_at w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc parameter.castSucc.castSucc k.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc y.castSucc.castSucc hq2 hi2 (.conjR hX2) hy2
-  have hRunZ := fields_at w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc parameter.castSucc.castSucc k.castSucc.castSucc n.castSucc.castSucc r.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hr2 hi2 (.conjR hX2) (.conjR hZval)
-  have he := term_unique w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc parameter.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc y.castSucc.castSucc (Fin.last (m+1)) hp2 hTyped hRunY hRunZ
+  have hTyped := raised_coords% SyntaxMixedImageCodeFields.field_type 2 (w k a b n i) (Fin.last m).castSucc hL2 hi2 (.conjR hX2)
+  have hRunY := raised_coords% fields_at 2 (w mode depth parameter k n q i) (Fin.last m).castSucc y.castSucc.castSucc hq2 hi2 (.conjR hX2) hy2
+  have hRunZ := raised_coords% fields_at 2 (w mode depth parameter k n r i) (Fin.last m).castSucc (Fin.last (m+1)) hr2 hi2 (.conjR hX2) (.conjR hZval)
+  have he := raised_coords% term_unique 2 (w mode depth parameter a b c d) (Fin.last m).castSucc y.castSucc.castSucc (Fin.last (m+1)) hp2 hTyped hRunY hRunZ
   have ho := StructuralListFieldSyntax.output_subst w.castSucc.castSucc r.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1)) y.castSucc.castSucc (eq_symm he) (.conjR hZval)
   simpa only [Formula.raise, field_rename] using ho
 
@@ -62,7 +58,7 @@ theorem agree {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth pa
     (hq : Derives Γ (fields w mode depth parameter k n q))
     (hr : Derives Γ (fields w mode depth parameter k n r))
     : Derives Γ (StructuralListCodeSyntax.agree w k q r) := by
-  assume_object [2] A : Formula.mem (slot 2 0) (old 2 k) in_context Δ := (raisedContext 2 Γ)
+  assume_object [2] A in_context Δ
   have hZ2 := HornBinderRules.zf_body 2 hZ A
   move_facts (HornBinderRules.under_body 2 · A) with [hw => hw2,
     hL => hL2 : SyntaxMixedImageCodeSyntax.termList_rename, hp => hp2 : OriginalNumericTermValueSyntax.promise_rename,

@@ -136,9 +136,7 @@ model_theorem compatible_placement ⟪modelWithDirectedChoice⟫
     have he := KuratowskiZF.code_unique hM ha' ha
     exact hRoot a b c ea (he ▸ ea')
   obtain ⟨a,ha,_,h0a,h1a⟩ := ConstructionCohenCompatibility.exists_union hM hw hd0 hd1P hCompatible
-  obtain ⟨q,hq⟩ := KuratowskiZF.exists_code hM a t
-  obtain ⟨c0,hc0⟩ := KuratowskiZF.exists_code hM d0 s0
-  obtain ⟨c1,hc1⟩ := KuratowskiZF.exists_code hM d1P s1P
+  obtain_pair_codes hM [q hq := a t, c0 hc0 := d0 s0, c1 hc1 := d1P s1P]
   exact ⟨pi,q,hpi,hFixRange,s1P,d1P,a,t,c0,c1,hS1P,hPerm,hInter,
     ⟨f,g,hf,hfg,hg,hgg,hd1P,hImage,hMoved⟩,ha,ht,hq,hc0,hc1,
     ⟨a,t,d0,s0,hq,hc0,h0a,ht0⟩,⟨a,t,d1P,s1P,hq,hc1,h1a,ht1⟩⟩
@@ -150,7 +148,6 @@ def compatible {m : Nat} (p q : Fin m) : Project.Formula 1 m :=
       (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge q.succ.succ.succ 2 0))
         (Project.Formula.extensionalEq (.bound 1) (.bound 0))))))
 
-certify_project_model compatible {m} (p q) ↔ Compatible
-  using [source_encoding, source_edge, extensional_eq]
+infer_project_contract compatible {m} (p q) ↔ Compatible
 
 end PPAC.Migration.ConstructionCompatiblePlacement

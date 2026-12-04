@@ -23,7 +23,7 @@ theorem case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hArgs := OriginalArgumentRunNaturality.input_natural hZ1 2 _ _ _ _ _ _ hw1 (.conjR hB)
     have hRecover := OriginalFormulaMemberApplication.recover_at_member hZ1 (old 3 w) (slot 3 0) (old 3 s) (old 3 x) (old 3 y) (slot 3 1) (old 3 n) hw1 hs1 hn1 hArgs (.conjL (.conjL hB))
-    have ho := OriginalFormulaMemberCaseSyntax.intro_case (old 3 w) (old 3 mode) (old 3 depth) (old 3 parameter) (old 3 x) (old 3 y) (old 3 q) (slot 3 0) (slot 3 1) (slot 3 2) (.conjL hRecover) (.conjR hRecover) (.conjR (.conjL hB)) (.conjR hB)
+    have ho := mapped_coords% OriginalFormulaMemberCaseSyntax.intro_case [old 3] (w mode depth parameter x y q) (slot 3 0) (slot 3 1) (slot 3 2) (.conjL hRecover) (.conjR hRecover) (.conjR (.conjL hB)) (.conjR hB)
     exact of_eq (OriginalFormulaMemberCaseSyntax.membershipCase_rename w mode depth parameter x y q (old 3)).symm ho
   · apply Derives.impI
     let E := OriginalFormulaMemberCaseSyntax.membershipCase w mode depth parameter x y q

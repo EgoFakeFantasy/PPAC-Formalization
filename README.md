@@ -20,11 +20,15 @@ example : FirstOrder.Derives nativeZF [] InternalConsistency.goal :=
 
 源公式与 Project 公式使用不同的绑定位置。源公式记法 `source_relation` 把新变量放在最后一个坐标，并为定义生成重命名定理。`project_model` 从具名模型谓词生成 Project 公式，把新变量放在坐标 0。它同时给出自由变量闭包证明和解释等价定理。两者最终都展开到仓库原有的公式构造器。[源公式记法](PPAC/Migration/SourceFormulaDSL.lean) · [Project 公式与解释](PPAC/Migration/ProjectFromModel.lean)
 
+对象层推导可以从已有存在证明读取矩阵，并把一组推导沿同一个上下文映射搬运。显式矩阵保留在后续化简依赖其具体写法的位置。九槽元组的构造和读回按具名坐标展开；22 条标准逻辑规则共享规则头模块，特殊规则保留各自的回放证明。[证明维护入口](docs/AGENT_WORKFLOW.zh-CN.md#证明重构入口)
+
 ## 验收与复现
 
 2026-12-04，使用 Lean 4.33.1 从空的 PPAC 构建目录完成全量构建，Lake 报告 3,046 个任务通过。随后在同一源码和编译产物上运行 `python scripts/verify.py`，两个对象层证书均通过 `--trust=0` 检查。该版本包含 299,298 行 Lean 源码和 32 行 Python 验收代码，共 299,330 行。
 
-同日完成了下一轮公式与证明重构。当前版本为 290,155 行 Lean 和 32 行 Python，共 290,187 行，比上述基线减少 9,143 行。在同一个固定工具链上重新执行全仓 `lake build`，3,053 个任务成功。随后两个证书通过 `--trust=0` 检查，各自的 41 项传递依赖与基线相同。[上一版 GitHub CI](https://github.com/EgoFakeFantasy/PPAC-Formalization/actions/runs/47192649629)
+提交 `85c1f632` 完成了一轮公式与证明重构。该版本为 290,155 行 Lean 和 32 行 Python，共 290,187 行，比上述基线减少 9,143 行。在同一个固定工具链上重新执行全仓 `lake build`，3,053 个任务成功。随后两个证书通过 `--trust=0` 检查，各自的 41 项传递依赖与基线相同。[该提交的 GitHub CI](https://github.com/EgoFakeFantasy/PPAC-Formalization/actions/runs/47282327156)
+
+本轮重构后，Lean 源码为 287,049 行，加上 32 行 Python 验收代码，共 287,081 行。与提交 `85c1f632` 的 290,187 行按同一口径比较，净减 3,106 行。Lean 4.33.1 全仓 `lake build` 通过 3,057 个任务，模型存在与最终一致性推导均通过 `--trust=0` 验收。163 个模型公式分别与重构前的显式公式树通过 `rfl` 比较。
 
 使用 `lean-toolchain` 固定的 Lean 4.33.1。首次从源码构建时运行以下命令。已有当前编译产物时可直接运行第二条。
 

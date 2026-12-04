@@ -172,18 +172,15 @@ model_theorem initial_profile (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨i,n,on,hi,hin,(hO n on).mp hon,hxon⟩
 
 project_model oldGate {m} (D N mul mulN f q g fg) ↔ OldGate
-  atom_rules []
   using [object_iff, source_encoding, source_edge, project_source_rule ConstructionBaseMonoid.divides]
 
 def hasOldGates {m : Nat} (D N mul mulN f : Fin m) : Project.Formula 1 m :=
   project_from HasOldGates {m} (D N mul mulN f) atom_rules []
 
-certify_project_model hasOldGates {m} (D N mul mulN f) ↔ HasOldGates
-  using [source_encoding, source_edge, project_source_rule ConstructionBaseMonoid.divides, oldGate]
+infer_project_contract hasOldGates {m} (D N mul mulN f) ↔ HasOldGates
 
 def probeProfile {m : Nat} (w D mul a b d p node : Fin m) : Project.Formula 1 m :=
-  project_from ProbeProfile {m} (w D mul a b d p node) atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
+  project_from ProbeProfile {m} (w D mul a b d p node) atom_rules []
 
 certify_project_model probeProfile {m} (w D mul a b d p node) ↔ ProbeProfile
   using [object_iff, source_encoding, project_source_rule ConstructionBaseMonoid.divides,

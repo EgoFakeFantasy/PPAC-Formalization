@@ -86,8 +86,7 @@ theorem exists_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag :
   have hE : Derives Ξ E := .hyp (Or.inl rfl)
   have hu : Derives Ξ (.all ((constructor k tag w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) (Fin.last (m+1))).imp
       (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) := by
-    assume_object [1] R : constructor k tag w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) (Fin.last (m+1))
-      in_context Δ := (Context.image Formula.raise Ξ)
+    assume_object [1] R in_context Δ
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 R
     have hn2 : Derives Δ (constructor k tag w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) (Fin.last m).castSucc) := by
       simpa only [E, Formula.raise, constructor_rename] using under (Derives.conjR hE) R

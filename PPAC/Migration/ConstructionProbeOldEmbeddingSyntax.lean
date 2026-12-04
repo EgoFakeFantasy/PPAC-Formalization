@@ -43,7 +43,6 @@ model_theorem embedding_laws (hM : FirstOrder.Theory.Models M nativeZF)
 def oldGraph {m : Nat} (zero D H : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge H.succ.succ 1 0)) (old zero.succ.succ D.succ.succ 1 0))))
 
-certify_project_model oldGraph {m} (zero D H) ↔ OldGraph
-  using [object_iff, source_encoding, source_edge, old]
+infer_project_contract oldGraph {m} (zero D H) ↔ OldGraph
 
 end PPAC.Migration.ConstructionProbeOldEmbeddingSyntax

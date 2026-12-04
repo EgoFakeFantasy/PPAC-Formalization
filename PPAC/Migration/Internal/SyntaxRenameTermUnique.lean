@@ -23,11 +23,10 @@ theorem branch_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound :
   let Q := branchBody bound w r a n q
   let Ξ := Context.add Q (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_branch bound w r a n q _ hq
-  have hv2 : Derives Ξ (branch bound w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc v.castSucc.castSucc) := by
-    simpa only [Formula.raise, branch_rename] using OrderedPairElimination.under_two hv Q
-  let V := branchBody bound w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc v.castSucc.castSucc
+  carry_facts Ξ via (OrderedPairElimination.under_two · Q) with [hv ⇒ hv2 normalize [Formula.raise, branch_rename]]
+  let V := raised_coords% (branchBody bound) 2 (w r a n v)
   let Δ := Context.add V (Context.image Formula.raise (Context.image Formula.raise Ξ))
-  apply eliminate_branch bound w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc v.castSucc.castSucc _ hv2
+  apply raised_coords% (eliminate_branch bound) 2 (w r a n v) _ hv2
   have hZ4 := ZFContext.under_two (ZFContext.under_two hZ Q) V
   have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := by
     simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two (OrderedPairElimination.under_two hw Q) V

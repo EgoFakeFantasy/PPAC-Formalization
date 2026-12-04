@@ -62,7 +62,7 @@ private theorem point_exists {m} {Γ : Context m} (f a j h i : Fin m)
     apply Derives.exE (p := E) (GraphProperties.output_exists f a i (add hf N) (add hi N))
     have hE : Derives Δ E := .hyp (Or.inl rfl)
     have hN : Derives Δ (Formula.equal i.castSucc j.castSucc).neg := under (.hyp (Or.inl rfl) : Derives (Context.add N Γ) N) E
-    have hout : Derives Δ (.ex (value f.castSucc.castSucc j.castSucc.castSucc h.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1)))) := by
+    have hout : Derives Δ (.ex (raised_coords% value 2 (f j h i) (Fin.last (m+1)))) := by
       apply Derives.exI (Fin.last m)
       have hv : Derives Δ (value f.castSucc j.castSucc h.castSucc i.castSucc (Fin.last m)) := .disjR (.conjI hN hE)
       exact of_eq (by simp only [Formula.instantiate, value_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hv
@@ -75,8 +75,7 @@ private theorem point_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (�
     (point_exists (ρ 0) a (ρ 1) (ρ 2) i hf hi)
   obtain_object hY : Y := rel matrix (paramsUp ρ) i.castSucc (Fin.last m) from he in Δ1 : Γ
   have hu : Derives Δ1 (unique matrix (paramsUp ρ) i.castSucc (Fin.last m)) := by
-    assume_object [1] Z : rel matrix (paramsUp (paramsUp ρ)) i.castSucc.castSucc (Fin.last (m+1))
-      in_context Δ2 := (Context.image Formula.raise Δ1) with_fact hZp
+    assume_object [1] Z in_context Δ2 with_fact hZp
     exact unique_value (ZFContext.under (ZFContext.under hZ Y) Z) (ρ 0).castSucc.castSucc a.castSucc.castSucc
       (ρ 1).castSucc.castSucc (ρ 2).castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc
       (of_eq (by simp only [Formula.raise, functionOn_rename]) (under (under hf Y) Z))
@@ -90,7 +89,7 @@ private theorem point_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (�
 
 private theorem total {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (f a j h : Fin m)
     (hf : Derives Γ (functionOn f a)) : Derives Γ (ReplacementPredicates.total matrix (SetLanguage.args3 f j h) a) := by
-  assume_object [1] I : Formula.mem (Fin.last m) a.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] I in_context Δ
   exact point_fiber (ZFContext.under hZ I) (paramsUp (SetLanguage.args3 f j h)) a.castSucc (Fin.last m)
     (of_eq (functionOn_rename f a Fin.castSucc) (under hf I)) (.hyp (Or.inl rfl))
 
@@ -104,10 +103,8 @@ private theorem typed_value {m} {Γ : Context m} (w f a c d j h i q : Fin m)
 private theorem typed_outputs {m} {Γ : Context m} (w f a c d j h : Fin m)
     (hf : Derives Γ (imageMap w f a c d)) (hh : Derives Γ (SyntaxTermSyntax.term w c d h)) :
     Derives Γ (SyntaxTermImageGraph.outputsTyped matrix (SetLanguage.args3 f j h) w a c d) := by
-  assume_object [2] H : (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj
-    (rel matrix (paramsUp (paramsUp (SetLanguage.args3 f j h))) (Fin.last m).castSucc (Fin.last (m+1)))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ)) with_fact hH
-  exact typed_value w.castSucc.castSucc f.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc j.castSucc.castSucc h.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+  assume_object [2] H in_context Δ with_fact hH
+  exact raised_coords% typed_value 2 (w f a c d j h) (Fin.last m).castSucc (Fin.last (m+1))
     (of_eq (by simp only [Formula.raise, imageMap_rename]) (SyntaxRenameBinders.under_2 hf H))
     (of_eq (by simp only [Formula.raise, SyntaxTermSyntax.term_rename]) (SyntaxRenameBinders.under_2 hh H))
     (of_eq (by simp only [matrix_rel, paramsUp]; rfl) (.conjR hH))
@@ -136,8 +133,7 @@ Replacement/image graph and the original structural-list encoder. -/
 theorem exists_replacement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c d L j h : Fin m)
     (hw : Derives Γ (omega w)) (hL : Derives Γ (termList w a c d L))
     (hh : Derives Γ (SyntaxTermSyntax.term w c d h)) : Derives Γ (existsReplacement w a c d L j h) := by
-  obtain_object hF : F := encoded w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc L.castSucc
-    from (SyntaxMixedImageCodeExistence.exists_graph hZ w a c d L hw hL) in Δ1 : Γ
+  obtain_object hF : F from (SyntaxMixedImageCodeExistence.exists_graph hZ w a c d L hw hL) in Δ1 : Γ
   have hZ1 := ZFContext.under hZ F
   move_facts (under · F) with [hw => hw1, hh => hh1 : SyntaxTermSyntax.term_rename]
   have hImg := Derives.conjL hF
@@ -154,13 +150,12 @@ theorem exists_replacement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   have hw2 := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 G)
   obtain_object hD : D := encoded w.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc (Fin.last (m+2))
     from (SyntaxMixedImageCodeExistence.exists_code hZ2 w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc hw2 (.conjL hG)) in Δ3 : Δ2
-  have hF3 : Derives Δ3 (encoded w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc) :=
-    of_eq (by simp only [F, Formula.raise, encoded_rename]) (under (under hF G) D)
+  carry_facts Δ3 via (under · D) with [(under hF G) ⇒ hF3 normalize [F, Formula.raise, encoded_rename]]
   have hG3 := under hG D
   have hGraph3 : Derives Δ3 (RelationGraphSyntax.functionGraph matrix (SetLanguage.args3 (Fin.last m).castSucc.castSucc j.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc) a.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc) :=
     of_eq (by simp only [RelationGraphSyntax.functionGraph_rename, args3_map]) (.conjR hG3)
-  have hout : Derives Δ3 (existsReplacement w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc j.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc) := by
-    have hr : Derives Δ3 (replacement w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc j.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc (Fin.last (m+2))) := by
+  have hout : Derives Δ3 (raised_coords% existsReplacement 3 (w a c d L j h)) := by
+    have hr : Derives Δ3 (raised_coords% replacement 3 (w a c d L j h) (Fin.last (m+2))) := by
       apply HornBinderRules.intro_many 2 _ (SyntaxAtomSyntax.two (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc)
       exact of_eq (by simp only [body, data_rename, assign_old, assign_slot]; rfl) (.conjI hF3 (.conjI hGraph3 hD))
     apply Derives.exI (Fin.last (m+2))
@@ -206,7 +201,7 @@ theorem field_iff {m} {Γ : Context m} (w a c d L j h D i q : Fin m)
     (hr : Derives Γ (replacement w a c d L j h D)) (hi : Derives Γ (.mem i a)) :
     Derives Γ (fieldResult w L j h D i q) := by
   obtain_objects 2, hB : B := body w a c d L j h D from hr in Δ : Γ
-  have hout := at_graph_field (old 2 w) (old 2 a) (old 2 c) (old 2 d) (old 2 L) (old 2 j) (old 2 h) (old 2 D) (slot 2 0) (slot 2 1) (old 2 i) (old 2 q) hB (HornBinderRules.under_body 2 hi B)
+  have hout := mapped_coords% at_graph_field [old 2] (w a c d L j h D) (slot 2 0) (slot 2 1) (old 2 i) (old 2 q) hB (HornBinderRules.under_body 2 hi B)
   exact of_eq (fieldResult_rename w L j h D i q (old 2)).symm hout
 
 theorem target_type {m} {Γ : Context m} (w a c d L j h D : Fin m)
@@ -261,9 +256,7 @@ theorem replaced_output_agree {m} {Γ : Context m}
   apply Derives.allI
   apply Derives.impI
   let H := Formula.mem (slot 2 0) (old 2 a)
-  exact compare_replaced_fields
-    (old 2 w) (old 2 a) (old 2 c) (old 2 d) (old 2 L) (old 2 j) (old 2 p)
-    (old 2 M) (old 2 q) (old 2 N) (old 2 D) (slot 2 0) (slot 2 1)
+  exact mapped_coords% compare_replaced_fields [old 2] (w a c d L j p M q N D) (slot 2 0) (slot 2 1)
     (of_eq (replacement_rename _ _ _ _ _ _ _ _ (old 2)) (HornBinderRules.under_body 2 hFirst H))
     (of_eq (replacement_rename _ _ _ _ _ _ _ _ (old 2)) (HornBinderRules.under_body 2 hLast H))
     (of_eq (replacement_rename _ _ _ _ _ _ _ _ (old 2)) (HornBinderRules.under_body 2 hDirect H))
@@ -283,7 +276,7 @@ private theorem replaced_output_eq {m} {Γ : Context m} (hZ : ZFContext.Evidence
 theorem replacement_subst_result {m} {Γ : Context m} (w a c d L j q N D : Fin m)
     (same : Derives Γ (.equal N D)) (atN : Derives Γ (replacement w a c d L j q N)) :
     Derives Γ (replacement w a c d L j q D) := by
-  let K := replacement w.castSucc a.castSucc c.castSucc d.castSucc L.castSucc j.castSucc q.castSucc (Fin.last m)
+  let K := raised_coords% replacement 1 (w a c d L j q) (Fin.last m)
   have instanceAt (i : Fin m) : K.instantiate i = replacement w a c d L j q i := by
     simp only [K, Formula.instantiate, replacement_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact of_eq (instanceAt D) (Derives.eqSubst K same (of_eq (instanceAt N).symm atN))

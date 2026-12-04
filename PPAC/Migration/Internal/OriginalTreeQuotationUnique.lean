@@ -26,8 +26,7 @@ theorem tree_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input : T
     have hZ4 := SyntaxRenameBinders.zf_under_2 hZ2 D
     have hw4 : Derives Ξ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw2 D)
     have hC : Derives Δ C := .hyp (Or.inl rfl)
-    have hC4 : Derives Ξ (nodeState tag children w.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc) :=
-      of_eq (by simp only [C, nodeBody, Formula.raise, nodeState_rename]) (SyntaxRenameBinders.under_2 hC D)
+    carry_facts Ξ via (SyntaxRenameBinders.under_2 · D) with [hC ⇒ hC4 normalize [C, nodeBody, Formula.raise, nodeState_rename]]
     have hD : Derives Ξ D := .hyp (Or.inl rfl)
     have ht := SyntaxNumerals.unique hZ4 tag (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3)) (.conjL hC4) (.conjL hD)
     have hp := forest_unique hZ4 children w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc hw4 (.conjL (.conjR hC4)) (.conjL (.conjR hD))
@@ -57,8 +56,7 @@ theorem forest_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input :
     have hZ4 := SyntaxRenameBinders.zf_under_2 hZ2 D
     have hw4 : Derives Ξ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw2 D)
     have hC : Derives Δ C := .hyp (Or.inl rfl)
-    have hC4 : Derives Ξ (consState head tail w.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc) :=
-      of_eq (by simp only [C, consBody, Formula.raise, consState_rename]) (SyntaxRenameBinders.under_2 hC D)
+    carry_facts Ξ via (SyntaxRenameBinders.under_2 · D) with [hC ⇒ hC4 normalize [C, consBody, Formula.raise, consState_rename]]
     have hD : Derives Ξ D := .hyp (Or.inl rfl)
     have hh := tree_unique hZ4 head w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc hw4 (.conjL hC4) (.conjL hD)
     have ht := forest_unique hZ4 tail w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3)) hw4 (.conjL (.conjR hC4)) (.conjL (.conjR hD))

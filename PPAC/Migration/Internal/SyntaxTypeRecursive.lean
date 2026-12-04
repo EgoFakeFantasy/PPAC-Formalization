@@ -31,10 +31,9 @@ theorem at_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n v b 
   move_facts (under · H) with [hw => hw1, ha => ha1 : powerOf_rename, hc => hc1 : powerOf_rename,
     ho => ho1 : OrdinalSyntax.ordinal_rename, hv => hv1 : evaluation_rename]
   have hH : Derives Δ H := .hyp (Or.inl rfl)
-  have ht := SyntaxTypeJudgment.at_value hZ1 w.castSucc c.castSucc n.castSucc b.castSucc f.castSucc v.castSucc ho1 (under hn H) hv1
+  have ht := raised_coords% (SyntaxTypeJudgment.at_value hZ1) 1 (w c n b f v) ho1 (under hn H) hv1
   have hs := at_state hZ1 w.castSucc a.castSucc c.castSucc b.castSucc f.castSucc (Fin.last m) n.castSucc v.castSucc hw1 ha1 hc1 (under hn H) (.conjL hH) (.conjR hH)
-  have hout := iff_trans ht hs
-  simpa only [Formula.raise, Formula.iff, Formula.rename, typed_rename, criterion_rename] using hout
+  close_raised [Formula.iff, Formula.rename, typed_rename, criterion_rename] from iff_trans ht hs
 
 theorem recursive_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n b f : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (powerOf a w)) (hc : Derives Γ (powerOf c a)) :
@@ -44,15 +43,13 @@ theorem recursive_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n
     let Ξ := Context.add N Γ
     have hn : Derives Ξ N := .hyp (Or.inl rfl)
     have he := SyntaxTypeEvaluationExistence.at_natural (ZFContext.add hZ N) w c n (add hw N) hn
-    obtain_object V := evaluation w.castSucc c.castSucc n.castSucc (Fin.last m) from he in Δ : Ξ
+    obtain_object hV : V from he in Δ : Ξ
     have hZ1 := ZFContext.under (ZFContext.add hZ N) V
     have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw N) V
     have ha1 : Derives Δ (powerOf a.castSucc w.castSucc) := by simpa only [Formula.raise, powerOf_rename] using under (add ha N) V
     have hc1 : Derives Δ (powerOf c.castSucc a.castSucc) := by simpa only [Formula.raise, powerOf_rename] using under (add hc N) V
-    have hV : Derives Δ V := .hyp (Or.inl rfl)
-    have hout := at_value hZ1 w.castSucc a.castSucc c.castSucc n.castSucc (Fin.last m) b.castSucc f.castSucc
-      hw1 ha1 hc1 (under hn V) hV
-    simpa only [Formula.raise, Formula.iff, Formula.rename, typed_rename, criterion_rename] using hout
+    close_raised [Formula.iff, Formula.rename, typed_rename, criterion_rename] from at_value hZ1 w.castSucc
+      a.castSucc c.castSucc n.castSucc (Fin.last m) b.castSucc f.castSucc hw1 ha1 hc1 (under hn V) hV
   · apply Derives.conjI
     · apply Derives.impI
       exact .botE (.impE (.hyp (Or.inr (Or.inl rfl))) (.conjL (.hyp (Or.inl rfl))))

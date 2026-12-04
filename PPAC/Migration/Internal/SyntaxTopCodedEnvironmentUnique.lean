@@ -19,17 +19,16 @@ theorem instantiate_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   let E := instantiateBody w a b A t R S
   let Ξ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply SyntaxRenameBinders.eliminate_2 E _ h1
-  have h2k : Derives Ξ (instantiateCoded w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc U.castSucc.castSucc V.castSucc.castSucc) := of_eq (by simp only [Formula.raise, instantiateCoded_rename]) (SyntaxRenameBinders.under_2 h2 E)
-  let H := instantiateBody w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc U.castSucc.castSucc V.castSucc.castSucc
+  have h2k : Derives Ξ (raised_coords% instantiateCoded 2 (w a b A t U V)) := of_eq (by simp only [Formula.raise, instantiateCoded_rename]) (SyntaxRenameBinders.under_2 h2 E)
+  let H := raised_coords% instantiateBody 2 (w a b A t U V)
   let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Ξ))
   apply SyntaxRenameBinders.eliminate_2 H _ h2k
   have hZ4 := SyntaxRenameBinders.zf_under_2 (SyntaxRenameBinders.zf_under_2 hZ E) H
   have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 (SyntaxRenameBinders.under_2 hw E) H)
   have hE : Derives Ξ E := .hyp (Or.inl rfl)
-  have he4 : Derives Δ (instantiateState w.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc t.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc) :=
-    of_eq (by simp only [E, instantiateBody, Formula.raise, instantiateState_rename]) (SyntaxRenameBinders.under_2 hE H)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · H) with [hE ⇒ he4 normalize [E, instantiateBody, Formula.raise, instantiateState_rename]]
   have hH : Derives Δ H := .hyp (Or.inl rfl)
-  exact instantiate_at_states hZ4 w.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc t.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc U.castSucc.castSucc.castSucc.castSucc V.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) hw4 he4 hH
+  exact raised_coords% (instantiate_at_states hZ4) 4 (w a b A t R S U V) (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) hw4 he4 hH
 
 theorem abstract_at_states {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B R S U V f g F G : Fin m)
     (hw : Derives Γ (omega w)) (h1 : Derives Γ (abstractState w a b A B R S f g))
@@ -45,16 +44,15 @@ theorem abstract_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b
   let E := abstractBody w a b A B R S
   let Ξ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply SyntaxRenameBinders.eliminate_2 E _ h1
-  have h2k : Derives Ξ (abstractCoded w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc U.castSucc.castSucc V.castSucc.castSucc) := of_eq (by simp only [Formula.raise, abstractCoded_rename]) (SyntaxRenameBinders.under_2 h2 E)
-  let H := abstractBody w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc U.castSucc.castSucc V.castSucc.castSucc
+  have h2k : Derives Ξ (raised_coords% abstractCoded 2 (w a b A B U V)) := of_eq (by simp only [Formula.raise, abstractCoded_rename]) (SyntaxRenameBinders.under_2 h2 E)
+  let H := raised_coords% abstractBody 2 (w a b A B U V)
   let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Ξ))
   apply SyntaxRenameBinders.eliminate_2 H _ h2k
   have hZ4 := SyntaxRenameBinders.zf_under_2 (SyntaxRenameBinders.zf_under_2 hZ E) H
   have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 (SyntaxRenameBinders.under_2 hw E) H)
   have hE : Derives Ξ E := .hyp (Or.inl rfl)
-  have he4 : Derives Δ (abstractState w.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc B.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc) :=
-    of_eq (by simp only [E, abstractBody, Formula.raise, abstractState_rename]) (SyntaxRenameBinders.under_2 hE H)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · H) with [hE ⇒ he4 normalize [E, abstractBody, Formula.raise, abstractState_rename]]
   have hH : Derives Δ H := .hyp (Or.inl rfl)
-  exact abstract_at_states hZ4 w.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc B.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc U.castSucc.castSucc.castSucc.castSucc V.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) hw4 he4 hH
+  exact raised_coords% (abstract_at_states hZ4) 4 (w a b A B R S U V) (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) hw4 he4 hH
 
 end PPAC.Migration.Internal.SyntaxTopCodedEnvironmentUnique

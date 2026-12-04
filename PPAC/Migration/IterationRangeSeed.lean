@@ -12,9 +12,8 @@ theorem seed_value {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (z a
   let Γb := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply IterationExistence.eliminate_track z z a _ he
   have hB : Derives Γb B := .hyp (Or.inl rfl)
-  have hr := intro_value (Fin.last (m+1)) (Fin.last m).castSucc z.castSucc.castSucc z.castSucc.castSucc
+  close_raised [value_rename] from intro_value (Fin.last (m+1)) (Fin.last m).castSucc z.castSucc.castSucc z.castSucc.castSucc
     a.castSucc.castSucc a.castSucc.castSucc hB (.conjL (.conjR (.conjR hB)))
-  simpa only [Formula.raise, value_rename] using hr
 
 theorem seed_member {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (c w z a : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hc : Derives Γ (IterationValueSyntax.range c w z a)) :

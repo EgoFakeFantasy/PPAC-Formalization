@@ -23,8 +23,7 @@ def offSupport {n : Nat} (p J i : Fin n) : Project.Formula 1 n :=
   .conj (.existsE (.existsE (ConstructionCohenCompatibility.entry p.succ.succ i.succ.succ 1 0)))
     (.neg (.mem (.bound i) (.bound J)))
 
-certify_project_model offSupport {n} (p J i) ↔ OffSupport
-  using [ConstructionCohenCompatibility.entry]
+infer_project_contract offSupport {n} (p J i) ↔ OffSupport
 
 def Copies (A F S w J root : M.Carrier .set) : Prop :=
   FunctionOn A F ∧ ∀ a p, PureKuratowski.PairMember M a p F → Condition S w p ∧ Restricted J p root
@@ -129,8 +128,6 @@ model_theorem hits ⟪modelWithDirectedChoice⟫
 
 
 def copies {n : Nat} (A F S w J root : Fin n) : Project.Formula 1 n :=
-  project_from Copies {n} (A F S w J root) atom_rules [
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
-    PairMember ↦ (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  project_from Copies {n} (A F S w J root) atom_rules [PairMember ↦ (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
 
 end PPAC.Migration.ForcingProbeDensity

@@ -84,9 +84,7 @@ def Birth (F kappa input a i : M.Carrier .set) : Prop :=
   ∃ x leg y, PureKuratowski.PairMember M a x input ∧
     ForcingDiagramOrder.Product F i kappa leg ∧ PureKuratowski.PairMember M y x leg
 
-project_model birth {m} (F kappa input a i) ↔ Birth
-  atom_rules []
-  using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product]
+infer_project_model birth {m} (F kappa input a i) ↔ Birth
 
 def preimage {m : Nat} (input leg a y : Fin m) : Project.Formula 1 m :=
   .existsE (.conj

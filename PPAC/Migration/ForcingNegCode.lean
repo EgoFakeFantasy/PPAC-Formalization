@@ -68,16 +68,15 @@ private theorem shell_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have ht : Derives Γ (FormulaCodeBranchSyntax.singleTypes true w a f J) := .conjI h.ha
     (FormulaCodeRecursiveSyntax.intro_advanced w J a f A h.hs (.conjR hJ))
   have he := FormulaCodeConstruct.exists_of_fiber 1 9 w (fun _ => J) a f (FormulaCodeConstructors.universal hZ w a f J h.hw ht)
-  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (allAt w.castSucc a.castSucc f.castSucc J.castSucc (Fin.last m))
-    from he in Δ : Γ
+  obtain_object hT : T from he in Δ : Γ
   move_facts (under · T) with [hB => hb, hN => hn, hI => hi, hJ => hj]
   let v : Fin 4 → Fin (m+1) := Fin.cases B.castSucc (Fin.cases N.castSucc (SetLanguage.args2 I.castSucc J.castSucc))
-  have hd : Derives Δ (shellData w.castSucc a.castSucc A.castSucc f.castSucc M.castSucc O.castSucc C.castSucc (Fin.last m) v) :=
+  have hd : Derives Δ (raised_coords% shellData 1 (w a A f M O C) (Fin.last m) v) :=
     .conjI hb (.conjI hn (.conjI hi (.conjI hj (.conjR hT))))
-  have hc : Derives Δ (shell w.castSucc a.castSucc A.castSucc f.castSucc M.castSucc O.castSucc C.castSucc (Fin.last m)) := by
+  have hc : Derives Δ (raised_coords% shell 1 (w a A f M O C) (Fin.last m)) := by
     apply HornBinderRules.intro_many 4 _ v
     exact of_eq (by simp only [shellBody, shellData_rename, assign_old, assign_slot]) hd
-  have ho : Derives Δ (existsShell w.castSucc a.castSucc A.castSucc f.castSucc M.castSucc O.castSucc C.castSucc) := by
+  have ho : Derives Δ (raised_coords% existsShell 1 (w a A f M O C)) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, shell_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc
   exact of_eq (existsShell_rename w a A f M O C Fin.castSucc).symm ho
@@ -91,8 +90,7 @@ private theorem shell_stage3 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have he := FormulaCodeConstruct.exists_of_fiber 2 7 w (SyntaxAtomSyntax.two M I) A f
     (FormulaCodeConstructors.binary2 hZ w A f M I h.hw
       (.conjI (.conjR (FormulaCodeProperties.guards w M A f h.hm)) (.conjI (h.hm) (.conjR hI))))
-  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (impAt w.castSucc A.castSucc f.castSucc M.castSucc I.castSucc (Fin.last m))
-    from he in Δ : Γ
+  obtain_object hT : T from he in Δ : Γ
   move_facts (under · T) with [hB => hB1, hN => hN1, hI => hI1]
   have ho := shell_complete (ZFContext.under hZ T) w.castSucc a.castSucc A.castSucc f.castSucc M.castSucc O.castSucc C.castSucc B.castSucc N.castSucc I.castSucc (Fin.last m) (underShell h T) hB1 hN1 hI1 (.conjR hT)
   exact of_eq (existsShell_rename w a A f M O C Fin.castSucc).symm ho
@@ -105,8 +103,7 @@ private theorem shell_stage2 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have he := FormulaCodeConstruct.exists_of_fiber 2 7 w (SyntaxAtomSyntax.two O N) A f
     (FormulaCodeConstructors.binary2 hZ w A f O N h.hw
       (.conjI (.conjR (FormulaCodeProperties.guards w M A f h.hm)) (.conjI (h.ho) (.conjR hN))))
-  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (impAt w.castSucc A.castSucc f.castSucc O.castSucc N.castSucc (Fin.last m))
-    from he in Δ : Γ
+  obtain_object hT : T from he in Δ : Γ
   move_facts (under · T) with [hB => hB1, hN => hN1]
   have ho := shell_stage3 (ZFContext.under hZ T) w.castSucc a.castSucc A.castSucc f.castSucc M.castSucc O.castSucc C.castSucc B.castSucc N.castSucc (Fin.last m) (underShell h T) hB1 hN1 (.conjR hT)
   exact of_eq (existsShell_rename w a A f M O C Fin.castSucc).symm ho
@@ -118,8 +115,7 @@ private theorem shell_stage1 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have he := FormulaCodeConstruct.exists_of_fiber 2 7 w (SyntaxAtomSyntax.two C B) A f
     (FormulaCodeConstructors.binary2 hZ w A f C B h.hw
       (.conjI (.conjR (FormulaCodeProperties.guards w M A f h.hm)) (.conjI (h.hc) (.conjR hB))))
-  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (impAt w.castSucc A.castSucc f.castSucc C.castSucc B.castSucc (Fin.last m))
-    from he in Δ : Γ
+  obtain_object hT : T from he in Δ : Γ
   have hB1 := of_eq (botAt_rename w A f B Fin.castSucc) (under hB T)
   have ho := shell_stage2 (ZFContext.under hZ T) w.castSucc a.castSucc A.castSucc f.castSucc M.castSucc O.castSucc C.castSucc B.castSucc (Fin.last m) (underShell h T) hB1 (.conjR hT)
   exact of_eq (existsShell_rename w a A f M O C Fin.castSucc).symm ho
@@ -129,8 +125,7 @@ private theorem shell_stage0 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     : Derives Γ (existsShell w a A f M O C) := by
   have he := FormulaCodeConstruct.exists_of_fiber 0 0 w Fin.elim0 A f
     (FormulaCodeConstructors.nullary hZ false w A f h.hw (.conjR (FormulaCodeProperties.guards w M A f h.hm)))
-  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (botAt w.castSucc A.castSucc f.castSucc (Fin.last m))
-    from he in Δ : Γ
+  obtain_object hT : T from he in Δ : Γ
   have ho := shell_stage1 (ZFContext.under hZ T) w.castSucc a.castSucc A.castSucc f.castSucc M.castSucc O.castSucc C.castSucc (Fin.last m) (underShell h T)  (.conjR hT)
   exact of_eq (existsShell_rename w a A f M O C Fin.castSucc).symm ho
 
@@ -195,20 +190,19 @@ private theorem from_outputs {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hi : ShellInputs Γ w a A f M O C := ⟨h.hw,h.hs,.conjR (FormulaCodeProperties.guards w N a f h.hn),
     ForcingGuardCode.compiled_type false R w A f x M hm, ForcingGuardCode.compiled_type true R w A f x O ho,
     ForcingConditionRebind.compiled_type w a f A j N C hc⟩
-  obtain_object hT : T := shell w.castSucc a.castSucc A.castSucc f.castSucc M.castSucc O.castSucc C.castSucc (Fin.last m)
-    from (shell_stage0 hZ w a A f M O C hi) in Δ : Γ
+  obtain_object hT : T from (shell_stage0 hZ w a A f M O C hi) in Δ : Γ
   move_facts (under · T) with [hh => hh1 : SyntaxMixedImageHead.head_rename,
     hc => hc1 : ForcingConditionRebind.compiled_rename, hm => hm1 : ForcingGuardCode.compiled_rename,
     ho => ho1 : ForcingGuardCode.compiled_rename]
   let v : Fin 5 → Fin (m+1) := Fin.cases z.castSucc (Fin.cases x.castSucc (Fin.cases C.castSucc (SetLanguage.args2 M.castSucc O.castSucc)))
-  have hd : Derives Δ (data R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc (Fin.last m) v) :=
+  have hd : Derives Δ (raised_coords% (data R) 1 (w a A f j N) (Fin.last m) v) :=
     .conjI hh1 (.conjI hc1 (.conjI hm1 (.conjI ho1 hT)))
-  have hb : Derives Δ (existsMany 5 (body R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc (Fin.last m))) := by
+  have hb : Derives Δ (existsMany 5 (raised_coords% (body R) 1 (w a A f j N) (Fin.last m))) := by
     apply HornBinderRules.intro_many 5 _ v
     exact of_eq (by simp only [body, data_rename, assign_old, assign_slot]) hd
   have hj := of_eq (SyntaxNumeralSyntax.numeral_rename (n+1) j Fin.castSucc) (under h.hj T)
-  have hq : Derives Δ (compiled R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc (Fin.last m)) := .conjI hj hb
-  have hresult : Derives Δ (existsCompiled R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc) := by
+  have hq : Derives Δ (raised_coords% (compiled R) 1 (w a A f j N) (Fin.last m)) := .conjI hj hb
+  have hresult : Derives Δ (raised_coords% (existsCompiled R) 1 (w a A f j N)) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, compiled_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hq
   exact of_eq (existsCompiled_rename R w a A f j N Fin.castSucc).symm hresult
@@ -219,8 +213,7 @@ private theorem from_member {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     (hc : Derives Γ (ForcingConditionRebind.compiled w a f A j N C))
     (hm : Derives Γ (ForcingGuardCode.compiled false R w A f x M))
     : Derives Γ (existsCompiled R w a A f j N) := by
-  obtain_object hT : T := ForcingGuardCode.compiled true R w.castSucc A.castSucc f.castSucc x.castSucc (Fin.last m)
-    from (ForcingGuardCode.total hZ true R w A f x h.hw h.hf (.conjR (.conjR hh))) in Δ : Γ
+  obtain_object hT : T from (ForcingGuardCode.total hZ true R w A f x h.hw h.hf (.conjR (.conjR hh))) in Δ : Γ
   move_facts (under · T) with [hh => hh1 : SyntaxMixedImageHead.head_rename,
     hc => hc1 : ForcingConditionRebind.compiled_rename, hm => hm1 : ForcingGuardCode.compiled_rename]
   have ho := from_outputs (ZFContext.under hZ T) R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc z.castSucc x.castSucc C.castSucc M.castSucc (Fin.last m) (underInputs h T) hh1 hc1 hm1 hT
@@ -231,8 +224,7 @@ private theorem from_child {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (hh : Derives Γ (SyntaxMixedImageHead.head w A f z x))
     (hc : Derives Γ (ForcingConditionRebind.compiled w a f A j N C))
     : Derives Γ (existsCompiled R w a A f j N) := by
-  obtain_object hT : T := ForcingGuardCode.compiled false R w.castSucc A.castSucc f.castSucc x.castSucc (Fin.last m)
-    from (ForcingGuardCode.total hZ false R w A f x h.hw h.hf (.conjR (.conjR hh))) in Δ : Γ
+  obtain_object hT : T from (ForcingGuardCode.total hZ false R w A f x h.hw h.hf (.conjR (.conjR hh))) in Δ : Γ
   have hh1 := of_eq (SyntaxMixedImageHead.head_rename w A f z x Fin.castSucc) (under hh T)
   have hc1 := of_eq (ForcingConditionRebind.compiled_rename w a f A j N C Fin.castSucc) (under hc T)
   have ho := from_member (ZFContext.under hZ T) R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc z.castSucc x.castSucc C.castSucc (Fin.last m) (underInputs h T) hh1 hc1 hT
@@ -242,8 +234,7 @@ private theorem from_head {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R
     (w a A f j N z x: Fin m) (h : Inputs n Γ w a A f j N)
     (hh : Derives Γ (SyntaxMixedImageHead.head w A f z x))
     : Derives Γ (existsCompiled R w a A f j N) := by
-  obtain_object hT : T := ForcingConditionRebind.compiled w.castSucc a.castSucc f.castSucc A.castSucc j.castSucc N.castSucc (Fin.last m)
-    from (ForcingConditionRebind.total hZ w a f A j N h.hw h.hs h.hn) in Δ : Γ
+  obtain_object hT : T from (ForcingConditionRebind.total hZ w a f A j N h.hw h.hs h.hn) in Δ : Γ
   have hh1 := of_eq (SyntaxMixedImageHead.head_rename w A f z x Fin.castSucc) (under hh T)
   have ho := from_child (ZFContext.under hZ T) R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc z.castSucc x.castSucc (Fin.last m) (underInputs h T) hh1 hT
   exact of_eq (existsCompiled_rename R w a A f j N Fin.castSucc).symm ho

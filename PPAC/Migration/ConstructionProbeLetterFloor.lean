@@ -62,8 +62,7 @@ model_theorem heightValue_semantics ⟪modelFormulaEnvironment⟫ (D S A H s c :
 def heightFamily {m : Nat} (D S A H s family : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound family.succ)) (heightValue D.succ S.succ A.succ H.succ s.succ 0))
 
-certify_project_model heightFamily {m} (D S A H s family) ↔ HeightFamily
-  using [object_iff, heightValue]
+infer_project_contract heightFamily {m} (D S A H s family) ↔ HeightFamily
 
 def floor {m : Nat} (D S A H s v : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (heightFamily D.succ S.succ A.succ H.succ s.succ 0) (supremum 0 v.succ))

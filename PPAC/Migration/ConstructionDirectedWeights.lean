@@ -115,8 +115,6 @@ theorem cost_bounds {top : M.Carrier .set}
   exact hBounds i Wi hx.1 hWi x r hxr
 
 
-project_model graph {m} (J Domains Weights projection W) ↔ Graph
-  atom_rules []
-  using [object_iff, source_encoding, source_edge, value]
+infer_project_model graph {m} (J Domains Weights projection W) ↔ Graph
 
 end PPAC.Migration.ConstructionDirectedWeights

@@ -35,6 +35,5 @@ theorem code_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l y : F
     have htW2 : Derives Δ (.mem (Fin.last m).castSucc w.castSucc.castSucc) := under htW H
     have hb := StructuralConsCore.components hZ2 _ _ _ _ hw2 (.conjL hH) htW2 (.conjR hH)
     have htail := earlier_at _ _ _ hi2 htW2 (.conjR hb)
-    have hout := StructuralListEndRules.from_cons hZ2 _ _ _ _ _ _ hw2 (.conjL hH) htW2 (.conjR hH) hl2 hy2 htail
-    simpa only [Formula.raise, nilCode_rename] using hout
+    close_raised [nilCode_rename] from StructuralListEndRules.from_cons hZ2 _ _ _ _ _ _ hw2 (.conjL hH) htW2 (.conjR hH) hl2 hy2 htail
 end PPAC.Migration.Internal.StructuralListEndStep

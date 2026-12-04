@@ -20,11 +20,10 @@ theorem unique_at {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (n z 
   have hAP := IterationContext.under_two hA P
   move_facts (OrderedPairElimination.under_two · P) with [hw => hwP, hz => hzP : empty_rename]
   have hnP : Derives Γp (.mem n.castSucc.castSucc w.castSucc.castSucc) := OrderedPairElimination.under_two hn P
-  have htP : Derives Γp (value n.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc t.castSucc.castSucc) := by
-    simpa only [Formula.raise, value_rename] using OrderedPairElimination.under_two ht P
-  let Q := witnesses n.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc t.castSucc.castSucc
+  carry_facts Γp via (OrderedPairElimination.under_two · P) with [ht ⇒ htP normalize [Formula.raise, value_rename]]
+  let Q := raised_coords% witnesses 2 (n z a t)
   let Γq := Context.add Q (Context.image Formula.raise (Context.image Formula.raise Γp))
-  apply eliminate_value n.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc t.castSucc.castSucc _ htP
+  apply raised_coords% eliminate_value 2 (n z a t) _ htP
   have hAQ := IterationContext.under_two hAP Q
   move_facts (OrderedPairElimination.under_two · Q) with [hwP => hwQ, hzP => hzQ : empty_rename]
   have hnQ : Derives Γq (.mem n.castSucc.castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc.castSucc) :=

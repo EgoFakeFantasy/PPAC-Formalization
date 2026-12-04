@@ -26,16 +26,14 @@ theorem exists_base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e : F
   have hedge := StructuralListTraceRows.new_edge _ _ _ _ (.conjL (.conjR hG))
   have hnil := StructuralNil.at_unit hZ1 _ _ _ hw1 hz1 he1
   have ht := intro_trace _ _ _ _ _ _ _ hz1 hnil (under hzW G) he1 (.conjL hG) hedge (empty_links _ _ _ hz1) hedge
-  have hout := intro_existsTrace _ _ _ _ _ _ _ ht
-  simpa only [Formula.raise, existsTrace_rename] using hout
+  close_raised [existsTrace_rename] from intro_existsTrace _ _ _ _ _ _ _ ht
 
 theorem valid_unit {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (he : Derives Γ (successor e z)) : Derives Γ (valid w e) := by
   have hf := exists_base hZ w z e hw hz he
   obtain_object [change] hF : F := trace w.castSucc z.castSucc e.castSucc z.castSucc e.castSucc (Fin.last m) e.castSucc
     from hf in Δ : Γ
-  have hout := intro_valid _ _ _ _ _ _ _ hF
-  simpa only [Formula.raise, valid_rename] using hout
+  close_raised [valid_rename] from intro_valid _ _ _ _ _ _ _ hF
 
 theorem valid_nil {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (nilCode w n)) : Derives Γ (valid w n) := by
@@ -47,6 +45,5 @@ theorem valid_nil {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m
   have hU : Derives Δ U := .hyp (Or.inl rfl)
   have hne := StructuralNil.value hZ2 _ _ _ _ hw2 (.conjL hU) (.conjR hU) hn2
   have hv := valid_unit hZ2 _ _ _ hw2 (.conjL hU) (.conjR hU)
-  have hout := output_subst _ _ _ (eq_symm hne) hv
-  simpa only [Formula.raise, valid_rename] using hout
+  close_raised [valid_rename] from output_subst _ _ _ (eq_symm hne) hv
 end PPAC.Migration.Internal.StructuralListTraceBase

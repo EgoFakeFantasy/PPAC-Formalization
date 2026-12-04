@@ -19,8 +19,7 @@ theorem decode_entry {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Fo
   have hy : Derives Ξ (.ex Y) := .conjR hX
   apply Derives.exE hy
   have hZ2 := ZFContext.under (ZFContext.under hZ X) Y
-  have ho2 : Derives Δ (ordered p.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordered_rename] using under (under ho X) Y
+  carry_facts Δ via (under · Y) with [(under ho X) ⇒ ho2 normalize [Formula.raise, ordered_rename]]
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
   have heq := OrderedPairLogic.injective _ _ _ _ _ _ (ZFContext.arithmetic hZ2).base.extensionality (.conjR hY) ho2 (.eqRefl _)
   have hm := mem_subst (.conjL heq) (under (.conjL hX) Y)
@@ -42,12 +41,11 @@ theorem entry_on {n m} {Γ : Context m} (P : Formula (n+2)) (ρ : Fin n → Fin 
   have hy : Derives Ξ (.ex Y) := .conjR hX
   apply Derives.exE hy
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
-  have hout := GraphLogic.entry_intro _ _ _ _ (under (.conjL hX) Y) (.conjR hY)
-  simpa only [Formula.raise, entryOn_rename] using hout
+  close_raised [entryOn_rename] from GraphLogic.entry_intro _ _ _ _ (under (.conjL hX) Y) (.conjR hY)
 
 theorem entries {n m} {Γ : Context m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m)
     (hg : Derives Γ (pairGraph P ρ d g)) : Derives Γ (entriesOn g d) := by
-  assume_object [1] M : Formula.mem (Fin.last m) g.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   have hg1 : Derives Δ (pairGraph P (paramsUp ρ) d.castSucc g.castSucc) := by
     simpa only [Formula.raise, pairGraph_rename, paramsUp] using under hg M
   exact entry_on P _ _ _ _ hg1 (.hyp (Or.inl rfl))
@@ -80,8 +78,7 @@ theorem build_edge {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Form
   have he1 := intro_entry P _ _ _ _ hy1 hO
   have hi := intro_image P _ _ _ _ (under hx O) he1
   have hm := Derives.impE (.conjR (graph_at P _ _ _ _ hg1)) hi
-  have ho := GraphLogic.edge_intro _ _ _ _ hm hO
-  simpa only [Formula.raise, edge_rename] using ho
+  close_raised [edge_rename] from GraphLogic.edge_intro _ _ _ _ hm hO
 
 theorem edge_iff {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Formula (n+2)) (ρ : Fin n → Fin m)
     (d g x y : Fin m) (hg : Derives Γ (pairGraph P ρ d g)) :

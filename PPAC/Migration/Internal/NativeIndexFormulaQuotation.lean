@@ -9,15 +9,11 @@ open Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem formula_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+source_theorem formula_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     {sb sf tb tf : PureSyntaxQuotation.Ctx} (input : PureSyntaxQuotation.Fm sb sf)
     (ρ : ∀ {sort}, YesMetaZFC.Logic.FirstOrder.Variable sb sort → YesMetaZFC.Logic.FirstOrder.Variable tb sort)
     (τ : ∀ {sort}, YesMetaZFC.Logic.FirstOrder.Variable sf sort → YesMetaZFC.Logic.FirstOrder.Variable tf sort)
-    (w I J a b c d n q r s : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral sb.length a))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral sf.length b))
-    (hc : Derives Γ (SyntaxNumeralSyntax.numeral tb.length c))
-    (hd : Derives Γ (SyntaxNumeralSyntax.numeral tf.length d))
+    (w I J a b c d n q r s : Fin m) ⟪quotedSubstitutionScopes⟫
     (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a c I))
     (hs : Derives Γ (SyntaxMapCodeSyntax.encoded w s b d J))
     (hp : ∀ j : Fin sb.length, Derives Γ (SchemaIndexQuotation.value j.val
@@ -35,28 +31,20 @@ theorem formula_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   apply SyntaxRenameBinders.eliminate_2 B _ he
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise,omega_rename]) (SyntaxRenameBinders.under_2 hw B)
-  have ha2 : Derives Δ (SyntaxNumeralSyntax.numeral sb.length a.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise,SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha B)
-  have hb2 : Derives Δ (SyntaxNumeralSyntax.numeral sf.length b.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise,SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 hb B)
-  have hc2 : Derives Δ (SyntaxNumeralSyntax.numeral tb.length c.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise,SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 hc B)
-  have hd2 : Derives Δ (SyntaxNumeralSyntax.numeral tf.length d.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise,SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 hd B)
-  have hr2 : Derives Δ (SyntaxMapCodeSyntax.encoded w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc I.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise,SyntaxMapCodeSyntax.encoded_rename]) (SyntaxRenameBinders.under_2 hr B)
-  have hs2 : Derives Δ (SyntaxMapCodeSyntax.encoded w.castSucc.castSucc s.castSucc.castSucc b.castSucc.castSucc d.castSucc.castSucc J.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise,SyntaxMapCodeSyntax.encoded_rename]) (SyntaxRenameBinders.under_2 hs B)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise,omega_rename] ,
+    ha ⇒ ha2 normalize [Formula.raise,SyntaxNumeralSyntax.numeral_rename] ,
+    hb ⇒ hb2 normalize [Formula.raise,SyntaxNumeralSyntax.numeral_rename] ,
+    hc ⇒ hc2 normalize [Formula.raise,SyntaxNumeralSyntax.numeral_rename] ,
+    hd ⇒ hd2 normalize [Formula.raise,SyntaxNumeralSyntax.numeral_rename] ,
+    hr ⇒ hr2 normalize [Formula.raise,SyntaxMapCodeSyntax.encoded_rename] ,
+    hs ⇒ hs2 normalize [Formula.raise,SyntaxMapCodeSyntax.encoded_rename]]
   have hp2 (j : Fin sb.length) : Derives Δ (SchemaIndexQuotation.value j.val
       (ρ (NativeTopQuotationIndices.entryAt sb j)).index r.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise,SchemaIndexQuotation.value_rename]) (SyntaxRenameBinders.under_2 (hp j) B)
   have hq2 (j : Fin sf.length) : Derives Δ (SchemaIndexQuotation.value j.val
       (τ (NativeTopQuotationIndices.entryAt sf j)).index s.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise,SchemaIndexQuotation.value_rename]) (SyntaxRenameBinders.under_2 (hq j) B)
-  have hn2 : Derives Δ (PureQuotationSyntax.formula input w.castSucc.castSucc n.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise,PureQuotationSyntax.formula_rename]) (SyntaxRenameBinders.under_2 hn B)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [hn ⇒ hn2 normalize [Formula.raise,PureQuotationSyntax.formula_rename]]
   have hE := IndexImageQuotation.renaming_environment hZ2 ρ τ _ _ _ _ _ _ _ _ _ _ _ hw2 ha2 hb2 hB hr2 hs2 hp2 hq2
   have hR := IndexFormulaRenameBridge.rename_iff hZ2 w.castSucc.castSucc I.castSucc.castSucc J.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc hw2 hB
   have hN := NativeFormulaQuotationCorrespondence.formula_iff hZ2 input

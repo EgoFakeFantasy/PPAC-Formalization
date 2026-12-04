@@ -14,8 +14,7 @@ theorem has_of_value {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → 
     (hRank : Derives Γ (ObjectRankCover.rankSentence.rename Fin.elim0))
     (hv : Derives Γ (ReplacementPredicates.hasValue p ρ x)) : Derives Γ (hasOrdinal p ρ x) := by
   obtain_object [change] Y := rel p (paramsUp ρ) x.castSucc (Fin.last m) from hv in Γy : Γ
-  have hRankY : Derives Γy (ObjectRankCover.rankSentence.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hRank Y
+  carry_facts Γy via (under · Y) with [hRank ⇒ hRankY : (ObjectRankCover.rankSentence.rename Fin.elim0) by_simp [Formula.raise, closed_rename]]
   have hY : Derives Γy Y := .hyp (Or.inl rfl)
   have ha := global_rank_at (Fin.last m) hRankY
   let A := (LayerRankSyntax.rank (Fin.last m).castSucc (Fin.last (m+1))).conj

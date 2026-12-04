@@ -72,9 +72,8 @@ def EvalMapAt (hM : FirstOrder.Theory.Models M nativeZF)
     PureKuratowski.PairMember M y Y H → Eval hM w D S zero mul A b W E q input y →
       Eval hM w N SN zero mulN AN fb WN EN Q inputN Y
 
-project_model evalMapAt {m} (w D N S SN zero mul mulN A AN b fb W WN E EN H q) ↔ EvalMapAt hM
+infer_project_model evalMapAt {m} (w D N S SN zero mul mulN A AN b fb W WN E EN H q) ↔ EvalMapAt hM
   atom_rules [Eval ↦ (model_args% eval)]
-  using [source_encoding, source_edge, eval]
 
 model_theorem eval_transport (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g W WN E EN e eN I IN H : M.Carrier .set}

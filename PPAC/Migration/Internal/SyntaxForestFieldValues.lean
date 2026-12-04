@@ -33,8 +33,7 @@ theorem field_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w 
           (consCode w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc))
       let Δ := Context.add C (Context.image Formula.raise Γ)
       apply eliminate_cons k w xs n _ hf
-      have hi1 : Derives Δ (numeral (j.val+1) i.castSucc) := by
-        simpa only [Formula.raise, numeral_rename, Fin.val_succ] using under hi C
+      carry_facts Δ via (under · C) with [hi ⇒ hi1 normalize [Formula.raise, numeral_rename, Fin.val_succ]]
       let I := (numeral j.val (Fin.last (m+1))).conj (successor i.castSucc.castSucc (Fin.last (m+1)))
       let Ξ := Context.add I (Context.image Formula.raise Δ)
       apply eliminate_succ j.val i.castSucc _ hi1
@@ -51,6 +50,5 @@ theorem field_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w 
       have hs := StructuralListFieldCons.successor_iff hZ2 w.castSucc.castSucc (xs 0).castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (Fin.last (m+1)) i.castSucc.castSucc y.castSucc.castSucc hw2 (.conjL hC2) ht hp (.conjR hI) (.conjR (.conjR hC2))
       have hh := ih hZ2 w.castSucc.castSucc (fun a => (xs a.succ).castSucc.castSucc) (Fin.last m).castSucc j
         (Fin.last (m+1)) y.castSucc.castSucc hw2 (.conjL (.conjR hC2)) (.conjL hI)
-      have hout := SyntaxTypeLocalTransfer.iff_trans hs hh
-      simpa only [Formula.raise, Formula.iff, Formula.rename, field_rename] using hout
+      close_raised [Formula.iff, Formula.rename, field_rename] from SyntaxTypeLocalTransfer.iff_trans hs hh
 end PPAC.Migration.Internal.SyntaxForestFieldValues

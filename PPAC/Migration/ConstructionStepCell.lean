@@ -103,10 +103,10 @@ model_theorem from_attached ⟪constructibleOrderModel⟫
     obtain ⟨_,_,_,_,hA,hTerminal,hCons,_,_,_,_,_,_,_,_,hF,hInj,_,hFixed,hRange,hbne,hdne⟩ := hMapped
     obtain ⟨parameters,old,generators,supports,deps,hParams,hResult⟩ :=
       ConstructionCellParameters.actual_probe hM hOrder hw hz hzw hA hF hFixed hRange
-    obtain ⟨p0,h0⟩ := ConstructionRoundSelection.pack_exists hM mulS aa bb dd nn factor terminal target L
-    obtain ⟨p1,h1⟩ := ConstructionRoundSelection.pack_exists hM C projection I act E WW uu GG K
-    obtain ⟨presentation,hp⟩ := ConstructionRoundSelection.pack_exists hM PP OO F p0 p1 zero zero zero zero
-    obtain ⟨cell,hcell⟩ := ConstructionRoundSelection.pack_exists hM zero presentation parameters old generators supports deps zero zero
+    obtain_pair_codes nine_slots hM [p0 h0 := mulS aa bb dd nn factor terminal target L,
+      p1 h1 := C projection I act E WW uu GG K,
+      presentation hp := PP OO F p0 p1 zero zero zero zero,
+      cell hcell := zero presentation parameters old generators supports deps zero zero]
     exact ⟨cell,Or.inl ⟨mulS,aa,bb,dd,nn,factor,terminal,target,L,C,projection,I,act,E,WW,uu,GG,K,PP,OO,F,
       p0,p1,presentation,parameters,old,generators,supports,deps,h0,h1,hp,hm,hc,hJ,hA,hF,hInj,hFixed,hRange,hParams,hResult,hcell,hbne,hdne,hTerminal,hCons,hBaseClosed,hBaseProduct,basePairs,hBasePairs,hBaseMap⟩⟩
   · have hn : (Project.FirstOrderSemantics.reduct M).mem n w := by
@@ -119,9 +119,9 @@ model_theorem from_attached ⟪constructibleOrderModel⟫
     obtain ⟨hGraph,hValid,hA,hmW,hcW,_,_,_,_,_,_,_,hF,hInj,_,hFixed,hRange⟩ := hMapped
     obtain ⟨parameters,old,generators,supports,deps,hParams,hResult⟩ :=
       ConstructionCellParameters.actual_merger hM hOrder hw hn hz hzw hA hF hFixed hRange
-    obtain ⟨p0,h0⟩ := ConstructionRoundSelection.pack_exists hM mulS n PP C L projection A WW T
-    obtain ⟨presentation,hp⟩ := ConstructionRoundSelection.pack_exists hM B GG uu OO rr F p0 zero zero
-    obtain ⟨cell,hcell⟩ := ConstructionRoundSelection.pack_exists hM one presentation parameters old generators supports deps zero zero
+    obtain_pair_codes nine_slots hM [p0 h0 := mulS n PP C L projection A WW T,
+      presentation hp := B GG uu OO rr F p0 zero zero,
+      cell hcell := one presentation parameters old generators supports deps zero zero]
     exact ⟨cell,Or.inr ⟨mulS,n,PP,C,L,projection,A,WW,T,B,GG,uu,OO,rr,F,p0,presentation,parameters,old,generators,supports,deps,
       h0,hp,hn,hm,hc,hJ,hValid,hA,hF,hInj,hFixed,hRange,hParams,hResult,hcell,hmW,hcW,hBaseClosed,hBaseProduct,ConstructionRequestCarrier.wellFormed_of_graph hGraph hA.prescription,basePairs,hBasePairs,hBaseMap⟩⟩
 
@@ -136,8 +136,7 @@ model_theorem from_block ⟪constructibleOrderModel⟫
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hTrace⟩ := ht
   obtain ⟨u,A,I,indexTop,default,oldSchedule,oldPlace,r,order,J',collapse,inverse,Schedule',Place,last',
     inner',P,F',EventsSet',Events',Roots',L',hpack',hctx,_⟩ := hTrace
-  obtain ⟨eJ,eS,el,eh,eF,eSteps,eEvents,eRoots,eL⟩ := ConstructionRoundSelection.pack_injective hpack hpack'
-  subst J' Schedule' last' inner' F' EventsSet' Events' Roots' L'
+  identify_pack hpack hpack' subst [J', Schedule', last', inner', F', EventsSet', Events', Roots', L']
   obtain ⟨hw,_,_,_,hone,_,_,hz,hzw,_,_,hRequests⟩ := hctx
   obtain ⟨request,N,mulN,eN,markN,HN,CN,KK,f,W,G,unitW,markW,HL,LC,NewOut,base,O,roots,leg,nextLeg,
     hReq,_,_,_,_,_,_,_,_,_,_,_,_,hAttached⟩ := hSelected
@@ -156,8 +155,6 @@ project_model probe {m} (w zero V GV unitV D R cell) ↔ Probe hM
   atom_rules [
     Presentation ↦ (model_args% ConstructionProbePushoutSyntax.presentation),
     Hom ↦ (model_args% ConstructionProbePushoutSyntax.hom),
-    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1])),
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0]))),
     Conservative ↦ (model_args% ConstructionProbeConservativeSyntax.conservative)]
   using [ConstructionConservativeHull.closure, ConstructionConservativeHull.productGraph, extensional_eq,
     ConstructionProbePath.terminalTable, ConstructionProbeConservativeSyntax.conservative, source_encoding,
@@ -169,9 +166,7 @@ project_model probe {m} (w zero V GV unitV D R cell) ↔ Probe hM
     ConstructionCellParameters.result, typedProduct]
 
 def merger {m : Nat} (w zero one V GV unitV D R cell : Fin m) : Project.Formula 1 m :=
-  project_from Merger {m} (w zero one V GV unitV D R cell) atom_rules [
-    Hom ↦ (model_args% ConstructionProbePushoutSyntax.hom),
-    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1]))]
+  project_from Merger {m} (w zero one V GV unitV D R cell) atom_rules [Hom ↦ (model_args% ConstructionProbePushoutSyntax.hom)]
 
 certify_project_model merger {m} (w zero one V GV unitV D R cell) ↔ Merger
   using [ConstructionRequestCarrier.wellFormed, ConstructionConservativeHull.closure,
@@ -186,13 +181,11 @@ certify_project_model merger {m} (w zero one V GV unitV D R cell) ↔ Merger
 def data {m : Nat} (w zero one V GV unitV D R cell : Fin m) : Project.Formula 1 m :=
   (.disj (probe w zero V GV unitV D R cell) (merger w zero one V GV unitV D R cell))
 
-certify_project_model data {m} (w zero one V GV unitV D R cell) ↔ Data hM
-  using [probe, merger]
+infer_project_contract data {m} (w zero one V GV unitV D R cell) ↔ Data hM
 
 def dependencyField {m : Nat} (zero cell deps : Fin m) : Project.Formula 1 m :=
   project_from DependencyField {m} (zero cell deps) atom_rules []
 
-certify_project_model dependencyField {m} (zero cell deps) ↔ DependencyField
-  using [ConstructionRoundSelection.pack]
+infer_project_contract dependencyField {m} (zero cell deps) ↔ DependencyField
 
 end PPAC.Migration.ConstructionStepCell

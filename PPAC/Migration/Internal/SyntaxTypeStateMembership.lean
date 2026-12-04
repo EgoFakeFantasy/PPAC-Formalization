@@ -14,25 +14,21 @@ theorem local_of_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c n h
   let P := (Formula.mem (Fin.last m) v.castSucc).conj (ordered (Fin.last m) b.castSucc f.castSucc)
   let Δ := Context.add P (Context.image Formula.raise Γ)
   apply edge_elim v b f _ he
-  have hs1 : Derives Δ (state w.castSucc c.castSucc n.castSucc h.castSucc v.castSucc) := by
-    simpa only [Formula.raise, state_rename] using under hs P
+  carry_facts Δ via (under · P) with [hs ⇒ hs1 normalize [Formula.raise, state_rename]]
   have hP : Derives Δ P := .hyp (Or.inl rfl)
   have hr := Derives.conjR (no_junk _ _ _ _ _ _ hs1 (.conjL hP))
-  have hout := SyntaxTypeStateRows.at_pair (ZFContext.under hZ P) _ _ _ _ _ _ (.conjR hP) hr
-  simpa only [Formula.raise, localType_rename] using hout
+  close_raised [localType_rename] from SyntaxTypeStateRows.at_pair (ZFContext.under hZ P) _ _ _ _ _ _ (.conjR hP) hr
 
 theorem edge_of_local {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n h v b f : Fin m)
     (ha : Derives Γ (powerOf a w)) (hc : Derives Γ (powerOf c a)) (hs : Derives Γ (state w c n h v))
     (hl : Derives Γ (localType w b f h n)) : Derives Γ (edge v b f) := by
   have hctx := SyntaxFormulaLocal.context w b f h n hl
   have hp := SyntaxContextCarrier.pair_exists hZ w a c b f ha hc (.conjL hctx) (.conjR hctx)
-  obtain_object P := (Formula.mem (Fin.last m) c.castSucc).conj (ordered (Fin.last m) b.castSucc f.castSucc) from hp in Δ : Γ
+  obtain_object hP : P from hp in Δ : Γ
   move_facts (under · P) with [hs => hs1 : state_rename, hl => hl1 : localType_rename]
-  have hP : Derives Δ P := .hyp (Or.inl rfl)
   have hr := intro_row _ _ _ _ _ _ (.conjR hP) hl1
   have hm := Derives.impE (.conjR (state_at _ _ _ _ _ _ hs1)) (.conjI (.conjL hP) hr)
-  have hout := edge_intro v.castSucc b.castSucc f.castSucc (Fin.last m) hm (.conjR hP)
-  simpa only [Formula.raise, edge_rename] using hout
+  close_raised [edge_rename] from edge_intro v.castSucc b.castSucc f.castSucc (Fin.last m) hm (.conjR hP)
 
 theorem edge_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n h v b f : Fin m)
     (ha : Derives Γ (powerOf a w)) (hc : Derives Γ (powerOf c a)) (hs : Derives Γ (state w c n h v)) :

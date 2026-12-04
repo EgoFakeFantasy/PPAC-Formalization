@@ -8,7 +8,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem subst_source_bound_size {m} {Γ : Context m} (w r s a b c d A C K H V : Fin m)
     (he : Derives Γ (.equal A V)) (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A C K H)) :
     Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w r s a b c d V C K H) := by
-  let P := SyntaxCodedMixedBinderSyntax.lifted w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m) C.castSucc K.castSucc H.castSucc
+  let P := raised_coords% SyntaxCodedMixedBinderSyntax.lifted 1 (w r s a b c d) (Fin.last m) C.castSucc K.castSucc H.castSucc
   have e0 : P.instantiate A = SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A C K H := by
     simp only [P, Formula.instantiate, SyntaxCodedMixedBinderSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have e1 : P.instantiate V = SyntaxCodedMixedBinderSyntax.lifted w r s a b c d V C K H := by
@@ -18,7 +18,7 @@ theorem subst_source_bound_size {m} {Γ : Context m} (w r s a b c d A C K H V : 
 theorem subst_target_bound_size {m} {Γ : Context m} (w r s a b c d A C K H V : Fin m)
     (he : Derives Γ (.equal C V)) (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A C K H)) :
     Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A V K H) := by
-  let P := SyntaxCodedMixedBinderSyntax.lifted w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc (Fin.last m) K.castSucc H.castSucc
+  let P := raised_coords% SyntaxCodedMixedBinderSyntax.lifted 1 (w r s a b c d A) (Fin.last m) K.castSucc H.castSucc
   have e0 : P.instantiate C = SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A C K H := by
     simp only [P, Formula.instantiate, SyntaxCodedMixedBinderSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have e1 : P.instantiate V = SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A V K H := by

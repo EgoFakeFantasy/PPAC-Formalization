@@ -25,6 +25,5 @@ theorem preimage_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n :
       (successor n.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc)) := by
     simpa only [Q, Formula.raise, Formula.rename, successor_rename] using OrderedPairElimination.under_two hQ W
   have hraw := StructuralNodeSyntax.intro_raw _ _ _ _ _ (.conjR hW) (.conjR hQ3)
-  have hout := intro_preimage _ _ _ _ (.conjL (.conjL hW)) (.conjR (.conjL hW)) hraw
-  simpa only [Formula.raise, preimage_rename] using hout
+  close_raised [preimage_rename] from intro_preimage _ _ _ _ (.conjL (.conjL hW)) (.conjR (.conjL hW)) hraw
 end PPAC.Migration.Internal.StructuralNodeDecodeExistence

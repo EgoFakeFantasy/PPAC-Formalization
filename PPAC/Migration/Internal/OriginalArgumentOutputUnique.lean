@@ -51,8 +51,8 @@ theorem cons_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : B
     have hw4 : Derives Δ (omega (old 4 w)) := of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 (add hw E) C)
     have hci4 : Derives Δ (StructuralListSyntax.consCode (old 4 w) (old 4 h) (old 4 t) (old 4 n)) := of_eq (StructuralListSyntax.consCode_rename w h t n (old 4)) (HornBinderRules.under_body 4 (add hci E) C)
     have hco4 : Derives Δ (StructuralListSyntax.consCode (old 4 w) (old 4 H) (old 4 T) (old 4 q)) := of_eq (StructuralListSyntax.consCode_rename w H T q (old 4)) (HornBinderRules.under_body 4 (add hco E) C)
-    have hh4 : Derives Δ (OriginalNumericTermValueSyntax.value (old 4 w) (old 4 mode) (old 4 depth) (old 4 parameter) (old 4 c) (old 4 d) (old 4 h) (old 4 H)) := of_eq (OriginalNumericTermValueSyntax.value_rename w mode depth parameter c d h H (old 4)) (HornBinderRules.under_body 4 (add hh E) C)
-    have ht4 : Derives Δ (OriginalArgumentValueSyntax.value (old 4 w) (old 4 mode) (old 4 depth) (old 4 parameter) (old 4 ell) (old 4 c) (old 4 d) (old 4 t) (old 4 T)) := of_eq (OriginalArgumentValueSyntax.value_rename w mode depth parameter ell c d t T (old 4)) (HornBinderRules.under_body 4 (add ht E) C)
+    have hh4 : Derives Δ (mapped_coords% OriginalNumericTermValueSyntax.value [old 4] (w mode depth parameter c d h H)) := of_eq (OriginalNumericTermValueSyntax.value_rename w mode depth parameter c d h H (old 4)) (HornBinderRules.under_body 4 (add hh E) C)
+    have ht4 : Derives Δ (mapped_coords% OriginalArgumentValueSyntax.value [old 4] (w mode depth parameter ell c d t T)) := of_eq (OriginalArgumentValueSyntax.value_rename w mode depth parameter ell c d t T (old 4)) (HornBinderRules.under_body 4 (add ht E) C)
     have hC : Derives Δ C := .hyp (Or.inl rfl)
     have hHead := Derives.conjL (Derives.conjR hC)
     have hTail := Derives.conjR (Derives.conjR hC)
@@ -63,8 +63,8 @@ theorem cons_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : B
     have hi := StructuralConsUnique.injective hZ4 (old 4 w) (old 4 h) (old 4 t) (slot 4 0) (slot 4 1) (old 4 n) hw4 hhN htN hhN' htN' hci4 (.conjL (.conjL hC))
     have hHeadAligned := OriginalRunValueSubstitution.run_input 1 (old 4 w) (old 4 mode) (old 4 depth) (old 4 parameter) (slot 4 0) (slot 4 2) (old 4 h) (eq_symm (.conjL hi)) hHead
     have hTailAligned := OriginalRunValueSubstitution.run_input 2 (old 4 w) (old 4 mode) (old 4 depth) (old 4 parameter) (slot 4 1) (slot 4 3) (old 4 t) (eq_symm (.conjR hi)) hTail
-    have hH := OriginalNumericTermValueSyntax.unique (old 4 w) (old 4 mode) (old 4 depth) (old 4 parameter) (old 4 c) (old 4 d) (old 4 h) (old 4 H) (slot 4 2) hh4 hHeadAligned
-    have hT := OriginalArgumentValueSyntax.unique (old 4 w) (old 4 mode) (old 4 depth) (old 4 parameter) (old 4 ell) (old 4 c) (old 4 d) (old 4 t) (old 4 T) (slot 4 3) ht4 hTailAligned
+    have hH := mapped_coords% OriginalNumericTermValueSyntax.unique [old 4] (w mode depth parameter c d h H) (slot 4 2) hh4 hHeadAligned
+    have hT := mapped_coords% OriginalArgumentValueSyntax.unique [old 4] (w mode depth parameter ell c d t T) (slot 4 3) ht4 hTailAligned
     have hOutput := OriginalRunValueSubstitution.cons_tail (old 4 w) (old 4 H) (slot 4 3) (old 4 v) (old 4 T) hT
       (OriginalRunValueSubstitution.cons_head (old 4 w) (slot 4 2) (slot 4 3) (old 4 v) (old 4 H) hH (.conjR (.conjL hC)))
     have hHN := OriginalNumericTermValueSyntax.output_natural _ _ _ _ _ _ _ _ hh4

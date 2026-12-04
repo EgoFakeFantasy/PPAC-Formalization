@@ -45,7 +45,7 @@ theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth
     have hs1 : Derives Δ (successor k.castSucc ell.castSucc) := of_eq (by simp only [successor_rename]) (under (add hs E) B)
     have hci1 : Derives Δ (StructuralListSyntax.consCode w.castSucc h.castSucc t.castSucc n.castSucc) := of_eq (by simp only [StructuralListSyntax.consCode_rename]) (under (add hci E) B)
     have hco1 : Derives Δ (StructuralListSyntax.consCode w.castSucc H.castSucc T.castSucc q.castSucc) := of_eq (by simp only [StructuralListSyntax.consCode_rename]) (under (add hco E) B)
-    have htail1 : Derives Δ (OriginalArgumentFieldSyntax.fields w.castSucc mode.castSucc depth.castSucc parameter.castSucc ell.castSucc t.castSucc T.castSucc) := of_eq (by simp only [OriginalArgumentFieldSyntax.fields_rename]) (under (add htail E) B)
+    have htail1 : Derives Δ (raised_coords% OriginalArgumentFieldSyntax.fields 1 (w mode depth parameter ell t T)) := of_eq (by simp only [OriginalArgumentFieldSyntax.fields_rename]) (under (add htail E) B)
     have hi1 : Derives Δ (Formula.mem i.castSucc k.castSucc) := of_eq (by simp only [Formula.rename]) (under (add hi E) B)
     have hx1 : Derives Δ (StructuralListFieldSyntax.field w.castSucc n.castSucc i.castSucc x.castSucc) := of_eq (by simp only [StructuralListFieldSyntax.field_rename]) (under (add hx E) B)
     have hy1 : Derives Δ (StructuralListFieldSyntax.field w.castSucc q.castSucc i.castSucc y.castSucc) := of_eq (by simp only [StructuralListFieldSyntax.field_rename]) (under (add hy E) B)
@@ -53,7 +53,7 @@ theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth
     have hj := SyntaxIndexLiftOrder.predecessor_member hZ1 w.castSucc ell.castSucc k.castSucc i.castSucc (Fin.last m) hw1 hell1 hs1 hi1 (.conjR hB)
     have hfx := StructuralListFieldCons.successor_forward hZ1 w.castSucc h.castSucc t.castSucc n.castSucc (Fin.last m) i.castSucc x.castSucc hw1 hh1 ht1 (.conjL hB) (.conjR hB) hci1 hx1
     have hfy := StructuralListFieldCons.successor_forward hZ1 w.castSucc H.castSucc T.castSucc q.castSucc (Fin.last m) i.castSucc y.castSucc hw1 hH1 hT1 (.conjL hB) (.conjR hB) hco1 hy1
-    have ho := fields_at w.castSucc mode.castSucc depth.castSucc parameter.castSucc ell.castSucc t.castSucc T.castSucc (Fin.last m) x.castSucc y.castSucc htail1 hj hfx hfy
+    have ho := raised_coords% fields_at 1 (w mode depth parameter ell t T) (Fin.last m) x.castSucc y.castSucc htail1 hj hfx hfy
     exact of_eq (OriginalTransformRowSyntax.run_rename 1 w mode depth parameter x y Fin.castSucc).symm ho
 
 theorem cons_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth parameter ell k h t H T n q : Fin m)
@@ -69,8 +69,7 @@ theorem cons_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode de
     (hhead : Derives Γ (OriginalTransformRowSyntax.run 1 w mode depth parameter h H))
     (htail : Derives Γ (OriginalArgumentFieldSyntax.fields w mode depth parameter ell t T))
     : Derives Γ (fields w mode depth parameter k n q) := by
-  assume_object [3] A : (Formula.mem (slot 3 0) (old 3 k)).conj ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
-    in_context Δ := (raisedContext 3 Γ)
+  assume_object [3] A in_context Δ with_fact hA
   have hZ3 := HornBinderRules.zf_body 3 hZ A
   have hw3 : Derives Δ (omega (old 3 w)) := of_eq (by simp only [omega_rename]) (HornBinderRules.under_body 3 hw A)
   have hh3 : Derives Δ (Formula.mem (old 3 h) (old 3 w)) := of_eq (by simp only [Formula.rename]) (HornBinderRules.under_body 3 hh A)
@@ -81,7 +80,6 @@ theorem cons_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode de
   move_facts (HornBinderRules.under_body 3 · A) with [hs => hs3 : successor_rename, hci => hci3, hco => hco3,
     hhead => hhead3 : OriginalTransformRowSyntax.run_rename,
     htail => htail3 : OriginalArgumentFieldSyntax.fields_rename]
-  have hA : Derives Δ A := .hyp (Or.inl rfl)
-  exact at_index hZ3 (old 3 w) (old 3 mode) (old 3 depth) (old 3 parameter) (old 3 ell) (old 3 k) (old 3 h) (old 3 t) (old 3 H) (old 3 T) (old 3 n) (old 3 q) (slot 3 0) (slot 3 1) (slot 3 2) hw3 hh3 ht3 hH3 hT3 hell3 hs3 hci3 hco3 hhead3 htail3 (.conjL hA) (.conjL (.conjR hA)) (.conjR (.conjR hA))
+  exact mapped_coords% (at_index hZ3) [old 3] (w mode depth parameter ell k h t H T n q) (slot 3 0) (slot 3 1) (slot 3 2) hw3 hh3 ht3 hH3 hT3 hell3 hs3 hci3 hco3 hhead3 htail3 (.conjL hA) (.conjL (.conjR hA)) (.conjR (.conjR hA))
 
 end PPAC.Migration.Internal.OriginalArgumentConsFields

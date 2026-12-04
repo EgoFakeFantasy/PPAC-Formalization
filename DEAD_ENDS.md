@@ -20,3 +20,8 @@
 - **Tried**: 在源公式记法中用逐点 `Fin.castSucc` 展开原 `paramsUp`。
 - **Blocker**: 新旧公式由 `rfl` 相等，但 `NaturalRecursionTotal.operator_total` 的 `extend_up` 和 `WitnessRankSyntax.least_fiber` 的 `append_up` 匹配不到展开式。
 - **Do Not / Next**: 这些参数提升保留具名构造；两个下游模块已在全仓构建中重新通过。
+
+- **Target**: `Internal/SyntaxRenameLogicalExistence.lean` 中二元节点的两个重命名输出见证。
+- **Tried**: 从存在证明的类型自动提取局部矩阵 `X` 和 `Y`。
+- **Blocker**: 提取的矩阵以 `check false` 为头，原搬运证明的 `simp only [X, Formula.raise, renamed_rename]` 需要 `renamed` 为头。
+- **Do Not / Next**: 重命名与混合替换的二元分支分别保留显式的 `renamed` 和 `substituted` 矩阵。对 `.hyp` 等靠预期类型解析的证据也保留显式矩阵。

@@ -28,21 +28,16 @@ theorem successor_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w l d
   have hstep := StructuralListPositionLogic.reverse_cons_step _ _ _ hnat (.conjR (.conjR (.conjR hW)))
   have heq := GraphProperties.single_valued _ _ _ _ _ (ZFContext.arithmetic hZ3).base.extensionality (.conjL hf3) (.conjL (.conjR hW)) hy3
   have hstepY := StructuralListIterationTransport.step_output_subst false _ _ _ _ heq hstep
-  have hout := StructuralListPositionLogic.advance hZ3 false _ _ _ _ _ _ hw3 (lift hr) hs3 hprev hstepY
-  simpa only [Formula.raise, iteration_rename] using hout
+  close_raised [iteration_rename] from StructuralListPositionLogic.advance hZ3 false _ _ _ _ _ _ hw3 (lift hr) hs3 hprev hstepY
 
 theorem positions_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w l d f n r s : Fin m)
     (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f d w))
     (hl : Derives Γ (StructuralListTraceSyntax.links w l f)) (hr : Derives Γ (.mem r w))
     (hs : Derives Γ (successor s r)) (hi : Derives Γ (positions w l f n r)) : Derives Γ (positions w l f n s) := by
-  assume_object [2] A : (((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj
-    (sum w.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc l.castSucc.castSucc)).conj
-    (edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] A in_context Δ with_fact hA
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ A
   have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise := OrderedPairElimination.under_two hq A
   move_facts lift with [hw => hw2, hf => hf2 : sequence_rename, hl => hl2 : StructuralListTraceSyntax.links_rename,
     hs => hs2 : successor_rename, hi => hi2 : positions_rename]
-  have hA : Derives Δ A := .hyp (Or.inl rfl)
   exact successor_point hZ2 _ _ _ _ _ _ _ _ _ hw2 hf2 hl2 (lift hr) hs2 hi2 (.conjL (.conjL hA)) (.conjR (.conjL hA)) (.conjR hA)
 end PPAC.Migration.Internal.StructuralListPositionStep

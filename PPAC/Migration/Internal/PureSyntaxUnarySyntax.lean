@@ -55,14 +55,12 @@ theorem step_from_premise {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (adv
     exact PureSyntaxFormulaPremise.typed_from_induction hZ (.var (0 : Fin 3)) 1 2 w n (env 0) R env hw hn hi hl hb hs hc hp
   | true =>
     let E : Expr 3 := .succ (.var 0)
-    obtain_object A := (Formula.mem (Fin.last m) w.castSucc).conj (graph E w.castSucc (fun i => (env i).castSucc) (Fin.last m))
-      from (HornExprExistence.exists_value hZ E w env hw hn) in Δ : Γ
+    obtain_object hA : A from (HornExprExistence.exists_value hZ E w env hw hn) in Δ : Γ
     have hZ1 := ZFContext.under hZ A
     move_facts (under · A) with [hw => hw1, hn => hn1 : environmentNat_rename, hi => hi1 : allIH_rename]
     have hl1 : Derives Δ (.mem (env 2).castSucc n.castSucc) := under hl A
     move_facts (under · A) with [hs => hs1 : RestrictionSyntax.subset_rename,
       hc => hc1 : PureSyntaxTrace.closed_rename, hp => hp1 : HornRuleSyntax.premise_rename]
-    have hA : Derives Δ A := .hyp (Or.inl rfl)
     have hb := PureSyntaxArgumentPremises.succ_variable (0 : Fin 3) w.castSucc (Fin.last m) (fun i => (env i).castSucc) (.conjR hA)
     have ht := PureSyntaxFormulaPremise.typed_from_induction hZ1 E 1 2 w.castSucc n.castSucc (Fin.last m) R.castSucc (fun i => (env i).castSucc) hw1 hn1 hi1 hl1 (.conjR hA) hs1 hc1 hp1
     have hout := FormulaCodeRecursiveSyntax.intro_advanced w.castSucc (env 2).castSucc (env 0).castSucc (env 1).castSucc (Fin.last m) hb ht

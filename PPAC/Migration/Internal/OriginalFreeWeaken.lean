@@ -12,11 +12,10 @@ theorem trace_shifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (ht : Derives Γ (HornLookupConditionSyntax.condition w r)) : Derives Γ (FreeWeakenValueSyntax.shifted w idx (xs 4)) := by
-  obtain_object B := HornLookupConditionSyntax.witness w.castSucc r.castSucc (Fin.last m) from ht in Δ : Γ
+  obtain_object hB : B from ht in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hm => hm1 : SyntaxNumeralSyntax.numeral_rename, hv => hv1 : SyntaxVariableSyntax.code_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ha := OriginalVariableDispatch.closed_member_application hZ1 false false _ _ _ _ _ hw1 hc1 hm1 hv1 (.conjR (.conjR hB)) (.conjL (.conjR hB))
   have ho := OriginalFreeWeakenSound.application_shifted hZ1 _ _ _ _ _ hw1 hc1 hv1 ha
   exact of_eq (FreeWeakenValueSyntax.shifted_rename w idx (xs 4) Fin.castSucc).symm ho
@@ -26,12 +25,10 @@ theorem shifted_trace {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (he : Derives Γ (FreeWeakenValueSyntax.shifted w idx (xs 4))) : Derives Γ (HornLookupConditionSyntax.condition w r) := by
-  obtain_object B := (successor (Fin.last m) idx.castSucc).conj (SyntaxVariableSyntax.code false w.castSucc (Fin.last m) (xs 4).castSucc)
-    from he in Δ : Γ
+  obtain_object hB : B from he in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hm => hm1 : SyntaxNumeralSyntax.numeral_rename, hv => hv1 : SyntaxVariableSyntax.code_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   let env := OriginalLookupExpr.rowFields (xs 1).castSucc (xs 2).castSucc idx.castSucc
   have hr := SyntaxNodeInjective.constructor_range hZ1 5 1 _ _ _ hw1 hc1
   have hn (i : Fin 5) : Derives Δ (.mem (xs i).castSucc w.castSucc) := StructuralListTraceOrder.member_member hZ1 _ _ _ hw1 hr (SyntaxConstructors.child_member hZ1 5 1 _ _ _ i hw1 hc1)

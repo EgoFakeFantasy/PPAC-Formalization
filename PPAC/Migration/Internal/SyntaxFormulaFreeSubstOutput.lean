@@ -12,12 +12,11 @@ theorem input_of_substituted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
   let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_substituted w b a c L n q _ hq
   have hH : Derives Δ H := .hyp (Or.inl rfl)
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw H)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · H) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename]]
   have hi := SyntaxRenameOutput.input_of_renamed (SyntaxRenameBinders.zf_under_2 hZ H)
     _ _ _ _ _ _ _ _ _ hw2 (.conjR (.conjR hH))
   have hs := SyntaxFreeSubstCode.list_of_conversion _ _ _ _ _ (.conjL (.conjR hH))
-  have ho : Derives Δ (input w.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc L.castSucc.castSucc n.castSucc.castSucc) :=
+  have ho : Derives Δ (raised_coords% input 2 (w b a c L n)) :=
     .conjI (.conjL hi) hs
   exact of_eq (by simp only [Formula.raise, input_rename]) ho
 
@@ -27,6 +26,5 @@ theorem target_type {m} {Γ : Context m} (w b a c L n q : Fin m)
   let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_substituted w b a c L n q _ hq
   have hH : Derives Δ H := .hyp (Or.inl rfl)
-  have ho := SyntaxRenameJudgment.target_type _ _ _ _ _ _ _ _ _ (.conjR (.conjR hH))
-  exact of_eq (by simp only [Formula.raise, formulaCode_rename]) ho
+  close_raised [formulaCode_rename] using SyntaxRenameJudgment.target_type _ _ _ _ _ _ _ _ _ (.conjR (.conjR hH))
 end PPAC.Migration.Internal.SyntaxFormulaFreeSubstOutput

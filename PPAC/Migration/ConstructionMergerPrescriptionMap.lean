@@ -31,8 +31,6 @@ def Mapped (P f PN : M.Carrier .set) : Prop := ∀ i j fa fb,
     PureKuratowski.PairMember M a fa f ∧ PureKuratowski.PairMember M b fb f
 
 project_model entry {m} (P f q) ↔ Entry
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
   using [source_encoding, source_edge, kuratowski_code, ConstructionMergerRelations.start]
 
 
@@ -65,14 +63,10 @@ theorem mapped (hM : FirstOrder.Theory.Models M nativeZF)
   constructor
   · rintro ⟨ab,hab,ij,hij,q,hq,hmem⟩
     obtain ⟨i',j',a,b,fa',fb',ij',ab',hij',hab',hq',hS,hafa,hbfb⟩ := (hG q).mp hmem
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hij hij'
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hab hab'
+    identify_pair_codes [hq hq', hij hij', hab hab']
     exact ⟨a,b,hS,hafa,hbfb⟩
   · rintro ⟨a,b,hS,hafa,hbfb⟩
-    obtain ⟨ij,hij⟩ := KuratowskiZF.exists_code hM i j
-    obtain ⟨ab,hab⟩ := KuratowskiZF.exists_code hM fa fb
-    obtain ⟨q,hq⟩ := KuratowskiZF.exists_code hM ij ab
+    obtain_pair_codes hM [ij hij := i j, ab hab := fa fb, q hq := ij ab]
     exact ⟨ab,hab,ij,hij,q,hq,(hG q).mpr ⟨i,j,a,b,fa,fb,ij,ab,hij,hab,hq,hS,hafa,hbfb⟩⟩
 
 theorem prescription {n D P f N PN : M.Carrier .set}

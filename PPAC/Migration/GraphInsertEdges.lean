@@ -10,12 +10,10 @@ theorem old_edge {m} {Γ : Context m} (g f p a b : Fin m)
   let Q := (Formula.mem (Fin.last m) f.castSucc).conj (ordered (Fin.last m) a.castSucc b.castSucc)
   let Γq := Context.add Q (Context.image Formula.raise Γ)
   apply edge_elim f a b _ he
-  have hiQ : Derives Γq (insert g.castSucc f.castSucc p.castSucc) := by
-    simpa only [Formula.raise, insert_rename] using under hi Q
+  carry_facts Γq via (under · Q) with [hi ⇒ hiQ normalize [Formula.raise, insert_rename]]
   have hQ : Derives Γq Q := .hyp (Or.inl rfl)
-  have hr := edge_intro g.castSucc a.castSucc b.castSucc (Fin.last m)
+  close_raised [edge_rename] from edge_intro g.castSucc a.castSucc b.castSucc (Fin.last m)
     (InsertLogic.old_member _ _ _ _ hiQ (.conjL hQ)) (.conjR hQ)
-  simpa only [Formula.raise, edge_rename] using hr
 
 theorem new_edge {m} {Γ : Context m} (g f p x y : Fin m)
     (hi : Derives Γ (insert g f p)) (hp : Derives Γ (ordered p x y)) : Derives Γ (edge g x y) :=

@@ -26,8 +26,7 @@ theorem lower_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : 
     simpa only [Q, Formula.raise, Formula.rename, product_rename] using Derives.conjR hQ2
   have hP : Derives Δ P := .hyp (Or.inl rfl)
   have hl := intro_lower _ _ _ _ _ hSquare (.conjR hP)
-  have hout := intro_existsLower _ _ _ _ (.conjL hP) hl
-  simpa only [Formula.raise, existsLower_rename] using hout
+  close_raised [existsLower_rename] from intro_existsLower _ _ _ _ (.conjL hP) hl
 
 theorem upper_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) : Derives Γ (existsUpper w a b) := by
@@ -60,6 +59,5 @@ theorem upper_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : 
     simpa only [T, Formula.raise, Formula.rename, sum_rename] using Derives.conjR hT3
   have hP : Derives Δ P := .hyp (Or.inl rfl)
   have hu := intro_upper _ _ _ _ _ _ hSquare hSum (.conjR hP)
-  have hout := intro_existsUpper _ _ _ _ (.conjL hP) hu
-  simpa only [Formula.raise, existsUpper_rename] using hout
+  close_raised [existsUpper_rename] from intro_existsUpper _ _ _ _ (.conjL hP) hu
 end PPAC.Migration.Internal.GodelPairBranchExistence

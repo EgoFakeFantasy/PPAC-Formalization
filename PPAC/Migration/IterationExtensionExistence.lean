@@ -33,7 +33,7 @@ theorem with_union {m} {Γ : Context m} (f n s r v z a : Fin m)
   apply eliminate_three W _ hext
   have heW : Derives Γw (Source.SetLanguage.extensionality.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using IterationBaseExistence.under_three he W
-  have hfW : Derives Γw (track f.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc) := by
+  have hfW : Derives Γw (raised_coords% track 3 (f s z a)) := by
     simpa only [Formula.raise, track_rename] using IterationBaseExistence.under_three hf W
   have hnW : Derives Γw (transitive n.castSucc.castSucc.castSucc) := by
     simpa only [Formula.raise, transitive_rename] using IterationBaseExistence.under_three hn W
@@ -54,9 +54,8 @@ theorem with_union {m} {Γ : Context m} (f n s r v z a : Fin m)
     f.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc
     r.castSucc.castSucc.castSucc v.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc
     heW hfW hnW htW hnoW hsnoW hsnW hrW hvW hW
-  have hrx := intro_track (Fin.last (m+2)) (Fin.last (m+1)).castSucc
+  close_raised [existsTrack_rename] from intro_track (Fin.last (m+2)) (Fin.last (m+1)).castSucc
     s.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc hw
-  simpa only [Formula.raise, existsTrack_rename] using hrx
 
 theorem with_value {m} {Γ : Context m} (f n s r z a : Fin m)
     (hp : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
@@ -69,15 +68,12 @@ theorem with_value {m} {Γ : Context m} (f n s r z a : Fin m)
   obtain_object [change] V := unionOf (Fin.last m) r.castSucc from hv in Γv : Γ
   move_facts (under · V) with [hp => hpV : closed_rename, hu => huV : closed_rename, he => heV : closed_rename,
     hf => hfV : track_rename, hn => hnV : transitive_rename, ht => htV : transitive_rename]
-  have hnoV : Derives Γv ((Formula.mem n.castSucc n.castSucc).neg) := by
-    simpa only [Formula.raise, Formula.neg, Formula.rename] using under hno V
-  have hsnoV : Derives Γv ((Formula.mem s.castSucc s.castSucc).neg) := by
-    simpa only [Formula.raise, Formula.neg, Formula.rename] using under hsno V
+  carry_facts Γv via (under · V) with [hno ⇒ hnoV : ((Formula.mem n.castSucc n.castSucc).neg) by_simp [Formula.raise, Formula.neg, Formula.rename],
+    hsno ⇒ hsnoV : ((Formula.mem s.castSucc s.castSucc).neg) by_simp [Formula.raise, Formula.neg, Formula.rename]]
   move_facts (under · V) with [hsn => hsnV : successor_rename, hr => hrV : edge_rename]
   have hV : Derives Γv V := .hyp (Or.inl rfl)
-  have hrx := with_union f.castSucc n.castSucc s.castSucc r.castSucc (Fin.last m) z.castSucc a.castSucc
+  close_raised [existsTrack_rename] from with_union f.castSucc n.castSucc s.castSucc r.castSucc (Fin.last m) z.castSucc a.castSucc
     hpV huV heV hfV hnV htV hnoV hsnoV hsnV hrV hV
-  simpa only [Formula.raise, existsTrack_rename] using hrx
 
 theorem exists_successor {m} {Γ : Context m} (f n s z a : Fin m)
     (hp : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
@@ -90,14 +86,10 @@ theorem exists_successor {m} {Γ : Context m} (f n s z a : Fin m)
   obtain_object [change] R := edge f.castSucc n.castSucc (Fin.last m) from hr in Γr : Γ
   move_facts (under · R) with [hp => hpR : closed_rename, hu => huR : closed_rename, he => heR : closed_rename,
     hf => hfR : track_rename, hn => hnR : transitive_rename, ht => htR : transitive_rename]
-  have hnoR : Derives Γr ((Formula.mem n.castSucc n.castSucc).neg) := by
-    simpa only [Formula.raise, Formula.neg, Formula.rename] using under hno R
-  have hsnoR : Derives Γr ((Formula.mem s.castSucc s.castSucc).neg) := by
-    simpa only [Formula.raise, Formula.neg, Formula.rename] using under hsno R
-  have hsnR : Derives Γr (successor s.castSucc n.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using under hsn R
+  carry_facts Γr via (under · R) with [hno ⇒ hnoR : ((Formula.mem n.castSucc n.castSucc).neg) by_simp [Formula.raise, Formula.neg, Formula.rename],
+    hsno ⇒ hsnoR : ((Formula.mem s.castSucc s.castSucc).neg) by_simp [Formula.raise, Formula.neg, Formula.rename],
+    hsn ⇒ hsnR normalize [Formula.raise, successor_rename]]
   have hR : Derives Γr R := .hyp (Or.inl rfl)
-  have hrx := with_value f.castSucc n.castSucc s.castSucc (Fin.last m) z.castSucc a.castSucc
+  close_raised [existsTrack_rename] from with_value f.castSucc n.castSucc s.castSucc (Fin.last m) z.castSucc a.castSucc
     hpR huR heR hfR hnR htR hnoR hsnoR hsnR hR
-  simpa only [Formula.raise, existsTrack_rename] using hrx
 end PPAC.Migration.IterationExtensionExistence

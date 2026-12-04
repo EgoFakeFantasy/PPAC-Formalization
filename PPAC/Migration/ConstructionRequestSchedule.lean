@@ -76,23 +76,18 @@ def Requests (Schedule w D mul e zero one : M.Carrier .set) : Prop :=
   ∀ i q, PureKuratowski.PairMember M i q Schedule → Request w D mul e zero one q
 
 
-project_model probeCode {m} (zero a b node q) ↔ ProbeCode
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
-  using [kuratowski_code]
+infer_project_model probeCode {m} (zero a b node q) ↔ ProbeCode
 
 
 def mergerCode {m : Nat} (one n P q : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (PureKuratowskiProject.code (.bound q.succ) (.bound one.succ) (.bound (0 : Fin (m+1))))
   (PureKuratowskiProject.code (.bound (0 : Fin (m+1))) (.bound n.succ) (.bound P.succ))))
 
-certify_project_model mergerCode {m} (one n P q) ↔ MergerCode
-  using [kuratowski_code]
+infer_project_contract mergerCode {m} (one n P q) ↔ MergerCode
 
 
 def request {m : Nat} (w D mul e zero one q : Fin m) : Project.Formula 1 m :=
-  project_from Request {m} (w D mul e zero one q) atom_rules [
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
+  project_from Request {m} (w D mul e zero one q) atom_rules []
 
 certify_project_model request {m} (w D mul e zero one q) ↔ Request
   using [probeCode, mergerCode, extensional_eq, ConstructionProbePath.path,
@@ -102,7 +97,6 @@ certify_project_model request {m} (w D mul e zero one q) ↔ Request
 def requests {m : Nat} (Schedule w D mul e zero one : Fin m) : Project.Formula 1 m :=
   project_from Requests {m} (Schedule w D mul e zero one) atom_rules []
 
-certify_project_model requests {m} (Schedule w D mul e zero one) ↔ Requests
-  using [source_encoding, source_edge, request]
+infer_project_contract requests {m} (Schedule w D mul e zero one) ↔ Requests
 
 end PPAC.Migration.ConstructionRequestSchedule

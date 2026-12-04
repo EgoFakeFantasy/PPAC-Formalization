@@ -11,7 +11,7 @@ theorem instantiate_input {m} {Γ : Context m} (w a b A t R S : Fin m)
   let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply SyntaxRenameBinders.eliminate_2 E _ hc
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have ho := SyntaxTopEnvironmentTyping.instantiate_input w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hE)
+  have ho := raised_coords% SyntaxTopEnvironmentTyping.instantiate_input 2 (w a b A t) (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hE)
   exact of_eq (by simp only [Formula.raise, SyntaxTopEnvironmentSyntax.instantiateInput_rename]) ho
 
 theorem instantiate_lists {m} {Γ : Context m} (w a b A t R S : Fin m)
@@ -29,7 +29,7 @@ theorem abstract_input {m} {Γ : Context m} (w a b A B R S : Fin m)
   let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply SyntaxRenameBinders.eliminate_2 E _ hc
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have ho := SyntaxTopEnvironmentTyping.abstract_input w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hE)
+  have ho := raised_coords% SyntaxTopEnvironmentTyping.abstract_input 2 (w a b A B) (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hE)
   exact of_eq (by simp only [Formula.raise, SyntaxTopEnvironmentSyntax.abstractInput_rename]) ho
 
 theorem abstract_lists {m} {Γ : Context m} (w a b A B R S : Fin m)

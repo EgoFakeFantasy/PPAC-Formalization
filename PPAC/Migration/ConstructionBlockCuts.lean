@@ -300,8 +300,7 @@ def cut {m : Nat} (i j c : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (PureKuratowskiProject.code (.bound 0) (.bound i.succ) (.bound j.succ)) (ProjectSyntax.encode
   id (ForcingWithTopCarrier.single c.succ 0))))
 
-certify_project_model cut {m} (i j c) ↔ Cut
-  using [kuratowski_code, source_encoding, project_source_rule ForcingWithTopCarrier.single]
+infer_project_contract cut {m} (i j c) ↔ Cut
 
 def inner {m : Nat} (J last I R i : Fin m) : Project.Formula 1 m :=
   project_from Inner {m} (J last I R i) atom_rules []

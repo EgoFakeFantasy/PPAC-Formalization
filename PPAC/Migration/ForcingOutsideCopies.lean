@@ -398,9 +398,7 @@ def Targets (D I mul r pos p indices multipliers output : M.Carrier .set) : Prop
       ∃ m, PureKuratowski.PairMember M i m multipliers ∧ ForcingDiagramOrder.Sub D mul r m t
 
 def targets {n : Nat} (D I mul r pos p indices multipliers output : Fin n) : Project.Formula 1 n :=
-  project_from Targets {n} (D I mul r pos p indices multipliers output) atom_rules [
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
-    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1]))]
+  project_from Targets {n} (D I mul r pos p indices multipliers output) atom_rules []
 
 theorem construct_targets_at (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (D I mul one r p pos product indices Y : Fin k)

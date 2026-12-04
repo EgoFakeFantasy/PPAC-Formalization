@@ -48,13 +48,11 @@ theorem term_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free :
     (hn : Derives Γ (OriginalTreeQuotationSyntax.tree (.node (SyntaxVariableSyntax.tag isBound) [leaf j.val]) w n)) :
     Derives Γ ((SyntaxCodedMixedTermSyntax.substituted w R S a b c d n q).iff (PureQuotationSyntax.term ((selected isBound bs fs).get j) w q)) := by
   have hi := SyntaxNumerals.exists_numeral hZ j.val w hw
-  obtain_object I := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral j.val (Fin.last m))
-    from hi in Δ : Γ
+  obtain_object hI : I from hi in Δ : Γ
   have hZ1 := ZFContext.under hZ I
   move_facts (under · I) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename,
     hb => hb1 : SyntaxNumeralSyntax.numeral_rename, he => he1 : environment_rename,
     hn => hn1 : OriginalTreeQuotationSyntax.tree_rename]
-  have hI : Derives Δ I := .hyp (Or.inl rfl)
   have ho := at_index hZ1 isBound bs fs j w.castSucc a.castSucc b.castSucc c.castSucc d.castSucc R.castSucc S.castSucc n.castSucc (Fin.last m) q.castSucc hw1 ha1 hb1 he1 (.conjR hI) hn1
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, SyntaxCodedMixedTermSyntax.substituted_rename, PureQuotationSyntax.term_rename]) ho
 

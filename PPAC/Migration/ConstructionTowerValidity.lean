@@ -100,8 +100,7 @@ project_model stage {m} (w Q R top D mul e mark H C S i) ↔ Stage hM
   atom_rules [
     ObjectFields ↦ (model_args% ConstructionRoundStepSyntax.objectFields),
     MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields),
-    Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles),
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
+    Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles)]
   using [source_encoding, source_edge, ConstructionTowerHistory.row, ConstructionRoundStepSyntax.objectFields,
     ConstructionRoundStepSyntax.mapFields, ConstructionRoundStepSyntax.profiles, project_shape_rule isSuccessor,
     project_source_rule ForcingConditionGraphs.functionOn,
@@ -149,8 +148,7 @@ certify_project_model natural {m} (J S) ↔ Natural
 def valid {m : Nat} (w Q R top D mul e mark H C J S : Fin m) : Project.Formula 1 m :=
   project_from Valid {m} (w Q R top D mul e mark H C J S) atom_rules []
 
-certify_project_model valid {m} (w Q R top D mul e mark H C J S) ↔ Valid hM
-  using [ConstructionTowerHistory.records, stage, homs, composition, natural]
+infer_project_contract valid {m} (w Q R top D mul e mark H C J S) ↔ Valid hM
 
 
 end PPAC.Migration.ConstructionTowerValidity

@@ -14,8 +14,7 @@ theorem specialize {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e h t 
   move_facts (OrderedPairElimination.under_two · C) with [hz => hz2 : empty_rename, he => he2 : successor_rename]
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   have hef := StructuralListUnits.unique hZ2 _ _ _ _ (.conjL hC) (.conjL (.conjR hC)) hz2 he2
-  have hout := consAt_tag_subst _ _ _ _ _ _ hef (.conjR (.conjR hC))
-  simpa only [Formula.raise, consAt_rename] using hout
+  close_raised [consAt_rename] from consAt_tag_subst _ _ _ _ _ _ hef (.conjR (.conjR hC))
 
 theorem range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (consCode w h t n)) : Derives Γ (.mem n w) := by
@@ -32,8 +31,7 @@ theorem positive {m} {Γ : Context m} (w h t n : Fin m) (hn : Derives Γ (consCo
   let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_cons w h t n _ hn
   have hC : Derives Δ C := .hyp (Or.inl rfl)
-  have hout := StructuralConsAt.positive _ _ _ _ _ (.conjR (.conjR hC))
-  simpa only [Formula.raise, Formula.neg, Formula.rename, empty_rename] using hout
+  close_raised [Formula.neg, Formula.rename, empty_rename] from StructuralConsAt.positive _ _ _ _ _ (.conjR (.conjR hC))
 
 theorem components {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n : Fin m)
     (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w)) (hn : Derives Γ (consCode w h t n)) :
@@ -73,8 +71,7 @@ theorem exists_with_units {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z
   have he2 : Derives Δ (successor e.castSucc.castSucc z.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using under (under he Q) N
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   have hc := intro_cons _ _ _ _ _ _ hz2 he2 (intro_consAt _ _ _ _ _ _ (.conjR hQ2) (.conjR hN))
-  have hout := intro_existsCons _ _ _ _ (.conjL hN) hc
-  simpa only [Formula.raise, existsCons_rename] using hout
+  close_raised [existsCons_rename] from intro_existsCons _ _ _ _ (.conjL hN) hc
 
 theorem exists_cons {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t : Fin m)
     (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w)) : Derives Γ (existsCons w h t) := by

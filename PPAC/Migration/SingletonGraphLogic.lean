@@ -14,9 +14,8 @@ theorem edge_output {m} {Γ : Context m} (f p x y a b : Fin m)
   move_facts (under · Q) with [he => heQ : closed_rename, hf => hfQ : pair_rename, hp => hpQ : ordered_rename]
   have hq : Derives Γq Q := .hyp (Or.inl rfl)
   have hqp := singleton_member f.castSucc p.castSucc (Fin.last m) hfQ (.conjL hq)
-  have hr := OrderedPairLogic.injective (Fin.last m) p.castSucc a.castSucc b.castSucc x.castSucc y.castSucc
+  close_raised [Formula.rename] from OrderedPairLogic.injective (Fin.last m) p.castSucc a.castSucc b.castSucc x.castSucc y.castSucc
     heQ (.conjR hq) hpQ hqp
-  simpa only [Formula.raise, Formula.rename] using hr
 
 theorem singleton_value {m} {Γ : Context m} (f p x y : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))

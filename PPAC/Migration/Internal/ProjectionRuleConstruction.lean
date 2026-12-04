@@ -58,13 +58,12 @@ theorem unary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
   let Ξ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) hq
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
-  obtain_object T := ProjectionTraceSyntax.witness w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+  obtain_object hT : T := ProjectionTraceSyntax.witness w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
     from (.conjR hB) in Δ : Ξ
   have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise.raise := under (under h B) T
   move_facts lift with [hw => hw2, hn => hn2 : environmentNat_rename, hh => hh2 : graph_rename]
   have hg2 : Derives Δ (graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last m).castSucc) :=
     of_eq (graph_rename e _ _ _ Fin.castSucc) (under (.conjL hB) T)
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hp : Derives Δ (HornRuleSyntax.premise e w.castSucc.castSucc (Fin.last (m+1)) (fun i => (env i).castSucc.castSucc)) := by
     apply Derives.exI (Fin.last m).castSucc
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, graph_rename,
@@ -75,9 +74,8 @@ theorem unary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
   have hZ2 := ZFContext.under (ZFContext.under hZ B) T
   have ha := application hZ2 rule hr _ _ _ _ hw2 hn2 hh2 hps
   have hs := HornStepSyntax.rule_intro YesMetaZFC.Automation.ObjectProjection.rules rule hr _ _ _ ha
-  have hout := ProjectionTraceExtension.condition hZ2 _ _ _ (.conjL hT)
+  close_raised [ProjectionTraceSyntax.condition_rename] using ProjectionTraceExtension.condition hZ2 _ _ _ (.conjL hT)
     (HornExprRange.range hZ2 rule.head _ _ _ hw2 hn2 hh2) (.conjR (.conjR hT)) hs
-  exact of_eq (by simp only [Formula.raise, ProjectionTraceSyntax.condition_rename]) hout
 
 theorem condition_from_rule {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
     (hr : rule ∈ YesMetaZFC.Automation.ObjectProjection.rules) (w r : Fin m) (env : Fin rule.arity → Fin m)
@@ -95,12 +93,10 @@ theorem query_from_rule {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule 
     (hp : Derives Γ (ProjectionExprQuery.premises rule.premises w env)) :
     Derives Γ (ProjectionExprQuery.query rule.head w env) := by
   have he := HornExprExistence.exists_value hZ rule.head w env hw hn
-  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (graph rule.head w.castSucc (fun i => (env i).castSucc) (Fin.last m))
-    from he in Δ : Γ
+  obtain_object hB : B from he in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hp => hp1 : ProjectionExprQuery.premises_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hc := condition_from_rule hZ1 rule hr _ _ _ hw1 hn1 (.conjR hB) hp1
   have hout : Derives Δ (ProjectionExprQuery.query rule.head w.castSucc (fun i => (env i).castSucc)) := by
     apply Derives.exI (Fin.last m)

@@ -58,15 +58,13 @@ theorem collect {k} {test : (Fin (2+k) → (N).Carrier .set) → Prop}
   obtain ⟨out,again⟩ := coordinates hM s seed zfL mid
   refine ⟨out,?_⟩
   intro x hx yes
-  obtain ⟨base,first⟩ := KuratowskiZF.exists_code zfL x seed
-  obtain ⟨start,second⟩ := KuratowskiZF.exists_code zfL label base
+  obtain_pair_codes zfL [base first := x seed, start second := label base]
   have member := (atX start).mpr ⟨label,(atL label).mpr rfl,base,(atA base).mpr ⟨x,hx,seed,(bot seed).mpr rfl,first⟩,second⟩
   have packed : Packed N (fun _ : Fin 1 => x) base := ⟨seed,first,True.intro⟩
   have link (t : (N).Carrier .set) := (relation_at zfL env extendRel start t).trans (extend_rel hM s seed start t)
   obtain ⟨v,vw,joins,hit⟩ := cover start member (by
     obtain ⟨y,hy⟩ := yes
-    obtain ⟨step,leaf⟩ := KuratowskiZF.exists_code zfL y base
-    obtain ⟨v,head⟩ := KuratowskiZF.exists_code zfL label step
+    obtain_pair_codes zfL [step leaf := y base, v head := label step]
     exact ⟨v,(link v).mpr ⟨label,base,step,y,second,leaf,head⟩,(read _ v ((packed.push leaf).push head)).mpr hy⟩)
   obtain ⟨a,b,step,y,fromStart,leaf,head⟩ := (link v).mp joins
   have eq := PureKuratowski.code_injective fromStart second

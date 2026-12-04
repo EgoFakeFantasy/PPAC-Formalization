@@ -17,7 +17,7 @@ theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w I J 
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hOld := IndexTermAtomTransport.membership_iff hZ2 w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc hw2 hB
-  have hNew := FormulaTransformAtomCorrectness.membership_iff hZ2 w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc hw2
+  have hNew := raised_coords% (FormulaTransformAtomCorrectness.membership_iff hZ2) 2 (w R S a b c d n q) hw2
   have ho := SyntaxTypeLocalTransfer.iff_trans (.conjI (.conjR hOld) (.conjL hOld)) hNew
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, SyntaxRenameAtomSyntax.membership_rename, SyntaxMixedFormulaAtomSyntax.membership_rename]) ho
 
@@ -32,7 +32,7 @@ theorem equality_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w I J R 
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hOld := IndexTermAtomTransport.equality_iff hZ2 w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc hw2 hB
-  have hNew := FormulaTransformAtomCorrectness.equality_iff hZ2 w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc hw2
+  have hNew := raised_coords% (FormulaTransformAtomCorrectness.equality_iff hZ2) 2 (w R S a b c d n q) hw2
   have ho := SyntaxTypeLocalTransfer.iff_trans (.conjI (.conjR hOld) (.conjL hOld)) hNew
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, SyntaxRenameAtomSyntax.equality_rename, SyntaxMixedFormulaAtomSyntax.equality_rename]) ho
 

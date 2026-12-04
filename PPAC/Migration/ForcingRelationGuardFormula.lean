@@ -45,25 +45,16 @@ private theorem compare_with_identity {m} {Γ : Context m} (hZ : ZFContext.Evide
   let ss := four IF F K D
   have diagram : Derives Γ (ForcingTermDiagram.diagram w bounds bs rs ss) := by
     apply OriginalUniversalBlock.intro_many 5
-    assume_object E : (SyntaxCodedMixedTermSyntax.substituted (old 5 w) (old 5 IB) (old 5 IF)
-      (old 5 z) (old 5 f) (old 5 z) (old 5 f) (slot 5 0) (slot 5 1)).conj
-      ((SyntaxCodedMixedTermSyntax.substituted (old 5 w) (old 5 B) (old 5 F)
-        (old 5 z) (old 5 f) (old 5 t) (old 5 g) (slot 5 1) (slot 5 2)).conj
-        ((SyntaxCodedMixedTermSyntax.substituted (old 5 w) (old 5 V) (old 5 K)
-          (old 5 t) (old 5 g) (old 5 c) (old 5 d) (slot 5 2) (slot 5 3)).conj
-          (SyntaxCodedMixedTermSyntax.substituted (old 5 w) (old 5 B0) (old 5 D)
-            (old 5 z) (old 5 f) (old 5 c) (old 5 d) (slot 5 0) (slot 5 4)))) in_context Δ := (raisedContext 5 Γ) with_fact hE
+    assume_object E in_context Δ with_fact hE
     have hZ5 := HornBinderRules.zf_body 5 hZ E
     have lift {P : Formula m} (h : Derives Γ P) := HornBinderRules.under_body 5 h E
-    have hEq := ForcingBinderFormula.identity_term_output hZ5 (old 5 w) (old 5 z) (old 5 f)
-      (old 5 I) (old 5 J) (old 5 IB) (old 5 IF) (slot 5 0) (slot 5 1)
+    have hEq := mapped_coords% (ForcingBinderFormula.identity_term_output hZ5) [old 5] (w z f I J IB IF) (slot 5 0) (slot 5 1)
       (of_eq (omega_rename w (old 5)) (lift hw))
       (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w z I (old 5)) (lift hI))
       (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w f J (old 5)) (lift hJ))
       (of_eq (IndexTermImageCodeSyntax.environment_rename w I J IB IF z f z f (old 5)) (lift he))
       (.conjL hE)
-    have hNative := SyntaxMixedFormulaAtomicSubst.term_source (old 5 w) (old 5 B) (old 5 F)
-      (old 5 z) (old 5 f) (old 5 t) (old 5 g) (slot 5 1) (slot 5 2) (slot 5 0)
+    have hNative := mapped_coords% SyntaxMixedFormulaAtomicSubst.term_source [old 5] (w B F z f t g) (slot 5 1) (slot 5 2) (slot 5 0)
       (eq_symm hEq) (.conjL (.conjR hE))
     exact compare (old 5) hZ5 lift (slot 5 0) (slot 5 2) (slot 5 3) (slot 5 4)
       hNative (.conjL (.conjR (.conjR hE))) (.conjR (.conjR (.conjR hE)))

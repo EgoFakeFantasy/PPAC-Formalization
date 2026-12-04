@@ -25,15 +25,10 @@ theorem chain {m} {Γ : Context m} (c : Fin m) (hc : Derives Γ (ordinals c)) :
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI
-  assume_object K : (Formula.mem (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc).conj
-    (.mem (Fin.last (m+1)).castSucc (Fin.last (m+2)))
-    in_context Ξ := (Context.add (.mem (Fin.last (m+2)) c.castSucc.castSucc.castSucc)
-    (Context.add (.mem (Fin.last (m+1)).castSucc c.castSucc.castSucc.castSucc)
-      (Context.add (.mem (Fin.last m).castSucc.castSucc c.castSucc.castSucc.castSucc) Δ)))
+  assume_object K in_context Ξ with_fact hK
   have hz : Derives Ξ (ordinal (Fin.last (m+2))) := .impE
     (add (add (add (add (ordinals_at c.castSucc.castSucc.castSucc (Fin.last (m+2)) hc') _) _) _) _)
     (.hyp (Or.inr (Or.inl rfl)))
-  have hK : Derives Ξ K := .hyp (Or.inl rfl)
   exact .impE (.impE (transitiveSet_at (Fin.last (m+2)) (Fin.last (m+1)).castSucc
     (Fin.last m).castSucc.castSucc (.conjL hz)) (.conjR hK)) (.conjL hK)
 

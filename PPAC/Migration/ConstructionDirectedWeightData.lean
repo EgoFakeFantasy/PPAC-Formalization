@@ -52,9 +52,6 @@ def SupremumLaws (J E Domains F Muls Costs : M.Carrier .set) : Prop :=
 
 
 project_model weightFamily {m} (J Domains R Weights) ↔ WeightFamily
-  atom_rules [
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
   using [source_encoding, source_edge, interpretation_rule (ForcingConditionGraphs.functionOn_semantics),
     project_source_rule ForcingSupportSize.mapsTo]
 
@@ -62,8 +59,7 @@ project_model weightFamily {m} (J Domains R Weights) ↔ WeightFamily
 def stable {m : Nat} (J E Domains F Weights : Fin m) : Project.Formula 1 m :=
   project_from Stable {m} (J E Domains F Weights) atom_rules [Transition ↦ (model_args% ConstructionDirectedSystem.transition)]
 
-certify_project_model stable {m} (J E Domains F Weights) ↔ Stable
-  using [source_encoding, source_edge, ConstructionDirectedSystem.transition]
+infer_project_contract stable {m} (J E Domains F Weights) ↔ Stable
 
 
 def heightBounds {m : Nat} (J Heights top : Fin m) : Project.Formula 1 m :=

@@ -40,10 +40,7 @@ theorem related_trans {w D mul F p q r : M.Carrier .set} (hL : MeetsLaws w D mul
   obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
   exact ⟨i,x,k,z,hp,hr,hL.2.2.1 i x j y k z hxy hyz⟩
 
-project_model related {m} (w D mul F p q) ↔ Related
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
-  using [kuratowski_code, meets]
+infer_project_model related {m} (w D mul F p q) ↔ Related
 
 def Class (w D mul F C p c : M.Carrier .set) : Prop := ∀ q,
   (Project.FirstOrderSemantics.reduct M).mem q c ↔
@@ -53,8 +50,7 @@ def eqClass {m : Nat} (w D mul F C p c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound C.succ)) (related w.succ D.succ mul.succ F.succ p.succ 0)))
 
-certify_project_model eqClass {m} (w D mul F C p c) ↔ Class
-  using [object_iff, related]
+infer_project_contract eqClass {m} (w D mul F C p c) ↔ Class
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) (w D mul F C p : M.Carrier .set) :
     ∃ c, Class w D mul F C p c := by
@@ -144,8 +140,7 @@ theorem related_codes_iff {w D mul F p q i x j y : M.Carrier .set}
     Related w D mul F p q ↔ Meets w D mul F i x j y := by
   constructor
   · rintro ⟨i',x',j',y',hp',hq',h⟩
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
+    identify_pair_codes [hp hp', hq hq']
     exact h
   · exact fun h => ⟨i,x,j,y,hp,hq,h⟩
 
@@ -170,23 +165,18 @@ theorem projection_onto {w D mul F C L projection : M.Carrier .set}
   obtain ⟨p,hpC,hclass⟩ := (hL c).mp hc
   exact ⟨p,hpC,(hp p c).mpr ⟨hpC,hclass⟩⟩
 
-project_model representatives {m} (w D C) ↔ Representatives
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
-  using [object_iff, kuratowski_code]
+infer_project_model representatives {m} (w D C) ↔ Representatives
 
 def letters {m : Nat} (w D mul F C L : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound L.succ)) (.existsE (.conj (.mem (.bound 0) (.bound C.succ.succ))
     (eqClass w.succ.succ D.succ.succ mul.succ.succ F.succ.succ C.succ.succ 0 1)))))
 
-certify_project_model letters {m} (w D mul F C L) ↔ Letters
-  using [object_iff, eqClass]
+infer_project_contract letters {m} (w D mul F C L) ↔ Letters
 
 def projectionGraph {m : Nat} (w D mul F C projection : Fin m) : Project.Formula 1 m :=
   project_from Projection {m} (w D mul F C projection) atom_rules [Class ↦ (model_args% eqClass)]
 
-certify_project_model projectionGraph {m} (w D mul F C projection) ↔ Projection
-  using [object_iff, source_encoding, source_edge, eqClass]
+infer_project_contract projectionGraph {m} (w D mul F C projection) ↔ Projection
 
 def equalityLaw {m : Nat} (w D mul F projection : Fin m) : Project.Formula 1 m :=
   project_from EqualityLaw {m} (w D mul F projection) atom_rules []

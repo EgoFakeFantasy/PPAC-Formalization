@@ -68,10 +68,8 @@ theorem with_edges {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     of_eq (rename_comp F e t) (lift (of_eq (rename_comp F r s) (move (carry h))))
   let A := t (s (a 0))
   let B := t (b 0)
-  have hA : Derives Θ (graph left (p w) (p ∘ env) A) :=
-    of_eq (graph_rename _ _ _ _ t) (lift (of_eq (graph_rename _ _ _ _ s) (move (.conjR ha))))
-  have hB : Derives Θ (graph right (p w) (p ∘ env) B) :=
-    of_eq (graph_rename _ _ _ _ t) (lift (.conjR hb))
+  carry_facts Θ via lift with [(of_eq (graph_rename _ _ _ _ s) (move (.conjR ha))) ⇒ hA : (graph left (p w) (p ∘ env) A) := (graph_rename _ _ _ _ t),
+    (.conjR hb) ⇒ hB : (graph right (p w) (p ∘ env) B) := (graph_rename _ _ _ _ t)]
   have hU : Derives Θ (graph inner (p w) (p ∘ env) (u 0)) := .conjR hu
   have hW := of_eq (omega_rename w p) (pass hw)
   have hN := of_eq (environmentNat_rename 3 w env p) (pass hn)

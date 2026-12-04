@@ -17,7 +17,7 @@ theorem single_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat)
   have hZ2 : ZFContext.Evidence Δ := ZFContext.rename (ZFContext.rename (hZ) Fin.castSucc) Fin.castSucc
   have hn2 : Derives Δ (ordinal n.castSucc.castSucc) := of_eq (by simp only [ordinal_rename]) (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (hn)))
   have hg2 : Derives Δ (SyntaxMixedFormulaRecursionSyntax.graph w.castSucc.castSucc h.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [SyntaxMixedFormulaRecursionSyntax.graph_rename]) (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (hg)))
-  exact SyntaxMixedFormulaFieldsTransfer.single_iff hZ2 tag advance w.castSucc.castSucc h.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hn2 hg2
+  exact raised_coords% (SyntaxMixedFormulaFieldsTransfer.single_iff hZ2 tag advance) 2 (w h r s a b c d n q) (Fin.last m).castSucc (Fin.last (m+1)) hn2 hg2
 
 theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
     (w h r s a b c d n q : Fin m) (hn : Derives Γ (ordinal n))
@@ -32,6 +32,6 @@ theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin
   have hZ4 : ZFContext.Evidence Δ := ZFContext.rename (ZFContext.rename (ZFContext.rename (ZFContext.rename (hZ) Fin.castSucc) Fin.castSucc) Fin.castSucc) Fin.castSucc
   have hn4 : Derives Δ (ordinal n.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [ordinal_rename]) (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (hn)))))
   have hg4 : Derives Δ (SyntaxMixedFormulaRecursionSyntax.graph w.castSucc.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [SyntaxMixedFormulaRecursionSyntax.graph_rename]) (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (hg)))))
-  exact SyntaxMixedFormulaFieldsTransfer.binary_iff hZ4 kind w.castSucc.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) hn4 hg4
+  exact raised_coords% (SyntaxMixedFormulaFieldsTransfer.binary_iff hZ4 kind) 4 (w h r s a b c d n q) (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) hn4 hg4
 
 end PPAC.Migration.Internal.SyntaxMixedFormulaCaseTransfer

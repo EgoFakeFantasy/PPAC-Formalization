@@ -46,6 +46,5 @@ theorem from_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c n y : 
   apply eliminate_value w c n y _ hy
   have hn2 : Derives Δ (ordinal n.castSucc.castSucc) := by simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two hn D
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have hout := from_data (ZFContext.under_two hZ D) _ _ _ _ _ _ hn2 hD
-  simpa only [Formula.raise, stepHistory_rename] using hout
+  close_raised [stepHistory_rename] from from_data (ZFContext.under_two hZ D) _ _ _ _ _ _ hn2 hD
 end PPAC.Migration.Internal.SyntaxTypeHistory

@@ -177,8 +177,7 @@ theorem le_codes {D mul z t p r q s : M.Carrier .set}
       (Definitional.Project.FirstOrderSemantics.reduct M).mem x p) ∧ ForcingDiagramOrder.Le D mul r s := by
   constructor
   · rintro ⟨p', r', q', s', hz', ht', hsub, hle⟩
-    obtain ⟨rfl, rfl⟩ := PureKuratowski.code_injective hz hz'
-    obtain ⟨rfl, rfl⟩ := PureKuratowski.code_injective ht ht'
+    identify_pair_codes [hz hz', ht ht']
     exact ⟨hsub, hle⟩
   · rintro ⟨hsub, hle⟩
     exact ⟨p, r, q, s, hz, ht, hsub, hle⟩

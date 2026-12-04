@@ -18,7 +18,7 @@ theorem branch_source_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isB
     apply eliminate_branch isBound w r a n q _ (.hyp (Or.inl rfl))
     have hZ2 := SyntaxRenameBinders.zf_under_2 (ZFContext.add hZ R) B
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 (add hw R) B)
-    have hm2 : Derives Δ (indexMap w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc) := of_eq (by simp only [Formula.raise, indexMap_rename]) (SyntaxRenameBinders.under_2 (add hm R) B)
+    have hm2 : Derives Δ (raised_coords% indexMap 2 (w r a c)) := of_eq (by simp only [Formula.raise, indexMap_rename]) (SyntaxRenameBinders.under_2 (add hm R) B)
     have hn2 : Derives Δ (code isBound w.castSucc.castSucc i.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, code_rename]) (SyntaxRenameBinders.under_2 (add hn R) B)
     have he2 : Derives Δ (edge r.castSucc.castSucc i.castSucc.castSucc j.castSucc.castSucc) := of_eq (by simp only [Formula.raise, edge_rename]) (SyntaxRenameBinders.under_2 (add he R) B)
     have hB : Derives Δ B := .hyp (Or.inl rfl)

@@ -11,13 +11,11 @@ theorem from_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     (hi : Derives Γ (OriginalFormulaInductionSyntax.prefixIH w mode depth parameter R S a b c d n)) :
     Derives Γ (OriginalFormulaHistoryAgreementSyntax.agreement w mode depth parameter h R S a b c d n) := by
-  assume_object [2] G : (Formula.mem (slot 2 0) (old 2 n)).conj (FormulaCodeSyntax.formulaCode (old 2 w) (slot 2 0) (old 2 a) (old 2 b))
-    in_context Δ := (raisedContext 2 Γ)
+  assume_object [2] G in_context Δ with_fact hG
   have hZ1 : ZFContext.Evidence Δ := HornBinderRules.zf_body 2 hZ G
   move_facts (HornBinderRules.under_body 2 · G) with [hw => hw1, hn => hn1 : OrdinalSyntax.ordinal_rename,
     hg => hg1 : FormulaTransformRecursionSyntax.graph_rename, hi => hi1]
-  have hG : Derives Δ G := .hyp (Or.inl rfl)
-  have hRun := OriginalFormulaInductionSyntax.prefixIH_at (old 2 w) (old 2 mode) (old 2 depth) (old 2 parameter) (old 2 R) (old 2 S) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 n) (slot 2 0) (slot 2 1) hi1 (.conjL hG) (.conjR hG)
+  have hRun := mapped_coords% OriginalFormulaInductionSyntax.prefixIH_at [old 2] (w mode depth parameter R S a b c d n) (slot 2 0) (slot 2 1) hi1 (.conjL hG) (.conjR hG)
   have hRead := OriginalHistoryRead.read_iff_executed hZ1 (old 2 w) (old 2 h) (old 2 n) (slot 2 0) (old 2 R) (old 2 S) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (slot 2 1) hw1 hn1 (.conjL hG) hg1
   exact SyntaxTypeLocalTransfer.iff_trans hRun (.conjI (.conjR hRead) (.conjL hRead))
 

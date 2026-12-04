@@ -183,8 +183,7 @@ theorem matches_same (hM : FirstOrder.Theory.Models M nativeZF)
     Matches D I mul q objects maps p r ↔ x = y := by
   constructor
   · rintro ⟨v',X',x',w',Y',y',hp',hr',hX',hY',hR⟩
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hr hr'
+    identify_pair_codes [hp hp', hr hr']
     have eX := ForcingComponentFibers.vertexFiber_unique hM hObj hX hX'
     have eY := ForcingComponentFibers.vertexFiber_unique hM hObj hX hY'
     subst X'; subst Y'
@@ -198,8 +197,7 @@ theorem matches_common {D I mul q objects maps p r v x w y : M.Carrier .set}
     (hp : PureKuratowski.Code M p v x) (hr : PureKuratowski.Code M r w y)
     (h : Matches D I mul q objects maps p r) : EncodedCommon D I mul q v w := by
   obtain ⟨v',X,x',w',Y,y',hp',hr',_,_,h⟩ := h
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hr hr'
+  identify_pair_codes [hp hp', hr hr']
   exact related_common h
 
 /-- The source surjectivity argument at a specified fiber of the same component. -/

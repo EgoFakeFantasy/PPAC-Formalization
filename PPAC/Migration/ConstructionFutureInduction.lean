@@ -29,9 +29,7 @@ def Good (V GV e cuts futures A C GA GC ia ic b : M.Carrier .set) : Prop :=
 def goodFormula {m : Nat} (V GV e cuts futures A C GA GC ia ic b : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge cuts.succ.succ b.succ.succ 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge futures.succ.succ b.succ.succ 0)) (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionSelectedCellRestriction.baseFormula V.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ.succ.succ.succ 7 5 4 3) (.conj (ConstructionSelectedCellRestriction.baseFormula V.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ.succ.succ.succ 6 2 1 0) (ConstructionUnionPushout.square A.succ.succ.succ.succ.succ.succ.succ.succ 7 C.succ.succ.succ.succ.succ.succ.succ.succ 6 GA.succ.succ.succ.succ.succ.succ.succ.succ 4 GC.succ.succ.succ.succ.succ.succ.succ.succ 1 e.succ.succ.succ.succ.succ.succ.succ.succ ia.succ.succ.succ.succ.succ.succ.succ.succ 3 ic.succ.succ.succ.succ.succ.succ.succ.succ)))))))))))))
 
-certify_project_model goodFormula {m} (V GV e cuts futures A C GA GC ia ic b) ↔ Good
-  using [source_encoding, source_edge, ConstructionSelectedCellRestriction.baseFormula,
-    ConstructionUnionPushout.square]
+infer_project_contract goodFormula {m} (V GV e cuts futures A C GA GC ia ic b) ↔ Good
 
 /-- Discharge all strict-earlier hypotheses using the actual internal
 wellorder minimum of a pure-formula counterexample subset of I. -/

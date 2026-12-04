@@ -24,14 +24,11 @@ theorem outputs_at {p m} {Γ : Context m} (P : Formula (p+2)) (ρ : Fin p → Fi
 theorem natural_outputs {p m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Formula (p+2)) (ρ : Fin p → Fin m)
     (w a c d : Fin m) (hw : Derives Γ (omega w)) (ht : Derives Γ (outputsTyped P ρ w a c d)) :
     Derives Γ (RelationGraph.outputsInto P ρ a w) := by
-  assume_object [2] B : (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj
-    (rel P (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] B in_context Δ with_fact hB
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have ht2 : Derives Δ (outputsTyped P (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise, outputsTyped_rename]) (SyntaxRenameBinders.under_2 ht B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hc := Derives.impE (outputs_at P _ w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) ht2) hB
+  have hc := Derives.impE (raised_coords% (outputs_at P _) 2 (w a c d) (Fin.last m).castSucc (Fin.last (m+1)) ht2) hB
   exact SyntaxTerms.range (SyntaxRenameBinders.zf_under_2 hZ B) _ _ _ _ hw2 hc
 
 theorem from_graph {p m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Formula (p+2)) (ρ : Fin p → Fin m)
@@ -41,26 +38,22 @@ theorem from_graph {p m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Form
   apply Derives.conjI ha
   apply Derives.conjI hcd
   apply Derives.conjI (RelationGraph.sequence P ρ a w f hf (natural_outputs hZ P ρ w a c d hw ht))
-  assume_object [2] E : edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] E in_context Δ with_fact hE
   have ht2 : Derives Δ (outputsTyped P (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise, outputsTyped_rename]) (SyntaxRenameBinders.under_2 ht E)
   have hf2 : Derives Δ (RelationGraphSyntax.functionGraph P (paramsUp (paramsUp ρ)) a.castSucc.castSucc f.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise, RelationGraphSyntax.functionGraph_rename]) (SyntaxRenameBinders.under_2 hf E)
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
   have hl := RelationGraphSyntax.law_at P _ a.castSucc.castSucc f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (.conjR hf2)
   have hv := Derives.impE (.conjL hl) hE
-  exact Derives.impE (outputs_at P _ w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) ht2) hv
+  exact Derives.impE (raised_coords% (outputs_at P _) 2 (w a c d) (Fin.last m).castSucc (Fin.last (m+1)) ht2) hv
 
 theorem exists_image {p m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Formula (p+2)) (ρ : Fin p → Fin m)
     (w a c d : Fin m) (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hcd : Derives Γ (contexts w c d))
     (hF : Derives Γ (ReplacementPredicates.total P ρ a)) (ht : Derives Γ (outputsTyped P ρ w a c d)) :
     Derives Γ (.ex ((imageMap w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc).conj
       (RelationGraphSyntax.functionGraph P (paramsUp ρ) a.castSucc (Fin.last m)))) := by
-  obtain_object G := RelationGraphSyntax.functionGraph P (paramsUp ρ) a.castSucc (Fin.last m)
-    from (RelationGraphFunction.exists_graph hZ P ρ a hF) in Δ : Γ
+  obtain_object hG : G from (RelationGraphFunction.exists_graph hZ P ρ a hF) in Δ : Γ
   move_facts (under · G) with [hw => hw1, hcd => hcd1 : contexts_rename, ht => ht1 : outputsTyped_rename]
-  have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hm := from_graph (ZFContext.under hZ G) P (paramsUp ρ) w.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m) hw1 (under ha G) hcd1 ht1 hG
   have ho : Derives Δ (.ex ((imageMap w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc).conj
       (RelationGraphSyntax.functionGraph P (paramsUp (paramsUp ρ)) a.castSucc.castSucc (Fin.last (m+1))))) := by

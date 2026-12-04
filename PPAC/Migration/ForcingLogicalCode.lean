@@ -98,15 +98,14 @@ private theorem imp_stage2 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (h0 : Derives Γ (ForcingNegCode.compiled R w a A f j M u0))
     (h1 : Derives Γ (andCode w a f N u0 u1))
     : Derives Γ (existsImp R w a A f j N M) := by
-  obtain_object hT : T := ForcingNegCode.compiled R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc u1.castSucc (Fin.last m)
-    from (ForcingNegCode.total hZ R w a A f j u1 h.hw h.hs h.hf h.hj (and_type w a f N u0 u1 h1)) in Δ : Γ
+  obtain_object hT : T from (ForcingNegCode.total hZ R w a A f j u1 h.hw h.hs h.hf h.hj (and_type w a f N u0 u1 h1)) in Δ : Γ
   move_facts (under · T) with [h0 => h0u : ForcingNegCode.compiled_rename, h1 => h1u]
   let v : Fin 2 → Fin (m+1) := Fin.cases u0.castSucc (Fin.cases u1.castSucc (fun i => Fin.elim0 i))
-  have hd : Derives Δ (impData R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc (Fin.last m) v) := (.conjI h0u (.conjI h1u hT))
-  have hc : Derives Δ (impCode R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc (Fin.last m)) := by
+  have hd : Derives Δ (raised_coords% (impData R) 1 (w a A f j N M) (Fin.last m) v) := (.conjI h0u (.conjI h1u hT))
+  have hc : Derives Δ (raised_coords% (impCode R) 1 (w a A f j N M) (Fin.last m)) := by
     apply HornBinderRules.intro_many 2 _ v
     exact of_eq (by simp only [impBody, impData_rename, assign_old, assign_slot]) hd
-  have ho : Derives Δ (existsImp R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc) := by
+  have ho : Derives Δ (raised_coords% (existsImp R) 1 (w a A f j N M)) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, impCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc
   exact of_eq (existsImp_rename R w a A f j N M Fin.castSucc).symm ho
@@ -115,8 +114,7 @@ private theorem imp_stage1 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (w a A f j N M u0 : Fin m) (h : BinaryInputs n Γ w a A f j N M)
     (h0 : Derives Γ (ForcingNegCode.compiled R w a A f j M u0))
     : Derives Γ (existsImp R w a A f j N M) := by
-  obtain_object hT : T := andCode w.castSucc a.castSucc f.castSucc N.castSucc u0.castSucc (Fin.last m)
-    from (and_total hZ w a f N u0 h.hw h.hn (ForcingNegCode.compiled_type R w a A f j M u0 h0)) in Δ : Γ
+  obtain_object hT : T from (and_total hZ w a f N u0 h.hw h.hn (ForcingNegCode.compiled_type R w a A f j M u0 h0)) in Δ : Γ
   have h0u := of_eq (ForcingNegCode.compiled_rename R w a A f j M u0 Fin.castSucc) (under h0 T)
   have ho := imp_stage2 (ZFContext.under hZ T) R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc u0.castSucc (Fin.last m) (underBinaryInputs h T) h0u hT
   exact of_eq (existsImp_rename R w a A f j N M Fin.castSucc).symm ho
@@ -124,8 +122,7 @@ private theorem imp_stage1 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 private theorem imp_stage0 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (w a A f j N M : Fin m) (h : BinaryInputs n Γ w a A f j N M)
     : Derives Γ (existsImp R w a A f j N M) := by
-  obtain_object hT : T := ForcingNegCode.compiled R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc M.castSucc (Fin.last m)
-    from (ForcingNegCode.total hZ R w a A f j M h.hw h.hs h.hf h.hj h.hm) in Δ : Γ
+  obtain_object hT : T from (ForcingNegCode.total hZ R w a A f j M h.hw h.hs h.hf h.hj h.hm) in Δ : Γ
   have ho := imp_stage1 (ZFContext.under hZ T) R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc (Fin.last m) (underBinaryInputs h T)  hT
   exact of_eq (existsImp_rename R w a A f j N M Fin.castSucc).symm ho
 
@@ -157,16 +154,15 @@ private theorem or_stage3 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (h1 : Derives Γ (ForcingNegCode.compiled R w a A f j M u1))
     (h2 : Derives Γ (andCode w a f u0 u1 u2))
     : Derives Γ (existsOr R w a A f j N M) := by
-  obtain_object hT : T := ForcingNegCode.compiled R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc u2.castSucc (Fin.last m)
-    from (ForcingNegCode.total hZ R w a A f j u2 h.hw h.hs h.hf h.hj (and_type w a f u0 u1 u2 h2)) in Δ : Γ
+  obtain_object hT : T from (ForcingNegCode.total hZ R w a A f j u2 h.hw h.hs h.hf h.hj (and_type w a f u0 u1 u2 h2)) in Δ : Γ
   move_facts (under · T) with [h0 => h0u : ForcingNegCode.compiled_rename, h1 => h1u : ForcingNegCode.compiled_rename,
     h2 => h2u]
   let v : Fin 3 → Fin (m+1) := Fin.cases u0.castSucc (Fin.cases u1.castSucc (Fin.cases u2.castSucc (fun i => Fin.elim0 i)))
-  have hd : Derives Δ (orData R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc (Fin.last m) v) := (.conjI h0u (.conjI h1u (.conjI h2u hT)))
-  have hc : Derives Δ (orCode R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc (Fin.last m)) := by
+  have hd : Derives Δ (raised_coords% (orData R) 1 (w a A f j N M) (Fin.last m) v) := (.conjI h0u (.conjI h1u (.conjI h2u hT)))
+  have hc : Derives Δ (raised_coords% (orCode R) 1 (w a A f j N M) (Fin.last m)) := by
     apply HornBinderRules.intro_many 3 _ v
     exact of_eq (by simp only [orBody, orData_rename, assign_old, assign_slot]) hd
-  have ho : Derives Δ (existsOr R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc) := by
+  have ho : Derives Δ (raised_coords% (existsOr R) 1 (w a A f j N M)) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, orCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc
   exact of_eq (existsOr_rename R w a A f j N M Fin.castSucc).symm ho
@@ -186,8 +182,7 @@ private theorem or_stage1 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (w a A f j N M u0 : Fin m) (h : BinaryInputs n Γ w a A f j N M)
     (h0 : Derives Γ (ForcingNegCode.compiled R w a A f j N u0))
     : Derives Γ (existsOr R w a A f j N M) := by
-  obtain_object hT : T := ForcingNegCode.compiled R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc M.castSucc (Fin.last m)
-    from (ForcingNegCode.total hZ R w a A f j M h.hw h.hs h.hf h.hj h.hm) in Δ : Γ
+  obtain_object hT : T from (ForcingNegCode.total hZ R w a A f j M h.hw h.hs h.hf h.hj h.hm) in Δ : Γ
   have h0u := of_eq (ForcingNegCode.compiled_rename R w a A f j N u0 Fin.castSucc) (under h0 T)
   have ho := or_stage2 (ZFContext.under hZ T) R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc u0.castSucc (Fin.last m) (underBinaryInputs h T) h0u hT
   exact of_eq (existsOr_rename R w a A f j N M Fin.castSucc).symm ho
@@ -195,8 +190,7 @@ private theorem or_stage1 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 private theorem or_stage0 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (w a A f j N M : Fin m) (h : BinaryInputs n Γ w a A f j N M)
     : Derives Γ (existsOr R w a A f j N M) := by
-  obtain_object hT : T := ForcingNegCode.compiled R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc (Fin.last m)
-    from (ForcingNegCode.total hZ R w a A f j N h.hw h.hs h.hf h.hj h.hn) in Δ : Γ
+  obtain_object hT : T from (ForcingNegCode.total hZ R w a A f j N h.hw h.hs h.hf h.hj h.hn) in Δ : Γ
   have ho := or_stage1 (ZFContext.under hZ T) R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc (Fin.last m) (underBinaryInputs h T)  hT
   exact of_eq (existsOr_rename R w a A f j N M Fin.castSucc).symm ho
 
@@ -227,15 +221,14 @@ private theorem iff_stage2 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (h0 : Derives Γ (impCode R w a A f j N M u0))
     (h1 : Derives Γ (impCode R w a A f j M N u1))
     : Derives Γ (existsIff R w a A f j N M) := by
-  obtain_object hT : T := andCode w.castSucc a.castSucc f.castSucc u0.castSucc u1.castSucc (Fin.last m)
-    from (and_total hZ w a f u0 u1 h.hw (imp_type R w a A f j N M u0 h0) (imp_type R w a A f j M N u1 h1)) in Δ : Γ
+  obtain_object hT : T from (and_total hZ w a f u0 u1 h.hw (imp_type R w a A f j N M u0 h0) (imp_type R w a A f j M N u1 h1)) in Δ : Γ
   move_facts (under · T) with [h0 => h0u, h1 => h1u]
   let v : Fin 2 → Fin (m+1) := Fin.cases u0.castSucc (Fin.cases u1.castSucc (fun i => Fin.elim0 i))
-  have hd : Derives Δ (iffData R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc (Fin.last m) v) := (.conjI h0u (.conjI h1u hT))
-  have hc : Derives Δ (iffCode R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc (Fin.last m)) := by
+  have hd : Derives Δ (raised_coords% (iffData R) 1 (w a A f j N M) (Fin.last m) v) := (.conjI h0u (.conjI h1u hT))
+  have hc : Derives Δ (raised_coords% (iffCode R) 1 (w a A f j N M) (Fin.last m)) := by
     apply HornBinderRules.intro_many 2 _ v
     exact of_eq (by simp only [iffBody, iffData_rename, assign_old, assign_slot]) hd
-  have ho : Derives Δ (existsIff R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc) := by
+  have ho : Derives Δ (raised_coords% (existsIff R) 1 (w a A f j N M)) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, iffCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc
   exact of_eq (existsIff_rename R w a A f j N M Fin.castSucc).symm ho
@@ -244,8 +237,7 @@ private theorem iff_stage1 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (w a A f j N M u0 : Fin m) (h : BinaryInputs n Γ w a A f j N M)
     (h0 : Derives Γ (impCode R w a A f j N M u0))
     : Derives Γ (existsIff R w a A f j N M) := by
-  obtain_object hT : T := impCode R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc M.castSucc N.castSucc (Fin.last m)
-    from (imp_stage0 hZ R w a A f j M N ⟨h.hw,h.hs,h.hf,h.hj,h.hm,h.hn⟩) in Δ : Γ
+  obtain_object hT : T from (imp_stage0 hZ R w a A f j M N ⟨h.hw,h.hs,h.hf,h.hj,h.hm,h.hn⟩) in Δ : Γ
   have h0u := of_eq (impCode_rename R w a A f j N M u0 Fin.castSucc) (under h0 T)
   have ho := iff_stage2 (ZFContext.under hZ T) R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc u0.castSucc (Fin.last m) (underBinaryInputs h T) h0u hT
   exact of_eq (existsIff_rename R w a A f j N M Fin.castSucc).symm ho
@@ -253,8 +245,7 @@ private theorem iff_stage1 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 private theorem iff_stage0 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (w a A f j N M : Fin m) (h : BinaryInputs n Γ w a A f j N M)
     : Derives Γ (existsIff R w a A f j N M) := by
-  obtain_object hT : T := impCode R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc (Fin.last m)
-    from (imp_stage0 hZ R w a A f j N M ⟨h.hw,h.hs,h.hf,h.hj,h.hn,h.hm⟩) in Δ : Γ
+  obtain_object hT : T from (imp_stage0 hZ R w a A f j N M ⟨h.hw,h.hs,h.hf,h.hj,h.hn,h.hm⟩) in Δ : Γ
   have ho := iff_stage1 (ZFContext.under hZ T) R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc (Fin.last m) (underBinaryInputs h T)  hT
   exact of_eq (existsIff_rename R w a A f j N M Fin.castSucc).symm ho
 
@@ -285,16 +276,16 @@ private theorem all_stage2 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (h0 : Derives Γ (ForcingNegCode.compiled R w A B f j N u0))
     (h1 : Derives Γ (ForcingExistCode.compiled R H w a A B C f j u0 u1))
     : Derives Γ (existsAll R H w a A B C f j N) := by
-  obtain_object hT : T := ForcingNegCode.compiled R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc u1.castSucc (Fin.last m)
+  obtain_object hT : T := raised_coords% (ForcingNegCode.compiled R) 1 (w a A f j u1) (Fin.last m)
     from (ForcingNegCode.total hZ R w a A f j u1 h.hw h.hA h.hf h.hj (ForcingExistCode.compiled_type R H w a A B C f j u0 u1 h1)) in Δ : Γ
   have h0u := of_eq (ForcingNegCode.compiled_rename R w A B f j N u0 Fin.castSucc) (under h0 T)
   have h1u := of_eq (ForcingExistCode.compiled_rename R H w a A B C f j u0 u1 Fin.castSucc) (under h1 T)
   let v : Fin 2 → Fin (m+1) := Fin.cases u0.castSucc (Fin.cases u1.castSucc (fun i => Fin.elim0 i))
-  have hd : Derives Δ (allData R H w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc (Fin.last m) v) := (.conjI h0u (.conjI h1u hT))
-  have hc : Derives Δ (allCode R H w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc (Fin.last m)) := by
+  have hd : Derives Δ (raised_coords% (allData R H) 1 (w a A B C f j N) (Fin.last m) v) := (.conjI h0u (.conjI h1u hT))
+  have hc : Derives Δ (raised_coords% (allCode R H) 1 (w a A B C f j N) (Fin.last m)) := by
     apply HornBinderRules.intro_many 2 _ v
     exact of_eq (by simp only [allBody, allData_rename, assign_old, assign_slot]) hd
-  have ho : Derives Δ (existsAll R H w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc) := by
+  have ho : Derives Δ (raised_coords% (existsAll R H) 1 (w a A B C f j N)) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, allCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc
   exact of_eq (existsAll_rename R H w a A B C f j N Fin.castSucc).symm ho
@@ -303,7 +294,7 @@ private theorem all_stage1 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N u0 : Fin m) (h : AllInputs n Γ w a A B C f j N)
     (h0 : Derives Γ (ForcingNegCode.compiled R w A B f j N u0))
     : Derives Γ (existsAll R H w a A B C f j N) := by
-  obtain_object hT : T := ForcingExistCode.compiled R H w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc u0.castSucc (Fin.last m)
+  obtain_object hT : T := raised_coords% (ForcingExistCode.compiled R H) 1 (w a A B C f j u0) (Fin.last m)
     from (ForcingExistCode.total hZ R H w a A B C f j u0 h.hw h.ha h.hA h.hB h.hC h.hf h.hj (ForcingNegCode.compiled_type R w A B f j N u0 h0)) in Δ : Γ
   have h0u := of_eq (ForcingNegCode.compiled_rename R w A B f j N u0 Fin.castSucc) (under h0 T)
   have ho := all_stage2 (ZFContext.under hZ T) R H w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc u0.castSucc (Fin.last m) (underAllInputs h T) h0u hT
@@ -312,8 +303,7 @@ private theorem all_stage1 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 private theorem all_stage0 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N : Fin m) (h : AllInputs n Γ w a A B C f j N)
     : Derives Γ (existsAll R H w a A B C f j N) := by
-  obtain_object hT : T := ForcingNegCode.compiled R w.castSucc A.castSucc B.castSucc f.castSucc j.castSucc N.castSucc (Fin.last m)
-    from (ForcingNegCode.total hZ R w A B f j N h.hw h.hB h.hf h.hj h.hn) in Δ : Γ
+  obtain_object hT : T from (ForcingNegCode.total hZ R w A B f j N h.hw h.hB h.hf h.hj h.hn) in Δ : Γ
   have ho := all_stage1 (ZFContext.under hZ T) R H w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc (Fin.last m) (underAllInputs h T)  hT
   exact of_eq (existsAll_rename R H w a A B C f j N Fin.castSucc).symm ho
 

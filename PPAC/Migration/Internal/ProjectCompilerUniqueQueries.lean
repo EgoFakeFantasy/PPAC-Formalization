@@ -27,8 +27,7 @@ theorem advanced_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n x
   apply Derives.exE (p := T) hr1
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hZ2 := ZFContext.under (ZFContext.under hZ S) T
-  have hI2 : Derives Δ (allIH w.castSucc.castSucc n.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, allIH_rename]) (under (under hI S) T)
+  carry_facts Δ via (under · T) with [(under hI S) ⇒ hI2 normalize [Formula.raise, allIH_rename]]
   have hs2 := of_eq (successor_rename (Fin.last m) b.castSucc Fin.castSucc) (under (.conjL hS) T)
   have hq2 := of_eq (ProjectCompilerCaseSyntax.queried_rename codeMatrix (parameters w.castSucc)
     n.castSucc x.castSucc (Fin.last m) q.castSucc Fin.castSucc) (under (.conjR hS) T)

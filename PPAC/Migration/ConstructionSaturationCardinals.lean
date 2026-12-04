@@ -100,9 +100,7 @@ model_theorem exists_cardinal_tower ⟪orderedModelWithDirectedChoice⟫
   exact ⟨kappa,B,tower_cardinals hM hOrder hChoice hTower⟩
 
 
-project_model complementSet {m} (N mul mark S) ↔ ComplementSet
-  atom_rules []
-  using [object_iff, source_encoding, project_source_rule ConstructionBaseMonoid.divides]
+infer_project_model complementSet {m} (N mul mark S) ↔ ComplementSet
 
 
 def cardinalsF {m : Nat} (N mul mark mu : Fin m) : Project.Formula 1 m :=

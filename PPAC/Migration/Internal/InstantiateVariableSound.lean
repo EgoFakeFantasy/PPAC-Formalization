@@ -49,8 +49,7 @@ theorem bound_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R idx
 
 theorem successor_from_variable_graph {m a} {Γ : Context m} (j : Fin a) (w idx : Fin m) (env : Fin a → Fin m)
     (hg : Derives Γ (graph (.succ (.var j)) w env idx)) : Derives Γ (successor idx (env j)) := by
-  obtain_object hB : B := (graph (.var j) w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (successor idx.castSucc (Fin.last m))
-    from hg in Δ : Γ
+  obtain_object hB : B from hg in Δ : Γ
   have hs := FreeWeakenValueSyntax.successor_input_subst idx.castSucc (Fin.last m) (env j).castSucc (.conjR (.conjL hB)) (.conjR hB)
   exact of_eq (successor_rename idx (env j) Fin.castSucc).symm hs
 

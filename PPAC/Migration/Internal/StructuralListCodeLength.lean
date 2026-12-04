@@ -23,8 +23,7 @@ theorem tail_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n r
   move_facts (under · P) with [hw => hw1, hs => hs1 : successor_rename]
   have hP : Derives Δ P := .hyp (Or.inl rfl)
   have heq := predecessor_unique hZ1 _ _ _ _ hw1 (under hr P) hs1 (.conjR (.conjL hP))
-  have hout := StructuralListLengthConstruct.length_subst _ _ _ _ (eq_symm heq) (.conjR hP)
-  simpa only [Formula.raise, hasLength_rename] using hout
+  close_raised [hasLength_rename] from StructuralListLengthConstruct.length_subst _ _ _ _ (eq_symm heq) (.conjR hP)
 
 theorem nil_successor_absurd {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r s : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (nilCode w n)) (hl : Derives Γ (hasLength w n s))
@@ -57,6 +56,5 @@ theorem successor_view {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r 
     move_facts lift with [hw => hw2, hs => hs2 : successor_rename, hl => hl2]
     have hH : Derives Δ H := .hyp (Or.inl rfl)
     have htail := tail_length hZ2 _ _ _ _ _ _ hw2 (lift hr) (.conjL hH) (under htW H) (.conjR hH) hl2 hs2
-    have hout := intro_view _ _ _ _ _ (.conjL hH) htail (.conjR hH)
-    simpa only [Formula.raise, consView_rename] using hout
+    close_raised [consView_rename] from intro_view _ _ _ _ _ (.conjL hH) htail (.conjR hH)
 end PPAC.Migration.Internal.StructuralListCodeLength

@@ -69,10 +69,8 @@ private theorem underInputs {m} {Γ : Context m} {test : Formula 1} {w z b A B I
 private theorem constructor_at_one {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b B p q r : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (SyntaxNodeSyntax.constructor 4 2 w (fields b B p q) r)) :
     Derives Γ (ProofSubstitutionProjectionSyntax.atOne w r B) := by
-  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 1 (Fin.last m))
-    from (SyntaxNumerals.exists_numeral hZ 1 w hw) in Δ : Γ
-  have hr1 : Derives Δ (SyntaxNodeSyntax.constructor 4 2 w.castSucc (fields b.castSucc B.castSucc p.castSucc q.castSucc) r.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxNodeSyntax.constructor_rename, fields_map]) (under hr T)
+  obtain_object hT : T from (SyntaxNumerals.exists_numeral hZ 1 w hw) in Δ : Γ
+  carry_facts Δ via (under · T) with [hr ⇒ hr1 normalize [Formula.raise, SyntaxNodeSyntax.constructor_rename, fields_map]]
   have hf := RawCodeFieldAtConstructor.constructor_at (ZFContext.under hZ T) 4 2 w.castSucc (fields b.castSucc B.castSucc p.castSucc q.castSucc) r.castSucc 1 (Fin.last m) B.castSucc
     (of_eq (omega_rename w Fin.castSucc) (under hw T)) hr1 (.conjR hT)
   have ho := ProofSubstitutionProjectionSyntax.intro_atOne w.castSucc r.castSucc B.castSucc (Fin.last m) (.conjR hT) (.impE (.conjR hf) (.eqRefl _))
@@ -136,7 +134,7 @@ theorem produce {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formul
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hm := from_payload (ZFContext.under hZ T) test w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc I.castSucc p.castSucc q.castSucc (Fin.last m)
     (underInputs ⟨hw,hz,hA,hB,hI,hp,hq⟩ T) (.conjR hT)
-  have ho : Derives Δ (existsBuilt test w.castSucc z.castSucc b.castSucc B.castSucc p.castSucc q.castSucc) := by
+  have ho : Derives Δ (raised_coords% (existsBuilt test) 1 (w z b B p q)) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, built_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hm
   exact of_eq (existsBuilt_rename test w z b B p q Fin.castSucc).symm ho

@@ -9,7 +9,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem contains_natural {m} {Γ : Context m} (w n h v r s a b c d q : Fin m)
     (hv : Derives Γ (value w n h v)) (hc : Derives Γ (contains w v r s a b c d q)) : Derives Γ (.mem n w) := by
   let B := (Formula.mem (Fin.last m) v.castSucc).conj
-    (SyntaxMixedFormulaStateSyntax.state w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc q.castSucc (Fin.last m))
+    (raised_coords% SyntaxMixedFormulaStateSyntax.state 1 (w r s a b c d q) (Fin.last m))
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) hc
   have hv1 := of_eq (value_rename w n h v Fin.castSucc) (under hv B)
@@ -20,7 +20,7 @@ theorem contains_content {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n 
     (hw : Derives Γ (omega w)) (hv : Derives Γ (value w n h v)) (hc : Derives Γ (contains w v r s a b c d q)) :
     Derives Γ (content w r s a b c d h n q) := by
   let B := (Formula.mem (Fin.last m) v.castSucc).conj
-    (SyntaxMixedFormulaStateSyntax.state w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc q.castSucc (Fin.last m))
+    (raised_coords% SyntaxMixedFormulaStateSyntax.state 1 (w r s a b c d q) (Fin.last m))
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) hc
   move_facts (under · B) with [hw => hw1, hv => hv1 : value_rename]
@@ -35,14 +35,14 @@ theorem content_contains {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n 
     Derives Γ (contains w v r s a b c d q) := by
   have he := SyntaxMixedFormulaStateExistence.actual_exists hZ w r s a b c d q hw hl
   let B := (Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxMixedFormulaStateSyntax.state w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc q.castSucc (Fin.last m))
+    (raised_coords% SyntaxMixedFormulaStateSyntax.state 1 (w r s a b c d q) (Fin.last m))
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) he
   move_facts (under · B) with [hw => hw1, hv => hv1 : value_rename, hc => hc1 : content_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hi := SyntaxMixedFormulaOperatorMembership.at_state (ZFContext.under hZ B) w.castSucc n.castSucc h.castSucc v.castSucc
     (Fin.last m) r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc q.castSucc hw1 hv1 (.conjR hB)
-  have ho := intro_contains w.castSucc v.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc q.castSucc
+  have ho := raised_coords% intro_contains 1 (w v r s a b c d q)
     (Fin.last m) (.impE (.conjR hi) hc1) (.conjR hB)
   exact of_eq (contains_rename w v r s a b c d q Fin.castSucc).symm ho
 

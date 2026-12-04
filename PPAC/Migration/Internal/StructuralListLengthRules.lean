@@ -20,7 +20,7 @@ theorem trace_nil_empty {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e
     apply Derives.exE (p := Q) hq
     have hZ1 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.add hZ P) Q
     have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw P) Q
-    have ht1 : Derives Δ (trace w.castSucc z.castSucc e.castSucc l.castSucc d.castSucc f.castSucc n.castSucc) := by simpa only [Formula.raise, trace_rename] using under (add ht P) Q
+    have ht1 : Derives Δ (raised_coords% trace 1 (w z e l d f n)) := by simpa only [Formula.raise, trace_rename] using under (add ht P) Q
     have hn1 : Derives Δ (nilCode w.castSucc n.castSucc) := by simpa only [Formula.raise, nilCode_rename] using under (add hn P) Q
     have hQ : Derives Δ Q := .hyp (Or.inl rfl)
     exact .botE (StructuralListTerminal.no_nil_successor hZ1 _ _ _ _ _ _ _ _ hw1 (.conjR hQ) ht1 hn1)
@@ -46,8 +46,7 @@ theorem trace_cons_predecessor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have hedge := StructuralListTerminal.known_tail_edge hZ1 _ _ _ _ _ _ _ _ _ _ hw1 (lift hh) (lift ht) (.conjR hQ) hf1 hc1
     have hprefix := StructuralListTracePrefix.exists_prefix_trace hZ1 _ _ _ _ _ _ _ _ _ hw1 (.conjL hQ) (.conjR hQ) hf1 hedge
     have hlen := StructuralListLengthBasic.from_existsTrace _ _ _ _ _ _ hprefix
-    have hout := intro_predecessor _ _ _ _ (.conjL hQ) (.conjR hQ) hlen
-    simpa only [Formula.raise, predecessorLength_rename] using hout
+    close_raised [predecessorLength_rename] from intro_predecessor _ _ _ _ (.conjL hQ) (.conjR hQ) hlen
 
 theorem nil_empty {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (nilCode w n)) (hl : Derives Γ (hasLength w n l)) : Derives Γ (empty l) := by
@@ -58,8 +57,7 @@ theorem nil_empty {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l : Fin
   have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under_four hw L
   have hn4 : Derives Δ (nilCode w.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, nilCode_rename] using under_four hn L
   have hL : Derives Δ L := .hyp (Or.inl rfl)
-  have hout := trace_nil_empty hZ4 _ _ _ _ _ _ _ hw4 hL hn4
-  simpa only [Formula.raise, empty_rename] using hout
+  close_raised [empty_rename] from trace_nil_empty hZ4 _ _ _ _ _ _ _ hw4 hL hn4
 
 theorem cons_predecessor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n l : Fin m)
     (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
@@ -69,7 +67,7 @@ theorem cons_predecessor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h 
   apply eliminate_length w n l _ hl
   have hZ4 : ZFContext.Evidence Δ := zf_under_four hZ L
   have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under_four hw L
-  have hc4 : Derives Δ (consCode w.castSucc.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc.castSucc t.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := by
+  have hc4 : Derives Δ (raised_coords% consCode 4 (w h t n)) := by
     simpa only [Formula.raise, consCode_rename] using under_four hc L
   have hL : Derives Δ L := .hyp (Or.inl rfl)
   have hout := trace_cons_predecessor hZ4 _ _ _ _ _ _ _ _ _ hw4 (under_four hh L) (under_four ht L) hL hc4

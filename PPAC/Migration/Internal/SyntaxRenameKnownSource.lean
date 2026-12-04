@@ -31,7 +31,7 @@ theorem check_source_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (adv
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hs := SyntaxMapLiftParameters.successors _ _ _ _ _ _ _ (.conjL hB)
     have ht := SyntaxRenameRecursive.source_type hZ3 _ _ _ _ _ _ _ _ _ hw3 (.conjR hB)
-    have ho := FormulaCodeRecursiveSyntax.intro_advanced w.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (.conjL hs) ht
+    have ho := raised_coords% FormulaCodeRecursiveSyntax.intro_advanced 3 (w x a b) (Fin.last m).castSucc.castSucc (.conjL hs) ht
     exact of_eq (by simp only [Formula.raise, FormulaCodeRecursiveSyntax.advancedCode_rename]) ho
 
 theorem equality_input {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a b c d n x y X Y : Fin m)

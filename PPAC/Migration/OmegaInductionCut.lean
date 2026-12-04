@@ -30,8 +30,7 @@ theorem filtered_step {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n →
     from he in Γt : Γ
   move_facts (under · T) with [hs => hsT : separated_rename, ht => htT : step_rename]
   have hxT : Derives Γt (.mem x.castSucc w.castSucc) := under (Derives.conjL hxp) T
-  have hpT : Derives Γt (pred p (paramsUp ρ) x.castSucc) := by
-    simpa only [Formula.raise, pred_rename] using under (Derives.conjR hxp) T
+  carry_facts Γt via (under · T) with [(Derives.conjR hxp) ⇒ hpT : (pred p (paramsUp ρ) x.castSucc) by_simp [Formula.raise, pred_rename]]
   have hT : Derives Γt T := .hyp (Or.inl rfl)
   have hpNew := Derives.impE (.impE (.impE (OmegaInductionSyntax.step_at p (paramsUp ρ) w.castSucc x.castSucc (Fin.last m) htT)
     hxT) hpT) (.conjR hT)

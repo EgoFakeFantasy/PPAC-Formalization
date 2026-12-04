@@ -78,8 +78,7 @@ theorem realizes_prescription (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨eqW,eqG,eqUnit,eqMark,eqH,eqC,eqO,eqRequests,_⟩ :=
       ConstructionRoundSelection.pack_injective hPack hSavedPack
     subst W' G' unitW' markW' HW' CW' O' Requests'
-    obtain ⟨pairNP,hPairNP⟩ := KuratowskiZF.exists_code hM n P0
-    obtain ⟨request,hCodeReq⟩ := KuratowskiZF.exists_code hM one pairNP
+    obtain_pair_codes hM [pairNP hPairNP := n P0, request hCodeReq := one pairNP]
     have hCode : ConstructionRequestSchedule.MergerCode one n P0 request := ⟨pairNP,hCodeReq,hPairNP⟩
     have hRequest := (hRequests request).mpr
       (Or.inr ⟨n,P0,hCode,hn,hnPositive,hWell0,hP0,hValid0⟩)
@@ -253,18 +252,13 @@ def complete {m : Nat} (n prescription N mul : Fin m) : Project.Formula 1 m :=
   N.succ.succ mul.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2))) (realization n.succ.succ N.succ.succ
   mul.succ.succ prescription.succ.succ (0 : Fin (m+2)))))))))
 
-certify_project_model complete {m} (n prescription N mul) ↔ Complete
-  using [source_encoding, project_source_rule ForcingSupportSize.mapsTo,
-    project_source_rule ForcingConditionGraphs.identityGraph, ConstructionMergerRootSystem.rootSystem,
-    realization]
+infer_project_contract complete {m} (n prescription N mul) ↔ Complete
 
 
 def allMergers {m : Nat} (w history kappa : Fin m) : Project.Formula 1 m :=
   project_from AllMergers {m} (w history kappa) atom_rules []
 
-certify_project_model allMergers {m} (w history kappa) ↔ AllMergers
-  using [ConstructionTowerHistory.row, ConstructionRequestCarrier.wellFormed,
-    ConstructionMergerRelations.prescription, ConstructionMergerRelations.valid, complete]
+infer_project_contract allMergers {m} (w history kappa) ↔ AllMergers
 
 
 

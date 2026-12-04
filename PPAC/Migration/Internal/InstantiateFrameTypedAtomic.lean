@@ -18,7 +18,7 @@ theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode
   have hB : Derives Δ F := .hyp (Or.inl rfl)
   have hT : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 (old 3 w) (old 3 a) (old 3 b) (SyntaxAtomSyntax.two (slot 3 1) (slot 3 2))) :=
     .conjI (.conjL (.conjR (.conjL hB))) (.conjI (.conjR (.conjR (.conjL hB))) (.eqRefl (old 3 w)))
-  have hh := InstantiateFrameAtomicExisting.membership_at hZ3 (old 3 w) (old 3 mode) (old 3 depth) (old 3 P) (old 3 a) (old 3 b) (old 3 c) (old 3 e) (old 3 R) (old 3 S) (old 3 n) (old 3 q) (slot 3 1) (slot 3 2) (slot 3 0) hw3 hf3 (.conjL (.conjL hB)) (.conjR hB) hT
+  have hh := mapped_coords% (InstantiateFrameAtomicExisting.membership_at hZ3) [old 3] (w mode depth P a b c e R S n q) (slot 3 1) (slot 3 2) (slot 3 0) hw3 hf3 (.conjL (.conjL hB)) (.conjR hB) hT
   exact of_eq (by simp only [old, Formula.raise, Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, FormulaTransformAtomSyntax.membership_rename]) hh
 
 theorem equality_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q : Fin m)
@@ -33,7 +33,7 @@ theorem equality_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode d
   have hB : Derives Δ F := .hyp (Or.inl rfl)
   have hT : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 (old 2 w) (old 2 a) (old 2 b) (SyntaxAtomSyntax.two (slot 2 0) (slot 2 1))) :=
     .conjI (.conjL (.conjL hB)) (.conjI (.conjR (.conjL hB)) (.eqRefl (old 2 w)))
-  have hh := InstantiateFrameAtomicExisting.equality_at hZ2 (old 2 w) (old 2 mode) (old 2 depth) (old 2 P) (old 2 a) (old 2 b) (old 2 c) (old 2 e) (old 2 R) (old 2 S) (old 2 n) (old 2 q) (slot 2 0) (slot 2 1) hw2 hf2 (.conjR hB) hT
+  have hh := mapped_coords% (InstantiateFrameAtomicExisting.equality_at hZ2) [old 2] (w mode depth P a b c e R S n q) (slot 2 0) (slot 2 1) hw2 hf2 (.conjR hB) hT
   exact of_eq (by simp only [old, Formula.raise, Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, FormulaTransformAtomSyntax.equality_rename]) hh
 
 end PPAC.Migration.Internal.InstantiateFrameTypedAtomic

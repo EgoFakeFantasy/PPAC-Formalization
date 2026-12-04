@@ -11,8 +11,7 @@ theorem rank_into_layer {m} {Γ : Context m} (y a b v : Fin m)
   have hc := Derives.conjR (rank_property y a hr)
   obtain_object [change] U := (layer a.castSucc (Fin.last m)).conj (subset y.castSucc (Fin.last m)) from hc in Ξ : Γ
   have haU : Derives Ξ (.mem a.castSucc b.castSucc) := under ha U
-  have heqU : Derives Ξ (HierarchyMemberSyntax.membership b.castSucc v.castSucc) := by
-    simpa only [Formula.raise, HierarchyMemberSyntax.membership_rename] using under heq U
+  carry_facts Ξ via (under · U) with [heq ⇒ heqU normalize [Formula.raise, HierarchyMemberSyntax.membership_rename]]
   have hU : Derives Ξ U := .hyp (Or.inl rfl)
   have hm := HierarchyMemberSyntax.intro_layerMember b.castSucc y.castSucc a.castSucc (Fin.last m) (.conjI haU hU)
   exact .impE (.conjR (HierarchyMemberSyntax.membership_at b.castSucc v.castSucc y.castSucc heqU)) hm
@@ -38,14 +37,10 @@ theorem subset_layer {m} {Γ : Context m} (c x b v : Fin m)
     (heq : Derives Γ (HierarchyMemberSyntax.membership b v)) : Derives Γ (subset x v) := by
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
-  have ht' : Derives Δ (ReplacementPredicates.total LayerRankSyntax.matrix Fin.elim0 x.castSucc) := by
-    simpa only [Formula.raise, ReplacementPredicates.total_rename, empty_parameters] using Derives.rename Fin.castSucc ht
-  have hr' : Derives Δ (range c.castSucc x.castSucc) := by
-    simpa only [Formula.raise, range_rename] using Derives.rename Fin.castSucc hr
-  have hb' : Derives Δ (OrdinalStrictBound.strictUpper c.castSucc b.castSucc) := by
-    simpa only [Formula.raise, OrdinalStrictBound.strictUpper_rename] using Derives.rename Fin.castSucc hb
-  have heq' : Derives Δ (HierarchyMemberSyntax.membership b.castSucc v.castSucc) := by
-    simpa only [Formula.raise, HierarchyMemberSyntax.membership_rename] using Derives.rename Fin.castSucc heq
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [ht ⇒ ht' normalize [Formula.raise, ReplacementPredicates.total_rename, empty_parameters],
+    hr ⇒ hr' normalize [Formula.raise, range_rename],
+    hb ⇒ hb' normalize [Formula.raise, OrdinalStrictBound.strictUpper_rename],
+    heq ⇒ heq' normalize [Formula.raise, HierarchyMemberSyntax.membership_rename]]
   apply Derives.impI
   exact member_into_layer c.castSucc x.castSucc b.castSucc v.castSucc (Fin.last m)
     (add ht' _) (add hr' _) (add hb' _) (add heq' _) (.hyp (Or.inl rfl))
@@ -59,10 +54,8 @@ theorem cover_from_range {m} {Γ : Context m} (c x : Fin m)
   obtain_object [change] B := (ordinal (Fin.last m)).conj (OrdinalStrictBound.strictUpper c.castSucc (Fin.last m))
     from hx in Γb : Γ
   move_facts (under · B) with [hEx => hExB : closed_rename, hMem => hMemB : closed_rename]
-  have htB : Derives Γb (ReplacementPredicates.total LayerRankSyntax.matrix Fin.elim0 x.castSucc) := by
-    simpa only [Formula.raise, ReplacementPredicates.total_rename, empty_parameters] using under ht B
-  have hrB : Derives Γb (range c.castSucc x.castSucc) := by
-    simpa only [Formula.raise, range_rename] using under hr B
+  carry_facts Γb via (under · B) with [ht ⇒ htB normalize [Formula.raise, ReplacementPredicates.total_rename, empty_parameters],
+    hr ⇒ hrB normalize [Formula.raise, range_rename]]
   have hB : Derives Γb B := .hyp (Or.inl rfl)
   have hv := HierarchyClosedInstances.existence (Fin.last m) hExB (.conjL hB)
   obtain_object [change] V := layer (Fin.last m).castSucc (Fin.last (m+1)) from hv in Ξ : Γb

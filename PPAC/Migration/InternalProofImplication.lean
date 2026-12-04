@@ -18,10 +18,7 @@ theorem imp_graph {n m} {Γ : Context m} (t u : Template n) (w X Y Q : Fin m) (e
     (hx : Derives Γ (graph t.expr w env X)) (hy : Derives Γ (graph u.expr w env Y))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two X Y) Q)) :
     Derives Γ (graph (Template.binary 7 t u).expr w env Q) := by
-  let es : Fin 2 → ObjectHorn.Expr n := Fin.cases t.expr (fun _ => u.expr)
-  change Derives Γ (graph (ObjectHorn.Expr.node (.literal 7) (List.ofFn es)) w env Q)
-  exact HornExprForest.constructor_graph 2 7 es w Q env (SyntaxAtomSyntax.two X Y)
-    (fun i => Fin.cases hx (fun i => Fin.cases hy (fun e => Fin.elim0 e) i) i) hc
+  exact InternalProofTemplates.binary_graph 7 t u w X Y Q env hx hy hc
 private theorem imp_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z b A B I : Fin m)
     (hw : Derives Γ (omega w)) (hA : Derives Γ (formulaCode w A z b)) (hB : Derives Γ (formulaCode w B z b))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A B) I)) : Derives Γ (formulaCode w I z b) :=
@@ -171,28 +168,7 @@ private theorem distribute_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     (hL : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A J) L))
     (hD : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two I K) D))
     (hpL : Derives Γ (proved test w z b L)) (hpI : Derives Γ (proved test w z b I)) : Derives Γ (proved test w z b K) := by
-  let env := four b A B C
-  have hgA := FormulaCodeProperties.guards w A z b hA
-  have hgB := FormulaCodeProperties.guards w B z b hB
-  have hgC := FormulaCodeProperties.guards w C z b hC
-  have hn : Derives Γ (environmentNat 4 w env) := .conjI (.conjR (.conjR hgA))
-    (.conjI (.conjL hgA) (.conjI (.conjL hgB) (.conjI (.conjL hgC) HornRuleSyntax.truth_proved)))
-  have hs : ∀ i, i ∈ sTemplate.expr.variables → Derives Γ (formulaCode w (env i) z b) := by
-    intro i
-    refine Fin.cases ?_ (fun i => Fin.cases (fun _ => hA) (fun i => Fin.cases (fun _ => hB)
-      (fun i => Fin.cases (fun _ => hC) (fun e => Fin.elim0 e) i) i) i) i
-    intro hi
-    exact False.elim (s_no_zero hi)
-  have hTypes : Derives Γ (LogicalStaticQueries.types 3 false w z env) := .conjI hA (.conjI hB (.conjI hC HornRuleSyntax.truth_proved))
-  have gA : Derives Γ (graph sA.expr w env A) := .conjI (.conjL hgA) (.eqRefl _)
-  have gB : Derives Γ (graph sB.expr w env B) := .conjI (.conjL hgB) (.eqRefl _)
-  have gC : Derives Γ (graph sC.expr w env C) := .conjI (.conjL hgC) (.eqRefl _)
-  have gJ := imp_graph sB sC w B C J env gB gC hJ
-  have gL := imp_graph sA (.binary 7 sB sC) w A J L env gA gJ hL
-  have gI := imp_graph sA sB w A B I env gA gB hI
-  have gK := imp_graph sA sC w A C K env gA gC hK
-  have gD := imp_graph (.binary 7 sA sB) (.binary 7 sA sC) w I K D env gI gK hD
-  have hpD := apply_axiom hZ test 0 sLeft sRight s_admissible s_original w z L D env hw hz (.conjR hgA) hn hTypes hs gL gD hpL
+  have hpD := map_from_left hZ test w z b A B C I J K L D hw hz hA hB hC hI hJ hK hL hD hpL
   exact modus_ponens hZ test w z b I K D hw hz (imp_type hZ w z b A B I hw hA hB hI)
     (imp_type hZ w z b A C K hw hA hC hK) hD hpI hpD
 
@@ -254,16 +230,13 @@ theorem compose {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formul
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hZ1 := ZFContext.under hZ T
   move_facts (under · T) with [hw => hw1, hz => hz1 : empty_rename, hA => hA1, hB => hB1, hC => hC1]
-  have hI1 : Derives Δ (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two A.castSucc B.castSucc) I.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map]) (under hI T)
-  have hJ1 : Derives Δ (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two B.castSucc C.castSucc) J.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map]) (under hJ T)
-  have hK1 : Derives Δ (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two A.castSucc C.castSucc) K.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map]) (under hK T)
+  carry_facts Δ via (under · T) with [hI ⇒ hI1 normalize [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map] ,
+    hJ ⇒ hJ1 normalize [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map] ,
+    hK ⇒ hK1 normalize [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map]]
   move_facts (under · T) with [hpI => hpI1 : proved_rename, hpJ => hpJ1 : proved_rename]
   have hpL := weaken_proof hZ1 test w.castSucc z.castSucc b.castSucc A.castSucc J.castSucc (Fin.last m)
-    hw1 hz1 hA1 (imp_type hZ1 w.castSucc z.castSucc b.castSucc B.castSucc C.castSucc J.castSucc hw1 hB1 hC1 hJ1) (.conjR hT) hpJ1
-  have out := distribute hZ1 test w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc C.castSucc I.castSucc J.castSucc K.castSucc (Fin.last m)
+    hw1 hz1 hA1 (raised_coords% (imp_type hZ1) 1 (w z b B C J) hw1 hB1 hC1 hJ1) (.conjR hT) hpJ1
+  have out := raised_coords% (distribute hZ1 test) 1 (w z b A B C I J K) (Fin.last m)
     hw1 hz1 hA1 hB1 hC1 hI1 hJ1 hK1 (.conjR hT) hpL hpI1
   exact of_eq (proved_rename test w z b K Fin.castSucc).symm out
 

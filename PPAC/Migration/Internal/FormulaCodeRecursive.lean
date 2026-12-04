@@ -20,8 +20,7 @@ theorem recursive_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n b f
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply Derives.exE he
   apply Derives.exE (.hyp (Or.inl rfl))
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw B
+  carry_facts Δ via (OrderedPairElimination.under_two · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hout := at_carrier (ZFContext.under_two hZ B) w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
     n.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc hw2 hB

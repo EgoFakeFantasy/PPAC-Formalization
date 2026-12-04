@@ -7,15 +7,14 @@ open SyntaxRenameQuerySyntax (of_eq)
 
 theorem condition_step {m} {Γ : Context m} (test : Formula 1) (w V r : Fin m) (hv : Derives Γ (value test w V))
     (ht : Derives Γ (ProofTreeTraceSyntax.condition test w r)) : Derives Γ (ProofTreeTraceSyntax.step test w r V) := by
-  obtain_object B := ProofTreeTraceSyntax.witness test w.castSucc r.castSucc (Fin.last m) from ht in Δ : Γ
+  obtain_object hB : B from ht in Δ : Γ
   have hv1 : Derives Δ (value test w.castSucc V.castSucc) := of_eq (value_rename test w V Fin.castSucc) (under hv B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hi := ProofTreeUniversalValue.subtrace_included test _ _ _ hv1 (.conjL hB) (.conjR (.conjR hB))
   have hs := ProofTreeTraceSyntax.closed_at test _ _ _ (.conjR (.conjR hB)) (.conjL (.conjR hB))
   exact of_eq (ProofTreeTraceSyntax.step_rename test w r V Fin.castSucc).symm (ProofTreeTraceMonotone.step test _ _ _ _ hi hs)
 
 theorem closed {m} {Γ : Context m} (test : Formula 1) (w V : Fin m) (hv : Derives Γ (value test w V)) : Derives Γ (ProofTreeTraceSyntax.closed test w V) := by
-  assume_object [1] M : Formula.mem (Fin.last m) V.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   have hv1 : Derives Δ (value test w.castSucc V.castSucc) := of_eq (value_rename test w V Fin.castSucc) (under hv M)
   exact condition_step test _ _ _ hv1 (.impE (.conjL (ProofTreeUniversalValue.member_iff test _ _ _ hv1)) (.hyp (Or.inl rfl)))
 

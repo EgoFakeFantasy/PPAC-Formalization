@@ -12,15 +12,15 @@ theorem exists_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a
   have he : Derives Γ (.ex (.ex G)) := SyntaxMixedImageCodePairs.exists_graphs hZ w a b c d R S hw (.conjL hi)
   apply SyntaxRenameBinders.eliminate_2 G _ he
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
-  have hn2 : Derives Ξ (SyntaxTermSyntax.term w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxTermSyntax.term_rename]) (SyntaxRenameBinders.under_2 (.conjR hi) G)
+  have hn2 : Derives Ξ (raised_coords% SyntaxTermSyntax.term 2 (w a b n)) := of_eq (by simp only [Formula.raise, SyntaxTermSyntax.term_rename]) (SyntaxRenameBinders.under_2 (.conjR hi) G)
   have hm := SyntaxMixedImageCodePairs.image_maps w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc hG
   obtain_object Q := SyntaxMixedTermSyntax.substituted w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last (m+2))
     from (SyntaxMixedTermExistence.exists_output w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc (.conjI hm hn2)) in Δ : Ξ
   have hg3 : Derives Δ (SyntaxMixedImageCodeSyntax.encodings w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc) :=
     of_eq (by simp only [G, SyntaxMixedImageCodePairs.graphBody, Formula.raise, SyntaxMixedImageCodeSyntax.encodings_rename]) (under hG Q)
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
-  have hs := intro_substituted w.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last (m+2)) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc hg3 hQ
-  have ho := intro_exists w.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last (m+2)) hs
+  have hs := raised_coords% intro_substituted 3 (w R S a b c d n) (Fin.last (m+2)) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc hg3 hQ
+  have ho := raised_coords% intro_exists 3 (w R S a b c d n) (Fin.last (m+2)) hs
   exact of_eq (by simp only [Formula.raise, existsOutput_rename]) ho
 
 end PPAC.Migration.Internal.SyntaxCodedMixedTermExistence

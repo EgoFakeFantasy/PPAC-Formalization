@@ -25,10 +25,9 @@ theorem single_at_data_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
   let B := SyntaxRenameRecursiveSyntax.singleBody tag advance w r s a b c d n v
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Γ)))
   apply eliminate_2 B _ h2
-  have hwk : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_2 hw B)
-  have hek : Derives Δ (earlier w.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (under_2 he B)
-  have hp : Derives Δ (SyntaxRenameRecursiveSyntax.singleData tag advance w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc x.castSucc.castSucc X.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxRenameRecursiveSyntax.singleData_rename]) (under_2 h1 B)
+  carry_facts Δ via (under_2 · B) with [hw ⇒ hwk normalize [Formula.raise, omega_rename],
+    he ⇒ hek normalize [Formula.raise, earlier_rename],
+    h1 ⇒ hp normalize [Formula.raise, SyntaxRenameRecursiveSyntax.singleData_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact single_data_unique (zf_under_2 hZ B) tag advance w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc v.castSucc.castSucc x.castSucc.castSucc X.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hwk hek hp hB
 
@@ -39,10 +38,9 @@ theorem single_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : N
   let B := SyntaxRenameRecursiveSyntax.singleBody tag advance w r s a b c d n q
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Γ)))
   apply eliminate_2 B _ h1
-  have hwk : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_2 hw B)
-  have hek : Derives Δ (earlier w.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (under_2 he B)
-  have hp : Derives Δ (SyntaxRenameRecursiveSyntax.single tag advance w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc v.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxRenameRecursiveSyntax.single_rename]) (under_2 h2 B)
+  carry_facts Δ via (under_2 · B) with [hw ⇒ hwk normalize [Formula.raise, omega_rename],
+    he ⇒ hek normalize [Formula.raise, earlier_rename],
+    h2 ⇒ hp normalize [Formula.raise, SyntaxRenameRecursiveSyntax.single_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact single_at_data_unique (zf_under_2 hZ B) tag advance w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc v.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hwk hek hB hp
 
@@ -72,7 +70,7 @@ theorem binary_at_data_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
   apply eliminate_4 B _ h2
   have hwk : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_4 hw B)
   have hek : Derives Δ (earlier w.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (under_4 he B)
-  have hp : Derives Δ (SyntaxRenameRecursiveSyntax.binaryData kind w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc X.castSucc.castSucc.castSucc.castSucc Y.castSucc.castSucc.castSucc.castSucc) :=
+  have hp : Derives Δ (raised_coords% (SyntaxRenameRecursiveSyntax.binaryData kind) 4 (w r s a b c d n q x y X Y)) :=
     of_eq (by simp only [Formula.raise, SyntaxRenameRecursiveSyntax.binaryData_rename]) (under_4 h1 B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact binary_data_unique (zf_under_4 hZ B) kind w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc v.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc X.castSucc.castSucc.castSucc.castSucc Y.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) hwk hek hp hB
@@ -86,7 +84,7 @@ theorem binary_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : 
   apply eliminate_4 B _ h1
   have hwk : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_4 hw B)
   have hek : Derives Δ (earlier w.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (under_4 he B)
-  have hp : Derives Δ (SyntaxRenameRecursiveSyntax.binary kind w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc v.castSucc.castSucc.castSucc.castSucc) :=
+  have hp : Derives Δ (raised_coords% (SyntaxRenameRecursiveSyntax.binary kind) 4 (w r s a b c d n v)) :=
     of_eq (by simp only [Formula.raise, SyntaxRenameRecursiveSyntax.binary_rename]) (under_4 h2 B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact binary_at_data_unique (zf_under_4 hZ B) kind w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc v.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) hwk hek hB hp

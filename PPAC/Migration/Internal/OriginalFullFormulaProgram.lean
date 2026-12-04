@@ -21,12 +21,9 @@ theorem atomic_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bo
   exact iff_trans (OriginalOperationFrameRules.atomic_program_iff hZ three w mode depth P a b c I J R S h n q hw hf ha)
     (FormulaTransformBranchSelection.atomic_program_iff hZ w R S a b a c h n q hw ho hg ha)
 
-theorem negation_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (x : Fin m)
+source_theorem negation_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (x : Fin m)
     (w n mode depth P a b c I J R S h q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hi : Derives Γ (OriginalUniformInductionSyntax.allFramesIH three w n))
-    (hf : Derives Γ (OriginalOperationFrameSyntax.frame three w mode depth P a b c I J R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
+    ⟪originalFormulaInductionFrame⟫
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     (hc : Derives Γ (SyntaxLogicalSyntax.singleCode 4 w x n))
     : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth (OriginalOperationFrameSyntax.parameter three P S) n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b a c h n q)) := by
@@ -40,12 +37,9 @@ theorem negation_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : 
   have hs := FormulaTransformBranchSelection.program_iff_selected hZ 4 1 w R S a b a c h n q (fun _ => x) hw ho hg hc
   exact iff_trans (iff_trans hr hb) (.conjI (.conjR hs) (.conjL hs))
 
-theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (kind : Fin 4) (x y : Fin m)
+source_theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (kind : Fin 4) (x y : Fin m)
     (w n mode depth P a b c I J R S h q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hi : Derives Γ (OriginalUniformInductionSyntax.allFramesIH three w n))
-    (hf : Derives Γ (OriginalOperationFrameSyntax.frame three w mode depth P a b c I J R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
+    ⟪originalFormulaInductionFrame⟫
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     (hc : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w x y n))
     : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth (OriginalOperationFrameSyntax.parameter three P S) n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b a c h n q)) := by
@@ -66,12 +60,9 @@ theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bo
     · exact FormulaTransformBranchSelection.program_iff_selected hZ 8 2 w R S a b a c h n q (SyntaxAtomSyntax.two x y) hw ho hg hc
   exact iff_trans (iff_trans hr hb) (.conjI (.conjR hs) (.conjL hs))
 
-theorem quantified_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (universal : Bool) (x : Fin m)
+source_theorem quantified_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (universal : Bool) (x : Fin m)
     (w n mode depth P a b c I J R S h q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hi : Derives Γ (OriginalUniformInductionSyntax.allFramesIH three w n))
-    (hf : Derives Γ (OriginalOperationFrameSyntax.frame three w mode depth P a b c I J R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
+    ⟪originalFormulaInductionFrame⟫
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     (hc : Derives Γ (SyntaxLogicalSyntax.singleCode (SyntaxLogicalSyntax.quantifierTag universal) w x n))
     : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth (OriginalOperationFrameSyntax.parameter three P S) n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b a c h n q)) := by
@@ -86,12 +77,9 @@ theorem quantified_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three 
     | true => exact FormulaTransformBranchSelection.program_iff_selected hZ 9 1 w R S a b a c h n q (fun _ => x) hw ho hg hc
   exact iff_trans (iff_trans hr hb) (.conjI (.conjR hs) (.conjL hs))
 
-theorem single_case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (tag : Nat) (advance : Bool) (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
+source_theorem single_case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (tag : Nat) (advance : Bool) (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
     (w n mode depth P a b c I J R S h q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hi : Derives Γ (OriginalUniformInductionSyntax.allFramesIH three w n))
-    (hf : Derives Γ (OriginalOperationFrameSyntax.frame three w mode depth P a b c I J R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
+    ⟪originalFormulaInductionFrame⟫
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     (hs : Derives Γ (FormulaCodeRecursiveSyntax.singleCase tag advance w a b n))
     : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth (OriginalOperationFrameSyntax.parameter three P S) n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b a c h n q)) := by
@@ -108,12 +96,9 @@ theorem single_case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three
     · exact quantified_iff (HornBinderRules.zf_body 1 hZ B) three false (slot 1 0) (old 1 w) (old 1 n) (old 1 mode) (old 1 depth) (old 1 P) (old 1 a) (old 1 b) (old 1 c) (old 1 I) (old 1 J) (old 1 R) (old 1 S) (old 1 h) (old 1 q) hw1 hi1 hf1 hn1 hg1 (.conjL hB)
   exact of_eq (by simp only [Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, FormulaTransformProgramSyntax.run_rename, OriginalOperationFrameSyntax.parameter_map]) ht
 
-theorem binary_case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (kind : Fin 4)
+source_theorem binary_case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (kind : Fin 4)
     (w n mode depth P a b c I J R S h q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hi : Derives Γ (OriginalUniformInductionSyntax.allFramesIH three w n))
-    (hf : Derives Γ (OriginalOperationFrameSyntax.frame three w mode depth P a b c I J R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
+    ⟪originalFormulaInductionFrame⟫
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     (hs : Derives Γ (FormulaCodeRecursiveSyntax.binaryCase kind w a b n))
     : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth (OriginalOperationFrameSyntax.parameter three P S) n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b a c h n q)) := by
@@ -126,12 +111,9 @@ theorem binary_case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three
   have ht := binary_iff (HornBinderRules.zf_body 2 hZ B) three kind (slot 2 0) (slot 2 1) (old 2 w) (old 2 n) (old 2 mode) (old 2 depth) (old 2 P) (old 2 a) (old 2 b) (old 2 c) (old 2 I) (old 2 J) (old 2 R) (old 2 S) (old 2 h) (old 2 q) hw1 hi1 hf1 hn1 hg1 (.conjL hB)
   exact of_eq (by simp only [Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, FormulaTransformProgramSyntax.run_rename, OriginalOperationFrameSyntax.parameter_map]) ht
 
-theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
+source_theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
     (w n mode depth P a b c I J R S h q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hi : Derives Γ (OriginalUniformInductionSyntax.allFramesIH three w n))
-    (hf : Derives Γ (OriginalOperationFrameSyntax.frame three w mode depth P a b c I J R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
+    ⟪originalFormulaInductionFrame⟫
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth (OriginalOperationFrameSyntax.parameter three P S) n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b a c h n q)) := by
   have hc := Derives.conjR (.impE (.conjL (FormulaCodeRecursive.recursive_iff hZ w n a b hw)) hn)

@@ -227,11 +227,11 @@ theorem binary_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : 
   move_facts (HornBinderRules.under_body 4 · B) with [hw => hw4, hc => hc4 : SyntaxLogicalSyntax.binaryCode_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have es := SyntaxLogicalFields.binary_fields hZ4 kind (old 4 w) (slot 4 0) (slot 4 1) (old 4 x) (old 4 y) (old 4 n) hw4 (.conjL hB) hc4
-  have hx := SyntaxMixedFormulaJudgmentSubst.subst_n (old 4 w) (old 4 R) (old 4 S) (old 4 a) (old 4 b) (old 4 c) (old 4 d)
+  have hx := mapped_coords% SyntaxMixedFormulaJudgmentSubst.subst_n [old 4] (w R S a b c d)
     (slot 4 0) (slot 4 2) (old 4 x) (.conjL es) (.conjL (.conjR (.conjR (.conjR (.conjR hB)))))
-  have hy := SyntaxMixedFormulaJudgmentSubst.subst_n (old 4 w) (old 4 R) (old 4 S) (old 4 a) (old 4 b) (old 4 c) (old 4 d)
+  have hy := mapped_coords% SyntaxMixedFormulaJudgmentSubst.subst_n [old 4] (w R S a b c d)
     (slot 4 1) (slot 4 3) (old 4 y) (.conjR es) (.conjR (.conjR (.conjR (.conjR (.conjR hB)))))
-  have hout : Derives Δ (binaryOutput kind (old 4 w) (old 4 R) (old 4 S) (old 4 a) (old 4 b) (old 4 c) (old 4 d) (old 4 x) (old 4 y) (old 4 q)) := by
+  have hout : Derives Δ (mapped_coords% (binaryOutput kind) [old 4] (w R S a b c d x y q)) := by
     apply HornBinderRules.intro_many 2 _ (SyntaxAtomSyntax.two (slot 4 2) (slot 4 3))
     exact of_eq (by simp only [binaryBody, binaryData_rename, assign_old, assign_slot]; rfl)
       (.conjI (.conjL (.conjR (.conjR (.conjR hB)))) (.conjI hx hy))
@@ -270,7 +270,7 @@ private theorem binary_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     from he2 in Δ3 : Δ2
   have hZ3 := HornBinderRules.zf_body 2 hZ2 E2
   move_facts (HornBinderRules.under_body 2 · E2) with [hw2 => hw3, hp2 => hp3 : path_rename]
-  have hc3 : Derives Δ3 (SyntaxLogicalSyntax.binaryCode kind w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [SyntaxLogicalSyntax.binaryCode_rename]; rfl) (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 hc E0) E1) E2)
+  have hc3 : Derives Δ3 (raised_coords% (SyntaxLogicalSyntax.binaryCode kind) 6 (w x z n)) := of_eq (by simp only [SyntaxLogicalSyntax.binaryCode_rename]; rfl) (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 hc E0) E1) E2)
   have he3 := binary_output hZ3 kind w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (R 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (S 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc o.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc hw3 hc3 (.conjR (.conjR (.conjR hp3)))
   obtain_objects 2, hE3 : E3 := binaryBody kind w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (R 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (S 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc o.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc
     from he3 in Δ4 : Δ3

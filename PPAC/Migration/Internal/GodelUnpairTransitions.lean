@@ -64,7 +64,7 @@ theorem upper_inner {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b t p
   have hs := add_succ_backward hZ2 _ _ _ _ _ _ hw2 huW (lift hb) ht2 (.conjR (.conjR hU)) hr2
   have htW := OmegaStructureAlgebra.successor_member _ _ _ (ZFContext.arithmetic hZ2).base.extensionality hw2 (lift hb) ht2
   have hn := not_reverse hZ2 _ _ _ hw2 htW hta2
-  have hout : Derives Δ (code w.castSucc.castSucc a.castSucc.castSucc t.castSucc.castSucc r.castSucc.castSucc) :=
+  have hout : Derives Δ (raised_coords% code 2 (w a t r)) :=
     .disjR (.conjI hn (intro_upper _ _ _ _ _ _ (.conjL hU) (.conjL (.conjR hU)) hs))
   simpa only [Formula.raise, code_rename] using hout
 
@@ -85,7 +85,7 @@ theorem upper_turn {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a z s p 
   have hzSum := add_zero hZ2 _ _ _ hw2 hrW hz2
   have hza := zero_below hZ2 _ _ _ hw2 hz2 (lift ha)
   have hzs := NaturalOrderBasic.below_successor _ _ _ hs2 hza
-  have hout : Derives Δ (code w.castSucc.castSucc z.castSucc.castSucc s.castSucc.castSucc r.castSucc.castSucc) :=
+  have hout : Derives Δ (raised_coords% code 2 (w z s r)) :=
     .disjL (.conjI hzs (intro_lower _ _ _ _ _ hsq hzSum))
   simpa only [Formula.raise, code_rename] using hout
 end PPAC.Migration.Internal.GodelUnpairTransitions

@@ -1,3 +1,4 @@
+import PPAC.Migration.ContextTransport
 import PPAC.Migration.SourcePropositional
 
 /-! 原核量词/等词逻辑模式的源19规则证书。 -/
@@ -16,8 +17,7 @@ theorem newest_raise_instance {n} (p : Formula (n+1)) :
 
 theorem all_newest {n} {Γ : Context (n+1)} {p : Formula (n+1)}
     (h : Derives Γ ((Formula.all p).raise)) : Derives Γ p := by
-  have hi := Derives.allE (Fin.last n) h
-  simpa only [Formula.raise, Formula.rename, newest_raise_instance] using hi
+  close_raised [Formula.rename, newest_raise_instance] from Derives.allE (Fin.last n) h
 
 theorem forall_specialization {n} {Γ : Context n} (p : Formula (n+1)) (t : Fin n) :
     Derives Γ ((Formula.all p).imp (p.instantiate t)) := .impI (.allE t (.hyp (Or.inl rfl)))

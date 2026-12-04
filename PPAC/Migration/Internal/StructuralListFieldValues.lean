@@ -28,9 +28,7 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y z : Fi
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ T) U
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw T) U
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
-  have hT2 : Derives Δ ((iteration false w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc).conj
-      (step true w.castSucc.castSucc (Fin.last m).castSucc y.castSucc.castSucc)) := by
-    simpa only [T, Formula.raise, Formula.rename, iteration_rename, step_rename] using under hT U
+  carry_facts Δ via (under · U) with [hT ⇒ hT2 normalize [T, Formula.raise, Formula.rename, iteration_rename, step_rename]]
   have hU : Derives Δ U := .hyp (Or.inl rfl)
   have heq := StructuralListIterationTransport.unique hZ2 false _ _ _ _ _ hw2 (under (under hi T) U) (.conjL hT2) (.conjL hU)
   have hStep := StructuralListIterationTransport.step_input_subst true _ _ _ _ heq (.conjR hT2)
@@ -47,11 +45,9 @@ theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i : 
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 Y
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 Y
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
-  have hT2 : Derives Δ (iteration false w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc) := by
-    simpa only [T, Formula.raise, iteration_rename] using under hT Y
+  carry_facts Δ via (under · Y) with [hT ⇒ hT2 normalize [T, Formula.raise, iteration_rename]]
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
   have hnat := StructuralListProjection.range_point hZ2 true _ _ _ hw2 hY
   have hf := intro_field _ _ _ _ _ hT2 hY
-  have hout := intro_exists _ _ _ _ hnat hf
-  simpa only [Formula.raise, existsField_rename] using hout
+  close_raised [existsField_rename] from intro_exists _ _ _ _ hnat hf
 end PPAC.Migration.Internal.StructuralListFieldValues

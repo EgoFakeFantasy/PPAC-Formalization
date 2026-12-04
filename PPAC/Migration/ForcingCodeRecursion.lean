@@ -206,20 +206,19 @@ private theorem value_history_subst {k m} {Γ : Context m} (φ : ForcingAtomCode
 theorem evaluation_uniqueFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
     (w z f j n v u : Fin m) (hn : Derives Γ (OrdinalSyntax.ordinal n))
     (hv : Derives Γ (evaluationFor φ R H w z f j n v)) (hu : Derives Γ (evaluationFor φ R H w z f j n u)) : Derives Γ (.equal v u) := by
-  obtain_object hG : G := (graphFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) n.castSucc).conj (valueFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc (Fin.last m) v.castSucc)
-    from hv in Δ : Γ
+  obtain_object hG : G from hv in Δ : Γ
   have hu1 := of_eq (evaluation_renameFor φ R H w z f j n u Fin.castSucc) (under hu G)
-  let T := (graphFor φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc (Fin.last (m+1)) n.castSucc.castSucc).conj
-    (valueFor φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1)) u.castSucc.castSucc)
+  let T := (raised_coords% (graphFor φ R H) 2 (w z f j) (Fin.last (m+1)) n.castSucc.castSucc).conj
+    (raised_coords% (valueFor φ R H) 2 (w z f j n) (Fin.last (m+1)) u.castSucc.castSucc)
   let Ξ := Context.add T (Context.image Formula.raise Δ)
   apply Derives.exE (p := T) hu1
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
-  have hG2 : Derives Ξ ((graphFor φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc).conj (valueFor φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc v.castSucc.castSucc)) :=
+  have hG2 : Derives Ξ ((raised_coords% (graphFor φ R H) 2 (w z f j) (Fin.last m).castSucc n.castSucc.castSucc).conj (raised_coords% (valueFor φ R H) 2 (w z f j n) (Fin.last m).castSucc v.castSucc.castSucc)) :=
     of_eq (by simp only [G, Formula.rename, graph_renameFor, value_renameFor]) (under hG T)
   have hn2 : Derives Ξ (OrdinalSyntax.ordinal n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, OrdinalSyntax.ordinal_rename]) (under (under hn G) T)
   have he := graph_uniqueFor φ (ZFContext.under (ZFContext.under hZ G) T) R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc
     (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc hn2 (.conjL hG2) (.conjL hT)
-  have hv2 := value_history_subst φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) v.castSucc.castSucc he (.conjR hG2)
+  have hv2 := raised_coords% (value_history_subst φ R H) 2 (w z f j n) (Fin.last m).castSucc (Fin.last (m+1)) v.castSucc.castSucc he (.conjR hG2)
   exact unique_valueFor φ (ZFContext.under (ZFContext.under hZ G) T) R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc
     n.castSucc.castSucc (Fin.last (m+1)) v.castSucc.castSucc u.castSucc.castSucc hv2 (.conjR hT)
 
@@ -249,8 +248,7 @@ theorem edge_evaluationFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Template
 theorem evaluation_edgeFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
     (w z f j g d n v : Fin m) (hd : Derives Γ (OrdinalSyntax.ordinal d)) (hn : Derives Γ (.mem n d))
     (hg : Derives Γ (graphFor φ R H w z f j g d)) (hv : Derives Γ (evaluationFor φ R H w z f j n v)) : Derives Γ (GraphSyntax.edge g n v) := by
-  obtain_object hT : T := GraphSyntax.edge g.castSucc n.castSucc (Fin.last m)
-    from (GraphProperties.output_exists g d n (.conjL hg) hn) in Δ : Γ
+  obtain_object hT : T from (GraphProperties.output_exists g d n (.conjL hg) hn) in Δ : Γ
   have hd1 := of_eq (OrdinalSyntax.ordinal_rename d Fin.castSucc) (under hd T)
   have hg1 := of_eq (graph_renameFor φ R H w z f j g d Fin.castSucc) (under hg T)
   have hv1 := of_eq (evaluation_renameFor φ R H w z f j n v Fin.castSucc) (under hv T)

@@ -24,12 +24,8 @@ theorem fresh {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w depth D R S a
   have hf := AbstractTopVariablePoint.remove_scope hi (SyntaxCodedMixedBinderFields.zero_iff hZ w R S a b c e A C K H U V i n q hw hl hU hV hh)
   exact SyntaxTypeLocalTransfer.iff_trans hv (.conjI (.conjR hf) (.conjL hf))
 
-theorem bound_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P D R S a b c e A C K H U V z n i j x X t q : Fin m)
-    (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
-    (hD : Derives Γ (successor D depth))
-    (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a b c e A C K H))
-    (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U)) (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w e V))
-    (hHead : Derives Γ (SyntaxMixedImageHead.head w C e z n))
+source_theorem bound_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P D R S a b c e A C K H U V z n i j x X t q : Fin m)
+    (hw : Derives Γ (omega w)) ⟪abstractLiftedFrameColumns⟫
     (hi : Derives Γ (.mem i A)) (hj : Derives Γ (.mem j a)) (hij : Derives Γ (successor i j))
     (hx : Derives Γ (SyntaxVariableSyntax.code true w j x)) (hX : Derives Γ (SyntaxVariableSyntax.code true w i X))
     (ht : Derives Γ (StructuralListFieldSyntax.field w R j t)) :
@@ -40,12 +36,8 @@ theorem bound_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth
   have hf := AbstractTopVariablePoint.remove_scope hi (SyntaxCodedMixedBinderFields.bound_iff hZ w R S a b c e A C K H U V z n i j t q hw hl hU hV hHead hj hij ht)
   exact SyntaxTypeLocalTransfer.iff_trans hv (.conjI (.conjR hf) (.conjL hf))
 
-theorem free_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P D R S a b c e A C K H U V z n i X t q : Fin m)
-    (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
-    (hD : Derives Γ (successor D depth))
-    (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a b c e A C K H))
-    (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U)) (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w e V))
-    (hHead : Derives Γ (SyntaxMixedImageHead.head w C e z n))
+source_theorem free_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P D R S a b c e A C K H U V z n i X t q : Fin m)
+    (hw : Derives Γ (omega w)) ⟪abstractLiftedFrameColumns⟫
     (hi : Derives Γ (.mem i b)) (hX : Derives Γ (SyntaxVariableSyntax.code false w i X))
     (ht : Derives Γ (StructuralListFieldSyntax.field w S i t)) :
     Derives Γ ((freeValue w D i q).iff (StructuralListFieldSyntax.field w H i q)) := by

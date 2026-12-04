@@ -109,14 +109,11 @@ model_theorem exists_valid (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨_,_,_,_,_,_,_,_,_,_,_,hCbound,_,_,_,_,_⟩ := hCopy
     exact fun p hp => hCbound p (hMissed x cx hx hcx hxe hxt p hp)
 
-project_model context {m} (D mul K E H C F s floor t exit ht he c) ↔ Context
-  atom_rules []
-  using [source_encoding, source_edge, ConstructionProbeCostSupremum.cap]
+infer_project_model context {m} (D mul K E H C F s floor t exit ht he c) ↔ Context
 
 def choice {m : Nat} (w Q four D mul K E H C F s offset delta bound : Fin m) : Project.Formula 1 m :=
   project_from Choice {m} (w Q four D mul K E H C F s offset delta bound) atom_rules [Recipe ↦ (model_args% ConstructionProbeIntervalsSyntax.recipe)]
 
-certify_project_model choice {m} (w Q four D mul K E H C F s offset delta bound) ↔ Choice hM
-  using [context, ConstructionProbeIntervalsSyntax.recipe]
+infer_project_contract choice {m} (w Q four D mul K E H C F s offset delta bound) ↔ Choice hM
 
 end PPAC.Migration.ConstructionProbeIntervalChoices

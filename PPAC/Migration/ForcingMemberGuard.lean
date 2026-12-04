@@ -28,8 +28,7 @@ private theorem identity_converted_field {m} {Γ : Context m} (hZ : ZFContext.Ev
   have hdiag := SyntaxIdentityCode.at_graph hZ2 (old 2 w) (old 2 f) (old 2 I) (slot 2 0) hI2 (.conjL hE)
   have hedge := Derives.impE (.conjR (SyntaxMixedImageCodeFields.edges (old 2 w) (slot 2 1) (old 2 f) (old 2 a) (old 2 f) (old 2 S) (old 2 i) (old 2 Y) (.conjR (.conjR hE)))) (.conjI hi2 hY2)
   have hv := Derives.impE (.conjL (SyntaxVariableImageGraph.edge_iff hZ2 false (old 2 w) (slot 2 0) (old 2 f) (old 2 a) (old 2 f) (slot 2 1) (old 2 i) (old 2 Y) (.conjL (.conjR hE)))) hedge
-  obtain_object hB : B := SyntaxVariableImageSyntax.body false (old 2 w) (slot 2 0) (old 2 a) (old 2 f) (old 2 i) (old 2 Y)
-    from hv in Ξ : Δ
+  obtain_object hB : B from hv in Ξ : Δ
   have hd3 := of_eq (SyntaxRenameTermIdentity.diagonal_rename (slot 2 0) Fin.castSucc) (under hdiag B)
   have heq := SyntaxRenameTermIdentity.diagonal_at (slot 2 0).castSucc (old 2 i).castSucc (Fin.last (m+2)) hd3 (.conjL hB)
   exact of_eq (by simp only [Formula.raise, SyntaxVariableSyntax.code_rename])

@@ -33,11 +33,8 @@ theorem related_trans {n D mul P p q r : M.Carrier .set} (hL : Valid n D mul P)
   obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
   exact ⟨i,x,k,z,hp,hr,hL.2.2 i x j y k z hxy hyz⟩
 
-project_model related {m} (n D mul P p q) ↔ Related
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0])),
-    CopyRel ↦ (model_args% rel)]
-  using [kuratowski_code, rel]
+infer_project_model related {m} (n D mul P p q) ↔ Related
+  atom_rules [CopyRel ↦ (model_args% rel)]
 
 def Class (n D mul P C p c : M.Carrier .set) : Prop := ∀ q,
   (Project.FirstOrderSemantics.reduct M).mem q c ↔
@@ -47,8 +44,7 @@ def eqClass {m : Nat} (n D mul P C p c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound C.succ)) (related n.succ D.succ mul.succ P.succ p.succ 0)))
 
-certify_project_model eqClass {m} (n D mul P C p c) ↔ Class
-  using [object_iff, related]
+infer_project_contract eqClass {m} (n D mul P C p c) ↔ Class
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) (n D mul P C p : M.Carrier .set) :
     ∃ c, Class n D mul P C p c := by
@@ -138,8 +134,7 @@ theorem related_codes_iff {n D mul P p q i x j y : M.Carrier .set}
     Related n D mul P p q ↔ CopyRel n D mul P i x j y := by
   constructor
   · rintro ⟨i',x',j',y',hp',hq',h⟩
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
+    identify_pair_codes [hp hp', hq hq']
     exact h
   · exact fun h => ⟨i,x,j,y,hp,hq,h⟩
 
@@ -190,14 +185,12 @@ def copies {m : Nat} (n D mul P C L : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound L.succ)) (.existsE (.conj (.mem (.bound 0) (.bound C.succ.succ))
     (eqClass n.succ.succ D.succ.succ mul.succ.succ P.succ.succ C.succ.succ 0 1)))))
 
-certify_project_model copies {m} (n D mul P C L) ↔ Copies
-  using [object_iff, eqClass]
+infer_project_contract copies {m} (n D mul P C L) ↔ Copies
 
 def projectionGraph {m : Nat} (n D mul P C projection : Fin m) : Project.Formula 1 m :=
   project_from Projection {m} (n D mul P C projection) atom_rules [Class ↦ (model_args% eqClass)]
 
-certify_project_model projectionGraph {m} (n D mul P C projection) ↔ Projection
-  using [object_iff, source_encoding, source_edge, eqClass]
+infer_project_contract projectionGraph {m} (n D mul P C projection) ↔ Projection
 
 def equalityLaw {m : Nat} (n D mul P projection : Fin m) : Project.Formula 1 m :=
   project_from EqualityLaw {m} (n D mul P projection) atom_rules []

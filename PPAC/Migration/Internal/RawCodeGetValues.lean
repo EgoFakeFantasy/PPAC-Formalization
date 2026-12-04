@@ -16,11 +16,9 @@ theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i : 
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 Y
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 Y
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
-  have hT2 : Derives Δ (iteration false w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc) := by
-    simpa only [T, Formula.raise, iteration_rename] using under hT Y
+  carry_facts Δ via (under · Y) with [hT ⇒ hT2 normalize [T, Formula.raise, iteration_rename]]
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
   have hnat := RawCodeProjection.range_point hZ2 true _ _ _ hw2 hY
   have hf := intro_get _ _ _ _ _ hT2 hY
-  have hout := intro_exists _ _ _ _ hnat hf
-  simpa only [Formula.raise, existsGet_rename] using hout
+  close_raised [existsGet_rename] from intro_exists _ _ _ _ hnat hf
 end PPAC.Migration.Internal.RawCodeGetValues

@@ -42,10 +42,8 @@ theorem compatible_from_actual {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z b A P R S : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w z b A P R S)) :
     Derives Γ (compatible bound w z P A b R S) := by
-  assume_object [3] G : (Formula.mem (slot 3 0) (SyntaxTermSyntax.limit bound (old 3 A) (old 3 b))).conj
-    (SyntaxVariableSyntax.code bound (old 3 w) (slot 3 0) (slot 3 1)) in_context Δ := (raisedContext 3 Γ)
+  assume_object [3] G in_context Δ with_fact hG
   move_facts (HornBinderRules.under_body 3 · G) with [hw => hw3, hz => hz3 : empty_rename, he => he3]
-  have hG : Derives Δ G := .hyp (Or.inl rfl)
   exact numeric_field_iff (HornBinderRules.zf_body 3 hZ G) bound (old 3 w) (old 3 z) (old 3 b) (old 3 A) (old 3 P) (old 3 R) (old 3 S)
     (slot 3 0) (slot 3 1) (slot 3 2) hw3 hz3 he3 (.conjL hG) (.conjR hG)
 

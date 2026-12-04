@@ -70,14 +70,12 @@ theorem bound_shifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R i
   have h3 := HornRowFields.field_graph hZ 1 boundAbstractFields w r env xs 3 hw hn hg hc
   have h4 := HornRowFields.field_graph hZ 1 boundAbstractFields w r env xs 4 hw hn hg hc
   have hi := AbstractVariableIndex.index_graph hZ true (.var 2) w idx (xs 3) env hw hn h3 hv
-  obtain_object B := successor (Fin.last m) idx.castSucc
-    from (InsertExistence.exists_insert idx idx (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
+  obtain_object hB : B from (InsertExistence.exists_insert idx idx (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename, hi => hi1 : graph_rename,
     h4 => h41 : graph_rename]
   have hd1 : Derives Δ (.equal (env 0).castSucc (xs 1).castSucc) := under (eq_symm (.conjR h1)) B
   have hgs1 := of_eq (HornRuleSyntax.guards_rename boundAbstract.guards w env Fin.castSucc) (under (.conjL (.conjR hm)) B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hse := FreeWeakenValueSyntax.successor_input_subst _ _ _ (.conjR hi1) hB
   have hguard := Derives.impE (.conjL (OriginalAbstractPositive.bound_abstract_guard_iff hZ1 _ _ _ hw1 hn1 hse)) hgs1
   have hdepth := mem_subst hd1 hguard

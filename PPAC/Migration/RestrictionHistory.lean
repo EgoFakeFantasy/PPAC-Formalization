@@ -11,12 +11,8 @@ theorem through {m} {Γ : Context m} (h g f b x : Fin m)
     Derives Γ (restrict h g x) := by
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
-  have hs' : Derives Δ (subset x.castSucc b.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using Derives.rename Fin.castSucc hs
-  have hg' : Derives Δ (restrict g.castSucc f.castSucc b.castSucc) := by
-    simpa only [Formula.raise, restrict_rename] using Derives.rename Fin.castSucc hg
-  have hh' : Derives Δ (restrict h.castSucc f.castSucc x.castSucc) := by
-    simpa only [Formula.raise, restrict_rename] using Derives.rename Fin.castSucc hh
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [hs ⇒ hs' normalize [Formula.raise, subset_rename],
+    hg ⇒ hg' normalize [Formula.raise, restrict_rename], hh ⇒ hh' normalize [Formula.raise, restrict_rename]]
   have hgm := restrict_at g.castSucc f.castSucc b.castSucc (Fin.last m) hg'
   have hhm := restrict_at h.castSucc f.castSucc x.castSucc (Fin.last m) hh'
   apply Derives.conjI

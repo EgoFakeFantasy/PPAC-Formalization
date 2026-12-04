@@ -47,32 +47,24 @@ private theorem successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k :
 theorem shift_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c r : Fin m)
     (ha : Derives Γ (SyntaxNumeralSyntax.numeral n a)) (hr : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w a c r))
     (j : Fin n) : Derives Γ (value j.val (j.val+1) r) := by
-  assume_object [2] B : (SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc).conj
-    (SyntaxNumeralSyntax.numeral (j.val+1) (Fin.last (m+1)))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] B in_context Δ with_fact hB
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
-  have ha2 : Derives Δ (SyntaxNumeralSyntax.numeral n a.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise,SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha B)
-  have hr2 : Derives Δ (SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc r.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise,SyntaxFreeShiftSyntax.shiftMap_rename]) (SyntaxRenameBinders.under_2 hr B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [ha ⇒ ha2 normalize [Formula.raise,SyntaxNumeralSyntax.numeral_rename] ,
+    hr ⇒ hr2 normalize [Formula.raise,SyntaxFreeShiftSyntax.shiftMap_rename]]
   exact .impE (.conjR (SyntaxFreeShiftGraph.edge_iff _ _ _ _ (SyntaxFreeShiftGraph.to_graph _ _ _ _ hr2)))
     (.conjI (member hZ2 j _ _ ha2 (.conjL hB)) (successor hZ2 j.val _ _ (.conjL hB) (.conjR hB)))
 
 private theorem double_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b c r : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (SyntaxNumeralSyntax.numeral n a)) (hr : Derives Γ (SchemaDoubleShiftSyntax.map w a b c r))
     (j : Fin n) : Derives Γ (value j.val (j.val+2) r) := by
-  assume_object [2] B : (SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc).conj
-    (SyntaxNumeralSyntax.numeral (j.val+2) (Fin.last (m+1)))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] B in_context Δ with_fact hB
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
   have ha2 : Derives Δ (SyntaxNumeralSyntax.numeral n a.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise,SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha B)
-  have hr2 : Derives Δ (SchemaDoubleShiftSyntax.map w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc r.castSucc.castSucc) :=
+  have hr2 : Derives Δ (raised_coords% SchemaDoubleShiftSyntax.map 2 (w a b c r)) :=
     of_eq (by simp only [Formula.raise,SchemaDoubleShiftSyntax.map_rename]) (SyntaxRenameBinders.under_2 hr B)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise,omega_rename]) (SyntaxRenameBinders.under_2 hw B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   let P := (Source.Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
     (SyntaxNumeralSyntax.numeral (j.val+1) (Fin.last (m+2)))
   let Ξ := Context.add P (Context.image Formula.raise Δ)
@@ -98,29 +90,18 @@ private theorem lift_value {m n p} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (value j.val (YesMetaZFC.SetTheory.BoundEmbedding.lift f j).val g) := by
   refine Fin.cases ?_ (fun j => ?_) j
   · change Derives Γ (value 0 0 g)
-    assume_object [2] B : (SyntaxNumeralSyntax.numeral 0 (Fin.last m).castSucc).conj
-      (SyntaxNumeralSyntax.numeral 0 (Fin.last (m+1)))
-      in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+    assume_object [2] B in_context Δ with_fact hB
     have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,omega_rename]) (SyntaxRenameBinders.under_2 hw B)
-    have hh2 : Derives Δ (SyntaxIndexLiftSyntax.lifted w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc u.castSucc.castSucc v.castSucc.castSucc g.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,SyntaxIndexLiftSyntax.lifted_rename]) (SyntaxRenameBinders.under_2 hh B)
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
+    carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise,omega_rename] ,
+      hh ⇒ hh2 normalize [Formula.raise,SyntaxIndexLiftSyntax.lifted_rename]]
     exact .impE (.conjR (SyntaxIndexLiftEdges.zero_iff hZ2 _ _ _ _ _ _ _ _ _ hw2 hh2 (.conjL hB))) (.conjR hB)
   · change Derives Γ (value (j.val+1) ((f j).val+1) g)
-    assume_object [2] B : (SyntaxNumeralSyntax.numeral (j.val+1) (Fin.last m).castSucc).conj
-      (SyntaxNumeralSyntax.numeral ((f j).val+1) (Fin.last (m+1)))
-      in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ)) with_fact hB
+    assume_object [2] B in_context Δ with_fact hB
     have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,omega_rename]) (SyntaxRenameBinders.under_2 hw B)
-    have ha2 : Derives Δ (SyntaxNumeralSyntax.numeral n a.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha B)
-    have hh2 : Derives Δ (SyntaxIndexLiftSyntax.lifted w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc u.castSucc.castSucc v.castSucc.castSucc g.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,SyntaxIndexLiftSyntax.lifted_rename]) (SyntaxRenameBinders.under_2 hh B)
-    have hp2 : Derives Δ (value j.val (f j).val r.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,value_rename]) (SyntaxRenameBinders.under_2 (hp j) B)
+    carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise,omega_rename] ,
+      ha ⇒ ha2 normalize [Formula.raise,SyntaxNumeralSyntax.numeral_rename] ,
+      hh ⇒ hh2 normalize [Formula.raise,SyntaxIndexLiftSyntax.lifted_rename] ,
+      (hp j) ⇒ hp2 normalize [Formula.raise,value_rename]]
     let X := (SyntaxNumeralSyntax.numeral j.val (Fin.last (m+2))).conj
       (OmegaSyntax.successor (Fin.last m).castSucc.castSucc (Fin.last (m+2)))
     let Ξ := Context.add X (Context.image Formula.raise Δ)
@@ -134,21 +115,14 @@ private theorem lift_value {m n p} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply SyntaxNumeralSyntax.eliminate_succ (f j).val (Fin.last (m+1)).castSucc _ hy3
     have hY : Derives Ω Y := .hyp (Or.inl rfl)
     have hZ4 := ZFContext.under (ZFContext.under hZ2 X) Y
-    have hw4 : Derives Ω (omega w.castSucc.castSucc.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,omega_rename]) (under (under hw2 X) Y)
-    have ha4 : Derives Ω (SyntaxNumeralSyntax.numeral n a.castSucc.castSucc.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,SyntaxNumeralSyntax.numeral_rename]) (under (under ha2 X) Y)
-    have hh4 : Derives Ω (SyntaxIndexLiftSyntax.lifted w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc u.castSucc.castSucc.castSucc.castSucc v.castSucc.castSucc.castSucc.castSucc g.castSucc.castSucc.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,SyntaxIndexLiftSyntax.lifted_rename]) (under (under hh2 X) Y)
-    have hp4 : Derives Ω (value j.val (f j).val r.castSucc.castSucc.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,value_rename]) (under (under hp2 X) Y)
-    have hX4 : Derives Ω ((SyntaxNumeralSyntax.numeral j.val (Fin.last (m+2)).castSucc).conj
-        (OmegaSyntax.successor (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc)) :=
-      of_eq (by simp only [X,Formula.raise,Formula.rename,SyntaxNumeralSyntax.numeral_rename,successor_rename]) (under hX Y)
+    carry_facts Ω via (under · Y) with [(under hw2 X) ⇒ hw4 normalize [Formula.raise,omega_rename] ,
+      (under ha2 X) ⇒ ha4 normalize [Formula.raise,SyntaxNumeralSyntax.numeral_rename] ,
+      (under hh2 X) ⇒ hh4 normalize [Formula.raise,SyntaxIndexLiftSyntax.lifted_rename] ,
+      (under hp2 X) ⇒ hp4 normalize [Formula.raise,value_rename] ,
+      hX ⇒ hX4 normalize [X,Formula.raise,Formula.rename,SyntaxNumeralSyntax.numeral_rename,successor_rename]]
     have hedge := value_at _ _ _ _ _ hp4 (.conjL hX4) (.conjL hY)
-    have ho := Derives.impE (.conjR (SyntaxIndexLiftEdges.successor_iff hZ4 _ _ _ _ _ _ _ _ _ _ _ hw4 hh4
+    close_raised [edge_rename] using Derives.impE (.conjR (SyntaxIndexLiftEdges.successor_iff hZ4 _ _ _ _ _ _ _ _ _ _ _ hw4 hh4
       (member hZ4 j _ _ ha4 (.conjL hX4)) (.conjR hX4) (.conjR hY))) hedge
-    exact of_eq (by simp only [Formula.raise,edge_rename]) ho
 
 private def single (n : Nat) : Fin n → Fin (n+1) := fun j => ⟨j.val+1,by omega⟩
 private def double (n : Nat) : Fin n → Fin (n+2) := fun j => ⟨j.val+2,by omega⟩

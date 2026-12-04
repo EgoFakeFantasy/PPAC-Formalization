@@ -10,10 +10,8 @@ theorem zero_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hz : Derives Γ (empty z)) : Derives Γ (iterate tag w a z a) := by
   have hzW := OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic hZ).base.extensionality hw hz
   have hy := SyntaxUnaryIterationCore.exists_iteration hZ tag w a z hw ha hzW
-  obtain_object Y := (Formula.mem (Fin.last m) w.castSucc).conj (iterate tag w.castSucc a.castSucc z.castSucc (Fin.last m))
-    from hy in Ξ : Γ
+  obtain_object hY : Y from hy in Ξ : Γ
   have hzY := of_eq (empty_rename z Fin.castSucc) (under hz Y)
-  have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have heq := NaturalRecursionLaws.evaluation_zero (SyntaxUnaryIterationStep.matrix tag) (params w.castSucc)
     w.castSucc a.castSucc z.castSucc (Fin.last m) hzY (.conjR hY)
   exact of_eq (by simp only [Formula.raise, iterate_rename])
@@ -47,12 +45,10 @@ theorem successor_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ta
     (hz : Derives Γ (SyntaxNodeSyntax.constructor 1 tag w (fun _ => y) z)) : Derives Γ (iterate tag w a s z) := by
   have hsW := OmegaStructureAlgebra.successor_member w s n (ZFContext.arithmetic hZ).base.extensionality hw hn hs
   have ht := SyntaxUnaryIterationCore.exists_iteration hZ tag w a s hw ha hsW
-  obtain_object T := (Formula.mem (Fin.last m) w.castSucc).conj (iterate tag w.castSucc a.castSucc s.castSucc (Fin.last m))
-    from ht in Ξ : Γ
+  obtain_object hT : T from ht in Ξ : Γ
   have hZT := ZFContext.under hZ T
   move_facts (under · T) with [hw => hwT, hs => hsT : successor_rename, hy => hyT : iterate_rename,
     hz => hzT : SyntaxNodeSyntax.constructor_rename]
-  have hT : Derives Ξ T := .hyp (Or.inl rfl)
   have hty := successor_forward hZT tag w.castSucc a.castSucc n.castSucc s.castSucc y.castSucc (Fin.last m)
     hwT (under ha T) (under hn T) hsT hyT (.conjR hT)
   have heq := SyntaxConstructors.unique hZT 1 tag w.castSucc (fun _ => y.castSucc) (Fin.last m) z.castSucc hwT hty hzT

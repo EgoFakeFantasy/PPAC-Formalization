@@ -19,8 +19,6 @@ def Value (det g R delta n b v : M.Carrier .set) : Prop := ∃ t x y a,
     PureKuratowski.PairMember M x y g ∧ PureKuratowski.Code M a y b ∧ PureKuratowski.PairMember M a v R
 
 project_model value {m} (det g R delta n b v) ↔ Value
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
   using [interpretation_rule (KuratowskiZF.code_correct hM), source_encoding,
     closure_rule (PureKuratowskiProject.code), source_edge]
 
@@ -56,8 +54,6 @@ def Slice (alpha B det g R delta n F : M.Carrier .set) : Prop := MapsTo alpha B 
   PureKuratowski.PairMember M b v F ↔ (Project.FirstOrderSemantics.reduct M).mem b alpha ∧ Value det g R delta n b v
 
 project_model slice {m} (alpha B det g R delta n F) ↔ Slice
-  atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
   using [object_iff, interpretation_rule (value_semantics hM), source_encoding, closure_rule (value_freeClosed),
     source_edge, project_source_rule ForcingSupportSize.mapsTo]
 
@@ -95,8 +91,6 @@ def Sequence (w alpha B A det g R delta s : M.Carrier .set) : Prop := MapsTo w A
   PureKuratowski.PairMember M n F s ↔ (Project.FirstOrderSemantics.reduct M).mem n w ∧ Slice alpha B det g R delta n F
 
 project_model sequence {m} (w alpha B A det g R delta s) ↔ Sequence
-  atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
   using [object_iff, interpretation_rule (slice_semantics hM), source_encoding, closure_rule (slice_freeClosed),
     source_edge, project_source_rule ForcingSupportSize.mapsTo]
 
@@ -132,7 +126,6 @@ def At (w alpha B A det g R pr delta E : M.Carrier .set) : Prop := ∃ s,
   Sequence w alpha B A det g R delta s ∧ PureKuratowski.PairMember M s E pr
 
 project_model atFormula {m} (w alpha B A det g R pr delta E) ↔ At
-  atom_rules []
   using [interpretation_rule (sequence_semantics hM), source_encoding, closure_rule (sequence_freeClosed),
     source_edge]
 
@@ -140,9 +133,7 @@ def RawPattern (w N alpha B A Q det g R pr P : M.Carrier .set) : Prop := MapsTo 
   PureKuratowski.PairMember M delta E P ↔ (Project.FirstOrderSemantics.reduct M).mem delta N ∧ At w alpha B A det g R pr delta E
 
 project_model rawPattern {m} (w N alpha B A Q det g R pr P) ↔ RawPattern
-  atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
-    At ↦ (model_args% atFormula)]
+  atom_rules [At ↦ (model_args% atFormula)]
   using [object_iff, interpretation_rule (atFormula_semantics hM), source_encoding,
     closure_rule (atFormula_freeClosed), source_edge, project_source_rule ForcingSupportSize.mapsTo]
 

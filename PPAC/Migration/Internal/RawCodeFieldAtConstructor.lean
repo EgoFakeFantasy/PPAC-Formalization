@@ -30,8 +30,7 @@ theorem forest_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w
       have ht := SyntaxForests.range hZ1 k _ _ _ hw1 (.conjL (.conjR hB))
       have hz := RawCodeGetLaws.zero_iff hZ1 w.castSucc n.castSucc i.castSucc y.castSucc hw1 hi1
       have hc := RawCodeProjectionCanonical.on_cons_iff hZ1 true w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc y.castSucc hw1 (.conjL hB) ht (.conjR (.conjR hB))
-      have hout := iff_trans hz hc
-      simpa only [Formula.raise, Formula.iff, Formula.rename, RawCodeGetSyntax.get_rename, if_true] using hout
+      close_raised [Formula.iff, Formula.rename, RawCodeGetSyntax.get_rename, if_true] from iff_trans hz hc
     · intro hi
       let B := (Formula.mem (xs 0).castSucc w.castSucc).conj
         ((SyntaxForestSyntax.forest k w.castSucc (fun a => (xs a.succ).castSucc) (Fin.last m)).conj
@@ -57,8 +56,7 @@ theorem forest_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w
       have htail := RawCodeProjectionCanonical.value_cons hZ2 false _ _ _ _ hw2 (.conjL hB2) ht (.conjR (.conjR hB2))
       have hs := RawCodeGetLaws.successor_iff hZ2 w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc y.castSucc.castSucc hw2 hr (.conjR hI) htail
       have htread := ih hZ2 w.castSucc.castSucc (fun a => (xs a.succ).castSucc.castSucc) (Fin.last m).castSucc j (Fin.last (m+1)) y.castSucc.castSucc hw2 (.conjL (.conjR hB2)) (.conjL hI)
-      have hout := iff_trans hs htread
-      simpa only [Formula.raise, Formula.iff, Formula.rename, RawCodeGetSyntax.get_rename] using hout
+      close_raised [Formula.iff, Formula.rename, RawCodeGetSyntax.get_rename] from iff_trans hs htread
 
 theorem node_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w tag : Fin m) (xs : Fin k → Fin m)
     (n : Fin m) (j : Fin k) (i y : Fin m) (hw : Derives Γ (omega w))
@@ -73,8 +71,7 @@ theorem node_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w t
   have hp := SyntaxForests.range hZ1 k _ _ _ hw1 (.conjL (.conjR hB))
   have hf := RawCodeField.on_raw_iff hZ1 w.castSucc tag.castSucc (Fin.last m) n.castSucc i.castSucc y.castSucc hw1 (.conjL hB) hp (.conjR (.conjR hB))
   have hg := forest_at hZ1 k w.castSucc (fun a => (xs a).castSucc) (Fin.last m) j i.castSucc y.castSucc hw1 (.conjL (.conjR hB)) hi1
-  have hout := iff_trans hf hg
-  simpa only [Formula.raise, Formula.iff, Formula.rename, RawCodeFieldSyntax.field_rename] using hout
+  close_raised [Formula.iff, Formula.rename, RawCodeFieldSyntax.field_rename] from iff_trans hf hg
 
 theorem constructor_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m)
     (n : Fin m) (j : Fin k) (i y : Fin m) (hw : Derives Γ (omega w))

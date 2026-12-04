@@ -55,8 +55,7 @@ theorem trace_base (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨Schedule,last,history,Steps,Events,Roots,hpack,hchart,_,hL,_,hresult,_,_⟩ := hd
   obtain ⟨u,A,I,indexTop,default,oldSchedule,oldPlace,r,order,J',collapse,inverse,Schedule',Place,last',
     history',P,F',Steps',Events',Roots',L',hpack',hctx,hschedule,_,hrec,_,_,_,_,hrow,_⟩ := ht
-  obtain ⟨eJ,eS,el,eh,eF,eSteps,eEvents,eRoots,eL⟩ := ConstructionRoundSelection.pack_injective hpack hpack'
-  subst J' Schedule' last' history' F' Steps' Events' Roots' L'
+  identify_pack hpack hpack' subst [J', Schedule', last', history', F', Steps', Events', Roots', L']
   have hv := ConstructionTowerIterationValidity.recursive_valid hM hctx hrec (fun _ h => h)
   have hctxCopy := hctx
   obtain ⟨_,_,_,_,_,_,_,hz,_,hJ,_,_⟩ := hctxCopy
@@ -175,14 +174,11 @@ def base {m : Nat} (D fromBase zero Images : Fin m) : Project.Formula 1 m :=
   (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Images.succ zero.succ 0))
   (ProjectSyntax.encode id (ForcingSupportedNames.range D.succ fromBase.succ 0))))
 
-certify_project_model base {m} (D fromBase zero Images) ↔ Base
-  using [source_encoding, source_edge, project_source_rule ForcingSupportedNames.range]
+infer_project_contract base {m} (D fromBase zero Images) ↔ Base
 
 def realized {m : Nat} (history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images : Fin m) : Project.Formula 1 m :=
   project_from Realized {m} (history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images) atom_rules []
 
-certify_project_model realized {m} (history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images) ↔ Realized
-  using [project_shape_rule isSuccessor, ConstructionTowerHistory.field, source_encoding,
-    project_source_rule ForcingDiagramOrder.product, ConstructionActualBlocks.data, base]
+infer_project_contract realized {m} (history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images) ↔ Realized
 
 end PPAC.Migration.ConstructionBlockBoundary

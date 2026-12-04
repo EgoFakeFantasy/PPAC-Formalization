@@ -34,8 +34,7 @@ theorem successor_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h
   have hst : Derives Δ (step false w.castSucc n.castSucc t.castSucc) := .disjL (StructuralListProjection.selected_cons false _ _ _ _ (under hh T) (under ht T) hc1)
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have htail := StructuralListShift.shift_forward hZ1 false _ _ _ _ _ _ hw1 (under hr T) hs1 hst (.conjL hT)
-  have hout := intro_returned _ _ _ _ _ htail (.conjR hT)
-  simpa only [Formula.raise, returned_rename] using hout
+  close_raised [returned_rename] from intro_returned _ _ _ _ _ htail (.conjR hT)
 
 theorem successor_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n r s y : Fin m)
     (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
@@ -48,8 +47,7 @@ theorem successor_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   have hst : Derives Δ (step false w.castSucc n.castSucc t.castSucc) := .disjL (StructuralListProjection.selected_cons false _ _ _ _ (under hh T) (under ht T) hc1)
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have htail := StructuralListShift.shift_backward hZ1 false _ _ _ _ _ _ hw1 (under hr T) hs1 hst (.conjL hT)
-  have hout := intro_returned _ _ _ _ _ htail (.conjR hT)
-  simpa only [Formula.raise, returned_rename] using hout
+  close_raised [returned_rename] from intro_returned _ _ _ _ _ htail (.conjR hT)
 
 theorem successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n r s y : Fin m)
     (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))

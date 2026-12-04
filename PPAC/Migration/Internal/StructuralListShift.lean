@@ -32,8 +32,7 @@ theorem shift_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : 
     hy => hy1 : iteration_rename]
   have hZval : Derives Δ Z := .hyp (Or.inl rfl)
   have heq := shift_equal hZ1 head _ _ _ _ _ _ _ hw1 (under hr Z) hs1 hab1 hy1 hZval
-  have hout := value_subst head _ _ _ _ _ (eq_symm heq) hZval
-  simpa only [Formula.raise, iteration_rename] using hout
+  close_raised [iteration_rename] from value_subst head _ _ _ _ _ (eq_symm heq) hZval
 
 theorem shift_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w a b r s y : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
@@ -46,6 +45,5 @@ theorem shift_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head :
     hy => hy1 : iteration_rename]
   have hZval : Derives Δ Z := .hyp (Or.inl rfl)
   have heq := shift_equal hZ1 head _ _ _ _ _ _ _ hw1 (under hr Z) hs1 hab1 hZval hy1
-  have hout := value_subst head _ _ _ _ _ heq hZval
-  simpa only [Formula.raise, iteration_rename] using hout
+  close_raised [iteration_rename] from value_subst head _ _ _ _ _ heq hZval
 end PPAC.Migration.Internal.StructuralListShift

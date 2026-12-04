@@ -23,13 +23,12 @@ theorem row_restrict {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w p l f 
   have hjl := NaturalOrderBasic.below_successor _ _ _ hs3 hjp
   have ha := RestrictionEdges.restricted_edge _ _ _ _ _ hres3 (.conjL (.conjR hR)) hil
   have hb := RestrictionEdges.restricted_edge _ _ _ _ _ hres3 (.conjL (.conjR (.conjR hR))) hjl
-  have hout := intro_row _ _ _ _ _ _ (.conjL hR) ha hb (.conjR (.conjR (.conjR hR)))
-  simpa only [Formula.raise, row_rename] using hout
+  close_raised [row_rename] from intro_row _ _ _ _ _ _ (.conjL hR) ha hb (.conjR (.conjR (.conjR hR)))
 
 theorem links_restrict {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w p l f g : Fin m)
     (hw : Derives Γ (omega w)) (hp : Derives Γ (.mem p w)) (hs : Derives Γ (successor l p))
     (hl : Derives Γ (links w l f)) (hr : Derives Γ (RestrictionSyntax.restrict g f l)) : Derives Γ (links w p g) := by
-  assume_object [1] M : Formula.mem (Fin.last m) p.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ M
   move_facts (under · M) with [hw => hw1, hs => hs1 : successor_rename, hl => hl1 : links_rename,
     hr => hr1 : RestrictionSyntax.restrict_rename]
@@ -56,15 +55,13 @@ theorem exists_prefix_trace {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
   have hlinks := links_restrict hZ1 _ _ _ _ _ hw1 (under hp G) hs1 (links_at_trace _ _ _ _ _ _ _ ht1) hres
   have hnew := intro_trace _ _ _ _ _ _ _ (zero_at _ _ _ _ _ _ _ ht1) (nil_at _ _ _ _ _ _ _ ht1)
     (under hp G) hs1 (.conjL hG) hseed hlinks hlast
-  have hout := intro_existsTrace _ _ _ _ _ _ _ hnew
-  simpa only [Formula.raise, existsTrace_rename] using hout
+  close_raised [existsTrace_rename] from intro_existsTrace _ _ _ _ _ _ _ hnew
 theorem valid_prefix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e l d f n p a : Fin m)
     (hw : Derives Γ (omega w)) (hp : Derives Γ (.mem p w)) (hs : Derives Γ (successor l p))
     (ht : Derives Γ (trace w z e l d f n)) (ha : Derives Γ (edge f p a)) : Derives Γ (valid w a) := by
   have hg := exists_prefix_trace hZ w z e l d f n p a hw hp hs ht ha
   obtain_object [change] hG : G := trace w.castSucc z.castSucc e.castSucc p.castSucc l.castSucc (Fin.last m) a.castSucc
     from hg in Δ : Γ
-  have hout := intro_valid _ _ _ _ _ _ _ hG
-  simpa only [Formula.raise, valid_rename] using hout
+  close_raised [valid_rename] from intro_valid _ _ _ _ _ _ _ hG
 
 end PPAC.Migration.Internal.StructuralListTracePrefix

@@ -10,13 +10,13 @@ theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin 
   SeparatedState.exists_for hZ HornUniversalTraceSyntax.matrix (one w) w
 
 theorem subset {m} {Γ : Context m} (w V : Fin m) (hv : Derives Γ (value w V)) : Derives Γ (RestrictionSyntax.subset V w) := by
-  assume_object [1] M : Formula.mem (Fin.last m) V.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   have hv1 : Derives Δ (value w.castSucc V.castSucc) := of_eq (value_rename w V Fin.castSucc) (under hv M)
   exact .conjL (.impE (.conjL (value_at _ _ _ hv1)) (.hyp (Or.inl rfl)))
 
 theorem condition_natural {m} {Γ : Context m} (w r : Fin m)
     (hc : Derives Γ (HornLookupConditionSyntax.condition w r)) : Derives Γ (.mem r w) := by
-  obtain_object hB : B := HornLookupConditionSyntax.witness w.castSucc r.castSucc (Fin.last m) from hc in Δ : Γ
+  obtain_object hB : B from hc in Δ : Γ
   exact .impE (RestrictionSyntax.subset_at _ _ _ (.conjL hB)) (.conjL (.conjR hB))
 
 theorem member_iff {m} {Γ : Context m} (w V r : Fin m) (hv : Derives Γ (value w V)) :
@@ -32,10 +32,9 @@ theorem member_iff {m} {Γ : Context m} (w V r : Fin m) (hv : Derives Γ (value 
 theorem subtrace_included {m} {Γ : Context m} (w V R : Fin m) (hv : Derives Γ (value w V))
     (hs : Derives Γ (RestrictionSyntax.subset R w)) (hc : Derives Γ (HornLookupSoundSyntax.closed w R)) :
     Derives Γ (RestrictionSyntax.subset R V) := by
-  assume_object [1] M : Formula.mem (Fin.last m) R.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ with_fact hm
   move_facts (under · M) with [hv => hv1 : value_rename, hs => hs1 : RestrictionSyntax.subset_rename,
     hc => hc1 : HornLookupSoundSyntax.closed_rename]
-  have hm : Derives Δ M := .hyp (Or.inl rfl)
   have ht := HornLookupConditionSyntax.intro_condition w.castSucc (Fin.last m) R.castSucc (.conjI hs1 (.conjI hm hc1))
   exact .impE (.conjR (member_iff _ _ _ hv1)) ht
 

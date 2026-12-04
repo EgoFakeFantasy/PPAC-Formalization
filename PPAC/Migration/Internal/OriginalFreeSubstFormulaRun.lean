@@ -34,19 +34,17 @@ theorem from_list_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode 
     (hL : Derives Γ (SyntaxFreeSubstSyntax.termList w a c L))
     : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth L n q).iff (SyntaxFormulaFreeSubstSyntax.substituted w b a c L n q)) := by
   have hb := Derives.conjL (.conjR (FormulaCodeProperties.guards w n b a hn))
-  obtain_object B0 := SyntaxIdentityMapSyntax.identityCode w.castSucc b.castSucc (Fin.last m)
+  obtain_object hI : B0 := SyntaxIdentityMapSyntax.identityCode w.castSucc b.castSucc (Fin.last m)
     from (SyntaxIdentityCode.exists_code hZ w b hw hb) in Γ1 : Γ
   have hZ1 := ZFContext.under hZ B0
-  have hI : Derives Γ1 B0 := .hyp (Or.inl rfl)
   have hw1 : Derives Γ1 (omega (old 1 w)) := of_eq (by simp only [Formula.raise, omega_rename, old]) (under hw B0)
   have hm1 : Derives Γ1 (SyntaxNumeralSyntax.numeral 3 (old 1 mode)) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename, old]) (under hm B0)
   have hd1 : Derives Γ1 (OriginalTermTraceSyntax.metadata (old 1 w) (old 1 depth) (old 1 L)) := of_eq (by simp only [Formula.raise, OriginalTermTraceSyntax.metadata_rename, old]) (under hd B0)
   have hn1 : Derives Γ1 (FormulaCodeSyntax.formulaCode (old 1 w) (old 1 n) (old 1 b) (old 1 a)) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename, old]) (under hn B0)
   have hL1 : Derives Γ1 (SyntaxFreeSubstSyntax.termList (old 1 w) (old 1 a) (old 1 c) (old 1 L)) := of_eq (by simp only [Formula.raise, SyntaxFreeSubstSyntax.termList_rename, old]) (under hL B0)
-  obtain_object B1 := SyntaxFreeSubstSyntax.codeConversion (old 2 w) (old 2 a) (old 2 c) (old 2 L) (Fin.last (m+1))
+  obtain_object hJ : B1 := SyntaxFreeSubstSyntax.codeConversion (old 2 w) (old 2 a) (old 2 c) (old 2 L) (Fin.last (m+1))
     from (SyntaxFreeSubstCode.from_list hZ1 (old 1 w) (old 1 a) (old 1 c) (old 1 L) hw1 hL1) in Γ2 : Γ1
   have hZ2 := ZFContext.under hZ1 B1
-  have hJ : Derives Γ2 B1 := .hyp (Or.inl rfl)
   have hI2 : Derives Γ2 (SyntaxIdentityMapSyntax.identityCode (old 2 w) (old 2 b) (Fin.last m).castSucc) := of_eq (by simp only [B0, Formula.raise, SyntaxIdentityMapSyntax.identityCode_rename, old]) (under hI B1)
   have hw2 : Derives Γ2 (omega (old 2 w)) := of_eq (by simp only [Formula.raise, omega_rename, old]) (under hw1 B1)
   have hm2 : Derives Γ2 (SyntaxNumeralSyntax.numeral 3 (old 2 mode)) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename, old]) (under hm1 B1)
@@ -54,17 +52,15 @@ theorem from_list_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode 
   have hn2 : Derives Γ2 (FormulaCodeSyntax.formulaCode (old 2 w) (old 2 n) (old 2 b) (old 2 a)) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename, old]) (under hn1 B1)
   have hc2 := Derives.conjR (SyntaxMapCodeDecode.contexts (old 2 w) (old 2 a) (old 2 c) (Fin.last (m+1))
     (SyntaxFreeSubstCode.map_of_conversion (old 2 w) (old 2 a) (old 2 c) (old 2 L) (Fin.last (m+1)) hJ))
-  obtain_object B2 := IndexTermImageCodeSyntax.converted true (old 3 w) (Fin.last m).castSucc.castSucc (Fin.last (m+2)) (old 3 b) (old 3 b) (old 3 c)
-    from (FreeSubstImageCode.identity_image_exists hZ2 (old 2 w) (old 2 b) (old 2 c) (Fin.last m).castSucc hw2 hc2 hI2) in Γ3 : Γ2
+  obtain_object hR : B2 from (FreeSubstImageCode.identity_image_exists hZ2 (old 2 w) (old 2 b) (old 2 c) (Fin.last m).castSucc hw2 hc2 hI2) in Γ3 : Γ2
   have hZ3 := ZFContext.under hZ2 B2
-  have hR : Derives Γ3 B2 := .hyp (Or.inl rfl)
   have hI3 : Derives Γ3 (SyntaxIdentityMapSyntax.identityCode (old 3 w) (old 3 b) (Fin.last m).castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxIdentityMapSyntax.identityCode_rename, old]) (under hI2 B2)
   have hJ3 : Derives Γ3 (SyntaxFreeSubstSyntax.codeConversion (old 3 w) (old 3 a) (old 3 c) (old 3 L) (Fin.last (m+1)).castSucc) := of_eq (by simp only [B1, Formula.raise, SyntaxFreeSubstSyntax.codeConversion_rename, old]) (under hJ B2)
   have hw3 : Derives Γ3 (omega (old 3 w)) := of_eq (by simp only [Formula.raise, omega_rename, old]) (under hw2 B2)
   have hm3 : Derives Γ3 (SyntaxNumeralSyntax.numeral 3 (old 3 mode)) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename, old]) (under hm2 B2)
   have hd3 : Derives Γ3 (OriginalTermTraceSyntax.metadata (old 3 w) (old 3 depth) (old 3 L)) := of_eq (by simp only [Formula.raise, OriginalTermTraceSyntax.metadata_rename, old]) (under hd2 B2)
   have hn3 : Derives Γ3 (FormulaCodeSyntax.formulaCode (old 3 w) (old 3 n) (old 3 b) (old 3 a)) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename, old]) (under hn2 B2)
-  have ht := at_codes_iff hZ3 (old 3 w) (old 3 mode) (old 3 depth) (old 3 b) (old 3 a) (old 3 c) (old 3 L) (old 3 n) (old 3 q) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hw3 hm3 hd3 hn3 hI3 hJ3 hR
+  have ht := mapped_coords% (at_codes_iff hZ3) [old 3] (w mode depth b a c L n q) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hw3 hm3 hd3 hn3 hI3 hJ3 hR
   exact of_eq (by simp only [Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, SyntaxFormulaFreeSubstSyntax.substituted_rename, old]) ht
 
 theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth b a c L n q : Fin m)

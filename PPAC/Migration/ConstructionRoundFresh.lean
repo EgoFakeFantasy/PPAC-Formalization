@@ -25,11 +25,9 @@ def Completed (w D mul zero one request W G mark O base roots : M.Carrier .set) 
     ∀ i r x, PureKuratowski.PairMember M i r roots → ¬ PureKuratowski.PairMember M x r O
 
 
-project_model probeWitness {m} (w W G mark base a b node gen) ↔ ProbeWitness
+infer_project_model probeWitness {m} (w W G mark base a b node gen) ↔ ProbeWitness
   atom_rules [
     NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap)]
-  using [source_encoding, source_edge, ConstructionProbeMappedPathSyntax.nodeMap,
-    ConstructionPersistentProfiles.probeProfile]
 
 
 def completed {m : Nat} (w D mul zero one request W G mark O base roots : Fin m) : Project.Formula 1 m :=

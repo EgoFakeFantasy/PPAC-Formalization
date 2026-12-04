@@ -15,14 +15,10 @@ theorem total_fibers {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Eviden
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
   have hA' := OrdinalRecursionContext.rename hA Fin.castSucc
-  have ht' : Derives Δ (total p (paramsUp ρ)) := by
-    simpa only [Formula.raise, total_rename] using Derives.rename Fin.castSucc ht
-  have hdet' : Derives Δ (deterministic p (paramsUp ρ)) := by
-    simpa only [Formula.raise, deterministic_rename] using Derives.rename Fin.castSucc hdet
-  have ha' : Derives Δ (ordinal a.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using Derives.rename Fin.castSucc ha
-  have hpred' : Derives Δ (predecessors p (paramsUp ρ) a.castSucc) := by
-    simpa only [Formula.raise, predecessors_rename] using Derives.rename Fin.castSucc hpred
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [ht ⇒ ht' : (total p (paramsUp ρ)) by_simp [Formula.raise, total_rename],
+    hdet ⇒ hdet' : (deterministic p (paramsUp ρ)) by_simp [Formula.raise, deterministic_rename],
+    ha ⇒ ha' normalize [Formula.raise, ordinal_rename],
+    hpred ⇒ hpred' : (predecessors p (paramsUp ρ) a.castSucc) by_simp [Formula.raise, predecessors_rename]]
   assume_object M : Formula.mem (Fin.last m) a.castSucc in_context Ξ := Δ with_fact hx
   have hAx := OrdinalRecursionContext.add hA' M
   exact OrdinalRecursionSuccessorUnique.exists_unique_successor p (paramsUp ρ) (Fin.last m)

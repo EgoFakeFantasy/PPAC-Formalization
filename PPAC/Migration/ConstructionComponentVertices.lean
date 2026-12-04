@@ -179,22 +179,16 @@ theorem contraction_unique (hM : FirstOrder.Theory.Models M nativeZF)
       (index_mul hm hv hw hf) (index_mul hm hv hz hg),
     ConstructionIdealContraction.contract_unique hM hf.2.2 hg.2.2⟩
 
-project_model vertex {m} (D I mul q r a U) ↔ Vertex
-  atom_rules [
-    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1]))]
-  using [source_encoding, project_source_rule ForcingSupportSize.injection,
-    project_source_rule ForcingDiagramOrder.sub, ConstructionIdealProbes.coneIdeal]
+infer_project_model vertex {m} (D I mul q r a U) ↔ Vertex
 
 def arrow {m : Nat} (D mul r U s V n : Fin m) : Project.Formula 1 m :=
   project_from Arrow {m} (D mul r U s V n) atom_rules []
 
-certify_project_model arrow {m} (D mul r U s V n) ↔ Arrow
-  using [source_encoding, project_source_rule ForcingDiagramOrder.sub, ConstructionIdealContraction.contract]
+infer_project_contract arrow {m} (D mul r U s V n) ↔ Arrow
 
 def common {m : Nat} (D I mul q r U s V : Fin m) : Project.Formula 1 m :=
   project_from Common {m} (D I mul q r U s V) atom_rules []
 
-certify_project_model common {m} (D I mul q r U s V) ↔ Common
-  using [vertex, arrow]
+infer_project_contract common {m} (D I mul q r U s V) ↔ Common
 
 end PPAC.Migration.ConstructionComponentVertices

@@ -64,13 +64,11 @@ theorem condition_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
     (hq : Derives Γ (PureSyntaxTrace.argumentRow w (env 0) (env 1) (env 2) (env 4) q))
     (hcp : Derives Γ (PureSyntaxTrace.condition w p)) (hcq : Derives Γ (PureSyntaxTrace.condition w q)) :
     Derives Γ (PureSyntaxTrace.condition w r) := by
-  obtain_object B := PureSyntaxTraceMerge.pairWitness w.castSucc p.castSucc q.castSucc (Fin.last m)
-    from (PureSyntaxTraceMerge.two_conditions hZ w p q hcp hcq) in Δ : Γ
+  obtain_object hB : B from (PureSyntaxTraceMerge.two_conditions hZ w p q hcp hcq) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename, hk => hk1 : successor_rename, hc => hc1,
     hr => hr1 : PureSyntaxTrace.argumentRow_rename, hp => hp1 : PureSyntaxTrace.termRow_rename,
     hq => hq1 : PureSyntaxTrace.argumentRow_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hm := matrix_complete hZ1 _ _ _ _ _ _ _ _ hw1 hn1 hk1 hc1 hr1 hp1 hq1 (.conjL (.conjR (.conjR hB))) (.conjR (.conjR (.conjR hB)))
   have ha := application_complete hZ1 _ _ _ _ _ _ _ _ hw1 hn1 hk1 hc1 hr1 hp1 hq1 (.conjL (.conjR (.conjR hB))) (.conjR (.conjR (.conjR hB)))
   have hnat := HornExprRange.range hZ1 ObjectTermSyntax.consRule.head w.castSucc r.castSucc (fun i => (env i).castSucc) hw1 hn1 (.conjL hm)

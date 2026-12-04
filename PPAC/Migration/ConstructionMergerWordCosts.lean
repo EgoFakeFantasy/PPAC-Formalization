@@ -22,7 +22,6 @@ def Value (hM : FirstOrder.Theory.Models M nativeZF)
       PureKuratowski.PairMember M letter factor B ∧ ConstructionCutProduct.Value hM w Q room factor y
 
 project_model value {m} (w Q D S zero unit HL C B q y) ↔ Value hM
-  atom_rules []
   using [source_encoding, source_edge, ConstructionProbeRaw.old, ConstructionProbeRaw.cons,
     ConstructionCutDifference.value, ConstructionCutAddition.sumCut, ConstructionCutProduct.value]
 

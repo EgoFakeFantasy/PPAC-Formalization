@@ -28,8 +28,7 @@ theorem step_cut {m} {Γ : Context m} (w i x : Fin m)
   obtain_object [change] T := (Formula.mem (Fin.last m) i.castSucc).conj (successor (Fin.last m) x.castSucc)
     from ht in Γt : Γ
   move_facts (under · T) with [he => heT : closed_rename, hc => hcT : cut_rename]
-  have hxT : Derives Γt (universal x.castSucc) := by
-    simpa only [Formula.raise, universal_rename] using under (Derives.conjR hix) T
+  carry_facts Γt via (under · T) with [(Derives.conjR hix) ⇒ hxT normalize [Formula.raise, universal_rename]]
   have hT : Derives Γt T := .hyp (Or.inl rfl)
   have hu := successor_universal (Fin.last m) x.castSucc heT (.conjR hT) hxT
   have hw := Derives.impE (.conjR (cut_at w.castSucc i.castSucc (Fin.last m) hcT)) (.conjI (.conjL hT) hu)

@@ -53,22 +53,20 @@ private theorem available_from_induction {k m} {Γ : Context m} (φ : ForcingAto
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n g : Fin m)
     (hn : Derives Γ (OrdinalSyntax.ordinal n)) (hg : Derives Γ (ForcingCodeRecursion.graphFor φ R H w z f j g n))
     (hi : Derives Γ (curried φ R H w z f j n)) : Derives Γ (ForcingCodeStep.available w z f g n) := by
-  assume_object [2] T : (Formula.mem (Fin.last m).castSucc n.castSucc.castSucc).conj
-    (formulaCode w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) z.castSucc.castSucc)
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ)) with_fact hT
+  assume_object [2] T in_context Δ with_fact hT
   have hn2 : Derives Δ (OrdinalSyntax.ordinal n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, OrdinalSyntax.ordinal_rename]) (OrderedPairElimination.under_two hn T)
-  have hg2 : Derives Δ (ForcingCodeRecursion.graphFor φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc g.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, ForcingCodeRecursion.graph_renameFor]) (OrderedPairElimination.under_two hg T)
-  have hi2 : Derives Δ (curried φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, curried_rename]) (OrderedPairElimination.under_two hi T)
+  have hg2 : Derives Δ (raised_coords% (ForcingCodeRecursion.graphFor φ R H) 2 (w z f j g n)) := of_eq (by simp only [Formula.raise, ForcingCodeRecursion.graph_renameFor]) (OrderedPairElimination.under_two hg T)
+  have hi2 : Derives Δ (raised_coords% (curried φ R H) 2 (w z f j n)) := of_eq (by simp only [Formula.raise, curried_rename]) (OrderedPairElimination.under_two hi T)
   have hx := Derives.conjL (FormulaCodeProperties.guards w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) z.castSucc.castSucc (.conjR hT))
-  have hp := curried_at φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc hi2 hx (.conjL hT)
-  have he := property_at φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hp (.conjR hT)
-  let U := ForcingCodeRecursion.compiledFor φ R H w.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc j.castSucc.castSucc.castSucc
+  have hp := raised_coords% (curried_at φ R H) 2 (w z f j n) (Fin.last m).castSucc hi2 hx (.conjL hT)
+  have he := raised_coords% (property_at φ R H) 2 (w z f j) (Fin.last m).castSucc (Fin.last (m+1)) hp (.conjR hT)
+  let U := raised_coords% (ForcingCodeRecursion.compiledFor φ R H) 3 (w z f j)
     (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2))
   let Ξ := Context.add U (Context.image Formula.raise Δ)
   apply Derives.exE (p := U) he
   have hU : Derives Ξ U := .hyp (Or.inl rfl)
   have hn3 := of_eq (OrdinalSyntax.ordinal_rename n.castSucc.castSucc Fin.castSucc) (under hn2 U)
-  have hg3 := of_eq (ForcingCodeRecursion.graph_renameFor φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc g.castSucc.castSucc n.castSucc.castSucc Fin.castSucc) (under hg2 U)
+  have hg3 := of_eq (raised_coords% (ForcingCodeRecursion.graph_renameFor φ R H) 2 (w z f j g n) Fin.castSucc) (under hg2 U)
   have hx3 := under (.conjL hT) U
   have hr := ForcingCodeRecursion.compiled_to_readFor φ (ZFContext.under (ZFContext.under_two hZ T) U) R H
     w.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc j.castSucc.castSucc.castSucc g.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc
@@ -104,17 +102,16 @@ private theorem from_step {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates
     (hI : Inputs φ R H Γ w z f j g n v) (hA : Derives Γ (successor A a)) (hB : Derives Γ (successor B A)) (hC : Derives Γ (successor C B))
     (hQ : Derives Γ (ForcingCodeStep.stepFor φ R H w z f j a A B C g n Q)) : Derives Γ (existsCompiledFor φ R H w z f j a n) := by
   have ht := ForcingCodeStep.target_typeFor φ hZ R H w z f j a A B C g n Q hI.hw hI.hf hQ
-  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (ForcingCodeStep.state w.castSucc a.castSucc f.castSucc Q.castSucc (Fin.last m))
-    from (ForcingCodeStep.state_exists hZ w a f Q hI.hw ht) in Δ : Γ
+  obtain_object hT : T from (ForcingCodeStep.state_exists hZ w a f Q hI.hw ht) in Δ : Γ
   have hI1 := underInputs φ hI T
   move_facts (under · T) with [hA => hA1 : successor_rename, hB => hB1 : successor_rename,
     hC => hC1 : successor_rename, hQ => hQ1 : ForcingCodeStep.stepFor_rename]
-  have hr := ForcingCodeRecursion.intro_rowFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc g.castSucc (Fin.last m)
+  have hr := raised_coords% (ForcingCodeRecursion.intro_rowFor φ R H) 1 (w z f j n g) (Fin.last m)
     a.castSucc A.castSucc B.castSucc C.castSucc Q.castSucc (.conjR hT) hA1 hB1 hC1 hQ1
-  have hm := Derives.impE (.conjR (ForcingCodeRecursion.value_atFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc g.castSucc v.castSucc (Fin.last m) hI1.hv)) (.conjI (.conjL hT) hr)
-  have he := ForcingCodeRecursion.intro_evaluationFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc g.castSucc v.castSucc hI1.hg hI1.hv
-  have hc := ForcingCodeRecursion.intro_compiledFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc n.castSucc Q.castSucc v.castSucc (Fin.last m) he hm (.conjR hT)
-  have ho : Derives Δ (existsCompiledFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc n.castSucc) := by
+  have hm := Derives.impE (.conjR (raised_coords% (ForcingCodeRecursion.value_atFor φ R H) 1 (w z f j n g v) (Fin.last m) hI1.hv)) (.conjI (.conjL hT) hr)
+  have he := raised_coords% (ForcingCodeRecursion.intro_evaluationFor φ R H) 1 (w z f j n g v) hI1.hg hI1.hv
+  have hc := raised_coords% (ForcingCodeRecursion.intro_compiledFor φ R H) 1 (w z f j a n Q v) (Fin.last m) he hm (.conjR hT)
+  have ho : Derives Δ (raised_coords% (existsCompiledFor φ R H) 1 (w z f j a n)) := by
     apply Derives.exI Q.castSucc
     exact of_eq (by simp only [Formula.instantiate, ForcingCodeRecursion.compiled_renameFor, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc
   exact of_eq (existsCompiled_renameFor φ R H w z f j a n Fin.castSucc).symm ho
@@ -126,8 +123,7 @@ private theorem scope_stage3 {k m} {Γ : Context m} (φ : ForcingAtomCode.Templa
     (hB : Derives Γ (successor B A))
     (hC : Derives Γ (successor C B))
     : Derives Γ (existsCompiledFor φ R H w z f j a n) := by
-  obtain_object hT : T := ForcingCodeStep.stepFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc g.castSucc n.castSucc (Fin.last m)
-    from (ForcingCodeStep.totalFor φ hZ R H w z f j a A B C g n hI.hw hI.hz hI.hf hI.hj hA hB hC hI.ha hn) in Δ : Γ
+  obtain_object hT : T from (ForcingCodeStep.totalFor φ hZ R H w z f j a A B C g n hI.hw hI.hz hI.hf hI.hj hA hB hC hI.ha hn) in Δ : Γ
   move_facts (under · T) with [hA => hA1 : successor_rename, hB => hB1 : successor_rename,
     hC => hC1 : successor_rename]
   have ho := from_step φ (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc g.castSucc n.castSucc v.castSucc a.castSucc A.castSucc B.castSucc C.castSucc (Fin.last m) (underInputs φ hI T) hA1 hB1 hC1 hT
@@ -139,8 +135,7 @@ private theorem scope_stage2 {k m} {Γ : Context m} (φ : ForcingAtomCode.Templa
     (hA : Derives Γ (successor A a))
     (hB : Derives Γ (successor B A))
     : Derives Γ (existsCompiledFor φ R H w z f j a n) := by
-  obtain_object hT : T := successor (Fin.last m) B.castSucc
-    from (InsertExistence.exists_insert B B (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
+  obtain_object hT : T from (InsertExistence.exists_insert B B (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
   move_facts (under · T) with [hA => hA1 : successor_rename, hB => hB1 : successor_rename, hn => hn1]
   have ho := scope_stage3 φ (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc g.castSucc n.castSucc v.castSucc a.castSucc A.castSucc B.castSucc (Fin.last m) (underInputs φ hI T) hn1 hA1 hB1 hT
   exact of_eq (existsCompiled_renameFor φ R H w z f j a n Fin.castSucc).symm ho
@@ -150,8 +145,7 @@ private theorem scope_stage1 {k m} {Γ : Context m} (φ : ForcingAtomCode.Templa
     (hn : Derives Γ (formulaCode w n a z))
     (hA : Derives Γ (successor A a))
     : Derives Γ (existsCompiledFor φ R H w z f j a n) := by
-  obtain_object hT : T := successor (Fin.last m) A.castSucc
-    from (InsertExistence.exists_insert A A (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
+  obtain_object hT : T from (InsertExistence.exists_insert A A (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
   move_facts (under · T) with [hA => hA1 : successor_rename, hn => hn1]
   have ho := scope_stage2 φ (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc g.castSucc n.castSucc v.castSucc a.castSucc A.castSucc (Fin.last m) (underInputs φ hI T) hn1 hA1 hT
   exact of_eq (existsCompiled_renameFor φ R H w z f j a n Fin.castSucc).symm ho
@@ -160,8 +154,7 @@ private theorem scope_stage0 {k m} {Γ : Context m} (φ : ForcingAtomCode.Templa
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j g n v a : Fin m) (hI : Inputs φ R H Γ w z f j g n v)
     (hn : Derives Γ (formulaCode w n a z))
     : Derives Γ (existsCompiledFor φ R H w z f j a n) := by
-  obtain_object hT : T := successor (Fin.last m) a.castSucc
-    from (InsertExistence.exists_insert a a (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
+  obtain_object hT : T from (InsertExistence.exists_insert a a (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
   have hn1 := of_eq (formulaCode_rename w n a z Fin.castSucc) (under hn T)
   have ho := scope_stage1 φ (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc g.castSucc n.castSucc v.castSucc a.castSucc (Fin.last m) (underInputs φ hI T) hn1  hT
   exact of_eq (existsCompiled_renameFor φ R H w z f j a n Fin.castSucc).symm ho
@@ -172,9 +165,8 @@ private theorem property_from_below {k m} {Γ : Context m} (φ : ForcingAtomCode
     (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
     (hn : Derives Γ (.mem n w)) (hi : Derives Γ (curried φ R H w z f j n)) : Derives Γ (property φ R H w z f j n) := by
   have hno := NaturalOrderBasic.ordinal hZ w n hw hn
-  obtain_object hG : G := ForcingCodeRecursion.graphFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) n.castSucc
-    from (ForcingCodeRecursion.exists_graphFor φ hZ R H w z f j n hno) in Δ : Γ
-  obtain_object hV : V := ForcingCodeRecursion.valueFor φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+  obtain_object hG : G from (ForcingCodeRecursion.exists_graphFor φ hZ R H w z f j n hno) in Δ : Γ
+  obtain_object hV : V := raised_coords% (ForcingCodeRecursion.valueFor φ R H) 2 (w z f j n) (Fin.last m).castSucc (Fin.last (m+1))
     from (ForcingCodeRecursion.exists_valueFor φ (ZFContext.under hZ G) R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc (Fin.last m)) in Ξ : Δ
   have hG2 := of_eq (ForcingCodeRecursion.graph_renameFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) n.castSucc Fin.castSucc) (under hG V)
   have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw G) V)
@@ -182,11 +174,11 @@ private theorem property_from_below {k m} {Γ : Context m} (φ : ForcingAtomCode
   have hf2 : Derives Ξ (SyntaxNumeralSyntax.numeral (k+2) f.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under (under hf G) V)
   have hj2 : Derives Ξ (SyntaxNumeralSyntax.numeral (k+1) j.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under (under hj G) V)
   have hno2 : Derives Ξ (OrdinalSyntax.ordinal n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, OrdinalSyntax.ordinal_rename]) (under (under hno G) V)
-  have hi2 : Derives Ξ (curried φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, curried_rename]) (under (under hi G) V)
+  have hi2 : Derives Ξ (raised_coords% (curried φ R H) 2 (w z f j n)) := of_eq (by simp only [Formula.raise, curried_rename]) (under (under hi G) V)
   have hZ2 := ZFContext.under (ZFContext.under hZ G) V
-  have ha := available_from_induction φ hZ2 R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc hno2 hG2 hi2
+  have ha := raised_coords% (available_from_induction φ hZ2 R H) 2 (w z f j n) (Fin.last m).castSucc hno2 hG2 hi2
   have hI : Inputs φ R H Ξ w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (Fin.last (m+1)) := ⟨hw2,hz2,hf2,hj2,hG2,hV,ha⟩
-  have hp : Derives Ξ (property φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc n.castSucc.castSucc) := by
+  have hp : Derives Ξ (raised_coords% (property φ R H) 2 (w z f j n)) := by
     apply Derives.allI
     apply Derives.impI
     let T := formulaCode w.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last (m+2)) z.castSucc.castSucc.castSucc
@@ -207,8 +199,7 @@ private theorem progressive {k m} {Γ : Context m} (φ : ForcingAtomCode.Templat
     Derives Γ (BoundedInduction.progressive (propertyMatrix φ R H) (params w z f j) w) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, matrix_pred, paramsUp]
   assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
-  assume_object I : curried φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m)
-    in_context Δ := (Context.add M (Context.image Formula.raise Γ))
+  assume_object I in_context Δ
   have hZ1 := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (add (add (Derives.rename Fin.castSucc hw) M) I)
   have hz1 : Derives Δ (empty z.castSucc) := of_eq (empty_rename z Fin.castSucc) (add (add (Derives.rename Fin.castSucc hz) M) I)
@@ -251,10 +242,9 @@ theorem typed_totalFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
     (hc : Derives Γ (formulaCode w n a z)) : Derives Γ (typedOutputFor φ R H w z f j a n) := by
-  obtain_object hT : T := ForcingCodeRecursion.compiledFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc n.castSucc (Fin.last m)
-    from (totalFor φ hZ R H w z f j a n hw hz hf hj hc) in Δ : Γ
-  have ht := ForcingCodeRecursion.target_typeFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc n.castSucc (Fin.last m) hT
-  have ho : Derives Δ (typedOutputFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc n.castSucc) := by
+  obtain_object hT : T from (totalFor φ hZ R H w z f j a n hw hz hf hj hc) in Δ : Γ
+  have ht := raised_coords% (ForcingCodeRecursion.target_typeFor φ R H) 1 (w z f j a n) (Fin.last m) hT
+  have ho : Derives Δ (raised_coords% (typedOutputFor φ R H) 1 (w z f j a n)) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [T, Formula.instantiate, Formula.rename, ForcingCodeRecursion.compiled_renameFor,
       formulaCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI hT ht)

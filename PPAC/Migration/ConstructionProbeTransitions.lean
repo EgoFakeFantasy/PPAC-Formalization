@@ -81,9 +81,7 @@ theorem transition_left {w D mul e node F i j b x y bx byv : M.Carrier .set}
   obtain ⟨_,_,_,ni,nj,_,_,hfD,_⟩ := (hF i j f).mp hf
   exact ⟨product_closed hm hb hx hbx,f,hf,(hm.2.2 b x f bx y byv hb hx hfD hbx hxf).mpr hby⟩
 
-project_model transition {m} (D mul F i j x y) ↔ Transition
-  atom_rules []
-  using [source_encoding, project_source_rule product]
+infer_project_model transition {m} (D mul F i j x y) ↔ Transition
 
 /-- The relation defining equality of source direct-limit representatives. -/
 def Meets (w D mul F i x j y : M.Carrier .set) : Prop :=
@@ -169,9 +167,7 @@ def MeetsLaws (w D mul F : M.Carrier .set) : Prop :=
     Product mul b x bx → Product mul b y byv →
       (Meets w D mul F i bx j byv ↔ Meets w D mul F i x j y))
 
-project_model meets {m} (w D mul F i x j y) ↔ Meets
-  atom_rules []
-  using [transition]
+infer_project_model meets {m} (w D mul F i x j y) ↔ Meets
 
 theorem meets_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e zero a node F T : M.Carrier .set}

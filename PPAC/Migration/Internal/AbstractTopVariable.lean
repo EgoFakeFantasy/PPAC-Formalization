@@ -13,11 +13,9 @@ theorem numeric_field_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bou
       (StructuralListFieldSyntax.field w (SyntaxIndexMapSyntax.selectMap bound R S) i q)) := by
   cases bound with
   | true =>
-    obtain_object D := successor (Fin.last m) i.castSucc
-      from (InsertExistence.exists_insert i i (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
+    obtain_object hD : D from (InsertExistence.exists_insert i i (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
     move_facts (under · D) with [hw => hw1, hz => hz1 : empty_rename, he => he1]
     have hi1 : Derives Δ (.mem i.castSucc a.castSucc) := under hi D
-    have hD : Derives Δ D := .hyp (Or.inl rfl)
     have ho := AbstractTopVariablePoint.bound_at_successor (ZFContext.under hZ D)
       w.castSucc z.castSucc a.castSucc b.castSucc A.castSucc B.castSucc R.castSucc S.castSucc i.castSucc (Fin.last m) n.castSucc q.castSucc hw1 hz1 he1 hi1 hD
     exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, valueSpec, ite_true, boundValue_rename, StructuralListFieldSyntax.field_rename, SyntaxIndexMapSyntax.selectMap]) ho

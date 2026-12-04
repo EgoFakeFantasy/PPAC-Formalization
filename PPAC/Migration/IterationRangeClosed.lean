@@ -13,8 +13,7 @@ theorem from_index {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (c w
   have hAS := IterationContext.under hA S
   move_facts (under · S) with [hw => hwS, hz => hzS : empty_rename, hc => hcS : range_rename]
   have hnS : Derives Γs (.mem n.castSucc w.castSucc) := under hn S
-  have hrS : Derives Γs (value n.castSucc z.castSucc a.castSucc r.castSucc) := by
-    simpa only [Formula.raise, value_rename] using under hr S
+  carry_facts Γs via (under · S) with [hr ⇒ hrS normalize [Formula.raise, value_rename]]
   have hS : Derives Γs S := .hyp (Or.inl rfl)
   have he := IterationValueExistence.exists_at hAS (Fin.last m) z.castSucc a.castSucc w.castSucc hwS hzS (.conjL hS)
   obtain_object [change] T := value (Fin.last m).castSucc z.castSucc.castSucc a.castSucc.castSucc (Fin.last (m+1))
@@ -22,7 +21,7 @@ theorem from_index {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (c w
   have hAT := IterationContext.under hAS T
   move_facts (under · T) with [hwS => hwT, hzS => hzT : empty_rename, hcS => hcT : range_rename]
   have hnT : Derives Γt (.mem n.castSucc.castSucc w.castSucc.castSucc) := under hnS T
-  have hrT : Derives Γt (value n.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc r.castSucc.castSucc) := by
+  have hrT : Derives Γt (raised_coords% value 2 (n z a r)) := by
     simpa only [Formula.raise, value_rename] using under hrS T
   have hST : Derives Γt ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj
       (successor (Fin.last m).castSucc n.castSucc.castSucc)) := by
@@ -31,7 +30,7 @@ theorem from_index {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (c w
   have hu := IterationValueStep.adjacent_values hAT n.castSucc.castSucc (Fin.last m).castSucc
     z.castSucc.castSucc a.castSucc.castSucc w.castSucc.castSucc r.castSucc.castSucc (Fin.last (m+1))
     hwT hzT hnT (.conjR hST) hrT hT
-  have hm := member_from_value c.castSucc.castSucc w.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc
+  have hm := raised_coords% member_from_value 2 (c w z a)
     (Fin.last m).castSucc (Fin.last (m+1)) hcT (.conjL hST) hT
   have hres : Derives Γt (closedFiber c.castSucc.castSucc r.castSucc.castSucc) := by
     apply Derives.exI (Fin.last (m+1))
@@ -50,7 +49,7 @@ theorem closed_range {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (c
     simpa only [Formula.raise, empty_rename] using Derives.rename Fin.castSucc hz
   have hc' : Derives (Context.image Formula.raise Γ) (IterationValueSyntax.range c.castSucc w.castSucc z.castSucc a.castSucc) := by
     simpa only [Formula.raise, range_rename] using Derives.rename Fin.castSucc hc
-  assume_object M : Formula.mem (Fin.last m) c.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object M in_context Δ
   have hI : Derives Δ (imageValue w.castSucc z.castSucc a.castSucc (Fin.last m)) :=
     .impE (.conjL (range_at c.castSucc w.castSucc z.castSucc a.castSucc (Fin.last m) (add hc' M))) (.hyp (Or.inl rfl))
   let N := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
@@ -59,14 +58,10 @@ theorem closed_range {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (c
   change Derives Δ (.ex N) at hI
   apply Derives.exE (p := N) hI
   have hAN := IterationContext.under (IterationContext.add hA' M) N
-  have hwN : Derives Γn (omega w.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under (add hw' M) N
-  have hzN : Derives Γn (empty z.castSucc.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using under (add hz' M) N
-  have hcN : Derives Γn (IterationValueSyntax.range c.castSucc.castSucc w.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc) := by
-    simpa only [Formula.raise, range_rename] using under (add hc' M) N
+  carry_facts Γn via (under · N) with [(add hw' M) ⇒ hwN normalize [Formula.raise, omega_rename],
+    (add hz' M) ⇒ hzN normalize [Formula.raise, empty_rename],
+    (add hc' M) ⇒ hcN normalize [Formula.raise, range_rename]]
   have hN : Derives Γn N := .hyp (Or.inl rfl)
-  have hr := from_index hAN c.castSucc.castSucc w.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc
+  close_raised [closedFiber_rename] from raised_coords% (from_index hAN) 2 (c w z a)
     (Fin.last (m+1)) (Fin.last m).castSucc hwN hzN hcN (.conjL hN) (.conjR hN)
-  simpa only [Formula.raise, closedFiber_rename] using hr
 end PPAC.Migration.IterationRangeClosed

@@ -48,7 +48,7 @@ theorem includes_right {m} {Γ : Context m} (U R S : Fin m) (hu : Derives Γ (jo
 theorem subset {m} {Γ : Context m} (w U R S : Fin m)
     (hu : Derives Γ (joined U R S)) (hr : Derives Γ (RestrictionSyntax.subset R w))
     (hs : Derives Γ (RestrictionSyntax.subset S w)) : Derives Γ (RestrictionSyntax.subset U w) := by
-  assume_object [1] M : Formula.mem (Fin.last m) U.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   move_facts (under · M) with [hu => hu1 : joined_rename, hr => hr1 : RestrictionSyntax.subset_rename,
     hs => hs1 : RestrictionSyntax.subset_rename]
   apply Derives.disjE (member_cases _ _ _ _ hu1 (.hyp (Or.inl rfl)))
@@ -58,10 +58,9 @@ theorem subset {m} {Γ : Context m} (w U R S : Fin m)
 theorem from_union_forward {m} {Γ : Context m} (U R S P z : Fin m)
     (hp : Derives Γ (pair P R S)) (hu : Derives Γ (unionOf U P)) (hz : Derives Γ (.mem z U)) :
     Derives Γ ((Formula.mem z R).disj (.mem z S)) := by
-  obtain_object B := (Formula.mem (Fin.last m) P.castSucc).conj (.mem z.castSucc (Fin.last m))
+  obtain_object hB : B := (Formula.mem (Fin.last m) P.castSucc).conj (.mem z.castSucc (Fin.last m))
     from (.impE (.conjL (union_at U P z hu)) hz) in Δ : Γ
   have hp1 : Derives Δ (pair P.castSucc R.castSucc S.castSucc) := of_eq (pair_rename P R S Fin.castSucc) (under hp B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   apply Derives.disjE (UnorderedPairLogic.member_cases _ _ _ _ hp1 (.conjL hB))
   · exact .disjL (UnorderedPairLogic.mem_container_subst _ _ _ (.hyp (Or.inl rfl)) (add (.conjR hB) _))
   · exact .disjR (UnorderedPairLogic.mem_container_subst _ _ _ (.hyp (Or.inl rfl)) (add (.conjR hB) _))
@@ -82,12 +81,9 @@ theorem from_pair_union {m} {Γ : Context m} (U R S P : Fin m)
         (InsertLogic.fiber_intro _ _ S.castSucc (UnorderedPairLogic.member_right _ _ _ (add (add hp1 _) _)) (.hyp (Or.inl rfl)))
 
 theorem exists_joined {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R S : Fin m) : Derives Γ (exists_join R S) := by
-  obtain_object hP : P := pair (Fin.last m) R.castSucc S.castSucc
-    from (pairing_instance R S (ZFContext.arithmetic hZ).base.pairing) in Δ : Γ
-  obtain_object U := unionOf (Fin.last (m+1)) (Fin.last m).castSucc
-    from (union_instance (Fin.last m) (ZFContext.arithmetic (ZFContext.under hZ P)).base.union) in Ξ : Δ
+  obtain_object hP : P from (pairing_instance R S (ZFContext.arithmetic hZ).base.pairing) in Δ : Γ
+  obtain_object hu : U from (union_instance (Fin.last m) (ZFContext.arithmetic (ZFContext.under hZ P)).base.union) in Ξ : Δ
   have hp1 : Derives Ξ (pair (Fin.last m).castSucc R.castSucc.castSucc S.castSucc.castSucc) := of_eq (pair_rename _ _ _ Fin.castSucc) (under hP U)
-  have hu : Derives Ξ U := .hyp (Or.inl rfl)
   have hj := from_pair_union (Fin.last (m+1)) R.castSucc.castSucc S.castSucc.castSucc (Fin.last m).castSucc hp1 hu
   have he : Derives Ξ (exists_join R.castSucc.castSucc S.castSucc.castSucc) := by
     apply Derives.exI (Fin.last (m+1))

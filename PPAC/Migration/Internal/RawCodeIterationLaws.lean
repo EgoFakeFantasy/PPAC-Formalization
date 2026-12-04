@@ -13,7 +13,6 @@ theorem zero_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Boo
   have hz1 : Derives Δ (empty z.castSucc) := by simpa only [Formula.raise, empty_rename] using under hz Y
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
   have heq := RawCodeProjectionRecursion.iteration_zero head _ _ _ _ hz1 hY
-  have hout := value_subst head _ _ _ _ _ heq hY
-  simpa only [Formula.raise, iteration_rename] using hout
+  close_raised [iteration_rename] from value_subst head _ _ _ _ _ heq hY
 
 end PPAC.Migration.Internal.RawCodeIterationLaws

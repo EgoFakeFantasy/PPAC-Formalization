@@ -41,15 +41,14 @@ theorem at_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b B S r : 
   let Δ := Context.add G (Context.image Formula.raise Γ)
   apply Derives.exE (p := G) hc
   have hG : Derives Δ G := .hyp (Or.inl rfl)
-  have hr1 : Derives Δ (encoded w.castSucc r.castSucc b.castSucc B.castSucc S.castSucc) :=
-    of_eq (encoded_rename w r b B S Fin.castSucc) (under hr G)
+  carry_facts Δ via (under · G) with [hr ⇒ hr1 := (encoded_rename w r b B S Fin.castSucc)]
   have he := SyntaxMapCode.unique_graph (ZFContext.under hZ G) w.castSucc (Fin.last m) r.castSucc b.castSucc B.castSucc S.castSucc (.conjL hG) hr1
   exact of_eq (shiftMap_rename w b B r Fin.castSucc).symm (map_subst _ _ _ _ _ he (.conjR hG))
 
 theorem exists_at_map {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b B r : Fin m)
     (hw : Derives Γ (omega w)) (hm : Derives Γ (shiftMap w b B r)) : Derives Γ (SyntaxFreeShiftSyntax.existsCode w b B) := by
   have he := SyntaxMapCodeExistence.exists_code hZ w r b B hw (.conjL (.conjR hm))
-  obtain_object K := encoded w.castSucc r.castSucc b.castSucc B.castSucc (Fin.last m) from he in Δ : Γ
+  obtain_object K from he in Δ : Γ
   have hm1 : Derives Δ (shiftMap w.castSucc b.castSucc B.castSucc r.castSucc) := of_eq (shiftMap_rename w b B r Fin.castSucc) (under hm K)
   have hc := intro_code w.castSucc b.castSucc B.castSucc r.castSucc (Fin.last m) (.hyp (Or.inl rfl)) hm1
   have ho : Derives Δ (SyntaxFreeShiftSyntax.existsCode w.castSucc b.castSucc B.castSucc) := by
@@ -60,8 +59,7 @@ theorem exists_at_map {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b B r
 theorem exists_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b B : Fin m)
     (hw : Derives Γ (omega w)) (hb : Derives Γ (.mem b w)) (hB : Derives Γ (successor B b)) :
     Derives Γ (SyntaxFreeShiftSyntax.existsCode w b B) := by
-  obtain_object G := shiftMap w.castSucc b.castSucc B.castSucc (Fin.last m)
-    from (SyntaxFreeShiftGraph.exists_map hZ w b B hw hb hB) in Δ : Γ
+  obtain_object G from (SyntaxFreeShiftGraph.exists_map hZ w b B hw hb hB) in Δ : Γ
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw G)
   have ho := exists_at_map (ZFContext.under hZ G) _ _ _ _ hw1 (.hyp (Or.inl rfl))
   exact of_eq (SyntaxFreeShiftSyntax.existsCode_rename w b B Fin.castSucc).symm ho
@@ -81,9 +79,7 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b B S T : Fi
   have hZ2 := ZFContext.under (ZFContext.under hZ G) H
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw G) H)
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
-  have hg2 : Derives Δ ((encoded w.castSucc.castSucc (Fin.last m).castSucc b.castSucc.castSucc B.castSucc.castSucc S.castSucc.castSucc).conj
-      (shiftMap w.castSucc.castSucc b.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc)) :=
-    of_eq (by simp only [G, Formula.raise, Formula.rename, encoded_rename, shiftMap_rename]) (under hG H)
+  carry_facts Δ via (under · H) with [hG ⇒ hg2 normalize [G, Formula.raise, Formula.rename, encoded_rename, shiftMap_rename]]
   have hH : Derives Δ H := .hyp (Or.inl rfl)
   have he := SyntaxFreeShiftGraph.unique_map hZ2 _ _ _ _ _ (.conjR hg2) (.conjR hH)
   have hs2 := SyntaxMapCodeSyntax.graph_subst _ _ _ _ _ _ he (.conjL hg2)

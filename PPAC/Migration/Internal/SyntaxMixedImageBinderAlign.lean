@@ -45,7 +45,7 @@ theorem subst_free_map {m} {Γ : Context m} (w R S r s a b c d A C n k h V : Fin
 theorem subst_head_code {m} {Γ : Context m} (w R S r s a b c d A C n k h V : Fin m)
     (he : Derives Γ (.equal n V)) (hl : Derives Γ (SyntaxMixedImageLiftSyntax.lifted w R S r s a b c d A C n k h)) :
     Derives Γ (SyntaxMixedImageLiftSyntax.lifted w R S r s a b c d A C V k h) := by
-  let P := SyntaxMixedImageLiftSyntax.lifted w.castSucc R.castSucc S.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc (Fin.last m) k.castSucc h.castSucc
+  let P := raised_coords% SyntaxMixedImageLiftSyntax.lifted 1 (w R S r s a b c d A C) (Fin.last m) k.castSucc h.castSucc
   have e0 : P.instantiate n = SyntaxMixedImageLiftSyntax.lifted w R S r s a b c d A C n k h := by
     simp only [P, Formula.instantiate, SyntaxMixedImageLiftSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have e1 : P.instantiate V = SyntaxMixedImageLiftSyntax.lifted w R S r s a b c d A C V k h := by

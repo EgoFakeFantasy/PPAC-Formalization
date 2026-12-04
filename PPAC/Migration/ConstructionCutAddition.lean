@@ -22,16 +22,14 @@ def SumCut (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b c : M.Carrier .se
 def AddBound (hM : FirstOrder.Theory.Models M nativeZF) (w a b upper : M.Carrier .set) : Prop :=
   ∀ p, SumMember hM w a b p → (Project.FirstOrderSemantics.reduct M).mem p upper
 
-project_model sumMember {m} (w a b p) ↔ SumMember hM
+infer_project_model sumMember {m} (w a b p) ↔ SumMember hM
   atom_rules [Le ↦ (model_args% le)]
-  using [sum, le]
 
 def sumCut {m : Nat} (w Q a b c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound Q.succ)) (sumMember w.succ a.succ b.succ 0)))
 
-certify_project_model sumCut {m} (w Q a b c) ↔ SumCut hM
-  using [object_iff, sumMember]
+infer_project_contract sumCut {m} (w Q a b c) ↔ SumCut hM
 
 theorem sumMember_carrier {hM : FirstOrder.Theory.Models M nativeZF} {w Q a b p : M.Carrier .set}
     (hQ : Carrier w Q) (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hp : SumMember hM w a b p) :

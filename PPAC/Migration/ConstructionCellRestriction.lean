@@ -265,8 +265,7 @@ theorem trace_stages (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨Schedule,last,history,EventsSet,Events,Roots,hpack,hchart,_,_,_,hresult,_,_⟩ := hd
   obtain ⟨u,A,I,indexTop,default,oldSchedule,oldPlace,r,order,J',collapse,inverse,Schedule',Place,last',
     history',P,F',EventsSet',Events',Roots',L',hpack',hctx,hschedule,_,hrec,hF,_,_,_,hrow,_⟩ := ht
-  obtain ⟨eJ,eS,el,eh,eF,eSteps,eEvents,eRoots,eL⟩ := ConstructionRoundSelection.pack_injective hpack hpack'
-  subst J' Schedule' last' history' F' EventsSet' Events' Roots' L'
+  identify_pack hpack hpack' subst [J', Schedule', last', history', F', EventsSet', Events', Roots', L']
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,hends,_⟩ := hschedule
   have hs : (Project.FirstOrderSemantics.reduct M).SuccessorOf J last := by
     intro x

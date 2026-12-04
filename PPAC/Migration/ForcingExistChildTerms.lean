@@ -41,8 +41,7 @@ private theorem mapped_at {m} {Γ : Context m} (w j t f B D i q : Fin m)
 private theorem identity_edge {m} {Γ : Context m}
     (w f R i : Fin m) (hR : Derives Γ (SyntaxIdentityMapSyntax.identityMap w f R))
     (hi : Derives Γ (.mem i f)) : Derives Γ (edge R i i) := by
-  obtain_object hE : E := (Formula.mem (Fin.last m) f.castSucc).conj (valueAt R.castSucc i.castSucc (Fin.last m))
-    from (SyntaxIndexMapSyntax.value_exists w R f f i (.conjL hR) hi) in Δ : Γ
+  obtain_object hE : E from (SyntaxIndexMapSyntax.value_exists w R f f i (.conjL hR) hi) in Δ : Γ
   have hd := of_eq (SyntaxRenameTermIdentity.diagonal_rename R Fin.castSucc) (under (.conjR hR) E)
   have he := SyntaxRenameTermIdentity.diagonal_at R.castSucc i.castSucc (Fin.last m) hd (.conjL (.conjR hE))
   exact of_eq (edge_rename R i i Fin.castSucc).symm
@@ -163,8 +162,7 @@ private theorem old_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (.conjI (.conjL (.conjR h3a)) (.conjL h4a)) hIB
     (shift_edge w.castSucc B.castSucc C.castSucc (v 4).castSucc I.castSucc II.castSucc h3a hIB hIIA) hcode
   have ho := SyntaxTypeLocalTransfer.iff_trans
-    (at_graph hZ1 true w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc Q.castSucc
-      x.castSucc y.castSucc i.castSucc (fun k => (v k).castSucc) hw1 hd1 hx1)
+    (raised_coords% (at_graph hZ1 true) 1 (w a A B C f j N Q x y i) (fun k => (v k).castSucc) hw1 hd1 hx1)
     (SyntaxTypeLocalTransfer.iff_trans hb hr)
   exact of_eq (by simp only [Formula.rename, Formula.iff, SyntaxCodedMixedTermSyntax.substituted_rename,
     SyntaxVariableSyntax.code_rename]) ho

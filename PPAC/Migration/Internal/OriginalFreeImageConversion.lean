@@ -20,11 +20,9 @@ theorem from_converted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w J S 
     (hw : Derives Γ (omega w)) (hc : Derives Γ (IndexTermImageCodeSyntax.converted false w J S b a c)) :
     Derives Γ (SyntaxFreeSubstSyntax.codeConversion w b c S J) := by
   have hi := IndexTermImageCodeTyping.input_of_converted false w J S b a c hc
-  obtain_object B := SyntaxFreeSubstSyntax.codeConversion w.castSucc b.castSucc c.castSucc (Fin.last m) J.castSucc
-    from (SyntaxFreeSubstCode.from_map hZ w b c J hw (.conjR hi)) in Δ : Γ
+  obtain_object hB : B from (SyntaxFreeSubstCode.from_map hZ w b c J hw (.conjR hi)) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hc => hc1 : IndexTermImageCodeSyntax.converted_rename]
   have ha1 : Derives Δ (.mem a.castSucc w.castSucc) := under (.conjL (.conjL hi)) B
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have he := FreeSubstImageCode.converted_unique_same_code (ZFContext.under hZ B) w.castSucc b.castSucc a.castSucc c.castSucc (Fin.last m) J.castSucc S.castSucc hw1 ha1 hB hc1
   have ho := list_subst w.castSucc b.castSucc c.castSucc (Fin.last m) S.castSucc J.castSucc (eq_symm he) hB
   exact of_eq (SyntaxFreeSubstSyntax.codeConversion_rename w b c S J Fin.castSucc).symm ho

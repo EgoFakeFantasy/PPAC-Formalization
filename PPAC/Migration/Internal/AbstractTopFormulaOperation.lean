@@ -24,7 +24,7 @@ theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode z P a 
     (hi : Derives Γ (SyntaxTopEnvironmentSyntax.abstractInput w a b A B))
     (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a B)) :
     Derives Γ ((OriginalTransformRowSyntax.run 3 w mode z P n q).iff (abstracted w a b A B n q)) := by
-  let D := SyntaxTopCodedEnvironmentSyntax.abstractCoded w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+  let D := raised_coords% SyntaxTopCodedEnvironmentSyntax.abstractCoded 2 (w a b A B) (Fin.last m).castSucc (Fin.last (m+1))
   let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply SyntaxRenameBinders.eliminate_2 D _ (SyntaxTopCodedEnvironmentExistence.abstract_exists hZ w a b A B hw hi)
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ D
@@ -32,10 +32,9 @@ theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode z P a 
   have hm2 : Derives Δ (SyntaxNumeralSyntax.numeral 1 mode.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 hm D)
   have hd2 : Derives Δ (OriginalTermTraceSyntax.metadata w.castSucc.castSucc z.castSucc.castSucc P.castSucc.castSucc) := of_eq (by simp only [Formula.raise, OriginalTermTraceSyntax.metadata_rename]) (SyntaxRenameBinders.under_2 hd D)
   have hz2 : Derives Δ (empty z.castSucc.castSucc) := of_eq (by simp only [Formula.raise, empty_rename]) (SyntaxRenameBinders.under_2 hz D)
-  have hn2 : Derives Δ (FormulaCodeSyntax.formulaCode w.castSucc.castSucc n.castSucc.castSucc a.castSucc.castSucc B.castSucc.castSucc) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) (SyntaxRenameBinders.under_2 hn D)
+  have hn2 : Derives Δ (raised_coords% FormulaCodeSyntax.formulaCode 2 (w n a B)) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) (SyntaxRenameBinders.under_2 hn D)
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have ho := at_codes_iff hZ2 w.castSucc.castSucc mode.castSucc.castSucc z.castSucc.castSucc P.castSucc.castSucc
-    a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc q.castSucc.castSucc hw2 hm2 hd2 hz2 hD hn2
+  have ho := raised_coords% (at_codes_iff hZ2) 2 (w mode z P a b A B) (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc q.castSucc.castSucc hw2 hm2 hd2 hz2 hD hn2
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, abstracted_rename]) ho
 
 end PPAC.Migration.Internal.AbstractTopFormulaOperation

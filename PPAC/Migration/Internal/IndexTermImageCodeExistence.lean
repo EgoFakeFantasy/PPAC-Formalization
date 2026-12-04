@@ -20,18 +20,15 @@ theorem exists_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound :
   let Δ := Context.add F (Context.image Formula.raise Ξ)
   apply Derives.exE hf
   have hZ2 := ZFContext.under hZ1 F
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 F)
-  have hE2 : Derives Δ (SyntaxMapCodeSyntax.encoded w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc (SyntaxTermSyntax.limit isBound c.castSucc.castSucc d.castSucc.castSucc) I.castSucc.castSucc) :=
-    of_eq (by simp only [E, Formula.raise, SyntaxMapCodeSyntax.encoded_rename, SyntaxTermSyntax.limit_map]) (under hE F)
+  carry_facts Δ via (under · F) with [hw1 ⇒ hw2 := (omega_rename w.castSucc Fin.castSucc),
+    hE ⇒ hE2 normalize [E, Formula.raise, SyntaxMapCodeSyntax.encoded_rename, SyntaxTermSyntax.limit_map]]
   have hF : Derives Δ F := .hyp (Or.inl rfl)
   have ht := SyntaxMixedImageCodeExistence.exists_code hZ2 w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc hw2 (.conjL (.conjR hF))
   let T := SyntaxMixedImageCodeSyntax.encoded w.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc (Fin.last (m+2))
   let Ω := Context.add T (Context.image Formula.raise Δ)
   apply Derives.exE ht
-  have hE3 : Derives Ω (SyntaxMapCodeSyntax.encoded w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc a.castSucc.castSucc.castSucc (SyntaxTermSyntax.limit isBound c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc) I.castSucc.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxMapCodeSyntax.encoded_rename, SyntaxTermSyntax.limit_map]) (under hE2 T)
-  have hF3 : Derives Ω (SyntaxVariableImageSyntax.mapped isBound w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc) :=
-    of_eq (by simp only [F, Formula.raise, SyntaxVariableImageSyntax.mapped_rename]) (under hF T)
+  carry_facts Ω via (under · T) with [hE2 ⇒ hE3 normalize [Formula.raise, SyntaxMapCodeSyntax.encoded_rename, SyntaxTermSyntax.limit_map] ,
+    hF ⇒ hF3 normalize [F, Formula.raise, SyntaxVariableImageSyntax.mapped_rename]]
   have hT : Derives Ω T := .hyp (Or.inl rfl)
   have hc := intro_converted isBound w.castSucc.castSucc.castSucc I.castSucc.castSucc.castSucc (Fin.last (m+2)) a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (.conjI hE3 (.conjI hF3 hT))
   have ho := intro_exists isBound w.castSucc.castSucc.castSucc I.castSucc.castSucc.castSucc (Fin.last (m+2)) a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc hc

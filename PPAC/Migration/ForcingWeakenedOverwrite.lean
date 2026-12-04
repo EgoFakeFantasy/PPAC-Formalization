@@ -90,8 +90,7 @@ private theorem Candidate.forward_field {m} {Γ : Context m} {w a b c d D R S j 
     {v : Fin 10 → Fin m} {p : Fin 6 → Fin m} (h : Candidate Γ w a b c d D R S j P Pn Old New v p)
     (i t : Fin m) (hi : Derives Γ (.mem i b)) (ht : Derives Γ (field w (p 5) i t)) : Derives Γ (field w New i t) := by
   have hin := index_natural h.zf w b i h.omega h.arity hi
-  obtain_object hE : E := (Formula.mem (Fin.last m) w.castSucc).conj (field w.castSucc Old.castSucc i.castSucc (Fin.last m))
-    from (StructuralListFieldValues.exists_value h.zf w Old i h.omega hin) in Δ : Γ
+  obtain_object hE : E from (StructuralListFieldValues.exists_value h.zf w Old i h.omega hin) in Δ : Γ
   have h1 := h.in_body E
   have hi1 : Derives Δ (.mem i.castSucc b.castSucc) := under hi E
   have ht1 := of_eq (field_rename w (p 5) i t Fin.castSucc) (under ht E)
@@ -108,8 +107,7 @@ private theorem Candidate.reverse_field {m} {Γ : Context m} {w a b c d D R S j 
     {v : Fin 10 → Fin m} {p : Fin 6 → Fin m} (h : Candidate Γ w a b c d D R S j P Pn Old New v p)
     (i t : Fin m) (hi : Derives Γ (.mem i b)) (ht : Derives Γ (field w New i t)) : Derives Γ (field w (p 5) i t) := by
   have hin := index_natural h.zf w b i h.omega h.arity hi
-  obtain_object hE : E := (Formula.mem (Fin.last m) w.castSucc).conj (field w.castSucc (p 5).castSucc i.castSucc (Fin.last m))
-    from (StructuralListFieldValues.exists_value h.zf w (p 5) i h.omega hin) in Δ : Γ
+  obtain_object hE : E from (StructuralListFieldValues.exists_value h.zf w (p 5) i h.omega hin) in Δ : Γ
   have h1 := h.in_body E
   have hi1 : Derives Δ (.mem i.castSucc b.castSucc) := under hi E
   have hForward := h1.forward_field i.castSucc (Fin.last m) hi1 (.conjR hE)
@@ -124,9 +122,8 @@ private theorem Candidate.equal {m} {Γ : Context m} {w a b c d D R S j P Pn Old
     {v : Fin 10 → Fin m} {p : Fin 6 → Fin m} (h : Candidate Γ w a b c d D R S j P Pn Old New v p) :
     Derives Γ (.equal (p 5) New) := by
   have hAgree : Derives Γ (StructuralListCodeSyntax.agree w b (p 5) New) := by
-    assume_object [2] E : Formula.mem (Fin.last m).castSucc b.castSucc.castSucc in_context Δ := (raisedContext 2 Γ)
+    assume_object [2] E in_context Δ with_fact hi
     have h2 := h.in_body (l := 2) E
-    have hi : Derives Δ E := .hyp (Or.inl rfl)
     apply Derives.conjI
     · assume_object H : field (old 2 w) (old 2 (p 5)) (slot 2 0) (slot 2 1) with_fact hH
       exact (Candidate.mk (ZFContext.add h2.zf H) (add h2.original H) (add h2.pushed H)).forward_field (slot 2 0) (slot 2 1) (add hi H) hH
@@ -186,8 +183,7 @@ theorem produce {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hOldType := ForcingReflexiveImages.target_type w b c d S j P Old hOld
   have hm : Derives Γ (SyntaxIndexMapSyntax.maps w (v 2) (v 3) c d c D) :=
     .conjI (.conjR (.conjL (.conjR (.conjR hOps)))) (.conjR (.conjR (.conjR (.conjR hOps))))
-  let E := ForcingReindexedImages.data (old 6 w) (old 6 a) (old 6 b) (old 6 c) (old 6 d) (old 6 c) (old 6 D)
-    (old 6 R) (old 6 Old) (old 6 (v 2)) (old 6 (v 3)) (slot 6)
+  let E := mapped_coords% ForcingReindexedImages.data [old 6] (w a b c d c D R Old) (old 6 (v 2)) (old 6 (v 3)) (slot 6)
   let Δ := Context.add E (raisedContext 6 Γ)
   apply HornBinderRules.eliminate_many 6 E _
     (ForcingReindexedImages.produce hZ w a b c d c D R Old (v 2) (v 3) (.conjL hi) hm
@@ -197,8 +193,7 @@ theorem produce {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     ⟨HornBinderRules.zf_body 6 hZ E,
       of_eq (frame_rename w a b c d D R S j P Pn Old New v (old 6)) (HornBinderRules.under_body 6 hf E),
       .hyp (Or.inl rfl)⟩
-  have ho : Derives Δ (result (old 6 w) (old 6 a) (old 6 b) (old 6 c) (old 6 d) (old 6 D)
-      (old 6 R) (old 6 Old) (old 6 New) (fun i => old 6 (v i))) := by
+  have ho : Derives Δ (mapped_coords% result [old 6] (w a b c d D R Old New) (fun i => old 6 (v i))) := by
     apply HornBinderRules.intro_many 2 _ (SyntaxAtomSyntax.two (slot 6 1) (slot 6 3))
     exact of_eq (by simp only [resultBody, ForcingWeakenedImages.data_rename, updated_map, assign_old, assign_slot]; rfl) h6.record
   exact of_eq (result_rename w a b c d D R Old New v (old 6)).symm ho

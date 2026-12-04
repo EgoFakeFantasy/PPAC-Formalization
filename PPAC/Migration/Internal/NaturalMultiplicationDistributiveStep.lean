@@ -41,8 +41,7 @@ theorem step_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p n 
     from hd0 in Ξ : Γ
   let Q := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (product w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1)))
   let Ψ := Context.add Q (Context.image Formula.raise Ξ)
-  have hq0' : Derives Ξ (existsProduct w.castSucc a.castSucc n.castSucc) := by
-    simpa only [Formula.raise, existsProduct_rename] using under hq0 D
+  carry_facts Ξ via (under · D) with [hq0 ⇒ hq0' normalize [Formula.raise, existsProduct_rename]]
   change Derives Ξ (.ex Q) at hq0'
   apply Derives.exE (p := Q) hq0'
   have hZ2 : ZFContext.Evidence Ψ := ZFContext.under (ZFContext.under hZ D) Q

@@ -24,9 +24,7 @@ theorem from_track {m} {Γ : Context m} (n z a : Fin m) (hf : Derives Γ (exists
   change Derives Γb (.ex R) at he
   simp only [Formula.raise, IterationValueSyntax.valueExists_rename]
   apply Derives.exE (p := R) he
-  have hBR : Derives Γr (witness (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc
-      n.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, B, witness_rename] using under hB R
+  carry_facts Γr via (under · R) with [hB ⇒ hBR normalize [Formula.raise, B, witness_rename]]
   have hR : Derives Γr R := .hyp (Or.inl rfl)
   have hv := intro_value (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc
     n.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc (Fin.last (m+2)) hBR hR

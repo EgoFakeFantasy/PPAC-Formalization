@@ -43,10 +43,8 @@ theorem to_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a r : Fin 
   apply Derives.allI
   apply Derives.allI
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hm2 : Derives Δ (indexMap w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc a.castSucc.castSucc) := by
-    simpa only [Formula.raise, indexMap_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hm)
-  have hd2 : Derives Δ (diagonal r.castSucc.castSucc) := by
-    simpa only [Formula.raise, diagonal_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hd)
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hm) ⇒ hm2 normalize [Formula.raise, indexMap_rename],
+    (Derives.rename Fin.castSucc hd) ⇒ hd2 normalize [Formula.raise, diagonal_rename]]
   exact edge_iff (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc)
     w.castSucc.castSucc a.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hm2 hd2
 
@@ -63,19 +61,15 @@ theorem code_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a R T :
     (diagonal (Fin.last m))
   let Ξ := Context.add G (Context.image Formula.raise Γ)
   apply Derives.exE (p := G) hR
-  have ht1 : Derives Ξ (identityCode w.castSucc a.castSucc T.castSucc) :=
-    of_eq (identityCode_rename w a T Fin.castSucc) (under hT G)
+  carry_facts Ξ via (under · G) with [hT ⇒ ht1 := (identityCode_rename w a T Fin.castSucc)]
   let H := (encoded w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc a.castSucc.castSucc T.castSucc.castSucc).conj
     (diagonal (Fin.last (m+1)))
   let Δ := Context.add H (Context.image Formula.raise Ξ)
   apply Derives.exE (p := H) ht1
   have hZ2 := ZFContext.under (ZFContext.under hZ G) H
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw G) H)
+  carry_facts Δ via (under · H) with [(under hw G) ⇒ hw2 normalize [Formula.raise, omega_rename]]
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
-  have hg2 : Derives Δ ((encoded w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc a.castSucc.castSucc R.castSucc.castSucc).conj
-      (diagonal (Fin.last m).castSucc)) :=
-    of_eq (by simp only [G, Formula.raise, Formula.rename, encoded_rename, diagonal_rename]) (under hG H)
+  carry_facts Δ via (under · H) with [hG ⇒ hg2 normalize [G, Formula.raise, Formula.rename, encoded_rename, diagonal_rename]]
   have hH : Derives Δ H := .hyp (Or.inl rfl)
   have he := map_unique hZ2 w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
     (.conjI (.conjR (.conjL hg2)) (.conjR hg2)) (.conjI (.conjR (.conjL hH)) (.conjR hH))

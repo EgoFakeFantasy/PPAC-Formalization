@@ -61,20 +61,16 @@ private theorem existsScopes_rename {m l} (w : Fin m) (a : Fin 4 → Fin m) (r :
 private theorem exists_scopes {m} {Γ : Context m} (w : Fin m) (a b R S : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (input w a b R S)) : Derives Γ (existsScopes w a) := by
   have he0 := OriginalBinderStepSyntax.successor_exists w (a 0) hw (input_natural w a b R S hi 0)
-  obtain_object hE0 : E0 := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) (a 0).castSucc)
-    from he0 in Δ1 : Γ
+  obtain_object hE0 : E0 from he0 in Δ1 : Γ
   move_facts (under · E0) with [hw => hw1, hi => hi1 : input_rename]
   have he1 := OriginalBinderStepSyntax.successor_exists w.castSucc (a 1).castSucc hw1 (input_natural w.castSucc (fun i => (a i).castSucc) (fun i => (b i).castSucc) (fun i => (R i).castSucc) (fun i => (S i).castSucc) hi1 1)
-  obtain_object hE1 : E1 := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last (m+1)) (a 1).castSucc.castSucc)
-    from he1 in Δ2 : Δ1
+  obtain_object hE1 : E1 from he1 in Δ2 : Δ1
   move_facts (under · E1) with [hw1 => hw2, hi1 => hi2 : input_rename]
   have he2 := OriginalBinderStepSyntax.successor_exists w.castSucc.castSucc (a 2).castSucc.castSucc hw2 (input_natural w.castSucc.castSucc (fun i => (a i).castSucc.castSucc) (fun i => (b i).castSucc.castSucc) (fun i => (R i).castSucc.castSucc) (fun i => (S i).castSucc.castSucc) hi2 2)
-  obtain_object hE2 : E2 := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj (successor (Fin.last (m+2)) (a 2).castSucc.castSucc.castSucc)
-    from he2 in Δ3 : Δ2
+  obtain_object hE2 : E2 from he2 in Δ3 : Δ2
   move_facts (under · E2) with [hw2 => hw3, hi2 => hi3 : input_rename]
   have he3 := OriginalBinderStepSyntax.successor_exists w.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc hw3 (input_natural w.castSucc.castSucc.castSucc (fun i => (a i).castSucc.castSucc.castSucc) (fun i => (b i).castSucc.castSucc.castSucc) (fun i => (R i).castSucc.castSucc.castSucc) (fun i => (S i).castSucc.castSucc.castSucc) hi3 3)
-  obtain_object hE3 : E3 := (Formula.mem (Fin.last (m+3)) w.castSucc.castSucc.castSucc.castSucc).conj (successor (Fin.last (m+3)) (a 3).castSucc.castSucc.castSucc.castSucc)
-    from he3 in Δ4 : Δ3
+  obtain_object hE3 : E3 from he3 in Δ4 : Δ3
   have hs0 : Derives Δ4 ((Formula.mem (slot 4 0) (old 4 w)).conj (successor (slot 4 0) (old 4 (a 0)))) := of_eq (by simp only [E0, Formula.raise, Formula.rename, successor_rename]; rfl) (under (under (under hE0 E1) E2) E3)
   have hs1 : Derives Δ4 ((Formula.mem (slot 4 1) (old 4 w)).conj (successor (slot 4 1) (old 4 (a 1)))) := of_eq (by simp only [E1, Formula.raise, Formula.rename, successor_rename]; rfl) (under (under hE1 E2) E3)
   have hs2 : Derives Δ4 ((Formula.mem (slot 4 2) (old 4 w)).conj (successor (slot 4 2) (old 4 (a 2)))) := of_eq (by simp only [E2, Formula.raise, Formula.rename, successor_rename]; rfl) (under hE2 E3)

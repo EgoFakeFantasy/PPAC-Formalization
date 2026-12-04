@@ -64,7 +64,7 @@ theorem all_edges {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w
     simpa only [forest_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hf)
   have hl2 : Derives Δ (hasLength w.castSucc.castSucc n.castSucc.castSucc l.castSucc.castSucc) := by
     simpa only [hasLength_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hl)
-  have hg2 : Derives Δ (fields w.castSucc.castSucc n.castSucc.castSucc l.castSucc.castSucc g.castSucc.castSucc) := by
+  have hg2 : Derives Δ (raised_coords% fields 2 (w n l g)) := by
     simpa only [fields_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hg)
   exact full_iff hZ2 k w.castSucc.castSucc (fun j => (xs j).castSucc.castSucc)
     n.castSucc.castSucc l.castSucc.castSucc g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hw2 hf2 hl2 hg2

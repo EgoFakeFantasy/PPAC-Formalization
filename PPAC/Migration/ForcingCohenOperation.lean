@@ -120,8 +120,7 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) {z w W P Space C
   · rintro ⟨fy,hfy,t,ht,htO⟩
     obtain ⟨htZ,htφ⟩ := (hO t).mp htO
     obtain ⟨a',f',y',fy',ht',hfy',hv⟩ := (hφ t).mp htφ
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective ht ht'
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hfy hfy'
+    identify_pair_codes [ht ht', hfy hfy']
     obtain ⟨a'',ha,fy'',hfyT,ht''⟩ := (hZ t).mp htZ
     obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective ht ht''
     obtain ⟨f'',hf,y'',_,hfy''⟩ := (hT fy).mp hfyT

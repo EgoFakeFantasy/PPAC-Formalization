@@ -17,7 +17,7 @@ theorem target_type {m} {Γ : Context m} (advance : Bool) (w x r s a b c d q : F
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hs := SyntaxMapLiftParameters.successors _ _ _ _ _ _ _ (.conjL hB)
     have ht := SyntaxRenameJudgment.target_type _ _ _ _ _ _ _ _ _ (.conjR hB)
-    have ho := FormulaCodeRecursiveSyntax.intro_advanced w.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc (.conjR hs) ht
+    have ho := raised_coords% FormulaCodeRecursiveSyntax.intro_advanced 3 (w q c d) (Fin.last (m+1)).castSucc (.conjR hs) ht
     exact of_eq (by simp only [Formula.raise, FormulaCodeRecursiveSyntax.advancedCode_rename]) ho
 
 theorem natural {m} {Γ : Context m} (advance : Bool) (w x r s a b c d q : Fin m)
@@ -43,7 +43,7 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (advance : Bool
     have hZ3 := SyntaxAtomLogic.zf_under_three hZ B
     have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxAtomLogic.under_three hw B)
     have hp3 : Derives Δ (property w.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, property_rename]) (SyntaxAtomLogic.under_three hp B)
-    have hv3 : Derives Δ (SyntaxRenameRecursiveSyntax.advanced w.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc v.castSucc.castSucc.castSucc) :=
+    have hv3 : Derives Δ (raised_coords% SyntaxRenameRecursiveSyntax.advanced 3 (w x r s a b c d v)) :=
       of_eq (by simp only [Formula.raise, SyntaxRenameRecursiveSyntax.advanced_rename]) (SyntaxAtomLogic.under_three hv B)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hr := Derives.impE (.conjL (SyntaxRenameAdvancedKnown.at_lift hZ3 _ _ _ _ _ _ _ _ _ (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hw3 (.conjL hB))) hv3

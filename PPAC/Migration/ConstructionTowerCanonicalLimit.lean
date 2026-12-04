@@ -206,9 +206,6 @@ model_theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨output,hV,fun other hOther => value_unique hM hne hFam hOther hV⟩
 
 
-project_model value {m} (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C output) ↔ Value hM
-  atom_rules []
-  using [ConstructionTowerLimit.result, project_shape_rule isSuccessor,
-    ConstructionTowerSuccessor.selfExtension, ConstructionRoundSelection.pack]
+infer_project_model value {m} (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C output) ↔ Value hM
 
 end PPAC.Migration.ConstructionTowerCanonicalLimit

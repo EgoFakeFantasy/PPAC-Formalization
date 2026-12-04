@@ -27,8 +27,7 @@ theorem backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w l d f n r 
   have hV : Derives Δ V := .hyp (Or.inl rfl)
   have hprev := forward hZ1 _ _ _ _ _ _ _ _ hw1 hf1 hl1 hn1 (under hr V) (under hk V) hs1 (.conjL (.conjR hV))
   have heq := StructuralListIterationTransport.unique hZ1 false _ _ _ _ _ hw1 (under hr V) hprev hy1
-  have hout := GraphPointwiseSyntax.edge_subst_output _ _ _ _ heq (.conjL (.conjR hV))
-  simpa only [Formula.raise, edge_rename] using hout
+  close_raised [edge_rename] from GraphPointwiseSyntax.edge_subst_output _ _ _ _ heq (.conjL (.conjR hV))
 
 theorem edge_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w l d f n r k y : Fin m)
     (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f d w)) (hl : Derives Γ (StructuralListTraceSyntax.links w l f))

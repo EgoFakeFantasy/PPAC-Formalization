@@ -29,15 +29,13 @@ theorem member_image {m} {Γ : Context m} (w f l n p : Fin m)
   let Δ := Context.add Y (Context.image Formula.raise Ξ)
   have hy : Derives Ξ (.ex Y) := .hyp (Or.inl rfl)
   apply Derives.exE (p := Y) hy
-  have hr2 : Derives Δ (reading w.castSucc.castSucc f.castSucc.castSucc l.castSucc.castSucc n.castSucc.castSucc) := by
-    simpa only [Formula.raise, reading_rename] using under (under hr I) Y
+  carry_facts Δ via (under · Y) with [(under hr I) ⇒ hr2 normalize [Formula.raise, reading_rename]]
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
   have he2 := GraphLogic.edge_intro _ _ _ _ (under (under hp I) Y) (.conjR hY)
   have hread := reading_at _ _ _ _ _ (Fin.last (m+1)) hr2 (.conjL hY)
   have hfield := Derives.impE (.conjR hread) he2
   have hentry := StructuralListFieldPairSyntax.intro_entry _ _ _ _ _ hfield (.conjR hY)
-  have hout := StructuralListFieldPairSyntax.intro_image _ _ _ _ _ (.conjL hY) hentry
-  simpa only [Formula.raise, image_rename] using hout
+  close_raised [image_rename] from StructuralListFieldPairSyntax.intro_image _ _ _ _ _ (.conjL hY) hentry
 
 theorem image_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l n p : Fin m)
     (hr : Derives Γ (reading w f l n)) (hp : Derives Γ (image w n l p)) : Derives Γ (.mem p f) := by
@@ -49,8 +47,7 @@ theorem image_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l n 
   have hy : Derives Ξ (.ex Y) := .conjR hI
   apply Derives.exE (p := Y) hy
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ I) Y
-  have hr2 : Derives Δ (reading w.castSucc.castSucc f.castSucc.castSucc l.castSucc.castSucc n.castSucc.castSucc) := by
-    simpa only [Formula.raise, reading_rename] using under (under hr I) Y
+  carry_facts Δ via (under · Y) with [(under hr I) ⇒ hr2 normalize [Formula.raise, reading_rename]]
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
   have hread := reading_at _ _ _ _ _ (Fin.last (m+1)) hr2 (under (.conjL hI) Y)
   have he := Derives.impE (.conjL hread) (.conjL hY)
@@ -72,12 +69,10 @@ theorem graph_from_reading {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
 theorem zero_reading {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l z n : Fin m)
     (hw : Derives Γ (omega w)) (hl : Derives Γ (.mem l w)) (hz : Derives Γ (empty z))
     (ha : Derives Γ (aligned w f z l n)) : Derives Γ (reading w f l n) := by
-  assume_object [2] M : Formula.mem (Fin.last m).castSucc l.castSucc.castSucc
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] M in_context Δ with_fact hi
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ M
   have lift {a : Formula m} (ha : Derives Γ a) : Derives Δ a.raise.raise := OrderedPairElimination.under_two ha M
   move_facts lift with [hw => hw2, hz => hz2 : empty_rename, ha => ha2 : aligned_rename]
-  have hi : Derives Δ M := .hyp (Or.inl rfl)
   have hiW := StructuralListTraceOrder.member_member hZ2 _ _ _ hw2 (lift hl) hi
   have hsum := NaturalArithmeticBounds.add_zero_left hZ2 _ _ _ hw2 hz2 hiW
   exact aligned_at _ _ _ _ _ _ _ (Fin.last (m+1)) ha2 hi hsum

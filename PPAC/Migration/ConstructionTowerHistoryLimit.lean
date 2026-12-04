@@ -76,9 +76,6 @@ theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
   exact ConstructionTowerCanonicalLimit.value_unique hM hne hData.2.2.1 hx hy
 
 
-project_model value {m} (w Q R top D mul e mark H C J S zero output) ↔ Value hM
-  atom_rules []
-  using [ConstructionTowerHistory.charts, ConstructionTowerTransitions.order,
-    ConstructionTowerTransitions.matrix, ConstructionTowerCanonicalLimit.value]
+infer_project_model value {m} (w Q R top D mul e mark H C J S zero output) ↔ Value hM
 
 end PPAC.Migration.ConstructionTowerHistoryLimit

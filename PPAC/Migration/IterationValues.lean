@@ -51,14 +51,13 @@ theorem zero_agrees {m} {Γ : Context m} (f g d e z a x : Fin m)
     simpa only [Formula.raise, empty_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hz)
   have hx' : Derives Δ (empty x.castSucc.castSucc) := by
     simpa only [Formula.raise, empty_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hx)
-  have hf' : Derives Δ (track f.castSucc.castSucc d.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc) := by
+  have hf' : Derives Δ (raised_coords% track 2 (f d z a)) := by
     simpa only [Formula.raise, track_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hf)
-  have hg' : Derives Δ (track g.castSucc.castSucc e.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc) := by
+  have hg' : Derives Δ (raised_coords% track 2 (g e z a)) := by
     simpa only [Formula.raise, track_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hg)
   apply Derives.impI
   apply Derives.impI
-  exact zero_values f.castSucc.castSucc g.castSucc.castSucc d.castSucc.castSucc e.castSucc.castSucc
-    z.castSucc.castSucc a.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+  exact raised_coords% zero_values 2 (f g d e z a x) (Fin.last m).castSucc (Fin.last (m+1))
     (add (add he' _) _) (add (add hz' _) _) (add (add hx' _) _) (add (add hf' _) _) (add (add hg' _) _)
     (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 
@@ -86,8 +85,7 @@ theorem step_agrees {m} {Γ : Context m} (f g j k a b : Fin m)
   have hab' := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hab)
   apply Derives.impI
   apply Derives.impI
-  exact step_values f.castSucc.castSucc g.castSucc.castSucc j.castSucc.castSucc k.castSucc.castSucc
-    a.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (add (add he' _) _)
+  exact raised_coords% step_values 2 (f g j k a b) (Fin.last m).castSucc (Fin.last (m+1)) (add (add he' _) _)
     (add (add hf' _) _) (add (add hg' _) _) (add (add hs' _) _) (add (add hab' _) _)
     (add (add hfa' _) _) (add (add hgb' _) _) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 end PPAC.Migration.IterationValues

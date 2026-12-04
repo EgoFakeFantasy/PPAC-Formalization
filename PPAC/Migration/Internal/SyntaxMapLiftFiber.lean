@@ -11,8 +11,7 @@ theorem input_code {m} {Γ : Context m} (w a c k u v l : Fin m)
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_lift w a c k u v l _ hl
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ho := SyntaxMapCodeSyntax.intro_code _ _ _ _ _ (.conjL hB)
-  simpa only [Formula.raise, mapCode_rename] using ho
+  close_raised [mapCode_rename] from SyntaxMapCodeSyntax.intro_code _ _ _ _ _ (.conjL hB)
 
 theorem output_code {m} {Γ : Context m} (w a c k u v l : Fin m)
     (hl : Derives Γ (codedLift w a c k u v l)) : Derives Γ (mapCode w u v l) := by
@@ -20,8 +19,7 @@ theorem output_code {m} {Γ : Context m} (w a c k u v l : Fin m)
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_lift w a c k u v l _ hl
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ho := SyntaxMapCodeSyntax.intro_code _ _ _ _ _ (.conjR (.conjR hB))
-  simpa only [Formula.raise, mapCode_rename] using ho
+  close_raised [mapCode_rename] from SyntaxMapCodeSyntax.intro_code _ _ _ _ _ (.conjR (.conjR hB))
 
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c k u v l q : Fin m)
     (hw : Derives Γ (omega w)) (hl : Derives Γ (codedLift w a c k u v l)) (hq : Derives Γ (codedLift w a c k u v q)) :

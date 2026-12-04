@@ -28,8 +28,7 @@ theorem source_collection {n} (p : Formula (n+2)) :
   rw [ReplacementInstances.collection_core]
   apply Derives.allI
   rw [theory_at_raise]
-  assume_object M : ReplacementPredicates.totalRelation p Fin.castSucc (Fin.last n)
-    in_context Δ := (Source.SetLanguage.ZF.at (n+1))
+  assume_object M in_context Δ
   have hRank : Derives Δ (ObjectRankCover.rankSentence.rename Fin.elim0) :=
     add (ObjectTransitiveCover.closed_at ObjectRankCover.source_rank (n+1)) M
   have hMin : Derives Δ ((ObjectOrdinalLeast.uniquenessSentence (predicate p)).rename Fin.elim0) :=

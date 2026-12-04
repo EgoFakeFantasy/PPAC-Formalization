@@ -13,20 +13,16 @@ theorem intro_state {m} {Γ : Context m} (site : Fin 3) (w n : Fin m) (scopes : 
 
 theorem exists_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (site : Fin 3) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) : Derives Γ (existsState site w n) := by
-  obtain_object h0 : B0 := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) n.castSucc)
-    from (Derives.impE (OmegaSyntax.step_at w n (.conjL hw)) hn) in Γ1 : Γ
+  obtain_object h0 : B0 from (Derives.impE (OmegaSyntax.step_at w n (.conjL hw)) hn) in Γ1 : Γ
   have hZ1 := ZFContext.under hZ B0
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B0)
-  obtain_object h1 : B1 := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
-    from (Derives.impE (OmegaSyntax.step_at w.castSucc (Fin.last m) (.conjL hw1)) (.conjL h0)) in Γ2 : Γ1
+  obtain_object h1 : B1 from (Derives.impE (OmegaSyntax.step_at w.castSucc (Fin.last m) (.conjL hw1)) (.conjL h0)) in Γ2 : Γ1
   have hZ2 := ZFContext.under hZ1 B1
   have hw2 := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 B1)
-  obtain_object h2 : B2 := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj (successor (Fin.last (m+2)) (Fin.last (m+1)).castSucc)
-    from (Derives.impE (OmegaSyntax.step_at w.castSucc.castSucc (Fin.last (m+1)) (.conjL hw2)) (.conjL h1)) in Γ3 : Γ2
+  obtain_object h2 : B2 from (Derives.impE (OmegaSyntax.step_at w.castSucc.castSucc (Fin.last (m+1)) (.conjL hw2)) (.conjL h1)) in Γ3 : Γ2
   have hZ3 := ZFContext.under hZ2 B2
   have hw3 := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 B2)
-  obtain_object h3 : B3 := (Formula.mem (Fin.last (m+3)) w.castSucc.castSucc.castSucc.castSucc).conj (successor (Fin.last (m+3)) (Fin.last (m+2)).castSucc)
-    from (Derives.impE (OmegaSyntax.step_at w.castSucc.castSucc.castSucc (Fin.last (m+2)) (.conjL hw3)) (.conjL h2)) in Γ4 : Γ3
+  obtain_object h3 : B3 from (Derives.impE (OmegaSyntax.step_at w.castSucc.castSucc.castSucc (Fin.last (m+2)) (.conjL hw3)) (.conjL h2)) in Γ4 : Γ3
   have hZ4 := ZFContext.under hZ3 B3
   have hw4 := of_eq (omega_rename w.castSucc.castSucc.castSucc Fin.castSucc) (under hw3 B3)
   have hs0 : Derives Γ4 (successor (Fin.last m).castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (under (under (under (.conjR h0) B1) B2) B3)

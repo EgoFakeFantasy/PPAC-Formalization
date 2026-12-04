@@ -301,8 +301,7 @@ theorem countable_rows (hM : FirstOrder.Theory.Models M nativeZF)
   exact row_small hM hw hC hx hGen hI hP hRow
 
 def supports {m : Nat} (w D I V H e old generators R C : Fin m) : Project.Formula 1 m :=
-  project_from Supports {m} (w D I V H e old generators R C) atom_rules [
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
+  project_from Supports {m} (w D I V H e old generators R C) atom_rules []
 
 model_formula_contract supports {m} (w D I V H e old generators R C) ↔ Supports
   closed_by by
@@ -316,8 +315,7 @@ model_formula_contract supports {m} (w D I V H e old generators R C) ↔ Support
     rfl
 
 def graph {m : Nat} (D I generators parameters R C deps : Fin m) : Project.Formula 1 m :=
-  project_from Graph {m} (D I generators parameters R C deps) atom_rules [
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
+  project_from Graph {m} (D I generators parameters R C deps) atom_rules []
 
 model_formula_contract graph {m} (D I generators parameters R C deps) ↔ Graph
   closed_by by

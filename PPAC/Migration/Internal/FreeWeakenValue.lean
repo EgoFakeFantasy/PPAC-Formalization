@@ -7,8 +7,7 @@ open SyntaxRenameQuerySyntax (of_eq)
 
 theorem natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w idx y : Fin m)
     (hw : Derives Γ (omega w)) (hv : Derives Γ (shifted w idx y)) : Derives Γ (.mem y w) := by
-  obtain_object B := (successor (Fin.last m) idx.castSucc).conj (SyntaxVariableSyntax.code false w.castSucc (Fin.last m) y.castSucc)
-    from hv in Δ : Γ
+  obtain_object B from hv in Δ : Γ
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
   exact HornVariableValue.code_natural (ZFContext.under hZ B) false _ _ _ hw1 (.conjR (.hyp (Or.inl rfl)))
 

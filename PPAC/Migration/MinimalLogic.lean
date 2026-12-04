@@ -1,3 +1,4 @@
+import PPAC.Migration.ContextTransport
 import PPAC.Migration.ObtainObject
 import PPAC.Migration.MinimalPredicates
 
@@ -13,8 +14,7 @@ theorem separated_inhabited {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin
   let Γx := Context.add X (Context.image Formula.raise Γ)
   change Derives Γ (.ex X) at he
   apply Derives.exE (p := X) he
-  have hs' : Derives Γx (separated p (paramsUp ρ) a.castSucc c.castSucc) := by
-    simpa only [Formula.raise, separated_rename] using under hs X
+  carry_facts Γx via (under · X) with [hs ⇒ hs' : (separated p (paramsUp ρ) a.castSucc c.castSucc) by_simp [Formula.raise, separated_rename]]
   have hx : Derives Γx X := .hyp (Or.inl rfl)
   have hmem := Derives.impE (.conjR (specialize_separated p (paramsUp ρ)
     a.castSucc c.castSucc (Fin.last m) hs')) hx
@@ -48,8 +48,7 @@ theorem minimal_from_regular {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fi
     (a c : Fin m) (hs : Derives Γ (separated p ρ a c)) (hr : Derives Γ (regular c)) :
     Derives Γ (minimalExists p ρ a) := by
   obtain_object [change] X := setMinimal c.castSucc (Fin.last m) from hr in Γx : Γ
-  have hs' : Derives Γx (separated p (paramsUp ρ) a.castSucc c.castSucc) := by
-    simpa only [Formula.raise, separated_rename] using under hs X
+  carry_facts Γx via (under · X) with [hs ⇒ hs' : (separated p (paramsUp ρ) a.castSucc c.castSucc) by_simp [Formula.raise, separated_rename]]
   have hx : Derives Γx X := .hyp (Or.inl rfl)
   have hm := transfer_minimal p (paramsUp ρ) a.castSucc c.castSucc (Fin.last m) hs' hx
   have he : Derives Γx (minimalExists p (paramsUp ρ) a.castSucc) := by

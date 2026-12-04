@@ -53,16 +53,10 @@ def DisjointNone (D F P : M.Carrier .set) : Prop :=
 def Result (n D mul F P : M.Carrier .set) : Prop :=
   WellFormed n D P ∧ Prescription n D P ∧ Valid n D mul P ∧ Matches n D mul F P ∧ NoDiagonal P ∧ DisjointNone D F P
 
-project_model commonRoot {m} (D I mul r s a b) ↔ CommonRoot
-  atom_rules [
-    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1]))]
-  using [source_encoding, project_source_rule ForcingSupportSize.injection,
-    project_source_rule ForcingDiagramOrder.sub, ConstructionDiagramPlacements.rangeIntersection]
+infer_project_model commonRoot {m} (D I mul r s a b) ↔ CommonRoot
 
 def candidate {m : Nat} (n D I mul F key ab : Fin m) : Project.Formula 1 m :=
-  project_from Candidate {m} (n D I mul F key ab) atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0])),
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
+  project_from Candidate {m} (n D I mul F key ab) atom_rules []
 certify_project_model candidate {m} (n D I mul F key ab) ↔ Candidate
   using [closure_rule (PureKuratowskiProject.code), extensional_eq,
     interpretation_rule (KuratowskiZF.code_correct hM), source_encoding, source_edge, commonRoot]

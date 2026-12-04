@@ -31,8 +31,7 @@ theorem exists_append {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e l
   move_facts (under · G) with [hw => hw1, ht => ht1 : trace_rename, hc => hc1, hk => hk1 : successor_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hnew := from_append hZ1 _ _ _ _ _ _ _ _ _ _ _ hw1 (under hh G) ht1 hc1 hk1 hG
-  have hout := intro_existsTrace _ _ _ _ _ _ _ hnew
-  simpa only [Formula.raise, existsTrace_rename] using hout
+  close_raised [existsTrace_rename] from intro_existsTrace _ _ _ _ _ _ _ hnew
 
 theorem extend_valid {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e l d f n h y : Fin m)
     (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (trace w z e l d f n))
@@ -44,8 +43,7 @@ theorem extend_valid {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e l 
   move_facts (under · K) with [hw => hw1, ht => ht1 : trace_rename, hc => hc1]
   have hK : Derives Ξ K := .hyp (Or.inl rfl)
   have hf := exists_append hZ1 _ _ _ _ _ _ _ _ _ _ hw1 (under hh K) ht1 hc1 (.conjR hK)
-  obtain_object [change] hF : F := trace w.castSucc.castSucc z.castSucc.castSucc e.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) y.castSucc.castSucc
+  obtain_object [change] hF : F := raised_coords% trace 2 (w z e d) (Fin.last m).castSucc (Fin.last (m+1)) y.castSucc.castSucc
     from hf in Δ : Ξ
-  have hout := intro_valid _ _ _ _ _ _ _ hF
-  simpa only [Formula.raise, valid_rename] using hout
+  close_raised [valid_rename] from intro_valid _ _ _ _ _ _ _ hF
 end PPAC.Migration.Internal.StructuralListTraceAppend

@@ -12,7 +12,6 @@ def nodeMap {m : Nat} (node f mapped : Fin m) : Project.Formula 1 m :=
   (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge node.succ.succ.succ 2 0)) (ProjectSyntax.encode id
   (Source.SetLanguage.edge f.succ.succ.succ 0 1)))))))
 
-certify_project_model nodeMap {m} (node f mapped) ↔ NodeMap
-  using [object_iff, source_encoding, source_edge]
+infer_project_contract nodeMap {m} (node f mapped) ↔ NodeMap
 
 end PPAC.Migration.ConstructionProbeMappedPathSyntax

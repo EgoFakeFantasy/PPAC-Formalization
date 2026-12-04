@@ -16,9 +16,7 @@ def Best (G order F c : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem c G ∧ ∃ P, PureKuratowski.PairMember M c P F ∧
     ∀ d Q, PureKuratowski.PairMember M d Q F → ¬ PureKuratowski.PairMember M Q P order
 
-project_model best {m} (G order F c) ↔ Best
-  atom_rules []
-  using [source_encoding, source_edge]
+infer_project_model best {m} (G order F c) ↔ Best
 
 theorem exists_best (hM : FirstOrder.Theory.Models M nativeZF) {G T O order F : M.Carrier .set}
     (hF : MapsTo G T F) (hTO : (Project.FirstOrderSemantics.reduct M).MemberSubset T O)

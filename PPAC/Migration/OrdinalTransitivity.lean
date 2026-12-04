@@ -52,10 +52,8 @@ theorem member_transitive {m} {Γ : Context m} (a b : Fin m)
   apply Derives.allI
   apply Derives.allI
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have ht' : Derives Δ (transitiveSet a.castSucc.castSucc) := by
-    simpa only [Formula.raise, transitiveSet_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc ht)
-  have hchain' : Derives Δ (membershipTransitive a.castSucc.castSucc) := by
-    simpa only [Formula.raise, membershipTransitive_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hchain)
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc ht) ⇒ ht' normalize [Formula.raise, transitiveSet_rename],
+    (Derives.rename Fin.castSucc hchain) ⇒ hchain' normalize [Formula.raise, membershipTransitive_rename]]
   have hb' := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hb)
   apply Derives.impI
   apply Derives.impI

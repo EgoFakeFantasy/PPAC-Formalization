@@ -35,11 +35,9 @@ private theorem intro_maps {m} {Γ : Context m} (w z T C U V n : Fin m)
 private theorem maps_total {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z T C : Fin m)
     (hw : Derives Γ (omega w)) (hzN : Derives Γ (.mem z w)) (hT : Derives Γ (.mem T w))
     (hC : Derives Γ (successor C z)) (hz : Derives Γ (empty z)) : Derives Γ (maps w z T C) := by
-  obtain_object hU : U := SyntaxFreeShiftSyntax.shiftMap w.castSucc z.castSucc C.castSucc (Fin.last m)
-    from (SyntaxFreeShiftGraph.exists_map hZ w z C hw hzN hC) in Δ : Γ
-  obtain_object hV : V := SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc T.castSucc.castSucc (Fin.last (m+1))
-    from (SyntaxIdentityGraph.exists_map (ZFContext.under hZ U) w.castSucc T.castSucc (under hT U)) in Ξ : Δ
-  let N := SyntaxMixedImageHead.head w.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc T.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc (Fin.last (m+2))
+  obtain_object hU : U from (SyntaxFreeShiftGraph.exists_map hZ w z C hw hzN hC) in Δ : Γ
+  obtain_object hV : V from (SyntaxIdentityGraph.exists_map (ZFContext.under hZ U) w.castSucc T.castSucc (under hT U)) in Ξ : Δ
+  let N := raised_coords% SyntaxMixedImageHead.head 3 (w C T z) (Fin.last (m+2))
   let Θ := Context.add N (Context.image Formula.raise Ξ)
   have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw U) V)
   have hz2 := under (under hzN U) V
@@ -49,7 +47,7 @@ private theorem maps_total {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   apply Derives.exE (p := N) (SyntaxMixedImageHead.code_exists (ZFContext.under (ZFContext.under hZ U) V)
     w.castSucc.castSucc z.castSucc.castSucc C.castSucc.castSucc T.castSucc.castSucc z.castSucc.castSucc hw2 hz2 hT2 hC2 he2)
   have hN : Derives Θ N := .hyp (Or.inl rfl)
-  have ho := intro_maps w.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc T.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc
+  have ho := raised_coords% intro_maps 3 (w z T C)
     (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2))
     (of_eq (by simp only [Formula.raise, U, SyntaxFreeShiftSyntax.shiftMap_rename]) (under (under hU V) N))
     (of_eq (SyntaxIdentityMapSyntax.identityMap_rename w.castSucc.castSucc T.castSucc.castSucc (Fin.last (m+1)) Fin.castSucc) (under hV N)) hN
@@ -144,8 +142,7 @@ theorem zero_code_from_lists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hq3 : Derives Δ ((Formula.mem (old 3 z) (old 3 A)).conj (field (old 3 w) (old 3 K) (old 3 z) (old 3 q))) :=
     of_eq (by simp only [Formula.rename, field_rename]) (HornBinderRules.under_body 3 hq E)
   have hh := Derives.conjR (Derives.conjR hE)
-  have hzero := SyntaxCodedMixedBinderFields.zero_iff hZ3 (old 3 w) (old 3 R) (old 3 S) (old 3 a) (old 3 f) (old 3 z) (old 3 T)
-    (old 3 A) (old 3 C) (old 3 K) (old 3 H) (slot 3 0) (slot 3 1) (old 3 z) (slot 3 2) (old 3 q)
+  have hzero := mapped_coords% (SyntaxCodedMixedBinderFields.zero_iff hZ3) [old 3] (w R S a f z T A C K H) (slot 3 0) (slot 3 1) (old 3 z) (slot 3 2) (old 3 q)
     hw3 hl3 (Derives.conjL hE) (Derives.conjL (Derives.conjR hE)) hh
   have heq := Derives.impE (Derives.conjL hzero) hq3
   let V := SyntaxVariableSyntax.code true (old 3 w).castSucc (old 3 z).castSucc (Fin.last (m+3))

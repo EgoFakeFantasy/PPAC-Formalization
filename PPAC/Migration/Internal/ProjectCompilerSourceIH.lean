@@ -7,8 +7,7 @@ open SyntaxRenameQuerySyntax (of_eq)
 
 theorem supply_queries {m} {Γ : Context m} (w n f : Fin m) (hf : Derives Γ (.mem f w)) (hI : Derives Γ (allIH w n)) :
     Derives Γ (goodQueries codeMatrix (parameters w) w n f) := by
-  assume_object [3] K : ProjectCompilerCaseSyntax.queried codeMatrix (parameters (old 3 w)) (old 3 n) (slot 3 0) (slot 3 1) (slot 3 2)
-    in_context Δ := (raisedContext 3 Γ) with_fact hK
+  assume_object [3] K in_context Δ with_fact hK
   have hf3 : Derives Δ (.mem (old 3 f) (old 3 w)) := HornBinderRules.under_body 3 hf K
   have hI3 := of_eq (allIH_rename w n (old 3)) (HornBinderRules.under_body 3 hI K)
   have hc := of_eq (codeMatrix_at (parameters (old 3 w)) (slot 3 0) (slot 3 1) (slot 3 2)) (.conjR hK)

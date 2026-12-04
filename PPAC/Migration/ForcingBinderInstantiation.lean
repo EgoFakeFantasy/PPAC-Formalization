@@ -37,10 +37,8 @@ theorem closed_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hi1 := of_eq (substituted_rename w r s C T z T u v Fin.castSucc) (under hi E)
   have hcodeU := Derives.impE (Derives.conjR (AbstractBinderRename.code_iff_equal hZ1 false w.castSucc (Fin.last m)
     t.castSucc u.castSucc hw1 (Derives.conjR hE))) hu1
-  have hfields := Derives.impE (Derives.conjL (SyntaxCodedMixedTermFields.at_field hZ1 false w.castSucc r.castSucc s.castSucc C.castSucc T.castSucc z.castSucc T.castSucc
-    u.castSucc v.castSucc (Fin.last m) hw1 (SyntaxTopCodedEnvironmentTyping.instantiate_lists w.castSucc z.castSucc T.castSucc C.castSucc P.castSucc r.castSucc s.castSucc he1) hcodeU)) hi1
-  have hcodeV := Derives.impE (Derives.conjL (SyntaxTopCodedEnvironmentFields.instantiate_free hZ1 w.castSucc z.castSucc T.castSucc C.castSucc
-    P.castSucc r.castSucc s.castSucc (Fin.last m) v.castSucc he1 (Derives.conjL hE))) hfields
+  have hfields := Derives.impE (Derives.conjL (raised_coords% (SyntaxCodedMixedTermFields.at_field hZ1 false) 1 (w r s C T z T u v) (Fin.last m) hw1 (raised_coords% SyntaxTopCodedEnvironmentTyping.instantiate_lists 1 (w z T C P r s) he1) hcodeU)) hi1
+  have hcodeV := Derives.impE (Derives.conjL (raised_coords% (SyntaxTopCodedEnvironmentFields.instantiate_free hZ1) 1 (w z T C P r s) (Fin.last m) v.castSucc he1 (Derives.conjL hE))) hfields
   exact Derives.impE (Derives.conjL (AbstractBinderRename.code_iff_equal hZ1 false w.castSucc (Fin.last m) t.castSucc v.castSucc hw1 (Derives.conjR hE))) hcodeV
 
 source_relation frame {m l} (w z a f T A C R S K H P r s D : Fin m) via ρ :=
@@ -161,7 +159,7 @@ theorem term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have hf1 := of_eq (frame_rename w z a f T A C R S K H P r s D Fin.castSucc) (under (add hf E) B)
     have hp1 := of_eq (path_rename w z a f T A C R S K H P r s D x u v y Fin.castSucc) (under (add hp E) B)
     have hw1 := Derives.conjL hf1
-    have ht1 := SyntaxCodedMixedTermTyping.source_type w.castSucc D.castSucc S.castSucc A.castSucc f.castSucc z.castSucc T.castSucc x.castSucc y.castSucc
+    have ht1 := raised_coords% SyntaxCodedMixedTermTyping.source_type 1 (w D S A f z T x y)
       (Derives.conjR (Derives.conjR hp1))
     have hi := StructuralListTraceOrder.member_member hZ1 w.castSucc (Fin.last m) A.castSucc hw1 (Derives.conjL (Derives.conjL ht1)) (Derives.conjL hB)
     have hs := OmegaStructureAlgebra.decomposition_at w.castSucc (Fin.last m)
@@ -176,14 +174,10 @@ theorem term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       apply Derives.exE (p := B2) (.hyp (Or.inl rfl))
       have hB2 : Derives Ξ B2 := .hyp (Or.inl rfl)
       have hZ2 := ZFContext.under (ZFContext.add hZ1 E2) B2
-      have hf2 := of_eq (frame_rename w.castSucc z.castSucc a.castSucc f.castSucc T.castSucc A.castSucc C.castSucc
-        R.castSucc S.castSucc K.castSucc H.castSucc P.castSucc r.castSucc s.castSucc D.castSucc Fin.castSucc) (under (add hf1 E2) B2)
-      have hp2 := of_eq (path_rename w.castSucc z.castSucc a.castSucc f.castSucc T.castSucc A.castSucc C.castSucc
-        R.castSucc S.castSucc K.castSucc H.castSucc P.castSucc r.castSucc s.castSucc D.castSucc x.castSucc u.castSucc v.castSucc y.castSucc Fin.castSucc) (under (add hp1 E2) B2)
+      have hf2 := of_eq (raised_coords% frame_rename 1 (w z a f T A C R S K H P r s D) Fin.castSucc) (under (add hf1 E2) B2)
+      have hp2 := of_eq (raised_coords% path_rename 1 (w z a f T A C R S K H P r s D x u v y) Fin.castSucc) (under (add hp1 E2) B2)
       have hc2 := of_eq (SyntaxVariableSyntax.code_rename true w.castSucc (Fin.last m) x.castSucc Fin.castSucc) (under (add (Derives.conjR hB) E2) B2)
-      exact successor_point hZ2 w.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc f.castSucc.castSucc T.castSucc.castSucc
-        A.castSucc.castSucc C.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc K.castSucc.castSucc H.castSucc.castSucc P.castSucc.castSucc
-        r.castSucc.castSucc s.castSucc.castSucc D.castSucc.castSucc x.castSucc.castSucc u.castSucc.castSucc v.castSucc.castSucc y.castSucc.castSucc
+      exact raised_coords% (successor_point hZ2) 2 (w z a f T A C R S K H P r s D x u v y)
         (Fin.last m).castSucc (Fin.last (m+1)) hf2 hp2 hc2 (Derives.conjL hB2) (Derives.conjR hB2)
   · let E := SyntaxTermSyntax.branch false w f x
     let B := SyntaxTermSyntax.branchWitness false w f x

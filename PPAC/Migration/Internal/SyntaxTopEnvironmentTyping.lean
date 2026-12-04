@@ -38,7 +38,7 @@ theorem instantiate_maps {m} {Γ : Context m} (w a b A t f g : Fin m)
   let Δ := Context.add D (Context.image Formula.raise (Γ))
   apply Derives.exE (p := D) hi
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have ho := instantiate_data_maps w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc f.castSucc g.castSucc (Fin.last m) hD
+  have ho := raised_coords% instantiate_data_maps 1 (w a b A t f g) (Fin.last m) hD
   exact of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.maps_rename]) ho
 
 theorem instantiate_input {m} {Γ : Context m} (w a b A t f g : Fin m)
@@ -47,7 +47,7 @@ theorem instantiate_input {m} {Γ : Context m} (w a b A t f g : Fin m)
   let Δ := Context.add D (Context.image Formula.raise (Γ))
   apply Derives.exE (p := D) hi
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have ho := instantiate_data_input w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc f.castSucc g.castSucc (Fin.last m) hD
+  have ho := raised_coords% instantiate_data_input 1 (w a b A t f g) (Fin.last m) hD
   exact of_eq (by simp only [Formula.raise, instantiateInput_rename]) ho
 
 theorem abstract_maps {m} {Γ : Context m} (w a b A B f g : Fin m)
@@ -56,7 +56,7 @@ theorem abstract_maps {m} {Γ : Context m} (w a b A B f g : Fin m)
   let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Γ))))
   apply eliminate_abstract w a b A B f g _ hi
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have ho := abstract_data_maps w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc B.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc g.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hD
+  have ho := raised_coords% abstract_data_maps 3 (w a b A B f g) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hD
   exact of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.maps_rename]) ho
 
 theorem abstract_input {m} {Γ : Context m} (w a b A B f g : Fin m)
@@ -65,7 +65,7 @@ theorem abstract_input {m} {Γ : Context m} (w a b A B f g : Fin m)
   let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Γ))))
   apply eliminate_abstract w a b A B f g _ hi
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have ho := abstract_data_input w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc B.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc g.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hD
+  have ho := raised_coords% abstract_data_input 3 (w a b A B f g) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hD
   exact of_eq (by simp only [Formula.raise, abstractInput_rename]) ho
 
 end PPAC.Migration.Internal.SyntaxTopEnvironmentTyping

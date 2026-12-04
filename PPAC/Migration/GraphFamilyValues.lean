@@ -17,8 +17,7 @@ theorem single_valued {m} {Γ : Context m} (g f x y z : Fin m)
   let Γk := Context.add K (Context.image Formula.raise Γh)
   change Derives Γh (.ex K) at heZH
   apply Derives.exE (p := K) heZH
-  have hcK : Derives Γk (compatible f.castSucc.castSucc) := by
-    simpa only [Formula.raise, compatible_rename] using under hcH K
+  carry_facts Γk via (under · K) with [hcH ⇒ hcK normalize [Formula.raise, compatible_rename]]
   have hH : Derives Γh H := .hyp (Or.inl rfl)
   have hHK : Derives Γk ((Formula.mem (Fin.last m).castSucc f.castSucc.castSucc).conj
       (edge (Fin.last m).castSucc x.castSucc.castSucc y.castSucc.castSucc)) := by

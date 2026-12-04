@@ -84,9 +84,7 @@ theorem move_entries (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
   obtain ⟨a1,b1,x1,c1,y1,d1,hcode',hx1,hy1,hMX,hMY,hQ⟩ :=
     (ForcingRelationGraph.testFormula_semantics (orderFormula (rho 0) mul) Q env (rho 6) X Y i p).mp hTest
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hx hx1
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hy hy1
+  identify_pair_codes [hcode hcode', hx hx1, hy hy1]
   have har := ForcingProductFamily.action_permutation ((mapRel_action _ _ _).mp ha)
   obtain ⟨x',c',heX,hx',_⟩ := ForcingSeparation.entry_permute hM har.1 (ForcingHS.isName hX) hfixX ⟨a0,hx,ha0⟩
   obtain ⟨y',d',heY,hy',_⟩ := ForcingSeparation.entry_permute hM har.1 (ForcingHS.isName hY) hfixY ⟨b0,hy,hb0⟩

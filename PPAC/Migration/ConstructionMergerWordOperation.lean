@@ -49,9 +49,7 @@ theorem case_range {w D L W default s v y : M.Carrier .set}
   · exact (hW y).mpr (ConstructionProbeRaw.cons_raw hCons).2
   · exact hd
 
-project_model operationCase {m0} (w D L W default s v y) ↔ Case
-  atom_rules []
-  using [ConstructionProbeRaw.cons, extensional_eq]
+infer_project_model operationCase {m0} (w D L W default s v y) ↔ Case
 
 def pairCase {m0 : Nat} (w D L W default p y : Fin m0) : Project.Formula 1 m0 :=
   (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0))
@@ -128,7 +126,6 @@ def Initial (D T left F : M.Carrier .set) : Prop := ∀ m y,
   PureKuratowski.PairMember M m y F ↔ (Project.FirstOrderSemantics.reduct M).mem m D ∧ Product T left m y
 
 project_model initial {m0} (D T left F) ↔ Initial
-  atom_rules []
   using [object_iff, source_encoding, source_edge, project_source_rule product]
 
 theorem exists_initial (hM : FirstOrder.Theory.Models M nativeZF)

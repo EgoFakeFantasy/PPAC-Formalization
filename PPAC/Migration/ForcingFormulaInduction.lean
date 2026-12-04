@@ -157,11 +157,9 @@ private def path {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (n u t y o : Fin m)
 private theorem from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (a b R S : Fin 4 → Fin m) (n : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (earlier w n)) (hi : Derives Γ (input w a b R S)) : Derives Γ (atSource w a b R S n) := by
   apply OriginalUniversalBlock.intro_many 4
-  assume_object B : path (old 4 w) (fun i => old 4 (a i)) (fun i => old 4 (b i)) (fun i => old 4 (R i)) (fun i => old 4 (S i)) (old 4 n) (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3)
-    in_context Δ := (raisedContext 4 Γ)
+  assume_object B in_context Δ with_fact hB
   have hZ4 := HornBinderRules.zf_body 4 hZ B
   move_facts (HornBinderRules.under_body 4 · B) with [hw => hw4, he => he4 : earlier_rename, hi => hi4 : input_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hc := Derives.conjL (SyntaxMixedFormulaOutput.input_of_substituted hZ4 (old 4 w) (old 4 (R 0)) (old 4 (S 0)) (old 4 (a 0)) (old 4 (b 0)) (old 4 (a 1)) (old 4 (b 1)) (old 4 n) (slot 4 0) hw4 (.conjL hB))
   have hp := from_code hZ4 (old 4 w) (fun i => old 4 (a i)) (fun i => old 4 (b i)) (fun i => old 4 (R i)) (fun i => old 4 (S i)) (old 4 n) hw4 he4 hi4 hc
   exact apply_atSource (old 4 w) (fun i => old 4 (a i)) (fun i => old 4 (b i)) (fun i => old 4 (R i)) (fun i => old 4 (S i)) (old 4 n) (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3) hp (.conjL hB) (.conjL (.conjR hB)) (.conjL (.conjR (.conjR hB))) (.conjR (.conjR (.conjR hB)))
@@ -189,19 +187,17 @@ theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.p
   simp only [matrix, MinimalPredicates.pred, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem earlier_of_curried {m} {Γ : Context m} (w n : Fin m) (hc : Derives Γ (curried w n)) : Derives Γ (earlier w n) := by
-  assume_object [1] C : (Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)
-    in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] C in_context Δ with_fact hC
   have hc1 : Derives Δ (curried w.castSucc n.castSucc) := of_eq (curried_rename w n Fin.castSucc) (under hc C)
   have hh : Derives Δ ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp (property w.castSucc (Fin.last m)))) :=
     of_eq (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.allE (Fin.last m) hc1)
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
   exact .impE (.impE hh (.conjL hC)) (.conjR hC)
 
 theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (BoundedInduction.progressive matrix (fun _ : Fin 1 => w) w) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, matrix_pred, paramsUp]
   assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
-  assume_object I : curried w.castSucc (Fin.last m) in_context Δ := (Context.add M (Context.image Formula.raise Γ))
+  assume_object I in_context Δ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (add (add (Derives.rename Fin.castSucc hw) M) I)
   have he := earlier_of_curried w.castSucc (Fin.last m) (Derives.hyp (Or.inl rfl) : Derives Δ I)

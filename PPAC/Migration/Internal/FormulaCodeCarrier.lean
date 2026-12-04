@@ -18,14 +18,11 @@ theorem exists_carrier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fi
     .hyp (hZ _ ⟨_, Source.SetLanguage.IsZFAxiom.powerSet, rfl⟩)
   have heA := power_instance w hp
   obtain_object A := powerOf (Fin.last m) w.castSucc from heA in Ξ : Γ
-  have hp1 : Derives Ξ (Source.SetLanguage.powerSet.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hp A
+  carry_facts Ξ via (under · A) with [hp ⇒ hp1 : (Source.SetLanguage.powerSet.rename Fin.elim0) by_simp [Formula.raise, closed_rename]]
   have heC := power_instance (Fin.last m) hp1
-  obtain_object C := powerOf (Fin.last (m+1)) (Fin.last m).castSucc from heC in Δ : Ξ
+  obtain_object hC : C from heC in Δ : Ξ
   have hA : Derives Ξ A := .hyp (Or.inl rfl)
-  have hA2 : Derives Δ (powerOf (Fin.last m).castSucc w.castSucc.castSucc) := by
-    simpa only [A, Formula.raise, powerOf_rename] using under hA C
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
+  carry_facts Δ via (under · C) with [hA ⇒ hA2 normalize [A, Formula.raise, powerOf_rename]]
   have hout : Derives Δ (existsCarrier w.castSucc.castSucc) := by
     apply Derives.exI (Fin.last m).castSucc
     apply Derives.exI (Fin.last (m+1))
@@ -38,12 +35,10 @@ theorem typed_of_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n
   let B := body w n b f
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_code w n b f _ ht
-  have hc2 : Derives Δ (carrier w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc) := by
-    simpa only [Formula.raise, carrier_rename] using OrderedPairElimination.under_two hc B
+  carry_facts Δ via (OrderedPairElimination.under_two · B) with [hc ⇒ hc2 normalize [Formula.raise, carrier_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have he := unique (ZFContext.under_two hZ B) _ _ _ _ _ (.conjL hB) hc2
-  have hout := FormulaCodeTransport.typed_carrier _ _ _ _ _ _ (.conjR he) (.conjR hB)
-  simpa only [Formula.raise, typed_rename] using hout
+  close_raised [typed_rename] from FormulaCodeTransport.typed_carrier _ _ _ _ _ _ (.conjR he) (.conjR hB)
 
 theorem code_iff_typed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n b f : Fin m)
     (hc : Derives Γ (carrier w a c)) : Derives Γ ((formulaCode w n b f).iff (typed w c n b f)) := by

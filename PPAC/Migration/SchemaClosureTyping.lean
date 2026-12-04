@@ -95,8 +95,7 @@ private theorem step_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
   have hZ2 := ZFContext.under hZ1 T
   have hw2 := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 T)
-  have ha2 : Derives Ξ (FormulaCodeSyntax.formulaCode w.castSucc.castSucc a.castSucc.castSucc d.castSucc.castSucc f.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise,FormulaCodeSyntax.formulaCode_rename]) (under (under ha B) T)
+  carry_facts Ξ via (under · T) with [(under ha B) ⇒ ha2 normalize [Formula.raise,FormulaCodeSyntax.formulaCode_rename]]
   let V := (Source.Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
     (SyntaxUnaryIterationSyntax.forallClosure w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last (m+2)))
   let Ω := Context.add V (Context.image Formula.raise Ξ)
@@ -108,9 +107,9 @@ private theorem step_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hb3 := under (under (under hb B) T) V
   have hs3 : Derives Ω (successor s.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise,successor_rename]) (under (under (under hs B) T) V)
   have hi3 : Derives Ω (property w.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise,property_rename]) (under (under (under hi B) T) V)
-  have hd3 : Derives Ω (NaturalAdditionSyntax.sum w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise,NaturalAdditionSyntax.sum_rename]) (under (under (under hd B) T) V)
+  have hd3 : Derives Ω (raised_coords% NaturalAdditionSyntax.sum 3 (w b s d)) := of_eq (by simp only [Formula.raise,NaturalAdditionSyntax.sum_rename]) (under (under (under hd B) T) V)
   have ha3 := of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ Fin.castSucc) (under ha2 V)
-  have ho3 : Derives Ω (SyntaxUnaryIterationSyntax.forallClosure w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc out.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise,SyntaxUnaryIterationSyntax.forallClosure_rename]) (under (under (under ho B) T) V)
+  have ho3 : Derives Ω (raised_coords% SyntaxUnaryIterationSyntax.forallClosure 3 (w a s out)) := of_eq (by simp only [Formula.raise,SyntaxUnaryIterationSyntax.forallClosure_rename]) (under (under (under ho B) T) V)
   have hbp3 : Derives Ω (successor (Fin.last m).castSucc.castSucc b.castSucc.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise,successor_rename]) (under (under (.conjR hB) T) V)
   have ht3 : Derives Ω ((Source.Formula.mem (Fin.last (m+1)).castSucc w.castSucc.castSucc.castSucc).conj

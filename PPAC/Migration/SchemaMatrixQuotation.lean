@@ -42,8 +42,7 @@ private theorem graph_points_proved {m parameterCount source target} {Γ : Conte
     (w count : Fin m) (scopes : Fin 4 → Fin m) (hw : Derives Γ (omega w))
     (hn : Derives Γ (SyntaxNumeralSyntax.numeral parameterCount count)) (hc : Derives Γ (chain count scopes)) :
     Derives Γ (graphPoints site f w count scopes) := by
-  assume_object [1] G : SchemaIndexSyntax.graph site w.castSucc count.castSucc (fun i => (scopes i).castSucc) (Fin.last m)
-    in_context Δ := (Context.image Formula.raise Γ) with_fact hG
+  assume_object [1] G in_context Δ with_fact hG
   move_facts (under · G) with [hw => hw1, hn => hn1 : SyntaxNumeralSyntax.numeral_rename, hc => hc1 : chain_rename]
   apply NativeIndexFormulaQuotation.points_intro
   intro j
@@ -81,23 +80,14 @@ private theorem renamed_forward {m source target} {Γ : Context m} (hZ : ZFConte
   apply Derives.exE (p := D) hId
   have hD : Derives Ξ D := .hyp (Or.inl rfl)
   have hZ4 := ZFContext.under hZ3 D
-  have hw4 : Derives Ξ (omega (old 3 w).castSucc) := of_eq (omega_rename _ Fin.castSucc) (under hw3 D)
-  have hz4 : Derives Ξ (SyntaxNumeralSyntax.numeral 0 (old 3 z).castSucc) :=
-    of_eq (by simp only [Formula.raise,empty_rename,SyntaxNumeralSyntax.numeral]) (under hz3 D)
-  have hs4 : Derives Ξ (SyntaxNumeralSyntax.numeral (fo_bound_context source).length (old 3 (sourceScope site scopes)).castSucc) :=
-    of_eq (by simp only [Formula.raise,SyntaxNumeralSyntax.numeral_rename,fo_bound_context,List.length_replicate]) (under hs3 D)
-  have ht4 : Derives Ξ (SyntaxNumeralSyntax.numeral (fo_bound_context target).length (old 3 (targetScope site scopes)).castSucc) :=
-    of_eq (by simp only [Formula.raise,SyntaxNumeralSyntax.numeral_rename,fo_bound_context,List.length_replicate]) (under ht3 D)
-  have hR4 : Derives Ξ (SyntaxMapCodeSyntax.encoded (old 3 w).castSucc (slot 3 0).castSucc
-      (old 3 (sourceScope site scopes)).castSucc (old 3 (targetScope site scopes)).castSucc (slot 3 1).castSucc) :=
-    of_eq (by simp only [Formula.raise,SyntaxMapCodeSyntax.encoded_rename,sourceScope_map,targetScope_map]) (under hR D)
+  carry_facts Ξ via (under · D) with [hw3 ⇒ hw4 : (omega (old 3 w).castSucc) := (omega_rename _ Fin.castSucc),
+    hz3 ⇒ hz4 : (SyntaxNumeralSyntax.numeral 0 (old 3 z).castSucc) := (by simp only [Formula.raise,empty_rename,SyntaxNumeralSyntax.numeral]),
+    hs3 ⇒ hs4 : (SyntaxNumeralSyntax.numeral (fo_bound_context source).length (old 3 (sourceScope site scopes)).castSucc) by_simp [Formula.raise,SyntaxNumeralSyntax.numeral_rename,fo_bound_context,List.length_replicate] ,
+    ht3 ⇒ ht4 : (SyntaxNumeralSyntax.numeral (fo_bound_context target).length (old 3 (targetScope site scopes)).castSucc) by_simp [Formula.raise,SyntaxNumeralSyntax.numeral_rename,fo_bound_context,List.length_replicate] ,
+    hR ⇒ hR4 normalize [Formula.raise,SyntaxMapCodeSyntax.encoded_rename,sourceScope_map,targetScope_map]]
   have hPoints4 := of_eq (NativeIndexFormulaQuotation.points_rename _ _ (slot 3 0) Fin.castSucc) (under hPoints D)
   have ha4 := of_eq (PureQuotationSyntax.formula_rename _ (old 3 w) (old 3 a) Fin.castSucc) (under ha3 D)
-  have hM4 : Derives Ξ (SyntaxRenameJudgmentSyntax.renamed (old 3 w).castSucc (slot 3 1).castSucc (slot 3 2).castSucc
-      (old 3 (sourceScope site scopes)).castSucc (old 3 z).castSucc (old 3 (targetScope site scopes)).castSucc
-      (old 3 z).castSucc (old 3 a).castSucc (old 3 out).castSucc) :=
-    of_eq (by simp only [Formula.raise,SyntaxRenameJudgmentSyntax.renamed_rename])
-      (under (.conjR hB) D)
+  carry_facts Ξ via (under · D) with [(.conjR hB) ⇒ hM4 normalize [Formula.raise,SyntaxRenameJudgmentSyntax.renamed_rename]]
   have hN := NativeIndexFormulaQuotation.formula_iff hZ4 (fo_formula input hc)
     (ProjectNativeRenaming.nativeVariable f) YesMetaZFC.Logic.FirstOrder.VariableRenaming.id
     (old 3 w).castSucc (slot 3 1).castSucc (slot 3 2).castSucc (old 3 (sourceScope site scopes)).castSucc
@@ -121,7 +111,7 @@ private theorem compiled_forward {m source target} {Γ : Context m} (hZ : ZFCont
     (hm : Derives Γ (SchemaAxiomCompilation.compiledMatrix site w count z body out scopes)) :
     Derives Γ (PureQuotationSyntax.formula (fo_formula (input.rename f)
       ((YesMetaZFC.SetTheory.Definitional.Formula.freeClosed_rename f input).mpr hc)) w out) := by
-  obtain_object hC : C := SchemaAxiomCompilation.compiledBody site w count z body out scopes from hm in Δ : Γ
+  obtain_object hC : C from hm in Δ : Γ
   have hZ1 := ZFContext.under hZ C
   move_facts (under · C) with [hw => hw1, hz => hz1 : empty_rename]
   have hs1 : Derives Δ (SyntaxNumeralSyntax.numeral source (sourceScope site (fun i => (scopes i).castSucc))) :=
@@ -182,8 +172,7 @@ private theorem compiled_iff {m parameterCount source target} {Γ : Context m} (
     have hOut := of_eq (PureQuotationSyntax.formula_rename output w out Fin.castSucc) (under hE P)
     have hEq := OriginalTreeQuotationUnique.tree_unique hZ1 (PureSyntaxQuotation.formulaTree output)
       w.castSucc (Fin.last m) out.castSucc hw1 hQuote hOut
-    let Q := SchemaAxiomCompilation.compiledMatrix site w.castSucc.castSucc count.castSucc.castSucc z.castSucc.castSucc
-      body.castSucc.castSucc (Fin.last (m+1)) (fun i => (scopes i).castSucc.castSucc)
+    let Q := raised_coords% (SchemaAxiomCompilation.compiledMatrix site) 2 (w count z body) (Fin.last (m+1)) (fun i => (scopes i).castSucc.castSucc)
     have q0 : Q.instantiate (Fin.last m) = SchemaAxiomCompilation.compiledMatrix site w.castSucc count.castSucc z.castSucc body.castSucc (Fin.last m) (fun i => (scopes i).castSucc) := by
       simp only [Q,Formula.instantiate,SchemaAxiomCompilation.compiledMatrix_rename,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq]
     have q1 : Q.instantiate out.castSucc = SchemaAxiomCompilation.compiledMatrix site w.castSucc count.castSucc z.castSucc body.castSucc out.castSucc (fun i => (scopes i).castSucc) := by

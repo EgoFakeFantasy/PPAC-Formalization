@@ -87,6 +87,5 @@ theorem successor_preimage {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ W
   move_facts (OrderedPairElimination.under_two · W) with [hw => hw2, hr => hr2 : successor_rename]
   have hW : Derives Δ W := .hyp (Or.inl rfl)
-  have hout := code_next hZ2 _ _ _ _ _ hw2 (.conjL (.conjL hW)) (.conjR (.conjL hW)) (.conjR hW) hr2
-  simpa only [Formula.raise, preimage_rename] using hout
+  close_raised [preimage_rename] from code_next hZ2 _ _ _ _ _ hw2 (.conjL (.conjL hW)) (.conjR (.conjL hW)) (.conjR hW) hr2
 end PPAC.Migration.Internal.GodelUnpairStep

@@ -68,9 +68,7 @@ theorem difference_exists (hM : FirstOrder.Theory.Models M nativeZF) {w q r : M.
   obtain ⟨g,hg,hgap⟩ := natural_remainder hM hw hAd hCb hle
   obtain ⟨bd,hBd,hbd⟩ := mul_exists hM hw hq.2.1 hr.2.1
   have hBdn := mul_nonempty hM hw hq.2.1 hr.2.1 hq.2.2.1 hr.2.2.1 hbd
-  obtain ⟨q',hq'code⟩ := KuratowskiZF.exists_code hM ad bd
-  obtain ⟨r',hr'code⟩ := KuratowskiZF.exists_code hM cb bd
-  obtain ⟨gap,hgapCode⟩ := KuratowskiZF.exists_code hM g bd
+  obtain_pair_codes hM [q' hq'code := ad bd, r' hr'code := cb bd, gap hgapCode := g bd]
   have hq' : Coordinates w q' ad bd := ⟨hAd,hBd,hBdn,hq'code⟩
   have hr' : Coordinates w r' cb bd := ⟨hCb,hBd,hBdn,hr'code⟩
   have hg' : Coordinates w gap g bd := ⟨hg,hBd,hBdn,hgapCode⟩

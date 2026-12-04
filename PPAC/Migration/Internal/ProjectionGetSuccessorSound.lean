@@ -70,11 +70,9 @@ theorem at_actual_set {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i s
 theorem checked_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i s y : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) (hs : Derives Γ (successor s i))
     (hc : Derives Γ (correct w i)) (hq : Derives Γ (ProjectionTraceSyntax.get w x s y)) : Derives Γ (RawCodeGetSyntax.get w x s y) := by
-  obtain_object B := ProjectionTraceSetSyntax.value w.castSucc (Fin.last m)
-    from (ProjectionTraceSet.exists_value hZ w) in Δ : Γ
+  obtain_object hB : B from (ProjectionTraceSet.exists_value hZ w) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hs => hs1 : successor_rename, hc => hc1 : correct_rename,
     hq => hq1 : ProjectionTraceSyntax.get_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := at_actual_set (ZFContext.under hZ B) _ _ _ _ _ _ hw1 (under hi B) hs1 hc1 hB hq1
   exact of_eq (RawCodeGetSyntax.get_rename w x s y Fin.castSucc).symm ho
 

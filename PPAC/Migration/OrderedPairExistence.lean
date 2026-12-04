@@ -1,3 +1,4 @@
+import PPAC.Migration.ContextTransport
 import PPAC.Migration.ObtainObject
 import PPAC.Migration.UnorderedPairLogic
 
@@ -21,26 +22,19 @@ theorem exists_pair {m} {Γ : Context m} (x y : Fin m)
   obtain_object [change] S := pair (Fin.last m) x.castSucc x.castSucc from heS in Γs : Γ
   have resultS : Derives Γs (orderedExists x.castSucc y.castSucc) := by
     have hs : Derives Γs S := .hyp (Or.inl rfl)
-    have hpairS : Derives Γs (Source.SetLanguage.pairing.rename Fin.elim0) := by
-      simpa only [Formula.raise, closed_rename] using under hpair S
+    carry_facts Γs via (under · S) with [hpair ⇒ hpairS : (Source.SetLanguage.pairing.rename Fin.elim0) by_simp [Formula.raise, closed_rename]]
     have heT := pairing_instance x.castSucc y.castSucc hpairS
     obtain_object [change] T := pair (Fin.last (m+1)) x.castSucc.castSucc y.castSucc.castSucc from heT in Γt : Γs
     have resultT : Derives Γt (orderedExists x.castSucc.castSucc y.castSucc.castSucc) := by
-      have hsT : Derives Γt (pair (Fin.last m).castSucc x.castSucc.castSucc x.castSucc.castSucc) := by
-        simpa only [Formula.raise, S, pair_rename] using under hs T
+      carry_facts Γt via (under · T) with [hs ⇒ hsT normalize [Formula.raise, S, pair_rename]]
       have ht : Derives Γt T := .hyp (Or.inl rfl)
-      have hpairT : Derives Γt (Source.SetLanguage.pairing.rename Fin.elim0) := by
-        simpa only [Formula.raise, closed_rename] using under hpairS T
+      carry_facts Γt via (under · T) with [hpairS ⇒ hpairT : (Source.SetLanguage.pairing.rename Fin.elim0) by_simp [Formula.raise, closed_rename]]
       have heP := pairing_instance (Fin.last m).castSucc (Fin.last (m+1)) hpairT
       obtain_object [change] P := pair (Fin.last (m+2)) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc
         from heP in Γp : Γt
       have resultP : Derives Γp (orderedExists x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc) := by
-        have hsP : Derives Γp (pair (Fin.last m).castSucc.castSucc
-            x.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) := by
-          simpa only [Formula.raise, pair_rename] using under hsT P
-        have htP : Derives Γp (pair (Fin.last (m+1)).castSucc
-            x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc) := by
-          simpa only [Formula.raise, T, pair_rename] using under ht P
+        carry_facts Γp via (under · P) with [hsT ⇒ hsP normalize [Formula.raise, pair_rename],
+          ht ⇒ htP normalize [Formula.raise, T, pair_rename]]
         have hp : Derives Γp P := .hyp (Or.inl rfl)
         have ho := intro_pair (Fin.last (m+2)) x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc
           (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc hsP htP hp

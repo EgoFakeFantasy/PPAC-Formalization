@@ -80,7 +80,7 @@ theorem step_property {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) 
   have hc' : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hc)
   have hw' : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)
   have hb' : Derives Δ (successor b.castSucc.castSucc a.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hb)
-  have hi' : Derives Δ (property w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, property_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hi)
+  have hi' : Derives Δ (raised_coords% property 2 (w a b n)) := by simpa only [Formula.raise, property_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hi)
   have hs' : Derives Δ (successor s.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hs)
   apply Derives.impI
   apply Derives.impI

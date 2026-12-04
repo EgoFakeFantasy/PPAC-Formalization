@@ -10,9 +10,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem condition_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f n r : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (PureSyntaxTrace.termRow w b f n r))
     (hc : Derives Γ (PureSyntaxTrace.condition w r)) : Derives Γ (SyntaxTermSyntax.term w b f n) := by
-  obtain_object B := PureSyntaxTrace.witness w.castSucc r.castSucc (Fin.last m) from hc in Δ : Γ
+  obtain_object hB : B from hc in Δ : Γ
   move_facts (under · B) with [hw => hw1, hr => hr1 : PureSyntaxTrace.termRow_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hs := PureSyntaxTrace.closed_at w.castSucc (Fin.last m) r.castSucc (.conjR (.conjR hB)) (.conjL (.conjR hB))
   have ht := PureSyntaxTermMatrix.step_sound (ZFContext.under hZ B) w.castSucc b.castSucc f.castSucc n.castSucc r.castSucc (Fin.last m) hw1 hr1 hs
   exact of_eq (SyntaxTermSyntax.term_rename w b f n Fin.castSucc).symm ht
@@ -53,7 +52,7 @@ theorem branch_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound
   have hinputs := SyntaxForestSyntax.intro_inputs 3 w.castSucc (SyntaxAtomSyntax.three b.castSucc f.castSucc n.castSucc)
     (fun j => Fin.cases hbn (fun k => Fin.cases hfn (fun l => Fin.cases hn (fun z => Fin.elim0 z) l) k) j)
   let C := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (PureSyntaxTrace.termRow w.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1)))
+    (raised_coords% PureSyntaxTrace.termRow 2 (w b f n) (Fin.last (m+1)))
   let Ξ := Context.add C (Context.image Formula.raise Δ)
   apply Derives.exE (p := C) (SyntaxConstructors.exists_constructor hZ1 3 0 w.castSucc (SyntaxAtomSyntax.three b.castSucc f.castSucc n.castSucc) hw1 hinputs)
   have hZ2 := ZFContext.under hZ1 C
@@ -73,7 +72,7 @@ theorem branch_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound
     | false => exact List.mem_cons_of_mem _ List.mem_cons_self
     | true => exact List.mem_cons_self
   have hc := PureSyntaxTraceRules.premise_free_condition hZ2 (ObjectTermSyntax.variableRule (!bound)) hRule rfl w.castSucc.castSucc (Fin.last (m+1)) (.conjL hC) happ
-  have hout := PureSyntaxTrace.intro_term w.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1)) (.conjR hC) hc
+  have hout := raised_coords% PureSyntaxTrace.intro_term 2 (w b f n) (Fin.last (m+1)) (.conjR hC) hc
   exact of_eq (by simp only [Formula.raise, PureSyntaxTrace.term_rename]) hout
 
 theorem checked_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f n : Fin m)

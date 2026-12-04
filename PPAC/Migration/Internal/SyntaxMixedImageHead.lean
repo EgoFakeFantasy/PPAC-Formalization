@@ -24,11 +24,9 @@ theorem code_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c C d z
     (hw : Derives Γ (omega w)) (hc : Derives Γ (.mem c w)) (hd : Derives Γ (.mem d w))
     (hC : Derives Γ (successor C c)) (hz : Derives Γ (empty z)) : Derives Γ (codeExists w C d z) := by
   have hzNat := OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic hZ).base.extensionality hw hz
-  obtain_object N := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxVariableSyntax.code true w.castSucc z.castSucc (Fin.last m))
-    from (SyntaxVariables.exists_code hZ true w z hw hzNat) in Δ : Γ
+  obtain_object hN : N from (SyntaxVariables.exists_code hZ true w z hw hzNat) in Δ : Γ
   have hZ1 := ZFContext.under hZ N
   move_facts (under · N) with [hw => hw1, hC => hC1 : successor_rename, hz => hz1 : empty_rename]
-  have hN : Derives Δ N := .hyp (Or.inl rfl)
   have ht := term_at_zero hZ1 _ _ _ _ _ _ hw1 (under hc N) (under hd N) hC1 hz1 (.conjR hN)
   have hh : Derives Δ (head w.castSucc C.castSucc d.castSucc z.castSucc (Fin.last m)) := .conjI hz1 (.conjI (.conjR hN) ht)
   have ho : Derives Δ (codeExists w.castSucc C.castSucc d.castSucc z.castSucc) := by

@@ -36,11 +36,9 @@ variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 def PairValue (t f i pair : M.Carrier .set) : Prop :=
   ∃ checked nu, Checked t i checked ∧ PureKuratowski.PairMember M i nu f ∧ OrderedPairName t checked nu pair
 
-project_model pairValue {n} (t f i pair) ↔ PairValue
+infer_project_model pairValue {n} (t f i pair) ↔ PairValue
   atom_rules [
     Checked ↦ (ProjectSyntax.encode id (model_args% ForcingCheckName.checkName))]
-  using [source_encoding, project_source_rule ForcingCheckName.checkName, source_edge,
-    project_source_rule ForcingOrderedPairName.orderedPairName]
 
 private theorem pairValue_unique (hM : FirstOrder.Theory.Models M nativeZF) {X t f i a b : M.Carrier .set}
     (hf : FunctionOn X f) (ha : PairValue t f i a) (hb : PairValue t f i b) : a = b := by

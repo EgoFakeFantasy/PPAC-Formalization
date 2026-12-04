@@ -13,11 +13,9 @@ theorem equality {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a 
   let B := equalBody w a b n
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Γ)))
   apply SyntaxAtomLogic.eliminate_equality w a b n _ hc
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_2 hw B)
-  have hr2 : Derives Δ (encoded w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc a.castSucc.castSucc R.castSucc.castSucc) := of_eq (by simp only [Formula.raise, encoded_rename]) (under_2 hr B)
-  have hs2 : Derives Δ (encoded w.castSucc.castSucc s.castSucc.castSucc b.castSucc.castSucc b.castSucc.castSucc S.castSucc.castSucc) := of_eq (by simp only [Formula.raise, encoded_rename]) (under_2 hs B)
-  have dr2 : Derives Δ (diagonal r.castSucc.castSucc) := of_eq (by simp only [Formula.raise, diagonal_rename]) (under_2 dr B)
-  have ds2 : Derives Δ (diagonal s.castSucc.castSucc) := of_eq (by simp only [Formula.raise, diagonal_rename]) (under_2 ds B)
+  carry_facts Δ via (under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename],
+    hr ⇒ hr2 normalize [Formula.raise, encoded_rename], hs ⇒ hs2 normalize [Formula.raise, encoded_rename],
+    dr ⇒ dr2 normalize [Formula.raise, diagonal_rename], ds ⇒ ds2 normalize [Formula.raise, diagonal_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hx := SyntaxRenameTermIdentity.reflexive (zf_under_2 hZ B) w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc hw2 (.conjI (.conjR hr2) (.conjR hs2)) dr2 ds2 (.conjL (.conjL hB))
   have hy := SyntaxRenameTermIdentity.reflexive (zf_under_2 hZ B) w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1)) hw2 (.conjI (.conjR hr2) (.conjR hs2)) dr2 ds2 (.conjR (.conjL hB))
@@ -32,8 +30,8 @@ theorem membership {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s 
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Γ))))
   apply SyntaxAtomLogic.eliminate_member w a b n _ hc
   have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxAtomLogic.under_three hw B)
-  have hr3 : Derives Δ (encoded w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, encoded_rename]) (SyntaxAtomLogic.under_three hr B)
-  have hs3 : Derives Δ (encoded w.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, encoded_rename]) (SyntaxAtomLogic.under_three hs B)
+  have hr3 : Derives Δ (raised_coords% encoded 3 (w r a a R)) := of_eq (by simp only [Formula.raise, encoded_rename]) (SyntaxAtomLogic.under_three hr B)
+  have hs3 : Derives Δ (raised_coords% encoded 3 (w s b b S)) := of_eq (by simp only [Formula.raise, encoded_rename]) (SyntaxAtomLogic.under_three hs B)
   have dr3 : Derives Δ (diagonal r.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, diagonal_rename]) (SyntaxAtomLogic.under_three dr B)
   have ds3 : Derives Δ (diagonal s.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, diagonal_rename]) (SyntaxAtomLogic.under_three ds B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -64,16 +62,13 @@ theorem at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a
 theorem at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b n : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (SyntaxIdentityMapSyntax.identityCode w a R))
     (hs : Derives Γ (SyntaxIdentityMapSyntax.identityCode w b S)) (ha : Derives Γ (atomic w a b n)) : Derives Γ (self w R S a b n) := by
-  obtain_object G := (encoded w.castSucc (Fin.last m) a.castSucc a.castSucc R.castSucc).conj (diagonal (Fin.last m))
-    from hr in Ξ : Γ
+  obtain_object G from hr in Ξ : Γ
   have hs1 : Derives Ξ (SyntaxIdentityMapSyntax.identityCode w.castSucc b.castSucc S.castSucc) := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w b S Fin.castSucc) (under hs G)
-  obtain_object H := (encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc b.castSucc.castSucc S.castSucc.castSucc).conj (diagonal (Fin.last (m+1)))
-    from hs1 in Δ : Ξ
+  obtain_object hH : H from hs1 in Δ : Ξ
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
   have g2 : Derives Δ ((encoded w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc a.castSucc.castSucc R.castSucc.castSucc).conj (diagonal (Fin.last m).castSucc)) := of_eq (by simp only [G, Formula.raise, Formula.rename, encoded_rename, diagonal_rename]) (under hG H)
-  have hH : Derives Δ H := .hyp (Or.inl rfl)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw G) H)
-  have ha2 : Derives Δ (atomic w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, atomic_rename]) (under (under ha G) H)
+  have ha2 : Derives Δ (raised_coords% atomic 2 (w a b n)) := of_eq (by simp only [Formula.raise, atomic_rename]) (under (under ha G) H)
   have ho := at_graphs (ZFContext.under (ZFContext.under hZ G) H) w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc hw2 (.conjL g2) (.conjL hH) (.conjR g2) (.conjR hH) ha2
   exact of_eq (by simp only [Formula.raise, self_rename]) ho
 end PPAC.Migration.Internal.SyntaxIdentityAtomic

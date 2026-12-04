@@ -205,7 +205,6 @@ theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨f,hf,hGraphF,hProd,hOne,hInj⟩
 
 project_model unitImage {m} (J Domains Units projection unit) ↔ UnitImage
-  atom_rules []
   using [source_encoding, project_source_rule ForcingDiagramOrder.product,
     ConstructionDirectedMonoidData.unitAt]
 

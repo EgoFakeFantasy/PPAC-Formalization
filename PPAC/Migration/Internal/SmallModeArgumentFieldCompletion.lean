@@ -23,8 +23,7 @@ theorem run_from_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIn
     (hQ : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k c d q))
     (hF : Derives Γ (fields w mode depth parameter k n q))
     : Derives Γ (OriginalTransformRowSyntax.run 2 w mode depth parameter n q) := by
-  obtain_object V := OriginalArgumentValueSyntax.value w.castSucc mode.castSucc depth.castSucc parameter.castSucc k.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)
-    from hf in Δ : Γ
+  obtain_object hV : V from hf in Δ : Γ
   have hZ1 := ZFContext.under hZ V
   move_facts (under · V) with [hw => hw1, hm => hm1 : SyntaxNumeralSyntax.numeral_rename]
   have hd1 : Derives Δ (Formula.mem depth.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (under hd V)
@@ -32,9 +31,8 @@ theorem run_from_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIn
   move_facts (under · V) with [hpr => hpr1 : OriginalNumericTermValueSyntax.promise_rename,
     hL => hL1 : SyntaxMixedImageCodeSyntax.termList_rename, hQ => hQ1 : SyntaxMixedImageCodeSyntax.termList_rename,
     hF => hF1 : fields_rename]
-  have hV : Derives Δ V := .hyp (Or.inl rfl)
-  have hFR := SmallModeArgumentFieldInduction.actual_fields hZ1 modeIndex hSmall w.castSucc mode.castSucc depth.castSucc parameter.castSucc a.castSucc b.castSucc n.castSucc k.castSucc (Fin.last m) hw1 hm1 hd1 hparam1 hL1 (.conjL hV)
-  have he := OriginalArgumentFieldUnique.outputs_unique hZ1 w.castSucc mode.castSucc depth.castSucc parameter.castSucc a.castSucc b.castSucc c.castSucc d.castSucc k.castSucc n.castSucc q.castSucc (Fin.last m) hw1 hL1 hpr1 hF1 hFR hQ1 (.conjL (.conjR hV))
+  have hFR := raised_coords% (SmallModeArgumentFieldInduction.actual_fields hZ1 modeIndex hSmall) 1 (w mode depth parameter a b n k) (Fin.last m) hw1 hm1 hd1 hparam1 hL1 (.conjL hV)
+  have he := raised_coords% (OriginalArgumentFieldUnique.outputs_unique hZ1) 1 (w mode depth parameter a b c d k n q) (Fin.last m) hw1 hL1 hpr1 hF1 hFR hQ1 (.conjL (.conjR hV))
   have ho := OriginalRunValueSubstitution.run_output 2 w.castSucc mode.castSucc depth.castSucc parameter.castSucc n.castSucc (Fin.last m) q.castSucc (eq_symm he) (.conjL hV)
   exact of_eq (OriginalTransformRowSyntax.run_rename 2 w mode depth parameter n q Fin.castSucc).symm ho
 

@@ -11,11 +11,10 @@ theorem nil_guard {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Boo
     (hm : Derives Γ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) (env 0))) :
     Derives Γ (HornRuleSyntax.guards nilArguments.guards w env) := by
   have he := SyntaxNumerals.exists_numeral hZ 4 w hw
-  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 4 (Fin.last m)) from he in Δ : Γ
+  obtain_object hB : B from he in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hm => hm1 : SyntaxNumeralSyntax.numeral_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hlt : OriginalScalarClasses.mode three < 4 := by cases three <;> decide
   have hmem := SyntaxNumerals.less hZ1 (OriginalScalarClasses.mode three) 4 hlt (env 0).castSucc (Fin.last m) hm1 (.conjR hB)
   have hv : Derives Δ (graph (.var (0 : Fin 3)) w.castSucc (fun i => (env i).castSucc) (env 0).castSucc) := .conjI (environmentNat_at _ _ hn1 0) (.eqRefl _)

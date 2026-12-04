@@ -18,7 +18,7 @@ theorem equations_preserved {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin
     simpa only [Formula.raise, ordinal_rename] using Derives.rename Fin.castSucc hd
   have hf' : Derives Δ (recursor p (paramsUp ρ) f.castSucc d.castSucc) := by
     simpa only [Formula.raise, recursor_rename] using Derives.rename Fin.castSucc hf
-  have hw' : Derives Δ (GraphInsertSyntax.witness g.castSucc s.castSucc c.castSucc f.castSucc d.castSucc d.castSucc y.castSucc) := by
+  have hw' : Derives Δ (raised_coords% GraphInsertSyntax.witness 1 (g s c f d d y)) := by
     simpa only [Formula.raise, GraphInsertSyntax.witness_rename] using Derives.rename Fin.castSucc hw
   have hy' : Derives Δ (operator p (paramsUp ρ) d.castSucc f.castSucc y.castSucc) := by
     simpa only [Formula.raise, operator_rename] using Derives.rename Fin.castSucc hy
@@ -31,7 +31,7 @@ theorem equations_preserved {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin
     simpa only [Formula.raise, ordinal_rename] using Derives.rename Fin.castSucc (add hd' X)
   have hfY : Derives Γy (recursor p (paramsUp (paramsUp ρ)) f.castSucc.castSucc d.castSucc.castSucc) := by
     simpa only [Formula.raise, recursor_rename] using Derives.rename Fin.castSucc (add hf' X)
-  have hwY : Derives Γy (GraphInsertSyntax.witness g.castSucc.castSucc s.castSucc.castSucc c.castSucc.castSucc f.castSucc.castSucc d.castSucc.castSucc d.castSucc.castSucc y.castSucc.castSucc) := by
+  have hwY : Derives Γy (raised_coords% GraphInsertSyntax.witness 2 (g s c f d d y)) := by
     simpa only [Formula.raise, GraphInsertSyntax.witness_rename] using Derives.rename Fin.castSucc (add hw' X)
   have hyY : Derives Γy (operator p (paramsUp (paramsUp ρ)) d.castSucc.castSucc f.castSucc.castSucc y.castSucc.castSucc) := by
     simpa only [Formula.raise, operator_rename] using Derives.rename Fin.castSucc (add hy' X)

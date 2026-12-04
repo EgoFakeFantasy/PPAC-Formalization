@@ -141,33 +141,18 @@ theorem term_diagram {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
     (he : Derives Gamma (IndexTermImageCodeSyntax.environment w It Jf R0 S0 t f t f)) :
     Derives Gamma (ForcingTermDiagram.diagram w (four t t A z) (four f f f T) (four R0 B D V) (four S0 I S S)) := by
   apply OriginalUniversalBlock.intro_many 5
-  assume_object E : (ForcingTermDiagram.step (old 5 w) (four (old 5 t) (old 5 t) (old 5 A) (old 5 z))
-      (four (old 5 f) (old 5 f) (old 5 f) (old 5 T)) (four (old 5 R0) (old 5 B) (old 5 D) (old 5 V))
-      (four (old 5 S0) (old 5 I) (old 5 S) (old 5 S)) 0 (slot 5 0) (slot 5 1)).conj
-    ((ForcingTermDiagram.step (old 5 w) (four (old 5 t) (old 5 t) (old 5 A) (old 5 z))
-      (four (old 5 f) (old 5 f) (old 5 f) (old 5 T)) (four (old 5 R0) (old 5 B) (old 5 D) (old 5 V))
-      (four (old 5 S0) (old 5 I) (old 5 S) (old 5 S)) 1 (slot 5 1) (slot 5 2)).conj
-      ((ForcingTermDiagram.step (old 5 w) (four (old 5 t) (old 5 t) (old 5 A) (old 5 z))
-      (four (old 5 f) (old 5 f) (old 5 f) (old 5 T)) (four (old 5 R0) (old 5 B) (old 5 D) (old 5 V))
-      (four (old 5 S0) (old 5 I) (old 5 S) (old 5 S)) 2 (slot 5 2) (slot 5 3)).conj
-        (ForcingTermDiagram.step (old 5 w) (four (old 5 t) (old 5 t) (old 5 A) (old 5 z))
-      (four (old 5 f) (old 5 f) (old 5 f) (old 5 T)) (four (old 5 R0) (old 5 B) (old 5 D) (old 5 V))
-      (four (old 5 S0) (old 5 I) (old 5 S) (old 5 S)) 3 (slot 5 0) (slot 5 4))))
-    in_context Delta := (raisedContext 5 Gamma) with_fact hE
+  assume_object E in_context Delta with_fact hE
   have hZ5 := HornBinderRules.zf_body 5 hZ E
   have hf5 := of_eq (frame_rename w z t A f T head B I D S P V (old 5)) (HornBinderRules.under_body 5 hf E)
   have hw5 := Derives.conjL hf5
-  have eq := ForcingBinderFormula.identity_term_output hZ5 (old 5 w) (old 5 t) (old 5 f)
-    (old 5 It) (old 5 Jf) (old 5 R0) (old 5 S0) (slot 5 0) (slot 5 1) hw5
+  have eq := mapped_coords% (ForcingBinderFormula.identity_term_output hZ5) [old 5] (w t f It Jf R0 S0) (slot 5 0) (slot 5 1) hw5
     (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w t It (old 5)) (HornBinderRules.under_body 5 hi E))
     (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w f Jf (old 5)) (HornBinderRules.under_body 5 hj E))
     (of_eq (IndexTermImageCodeSyntax.environment_rename w It Jf R0 S0 t f t f (old 5)) (HornBinderRules.under_body 5 he E))
     (.conjL hE)
-  have first := SyntaxMixedFormulaAtomicSubst.term_source (old 5 w) (old 5 B) (old 5 I)
-    (old 5 t) (old 5 f) (old 5 A) (old 5 f) (slot 5 1) (slot 5 2) (slot 5 0) (eq_symm eq)
+  have first := mapped_coords% SyntaxMixedFormulaAtomicSubst.term_source [old 5] (w B I t f A f) (slot 5 1) (slot 5 2) (slot 5 0) (eq_symm eq)
     (.conjL (.conjR hE))
-  exact term hZ5 (old 5 w) (old 5 z) (old 5 t) (old 5 A) (old 5 f) (old 5 T) (old 5 head)
-    (old 5 B) (old 5 I) (old 5 D) (old 5 S) (old 5 P) (old 5 V)
+  exact mapped_coords% (term hZ5) [old 5] (w z t A f T head B I D S P V)
     (slot 5 0) (slot 5 2) (slot 5 3) (slot 5 4) hf5
     (.conjI first (.conjI (.conjL (.conjR (.conjR hE))) (.conjR (.conjR (.conjR hE)))))
 
@@ -220,16 +205,13 @@ theorem formula {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
     (hp : Derives Gamma (formulaPath w t A f z T B I D S V n q Y O)) : Derives Gamma (.equal Y O) := by
   have hw := Derives.conjL hf
   have tN := SyntaxNumerals.range hZ 1 w t hw (.conjL (.conjR (.conjR hf)))
-  obtain_object hE : E := SyntaxIdentityMapSyntax.identityCode w.castSucc t.castSucc (Fin.last m)
-    from (SyntaxIdentityCode.exists_code hZ w t hw tN) in Delta : Gamma
+  obtain_object hE : E from (SyntaxIdentityCode.exists_code hZ w t hw tN) in Delta : Gamma
   have hZ1 := ZFContext.under hZ E
   move_facts (SourceLogic.under · E) with [hf => hf1 : frame_rename, hp => hp1 : formulaPath_rename]
   have hw1 := Derives.conjL hf1
-  have type1 := SyntaxMixedFormulaJudgmentTyping.source_type hZ1 w.castSucc B.castSucc I.castSucc t.castSucc f.castSucc
-    A.castSucc f.castSucc n.castSucc q.castSucc hw1 (.conjL hp1)
+  have type1 := raised_coords% (SyntaxMixedFormulaJudgmentTyping.source_type hZ1) 1 (w B I t f A f n q) hw1 (.conjL hp1)
   have fN := Derives.conjR (.conjR (FormulaCodeProperties.guards w.castSucc n.castSucc t.castSucc f.castSucc type1))
-  obtain_object hF : F := SyntaxIdentityMapSyntax.identityCode w.castSucc.castSucc f.castSucc.castSucc (Fin.last (m+1))
-    from (SyntaxIdentityCode.exists_code hZ1 w.castSucc f.castSucc hw1 fN) in Xi : Delta
+  obtain_object hF : F from (SyntaxIdentityCode.exists_code hZ1 w.castSucc f.castSucc hw1 fN) in Xi : Delta
   have out := at_codes (ZFContext.under hZ1 F) w.castSucc.castSucc z.castSucc.castSucc t.castSucc.castSucc
     A.castSucc.castSucc f.castSucc.castSucc T.castSucc.castSucc head.castSucc.castSucc B.castSucc.castSucc I.castSucc.castSucc
     D.castSucc.castSucc S.castSucc.castSucc P.castSucc.castSucc V.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
@@ -301,8 +283,7 @@ theorem from_matrix {k m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
     (of_eq (StructuralListFieldSyntax.field_rename w D z P Fin.castSucc) (SourceLogic.under hd E))
     (of_eq (ForcingGuardCode.matrix_rename order Reln w A f head q v Fin.castSucc) (SourceLogic.under hm E))
     (of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename w D S A f z T q Y Fin.castSucc) (SourceLogic.under hq E)) (.conjR hE)
-  have result : Derives Delta (ForcingGuardOpening.direct w.castSucc z.castSucc f.castSucc T.castSucc
-      P.castSucc S.castSucc (v 0).castSucc (v 1).castSucc Y.castSucc) := by
+  have result : Derives Delta (raised_coords% ForcingGuardOpening.direct 1 (w z f T P S) (v 0).castSucc (v 1).castSucc Y.castSucc) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, SyntaxForestSyntax.forest_rename,
       SyntaxMixedFormulaJudgmentSyntax.substituted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
@@ -334,8 +315,7 @@ theorem from_compiled {k m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
   have out := from_matrix (HornBinderRules.zf_body 4 hZ E) order Reln (old 4 w) (old 4 z) (old 4 A) (old 4 f)
     (old 4 T) (old 4 D) (old 4 S) (old 4 P) (old 4 head) (old 4 q) (old 4 Y) (slot 4)
     (.conjL h) (.conjL h1) (.conjL h2) (.conjL h3) (.conjL h4) (.conjL h5) hE (.conjR h6)
-  have result : Derives Delta (ForcingGuardOpening.result order Reln (old 4 w) (old 4 z) (old 4 f) (old 4 T)
-      (old 4 P) (old 4 S) (old 4 A) (old 4 head) (old 4 q) (old 4 Y)) := by
+  have result : Derives Delta (mapped_coords% (ForcingGuardOpening.result order Reln) [old 4] (w z f T P S A head q Y)) := by
     apply HornBinderRules.intro_many 4 _ (slot 4)
     exact of_eq (by simp only [ForcingGuardOpening.body, ForcingGuardOpening.data_rename, assign_old, assign_slot]; rfl)
       (.conjI hE out)

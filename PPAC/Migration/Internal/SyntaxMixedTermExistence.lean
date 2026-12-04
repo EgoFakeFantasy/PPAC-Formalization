@@ -13,20 +13,19 @@ theorem at_index {m} {Γ : Context m} (bound : Bool) (w r s a b c d n i : Fin m)
   let l := SyntaxTermSyntax.limit bound a b
   have hf := SyntaxTermImageSyntax.selected bound w r s a b c d hm
   have he := GraphProperties.output_exists f l i (SyntaxTermImageSyntax.image_function _ _ _ _ _ hf) hi
-  obtain_object Q := edge f.castSucc i.castSucc (Fin.last m) from he in Δ : Γ
-  have hm1 : Derives Δ (maps w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc) :=
+  obtain_object hQ : Q from he in Δ : Γ
+  have hm1 : Derives Δ (raised_coords% maps 1 (w r s a b c d)) :=
     of_eq (maps_rename w r s a b c d Fin.castSucc) (under hm Q)
   have hi1 : Derives Δ (.mem i.castSucc (SyntaxTermSyntax.limit bound a.castSucc b.castSucc)) :=
     of_eq (by simp only [Formula.raise, Formula.rename, SyntaxTermSyntax.limit_map]) (under hi Q)
   have hn1 : Derives Δ (SyntaxVariableSyntax.code bound w.castSucc i.castSucc n.castSucc) :=
     of_eq (SyntaxVariableSyntax.code_rename bound w i n Fin.castSucc) (under hn Q)
-  have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hq1 : Derives Δ (edge (SyntaxIndexMapSyntax.selectMap bound r.castSucc s.castSucc) i.castSucc (Fin.last m)) :=
     of_eq (by simp only [Q, f, SyntaxIndexMapSyntax.selectMap_map]) hQ
   have hb := intro_branch bound w.castSucc (SyntaxIndexMapSyntax.selectMap bound r.castSucc s.castSucc)
     (SyntaxTermSyntax.limit bound a.castSucc b.castSucc) n.castSucc (Fin.last m) i.castSucc hi1 hn1 hq1
-  have hs := intro_substituted bound w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) hm1 hb
-  have ho := intro_exists w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) hs
+  have hs := raised_coords% (intro_substituted bound) 1 (w r s a b c d n) (Fin.last m) hm1 hb
+  have ho := raised_coords% intro_exists 1 (w r s a b c d n) (Fin.last m) hs
   exact of_eq (existsOutput_rename w r s a b c d n Fin.castSucc).symm ho
 
 theorem for_branch {m} {Γ : Context m} (bound : Bool) (w r s a b c d n : Fin m)
@@ -35,12 +34,11 @@ theorem for_branch {m} {Γ : Context m} (bound : Bool) (w r s a b c d n : Fin m)
   let I := SyntaxTermSyntax.branchWitness bound w (SyntaxTermSyntax.limit bound a b) n
   let Δ := Context.add I (Context.image Formula.raise Γ)
   apply SyntaxTermSyntax.eliminate_branch bound w (SyntaxTermSyntax.limit bound a b) n _ hn
-  have hm1 : Derives Δ (maps w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc) :=
-    of_eq (maps_rename w r s a b c d Fin.castSucc) (under hm I)
+  carry_facts Δ via (under · I) with [hm ⇒ hm1 := (maps_rename w r s a b c d Fin.castSucc)]
   have hI : Derives Δ I := .hyp (Or.inl rfl)
   have hi1 : Derives Δ (.mem (Fin.last m) (SyntaxTermSyntax.limit bound a.castSucc b.castSucc)) :=
     of_eq (by simp only [SyntaxTermSyntax.limit_map]) (.conjL hI)
-  have ho := at_index bound w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) hm1 hi1 (.conjR hI)
+  have ho := raised_coords% (at_index bound) 1 (w r s a b c d n) (Fin.last m) hm1 hi1 (.conjR hI)
   exact of_eq (existsOutput_rename w r s a b c d n Fin.castSucc).symm ho
 
 theorem exists_output {m} {Γ : Context m} (w r s a b c d n : Fin m)

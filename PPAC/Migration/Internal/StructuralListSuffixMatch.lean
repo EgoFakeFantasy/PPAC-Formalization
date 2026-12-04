@@ -47,20 +47,16 @@ theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l k j r s h
     have hoff := StructuralListSuffixArithmetic.offset_successor hZ1 _ _ _ _ _ _ hw1 (lift hk) (.conjL hQ) hj1 (.conjR hQ) hq1
     have hold := aligned_at _ _ _ _ _ _ _ y.castSucc ha1 hpr hoff
     have hnew := StructuralListFieldCons.successor_iff hZ1 _ _ _ _ _ _ y.castSucc hw1 (lift hh) (lift ht) (.conjL hQ) (.conjR hQ) hc1
-    have hout := StructuralListSuffixArithmetic.iff_trans hnew hold
-    simpa only [Formula.raise, Formula.rename, Formula.iff, field_rename, edge_rename] using hout
+    close_raised [Formula.rename, Formula.iff, field_rename, edge_rename] from StructuralListSuffixArithmetic.iff_trans hnew hold
 
 theorem aligned_cons {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l k j r s h t n : Fin m)
     (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f l w)) (hr : Derives Γ (.mem r w)) (hk : Derives Γ (.mem k w))
     (hs : Derives Γ (successor s r)) (hj : Derives Γ (successor j k)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
     (hc : Derives Γ (consCode w h t n)) (he : Derives Γ (edge f k h)) (ha : Derives Γ (aligned w f j r t)) : Derives Γ (aligned w f k s n) := by
-  assume_object [3] A : (Formula.mem (Fin.last m).castSucc.castSucc s.castSucc.castSucc.castSucc).conj
-    (sum w.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc)
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
+  assume_object [3] A in_context Δ with_fact hA
   have hZ3 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc) A
   have lift {a : Formula m} (ha : Derives Γ a) : Derives Δ a.raise.raise.raise := add (OrdinalRestriction.raise_three ha) A
   move_facts lift with [hw => hw3, hf => hf3 : sequence_rename, hs => hs3 : successor_rename,
     hj => hj3 : successor_rename, hc => hc3, he => he3 : edge_rename, ha => ha3 : aligned_rename]
-  have hA : Derives Δ A := .hyp (Or.inl rfl)
   exact point hZ3 _ _ _ _ _ _ _ _ _ _ _ _ _ hw3 hf3 (lift hr) (lift hk) hs3 hj3 (lift hh) (lift ht) hc3 he3 ha3 (.conjL hA) (.conjR hA)
 end PPAC.Migration.Internal.StructuralListSuffixMatch

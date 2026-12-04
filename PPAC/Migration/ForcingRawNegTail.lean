@@ -207,13 +207,13 @@ private theorem diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (he : Derives Γ (IndexTermImageCodeSyntax.environment w I J IB IF a f a f)) :
     Derives Γ (ForcingTermDiagram.diagram w (four a a alpha z) (four f f f B)
       (four IB (cv 3) D R) (four IF (cv 5) S E)) := by
-  let G := (substituted (old 5 w) (old 5 IB) (old 5 IF) (old 5 a) (old 5 f) (old 5 a) (old 5 f)
+  let G := (mapped_coords% substituted [old 5] (w IB IF a f a f)
     (slot 5 0) (slot 5 1)).conj
     ((substituted (old 5 w) (old 5 (cv 3)) (old 5 (cv 5)) (old 5 a) (old 5 f) (old 5 alpha) (old 5 f)
       (slot 5 1) (slot 5 2)).conj
-      ((substituted (old 5 w) (old 5 D) (old 5 S) (old 5 alpha) (old 5 f) (old 5 z) (old 5 B)
+      ((mapped_coords% substituted [old 5] (w D S alpha f z B)
         (slot 5 2) (slot 5 3)).conj
-        (substituted (old 5 w) (old 5 R) (old 5 E) (old 5 a) (old 5 f) (old 5 z) (old 5 B)
+        (mapped_coords% substituted [old 5] (w R E a f z B)
           (slot 5 0) (slot 5 4))))
   change Derives Γ (OriginalUniversalBlock.allMany 5 (G.imp (.equal (slot 5 3) (slot 5 4))))
   refine OriginalUniversalBlock.intro_many 5 _ (.impI ?_)
@@ -223,8 +223,7 @@ private theorem diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   move_facts (HornBinderRules.under_body 5 · G) with [hf => hf5 : frame_rename,
     hc => hc5 : ForcingConditionRebind.data_rename, hI => hI5 : SyntaxIdentityMapSyntax.identityCode_rename,
     hJ => hJ5 : SyntaxIdentityMapSyntax.identityCode_rename, he => he5 : IndexTermImageCodeSyntax.environment_rename]
-  have hId := ForcingBinderFormula.identity_term_output hZ5 (old 5 w) (old 5 a) (old 5 f)
-    (old 5 I) (old 5 J) (old 5 IB) (old 5 IF) (slot 5 0) (slot 5 1) (.conjL hf5) hI5 hJ5 he5 (.conjL hG)
+  have hId := mapped_coords% (ForcingBinderFormula.identity_term_output hZ5) [old 5] (w a f I J IB IF) (slot 5 0) (slot 5 1) (.conjL hf5) hI5 hJ5 he5 (.conjL hG)
   have first := SyntaxMixedFormulaAtomicSubst.term_source (old 5 w) (old 5 (cv 3)) (old 5 (cv 5))
     (old 5 a) (old 5 f) (old 5 alpha) (old 5 f) (slot 5 1) (slot 5 2) (slot 5 0)
     (eq_symm hId) (.conjL (.conjR hG))
@@ -259,8 +258,7 @@ private theorem at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (old 2 a) (old 2 f) (old 2 n) hw hI2 hJ2 hType
   have self := Derives.impE (.conjL (IndexFormulaRenameBridge.rename_iff hZ2 (old 2 w) (old 2 I) (old 2 J)
     (slot 2 0) (slot 2 1) (old 2 a) (old 2 f) (old 2 a) (old 2 f) (old 2 n) (old 2 n) hw hG)) hId
-  have hd := diagram hZ2 (old 2 w) (old 2 z) (old 2 a) (old 2 alpha) (old 2 f) (old 2 B) (old 2 R) (old 2 D) (old 2 S) (old 2 j) (old 2 t) (old 2 E) (old 2 n) (old 2 q)
-    (old 2 I) (old 2 J) (slot 2 0) (slot 2 1) (fun i => old 2 (cv i)) hf2 hc2 hI2 hJ2 hG
+  have hd := mapped_coords% (diagram hZ2) [old 2] (w z a alpha f B R D S j t E n q I J) (slot 2 0) (slot 2 1) (fun i => old 2 (cv i)) hf2 hc2 hI2 hJ2 hG
   exact ForcingFormulaInduction.cancel hZ2 (old 2 w) (four (old 2 a) (old 2 a) (old 2 alpha) (old 2 z))
     (four (old 2 f) (old 2 f) (old 2 f) (old 2 B)) (four (slot 2 0) (old 2 (cv 3)) (old 2 D) (old 2 R))
     (four (slot 2 1) (old 2 (cv 5)) (old 2 S) (old 2 E)) (old 2 n) (old 2 n) (old 2 q)
@@ -275,21 +273,17 @@ private theorem at_rebind {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hType := SyntaxMixedFormulaJudgmentTyping.source_type hZ w (cv 3) (cv 5) a f alpha f n q hw
     (.conjR (.conjR (.conjR hc)))
   have guards := Derives.conjR (FormulaCodeProperties.guards w n a f hType)
-  obtain_object hI : I := SyntaxIdentityMapSyntax.identityCode w.castSucc a.castSucc (Fin.last m)
-    from (SyntaxIdentityCode.exists_code hZ w a hw (.conjL guards)) in Δ : Γ
+  obtain_object hI : I from (SyntaxIdentityCode.exists_code hZ w a hw (.conjL guards)) in Δ : Γ
   let J := SyntaxIdentityMapSyntax.identityCode (old 2 w) (old 2 f) (Fin.last (m+1))
   let Ξ := Context.add J (Context.image Formula.raise Δ)
   apply Derives.exE (p := J) (SyntaxIdentityCode.exists_code (ZFContext.under hZ I) w.castSucc f.castSucc
     (of_eq (omega_rename w Fin.castSucc) (under hw I)) (under (.conjR guards) I))
   have hJ : Derives Ξ J := .hyp (Or.inl rfl)
-  have hF : Derives Ξ (frame (old 2 w) (old 2 z) (old 2 f) (old 2 B) (old 2 R) (old 2 D)
-      (old 2 S) (old 2 j) (old 2 t) (old 2 E)) :=
+  have hF : Derives Ξ (mapped_coords% frame [old 2] (w z f B R D S j t E)) :=
     of_eq (by simp only [Formula.raise, frame_rename]; rfl) (under (under hf I) J)
-  have hC : Derives Ξ (ForcingConditionRebind.data (old 2 w) (old 2 a) (old 2 f) (old 2 alpha)
-      (old 2 j) (old 2 n) (old 2 q) (fun i => old 2 (cv i))) :=
+  have hC : Derives Ξ (mapped_coords% ForcingConditionRebind.data [old 2] (w a f alpha j n q) (fun i => old 2 (cv i))) :=
     of_eq (by simp only [Formula.raise, ForcingConditionRebind.data_rename]; rfl) (under (under hc I) J)
-  have hQ : Derives Ξ (executions (old 2 w) (old 2 z) (old 2 a) (old 2 alpha) (old 2 f) (old 2 B)
-      (old 2 R) (old 2 D) (old 2 S) (old 2 E) (old 2 n) (old 2 q) (old 2 Y) (old 2 O)) :=
+  have hQ : Derives Ξ (mapped_coords% executions [old 2] (w z a alpha f B R D S E n q Y O)) :=
     of_eq (by simp only [Formula.raise, executions_rename]; rfl) (under (under hq I) J)
   exact at_codes (ZFContext.under (ZFContext.under hZ I) J) (old 2 w) (old 2 z) (old 2 a) (old 2 alpha) (old 2 f) (old 2 B) (old 2 R) (old 2 D)
     (old 2 S) (old 2 j) (old 2 t) (old 2 E) (old 2 n) (old 2 q) (old 2 Y) (old 2 O)
@@ -301,8 +295,7 @@ private theorem operand {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hf : Derives Γ (frame w z f B R D S j t E))
     (hc : Derives Γ (ForcingConditionRebind.compiled w a f alpha j n q))
     (hq : Derives Γ (executions w z a alpha f B R D S E n q Y O)) : Derives Γ (.equal Y O) := by
-  let G := ForcingConditionRebind.data (old 6 w) (old 6 a) (old 6 f) (old 6 alpha)
-    (old 6 j) (old 6 n) (old 6 q) (slot 6)
+  let G := mapped_coords% ForcingConditionRebind.data [old 6] (w a f alpha j n q) (slot 6)
   let Δ := Context.add G (raisedContext 6 Γ)
   apply HornBinderRules.eliminate_many 6 G _ hc
   have hG : Derives Δ G := .hyp (Or.inl rfl)

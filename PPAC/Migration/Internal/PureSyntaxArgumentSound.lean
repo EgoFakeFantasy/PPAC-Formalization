@@ -78,9 +78,8 @@ theorem condition_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f
     (hw : Derives Γ (omega w)) (hi : Derives Γ (allIH w n))
     (hr : Derives Γ (PureSyntaxTrace.argumentRow w b f k n r))
     (hc : Derives Γ (PureSyntaxTrace.condition w r)) : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k b f n) := by
-  obtain_object B := PureSyntaxTrace.witness w.castSucc r.castSucc (Fin.last m) from hc in Δ : Γ
+  obtain_object hB : B from hc in Δ : Γ
   move_facts (under · B) with [hw => hw1, hi => hi1 : allIH_rename, hr => hr1 : PureSyntaxTrace.argumentRow_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have he := PureSyntaxTrace.closed_at _ _ _ (.conjR (.conjR hB)) (.conjL (.conjR hB))
   have ht := step_sound (ZFContext.under hZ B) _ _ _ _ _ _ _ hw1 hi1 (.conjL hB) (.conjR (.conjR hB)) hr1 he
   exact of_eq (SyntaxMixedImageCodeSyntax.termList_rename w k b f n Fin.castSucc).symm ht
@@ -88,10 +87,8 @@ theorem condition_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f
 theorem checked_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f k n : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (allIH w n))
     (ht : Derives Γ (PureSyntaxTrace.arguments w b f k n)) : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k b f n) := by
-  obtain_object B := (PureSyntaxTrace.argumentRow w.castSucc b.castSucc f.castSucc k.castSucc n.castSucc (Fin.last m)).conj (PureSyntaxTrace.condition w.castSucc (Fin.last m))
-    from ht in Δ : Γ
+  obtain_object hB : B from ht in Δ : Γ
   move_facts (under · B) with [hw => hw1, hi => hi1 : allIH_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact of_eq (SyntaxMixedImageCodeSyntax.termList_rename w k b f n Fin.castSucc).symm
     (condition_sound (ZFContext.under hZ B) _ _ _ _ _ _ hw1 hi1 (.conjL hB) (.conjR hB))
 

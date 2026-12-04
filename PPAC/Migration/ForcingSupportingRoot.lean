@@ -45,8 +45,7 @@ theorem code_le {D mul z t d s a r : M.Carrier .set} (hz : Code z d s) (ht : Cod
   rw [ForcingWithTopAction.le_coe hz ht]
   constructor
   · rintro ⟨d',s',a',r',hds,har,had,hsr⟩
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hds hc
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective har hc'
+    identify_pair_codes [hds hc, har hc']
     exact ⟨had,hsr⟩
   · rintro ⟨had,hsr⟩
     exact ⟨d,s,a,r,hc,hc',had,hsr⟩

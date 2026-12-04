@@ -156,9 +156,7 @@ project_model coneIdeal {m} (D mul a U) ↔ ConeIdeal
 
 
 def idealProbesF {m : Nat} (K D mul mark a b U : Fin m) : Project.Formula 1 m :=
-  project_from IdealProbes {m} (K D mul mark a b U) atom_rules [
-    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1])),
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
+  project_from IdealProbes {m} (K D mul mark a b U) atom_rules []
 
 certify_project_model idealProbesF {m} (K D mul mark a b U) ↔ IdealProbes
   using [object_iff, source_encoding, source_edge, project_source_rule ForcingSupportSize.injection,
@@ -168,12 +166,9 @@ certify_project_model idealProbesF {m} (K D mul mark a b U) ↔ IdealProbes
 
 
 def allIdeals {m : Nat} (K history kappa : Fin m) : Project.Formula 1 m :=
-  project_from AllIdeals {m} (K history kappa) atom_rules [
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0]))),
-    IdealProbes ↦ (model_args% idealProbesF)]
+  project_from AllIdeals {m} (K history kappa) atom_rules [IdealProbes ↦ (model_args% idealProbesF)]
 
-certify_project_model allIdeals {m} (K history kappa) ↔ AllIdeals
-  using [ConstructionTowerHistory.row, extensional_eq, coneIdeal, idealProbesF]
+infer_project_contract allIdeals {m} (K history kappa) ↔ AllIdeals
 
 
 

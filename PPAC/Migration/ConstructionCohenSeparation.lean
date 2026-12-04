@@ -23,10 +23,7 @@ theorem level_unique {z k l : M.Carrier .set} (hk : Level z k) (hl : Level z l) 
   obtain ⟨rfl,_⟩ := PureKuratowski.code_injective hz hz'
   exact (PureKuratowski.code_injective ha ha').2
 
-project_model level {m} (z k) ↔ Level
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
-  using [kuratowski_code]
+infer_project_model level {m} (z k) ↔ Level
 
 theorem exists_levels (hM : FirstOrder.Theory.Models M nativeZF)
     {w I K C B S p : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
@@ -128,8 +125,7 @@ theorem separate_labels (hM : FirstOrder.Theory.Models M nativeZF)
     ∃ r a, Condition S w r ∧ (Project.FirstOrderSemantics.reduct M).MemberSubset p r ∧
       (Project.FirstOrderSemantics.reduct M).mem a K ∧ Entry r j a lo ∧ Entry r k a hi := by
   obtain ⟨a,ha,hFresh⟩ := fresh_level hM hw hC hS hp hK
-  obtain ⟨x,hx⟩ := KuratowskiZF.exists_code hM j a
-  obtain ⟨y,hy⟩ := KuratowskiZF.exists_code hM k a
+  obtain_pair_codes hM [x hx := j a, y hy := k a]
   obtain ⟨r,hr,hIns⟩ := exists_insert hM hw hS hp ((hC x).mpr ⟨j,hj,a,ha,hx⟩) hlo
     (fun ⟨b,hb⟩ => hFresh j b ⟨x,hx,hb⟩)
   have hFreshY : ¬ ∃ b, PureKuratowski.PairMember M y b r := by

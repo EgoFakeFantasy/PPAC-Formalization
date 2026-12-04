@@ -19,9 +19,8 @@ theorem exists_extension {m} {Γ : Context m} (f d x y : Fin m)
     have hnP : Derives Γp (Formula.mem x.castSucc d.castSucc).neg := under hn P
     have he := InsertExistence.exists_insert d.castSucc x.castSucc hpairP hunionP
     obtain_object [change] E := insert (Fin.last (m+1)) d.castSucc.castSucc x.castSucc.castSucc from he in Γe : Γp
-    have resultE : Derives Γe (existsExtension f.castSucc.castSucc d.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc) := by
-      have hpE : Derives Γe (ordered (Fin.last m).castSucc x.castSucc.castSucc y.castSucc.castSucc) := by
-        simpa only [Formula.raise, P, ordered_rename] using under hpP E
+    have resultE : Derives Γe (raised_coords% existsExtension 2 (f d x y)) := by
+      carry_facts Γe via (under · E) with [hpP ⇒ hpE normalize [Formula.raise, P, ordered_rename]]
       have hdE : Derives Γe E := .hyp (Or.inl rfl)
       move_facts (under · E) with [hpairP => hpairE : closed_rename, hunionP => hunionE : closed_rename,
         hextP => hextE : closed_rename, hfP => hfE : functionOn_rename]
@@ -29,14 +28,9 @@ theorem exists_extension {m} {Γ : Context m} (f d x y : Fin m)
       have hg := InsertExistence.exists_insert f.castSucc.castSucc (Fin.last m).castSucc hpairE hunionE
       obtain_object [change] G := insert (Fin.last (m+2)) f.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc
         from hg in Γg : Γe
-      have resultG : Derives Γg (existsExtension f.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc
-          x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc) := by
-        have hpG : Derives Γg (ordered (Fin.last m).castSucc.castSucc
-            x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc) := by
-          simpa only [Formula.raise, ordered_rename] using under hpE G
-        have hdG : Derives Γg (insert (Fin.last (m+1)).castSucc
-            d.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) := by
-          simpa only [Formula.raise, E, insert_rename] using under hdE G
+      have resultG : Derives Γg (raised_coords% existsExtension 3 (f d x y)) := by
+        carry_facts Γg via (under · G) with [hpE ⇒ hpG normalize [Formula.raise, ordered_rename],
+          hdE ⇒ hdG normalize [Formula.raise, E, insert_rename]]
         have hgG : Derives Γg G := .hyp (Or.inl rfl)
         move_facts (under · G) with [hextE => hextG : closed_rename, hfE => hfG : functionOn_rename]
         have hnG : Derives Γg (Formula.mem x.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc).neg := under hnE G

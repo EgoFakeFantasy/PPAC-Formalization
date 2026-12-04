@@ -23,16 +23,13 @@ theorem exists_layer {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence
   have hOrd := OrdinalSuccessor.ordinal (Fin.last m) a.castSucc hAS.foundation hS haS
   have hf := exists_graph (Fin.last m) hhS hOrd
   obtain_object [change] F := graph (Fin.last (m+1)) (Fin.last m).castSucc from hf in Γf : Γs
-  have hSF : Derives Γf (OmegaSyntax.successor (Fin.last m).castSucc a.castSucc.castSucc) := by
-    simpa only [Formula.raise, S, OmegaSyntax.successor_rename] using under hS F
+  carry_facts Γf via (under · F) with [hS ⇒ hSF normalize [Formula.raise, S, OmegaSyntax.successor_rename]]
   have hF : Derives Γf F := .hyp (Or.inl rfl)
   have hx := InsertLogic.new_member (Fin.last m).castSucc a.castSucc.castSucc a.castSucc.castSucc hSF
   have hy := GraphProperties.output_exists (Fin.last (m+1)) (Fin.last m).castSucc a.castSucc.castSucc (.conjL hF) hx
   obtain_object [change] Y := edge (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc (Fin.last (m+2)) from hy in Ξ : Γf
-  have hSY : Derives Ξ (OmegaSyntax.successor (Fin.last m).castSucc.castSucc a.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, OmegaSyntax.successor_rename] using under hSF Y
-  have hFY : Derives Ξ (graph (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc) := by
-    simpa only [Formula.raise, F, graph_rename] using under hF Y
+  carry_facts Ξ via (under · Y) with [hSF ⇒ hSY normalize [Formula.raise, OmegaSyntax.successor_rename],
+    hF ⇒ hFY normalize [Formula.raise, F, graph_rename]]
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have hLayer := intro_layer (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc
     a.castSucc.castSucc.castSucc (Fin.last (m+2)) hSY hFY hY

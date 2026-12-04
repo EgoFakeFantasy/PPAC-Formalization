@@ -19,11 +19,9 @@ theorem variable_of_tree {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (boun
     Derives Γ (SyntaxVariableSyntax.code bound w i n) := by
   have hiW := SyntaxNumerals.range hZ k w i hw hi
   have he := SyntaxNodes.exists_node hZ 0 w i Fin.elim0 hw hiW (.eqRefl w)
-  obtain_object C := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.scalar w.castSucc i.castSucc (Fin.last m))
-    from he in Δ : Γ
+  obtain_object hC : C from he in Δ : Γ
   have hZ1 := ZFContext.under hZ C
   move_facts (under · C) with [hw => hw1, hi => hi1 : SyntaxNumeralSyntax.numeral_rename, hn => hn1 : tree_rename]
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
   have hLeaf := tree_of_scalar k w.castSucc i.castSucc (Fin.last m) hi1 (.conjR hC)
   have hf : Derives Δ (fields [leaf k] w.castSucc (fun _ => Fin.last m)) := .conjI hLeaf (.eqRefl _)
   have hNode := OriginalQuotationNodeFields.tree_to_constructor hZ1 (SyntaxVariableSyntax.tag bound) [leaf k] w.castSucc n.castSucc (fun _ => Fin.last m) hw1 hf hn1

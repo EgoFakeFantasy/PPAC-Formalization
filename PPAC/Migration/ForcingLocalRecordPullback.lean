@@ -146,8 +146,7 @@ theorem preimage_pullback (hM : FirstOrder.Theory.Models M nativeZF) {A I K B C 
   · rintro ⟨ha,i,hai,he⟩
     have ht := ConstructionCohenCompatibility.entry_typed hD hT hp he
     obtain ⟨d,hd,v,hv,hvp⟩ := he
-    obtain ⟨c,hc⟩ := KuratowskiZF.exists_code hM a k
-    obtain ⟨z,hz⟩ := KuratowskiZF.exists_code hM c b
+    obtain_pair_codes hM [c hc := a k, z hz := c b]
     have hcC := (hC c).mpr ⟨a,ha,k,ht.2.1,hc⟩
     have hzS := (hS z).mpr ⟨c,hcC,b,ht.2.2,hz⟩
     have hcd := (hf c d).mpr ⟨hcC,a,k,i,hc,hai,hd⟩

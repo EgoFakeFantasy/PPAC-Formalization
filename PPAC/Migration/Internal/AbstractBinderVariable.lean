@@ -36,7 +36,7 @@ theorem bound_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d i D I U
     have he := OmegaUniversal.successor_unique (Fin.last m) I.castSucc i.castSucc (ZFContext.arithmetic hZ1).base.extensionality (.conjL hB) hI1
     have ha := UnorderedPairLogic.mem_container_subst (Fin.last m) I.castSucc d.castSucc he (.conjL (.conjR hB))
     have hc := AbstractVariableIndex.code_index_subst true w.castSucc (Fin.last m) I.castSucc t.castSucc he (.conjR (.conjR hB))
-    have ho := AbstractBinderVariablePoint.shifted hZ1 w.castSucc d.castSucc i.castSucc D.castSucc I.castSucc U.castSucc V.castSucc c.castSucc e.castSucc C.castSucc X.castSucc t.castSucc q.castSucc hw1 hd1 hi1 hD1 hI1 ha hU1 hV1 ht1 hc
+    have ho := raised_coords% (AbstractBinderVariablePoint.shifted hZ1) 1 (w d i D I U V c e C X t q) hw1 hd1 hi1 hD1 hI1 ha hU1 hV1 ht1 hc
     exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, boundValue_rename, SyntaxRenameTermSyntax.renamed_rename]) ho
 
 theorem free_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d i D U V c e C t q : Fin m)

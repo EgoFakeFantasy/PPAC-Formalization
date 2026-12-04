@@ -43,8 +43,7 @@ theorem trace_range {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → F
   change Derives Γ (.ex H) at hh
   apply Derives.exE (p := H) hh
   have haH : Derives Ξ (.mem a.castSucc b.castSucc) := under ha H
-  have hrH : Derives Ξ (range p (paramsUp ρ) b.castSucc) := by
-    simpa only [Formula.raise, range_rename, paramsUp] using under hr H
+  carry_facts Ξ via (under · H) with [hr ⇒ hrH : (range p (paramsUp ρ) b.castSucc) by_simp [Formula.raise, range_rename, paramsUp]]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
   have hop : Derives Ξ (operation p (paramsUp ρ) w.castSucc a.castSucc r.castSucc (Fin.last m) y.castSucc) := by
     simpa only [extend_up, matrix_operator] using Derives.conjR hH

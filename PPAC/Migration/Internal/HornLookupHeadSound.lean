@@ -12,8 +12,7 @@ theorem matrix_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n 
     Derives Γ (LookupTableExecutionSyntax.executed w n i y) := by
   have he := StructuralConsCore.exists_cons hZ w (env 0) (env 1) hw
     (HornExprSyntax.environmentNat_at w env hn 0) (HornExprSyntax.environmentNat_at w env hn 1)
-  obtain_object N := (Formula.mem (Fin.last m) w.castSucc).conj (StructuralListSyntax.consCode w.castSucc (env 0).castSucc (env 1).castSucc (Fin.last m))
-    from he in Δ : Γ
+  obtain_object N from he in Δ : Γ
   have hZ1 := ZFContext.under hZ N
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw N)
   let Z := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (empty (Fin.last (m+1)))
@@ -26,7 +25,7 @@ theorem matrix_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n 
     (by simp only [Formula.raise, HornExprSyntax.environmentNat_rename]) (under (under hn N) Z)
   have hm2 : Derives Ξ (HornRuleSyntax.matrix lookupHead w.castSucc.castSucc r.castSucc.castSucc R.castSucc.castSucc (fun j => (env j).castSucc.castSucc)) := of_eq
     (by simp only [Formula.raise, HornRuleSyntax.matrix_rename]) (under (under hm N) Z)
-  have hr2 : Derives Ξ (row w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc y.castSucc.castSucc r.castSucc.castSucc) := of_eq
+  have hr2 : Derives Ξ (raised_coords% row 2 (w n i y r)) := of_eq
     (by simp only [Formula.raise, row_rename]) (under (under hr N) Z)
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   have hC : Derives Ξ (StructuralListSyntax.consCode w.castSucc.castSucc (env 0).castSucc.castSucc (env 1).castSucc.castSucc (Fin.last m).castSucc) := of_eq

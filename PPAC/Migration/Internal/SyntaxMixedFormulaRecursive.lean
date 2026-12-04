@@ -36,7 +36,7 @@ theorem at_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c 
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hv => hv1 : SyntaxMixedFormulaEvaluationSyntax.evaluation_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ht := at_step hZ1 w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc
+  have ht := raised_coords% (at_step hZ1) 1 (w r s a b c d)
     (Fin.last m) n.castSucc q.castSucc v.castSucc hw1 (under hn B) hv1 (.conjL hB) (.conjR hB)
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, substituted_rename, criterion_rename]) ht
 
@@ -48,12 +48,10 @@ theorem recursive_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a
     let Ξ := Context.add N Γ
     have hn : Derives Ξ N := .hyp (Or.inl rfl)
     have he := SyntaxMixedFormulaEvaluationExistence.at_natural (ZFContext.add hZ N) w n (add hw N) hn
-    obtain_object V := SyntaxMixedFormulaEvaluationSyntax.evaluation w.castSucc n.castSucc (Fin.last m) from he in Δ : Ξ
+    obtain_object hV : V from he in Δ : Ξ
     have hZ1 := ZFContext.under (ZFContext.add hZ N) V
     have hw1 := of_eq (omega_rename w Fin.castSucc) (under (add hw N) V)
-    have hV : Derives Δ V := .hyp (Or.inl rfl)
-    have ht := at_value hZ1 w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc
-      n.castSucc q.castSucc (Fin.last m) hw1 (under hn V) hV
+    have ht := raised_coords% (at_value hZ1) 1 (w r s a b c d n q) (Fin.last m) hw1 (under hn V) hV
     exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, substituted_rename, criterion_rename]) ht
   · apply Derives.conjI
     · apply Derives.impI

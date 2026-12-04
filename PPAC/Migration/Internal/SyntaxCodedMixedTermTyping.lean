@@ -39,7 +39,7 @@ theorem input_of_substituted {m} {Γ : Context m} (w R S a b c d n q : Fin m)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hs := SyntaxMixedTermTyping.source_type w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc (.conjR hB)
   have hl := SyntaxMixedImageCodePairs.term_lists w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc (.conjL hB)
-  have ho : Derives Δ (input w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc) := .conjI hl hs
+  have ho : Derives Δ (raised_coords% input 2 (w R S a b c d n)) := .conjI hl hs
   exact of_eq (by simp only [Formula.raise, input_rename]) ho
 
 end PPAC.Migration.Internal.SyntaxCodedMixedTermTyping

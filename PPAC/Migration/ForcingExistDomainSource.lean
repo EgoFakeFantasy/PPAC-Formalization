@@ -83,8 +83,7 @@ theorem produce {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (H : Source.
     (hh : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) h))
     (hG : Derives Γ (PureQuotationSyntax.formula (ForcingGuardCode.template true (ForcingExistGuardsCode.domainOrder H)) w G)) :
     Derives Γ (produced H w z t f h G) := by
-  obtain_object hB : B := (Formula.mem (Fin.last m) w.castSucc).conj (PureQuotationSyntax.formula (source H) w.castSucc (Fin.last m))
-    from (OriginalTreeQuotationExistence.tree_exists hZ (PureSyntaxQuotation.formulaTree (source H)) w hw) in Δ : Γ
+  obtain_object hB : B from (OriginalTreeQuotationExistence.tree_exists hZ (PureSyntaxQuotation.formulaTree (source H)) w hw) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hz => hz1 : SyntaxNumeralSyntax.numeral_rename,
     ht => ht1 : SyntaxNumeralSyntax.numeral_rename, hf => hf1 : SyntaxNumeralSyntax.numeral_rename,

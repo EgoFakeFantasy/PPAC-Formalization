@@ -33,11 +33,9 @@ theorem variable_bound {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e : 
     subst i
     exact .disjL (eq_symm (.conjR hy))
   | succ e ih =>
-    obtain_object B := (graph e w.castSucc (fun j => (env j).castSucc) (Fin.last m)).conj (successor y.castSucc (Fin.last m))
-      from hy in Δ : Γ
+    obtain_object hB : B from hy in Δ : Γ
     have hZ1 := ZFContext.under hZ B
     move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename]
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hx := HornExprRange.range hZ1 e _ _ _ hw1 hn1 (.conjL hB)
     have hY := OmegaStructureAlgebra.successor_member _ _ _ (ZFContext.arithmetic hZ1).base.extensionality hw1 hx (.conjR hB)
     exact .disjR (NaturalArithmeticBounds.below_mem_trans hZ1 _ _ _ _ hw1 hY (ih hZ1 hi _ _ _ hw1 hn1 (.conjL hB)) (InsertLogic.new_member _ _ _ (.conjR hB)))

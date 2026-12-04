@@ -39,8 +39,7 @@ theorem image_exists {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → 
   change Derives Γ (.ex W) at hcol
   apply Derives.exE (p := W) hcol
   have hcase : Derives Γw (imageExists p (paramsUp ρ) a.castSucc) := by
-    have ht' : Derives Γw (total p (paramsUp ρ) a.castSucc) := by
-      simpa only [Formula.raise, total_rename] using under ht W
+    carry_facts Γw via (under · W) with [ht ⇒ ht' : (total p (paramsUp ρ) a.castSucc) by_simp [Formula.raise, total_rename]]
     have hb : Derives Γw W := .hyp (Or.inl rfl)
     have hs' : Derives Γw ((Source.SetLanguage.separation (imageMatrix p)).rename Fin.elim0) := by
       simpa only [Formula.raise, closed_rename] using under hs W
@@ -50,10 +49,8 @@ theorem image_exists {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → 
     let Γc := Context.add C (Context.image Formula.raise Γw)
     change Derives Γw (.ex C) at hsep
     apply Derives.exE (p := C) hsep
-    have ht'' : Derives Γc (total p (paramsUp (paramsUp ρ)) a.castSucc.castSucc) := by
-      simpa only [Formula.raise, total_rename] using under ht' C
-    have hb' : Derives Γc (covered p (paramsUp (paramsUp ρ)) a.castSucc.castSucc (Fin.last m).castSucc) := by
-      simpa only [Formula.raise, W, covered_rename] using under hb C
+    carry_facts Γc via (under · C) with [ht' ⇒ ht'' : (total p (paramsUp (paramsUp ρ)) a.castSucc.castSucc) by_simp [Formula.raise, total_rename],
+      hb ⇒ hb' : (covered p (paramsUp (paramsUp ρ)) a.castSucc.castSucc (Fin.last m).castSucc) by_simp [Formula.raise, W, covered_rename]]
     have hs'' : Derives Γc C := .hyp (Or.inl rfl)
     have hexact := ExactImage.exact_image p (paramsUp (paramsUp ρ)) a.castSucc.castSucc
       (Fin.last m).castSucc (Fin.last (m+1)) ht'' hb' hs''

@@ -167,21 +167,18 @@ theorem cone_laws (hM : FirstOrder.Theory.Models M nativeZF)
     fun _ _ hb hc => initial_profile hM hm hPath hF hTable hC hp hE hMeets hA hb hc⟩
 
 project_model finiteCone {m} (w D mul F b i y) ↔ FiniteCone
-  atom_rules []
   using [interpretation_rule (ConstructionProbeTransitions.transition_semantics hM), source_encoding,
     closure_rule (ConstructionProbeTransitions.transition_freeClosed), project_source_rule divides]
 
 def joinProperty {m : Nat} (D mul x y j : Fin m) : Project.Formula 1 m :=
   project_from JoinProperty {m} (D mul x y j) atom_rules []
 
-certify_project_model joinProperty {m} (D mul x y j) ↔ JoinProperty
-  using [object_iff, source_encoding, project_source_rule divides]
+infer_project_contract joinProperty {m} (D mul x y j) ↔ JoinProperty
 
 def initialProfile {m : Nat} (w D mul node b : Fin m) : Project.Formula 1 m :=
   project_from InitialProfile {m} (w D mul node b) atom_rules []
 
-certify_project_model initialProfile {m} (w D mul node b) ↔ InitialProfile
-  using [source_encoding, source_edge, project_source_rule divides]
+infer_project_contract initialProfile {m} (w D mul node b) ↔ InitialProfile
 
 def coneLaws {m : Nat} (w D mul e zero node F L projection A : Fin m) : Project.Formula 1 m :=
   project_from ConeLaws {m} (w D mul e zero node F L projection A) atom_rules []

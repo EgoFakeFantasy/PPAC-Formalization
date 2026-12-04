@@ -9,14 +9,9 @@ theorem subset_minimal {m} {Γ : Context m} (a b u : Fin m)
     (hc : Derives Γ (comparable a)) (hm : Derives Γ (minimal a b u)) : Derives Γ (subset b u) := by
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
-  have hb' : Derives Δ (transitiveSet b.castSucc) := by
-    simpa only [Formula.raise, transitiveSet_rename] using Derives.rename Fin.castSucc hb
-  have hs' : Derives Δ (subset b.castSucc a.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using Derives.rename Fin.castSucc hs
-  have hc' : Derives Δ (comparable a.castSucc) := by
-    simpa only [Formula.raise, comparable_rename] using Derives.rename Fin.castSucc hc
-  have hm' : Derives Δ (minimal a.castSucc b.castSucc u.castSucc) := by
-    simpa only [Formula.raise, minimal_rename] using Derives.rename Fin.castSucc hm
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [hb ⇒ hb' normalize [Formula.raise, transitiveSet_rename],
+    hs ⇒ hs' normalize [Formula.raise, subset_rename], hc ⇒ hc' normalize [Formula.raise, comparable_rename],
+    hm ⇒ hm' normalize [Formula.raise, minimal_rename]]
   apply Derives.impI
   let Ξ := Context.add (.mem (Fin.last m) b.castSucc) Δ
   have hvb : Derives Ξ (.mem (Fin.last m) b.castSucc) := .hyp (Or.inl rfl)
@@ -51,10 +46,9 @@ theorem proper_member {m} {Γ : Context m} (a b : Fin m)
     (ha : Derives Γ (ordinal a)) (hb : Derives Γ (transitiveSet b))
     (hs : Derives Γ (subset b a)) (hn : Derives Γ (subset a b).neg) : Derives Γ (.mem b a) := by
   have hex := exists_minimal a b hsep hf (has_of_not_subset a b hn)
-  obtain_object M := minimal a.castSucc b.castSucc (Fin.last m) from hex in Ξ : Γ
+  obtain_object hm : M from hex in Ξ : Γ
   move_facts (under · M) with [he => he' : closed_rename, ha => ha' : ordinal_rename,
     hb => hb' : transitiveSet_rename, hs => hs' : subset_rename]
-  have hm : Derives Ξ M := .hyp (Or.inl rfl)
   have heq := equal_minimal a.castSucc b.castSucc (Fin.last m) he' ha' hb' hs' hm
   exact mem_subst (eq_symm heq) (.conjL (.conjL hm))
 

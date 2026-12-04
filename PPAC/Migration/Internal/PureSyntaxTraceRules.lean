@@ -29,7 +29,7 @@ theorem premise_free_eq {m} (rule : Rule) (hn : rule.premises = []) (w r R S : F
 theorem singleton_subset {m} {Γ : Context m} (w r R : Fin m)
     (hr : Derives Γ (.mem r w)) (hp : Derives Γ (PairSyntax.pair R r r)) :
     Derives Γ (RestrictionSyntax.subset R w) := by
-  assume_object [1] M : Formula.mem (Fin.last m) R.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   have hp1 : Derives Δ (PairSyntax.pair R.castSucc r.castSucc r.castSucc) := of_eq (PairSyntax.pair_rename R r r Fin.castSucc) (under hp M)
   have hr1 : Derives Δ (.mem r.castSucc w.castSucc) := under hr M
   have hc := UnorderedPairLogic.member_cases R.castSucc r.castSucc r.castSucc (Fin.last m) hp1 (.hyp (Or.inl rfl))
@@ -40,7 +40,7 @@ theorem singleton_subset {m} {Γ : Context m} (w r R : Fin m)
 theorem singleton_closed {m} {Γ : Context m} (w r R : Fin m)
     (hp : Derives Γ (PairSyntax.pair R r r))
     (hs : Derives Γ (HornStepSyntax.step PureSyntaxRules.rules w r R)) : Derives Γ (PureSyntaxTrace.closed w R) := by
-  assume_object [1] M : Formula.mem (Fin.last m) R.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   move_facts (under · M) with [hp => hp1 : PairSyntax.pair_rename, hs => hs1 : HornStepSyntax.step_rename]
   have hc := UnorderedPairLogic.member_cases R.castSucc r.castSucc r.castSucc (Fin.last m) hp1 (.hyp (Or.inl rfl))
   apply Derives.disjE hc
@@ -51,11 +51,9 @@ theorem premise_free_condition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hmem : rule ∈ PureSyntaxRules.rules) (hn : rule.premises = []) (w r : Fin m)
     (hr : Derives Γ (.mem r w)) (ha : Derives Γ (HornApplicationSyntax.application rule w r w)) :
     Derives Γ (PureSyntaxTrace.condition w r) := by
-  obtain_object hP : P := PairSyntax.pair (Fin.last m) r.castSucc r.castSucc
-    from (PairSyntax.pairing_instance r r (ZFContext.arithmetic hZ).base.pairing) in Δ : Γ
+  obtain_object hP : P from (PairSyntax.pairing_instance r r (ZFContext.arithmetic hZ).base.pairing) in Δ : Γ
   have hr1 : Derives Δ (.mem r.castSucc w.castSucc) := under hr P
-  have ha1 : Derives Δ (HornApplicationSyntax.application rule w.castSucc r.castSucc w.castSucc) := of_eq
-    (HornApplicationSyntax.application_rename rule w r w Fin.castSucc) (under ha P)
+  carry_facts Δ via (under · P) with [ha ⇒ ha1 := (HornApplicationSyntax.application_rename rule w r w Fin.castSucc)]
   have hs := step_mem PureSyntaxRules.rules rule hmem w.castSucc r.castSucc (Fin.last m)
     (of_eq (premise_free_eq rule hn w.castSucc r.castSucc w.castSucc (Fin.last m)) ha1)
   have hc := singleton_closed w.castSucc r.castSucc (Fin.last m) hP hs

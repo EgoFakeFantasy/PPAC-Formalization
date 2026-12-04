@@ -237,7 +237,7 @@ theorem from_compiled {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : S
   move_facts (HornBinderRules.under_body 4 · E) with [hw => hw4, hz => hz4 : SyntaxNumeralSyntax.numeral_rename,
     h3 => h34 : SyntaxNumeralSyntax.numeral_rename, hf => hf4 : SyntaxNumeralSyntax.numeral_rename,
     hr => hr4 : ForcingPreorderCode.rawData_rename]
-  have hCommon := from_matrix hZ4 R i (old 4 w) (old 4 z) (old 4 A1) (old 4 A2) (old 4 A3) (old 4 f) (old 4 a) (old 4 head) (old 4 q)
+  have hCommon := mapped_coords% (from_matrix hZ4 R i) [old 4] (w z A1 A2 A3 f a head q)
     (fun j => old 4 (v j)) (slot 4) hw4 hz4 h34 hf4 hr4 hE
   have hData : Derives Δ (guardData R i (old 4 w) (old 4 z) (old 4 A3) (old 4 f) (old 4 a) (old 4 head) (old 4 q) (old 4 (v (rawSlot i))) (slot 4)) :=
     Derives.conjI hE hCommon

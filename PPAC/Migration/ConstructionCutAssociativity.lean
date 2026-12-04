@@ -31,8 +31,7 @@ theorem common_denominator (hM : FirstOrder.Theory.Models M nativeZF) {w q r t :
   obtain ⟨cb,hCb,hcb⟩ := mul_exists hM hw hr.1 hq.2.1
   obtain ⟨bd,hBd,hbd⟩ := mul_exists hM hw hq.2.1 hr.2.1
   have hBdn := ConstructionFractionAddition.mul_nonempty hM hw hq.2.1 hr.2.1 hq.2.2.1 hr.2.2.1 hbd
-  obtain ⟨q0,hq0code⟩ := KuratowskiZF.exists_code hM ad bd
-  obtain ⟨r0,hr0code⟩ := KuratowskiZF.exists_code hM cb bd
+  obtain_pair_codes hM [q0 hq0code := ad bd, r0 hr0code := cb bd]
   have hq0 : Coordinates w q0 ad bd := ⟨hAd,hBd,hBdn,hq0code⟩
   have hr0 : Coordinates w r0 cb bd := ⟨hCb,hBd,hBdn,hr0code⟩
   have eqQ0 := ConstructionFractionDifference.scaled_equiv hM hw hq hq0 hr.2.1 had hbd
@@ -43,9 +42,7 @@ theorem common_denominator (hM : FirstOrder.Theory.Models M nativeZF) {w q r t :
   obtain ⟨bn,hBn,hbn⟩ := mul_exists hM hw hCb ht.2.1
   obtain ⟨cn,hCn,hcn⟩ := mul_exists hM hw ht.1 hBd
   have hDenn := ConstructionFractionAddition.mul_nonempty hM hw hBd ht.2.1 hBdn ht.2.2.1 hden
-  obtain ⟨q',hq'code⟩ := KuratowskiZF.exists_code hM an den
-  obtain ⟨r',hr'code⟩ := KuratowskiZF.exists_code hM bn den
-  obtain ⟨t',ht'code⟩ := KuratowskiZF.exists_code hM cn den
+  obtain_pair_codes hM [q' hq'code := an den, r' hr'code := bn den, t' ht'code := cn den]
   have hq' : Coordinates w q' an den := ⟨hAn,hDen,hDenn,hq'code⟩
   have hr' : Coordinates w r' bn den := ⟨hBn,hDen,hDenn,hr'code⟩
   have ht' : Coordinates w t' cn den := ⟨hCn,hDen,hDenn,ht'code⟩
@@ -86,9 +83,7 @@ theorem fraction_assoc (hM : FirstOrder.Theory.Models M nativeZF) {w q r t qr rt
   have he := ZF.ordinalAddition_assoc hZF (KuratowskiZF.interpretation hM)
     (ord a hq'.1) (ord b hr'.1) (ord c ht'.1) hab hbc hn' hn
   subst n'
-  obtain ⟨qab,hQab⟩ := KuratowskiZF.exists_code hM ab den
-  obtain ⟨qbc,hQbc⟩ := KuratowskiZF.exists_code hM bc den
-  obtain ⟨total,hTotal⟩ := KuratowskiZF.exists_code hM n den
+  obtain_pair_codes hM [qab hQab := ab den, qbc hQbc := bc den, total hTotal := n den]
   have hqab : Coordinates w qab ab den := ⟨hAb,hq'.2.1,hq'.2.2.1,hQab⟩
   have hqbc : Coordinates w qbc bc den := ⟨hBc,hq'.2.1,hq'.2.2.1,hQbc⟩
   have htotal : Coordinates w total n den := ⟨hN,hq'.2.1,hq'.2.2.1,hTotal⟩

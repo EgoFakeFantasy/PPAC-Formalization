@@ -80,9 +80,8 @@ theorem positive_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x
   let Ξ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply StructuralNodeDecodeSyntax.eliminate_preimage w x _ (StructuralNodeDecodeExistence.preimage_exists hZ w x hw hx hpos)
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
-  have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
-  have hz2 : Derives Ξ (empty i.castSucc.castSucc) := of_eq (by simp only [Formula.raise, empty_rename]) (SyntaxRenameBinders.under_2 hz B)
-  have hy2 : Derives Ξ (RawCodeGetSyntax.get w.castSucc.castSucc x.castSucc.castSucc i.castSucc.castSucc y.castSucc.castSucc) := of_eq (by simp only [Formula.raise, RawCodeGetSyntax.get_rename]) (SyntaxRenameBinders.under_2 hy B)
+  carry_facts Ξ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename] ,
+    hz ⇒ hz2 normalize [Formula.raise, empty_rename] , hy ⇒ hy2 normalize [Formula.raise, RawCodeGetSyntax.get_rename]]
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have he := GodelUnpairExistence.preimage_exists hZ2 w.castSucc.castSucc (Fin.last (m+1)) hw2 (.conjR (.conjL hB))
   let C := GodelUnpairSyntax.witness w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc
@@ -90,20 +89,17 @@ theorem positive_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x
   let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Ξ))
   apply GodelUnpairSyntax.eliminate_preimage w.castSucc.castSucc (Fin.last (m+1)) _ he
   have hZ4 := SyntaxRenameBinders.zf_under_2 hZ2 C
-  have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw2 C)
-  have hz4 : Derives Δ (empty i.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, empty_rename]) (SyntaxRenameBinders.under_2 hz2 C)
-  have hy4 : Derives Δ (RawCodeGetSyntax.get w.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc i.castSucc.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, RawCodeGetSyntax.get_rename]) (SyntaxRenameBinders.under_2 hy2 C)
-  have hB4 : Derives Δ (StructuralNodeDecodeSyntax.witness w.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc
-      (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc) :=
-    of_eq (by simp only [B, Formula.raise, StructuralNodeDecodeSyntax.witness_rename]) (SyntaxRenameBinders.under_2 hB C)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · C) with [hw2 ⇒ hw4 normalize [Formula.raise, omega_rename] ,
+    hz2 ⇒ hz4 normalize [Formula.raise, empty_rename] ,
+    hy2 ⇒ hy4 normalize [Formula.raise, RawCodeGetSyntax.get_rename] ,
+    hB ⇒ hB4 normalize [B, Formula.raise, StructuralNodeDecodeSyntax.witness_rename]]
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   have hhead := RawCodeGetLaws.zero_forward _ _ _ _ hz4 hy4
   have heq := RawCodeProjection.on_raw_pair hZ4 true _ _ _ _ _ _ _ hw4 (.conjL (.conjL hB4)) (.conjR (.conjL hB4))
     (.conjL (.conjL hC)) (.conjR (.conjL hC)) (.conjR hB4) (.conjR hC) hhead
   have hparent := ProjectionGetConstructors.head_checked hZ4 _ _ _ _ _ _ _ hw4 (.conjL (.conjL hB4))
     (.conjL (.conjL hC)) (.conjR (.conjL hC)) (.conjR hC) (.conjR hB4) hz4
-  have ho := ProjectionGetConstructors.output_subst _ _ _ _ _ (eq_symm heq) hparent
-  exact of_eq (by simp only [Formula.raise, ProjectionTraceSyntax.get_rename]) ho
+  close_raised [ProjectionTraceSyntax.get_rename] using ProjectionGetConstructors.output_subst _ _ _ _ _ (eq_symm heq) hparent
 
 theorem checked_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m)
     (hw : Derives Γ (omega w)) (hx : Derives Γ (.mem x w)) (hz : Derives Γ (empty i))

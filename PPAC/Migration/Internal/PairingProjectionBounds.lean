@@ -10,10 +10,9 @@ theorem of_eq {m} {Γ : Context m} {p q : Formula m} (he : p = q) (hp : Derives 
 
 theorem selected_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (raw head : Bool) (w x y : Fin m)
     (hw : Derives Γ (omega w)) (hy : Derives Γ (selected raw head w x y)) : Derives Γ (below y x) := by
-  obtain_object B := body raw head w.castSucc x.castSucc y.castSucc (Fin.last m) from hy in Δ : Γ
+  obtain_object hB : B from hy in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho : Derives Δ (below y.castSucc x.castSucc) := by
     cases raw <;> cases head
     · exact .conjR (GodelPairBounds.components hZ1 _ _ _ _ hw1 (.conjR (.conjL hB)) (.conjL (.conjL hB)) (.conjR hB))

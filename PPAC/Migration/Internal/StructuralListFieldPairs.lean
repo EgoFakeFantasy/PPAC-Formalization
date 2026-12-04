@@ -19,9 +19,7 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i p q : Fi
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ Y) Z
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw Y) Z
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
-  have hY2 : Derives Δ ((field w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc).conj
-      (ordered p.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc)) := by
-    simpa only [Y, Formula.raise, Formula.rename, field_rename, ordered_rename] using under hY Z
+  carry_facts Δ via (under · Z) with [hY ⇒ hY2 normalize [Y, Formula.raise, Formula.rename, field_rename, ordered_rename]]
   have hZv : Derives Δ Z := .hyp (Or.inl rfl)
   have heq := StructuralListFieldValues.unique hZ2 _ _ _ _ _ hw2 (under (under hi Y) Z) (.conjL hY2) (.conjL hZv)
   have ho := GraphLogic.ordered_subst_right _ _ _ _ (eq_symm heq) (.conjR hZv)
@@ -36,12 +34,10 @@ theorem exists_entry {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i : 
   have hp := OrderedPairExistence.exists_pair i.castSucc (Fin.last m) (ZFContext.arithmetic hZ1).base.pairing
   obtain_object [change] P := ordered (Fin.last (m+1)) i.castSucc.castSucc (Fin.last m).castSucc from hp in Δ : Ξ
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
-  have hf : Derives Δ (field w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc) := by
-    simpa only [Formula.raise, field_rename] using under (.conjR hY) P
+  carry_facts Δ via (under · P) with [(.conjR hY) ⇒ hf normalize [Formula.raise, field_rename]]
   have hP : Derives Δ P := .hyp (Or.inl rfl)
   have he := intro_entry _ _ _ _ _ hf hP
-  have hout := intro_existsEntry _ _ _ _ he
-  simpa only [Formula.raise, existsEntry_rename] using hout
+  close_raised [existsEntry_rename] from intro_existsEntry _ _ _ _ he
 
 theorem exists_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) : Derives Γ (pairFiber w n i) := by
@@ -52,12 +48,10 @@ theorem exists_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i :
   have hP : Derives Ξ P := .hyp (Or.inl rfl)
   have hu : Derives Ξ (.all ((entry w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))).imp
       (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) := by
-    assume_object [1] Q : entry w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))
-      in_context Δ := (Context.image Formula.raise Ξ)
+    assume_object [1] Q in_context Δ
     have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 Q
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 Q
-    have hOld : Derives Δ (entry w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc) := by
-      simpa only [P, Formula.raise, entry_rename] using under hP Q
+    carry_facts Δ via (under · Q) with [hw1 ⇒ hw2 normalize [Formula.raise, omega_rename],
+      hP ⇒ hOld normalize [P, Formula.raise, entry_rename]]
     exact unique hZ2 _ _ _ _ _ hw2 (under (under hi P) Q) (.hyp (Or.inl rfl)) hOld
   have hout : Derives Ξ (pairFiber w.castSucc n.castSucc i.castSucc) := by
     apply Derives.exI (Fin.last m)
@@ -69,7 +63,7 @@ theorem total {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 2 → 
     (hw : Derives Γ (omega (ρ 0))) (hl : Derives Γ (.mem l (ρ 0))) :
     Derives Γ (ReplacementPredicates.total matrix ρ l) := by
   simp only [ReplacementPredicates.total, matrix_fiber, ReplacementPredicates.paramsUp]
-  assume_object [1] M : Formula.mem (Fin.last m) l.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ M
   have hw1 : Derives Δ (omega (ρ 0).castSucc) := by simpa only [Formula.raise, omega_rename] using under hw M
   have hi := StructuralListTraceOrder.member_member hZ1 (ρ 0).castSucc (Fin.last m) l.castSucc hw1 (under hl M) (.hyp (Or.inl rfl))

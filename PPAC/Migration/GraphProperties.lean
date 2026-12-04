@@ -12,11 +12,9 @@ theorem entry_input {m} {Γ : Context m} (d p x y : Fin m)
   apply entry_elim d p _ hd
   move_facts (under_two · B) with [he => heB : closed_rename, hp => hpB : ordered_rename]
   have hB : Derives Γb B := .hyp (Or.inl rfl)
-  have hc := OrderedPairLogic.injective p.castSucc.castSucc p.castSucc.castSucc
-    x.castSucc.castSucc y.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) heB hpB (.conjR hB)
+  have hc := raised_coords% OrderedPairLogic.injective 2 (p p x y) (Fin.last m).castSucc (Fin.last (m+1)) heB hpB (.conjR hB)
     (.eqRefl p.castSucc.castSucc)
-  have hx := mem_subst (eq_symm (.conjL hc)) (.conjL hB)
-  simpa only [Formula.raise, Formula.rename] using hx
+  close_raised [Formula.rename] from mem_subst (eq_symm (.conjL hc)) (.conjL hB)
 
 theorem domain_of_edge {m} {Γ : Context m} (f d x y : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))

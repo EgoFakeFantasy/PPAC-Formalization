@@ -48,8 +48,7 @@ certify_project_model atStage {m} (S mu i) ↔ At
 def allSmall {m : Nat} (J S mu : Fin m) : Project.Formula 1 m :=
   (.forallE (.imp (.mem (.bound (0 : Fin (m+1))) (.bound J.succ)) (atStage S.succ mu.succ (0 : Fin (m+1)))))
 
-certify_project_model allSmall {m} (J S mu) ↔ AllSmall
-  using [atStage]
+infer_project_contract allSmall {m} (J S mu) ↔ AllSmall
 
 
 model_theorem stage_small ⟪modelWithDirectedChoice⟫

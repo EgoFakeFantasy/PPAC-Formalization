@@ -30,8 +30,7 @@ theorem exists_forest {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat
     have hU : Derives Δ U := .hyp (Or.inl rfl)
     have hn := StructuralListUnits.member hZ2 _ _ _ hw2 (.conjL hU) (.conjR hU)
     have hc := StructuralNil.at_unit hZ2 _ _ _ hw2 (.conjL hU) (.conjR hU)
-    have hout := intro_exists 0 w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) _ hn hc
-    simpa only [Formula.raise, existsForest_rename] using hout
+    close_raised [existsForest_rename] from intro_exists 0 w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) _ hn hc
   | succ k ih =>
     have ht := ih hZ w (fun i => xs i.succ) hw (.conjR hi)
     obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (forest k w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m))
@@ -49,8 +48,7 @@ theorem exists_forest {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat
       simpa only [T, Formula.raise, Formula.rename, forest_rename] using under hT N
     have hN : Derives Δ N := .hyp (Or.inl rfl)
     have hc := SyntaxForestSyntax.intro_cons k w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) _ _ hh2 (.conjR hT2) (.conjR hN)
-    have hout := intro_exists (k+1) _ _ _ (.conjL hN) hc
-    simpa only [Formula.raise, existsForest_rename] using hout
+    close_raised [existsForest_rename] from intro_exists (k+1) _ _ _ (.conjL hN) hc
 
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w : Fin m) (xs : Fin k → Fin m) (n r : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (forest k w xs n)) (hr : Derives Γ (forest k w xs r)) : Derives Γ (.equal n r) := by

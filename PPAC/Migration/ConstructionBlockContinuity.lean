@@ -128,8 +128,7 @@ theorem trace_continuous (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨Schedule,last,history,Steps,Events,Roots,hpack,hchart,hE,_,_,hresult,_,_⟩ := hd
   obtain ⟨u,A,I,indexTop,default,oldSchedule,oldPlace,r,order,J',collapse,inverse,Schedule',Place,last',
     history',P,F',Steps',Events',Roots',L',hpack',hctx,_,_,hrec,hF,_,_,_,_,_⟩ := ht
-  obtain ⟨eJ,eS,el,eh,eF,eSteps,eEvents,eRoots,eL⟩ := ConstructionRoundSelection.pack_injective hpack hpack'
-  subst J' Schedule' last' history' F' Steps' Events' Roots' L'
+  identify_pack hpack hpack' subst [J', Schedule', last', history', F', Steps', Events', Roots', L']
   have hv := ConstructionTowerIterationValidity.recursive_valid hM hctx hrec (fun _ h => h)
   have hJ := hctx.2.2.2.2.2.2.2.2.2.1
   apply ranges_continuous hM hJ hchart hE hresult.2.1 hresult.2.2.2.1 hresult.2.2.2.2.1

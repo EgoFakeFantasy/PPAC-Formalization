@@ -29,11 +29,10 @@ theorem reverse_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n
     Derives Γ (LookupTableRecursiveSyntax.successorCase w n i y) := by
   have hiW := OmegaStructureAlgebra.successor_member w i j (ZFContext.arithmetic hZ).base.extensionality hw hj hi
   have hx := LookupTableProgramFacts.tail_of_returned hZ w n i y hw hiW hy
-  obtain_object T := StructuralListProjectionSyntax.selected false w.castSucc n.castSucc (Fin.last m) from hx in Δ : Γ
+  obtain_object hT : T from hx in Δ : Γ
   have hZ1 := ZFContext.under hZ T
   move_facts (under · T) with [hw => hw1, he => he1 : earlier_rename, hi => hi1 : successor_rename,
     hy => hy1 : StrictLookupSyntax.returned_rename]
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
   have htW := StructuralListProjection.selected_range false w.castSucc n.castSucc (Fin.last m) hT
   have htN := LookupTableProgramFacts.tail_member hZ1 w.castSucc n.castSucc (Fin.last m) hw1 hT
   have hChild := earlier_at w.castSucc n.castSucc (Fin.last m) j.castSucc y.castSucc he1 htW htN (under hj T)
@@ -78,13 +77,11 @@ theorem reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y : Fin
 
 theorem property_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (he : Derives Γ (earlier w n)) : Derives Γ (property w n) := by
-  assume_object [2] I : Formula.mem (Fin.last m).castSucc w.castSucc.castSucc
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] I in_context Δ with_fact hI
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ I
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw I)
   have hn2 : Derives Δ (.mem n.castSucc.castSucc w.castSucc.castSucc) := SyntaxRenameBinders.under_2 hn I
   have he2 : Derives Δ (earlier w.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (SyntaxRenameBinders.under_2 he I)
-  have hI : Derives Δ I := .hyp (Or.inl rfl)
   apply Derives.conjI
   · apply Derives.impI
     exact forward (ZFContext.add hZ2 _) w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (add hw2 _) (add he2 _) (.hyp (Or.inl rfl))

@@ -16,10 +16,8 @@ theorem exists_omega {m} {Γ : Context m}
     move_facts (under · I) with [he => heI : closed_rename, hs => hsI : closed_rename]
     have hW := separate_cut (Fin.last m) hsI
     obtain_object [change] W := cut (Fin.last (m+1)) (Fin.last m).castSucc from hW in Γw : Γi
-    have heW : Derives Γw (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-      simpa only [Formula.raise, closed_rename] using under heI W
-    have hiW : Derives Γw (isInductive (Fin.last m).castSucc) := by
-      simpa only [Formula.raise, I, isInductive_rename] using under hiI W
+    carry_facts Γw via (under · W) with [heI ⇒ heW : (Source.SetLanguage.extensionality.rename Fin.elim0) by_simp [Formula.raise, closed_rename],
+      hiI ⇒ hiW normalize [Formula.raise, I, isInductive_rename]]
     have hcW : Derives Γw W := .hyp (Or.inl rfl)
     have hw := OmegaCut.from_cut (Fin.last (m+1)) (Fin.last m).castSucc heW hiW hcW
     have ho : Derives Γw (omegaExists.rename Fin.elim0) := by

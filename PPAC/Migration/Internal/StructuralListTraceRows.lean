@@ -9,7 +9,7 @@ theorem old_included {m} {Γ : Context m} (g f d y : Fin m) (hl : Derives Γ (Gr
   apply Derives.allI
   apply Derives.allI
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hl2 : Derives Δ (GraphInsertSyntax.edgeLaw g.castSucc.castSucc f.castSucc.castSucc d.castSucc.castSucc y.castSucc.castSucc) := by
+  have hl2 : Derives Δ (raised_coords% GraphInsertSyntax.edgeLaw 2 (g f d y)) := by
     simpa only [Formula.raise, GraphInsertSyntax.edgeLaw_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hl)
   apply Derives.impI
   exact .impE (.conjR (SequenceSyntax.law_at _ _ _ _ _ _ (add hl2 _))) (.disjL (.hyp (Or.inl rfl)))
@@ -27,11 +27,10 @@ theorem row_map {m} {Γ : Context m} (w f g i : Fin m) (hi : Derives Γ (edgeInc
   have hR : Derives Δ R := .hyp (Or.inl rfl)
   have ha := Derives.impE (edgeIncluded_at _ _ _ _ hi3) (.conjL (.conjR hR))
   have hb := Derives.impE (edgeIncluded_at _ _ _ _ hi3) (.conjL (.conjR (.conjR hR)))
-  have hout := intro_row _ _ _ _ _ _ (.conjL hR) ha hb (.conjR (.conjR (.conjR hR)))
-  simpa only [Formula.raise, row_rename] using hout
+  close_raised [row_rename] from intro_row _ _ _ _ _ _ (.conjL hR) ha hb (.conjR (.conjR (.conjR hR)))
 
 theorem links_map {m} {Γ : Context m} (w l f g : Fin m) (hl : Derives Γ (links w l f)) (hi : Derives Γ (edgeIncluded f g)) : Derives Γ (links w l g) := by
-  assume_object [1] M : Formula.mem (Fin.last m) l.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   move_facts (under · M) with [hl => hl1 : links_rename, hi => hi1 : edgeIncluded_rename]
   exact row_map _ _ _ _ hi1 (StructuralListTraceSyntax.links_at _ _ _ _ hl1 (.hyp (Or.inl rfl)))
 
@@ -44,7 +43,7 @@ theorem row_index_subst {m} {Γ : Context m} (w f i j : Fin m) (he : Derives Γ 
 theorem append_links {m} {Γ : Context m} (w l d f g : Fin m) (hd : Derives Γ (successor d l))
     (hl : Derives Γ (links w l f)) (hi : Derives Γ (edgeIncluded f g)) (hnew : Derives Γ (row w g l)) : Derives Γ (links w d g) := by
   have hmap := links_map w l f g hl hi
-  assume_object [1] M : Formula.mem (Fin.last m) d.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   move_facts (under · M) with [hd => hd1 : successor_rename, hmap => hm1 : links_rename, hnew => hn1 : row_rename]
   apply Derives.disjE (InsertLogic.member_cases _ _ _ _ hd1 (.hyp (Or.inl rfl)))
   · exact StructuralListTraceSyntax.links_at _ _ _ _ (add hm1 _) (.hyp (Or.inl rfl))

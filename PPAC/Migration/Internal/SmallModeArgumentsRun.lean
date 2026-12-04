@@ -32,7 +32,7 @@ theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (hk 
     apply Derives.exE (p := B) hex
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add hw E) B)
     have hm1 : Derives Δ (SyntaxNumeralSyntax.numeral k mode.castSucc) := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ Fin.castSucc) (under (add hm E) B)
-    have ho1 : Derives Δ (outcomes w.castSucc mode.castSucc depth.castSucc parameter.castSucc input.castSucc output.castSucc) := of_eq (outcomes_rename w mode depth parameter input output Fin.castSucc) (under hE B)
+    have ho1 : Derives Δ (raised_coords% outcomes 1 (w mode depth parameter input output)) := of_eq (outcomes_rename w mode depth parameter input output Fin.castSucc) (under hE B)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have he := SmallModeArgumentsTrace.at_row (ZFContext.under hZ0 B) k hk _ _ _ _ _ _ _ hw1 hm1 (.conjR hB)
     have ht := Derives.impE (.conjR he) ho1

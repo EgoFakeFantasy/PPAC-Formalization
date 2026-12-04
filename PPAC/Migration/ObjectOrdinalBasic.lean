@@ -38,8 +38,7 @@ theorem source_existsEmpty : Derives (assumptions.at 0) existsEmptySentence := b
   let Z := OmegaSyntax.empty (Fin.last 0)
   let Γz := Context.add Z (Context.image Formula.raise (assumptions.at 0))
   apply Derives.exE (p := Z) he
-  have hfZ : Derives Γz (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hf Z
+  carry_facts Γz via (under · Z) with [hf ⇒ hfZ : (Source.SetLanguage.foundation.rename Fin.elim0) by_simp [Formula.raise, closed_rename]]
   have hZ : Derives Γz Z := .hyp (Or.inl rfl)
   have ho := OrdinalEmpty.ordinal (Fin.last 0) hfZ hZ
   have hr : Derives Γz (emptyOrdinalExists 1) := by

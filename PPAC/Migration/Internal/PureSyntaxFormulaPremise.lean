@@ -22,13 +22,11 @@ theorem checked {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Exp
     (hb : Derives Γ (graph bound w env B)) (hs : Derives Γ (RestrictionSyntax.subset R w))
     (hc : Derives Γ (PureSyntaxTrace.closed w R)) (hp : Derives Γ (HornRuleSyntax.premise (head bound free child) w R env)) :
     Derives Γ (PureSyntaxTrace.formula w B (env free) (env child)) := by
-  obtain_object A := (graph (head bound free child) w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (.mem (Fin.last m) R.castSucc)
-    from hp in Δ : Γ
+  obtain_object hA : A from hp in Δ : Γ
   have hZ1 := ZFContext.under hZ A
   move_facts (under · A) with [hw => hw1, hn => hn1 : environmentNat_rename, hb => hb1 : graph_rename,
     hs => hs1 : RestrictionSyntax.subset_rename, hc => hc1 : PureSyntaxTrace.closed_rename]
   have hv (i : Fin a) : Derives Δ (graph (.var i) w.castSucc (fun j => (env j).castSucc) (env i).castSucc) := .conjI (environmentNat_at _ _ hn1 i) (.eqRefl _)
-  have hA : Derives Δ A := .hyp (Or.inl rfl)
   have hi := HornExprConstructor.constructor_iff hZ1 3 4 (fields bound free child) w.castSucc (Fin.last m) (fun i => (env i).castSucc)
     (SyntaxAtomSyntax.three B.castSucc (env free).castSucc (env child).castSucc) hw1 hn1
     (fun i => Fin.cases hb1 (fun j => Fin.cases (hv free) (fun k => Fin.cases (hv child) (fun z => Fin.elim0 z) k) j) i)

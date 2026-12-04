@@ -12,7 +12,7 @@ theorem member_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f s 
   apply eliminate_member w b f n _ hm
   have hZ3 : ZFContext.Evidence Δ := zf_under_three hZ B
   have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under_three hw B
-  have hc3 : Derives Δ (memberCode w.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) := by
+  have hc3 : Derives Δ (raised_coords% memberCode 3 (w s x y n)) := by
     simpa only [Formula.raise, memberCode_rename] using under_three hc B
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hsEq := SyntaxNodeInjective.constructor_input_eq hZ3 3 2 2 _ _ _ _ 0 hw3 (.conjR hB) hc3
@@ -21,8 +21,7 @@ theorem member_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f s 
   have hs := zeroScalar_output_subst _ _ _ hsEq (.conjL (.conjL hB))
   have hx := term_output_subst _ _ _ _ _ hxEq (.conjL (.conjR (.conjL hB)))
   have hy := term_output_subst _ _ _ _ _ hyEq (.conjR (.conjR (.conjL hB)))
-  have hout : Derives Δ (memberTypes w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc
-      s.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc) := .conjI hs (.conjI hx hy)
+  have hout : Derives Δ (raised_coords% memberTypes 3 (w b f s x y)) := .conjI hs (.conjI hx hy)
   simpa only [Formula.raise, memberTypes_rename] using hout
 
 theorem equal_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y n : Fin m)
@@ -37,6 +36,6 @@ theorem equal_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y
   have hyEq := SyntaxNodeInjective.constructor_input_eq hZ2 2 3 3 _ _ _ _ 1 hw2 (.conjR hB) hc2
   have hx := term_output_subst _ _ _ _ _ hxEq (.conjL (.conjL hB))
   have hy := term_output_subst _ _ _ _ _ hyEq (.conjR (.conjL hB))
-  have hout : Derives Δ (equalTypes w.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc) := .conjI hx hy
+  have hout : Derives Δ (raised_coords% equalTypes 2 (w b f x y)) := .conjI hx hy
   simpa only [Formula.raise, equalTypes_rename] using hout
 end PPAC.Migration.Internal.SyntaxAtomTyping

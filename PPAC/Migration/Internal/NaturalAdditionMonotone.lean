@@ -23,9 +23,8 @@ theorem monotone {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y 
   have hD : Derives Ξ D := .hyp (Or.inl rfl)
   have hxy := translate_difference hZ1 _ _ _ _ _ _ _ hw1 (under ha D) (under hn D) (.conjL hD) (.conjR hD) hx1 hy1
   have hxW := add_range hZ1 _ _ _ _ hw1 (under ha D) hx1
-  have hlo := NaturalAdditionBounds.lower_bound (ZFContext.arithmetic hZ1) _ _ _ _ (ZFContext.recAdd hZ1)
+  close_raised [below_rename] from NaturalAdditionBounds.lower_bound (ZFContext.arithmetic hZ1) _ _ _ _ (ZFContext.recAdd hZ1)
     (ZFContext.separation hZ1 NaturalAdditionBounds.matrix) hw1 hxW (.conjL hD) hxy
-  simpa only [Formula.raise, below_rename] using hlo
 
 theorem strict_monotone {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))

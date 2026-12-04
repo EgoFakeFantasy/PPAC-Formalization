@@ -15,12 +15,11 @@ theorem input_of_weakened {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a
   let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_weakened w a b B n q _ hq
   have hH : Derives Δ H := .hyp (Or.inl rfl)
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw H)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · H) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename]]
   have hi := SyntaxRenameOutput.input_of_renamed (SyntaxRenameBinders.zf_under_2 hZ H)
     _ _ _ _ _ _ _ _ _ hw2 (.conjR (.conjR hH))
   have hs := SyntaxFreeShiftCode.input _ _ _ _ (.conjL (.conjR hH))
-  have ho : Derives Δ (input w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc B.castSucc.castSucc n.castSucc.castSucc) :=
+  have ho : Derives Δ (raised_coords% input 2 (w a b B n)) :=
     .conjI (.conjL hi) (.conjR hs)
   exact of_eq (by simp only [Formula.raise, input_rename]) ho
 
@@ -30,8 +29,7 @@ theorem target_type {m} {Γ : Context m} (w a b B n q : Fin m)
   let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_weakened w a b B n q _ hq
   have hH : Derives Δ H := .hyp (Or.inl rfl)
-  have ho := SyntaxRenameJudgment.target_type _ _ _ _ _ _ _ _ _ (.conjR (.conjR hH))
-  exact of_eq (by simp only [Formula.raise, formulaCode_rename]) ho
+  close_raised [formulaCode_rename] using SyntaxRenameJudgment.target_type _ _ _ _ _ _ _ _ _ (.conjR (.conjR hH))
 
 theorem source_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b B n q : Fin m)
     (hw : Derives Γ (omega w)) (hq : Derives Γ (weakened w a b B n q)) : Derives Γ (formulaCode w n a b) :=
@@ -44,8 +42,7 @@ theorem exists_at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b
   have hi : Derives Γ (SyntaxRenameOutputSyntax.input w R S a b a B n) :=
     .conjI hc (.conjI (SyntaxIdentityCode.map_code w a R hr) (SyntaxFreeShiftCode.map_code w b B S hs))
   have he := SyntaxRenameOutputInduction.actual_exists hZ w R S a b a B n hw hi
-  obtain_object Q := renamed w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc a.castSucc B.castSucc n.castSucc (Fin.last m)
-    from he in Δ : Γ
+  obtain_object Q from he in Δ : Γ
   move_facts (under · Q) with [hr => hr1 : identityCode_rename, hs => hs1 : shiftCode_rename]
   have ho := intro_exists w.castSucc a.castSucc b.castSucc B.castSucc n.castSucc (Fin.last m)
     (intro_weakened _ _ _ _ _ _ _ _ hr1 hs1 (Derives.hyp (Or.inl rfl) : Derives Δ Q))
@@ -63,12 +60,10 @@ theorem exists_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b B
   have hB1 : Derives Ξ (successor B.castSucc b.castSucc) := of_eq (successor_rename B b Fin.castSucc) (under (.conjR hi) R)
   obtain_object S := shiftCode w.castSucc.castSucc b.castSucc.castSucc B.castSucc.castSucc (Fin.last (m+1))
     from (SyntaxFreeShiftCode.exists_code hZ1 _ _ _ hw1 hb1 hB1) in Δ : Ξ
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (omega_rename _ Fin.castSucc) (under hw1 S)
-  have hc2 : Derives Δ (formulaCode w.castSucc.castSucc n.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, formulaCode_rename]) (under (under hc R) S)
+  carry_facts Δ via (under · S) with [hw1 ⇒ hw2 : (omega w.castSucc.castSucc) := (omega_rename _ Fin.castSucc),
+    (under hc R) ⇒ hc2 normalize [Formula.raise, formulaCode_rename]]
   have hR : Derives Ξ R := .hyp (Or.inl rfl)
-  have hr2 : Derives Δ (identityCode w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc) :=
-    of_eq (by simp only [R, Formula.raise, identityCode_rename]) (under hR S)
+  carry_facts Δ via (under · S) with [hR ⇒ hr2 normalize [R, Formula.raise, identityCode_rename]]
   have ho := exists_at_codes (ZFContext.under hZ1 S) _ _ _ _ _ _ _ hw2 hc2 hr2 (Derives.hyp (Or.inl rfl) : Derives Δ S)
   exact of_eq (by simp only [Formula.raise, existsOutput_rename]) ho
 end PPAC.Migration.Internal.SyntaxWeakenFreeOutput

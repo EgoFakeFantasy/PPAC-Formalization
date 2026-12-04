@@ -95,9 +95,9 @@ model_theorem construct ⟪orderedModelWithDirectedChoice⟫ ⟪diagramAssignmen
   obtain ⟨germGroup,quotient,projection,reps,N,X,detector,J,patternCarrier,patternOrder,selectorDomain,selector,hSelector⟩ :=
     ConstructionSelectorPresentation.construction_in_presentation hM hOrder hChoice
       hctx hrec hindex hf hRow hVertices hChain hq hHigh hBits hCoords hSpace
-  obtain ⟨packA,hpackA⟩ := ConstructionRoundSelection.pack_exists hM (env root) (env chain) r index U labelSet codes order group
-  obtain ⟨packB,hpackB⟩ := ConstructionRoundSelection.pack_exists hM support fixing ranks selection rankBound tab germGroup quotient projection
-  obtain ⟨packC,hpackC⟩ := ConstructionRoundSelection.pack_exists hM reps N X detector J patternCarrier patternOrder selectorDomain selector
+  obtain_pair_codes nine_slots hM [packA hpackA := (env root) (env chain) r index U labelSet codes order group,
+    packB hpackB := support fixing ranks selection rankBound tab germGroup quotient projection,
+    packC hpackC := reps N X detector J patternCarrier patternOrder selectorDomain selector]
   obtain ⟨output,hOutput⟩ := ConstructionComponentCarrier.code_total hM packA packB packC
   exact ⟨output,r,index,U,labelSet,codes,order,group,support,fixing,ranks,selection,rankBound,tab,germGroup,quotient,projection,reps,N,X,detector,J,patternCarrier,patternOrder,selectorDomain,selector,packA,packB,packC,hpackA,hpackB,hpackC,hOutput,hRootCode,hFiber,hData,hSelector⟩
 

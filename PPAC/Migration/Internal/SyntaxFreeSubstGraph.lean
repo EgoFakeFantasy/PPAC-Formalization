@@ -18,15 +18,11 @@ theorem encoded_terms {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c
   apply Derives.conjI (.conjL hr)
   apply Derives.conjI (RelationGraph.sequence encodeMatrix (Source.SetLanguage.args2 w r) a w f hg
     (SyntaxFreeSubstExistence.encode_outputs hZ _ a hw))
-  assume_object [2] E : edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
-  have hr2 : Derives Δ (indexMap w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, indexMap_rename]) (SyntaxRenameBinders.under_2 hr E)
-  have hg2 : Derives Δ (encodedGraph w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc f.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, encodedGraph_rename]) (SyntaxRenameBinders.under_2 hg E)
+  assume_object [2] E in_context Δ with_fact hE
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · E) with [hr ⇒ hr2 normalize [Formula.raise, indexMap_rename],
+    hg ⇒ hg2 normalize [Formula.raise, encodedGraph_rename]]
   have he := RelationGraphSyntax.law_at encodeMatrix (Source.SetLanguage.args2 w.castSucc.castSucc r.castSucc.castSucc)
     a.castSucc.castSucc f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (.conjR hg2)
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
   have hv : Derives Δ (encodedValue w.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))) :=
     of_eq (by simp only [encodeMatrix_rel, PairSyntax.args2_first, PairSyntax.args2_second]) (.conjR (.impE (.conjL he) hE))
   exact SyntaxFreeSubstPoint.encoded_free _ _ _ _ _ _ hr2 hv
@@ -41,7 +37,7 @@ theorem decode_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c
   move_facts (under · G) with [hw => hw1, hf => hf1 : termGraph_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hm := decoded_index (ZFContext.under hZ G) _ _ _ _ _ hw1 hf1 hG
-  have ho : Derives Δ (.ex (conversion w.castSucc.castSucc f.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc (Fin.last (m+1)))) := by
+  have ho : Derives Δ (.ex (raised_coords% conversion 2 (w f a c) (Fin.last (m+1)))) := by
     apply Derives.exI (Fin.last m)
     have hv : Derives Δ (conversion w.castSucc f.castSucc a.castSucc c.castSucc (Fin.last m)) := .conjI hf1 (.conjI hm hG)
     exact of_eq (by simp only [Formula.instantiate, conversion_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hv

@@ -4,13 +4,8 @@ import PPAC.Migration.Internal.OriginalArgumentFieldCompletion
 namespace PPAC.Migration.Internal.OriginalArgumentFullProgramBridge
 open Source SourceAlgebra SourceLogic OmegaSyntax
 
-theorem replace_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth a b c L I R n q k : Fin m)
-    (h0 : Derives Γ (omega w))
-    (h1 : Derives Γ (SyntaxNumeralSyntax.numeral 3 mode))
-    (h2 : Derives Γ (OriginalTermTraceSyntax.metadata w depth L))
-    (h3 : Derives Γ (SyntaxIdentityMapSyntax.identityCode w a I))
-    (h4 : Derives Γ (IndexTermImageCodeSyntax.converted true w I R a a c))
-    (h5 : Derives Γ (SyntaxMixedImageCodeSyntax.termList w b a c L))
+source_theorem replace_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth a b c L I R n q k : Fin m)
+    ⟪termReplacementFrame⟫
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k a b n))
     : Derives Γ ((OriginalTransformRowSyntax.run 2 w mode depth L n q).iff (ArgumentProgramFieldSyntax.mapped w R L k a c n q)) := by
   have hpr := OriginalNumericTermFiber.replace_promise hZ w mode depth a b c L I R h0 h1 h2 h3 h4 h5
@@ -19,14 +14,8 @@ theorem replace_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode de
   have hFields := OriginalArgumentProgramFields.replace_fields_iff hZ w mode depth a b c L I R n q k h0 h1 h2 h3 h4 h5 hL
   exact SyntaxTypeLocalTransfer.iff_trans hRaw (FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl (SyntaxMixedImageCodeSyntax.termList w k a c q)) hFields)
 
-theorem weaken_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth parameter a b B I J R S n q k : Fin m)
-    (h0 : Derives Γ (omega w))
-    (h1 : Derives Γ (SyntaxNumeralSyntax.numeral 0 mode))
-    (h2 : Derives Γ (OriginalTermTraceSyntax.metadata w depth parameter))
-    (h3 : Derives Γ (SyntaxIdentityMapSyntax.identityCode w a I))
-    (h4 : Derives Γ (SyntaxFreeShiftSyntax.shiftCode w b B J))
-    (h5 : Derives Γ (IndexTermImageCodeSyntax.converted true w I R a a B))
-    (h6 : Derives Γ (IndexTermImageCodeSyntax.converted false w J S b a B))
+source_theorem weaken_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth parameter a b B I J R S n q k : Fin m)
+    ⟪termWeakeningFrame⟫
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k a b n))
     : Derives Γ ((OriginalTransformRowSyntax.run 2 w mode depth parameter n q).iff (ArgumentProgramFieldSyntax.mapped w R S k a B n q)) := by
   have hpr := OriginalNumericTermFiber.weaken_promise hZ w mode depth parameter a b B I J R S h0 h1 h2 h3 h4 h5 h6

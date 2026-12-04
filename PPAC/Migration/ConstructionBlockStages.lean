@@ -73,13 +73,10 @@ theorem stageRange_unique (hM : FirstOrder.Theory.Models M nativeZF)
   subst D'; subst f'
   exact range_unique hM hR hS
 
-project_model stageRange {m} (Domains Legs i R) ↔ StageRange
-  atom_rules []
-  using [source_encoding, source_edge, project_source_rule ForcingSupportedNames.range]
+infer_project_model stageRange {m} (Domains Legs i R) ↔ StageRange
 
 def ranges {m : Nat} (J Domains Legs Images : Fin m) : Project.Formula 1 m :=
-  project_from Ranges {m} (J Domains Legs Images) atom_rules [
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
+  project_from Ranges {m} (J Domains Legs Images) atom_rules []
 
 certify_project_model ranges {m} (J Domains Legs Images) ↔ Ranges
   using [object_iff, source_encoding, source_edge, stageRange,
@@ -102,11 +99,7 @@ certify_project_model bounded {m} (V Images) ↔ Bounded
 def prior {m : Nat} (J r Domains F j : Fin m) : Project.Formula 1 m :=
   project_from Prior {m} (J r Domains F j) atom_rules []
 
-project_model result {m} (J E Domains F K O V Out Images) ↔ Result
-  atom_rules []
-  using [ConstructionTowerSuccessor.graph, ConstructionDirectedWeightData.weightFamily,
-    ConstructionTowerSuccessor.compositeFamily, ConstructionDirectedWeightData.stable, ranges, bounded,
-    monotoneImages]
+infer_project_model result {m} (J E Domains F K O V Out Images) ↔ Result
 
 theorem exists_ranges (hM : FirstOrder.Theory.Models M nativeZF)
     {J Domains V Legs : M.Carrier .set} (hD : FunctionOn J Domains) (hL : WeightFamily J Domains V Legs) :

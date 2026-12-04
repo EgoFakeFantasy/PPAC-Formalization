@@ -15,8 +15,7 @@ theorem transfer_edge {m} {Γ : Context m} (f g d e x y : Fin m)
   move_facts (under · Z) with [ha => haZ : agrees_rename, hy => hyZ : edge_rename]
   have hZ : Derives Γz Z := .hyp (Or.inl rfl)
   have heq := Derives.impE (Derives.impE (agrees_at f.castSucc g.castSucc x.castSucc y.castSucc (Fin.last m) haZ) hyZ) hZ
-  have hr := edge_subst_output g.castSucc x.castSucc (Fin.last m) y.castSucc (eq_symm heq) hZ
-  simpa only [Formula.raise, edge_rename] using hr
+  close_raised [edge_rename] from edge_subst_output g.castSucc x.castSucc (Fin.last m) y.castSucc (eq_symm heq) hZ
 
 theorem included_of_agrees {m} {Γ : Context m} (f g d e : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
@@ -36,7 +35,7 @@ theorem included_of_agrees {m} {Γ : Context m} (f g d e : Fin m)
   have ha' : Derives Δ (agrees f.castSucc.castSucc g.castSucc.castSucc) := by
     simpa only [Formula.raise, agrees_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc ha)
   apply Derives.impI
-  exact transfer_edge f.castSucc.castSucc g.castSucc.castSucc d.castSucc.castSucc e.castSucc.castSucc
+  exact raised_coords% transfer_edge 2 (f g d e)
     (Fin.last m).castSucc (Fin.last (m+1)) (add he' _) (add hf' _) (add hg' _) (add hd' _) (add ha' _) (.hyp (Or.inl rfl))
 
 theorem equal_of_agrees {m} {Γ : Context m} (f g d : Fin m)

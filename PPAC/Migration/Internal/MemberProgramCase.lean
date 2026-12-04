@@ -25,7 +25,7 @@ theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have he := MemberPairAgreementSyntax.agreement_at _ _ _ _ _ _ _ _ _ _ (slot 3 1) (slot 3 2) ha1 (.conjL (.conjR hB))
     have hp := Derives.impE (.conjL he) (.conjR (.conjR (.conjR hB)))
-    have hOut := MemberProgramOutput.from_pair hZ1 (old 3 w) (old 3 R) (old 3 S) (old 3 c) (old 3 d) (old 3 s) (old 3 x) (old 3 y) (old 3 q) (slot 3 0) (slot 3 2) hw1 hs1 (.conjL hB) (.conjL (.conjR (.conjR hB))) hp
+    have hOut := mapped_coords% (MemberProgramOutput.from_pair hZ1) [old 3] (w R S c d s x y q) (slot 3 0) (slot 3 2) hw1 hs1 (.conjL hB) (.conjL (.conjR (.conjR hB))) hp
     exact of_eq (MemberProgramSyntax.returned_rename w R S c d s x y q (old 3)).symm hOut
   · apply Derives.impI
     let E := MemberProgramSyntax.returned w R S c d s x y q
@@ -38,7 +38,7 @@ theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       ha => ha1 : MemberPairAgreementSyntax.agreement_rename]
     have hi1 : Derives Δ (SyntaxForestSyntax.inputs 2 (old 2 w) (SyntaxAtomSyntax.two (old 2 x) (old 2 y))) := of_eq (by simp only [SyntaxForestSyntax.inputs_rename, SyntaxAtomSyntax.two_map]) (lift hInputs)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
-    have hOut := MemberProgramIntro.from_output hZ1 (old 2 w) (old 2 mode) (old 2 depth) (old 2 parameter) (old 2 R) (old 2 S) (old 2 c) (old 2 d) (old 2 s) (old 2 x) (old 2 y) (old 2 q) (slot 2 0) (slot 2 1) hw1 hs1 ha1 (.conjL hB) (.conjL (.conjR hB)) (.conjR (.conjR hB)) hi1
+    have hOut := mapped_coords% (MemberProgramIntro.from_output hZ1) [old 2] (w mode depth parameter R S c d s x y q) (slot 2 0) (slot 2 1) hw1 hs1 ha1 (.conjL hB) (.conjL (.conjR hB)) (.conjR (.conjR hB)) hi1
     exact of_eq (OriginalFormulaMemberCaseSyntax.membershipCase_rename w mode depth parameter x y q (old 2)).symm hOut
 
 theorem application_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)

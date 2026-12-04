@@ -139,8 +139,7 @@ def prepend {m : Nat} (Q mulN s v y : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Q.succ s.succ 0)) (ProjectSyntax.encode
     id (ForcingDiagramOrder.product mulN.succ 0 v.succ y.succ))))
 
-certify_project_model prepend {m} (Q mulN s v y) ↔ Prepend
-  using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product]
+infer_project_contract prepend {m} (Q mulN s v y) ↔ Prepend
 
 def step {m : Nat} (w N mulN F Q f x H y : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (.mem (.bound 0) (.bound w.succ)) (.conj (ProjectSyntax.encode id

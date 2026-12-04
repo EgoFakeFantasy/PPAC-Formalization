@@ -14,12 +14,10 @@ theorem premise_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R
     (hc : Derives Γ (HornLookupSoundSyntax.closed w R))
     (hp : Derives Γ (HornRuleSyntax.premise OriginalLookupExpr.premiseExpr w R env)) :
     Derives Γ (LookupTableExecutionSyntax.executed w (env 1) (env 2) (env 3)) := by
-  obtain_object B := (graph OriginalLookupExpr.premiseExpr w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (.mem (Fin.last m) R.castSucc)
-    from hp in Δ : Γ
+  obtain_object hB : B from hp in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hc => hc1 : HornLookupSoundSyntax.closed_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hr := Derives.impE (.conjL (OriginalLookupExpr.premise_iff hZ1 _ _ _ hw1 hn1)) (.conjL hB)
   have ho := HornLookupSoundInduction.sound hZ1 _ _ _ _ _ _ hw1 hc1 hr (.conjR hB)
   exact of_eq (LookupTableExecutionSyntax.executed_rename w (env 1) (env 2) (env 3) Fin.castSucc).symm ho

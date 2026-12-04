@@ -116,8 +116,7 @@ theorem operator_deterministic {n m} {Γ : Context m} (hA : SequenceContext.Evid
     simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)
   have hfun' : Derives Δ (relationFunctional p (paramsUp (paramsUp ρ))) := by
     simpa only [Formula.raise, relationFunctional_rename, paramsUp] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hfun)
-  assume_object M : (OrdinalSyntax.ordinal (Fin.last m).castSucc).conj (functionOn (Fin.last (m+1)) (Fin.last m).castSucc)
-    with_fact hM
+  assume_object M with_fact hM
   simpa only [extend_up] using functional_at_history (SequenceContext.add hA' M) p (paramsUp (paramsUp ρ))
     w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (add hsep' M) (add hw' M) (.conjR hM) (add hfun' M)
 end PPAC.Migration.Internal.NaturalRecursionDeterminism

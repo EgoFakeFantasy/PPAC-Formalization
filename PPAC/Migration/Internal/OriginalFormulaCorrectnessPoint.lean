@@ -13,20 +13,16 @@ theorem input_at_frame {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three 
   .conjI hn (IndexTermImageCodeTyping.environment_lists w I J R S a b a c
     (OriginalOperationFrameRules.environment hZ three w mode depth P a b c I J R S hw hf))
 
-theorem execution_iff_from_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
-    (w n mode depth P a b c I J R S h q : Fin m) (hw : Derives Γ (omega w))
-    (hi : Derives Γ (OriginalUniformInductionSyntax.allFramesIH three w n)) (hf : Derives Γ (OriginalOperationFrameSyntax.frame three w mode depth P a b c I J R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b)) (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n)) :
+source_theorem execution_iff_from_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
+    (w n mode depth P a b c I J R S h q : Fin m) ⟪originalFormulaInductionFrame⟫ (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n)) :
     Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth (OriginalOperationFrameSyntax.parameter three P S) n q).iff (FormulaTransformExecutionSyntax.executed w R S a b a c n q)) := by
   have hp := OriginalFullFormulaProgram.program_iff hZ three w n mode depth P a b c I J R S h q hw hi hf hn hg
   have he := FormulaTransformRootStep.execution_iff_program hZ w R S a b a c h n q hw
     (input_at_frame hZ three w n mode depth P a b c I J R S hw hf hn) hg
   exact iff_trans hp (.conjI (.conjR he) (.conjL he))
 
-theorem execution_iff_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
-    (w n mode depth P a b c I J R S q : Fin m) (hw : Derives Γ (omega w))
-    (hi : Derives Γ (OriginalUniformInductionSyntax.allFramesIH three w n)) (hf : Derives Γ (OriginalOperationFrameSyntax.frame three w mode depth P a b c I J R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b)) : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth (OriginalOperationFrameSyntax.parameter three P S) n q).iff (FormulaTransformExecutionSyntax.executed w R S a b a c n q)) := by
+source_theorem execution_iff_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
+    (w n mode depth P a b c I J R S q : Fin m) ⟪originalFormulaInductionFrame⟫ : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth (OriginalOperationFrameSyntax.parameter three P S) n q).iff (FormulaTransformExecutionSyntax.executed w R S a b a c n q)) := by
   have ho := NaturalOrderBasic.ordinal hZ w n hw (.conjL (FormulaCodeProperties.guards w n a b hn))
   obtain_objects 1, B := FormulaTransformRecursionSyntax.graph w.castSucc (Fin.last m) n.castSucc
     from (FormulaTransformRecursionCorrectness.graph_exists hZ w n hw ho) in Δ : Γ
@@ -42,14 +38,12 @@ theorem correct_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hi : Derives Γ (OriginalUniformInductionSyntax.allFramesIH three w n)) :
     Derives Γ (OriginalUniformInductionSyntax.correct three w n) := by
   apply OriginalUniversalBlock.intro_many 11 (OriginalUniformInductionSyntax.body three w n)
-  assume_object F : OriginalOperationFrameSyntax.frame three (old 11 w) (slot 11 0) (slot 11 1) (slot 11 2) (slot 11 3) (slot 11 4) (slot 11 5) (slot 11 6) (slot 11 7) (slot 11 8) (slot 11 9)
-  assume_object C : FormulaCodeSyntax.formulaCode (old 11 w) (old 11 n) (slot 11 3) (slot 11 4)
-    in_context Δ := (Context.add F (raisedContext 11 Γ))
+  assume_object F
+  assume_object C in_context Δ with_fact hn
   have hZ1 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (HornBinderRules.zf_many 11 hZ) F) C
   have hw1 : Derives Δ (omega (old 11 w)) := add (add (of_eq (omega_rename w (old 11)) (HornBinderRules.under_many 11 hw)) F) C
   have hi1 : Derives Δ (OriginalUniformInductionSyntax.allFramesIH three (old 11 w) (old 11 n)) := add (add (of_eq (OriginalUniformInductionSyntax.allFramesIH_rename three w n (old 11)) (HornBinderRules.under_many 11 hi)) F) C
   have hf : Derives Δ F := .hyp (Or.inr (Or.inl rfl))
-  have hn : Derives Δ C := .hyp (Or.inl rfl)
   exact execution_iff_from_induction hZ1 three (old 11 w) (old 11 n) (slot 11 0) (slot 11 1) (slot 11 2) (slot 11 3) (slot 11 4) (slot 11 5) (slot 11 6) (slot 11 7) (slot 11 8) (slot 11 9) (slot 11 10) hw1 hi1 hf hn
 
 end PPAC.Migration.Internal.OriginalFormulaCorrectnessPoint

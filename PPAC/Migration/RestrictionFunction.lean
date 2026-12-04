@@ -23,13 +23,11 @@ theorem restricted_total {m} {Γ : Context m} (g f d b x : Fin m)
     (hb : Derives Γ (.mem x b)) (hd : Derives Γ (.mem x d)) : Derives Γ (valueExists g x) := by
   have hv := Derives.impE (total_at f d x (.conjR hf)) hd
   obtain_object [change] V := valueAt f.castSucc x.castSucc (Fin.last m) from hv in Γv : Γ
-  have hrV : Derives Γv (restrict g.castSucc f.castSucc b.castSucc) := by
-    simpa only [Formula.raise, restrict_rename] using under hr V
+  carry_facts Γv via (under · V) with [hr ⇒ hrV normalize [Formula.raise, restrict_rename]]
   have hbV : Derives Γv (.mem x.castSucc b.castSucc) := under hb V
   have hV : Derives Γv V := .hyp (Or.inl rfl)
-  have ho := value_exists g.castSucc x.castSucc (Fin.last m)
+  close_raised [valueExists_rename] from value_exists g.castSucc x.castSucc (Fin.last m)
     (restricted_value g.castSucc f.castSucc b.castSucc x.castSucc (Fin.last m) hrV hbV hV)
-  simpa only [Formula.raise, valueExists_rename] using ho
 
 theorem function_restrict {m} {Γ : Context m} (g f d b : Fin m)
     (hf : Derives Γ (functionOn f d)) (hb : Derives Γ (subset b d)) (hr : Derives Γ (restrict g f b)) :

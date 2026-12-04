@@ -29,8 +29,7 @@ theorem intro_closedParameter {m} {Γ : Context m} (w e P z : Fin m)
 
 theorem closedParameter_free {m} {Γ : Context m} (w e P : Fin m)
     (hp : Derives Γ (closedParameter w e P)) : Derives Γ (SyntaxTermSyntax.branch false w e P) := by
-  obtain_object hB : B := (OmegaSyntax.empty (Fin.last m)).conj (SyntaxTermSyntax.term w.castSucc (Fin.last m) e.castSucc P.castSucc)
-    from hp in Δ : Γ
+  obtain_object hB : B from hp in Δ : Γ
   have hf := EmptyBoundFreeInputs.term_free w.castSucc (Fin.last m) e.castSucc P.castSucc (.conjL hB) (.conjR hB)
   exact of_eq (SyntaxTermSyntax.branch_rename false w e P Fin.castSucc).symm hf
 

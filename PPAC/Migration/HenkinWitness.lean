@@ -344,7 +344,7 @@ theorem decide_exists {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b D
   have ft := Derives.impE (.conjR (FormulaCodeKnownAtomic.nullary_iff zf false w z b F ow falseHead))
     (.conjR (FormulaCodeProperties.guards _ _ _ _ dt))
   apply Derives.disjE (HenkinConditions.decide_formula zf w z b D ex F ow ez dt et ft)
-  · let p := Formula.ex (HenkinConditions.positiveAt w.castSucc z.castSucc b.castSucc D.castSucc ex.castSucc F.castSucc (Fin.last m))
+  · let p := Formula.ex (raised_coords% HenkinConditions.positiveAt 1 (w z b D ex F) (Fin.last m))
     apply Derives.disjR
     refine NativeProofQuotation.eliminate_objects (ZFContext.add zf p) 1 (fun r xs =>
       HenkinConditions.positiveAt (r w) (r z) (r b) (r D) (r ex) (r F) (xs 0)) (.hyp (Or.inl rfl)) _ ?_

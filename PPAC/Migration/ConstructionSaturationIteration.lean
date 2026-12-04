@@ -67,17 +67,15 @@ model_theorem valid_step ⟪orderedModelWithDirectedChoice⟫
       hGood.1 hGood.2.1 hGood.2.2.1 hGood.2.2.2 hCase⟩
   · exact False.elim (hn ⟨J,hGood⟩)
 
-project_model good {m} (w Q R top D mul e mark H C mu lengthBound S J) ↔ Good hM
+infer_project_model good {m} (w Q R top D mul e mark H C mu lengthBound S J) ↔ Good hM
   atom_rules [IsOrdinal ↦ (Project.Formula.isOrdinal (.bound coord[0]))]
-  using [project_shape_rule isOrdinal, ConstructionTowerValidity.valid, ConstructionTowerCardinality.allSmall]
 
 
 def operation {m : Nat} (w Q R top D mul e mark H C zero one K mu lengthBound S output : Fin m) : Project.Formula 1 m :=
   project_from Operation {m} (w Q R top D mul e mark H C zero one K mu lengthBound S output) atom_rules [
     Case ↦ (model_args% ConstructionSaturationIterationCases.caseValue)]
 
-certify_project_model operation {m} (w Q R top D mul e mark H C zero one K mu lengthBound S output) ↔ Operation hM
-  using [good, ConstructionSaturationIterationCases.caseValue, extensional_eq]
+infer_project_contract operation {m} (w Q R top D mul e mark H C zero one K mu lengthBound S output) ↔ Operation hM
 
 
 def operatorSchema : Project.BinarySchema 15 where

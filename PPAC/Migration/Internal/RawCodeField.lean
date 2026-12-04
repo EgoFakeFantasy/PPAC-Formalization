@@ -13,13 +13,11 @@ theorem at_payload_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x p 
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have hZ1 := ZFContext.under (ZFContext.add hZ E) B
-    have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw E) B
-    have hp1 : Derives Δ (PairingProjectionSyntax.step true false w.castSucc x.castSucc p.castSucc) := by
-      simpa only [Formula.raise, PairingProjectionSyntax.step_rename] using under (add hp E) B
+    carry_facts Δ via (under · B) with [(add hw E) ⇒ hw1 normalize [Formula.raise, omega_rename],
+      (add hp E) ⇒ hp1 normalize [Formula.raise, PairingProjectionSyntax.step_rename]]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have he := PairingProjection.functional_point hZ1 true false _ _ _ _ hw1 (.conjL hB) hp1
-    have hout := get_input_subst _ _ _ _ _ he (.conjR hB)
-    simpa only [Formula.raise, RawCodeGetSyntax.get_rename] using hout
+    close_raised [RawCodeGetSyntax.get_rename] from get_input_subst _ _ _ _ _ he (.conjR hB)
   · apply Derives.impI
     exact intro_field w x i y p (add hp _) (.hyp (Or.inl rfl))
 

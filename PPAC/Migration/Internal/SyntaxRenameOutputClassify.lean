@@ -7,8 +7,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem input_of_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c d n : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (existsOutput w r s a b c d n)) : Derives Γ (input w r s a b c d n) := by
-  obtain_object Q := SyntaxRenameJudgmentSyntax.renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)
-    from he in Δ : Γ
+  obtain_object Q from he in Δ : Γ
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw Q)
   have ho := SyntaxRenameOutput.input_of_renamed (ZFContext.under hZ Q) w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) hw1 (.hyp (Or.inl rfl))
   exact of_eq (input_rename w r s a b c d n Fin.castSucc).symm ho

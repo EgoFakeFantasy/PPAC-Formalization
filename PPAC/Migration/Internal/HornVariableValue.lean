@@ -19,11 +19,9 @@ theorem graph_code {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : 
     (hi : Derives Γ (graph e w env idx)) (hy : Derives Γ (graph (HornVariableExpr.expression bound e) w env y)) :
     Derives Γ (SyntaxVariableSyntax.code bound w idx y) := by
   have he := SyntaxVariables.exists_code hZ bound w idx hw (HornExprRange.range hZ e w idx env hw hn hi)
-  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxVariableSyntax.code bound w.castSucc idx.castSucc (Fin.last m))
-    from he in Δ : Γ
+  obtain_object hB : B from he in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename, hi => hi1 : graph_rename,
     hy => hy1 : graph_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hg := HornVariableExpr.code_graph bound e _ _ _ _ hi1 (.conjR hB)
   have heq := HornExprUnique.unique (ZFContext.under hZ B) (HornVariableExpr.expression bound e) _ _ _ _ hw1 hn1 hg hy1
   have ho := code_output_subst bound _ _ _ _ heq (.conjR hB)

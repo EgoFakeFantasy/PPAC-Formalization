@@ -9,14 +9,11 @@ theorem point_exists {m} {Γ : Context m} (ρ : Fin 2 → Fin m) (w a c e i : Fi
     (hr : Derives Γ (indexMap w (ρ 0) a c)) (ht : Derives Γ (indexMap w (ρ 1) c e)) (hi : Derives Γ (.mem i a)) :
     Derives Γ (hasValue SyntaxComposeSyntax.matrix ρ i) := by
   have hk := SyntaxIndexMapSyntax.value_exists w (ρ 0) a c i hr hi
-  obtain_object hK : K := (Formula.mem (Fin.last m) c.castSucc).conj (valueAt (ρ 0).castSucc i.castSucc (Fin.last m))
-    from hk in Ξ : Γ
+  obtain_object hK : K from hk in Ξ : Γ
   have ht1 : Derives Ξ (indexMap w.castSucc (ρ 1).castSucc c.castSucc e.castSucc) := of_eq (indexMap_rename _ _ _ _ Fin.castSucc) (under ht K)
   have hj := SyntaxIndexMapSyntax.value_exists _ _ _ _ _ ht1 (.conjL hK)
-  obtain_object J := (Formula.mem (Fin.last (m+1)) e.castSucc.castSucc).conj (valueAt (ρ 1).castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-    from hj in Δ : Ξ
+  obtain_object hJ : J from hj in Δ : Ξ
   have he2 : Derives Δ (edge (ρ 0).castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc) := of_eq (by simp only [Formula.raise, edge_rename]) (under (.conjL (.conjR hK)) J)
-  have hJ : Derives Δ J := .hyp (Or.inl rfl)
   have hv := intro_value (ρ 0).castSucc.castSucc (ρ 1).castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc he2 (.conjL (.conjR hJ))
   have ho : Derives Δ (hasValue SyntaxComposeSyntax.matrix (paramsUp (paramsUp ρ)) i.castSucc.castSucc) := by
     apply Derives.exI (Fin.last (m+1))
@@ -27,10 +24,9 @@ theorem point_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 
     (hr : Derives Γ (indexMap w (ρ 0) a c)) (ht : Derives Γ (indexMap w (ρ 1) c e)) (hi : Derives Γ (.mem i a)) :
     Derives Γ (fiber SyntaxComposeSyntax.matrix ρ i) := by
   have he := point_exists ρ w a c e i hr ht hi
-  obtain_object hY : Y := rel SyntaxComposeSyntax.matrix (paramsUp ρ) i.castSucc (Fin.last m) from he in Ξ : Γ
+  obtain_object hY : Y from he in Ξ : Γ
   have hu : Derives Ξ (unique SyntaxComposeSyntax.matrix (paramsUp ρ) i.castSucc (Fin.last m)) := by
-    assume_object [1] Z : rel SyntaxComposeSyntax.matrix (paramsUp (paramsUp ρ)) i.castSucc.castSucc (Fin.last (m+1))
-      in_context Δ := (Context.image Formula.raise Ξ)
+    assume_object [1] Z in_context Δ
     have hZ2 := ZFContext.under (ZFContext.under hZ Y) Z
     have hr2 : Derives Δ (indexMap w.castSucc.castSucc (ρ 0).castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc) := of_eq (by simp only [Formula.raise, indexMap_rename]) (under (under hr Y) Z)
     have ht2 : Derives Δ (indexMap w.castSucc.castSucc (ρ 1).castSucc.castSucc c.castSucc.castSucc e.castSucc.castSucc) := of_eq (by simp only [Formula.raise, indexMap_rename]) (under (under ht Y) Z)
@@ -45,16 +41,14 @@ theorem point_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 
 theorem total {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 2 → Fin m) (w a c e : Fin m)
     (hr : Derives Γ (indexMap w (ρ 0) a c)) (ht : Derives Γ (indexMap w (ρ 1) c e)) :
     Derives Γ (ReplacementPredicates.total SyntaxComposeSyntax.matrix ρ a) := by
-  assume_object [1] M : Formula.mem (Fin.last m) a.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   move_facts (under · M) with [hr => hr1 : indexMap_rename, ht => ht1 : indexMap_rename]
   exact point_fiber (ZFContext.under hZ M) (paramsUp ρ) _ _ _ _ _ hr1 ht1 (.hyp (Or.inl rfl))
 
 theorem outputs {m} {Γ : Context m} (ρ : Fin 2 → Fin m) (w a c e : Fin m)
     (ht : Derives Γ (indexMap w (ρ 1) c e)) : Derives Γ (RelationGraph.outputsInto SyntaxComposeSyntax.matrix ρ a e) := by
-  assume_object [2] B : (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj (rel SyntaxComposeSyntax.matrix (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] B in_context Δ with_fact hB
   have ht2 : Derives Δ (indexMap w.castSucc.castSucc (ρ 1).castSucc.castSucc c.castSucc.castSucc e.castSucc.castSucc) := of_eq (by simp only [Formula.raise, indexMap_rename]) (SyntaxRenameBinders.under_2 ht B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hv : Derives Δ (value (ρ 0).castSucc.castSucc (ρ 1).castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))) := of_eq (by simp only [matrix_rel, paramsUp]) (.conjR hB)
   exact SyntaxComposePoint.target_member _ _ _ _ _ _ _ ht2 hv
 end PPAC.Migration.Internal.SyntaxComposeExistence

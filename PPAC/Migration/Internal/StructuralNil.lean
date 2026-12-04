@@ -57,7 +57,7 @@ theorem unique_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin 
   have heW := StructuralListUnits.member hZ2 _ _ _ hw2 (.conjL hU) (.conjR hU)
   have hn := at_unit hZ2 _ _ _ hw2 (.conjL hU) (.conjR hU)
   have hu : Derives Δ (.all ((nilCode w.castSucc.castSucc.castSucc (Fin.last (m+2))).imp (.equal (Fin.last (m+2)) (Fin.last (m+1)).castSucc))) := by
-    assume_object [1] N : nilCode w.castSucc.castSucc.castSucc (Fin.last (m+2)) in_context Ξ := (Context.image Formula.raise Δ)
+    assume_object [1] N in_context Ξ
     have hZ3 : ZFContext.Evidence Ξ := ZFContext.under hZ2 N
     have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw2 N
     have hz3 : Derives Ξ (empty (Fin.last m).castSucc.castSucc) := by simpa only [Formula.raise, empty_rename] using under (Derives.conjL hU) N

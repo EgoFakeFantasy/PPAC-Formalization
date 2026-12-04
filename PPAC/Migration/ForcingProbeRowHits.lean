@@ -120,8 +120,7 @@ theorem conditions_disjoint {k : Nat}
   obtain ⟨_,record',name',hjr,hRec'⟩ := (hProjection j e).mp hje
   obtain ⟨sm,hsm,d',name0,_,_,_,hRec0,_,hdSupp,_⟩ := hCopies.2 i record hir
   obtain ⟨sn,hsn,e',name1,_,_,_,hRec1,_,heSupp,_⟩ := hCopies.2 j record' hjr
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hRec hRec0
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hRec' hRec1
+  identify_pair_codes [hRec hRec0, hRec' hRec1]
   obtain ⟨_,_,m,him,hSubm⟩ := hTargets.2 i sm hsm
   obtain ⟨_,_,n,hjn,hSubn⟩ := hTargets.2 j sn hsn
   have hInter := ConstructionDiagramPlacements.range_inter_sub hr hSubm hSubn hSub (hIndependent i j m n him hjn hij)

@@ -39,7 +39,7 @@ theorem identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c 
 theorem output_subst {m} {Γ : Context m} (w r s a b c d n q v : Fin m)
     (he : Derives Γ (.equal q v)) (hh : Derives Γ (renamed w r s a b c d n q)) :
     Derives Γ (renamed w r s a b c d n v) := by
-  let P := renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)
+  let P := raised_coords% renamed 1 (w r s a b c d n) (Fin.last m)
   have hi : Derives Γ (P.instantiate q) := by
     simpa only [P, Formula.instantiate, renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hh
   have ho := Derives.eqSubst P he hi
@@ -51,13 +51,12 @@ theorem reflexive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c
     (hn : Derives Γ (SyntaxTermSyntax.term w a b n)) : Derives Γ (renamed w r s a b c d n n) := by
   have he := SyntaxRenameTermExistence.for_term hZ w r s a b c d n hw hm hn
   let Q := (Formula.mem (Fin.last m) w.castSucc).conj
-    (renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m))
+    (raised_coords% renamed 1 (w r s a b c d n) (Fin.last m))
   let Δ := Context.add Q (Context.image Formula.raise Γ)
   change Derives Γ (.ex Q) at he
   apply Derives.exE he
   move_facts (under · Q) with [hw => hw1, hr => hr1 : diagonal_rename, hs => hs1 : diagonal_rename]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hEq := identity (ZFContext.under hZ Q) _ _ _ _ _ _ _ _ _ hw1 hr1 hs1 (.conjR hQ)
-  have ho := output_subst _ _ _ _ _ _ _ _ _ _ (eq_symm hEq) (.conjR hQ)
-  simpa only [Formula.raise, renamed_rename] using ho
+  close_raised [renamed_rename] from output_subst _ _ _ _ _ _ _ _ _ _ (eq_symm hEq) (.conjR hQ)
 end PPAC.Migration.Internal.SyntaxRenameTermIdentity

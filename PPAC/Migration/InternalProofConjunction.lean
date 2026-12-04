@@ -26,8 +26,7 @@ derive_rename proved {m l} (test : Formula 1) (w z b F : Fin m) (r : Fin m → F
 
 private theorem from_mp {m} {Γ : Context m} (test : Formula 1) (w z b B p q : Fin m)
     (h : Derives Γ (InternalMPProof.existsBuilt test w z b B p q)) : Derives Γ (proved test w z b B) := by
-  obtain_object ht : T := InternalMPProof.built test w.castSucc z.castSucc b.castSucc B.castSucc p.castSucc q.castSucc (Fin.last m)
-    from h in Δ : Γ
+  obtain_object ht : T from h in Δ : Γ
   have out : Derives Δ (proved test w.castSucc z.castSucc b.castSucc B.castSucc) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, InternalMPProof.annotated_rename,
@@ -37,8 +36,7 @@ private theorem from_mp {m} {Γ : Context m} (test : Formula 1) (w z b B p q : F
 
 private theorem from_logical {m} {Γ : Context m} (test : Formula 1) (w z b F c : Fin m)
     (h : Derives Γ (InternalProofOperations.existsResult test 0 w z (SetLanguage.args3 b F c))) : Derives Γ (proved test w z b F) := by
-  obtain_object ht : T := InternalProofOperations.result test 0 w.castSucc z.castSucc (Fin.last m) (fun i => (SetLanguage.args3 b F c i).castSucc)
-    from h in Δ : Γ
+  obtain_object ht : T from h in Δ : Γ
   have out : Derives Δ (proved test w.castSucc z.castSucc b.castSucc F.castSucc) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, InternalMPProof.annotated_rename,
@@ -66,7 +64,7 @@ theorem modus_ponens {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : F
   have ht : Derives Δ T := .hyp (Or.inl rfl)
   have outer : Derives Δ (proved test w.castSucc z.castSucc b.castSucc B.castSucc) := by
     let U := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-      ((InternalMPProof.annotated test w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc I.castSucc.castSucc (Fin.last (m+1))).conj
+      ((raised_coords% (InternalMPProof.annotated test) 2 (w z b I) (Fin.last (m+1))).conj
         ((empty b.castSucc.castSucc).imp (ProofTreeEntrySyntax.root test w.castSucc.castSucc (Fin.last (m+1)) I.castSucc.castSucc)))
     let Ξ := Context.add U (Context.image Formula.raise Δ)
     apply Derives.exE (p := U) hq1
@@ -81,7 +79,7 @@ theorem modus_ponens {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : F
       (of_eq (formulaCode_rename w.castSucc B.castSucc z.castSucc b.castSucc Fin.castSucc) (under hB1 U))
       (of_eq (by simp only [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map]) (under hi1 U))
       hp2 (.conjL (.conjR hu))
-    have out := from_mp test w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) he
+    have out := raised_coords% (from_mp test) 2 (w z b B) (Fin.last m).castSucc (Fin.last (m+1)) he
     exact of_eq (proved_rename test w.castSucc z.castSucc b.castSucc B.castSucc Fin.castSucc).symm out
   exact of_eq (proved_rename test w z b B Fin.castSucc).symm outer
 

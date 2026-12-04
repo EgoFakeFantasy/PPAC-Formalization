@@ -19,9 +19,8 @@ def At (w D chain H N alpha B A E det R pr C P : M.Carrier .set) : Prop := ∃ g
   (Project.FirstOrderSemantics.reduct M).mem g H ∧ ConstructionGermCosets.Class w D chain H g C ∧
     RawPattern w N alpha B A E det g R pr P
 
-project_model atFormula {m} (w D chain H N alpha B A E det R pr C P) ↔ At
+infer_project_model atFormula {m} (w D chain H N alpha B A E det R pr C P) ↔ At
   atom_rules [Class ↦ (model_args% ConstructionGermCosets.eqClass)]
-  using [ConstructionGermCosets.eqClass, ConstructionGermRawPattern.rawPattern]
 
 theorem at_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q zero root vertices chain H N X reps alpha B A E det R pr C P T : M.Carrier .set}
@@ -40,9 +39,7 @@ def Pattern (w D chain H G N alpha B A E T det R pr F : M.Carrier .set) : Prop :
   PureKuratowski.PairMember M C P F ↔ (Project.FirstOrderSemantics.reduct M).mem C G ∧ At w D chain H N alpha B A E det R pr C P
 
 project_model pattern {m} (w D chain H G N alpha B A E T det R pr F) ↔ Pattern
-  atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
-    At ↦ (model_args% atFormula)]
+  atom_rules [At ↦ (model_args% atFormula)]
   using [object_iff, interpretation_rule (atFormula_semantics hM), source_encoding,
     closure_rule (atFormula_freeClosed), source_edge, project_source_rule ForcingSupportSize.mapsTo]
 

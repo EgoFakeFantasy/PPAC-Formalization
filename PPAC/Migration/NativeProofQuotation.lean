@@ -35,8 +35,7 @@ private theorem from_result {m} {Γ : Context m} (kind : Fin 6) (w z : Fin m)
     (env : Fin ((ProofTreeBranchConstruction.shape kind).extra+2) → Fin m)
     (hr : Derives Γ (InternalProofOperations.existsResult test kind w z env)) :
     Derives Γ (proved test w z (env 0) (env 1)) := by
-  obtain_object hE : E := InternalProofOperations.result test kind w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc)
-    from hr in Δ : Γ
+  obtain_object hE : E from hr in Δ : Γ
   have out : Derives Δ (proved test w.castSucc z.castSucc (env 0).castSucc (env 1).castSucc) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, InternalMPProof.annotated_rename,
@@ -90,8 +89,7 @@ private theorem original_free_list {m} {Γ : Context m} (hZ : ZFContext.Evidence
   let g := xs 0
   have hMap : Derives Δ (SyntaxTermImageSyntax.imageMap (r w) g (r a) (r z) (r b)) := .conjL h
   have hValue : Derives Δ (SyntaxFreeSubstSyntax.values (r w) g (r b)) := by
-    assume_object [2] E : GraphSyntax.edge g.castSucc.castSucc (Fin.last l).castSucc (Fin.last (l+1))
-      in_context Ξ := (raisedContext 2 Δ)
+    assume_object [2] E in_context Ξ
     have hM := of_eq (SyntaxTermImageSyntax.imageMap_rename (r w) g (r a) (r z) (r b) (old 2))
       (HornBinderRules.under_body 2 hMap E)
     have hTerm := SyntaxTermImageSyntax.image_type (old 2 (r w)) (old 2 g) (old 2 (r a)) (old 2 (r z))

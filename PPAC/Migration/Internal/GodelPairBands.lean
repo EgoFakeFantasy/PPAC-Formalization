@@ -21,8 +21,7 @@ theorem lower_polynomial {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a 
     have hlo : Derives Δ (below q.castSucc p.castSucc) := by simpa only [Formula.raise, below_rename] using under hqp Q
     exact NaturalOrderBasic.below_subst_left _ _ _ he hlo
   · assume_object [2] S : successor (Fin.last m).castSucc b.castSucc.castSucc
-    assume_object V : product w.castSucc.castSucc (Fin.last m).castSucc (Fin.last m).castSucc (Fin.last (m+1))
-      in_context Δ := (Context.add S (Context.image Formula.raise (Context.image Formula.raise Γ)))
+    assume_object V in_context Δ
     have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)) S) V
     have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) S) V
     move_facts lift with [hw => hw2, hq => hq2 : product_rename, hp => hp2 : sum_rename]
@@ -45,8 +44,7 @@ theorem upper_polynomial {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a 
     have hlo : Derives Δ (below q.castSucc p.castSucc) := by simpa only [Formula.raise, below_rename] using under hqp Q
     exact NaturalOrderBasic.below_subst_left _ _ _ he hlo
   · assume_object [2] S : successor (Fin.last m).castSucc a.castSucc.castSucc
-    assume_object V : product w.castSucc.castSucc (Fin.last m).castSucc (Fin.last m).castSucc (Fin.last (m+1))
-      in_context Δ := (Context.add S (Context.image Formula.raise (Context.image Formula.raise Γ)))
+    assume_object V in_context Δ
     have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)) S) V
     have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) S) V
     move_facts lift with [hw => hw2, hq => hq2 : product_rename, ht => ht2 : sum_rename, hp => hp2 : sum_rename]
@@ -63,8 +61,7 @@ theorem lower_band {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p : 
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ L
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw L
   have hL : Derives Δ L := .hyp (Or.inl rfl)
-  have hout := lower_polynomial hZ1 _ _ _ _ _ hw1 (under ha L) (under hb L) (.conjL hL) (.conjR hL) (under hab L)
-  simpa only [Formula.raise, band_rename] using hout
+  close_raised [band_rename] from lower_polynomial hZ1 _ _ _ _ _ hw1 (under ha L) (under hb L) (.conjL hL) (.conjR hL) (under hab L)
 
 theorem upper_band {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w))

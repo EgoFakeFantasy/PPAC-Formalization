@@ -14,8 +14,7 @@ theorem single_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Na
   let Δ := Context.add C (Context.image Formula.raise Γ)
   apply eliminate_single tag advance w b f n _ hs
   move_facts (under · C) with [hw => hw1, hc => hc1 : singleCode_rename]
-  have hctx : Derives Δ (contexts w.castSucc b.castSucc f.castSucc) := by
-    simpa only [Formula.raise, contexts_rename] using under (Derives.conjL hs) C
+  carry_facts Δ via (under · C) with [(Derives.conjL hs) ⇒ hctx normalize [Formula.raise, contexts_rename]]
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   have he := SyntaxNodeInjective.constructor_input_eq (ZFContext.under hZ C) 1 tag tag _ _ _ _ 0 hw1 (.conjL hC) hc1
   have hcheck := check_subst_child advance _ _ _ _ _ he (.conjR (.conjR hC))
@@ -40,14 +39,13 @@ theorem binary_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : F
   let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_binary kind w b f n _ hs
   move_facts (OrderedPairElimination.under_two · C) with [hw => hw1, hc => hc1 : binaryCode_rename]
-  have hctx : Derives Δ (contexts w.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc) := by
-    simpa only [Formula.raise, contexts_rename] using OrderedPairElimination.under_two (Derives.conjL hs) C
+  carry_facts Δ via (OrderedPairElimination.under_two · C) with [(Derives.conjL hs) ⇒ hctx normalize [Formula.raise, contexts_rename]]
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   have hx := SyntaxNodeInjective.constructor_input_eq (ZFContext.under_two hZ C) 2 (binaryTag kind) (binaryTag kind) _ _ _ _ 0 hw1 (.conjL hC) hc1
   have hy := SyntaxNodeInjective.constructor_input_eq (ZFContext.under_two hZ C) 2 (binaryTag kind) (binaryTag kind) _ _ _ _ 1 hw1 (.conjL hC) hc1
   have hxRead := FormulaCodeTransport.code_root _ _ _ _ _ hx (.conjL (.conjR (.conjR (.conjR hC))))
   have hyRead := FormulaCodeTransport.code_root _ _ _ _ _ hy (.conjR (.conjR (.conjR (.conjR hC))))
-  have hout : Derives Δ (binaryTypes w.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc) := .conjI hctx (.conjI hxRead hyRead)
+  have hout : Derives Δ (raised_coords% binaryTypes 2 (w b f x y)) := .conjI hctx (.conjI hxRead hyRead)
   simpa only [Formula.raise, binaryTypes_rename] using hout
 
 theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w b f x y n : Fin m)

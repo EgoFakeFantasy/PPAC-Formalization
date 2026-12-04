@@ -56,18 +56,18 @@ theorem at_lift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x r s a b c
     apply eliminate_advanced w x r s a b c d q _ (.hyp (Or.inl rfl))
     have hZ4 := SyntaxRenameBinders.zf_under_4 (ZFContext.add hZ T) B
     have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_4 (add hw T) B)
-    have hl4 : Derives Δ (SyntaxCodedMixedBinderSyntax.lifted w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc K.castSucc.castSucc.castSucc.castSucc H.castSucc.castSucc.castSucc.castSucc) :=
+    have hl4 : Derives Δ (raised_coords% SyntaxCodedMixedBinderSyntax.lifted 4 (w r s a b c d A C K H)) :=
       of_eq (by simp only [Formula.raise, SyntaxCodedMixedBinderSyntax.lifted_rename]) (SyntaxRenameBinders.under_4 (add hl T) B)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
-    have eq := SyntaxMixedFormulaBinderAlign.all_targets_unique hZ4 w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc
+    have eq := raised_coords% (SyntaxMixedFormulaBinderAlign.all_targets_unique hZ4) 4 (w r s a b c d)
       (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc K.castSucc.castSucc.castSucc.castSucc H.castSucc.castSucc.castSucc.castSucc hw4 (.conjL hB) hl4
     have hr := subst_bound_code w.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
       (Fin.last m).castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc K.castSucc.castSucc.castSucc.castSucc (.conjL (.conjR (.conjR eq))) (.conjR hB)
     have hs := subst_free_code w.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc K.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3))
       (Fin.last m).castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc H.castSucc.castSucc.castSucc.castSucc (.conjR (.conjR (.conjR eq))) hr
-    have ha := subst_source_size w.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc K.castSucc.castSucc.castSucc.castSucc H.castSucc.castSucc.castSucc.castSucc
+    have ha := raised_coords% subst_source_size 4 (w x K H)
       (Fin.last m).castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc (.conjL eq) hs
-    have hc := subst_target_size w.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc K.castSucc.castSucc.castSucc.castSucc H.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc (.conjL (.conjR eq)) ha
+    have hc := raised_coords% subst_target_size 4 (w x K H A b) (Fin.last (m+1)).castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc (.conjL (.conjR eq)) ha
     exact of_eq (by simp only [Formula.raise, substituted_rename]) hc
   · apply Derives.impI
     exact intro_advanced w x r s a b c d q A C K H (add hl _) (.hyp (Or.inl rfl))

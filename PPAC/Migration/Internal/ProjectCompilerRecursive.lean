@@ -13,8 +13,7 @@ theorem at_carrier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n b 
   · let N := Formula.mem n w
     let Ξ := Context.add N Γ
     have hn : Derives Ξ N := .hyp (Or.inl rfl)
-    obtain_object hV : V := ProjectCompilerEvaluationSyntax.evaluation w.castSucc c.castSucc n.castSucc (Fin.last m)
-      from (ProjectCompilerEvaluationExistence.at_natural (ZFContext.add hZ N) w c n (add hw N) hn) in Δ : Ξ
+    obtain_object hV : V from (ProjectCompilerEvaluationExistence.at_natural (ZFContext.add hZ N) w c n (add hw N) hn) in Δ : Ξ
     have hw1 := of_eq (omega_rename w Fin.castSucc) (under (add hw N) V)
     have hc1 := of_eq (ProjectCompilerCodeSyntax.carrier_rename w a c Fin.castSucc) (under (add hc N) V)
     have hn1 : Derives Δ (.mem n.castSucc w.castSucc) := under hn V

@@ -18,8 +18,7 @@ theorem member_history {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evid
   move_facts (OrderedPairElimination.under_two · W) with [ha => haW : ordinal_rename, hu => huW : unionOf_rename,
     hcomp => hcompW : GraphFamilySyntax.compatible_rename]
   have hmW : Derives Ξ (.mem h.castSucc.castSucc c.castSucc.castSucc) := OrderedPairElimination.under_two hm W
-  have hxyW : Derives Ξ (edge h.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc) := by
-    simpa only [Formula.raise, edge_rename] using OrderedPairElimination.under_two hxy W
+  carry_facts Ξ via (OrderedPairElimination.under_two · W) with [hxy ⇒ hxyW normalize [Formula.raise, edge_rename]]
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
   have hOrd := Derives.conjL (domain_facts hAW p (paramsUp (paramsUp ρ)) a.castSucc.castSucc h.castSucc.castSucc
     (Fin.last m).castSucc (Fin.last (m+1)) haW hW)
@@ -56,26 +55,18 @@ theorem equations {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence 
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
   have hA' := OrdinalRecursionContext.rename hA Fin.castSucc
-  have ha' : Derives Δ (ordinal a.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using Derives.rename Fin.castSucc ha
-  have hr' : Derives Δ (range p (paramsUp ρ) c.castSucc a.castSucc) := by
-    simpa only [Formula.raise, range_rename] using Derives.rename Fin.castSucc hr
-  have hu' : Derives Δ (unionOf g.castSucc c.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using Derives.rename Fin.castSucc hu
-  have hcomp' : Derives Δ (GraphFamilySyntax.compatible c.castSucc) := by
-    simpa only [Formula.raise, GraphFamilySyntax.compatible_rename] using Derives.rename Fin.castSucc hcomp
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [ha ⇒ ha' normalize [Formula.raise, ordinal_rename],
+    hr ⇒ hr' : (range p (paramsUp ρ) c.castSucc a.castSucc) by_simp [Formula.raise, range_rename],
+    hu ⇒ hu' normalize [Formula.raise, unionOf_rename],
+    hcomp ⇒ hcomp' normalize [Formula.raise, GraphFamilySyntax.compatible_rename]]
   assume_object M : Formula.mem (Fin.last m) a.castSucc in_context Γx := Δ
   apply Derives.allI
   let Γy := Context.image Formula.raise Γx
   have hAY := OrdinalRecursionContext.rename (OrdinalRecursionContext.add hA' M) Fin.castSucc
-  have haY : Derives Γy (ordinal a.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using Derives.rename Fin.castSucc (add ha' M)
-  have hrY : Derives Γy (range p (paramsUp (paramsUp ρ)) c.castSucc.castSucc a.castSucc.castSucc) := by
-    simpa only [Formula.raise, range_rename] using Derives.rename Fin.castSucc (add hr' M)
-  have huY : Derives Γy (unionOf g.castSucc.castSucc c.castSucc.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using Derives.rename Fin.castSucc (add hu' M)
-  have hcompY : Derives Γy (GraphFamilySyntax.compatible c.castSucc.castSucc) := by
-    simpa only [Formula.raise, GraphFamilySyntax.compatible_rename] using Derives.rename Fin.castSucc (add hcomp' M)
+  carry_facts Γy via (Derives.rename Fin.castSucc) with [(add ha' M) ⇒ haY normalize [Formula.raise, ordinal_rename],
+    (add hr' M) ⇒ hrY : (range p (paramsUp (paramsUp ρ)) c.castSucc.castSucc a.castSucc.castSucc) by_simp [Formula.raise, range_rename],
+    (add hu' M) ⇒ huY normalize [Formula.raise, unionOf_rename],
+    (add hcomp' M) ⇒ hcompY normalize [Formula.raise, GraphFamilySyntax.compatible_rename]]
   apply Derives.impI
   exact point_history (OrdinalRecursionContext.add hAY _) p (paramsUp (paramsUp ρ)) g.castSucc.castSucc
     c.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))

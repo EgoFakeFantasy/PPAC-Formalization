@@ -58,7 +58,7 @@ theorem cons_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s h t 
     have lift {p : Formula m} (hh : Derives Γ p) : Derives Δ p.raise := under (add hh Z) J
     move_facts lift with [hw => hw1, hs => hs1 : successor_rename, hc => hc1, hl => hl1, hp => hp1 : property_rename]
     have hJ : Derives Δ J := .hyp (Or.inl rfl)
-    have ho := cons_successor hZ1 w.castSucc r.castSucc s.castSucc h.castSucc t.castSucc n.castSucc (Fin.last m) i.castSucc y.castSucc hw1 (lift hr) hs1 (lift hh) (lift ht) hc1 hl1 hp1 (.conjL hJ) (.conjR hJ)
+    have ho := raised_coords% (cons_successor hZ1) 1 (w r s h t n) (Fin.last m) i.castSucc y.castSucc hw1 (lift hr) hs1 (lift hh) (lift ht) hc1 hl1 hp1 (.conjL hJ) (.conjR hJ)
     exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, returned_rename, StructuralListFieldSyntax.field_rename]) ho
 
 theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s n i y : Fin m)
@@ -70,9 +70,8 @@ theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s n i y : F
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply SyntaxRenameBinders.eliminate_2 B _ hx
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
-  have hs2 : Derives Δ (successor s.castSucc.castSucc r.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (SyntaxRenameBinders.under_2 hs B)
-  have hp2 : Derives Δ (property w.castSucc.castSucc r.castSucc.castSucc) := of_eq (by simp only [Formula.raise, property_rename]) (SyntaxRenameBinders.under_2 hp B)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename] ,
+    hs ⇒ hs2 normalize [Formula.raise, successor_rename] , hp ⇒ hp2 normalize [Formula.raise, property_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := cons_point hZ2 w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc i.castSucc.castSucc y.castSucc.castSucc hw2 (SyntaxRenameBinders.under_2 hr B) hs2 (.conjL (.conjL hB)) (StructuralListLengthBasic.code_member _ _ _ (.conjR (.conjL hB))) (.conjR hB) (.conjR (.conjL hB)) hp2 (SyntaxRenameBinders.under_2 hi B)
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, returned_rename, StructuralListFieldSyntax.field_rename]) ho

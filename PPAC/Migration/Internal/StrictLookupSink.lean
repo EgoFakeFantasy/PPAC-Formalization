@@ -27,7 +27,7 @@ theorem at_value {m} {Γ : Context m} (w n r y : Fin m) (hp : Derives Γ (proper
 
 theorem selected_empty_absurd {m} {Γ : Context m} (head : Bool) (w n y : Fin m)
     (hn : Derives Γ (empty n)) (hy : Derives Γ (selected head w n y)) : Derives Γ .bot := by
-  obtain_object hB : B := body head w.castSucc n.castSucc y.castSucc (Fin.last m) from hy in Δ : Γ
+  obtain_object hB : B from hy in Δ : Γ
   have hPos := StructuralConsCore.positive _ _ _ _ (.conjR hB)
   have hn1 : Derives Δ (empty n.castSucc) := of_eq (empty_rename n Fin.castSucc) (under hn B)
   exact .impE hPos hn1
@@ -65,11 +65,10 @@ theorem successor_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r
     (hp : Derives Γ (property w n r)) (hn : Derives Γ (empty n))
     (hy : Derives Γ (iteration false w n s y)) : Derives Γ (empty y) := by
   have hx := StructuralListIterationTransport.exists_value hZ false w n r hw hr
-  obtain_object U := iteration false w.castSucc n.castSucc r.castSucc (Fin.last m) from hx in Δ : Γ
+  obtain_object hU : U from hx in Δ : Γ
   have hZ1 := ZFContext.under hZ U
   move_facts (under · U) with [hw => hw1, hs => hs1 : successor_rename, hp => hp1 : property_rename,
     hn => hn1 : empty_rename, hy => hy1 : iteration_rename]
-  have hU : Derives Δ U := .hyp (Or.inl rfl)
   have hz := at_value w.castSucc n.castSucc r.castSucc (Fin.last m) hp1 hn1 hU
   have hStep := StructuralListProjectionRecursion.iteration_step hZ1 false w.castSucc n.castSucc r.castSucc s.castSucc (Fin.last m) y.castSucc hw1 (under hr U) hs1 hU hy1
   exact of_eq (empty_rename y Fin.castSucc).symm (empty_step w.castSucc (Fin.last m) y.castSucc hz hStep)

@@ -23,10 +23,7 @@ def Requirement (K lo hi z p : M.Carrier .set) : Prop := ∃ j k b,
   PureKuratowski.Code M z j k ∧ (Project.FirstOrderSemantics.reduct M).mem b K ∧
     Entry p j b lo ∧ Entry p k b hi
 
-project_model requirement {m} (K lo hi z p) ↔ Requirement
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
-  using [kuratowski_code, ConstructionCohenCompatibility.entry]
+infer_project_model requirement {m} (K lo hi z p) ↔ Requirement
 
 theorem requirement_mono {K lo hi z p r : M.Carrier .set}
     (hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset p r)
@@ -128,9 +125,7 @@ model_theorem construction ⟪modelWithDirectedChoice⟫
   exact ⟨A,r,hA,hSmall,hr,hpr,fun z hz => ((hR z r).mp (hReq z hz)).2.2⟩
 
 def pairs {m : Nat} (J A : Fin m) : Project.Formula 1 m :=
-  project_from Pairs {m} (J A) atom_rules [
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0]))),
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  project_from Pairs {m} (J A) atom_rules []
 
 
 

@@ -16,9 +16,7 @@ set_option maxHeartbeats 8000000
 def PatternSpace (w N B alpha T : M.Carrier .set) : Prop := ∃ A S E,
   Space alpha B A ∧ Space w A S ∧ Classes w S E ∧ Space N E T
 
-project_model patternSpace {m} (w N B alpha T) ↔ PatternSpace
-  atom_rules []
-  using [ConstructionGermEventual.space, ConstructionGermEventual.classes]
+infer_project_model patternSpace {m} (w N B alpha T) ↔ PatternSpace
 
 theorem function_space_unique (hM : FirstOrder.Theory.Models M nativeZF) {A B S T : M.Carrier .set}
     (hS : Space A B S) (hT : Space A B T) : S = T :=

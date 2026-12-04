@@ -16,9 +16,8 @@ theorem point_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have hu : Derives Ξ (unique matrix (paramsUp ρ) x.castSucc (Fin.last m)) := by
     simp only [unique, matrix_rel]
-    assume_object [1] Z : successor (Fin.last (m+1)) x.castSucc.castSucc in_context Δ := (Context.image Formula.raise Ξ)
-    have hy2 : Derives Δ (successor (Fin.last m).castSucc x.castSucc.castSucc) :=
-      of_eq (by simp only [Y, Formula.raise, successor_rename]) (under hY Z)
+    assume_object [1] Z in_context Δ
+    carry_facts Δ via (under · Z) with [hY ⇒ hy2 normalize [Y, Formula.raise, successor_rename]]
     exact InsertLogic.unique _ _ _ _ (ZFContext.arithmetic (ZFContext.under (ZFContext.under hZ Y) Z)).base.extensionality
       (.hyp (Or.inl rfl)) hy2
   have ho : Derives Ξ (fiber matrix (paramsUp ρ) x.castSucc) := by
@@ -38,14 +37,11 @@ theorem outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b B : Fin m
     (hw : Derives Γ (omega w)) (hb : Derives Γ (.mem b w)) (hB : Derives Γ (successor B b)) :
     Derives Γ (RelationGraph.outputsInto matrix (Fin.elim0 : Fin 0 → Fin m) b B) := by
   simp only [RelationGraph.outputsInto, matrix_rel]
-  assume_object [2] A : (Formula.mem (Fin.last m).castSucc b.castSucc.castSucc).conj
-    (successor (Fin.last (m+1)) (Fin.last m).castSucc)
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] A in_context Δ with_fact hA
   have hZ2 := ZFContext.under_two hZ A
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (OrderedPairElimination.under_two hw A)
   have hb2 : Derives Δ (.mem b.castSucc.castSucc w.castSucc.castSucc) := OrderedPairElimination.under_two hb A
   have hB2 : Derives Δ (successor B.castSucc.castSucc b.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (OrderedPairElimination.under_two hB A)
-  have hA : Derives Δ A := .hyp (Or.inl rfl)
   have hi := StructuralListTraceOrder.member_member hZ2 _ _ _ hw2 hb2 (.conjL hA)
   exact SyntaxIndexLiftOrder.successor_member hZ2 _ _ _ _ _ hw2 hi hb2 (.conjL hA) (.conjR hA) hB2
 

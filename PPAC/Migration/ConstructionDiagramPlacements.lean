@@ -185,8 +185,7 @@ def rangeIntersection {m : Nat} (D r s p : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.conj (ConstructionPlacementTriple.imageAt r.succ D.succ 0)
     (ConstructionPlacementTriple.imageAt s.succ D.succ 0)) (ConstructionPlacementTriple.imageAt p.succ D.succ 0))
 
-certify_project_model rangeIntersection {m} (D r s p) ↔ RangeIntersection
-  using [object_iff, ConstructionPlacementTriple.imageAt]
+infer_project_contract rangeIntersection {m} (D r s p) ↔ RangeIntersection
 
 def fixesRange {m : Nat} (D p pi : Fin m) : Project.Formula 1 m :=
   .forallE (.imp (ConstructionPlacementTriple.imageAt p.succ D.succ 0)

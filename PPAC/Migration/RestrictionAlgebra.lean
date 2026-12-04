@@ -26,8 +26,7 @@ theorem entry_subset_domain {m} {Γ : Context m} (c b p : Fin m)
   let A := entryWitnesses c p
   let Γa := Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply entry_elim c p _ hp
-  have hsA : Derives Γa (subset c.castSucc.castSucc b.castSucc.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using under_two hs A
+  carry_facts Γa via (under_two · A) with [hs ⇒ hsA normalize [Formula.raise, subset_rename]]
   have hA : Derives Γa A := .hyp (Or.inl rfl)
   have hb := Derives.impE (subset_at c.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc hsA) (.conjL hA)
   have ho := entry_intro b.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hb (.conjR hA)
@@ -38,12 +37,8 @@ theorem compose {m} {Γ : Context m} (h g f b c : Fin m)
     Derives Γ (restrict h f c) := by
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
-  have hs' : Derives Δ (subset c.castSucc b.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using Derives.rename Fin.castSucc hs
-  have hg' : Derives Δ (restrict g.castSucc f.castSucc b.castSucc) := by
-    simpa only [Formula.raise, restrict_rename] using Derives.rename Fin.castSucc hg
-  have hh' : Derives Δ (restrict h.castSucc g.castSucc c.castSucc) := by
-    simpa only [Formula.raise, restrict_rename] using Derives.rename Fin.castSucc hh
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [hs ⇒ hs' normalize [Formula.raise, subset_rename],
+    hg ⇒ hg' normalize [Formula.raise, restrict_rename], hh ⇒ hh' normalize [Formula.raise, restrict_rename]]
   have hgm := restrict_at g.castSucc f.castSucc b.castSucc (Fin.last m) hg'
   have hhm := restrict_at h.castSucc g.castSucc c.castSucc (Fin.last m) hh'
   apply Derives.conjI

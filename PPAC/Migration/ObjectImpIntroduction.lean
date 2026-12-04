@@ -11,17 +11,34 @@ theorem with_assumption {m} {Γ : Context m} {p q : Formula m}
     Derives Γ (p.imp q) := .impI (body (.hyp (Or.inl rfl)))
 
 /-- Name the antecedent and, when requested, its extended context and its hypothesis. -/
-syntax (name := assumeObject) "assume_object " ("[" num "]")? ident " : " term
-  (" in_context " ident " := " term)? (" with_fact " ident)? : tactic
+syntax (name := assumeObject) "assume_object " ("[" num "]")? ident (" : " term)?
+  (" in_context " ident (" := " term)?)? (" with_fact " ident)? : tactic
 
 elab_rules : tactic
-  | `(tactic| assume_object $[[$count:num]]? $name:ident : $prop:term
-        $[in_context $ctx:ident := $before:term]? $[with_fact $fact:ident]?) => do
+  | `(tactic| assume_object $[[$count:num]]? $name:ident $[: $explicit:term]?
+        $[in_context $ctx:ident $[:= $before:term]?]? $[with_fact $fact:ident]?) => do
     let quantifiers := count.map (·.getNat) |>.getD 0
     for _ in [:quantifiers] do
       evalTactic (← `(tactic| apply Source.Derives.allI))
+    let prop ← match explicit with
+      | some p => pure p
+      | none => withMainContext do
+        let target ← Meta.whnf (← getMainTarget)
+        unless target.isAppOfArity ``Source.Derives 3 do
+          throwError "expected a source derivation"
+        let formula ← Meta.whnf target.getAppArgs[2]!
+        unless formula.isAppOfArity ``Source.Formula.imp 3 do
+          throwError "expected an object implication"
+        Term.exprToSyntax formula.getAppArgs[1]!
     evalTactic (← `(tactic| let $name:ident := $prop))
-    if let (some c, some g) := (ctx, before) then
+    if let some c := ctx then
+      let g ← match before.join with
+        | some g => pure g
+        | none => withMainContext do
+          let target ← Meta.whnf (← getMainTarget)
+          unless target.isAppOfArity ``Source.Derives 3 do
+            throwError "expected a source derivation"
+          Term.exprToSyntax target.getAppArgs[1]!
       evalTactic (← `(tactic| let $c:ident := Source.Context.add $name $g))
     if let some h := fact then
       evalTactic (← `(tactic| refine with_assumption (p := $name) ?_))

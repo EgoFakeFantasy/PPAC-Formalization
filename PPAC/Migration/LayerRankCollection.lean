@@ -29,8 +29,7 @@ theorem ordinals {m} {Γ : Context m} (c x : Fin m) (hr : Derives Γ (range c x)
     Derives Γ (OrdinalFamilySyntax.ordinals c) := by
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
-  have hr' : Derives Δ (range c.castSucc x.castSucc) := by
-    simpa only [Formula.raise, range_rename] using Derives.rename Fin.castSucc hr
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [hr ⇒ hr' normalize [Formula.raise, range_rename]]
   assume_object M : Formula.mem (Fin.last m) c.castSucc in_context Γa := Δ with_fact hm
   have hi := Derives.impE (.conjL (add (range_at c.castSucc x.castSucc (Fin.last m) hr') M)) hm
   obtain_object [change] hY : Y := (Formula.mem (Fin.last (m+1)) x.castSucc.castSucc).conj (rank (Fin.last (m+1)) (Fin.last m).castSucc)

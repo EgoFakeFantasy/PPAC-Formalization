@@ -13,8 +13,7 @@ theorem nullary_law {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : B
   let N := constructor 0 (nullaryTag truth) w.castSucc (fun i : Fin 0 => ((Fin.elim0 i) : Fin m).castSucc) (Fin.last m)
   let Δ := Context.add N (Context.image Formula.raise Γ)
   have hZ1 := ZFContext.under hZ N
-  have hw1 : Derives Δ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw N
+  carry_facts Δ via (under · N) with [hw ⇒ hw1 normalize [Formula.raise, omega_rename]]
   have hN0 : Derives Δ N := .hyp (Or.inl rfl)
   have hN := hN0
   simp only [N, zero_map] at hN
@@ -34,12 +33,11 @@ theorem member_law {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f s x 
   let N := constructor 3 (2) w.castSucc (fun i => ((three s x y) i).castSucc) (Fin.last m)
   let Δ := Context.add N (Context.image Formula.raise Γ)
   have hZ1 := ZFContext.under hZ N
-  have hw1 : Derives Δ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw N
+  carry_facts Δ via (under · N) with [hw ⇒ hw1 normalize [Formula.raise, omega_rename]]
   have hN0 : Derives Δ N := .hyp (Or.inl rfl)
   have hN := hN0
   simp only [N, three_map] at hN
-  simpa only [Formula.raise, memberTypes_rename] using FormulaCodeKnownAtomic.member_iff hZ1 w.castSucc b.castSucc f.castSucc s.castSucc x.castSucc y.castSucc (Fin.last m) hw1 hN
+  simpa only [Formula.raise, memberTypes_rename] using raised_coords% (FormulaCodeKnownAtomic.member_iff hZ1) 1 (w b f s x y) (Fin.last m) hw1 hN
 
 theorem member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f s x y : Fin m)
     (hw : Derives Γ (omega w)) (ht : Derives Γ (memberTypes w b f s x y)) :
@@ -58,8 +56,7 @@ theorem equal_law {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y :
   let N := constructor 2 (3) w.castSucc (fun i => ((two x y) i).castSucc) (Fin.last m)
   let Δ := Context.add N (Context.image Formula.raise Γ)
   have hZ1 := ZFContext.under hZ N
-  have hw1 : Derives Δ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw N
+  carry_facts Δ via (under · N) with [hw ⇒ hw1 normalize [Formula.raise, omega_rename]]
   have hN0 : Derives Δ N := .hyp (Or.inl rfl)
   have hN := hN0
   simp only [N, two_map] at hN
@@ -80,8 +77,7 @@ theorem negation_law {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x 
   let N := constructor 1 (4) w.castSucc (fun i => ((fun _ => x) i).castSucc) (Fin.last m)
   let Δ := Context.add N (Context.image Formula.raise Γ)
   have hZ1 := ZFContext.under hZ N
-  have hw1 : Derives Δ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw N
+  carry_facts Δ via (under · N) with [hw ⇒ hw1 normalize [Formula.raise, omega_rename]]
   have hN0 : Derives Δ N := .hyp (Or.inl rfl)
   have hN := hN0
   dsimp only [N] at hN
@@ -101,8 +97,7 @@ theorem forall_law {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x : 
   let N := constructor 1 (9) w.castSucc (fun i => ((fun _ => x) i).castSucc) (Fin.last m)
   let Δ := Context.add N (Context.image Formula.raise Γ)
   have hZ1 := ZFContext.under hZ N
-  have hw1 : Derives Δ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw N
+  carry_facts Δ via (under · N) with [hw ⇒ hw1 normalize [Formula.raise, omega_rename]]
   have hN0 : Derives Δ N := .hyp (Or.inl rfl)
   have hN := hN0
   dsimp only [N] at hN
@@ -122,8 +117,7 @@ theorem exists_law {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x : 
   let N := constructor 1 (10) w.castSucc (fun i => ((fun _ => x) i).castSucc) (Fin.last m)
   let Δ := Context.add N (Context.image Formula.raise Γ)
   have hZ1 := ZFContext.under hZ N
-  have hw1 : Derives Δ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw N
+  carry_facts Δ via (under · N) with [hw ⇒ hw1 normalize [Formula.raise, omega_rename]]
   have hN0 : Derives Δ N := .hyp (Or.inl rfl)
   have hN := hN0
   dsimp only [N] at hN
@@ -143,8 +137,7 @@ theorem binary0_law {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y
   let N := constructor 2 (5) w.castSucc (fun i => ((two x y) i).castSucc) (Fin.last m)
   let Δ := Context.add N (Context.image Formula.raise Γ)
   have hZ1 := ZFContext.under hZ N
-  have hw1 : Derives Δ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw N
+  carry_facts Δ via (under · N) with [hw ⇒ hw1 normalize [Formula.raise, omega_rename]]
   have hN0 : Derives Δ N := .hyp (Or.inl rfl)
   have hN := hN0
   simp only [N, two_map] at hN
@@ -165,8 +158,7 @@ theorem binary2_law {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y
   let N := constructor 2 (7) w.castSucc (fun i => ((two x y) i).castSucc) (Fin.last m)
   let Δ := Context.add N (Context.image Formula.raise Γ)
   have hZ1 := ZFContext.under hZ N
-  have hw1 : Derives Δ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw N
+  carry_facts Δ via (under · N) with [hw ⇒ hw1 normalize [Formula.raise, omega_rename]]
   have hN0 : Derives Δ N := .hyp (Or.inl rfl)
   have hN := hN0
   simp only [N, two_map] at hN

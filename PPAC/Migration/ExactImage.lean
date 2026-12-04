@@ -1,3 +1,4 @@
+import PPAC.Migration.ContextTransport
 import PPAC.Migration.MoveFacts
 import PPAC.Migration.ReplacementPredicates
 import PPAC.Migration.DerivationTransport
@@ -59,12 +60,9 @@ theorem exact_image {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → F
     (hs : Derives Γ (separated p ρ a w c)) : Derives Γ (exactImage p ρ a c) := by
   apply Derives.allI
   let Γ' := Context.image Formula.raise Γ
-  have ht' : Derives Γ' (total p (paramsUp ρ) a.castSucc) := by
-    simpa only [Formula.raise, total_rename] using Derives.rename Fin.castSucc ht
-  have hb' : Derives Γ' (covered p (paramsUp ρ) a.castSucc w.castSucc) := by
-    simpa only [Formula.raise, covered_rename] using Derives.rename Fin.castSucc hb
-  have hs' : Derives Γ' (separated p (paramsUp ρ) a.castSucc w.castSucc c.castSucc) := by
-    simpa only [Formula.raise, separated_rename] using Derives.rename Fin.castSucc hs
+  carry_facts Γ' via (Derives.rename Fin.castSucc) with [ht ⇒ ht' : (total p (paramsUp ρ) a.castSucc) by_simp [Formula.raise, total_rename],
+    hb ⇒ hb' : (covered p (paramsUp ρ) a.castSucc w.castSucc) by_simp [Formula.raise, covered_rename],
+    hs ⇒ hs' : (separated p (paramsUp ρ) a.castSucc w.castSucc c.castSucc) by_simp [Formula.raise, separated_rename]]
   have hsep := specialize_separated p (paramsUp ρ) a.castSucc w.castSucc c.castSucc (Fin.last m) hs'
   apply Derives.conjI
   · apply Derives.impI

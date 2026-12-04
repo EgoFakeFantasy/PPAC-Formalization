@@ -36,7 +36,7 @@ theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode de
   have hb : Derives Δ ((Formula.mem (Fin.last m) (SyntaxTermSyntax.limit bound a.castSucc b.castSucc)).conj
       (SyntaxVariableSyntax.code bound w.castSucc (Fin.last m) n.castSucc)) :=
     of_eq (by simp only [D, SyntaxTermSyntax.branchWitness, SyntaxTermSyntax.limit_map]) hD
-  have ho := at_variable hZ1 bound w.castSucc mode.castSucc depth.castSucc P.castSucc a.castSucc b.castSucc c.castSucc e.castSucc R.castSucc S.castSucc n.castSucc q.castSucc (Fin.last m)
+  have ho := raised_coords% (at_variable hZ1 bound) 1 (w mode depth P a b c e R S n q) (Fin.last m)
     hw1 hf1 (.conjL hb) (.conjR hb)
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, TermTransformProgramSyntax.run_rename]) ho
 

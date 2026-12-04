@@ -32,14 +32,12 @@ theorem unique {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e : Expr n) 
       from hy in Δ : Γ
     have hZ1 := ZFContext.under hZ C
     move_facts (under · C) with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : graph_rename]
-    obtain_object D := (graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last (m+1))).conj (successor z.castSucc.castSucc (Fin.last (m+1)))
-      from hz1 in Ξ : Δ
+    obtain_object hD : D from hz1 in Ξ : Δ
     have hZ2 := ZFContext.under hZ1 D
     move_facts (under · D) with [hw1 => hw2, hn1 => hn2 : environmentNat_rename]
     have hC : Derives Δ C := .hyp (Or.inl rfl)
     have hC2 : Derives Ξ ((graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last m).castSucc).conj (successor y.castSucc.castSucc (Fin.last m).castSucc)) := of_eq
       (by simp only [C, Formula.raise, Formula.rename, graph_rename, successor_rename]) (under hC D)
-    have hD : Derives Ξ D := .hyp (Or.inl rfl)
     have he := ih hZ2 _ _ _ _ hw2 hn2 (.conjL hC2) (.conjL hD)
     exact OmegaUniversal.successor_unique _ _ _ (ZFContext.arithmetic hZ2).base.extensionality
       (GodelUnpairArithmetic.successor_base_subst _ _ _ he (.conjR hC2)) (.conjR hD)

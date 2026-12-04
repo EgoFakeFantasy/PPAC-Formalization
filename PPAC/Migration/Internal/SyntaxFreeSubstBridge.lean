@@ -26,11 +26,9 @@ theorem encoded_at_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a
   apply Derives.conjI
   · assume_object E : edge f i t in_context Ξ := Γ with_fact hE
     have he := Derives.conjR (.impE (.conjL (encoded_law w r a f i t (add hg E))) hE)
-    obtain_object J := (edge r.castSucc i.castSucc (Fin.last m)).conj (code false w.castSucc (Fin.last m) t.castSucc)
-      from he in Δ : Ξ
+    obtain_object hJ : J from he in Δ : Ξ
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add hw E) J)
     have hc1 : Derives Δ (code false w.castSucc j.castSucc t.castSucc) := of_eq (code_rename false w j t Fin.castSucc) (under (add hc E) J)
-    have hJ : Derives Δ J := .hyp (Or.inl rfl)
     have heq := SyntaxVariableDecode.index_eq (ZFContext.under (ZFContext.add hZ E) J) false _ _ _ _ hw1 (.conjR hJ) hc1
     exact of_eq (edge_rename r i j Fin.castSucc).symm (GraphPointwiseSyntax.edge_subst_output _ _ _ _ heq (.conjL hJ))
   · assume_object E : edge r i j with_fact hE
@@ -50,11 +48,9 @@ theorem decoded_at_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a
       (.conjI hi (intro_decoded w f i j t hE (add hc E)))
   · assume_object E : edge r i j in_context Ξ := Γ with_fact hE
     have he := Derives.conjR (.impE (.conjL (decoded_law w f a r i j (add hg E))) hE)
-    obtain_object T := (edge f.castSucc i.castSucc (Fin.last m)).conj (code false w.castSucc j.castSucc (Fin.last m))
-      from he in Δ : Ξ
+    obtain_object hT : T from he in Δ : Ξ
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add hw E) T)
     have hc1 : Derives Δ (code false w.castSucc j.castSucc t.castSucc) := of_eq (code_rename false w j t Fin.castSucc) (under (add hc E) T)
-    have hT : Derives Δ T := .hyp (Or.inl rfl)
     have heq := SyntaxVariables.unique (ZFContext.under (ZFContext.add hZ E) T) false _ _ _ _ hw1 (.conjR hT) hc1
     exact of_eq (edge_rename f i t Fin.castSucc).symm (GraphPointwiseSyntax.edge_subst_output _ _ _ _ heq (.conjL hT))
 

@@ -57,7 +57,7 @@ theorem next_preserved {m} {Γ : Context m} (g f n s r v : Fin m)
     simpa only [Formula.raise, edge_rename] using under_four hr
   have hv' : Derives Δ (unionOf v.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc) := by
     simpa only [Formula.raise, unionOf_rename] using under_four hv
-  have hl' : Derives Δ (GraphInsertSyntax.edgeLaw g.castSucc.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc v.castSucc.castSucc.castSucc.castSucc) := by
+  have hl' : Derives Δ (raised_coords% GraphInsertSyntax.edgeLaw 4 (g f s v)) := by
     simpa only [Formula.raise, GraphInsertSyntax.edgeLaw_rename] using under_four hl
   apply Derives.impI
   apply Derives.impI
@@ -68,7 +68,7 @@ theorem next_preserved {m} {Γ : Context m} (g f n s r v : Fin m)
     (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (add (add (add hl' _) _) _) (Derives.hyp (Or.inr (Or.inl rfl)))
   have hK := edge_cases (Γ := Γq) g.castSucc.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc v.castSucc.castSucc.castSucc.castSucc
     (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3)) (add (add (add hl' _) _) _) (Derives.hyp (Or.inl rfl))
-  exact IterationExtensionAlgebra.all_cases f.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc v.castSucc.castSucc.castSucc.castSucc
+  exact raised_coords% IterationExtensionAlgebra.all_cases 4 (f n s r v)
     (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
     (add (add (add he' _) _) _) (add (add (add hf' _) _) _) (add (add (add hnext' _) _) _) (add (add (add hn' _) _) _) (add (add (add ht' _) _) _) (add (add (add hno' _) _) _) (add (add (add hsno' _) _) _) (add (add (add hsn' _) _) _) (add (add (add hr' _) _) _) (add (add (add hv' _) _) _)
     (.hyp (Or.inr (Or.inr (Or.inl rfl)))) hI hK

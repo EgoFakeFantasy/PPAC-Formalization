@@ -12,14 +12,12 @@ theorem node_contradiction {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (hy : Derives Γ (graph (.succ (.pair (.literal tag) payload)) w env row))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor k 0 w xs row)) : Derives Γ .bot := by
   have ht := SyntaxNumerals.exists_numeral hZ tag w hw
-  obtain_object T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral tag (Fin.last m))
+  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral tag (Fin.last m))
     from ht in Δ : Γ
   have hZ1 := ZFContext.under hZ T
   move_facts (under · T) with [hw => hw1, hn => hn1 : environmentNat_rename]
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hp := HornExprExistence.exists_value hZ1 payload w.castSucc (fun i => (env i).castSucc) hw1 hn1
-  obtain_object P := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (graph payload w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last (m+1)))
-    from hp in Ξ : Δ
+  obtain_object hP : P from hp in Ξ : Δ
   have hZ2 := ZFContext.under hZ1 P
   move_facts (under · P) with [hw1 => hw2, hn1 => hn2 : environmentNat_rename]
   have hy2 : Derives Ξ (graph (.succ (.pair (.literal tag) payload)) w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) row.castSucc.castSucc) := of_eq
@@ -28,10 +26,8 @@ theorem node_contradiction {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (by simp only [Formula.raise, SyntaxNodeSyntax.constructor_rename]) (under (under hc T) P)
   have hT2 : Derives Ξ ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj (SyntaxNumeralSyntax.numeral tag (Fin.last m).castSucc)) := of_eq
     (by simp only [T, Formula.raise, Formula.rename, SyntaxNumeralSyntax.numeral_rename]) (under hT P)
-  have hP : Derives Ξ P := .hyp (Or.inl rfl)
   have hr := Derives.impE (.conjL (HornExprStructural.raw_iff hZ2 (.literal tag) payload w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) row.castSucc.castSucc (fun i => (env i).castSucc.castSucc) hw2 hn2 (.conjR hT2) (.conjR hP))) hy2
-  obtain_object C := SyntaxNodeSyntax.constructorBody k 0 w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) row.castSucc.castSucc
-    from hc2 in Ω : Ξ
+  obtain_object hC : C from hc2 in Ω : Ξ
   have hZ3 := ZFContext.under hZ2 C
   have hw3 : Derives Ω (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 C)
   have hT3 : Derives Ω ((Formula.mem (Fin.last m).castSucc.castSucc w.castSucc.castSucc.castSucc).conj (SyntaxNumeralSyntax.numeral tag (Fin.last m).castSucc.castSucc)) := of_eq
@@ -39,7 +35,6 @@ theorem node_contradiction {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
   have hp3 : Derives Ω (.mem (Fin.last (m+1)).castSucc w.castSucc.castSucc.castSucc) := under (.conjL hP) C
   have hr3 : Derives Ω (StructuralNodeSyntax.raw w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc row.castSucc.castSucc.castSucc) := of_eq
     (StructuralNodeSyntax.raw_rename _ _ _ _ Fin.castSucc) (under hr C)
-  have hC : Derives Ω C := .hyp (Or.inl rfl)
   have heq := SyntaxNodeInjective.raw_tag_eq hZ3 k _ _ _ _ _ _ hw3 (.conjL hT3) hp3 (.conjR hC) hr3
   exact .impE (SyntaxNumerals.different hZ3 0 tag (Ne.symm hk) _ _ (.conjL hC) (.conjR hT3)) heq
 

@@ -23,10 +23,7 @@ set_option maxHeartbeats 8000000
 def Bit (lo hi z p b : M.Carrier .set) : Prop := ∃ j k,
   PureKuratowski.Code M z j k ∧ Entry p j b lo ∧ Entry p k b hi
 
-project_model bit {m} (lo hi z p b) ↔ Bit
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
-  using [kuratowski_code, ConstructionCohenCompatibility.entry]
+infer_project_model bit {m} (lo hi z p b) ↔ Bit
 
 model_theorem bounded_bits ⟪modelWithDirectedChoice⟫
     {w K A p lo hi : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)

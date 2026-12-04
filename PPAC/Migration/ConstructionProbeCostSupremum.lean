@@ -21,15 +21,12 @@ def Family (D mul C x y family : M.Carrier .set) : Prop := ∀ cd,
 def Cap (D mul C x y cap : M.Carrier .set) : Prop := ∃ family,
   Family D mul C x y family ∧ UpperBound family cap ∧ ∀ t, UpperBound family t → Subset cap t
 
-project_model costMember {m} (D mul C x y cd) ↔ CostMember
-  atom_rules []
-  using [source_encoding, source_edge, project_source_rule ConstructionBaseMonoid.divides]
+infer_project_model costMember {m} (D mul C x y cd) ↔ CostMember
 
 def family {m : Nat} (D mul C x y f : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound f.succ)) (costMember D.succ mul.succ C.succ x.succ y.succ 0))
 
-certify_project_model family {m} (D mul C x y f) ↔ Family
-  using [object_iff, costMember]
+infer_project_contract family {m} (D mul C x y f) ↔ Family
 
 def cap {m : Nat} (D mul C x y c : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (family D.succ mul.succ C.succ x.succ y.succ 0) (ConstructionRealCuts.supremum 0 c.succ))

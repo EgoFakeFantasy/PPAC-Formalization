@@ -12,11 +12,9 @@ theorem image_map {m} {Γ : Context m} (w f a c d : Fin m)
   apply Derives.conjI (.conjL (.conjL hf))
   apply Derives.conjI (.conjI hc (.conjR (.conjL hf)))
   apply Derives.conjI (.conjL (.conjR hf))
-  assume_object [2] E : edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
-  have hf2 : Derives Δ (SyntaxFreeSubstSyntax.termGraph w.castSucc.castSucc f.castSucc.castSucc a.castSucc.castSucc d.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxFreeSubstSyntax.termGraph_rename]) (SyntaxRenameBinders.under_2 hf E)
+  assume_object [2] E in_context Δ with_fact hE
+  have hf2 : Derives Δ (raised_coords% SyntaxFreeSubstSyntax.termGraph 2 (w f a d)) := of_eq (by simp only [Formula.raise, SyntaxFreeSubstSyntax.termGraph_rename]) (SyntaxRenameBinders.under_2 hf E)
   have hc2 : Derives Δ (.mem c.castSucc.castSucc w.castSucc.castSucc) := SyntaxRenameBinders.under_2 hc E
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
   have hv := Derives.impE (SyntaxFreeSubstSyntax.values_at w.castSucc.castSucc f.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (.conjR (.conjR hf2))) hE
   exact .conjI (.conjI hc2 (.conjR (.conjL hf2))) (.disjR hv)
 
@@ -27,11 +25,9 @@ theorem read_at_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a d 
   apply Derives.conjI
   · assume_object E : edge f i q in_context Ξ := Γ with_fact hE
     have hx := Derives.conjR (.impE (.conjL (SyntaxFreeSubstBridge.encoded_law w r a f i q (add hg E))) hE)
-    obtain_object B := (edge r.castSucc i.castSucc (Fin.last m)).conj (SyntaxVariableSyntax.code false w.castSucc (Fin.last m) q.castSucc)
-      from hx in Δ : Ξ
+    obtain_object hB : B from hx in Δ : Ξ
     have hm1 : Derives Δ (SyntaxIndexMapSyntax.indexMap w.castSucc r.castSucc a.castSucc d.castSucc) := of_eq (SyntaxIndexMapSyntax.indexMap_rename w r a d Fin.castSucc) (under (add hm E) B)
     have he1 : Derives Δ (edge r.castSucc i.castSucc j.castSucc) := of_eq (edge_rename r i j Fin.castSucc) (under (add he E) B)
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hEq := GraphProperties.single_valued r.castSucc a.castSucc i.castSucc (Fin.last m) j.castSucc (ZFContext.arithmetic (ZFContext.under (ZFContext.add hZ E) B)).base.extensionality (.conjL (.conjR hm1)) (.conjL hB) he1
     exact of_eq (SyntaxVariableSyntax.code_rename false w j q Fin.castSucc).symm
       (SyntaxRenameTermSyntax.code_index_subst false w.castSucc (Fin.last m) j.castSucc q.castSucc hEq (.conjR hB))
@@ -45,10 +41,9 @@ theorem reads {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a d f : Fin
     (hm : Derives Γ (SyntaxIndexMapSyntax.indexMap w r a d))
     (hg : Derives Γ (SyntaxFreeSubstSyntax.encodedGraph w r a f)) :
     Derives Γ (IndexVariableImageReadingSyntax.reads false w r f) := by
-  assume_object [3] E : edge r.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-  have hm3 : Derives Δ (SyntaxIndexMapSyntax.indexMap w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxIndexMapSyntax.indexMap_rename]) (IndexFormulaRenameBinders.under_three hm E)
-  have hg3 : Derives Δ (SyntaxFreeSubstSyntax.encodedGraph w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxFreeSubstSyntax.encodedGraph_rename]) (IndexFormulaRenameBinders.under_three hg E)
+  assume_object [3] E in_context Δ
+  have hm3 : Derives Δ (raised_coords% SyntaxIndexMapSyntax.indexMap 3 (w r a d)) := of_eq (by simp only [Formula.raise, SyntaxIndexMapSyntax.indexMap_rename]) (IndexFormulaRenameBinders.under_three hm E)
+  have hg3 : Derives Δ (raised_coords% SyntaxFreeSubstSyntax.encodedGraph 3 (w r a f)) := of_eq (by simp only [Formula.raise, SyntaxFreeSubstSyntax.encodedGraph_rename]) (IndexFormulaRenameBinders.under_three hg E)
   exact read_at_edge (IndexFormulaRenameBinders.zf_under_three hZ E) w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hm3 hg3 (.hyp (Or.inl rfl))
 
 theorem mapped {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r f a c d : Fin m)

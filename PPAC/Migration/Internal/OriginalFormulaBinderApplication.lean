@@ -69,13 +69,12 @@ theorem application_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag :
     (hv : Derives Γ (HornUniversalTraceSyntax.value w V)) :
     Derives Γ ((HornApplicationSyntax.application (unary tag true) w r V).iff (binderCase tag w mode depth parameter n q)) := by
   have he := InsertExistence.exists_insert depth depth (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union
-  obtain_object S := successor (Fin.last m) depth.castSucc from he in Δ : Γ
+  obtain_object hS : S from he in Δ : Γ
   have hZ1 := ZFContext.under hZ S
   move_facts (under · S) with [hw => hw1, hc => hc1 : OriginalTransformRowSyntax.row_rename,
     hv => hv1 : HornUniversalTraceSyntax.value_rename]
-  have hS : Derives Δ S := .hyp (Or.inl rfl)
-  have ha := at_successor_iff hZ1 tag hr w.castSucc mode.castSucc depth.castSucc parameter.castSucc n.castSucc q.castSucc r.castSucc V.castSucc (Fin.last m) hw1 hc1 hv1 hS
-  have hb := OriginalFormulaBinderDepth.case_at_successor hZ1 tag w.castSucc mode.castSucc depth.castSucc parameter.castSucc n.castSucc q.castSucc (Fin.last m) hS
+  have ha := raised_coords% (at_successor_iff hZ1 tag hr) 1 (w mode depth parameter n q r V) (Fin.last m) hw1 hc1 hv1 hS
+  have hb := raised_coords% (OriginalFormulaBinderDepth.case_at_successor hZ1 tag) 1 (w mode depth parameter n q) (Fin.last m) hS
   have ho := SyntaxTypeLocalTransfer.iff_trans ha (Derives.conjI (.conjR hb) (.conjL hb))
   simpa only [Formula.raise, Formula.iff, Formula.rename, HornApplicationSyntax.application_rename, binderCase_rename] using ho
 

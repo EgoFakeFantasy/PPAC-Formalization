@@ -98,14 +98,12 @@ certify_project_model path {m} (w zero D mul n A p q) ↔ Path
 def result {m : Nat} (w zero D mul n A base p : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound A.succ.succ.succ)) (.conj (PureKuratowskiProject.code (.bound 2) (.bound 1) (.bound 0)) (.conj (.mem (.bound 0) (.bound base.succ.succ.succ)) (path w.succ.succ.succ zero.succ.succ.succ D.succ.succ.succ mul.succ.succ.succ n.succ.succ.succ A.succ.succ.succ p.succ.succ.succ 2)))))))
 
-certify_project_model result {m} (w zero D mul n A base p) ↔ Result
-  using [kuratowski_code, path]
+infer_project_contract result {m} (w zero D mul n A base p) ↔ Result
 
 def atStage {m : Nat} (w zero D mul n A base stages a : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge stages.succ.succ.succ.succ a.succ.succ.succ.succ 3)) (.imp (.mem (.bound 2) (.bound A.succ.succ.succ.succ)) (.imp (PureKuratowskiProject.code (.bound 2) (.bound 1) (.bound 0)) (.imp (.mem (.bound 0) (.bound 3)) (result w.succ.succ.succ.succ zero.succ.succ.succ.succ D.succ.succ.succ.succ mul.succ.succ.succ.succ n.succ.succ.succ.succ A.succ.succ.succ.succ base.succ.succ.succ.succ 2)))))))))
 
-certify_project_model atStage {m} (w zero D mul n A base stages a) ↔ At
-  using [source_encoding, source_edge, kuratowski_code, result]
+infer_project_contract atStage {m} (w zero D mul n A base stages a) ↔ At
 
 
 /-- Zero replacements, represented by a genuine internal singleton sequence. -/

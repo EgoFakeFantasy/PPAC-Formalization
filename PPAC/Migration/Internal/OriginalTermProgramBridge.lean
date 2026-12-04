@@ -24,7 +24,7 @@ theorem replace_on_term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   have hbranch : Derives Δ ((Formula.mem (Fin.last m) (SyntaxTermSyntax.limit bound a.castSucc b.castSucc)).conj (SyntaxVariableSyntax.code bound w.castSucc (Fin.last m) n.castSucc)) := of_eq
     (by simp only [C, SyntaxTermSyntax.branchWitness, SyntaxTermSyntax.limit_map]) hC
-  have ho := OriginalTermProgramPoint.replace_at_variable hZ1 bound w.castSucc depth.castSucc a.castSucc b.castSucc c.castSucc L.castSucc I.castSucc R.castSucc n.castSucc q.castSucc (Fin.last m) hw1 hm1 hI1 hR1 hL1 (.conjL hbranch) (.conjR hbranch)
+  have ho := raised_coords% (OriginalTermProgramPoint.replace_at_variable hZ1 bound) 1 (w depth a b c L I R n q) (Fin.last m) hw1 hm1 hI1 hR1 hL1 (.conjL hbranch) (.conjR hbranch)
   simpa only [Formula.raise, Formula.iff, Formula.rename, OriginalTermTraceSyntax.run_rename, TermTransformProgramSyntax.run_rename] using ho
 
 theorem weaken_on_term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -47,7 +47,7 @@ theorem weaken_on_term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   have hbranch : Derives Δ ((Formula.mem (Fin.last m) (SyntaxTermSyntax.limit bound a.castSucc b.castSucc)).conj (SyntaxVariableSyntax.code bound w.castSucc (Fin.last m) n.castSucc)) := of_eq
     (by simp only [C, SyntaxTermSyntax.branchWitness, SyntaxTermSyntax.limit_map]) hC
-  have ho := OriginalTermProgramPoint.weaken_at_variable hZ1 bound w.castSucc depth.castSucc parameter.castSucc a.castSucc b.castSucc B.castSucc I.castSucc J.castSucc R.castSucc S.castSucc n.castSucc q.castSucc (Fin.last m) hw1 hm1 hI1 hJ1 hR1 hS1 (.conjL hbranch) (.conjR hbranch)
+  have ho := raised_coords% (OriginalTermProgramPoint.weaken_at_variable hZ1 bound) 1 (w depth parameter a b B I J R S n q) (Fin.last m) hw1 hm1 hI1 hJ1 hR1 hS1 (.conjL hbranch) (.conjR hbranch)
   simpa only [Formula.raise, Formula.iff, Formula.rename, OriginalTermTraceSyntax.run_rename, TermTransformProgramSyntax.run_rename] using ho
 
 end PPAC.Migration.Internal.OriginalTermProgramBridge

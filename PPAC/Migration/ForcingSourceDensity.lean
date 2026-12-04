@@ -1673,10 +1673,7 @@ private theorem neg_rename_shell {m} {Γ : Context m} (hZ : ZFContext.Evidence �
   refine eliminate_objects hZ 4 (fun r D => ForcingNegCode.shellData
     (r p.w) (r p.a) (r p.aNext) (r p.f) (r M) (r O) (r C) (r p.q) D) hd p.out ?_
   intro l Δ r D hZ1 lift hD
-  have hE : Derives Δ (existsMany 4 (ForcingNegCode.shellBody (r p.w) (r p.c) (r p.v) (r p.f)
-      (r M') (r O') (r C') (r p.Q))) :=
-    of_eq (by simp only [existsMany_rename, ForcingNegCode.shellBody, ForcingNegCode.shellData_rename,
-      lift_old, lift_slot]) (lift he)
+  carry_facts Δ via lift with [he ⇒ hE normalize [existsMany_rename, ForcingNegCode.shellBody, ForcingNegCode.shellData_rename, lift_old, lift_slot]]
   refine eliminate_objects hZ1 4 (fun z E => ForcingNegCode.shellData
     (z (r p.w)) (z (r p.c)) (z (r p.v)) (z (r p.f)) (z (r M')) (z (r O')) (z (r C')) (z (r p.Q)) E)
     hE (p.out.rename r) ?_
@@ -2265,8 +2262,7 @@ private theorem exist_child_bound_predecessor {m} {Γ : Context m} (hZ : ZFConte
   have hiNat := SyntaxVariableDecode.index_natural true pe.w (e i) (e x) hx2
   have hkNat := OmegaStructureAlgebra.successor_member pe.w k₁ (s (k 0))
     (ZFContext.arithmetic hZ2).base.extensionality hw2 (move hk) hK
-  have he : Derives Δ1 (GraphSyntax.edge pe.r (e i₀) (s (k 0))) :=
-    of_eq (GraphSyntax.edge_rename _ _ _ s) (move (.conjL (.conjR hValue)))
+  carry_facts Δ1 via move with [(.conjL (.conjR hValue)) ⇒ he : (GraphSyntax.edge pe.r (e i₀) (s (k 0))) := (GraphSyntax.edge_rename _ _ _ s)]
   exact exist_child_bound_successors hZ2 pe (e ∘ U) (e ∘ V) (e x) (e u) (e v) (e t) (e o) (e i)
     k₁ (e i₀) (s (k 0)) hm2 (of_eq (p.termRuns_rename U V x u v t o e) (carry h))
     hx2 (carry hi) (carry hi₀) he (of_eq (successor_rename _ _ e) (carry hp)) hK hiNat hkNat
@@ -6366,7 +6362,7 @@ private theorem separation_from_typed_body {m} {Γ : Context m} {p : DensityFram
     separation_earlier_child zf (p.map r) (r n) v a X Y (of_eq (omega_rename _ r) (move h.omega)) (move hn) hv inside
       (of_eq (separationEarlier_rename _ _ r) (move below)) rows
   have bin (kind : Fin 4) : Derives Γ ((FormulaCodeRecursiveSyntax.binaryCase kind p.w p.a p.z n).imp out) := by
-    assume_object E : FormulaCodeRecursiveSyntax.binaryCase kind p.w p.a p.z n with_fact he
+    assume_object E with_fact he
     refine eliminate_objects (ZFContext.add h.zf E) 2 (fun r v =>
       FormulaCodeRecursiveSyntax.binaryFields kind (r p.w) (r p.a) (r p.z) (v 0) (v 1) (r n)) (.conjR he) out ?_
     intro l Δ r v zf move row
@@ -6380,7 +6376,7 @@ private theorem separation_from_typed_body {m} {Γ : Context m} {p : DensityFram
     exact recur (s ∘ r) x (s (r p.a)) X Y zf₁ (fun pr => of_eq (rename_comp _ r s) (up (pass pr))) smaller (up (pass ha)) rows
   have single (kind : Fin 3) : Derives Γ ((FormulaCodeRecursiveSyntax.singleCase (ForcingCodeUnary.tag kind)
       (kind != 0) p.w p.a p.z n).imp out) := by
-    assume_object E : FormulaCodeRecursiveSyntax.singleCase (ForcingCodeUnary.tag kind) (kind != 0) p.w p.a p.z n with_fact he
+    assume_object E with_fact he
     refine eliminate_objects (ZFContext.add h.zf E) 1 (fun r v =>
       FormulaCodeRecursiveSyntax.singleFields (ForcingCodeUnary.tag kind) (kind != 0) (r p.w) (r p.a) (r p.z) (v 0) (r n))
       (.conjR he) out ?_

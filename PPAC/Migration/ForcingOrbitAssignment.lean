@@ -27,11 +27,7 @@ def OrbitRel (D I mul q root vertex : M.Carrier .set) : Prop :=
   ∃ pi target, Permutation I pi ∧ CompositionGraph D pi q q ∧
     Move D I mul q pi vertex target ∧ EncodedCommon D I mul q root target
 
-project_model orbitRel {m} (D I mul q root vertex) ↔ OrbitRel
-  atom_rules []
-  using [source_encoding, project_source_rule ForcingConditionGraphs.permutation,
-    project_source_rule ForcingConditionGraphs.compositionGraph, ForcingComponentMove.move,
-    ConstructionComponentCofinal.encodedCommon]
+infer_project_model orbitRel {m} (D I mul q root vertex) ↔ OrbitRel
 
 def OrbitAssignment (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)

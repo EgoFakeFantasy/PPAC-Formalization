@@ -31,8 +31,7 @@ def point {m : Nat} (D I mul q root chain pi p : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0))
     (ForcingGermAlignments.alignment D.succ.succ I.succ.succ mul.succ.succ q.succ.succ root.succ.succ chain.succ.succ pi.succ.succ 1 0)))
 
-certify_project_model point {m} (D I mul q root chain pi p) ↔ Point
-  using [kuratowski_code, ForcingGermAlignments.alignment]
+infer_project_contract point {m} (D I mul q root chain pi p) ↔ Point
 
 theorem alignment_typed {w D I mul q zero root vertices chain pi i x : M.Carrier .set}
     (hC : Chain w D I mul q zero root vertices chain)
@@ -175,11 +174,7 @@ model_theorem construction ⟪modelWithDirectedChoice⟫
     hReordered.2.2.2.2.2.1 hBottom hReordered.2.2.2.2.1 hX hC hq hIndices
     (fun i x hx => hSub x ((hs x).mpr ⟨i,hx⟩)) hpi
 
-project_model stabilizes {m} (D I mul q root pi) ↔ Stabilizes
-  atom_rules []
-  using [source_encoding, project_source_rule ForcingConditionGraphs.permutation,
-    project_source_rule ForcingConditionGraphs.compositionGraph, ForcingComponentMove.move,
-    ConstructionComponentCofinal.encodedCommon]
+infer_project_model stabilizes {m} (D I mul q root pi) ↔ Stabilizes
 
 def aligned {m : Nat} (w V labels GV q root chain base : Fin m) : Project.Formula 1 m :=
   project_from Aligned {m} (w V labels GV q root chain base) atom_rules []

@@ -19,10 +19,8 @@ theorem at_actual_set {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y
 
 theorem checked_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m)
     (hw : Derives Γ (omega w)) (hq : Derives Γ (ProjectionTraceSyntax.field w x i y)) : Derives Γ (RawCodeFieldSyntax.field w x i y) := by
-  obtain_object B := ProjectionTraceSetSyntax.value w.castSucc (Fin.last m)
-    from (ProjectionTraceSet.exists_value hZ w) in Δ : Γ
+  obtain_object hB : B from (ProjectionTraceSet.exists_value hZ w) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hq => hq1 : ProjectionTraceSyntax.field_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := at_actual_set (ZFContext.under hZ B) _ _ _ _ _ hw1 hB hq1
   exact of_eq (RawCodeFieldSyntax.field_rename w x i y Fin.castSucc).symm ho
 
@@ -35,8 +33,7 @@ theorem positive_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have hi2 : Derives Δ (.mem i.castSucc.castSucc w.castSucc.castSucc) := SyntaxRenameBinders.under_2 hi B
-  have hy2 : Derives Δ (RawCodeFieldSyntax.field w.castSucc.castSucc x.castSucc.castSucc i.castSucc.castSucc y.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, RawCodeFieldSyntax.field_rename]) (SyntaxRenameBinders.under_2 hy B)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [hy ⇒ hy2 normalize [Formula.raise, RawCodeFieldSyntax.field_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hraw := Derives.impE (.conjL (RawCodeField.on_raw_iff hZ2 _ _ _ _ _ _ hw2
     (.conjL (.conjL hB)) (.conjR (.conjL hB)) (.conjR hB))) hy2

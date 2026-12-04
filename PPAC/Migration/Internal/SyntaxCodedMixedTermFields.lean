@@ -27,11 +27,11 @@ theorem at_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool
   have hn2 : Derives Δ (SyntaxVariableSyntax.code bound w.castSucc.castSucc i.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxVariableSyntax.code_rename]) (SyntaxRenameBinders.under_2 hn G)
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hm := SyntaxMixedImageCodePairs.image_maps _ _ _ _ _ _ _ _ _ hG
-  have hc := SyntaxCodedMixedTermGraphs.at_graphs_iff hZ2 w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hG
+  have hc := raised_coords% (SyntaxCodedMixedTermGraphs.at_graphs_iff hZ2) 2 (w R S a b c d n q) (Fin.last m).castSucc (Fin.last (m+1)) hG
   have hk := SyntaxMixedTermKnown.at_code hZ2 bound w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc i.castSucc.castSucc hw2 hm hn2
   have hf := SyntaxMixedImageCodeFields.edges _ _ _ _ _ _ i.castSucc.castSucc q.castSucc.castSucc
     (selected_encoded bound w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc hG)
-  have ho : Derives Δ ((substituted w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc).iff
+  have ho : Derives Δ ((raised_coords% substituted 2 (w R S a b c d n q)).iff
     ((Formula.mem i.castSucc.castSucc (SyntaxTermSyntax.limit bound a.castSucc.castSucc b.castSucc.castSucc)).conj
       (StructuralListFieldSyntax.field w.castSucc.castSucc (SyntaxIndexMapSyntax.selectMap bound R.castSucc.castSucc S.castSucc.castSucc) i.castSucc.castSucc q.castSucc.castSucc))) := by
     apply Derives.conjI

@@ -11,7 +11,7 @@ open SyntaxRenameQuerySyntax (of_eq)
 theorem rename_input_iff {m} {Γ : Context m} (w U V c e C t P q : Fin m)
     (he : Derives Γ (.equal t P)) :
     Derives Γ ((SyntaxRenameTermSyntax.renamed w U V c e C e t q).iff (SyntaxRenameTermSyntax.renamed w U V c e C e P q)) := by
-  let F := SyntaxRenameTermSyntax.renamed w.castSucc U.castSucc V.castSucc c.castSucc e.castSucc C.castSucc e.castSucc (Fin.last m) q.castSucc
+  let F := raised_coords% SyntaxRenameTermSyntax.renamed 1 (w U V c e C e) (Fin.last m) q.castSucc
   apply Derives.conjI
   · assume_object E : SyntaxRenameTermSyntax.renamed w U V c e C e t q with_fact hE
     have hi : Derives (Context.add E Γ) (F.instantiate t) := of_eq (by simp only [F, E, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hE

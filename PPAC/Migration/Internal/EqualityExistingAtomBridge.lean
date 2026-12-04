@@ -22,7 +22,7 @@ theorem iff_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename (old 4)) := HornBinderRules.under_body 4 (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : SyntaxAtomSyntax.equalCode_rename]
     have ht1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 (old 4 w) (old 4 a) (old 4 b) (SyntaxAtomSyntax.two (old 4 x) (old 4 y))) := of_eq (by simp only [ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (lift ht)
-    have ha1 : Derives Δ (AtomicTermAgreementSyntax.agreement (old 4 w) (old 4 mode) (old 4 depth) (old 4 parameter) (old 4 R) (old 4 S) (old 4 a) (old 4 b) (old 4 c) (old 4 d)) := of_eq (AtomicTermAgreementSyntax.agreement_rename w mode depth parameter R S a b c d (old 4)) (lift ha)
+    have ha1 : Derives Δ (mapped_coords% AtomicTermAgreementSyntax.agreement [old 4] (w mode depth parameter R S a b c d)) := of_eq (AtomicTermAgreementSyntax.agreement_rename w mode depth parameter R S a b c d (old 4)) (lift ha)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hX := SyntaxNodeInjective.constructor_input_eq hZ1 2 3 3 (old 4 w) (SyntaxAtomSyntax.two (slot 4 0) (slot 4 1)) (SyntaxAtomSyntax.two (old 4 x) (old 4 y)) (old 4 n) 0 hw1 (.conjL (.conjL hB)) hn1
     have hY := SyntaxNodeInjective.constructor_input_eq hZ1 2 3 3 (old 4 w) (SyntaxAtomSyntax.two (slot 4 0) (slot 4 1)) (SyntaxAtomSyntax.two (old 4 x) (old 4 y)) (old 4 n) 1 hw1 (.conjL (.conjL hB)) hn1
@@ -33,7 +33,7 @@ theorem iff_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have hx := AtomicTermAgreementSyntax.checked_input_subst _ _ _ _ _ _ _ _ _ _ hX hxC
     have hy := AtomicTermAgreementSyntax.checked_input_subst _ _ _ _ _ _ _ _ _ _ hY hyC
     have hData := Derives.conjI hn1 (.conjI (.conjR (.conjL hB)) (.conjI hx hy))
-    have ho := FormulaTransformAtomSyntax.intro_equality (old 4 w) (old 4 R) (old 4 S) (old 4 a) (old 4 b) (old 4 c) (old 4 d) (old 4 n) (old 4 q) (old 4 x) (old 4 y) (slot 4 2) (slot 4 3) hData
+    have ho := mapped_coords% FormulaTransformAtomSyntax.intro_equality [old 4] (w R S a b c d n q x y) (slot 4 2) (slot 4 3) hData
     exact of_eq (FormulaTransformAtomSyntax.equality_rename w R S a b c d n q (old 4)).symm ho
   · apply Derives.impI
     let E := FormulaTransformAtomSyntax.equality w R S a b c d n q
@@ -44,7 +44,7 @@ theorem iff_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename (old 4)) := HornBinderRules.under_body 4 (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : SyntaxAtomSyntax.equalCode_rename]
     have ht1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 (old 4 w) (old 4 a) (old 4 b) (SyntaxAtomSyntax.two (old 4 x) (old 4 y))) := of_eq (by simp only [ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (lift ht)
-    have ha1 : Derives Δ (AtomicTermAgreementSyntax.agreement (old 4 w) (old 4 mode) (old 4 depth) (old 4 parameter) (old 4 R) (old 4 S) (old 4 a) (old 4 b) (old 4 c) (old 4 d)) := of_eq (AtomicTermAgreementSyntax.agreement_rename w mode depth parameter R S a b c d (old 4)) (lift ha)
+    have ha1 : Derives Δ (mapped_coords% AtomicTermAgreementSyntax.agreement [old 4] (w mode depth parameter R S a b c d)) := of_eq (AtomicTermAgreementSyntax.agreement_rename w mode depth parameter R S a b c d (old 4)) (lift ha)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hX := SyntaxNodeInjective.constructor_input_eq hZ1 2 3 3 (old 4 w) (SyntaxAtomSyntax.two (slot 4 0) (slot 4 1)) (SyntaxAtomSyntax.two (old 4 x) (old 4 y)) (old 4 n) 0 hw1 (.conjL hB) hn1
     have hY := SyntaxNodeInjective.constructor_input_eq hZ1 2 3 3 (old 4 w) (SyntaxAtomSyntax.two (slot 4 0) (slot 4 1)) (SyntaxAtomSyntax.two (old 4 x) (old 4 y)) (old 4 n) 1 hw1 (.conjL hB) hn1

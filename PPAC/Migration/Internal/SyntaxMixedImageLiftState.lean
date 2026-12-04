@@ -54,18 +54,17 @@ theorem exists_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a 
   have he : Derives Γ (.ex (.ex B)) := SyntaxTermImageBoundShift.exists_shift hZ w r s a b c d C hw hi hC
   apply SyntaxRenameBinders.eliminate_2 B _ he
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
-  have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
-  have hi2 : Derives Ξ (SyntaxTermImageSyntax.maps w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.maps_rename]) (SyntaxRenameBinders.under_2 hi B)
-  have hA2 : Derives Ξ (successor A.castSucc.castSucc a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (SyntaxRenameBinders.under_2 hA B)
-  have hC2 : Derives Ξ (successor C.castSucc.castSucc c.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (SyntaxRenameBinders.under_2 hC B)
-  have hcd := SyntaxTermImageSyntax.target_contexts w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc hi2
+  carry_facts Ξ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename],
+    hi ⇒ hi2 normalize [Formula.raise, SyntaxTermImageSyntax.maps_rename],
+    hA ⇒ hA2 normalize [Formula.raise, successor_rename], hC ⇒ hC2 normalize [Formula.raise, successor_rename]]
+  have hcd := raised_coords% SyntaxTermImageSyntax.target_contexts 2 (w r s a b c d) hi2
   let H := SyntaxMixedImageHead.head w.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
   let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Ξ))
-  have hh : Derives Ξ (.ex (.ex H)) := SyntaxMixedImageHead.exists_head hZ2 w.castSucc.castSucc c.castSucc.castSucc C.castSucc.castSucc d.castSucc.castSucc hw2 (.conjL hcd) (.conjR hcd) hC2
+  have hh : Derives Ξ (.ex (.ex H)) := raised_coords% (SyntaxMixedImageHead.exists_head hZ2) 2 (w c C d) hw2 (.conjL hcd) (.conjR hcd) hC2
   apply SyntaxRenameBinders.eliminate_2 H _ hh
   have hZ4 := SyntaxRenameBinders.zf_under_2 hZ2 H
   have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw2 H)
-  have hi4 : Derives Δ (SyntaxTermImageSyntax.maps w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.maps_rename]) (SyntaxRenameBinders.under_2 hi2 H)
+  have hi4 : Derives Δ (raised_coords% SyntaxTermImageSyntax.maps 4 (w r s a b c d)) := of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.maps_rename]) (SyntaxRenameBinders.under_2 hi2 H)
   have hA4 : Derives Δ (successor A.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (SyntaxRenameBinders.under_2 hA2 H)
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have hb4 : Derives Δ ((SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc).conj
@@ -76,9 +75,9 @@ theorem exists_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a 
   have hm : Derives Δ (SyntaxIndexMapSyntax.maps w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc) :=
     .conjI (.conjL (.conjR (.conjL hb4))) (.conjL (.conjL (.conjR hb4)))
   have hp := SyntaxMixedImageLiftExistence.exists_pair hZ4 w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)) hw4 hi4 hm (.conjR (.conjR hH)) hA4
-  have hs : Derives Δ (snapshot w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))) :=
+  have hs : Derives Δ (raised_coords% snapshot 4 (w r s a b c d A C) (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))) :=
     .conjI (.conjL hb4) (.conjI (.conjL (.conjR hb4)) (.conjI hH hp))
-  have ho := intro_exists w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) hs
+  have ho := raised_coords% intro_exists 4 (w r s a b c d A C) (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) hs
   exact of_eq (by simp only [Formula.raise, existsState_rename]) ho
 
 end PPAC.Migration.Internal.SyntaxMixedImageLiftState

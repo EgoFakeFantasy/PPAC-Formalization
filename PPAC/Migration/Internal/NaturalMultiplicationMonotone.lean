@@ -31,17 +31,16 @@ theorem monotone {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y 
   apply Derives.exE (p := Z) hz
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 Z
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 Z
-  have hx2 : Derives Δ (product w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc x.castSucc.castSucc) := by simpa only [Formula.raise, product_rename] using under (under hx D) Z
-  have hy2 : Derives Δ (product w.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc y.castSucc.castSucc) := by simpa only [Formula.raise, product_rename] using under (under hy D) Z
+  have hx2 : Derives Δ (raised_coords% product 2 (w a n x)) := by simpa only [Formula.raise, product_rename] using under (under hx D) Z
+  have hy2 : Derives Δ (raised_coords% product 2 (w b n y)) := by simpa only [Formula.raise, product_rename] using under (under hy D) Z
   have hD2 : Derives Δ D.raise := under hD1 Z
   have hdSum : Derives Δ (sum w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc b.castSucc.castSucc) := by
     simpa only [D, Formula.raise, Formula.rename, sum_rename] using Derives.conjR hD2
   have hZval : Derives Δ Z := .hyp (Or.inl rfl)
   have hsum := translate_difference hZ2 _ _ _ _ _ _ _ _ hw2 (under (under ha D) Z) (.conjL hD2) (under (under hn D) Z) hdSum hx2 hy2 (.conjR hZval)
   have hxW := mul_range hZ2 _ _ _ _ hw2 hx2
-  have hlo := NaturalAdditionBounds.lower_bound (ZFContext.arithmetic hZ2) _ _ _ _ (ZFContext.recAdd hZ2)
+  close_raised [below_rename] from NaturalAdditionBounds.lower_bound (ZFContext.arithmetic hZ2) _ _ _ _ (ZFContext.recAdd hZ2)
     (ZFContext.separation hZ2 NaturalAdditionBounds.matrix) hw2 hxW (.conjL hZval) hsum
-  simpa only [Formula.raise, below_rename] using hlo
 
 theorem strict_monotone {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
@@ -59,11 +58,10 @@ theorem strict_monotone {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b
   change Derives Ξ (.ex Z) at hz
   apply Derives.exE (p := Z) hz
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 Z
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 Z
-  have hx2 : Derives Δ (product w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc x.castSucc.castSucc) := by simpa only [Formula.raise, product_rename] using under (under hx D) Z
-  have hy2 : Derives Δ (product w.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc y.castSucc.castSucc) := by simpa only [Formula.raise, product_rename] using under (under hy D) Z
-  have hn02 : Derives Δ (empty n.castSucc.castSucc).neg := by
-    simpa only [Formula.raise, Formula.neg, Formula.rename, empty_rename] using under (under hn0 D) Z
+  carry_facts Δ via (under · Z) with [hw1 ⇒ hw2 normalize [Formula.raise, omega_rename],
+    (under hx D) ⇒ hx2 normalize [Formula.raise, product_rename],
+    (under hy D) ⇒ hy2 normalize [Formula.raise, product_rename],
+    (under hn0 D) ⇒ hn02 normalize [Formula.raise, Formula.neg, Formula.rename, empty_rename]]
   have hD2 : Derives Δ D.raise := under hD1 Z
   have hdSum : Derives Δ (sum w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc b.castSucc.castSucc) := by
     simpa only [D, Formula.raise, Formula.rename, sum_rename] using Derives.conjR hD2

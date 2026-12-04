@@ -37,7 +37,7 @@ theorem subst_c {m} {Γ : Context m} (w r s a b c d n q c1 : Fin m)
 theorem subst_n {m} {Γ : Context m} (w r s a b c d n q n1 : Fin m)
     (he : Derives Γ (.equal n n1)) (hr : Derives Γ (substituted w r s a b c d n q)) :
     Derives Γ (substituted w r s a b c d n1 q) := by
-  let P := substituted w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m) q.castSucc
+  let P := raised_coords% substituted 1 (w r s a b c d) (Fin.last m) q.castSucc
   have e0 : P.instantiate n = substituted w r s a b c d n q := by
     simp only [P, Formula.instantiate, substituted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have e1 : P.instantiate n1 = substituted w r s a b c d n1 q := by
@@ -47,7 +47,7 @@ theorem subst_n {m} {Γ : Context m} (w r s a b c d n q n1 : Fin m)
 theorem subst_q {m} {Γ : Context m} (w r s a b c d n q q1 : Fin m)
     (he : Derives Γ (.equal q q1)) (hr : Derives Γ (substituted w r s a b c d n q)) :
     Derives Γ (substituted w r s a b c d n q1) := by
-  let P := substituted w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)
+  let P := raised_coords% substituted 1 (w r s a b c d n) (Fin.last m)
   have e0 : P.instantiate q = substituted w r s a b c d n q := by
     simp only [P, Formula.instantiate, substituted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have e1 : P.instantiate q1 = substituted w r s a b c d n q1 := by

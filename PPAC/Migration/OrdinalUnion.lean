@@ -9,8 +9,7 @@ theorem member_ordinal {m} {Γ : Context m} (u c x : Fin m)
     Derives Γ (ordinal x) := by
   have hex := Derives.impE (.conjL (union_at u c x hu)) hx
   obtain_object [change] W := (Formula.mem (Fin.last m) c.castSucc).conj (.mem x.castSucc (Fin.last m)) from hex in Ξ : Γ
-  have hc' : Derives Ξ (ordinals c.castSucc) := by
-    simpa only [Formula.raise, ordinals_rename] using under hc W
+  carry_facts Ξ via (under · W) with [hc ⇒ hc' normalize [Formula.raise, ordinals_rename]]
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
   have ha := Derives.impE (ordinals_at c.castSucc (Fin.last m) hc') (.conjL hW)
   simpa only [Formula.raise, ordinal_rename] using OrdinalRestriction.member (Fin.last m) x.castSucc ha (.conjR hW)
@@ -43,10 +42,8 @@ theorem transitive {m} {Γ : Context m} (u c : Fin m)
   apply Derives.allI
   apply Derives.allI
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hu' : Derives Δ (unionOf u.castSucc.castSucc c.castSucc.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hu)
-  have hc' : Derives Δ (ordinals c.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinals_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hc)
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hu) ⇒ hu' normalize [Formula.raise, unionOf_rename],
+    (Derives.rename Fin.castSucc hc) ⇒ hc' normalize [Formula.raise, ordinals_rename]]
   apply Derives.impI
   apply Derives.impI
   exact member_members u.castSucc.castSucc c.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))

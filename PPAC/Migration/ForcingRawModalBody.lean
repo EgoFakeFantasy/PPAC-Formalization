@@ -41,16 +41,14 @@ theorem nested_from_query {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma
     (ForcingFormulaDiagram.binary_output hZ kind w D S a f z T X M I Y hw houter hq)
   have he : Derives Delta E := .hyp (Or.inl rfl)
   move_facts (HornBinderRules.under_body 2 · E) with [hw => hw2, hinner => hinner2 : binaryCode_rename]
-  let F := ForcingFormulaDiagram.binaryBody kind (old 2 w) (old 2 D) (old 2 S)
-    (old 2 a) (old 2 f) (old 2 z) (old 2 T) (old 2 O) (old 2 L) (slot 2 1)
+  let F := mapped_coords% (ForcingFormulaDiagram.binaryBody kind) [old 2] (w D S a f z T O L) (slot 2 1)
   let Xi := Context.add F (raisedContext 2 Delta)
   apply HornBinderRules.eliminate_many 2 F _
     (ForcingFormulaDiagram.binary_output (HornBinderRules.zf_body 2 hZ E) kind
       (old 2 w) (old 2 D) (old 2 S) (old 2 a) (old 2 f) (old 2 z) (old 2 T)
       (old 2 I) (old 2 O) (old 2 L) (slot 2 1) hw2 hinner2 (.conjR (.conjR he)))
   have hf : Derives Xi F := .hyp (Or.inl rfl)
-  have he4 := of_eq (ForcingFormulaDiagram.binaryData_rename kind (old 2 w) (old 2 D) (old 2 S)
-    (old 2 a) (old 2 f) (old 2 z) (old 2 T) (old 2 M) (old 2 I) (old 2 Y)
+  have he4 := of_eq (mapped_coords% (ForcingFormulaDiagram.binaryData_rename kind) [old 2] (w D S a f z T M I Y)
     (slot 2 0) (slot 2 1) (old 2)) (HornBinderRules.under_body 2 he F)
   have out : Derives Xi (nestedOutputs kind (old 2 (old 2 w)) (old 2 (old 2 D)) (old 2 (old 2 S))
       (old 2 (old 2 a)) (old 2 (old 2 f)) (old 2 (old 2 z)) (old 2 (old 2 T))
@@ -128,15 +126,9 @@ theorem from_shell {k m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma) (Re
   move_facts (HornBinderRules.under_body 4 · F) with [hp => hp4 : ForcingFreshParentOpening.data_rename,
     hh => hh4 : SyntaxMixedImageHead.head_rename, hm => hm4 : ForcingGuardCode.compiled_rename,
     ho => ho4 : ForcingGuardCode.compiled_rename]
-  have gM := ForcingRawGuardOpening.from_opened hZ4 false Reln
-    (old 4 w) (old 4 z) (old 4 a) (old 4 f) (old 4 alpha) (old 4 b) (old 4 A) (old 4 B)
-    (old 4 t) (old 4 R) (old 4 S) (old 4 n) (old 4 x) (old 4 Parent) (old 4 own) (old 4 head)
-    (old 4 M) (slot 4 1) (fun i => old 4 (v i)) (fun i => old 4 (u i))
+  have gM := mapped_coords% (ForcingRawGuardOpening.from_opened hZ4 false Reln) [old 4] (w z a f alpha b A B t R S n x Parent own head M) (slot 4 1) (fun i => old 4 (v i)) (fun i => old 4 (u i))
     (.conjI hp4 (.conjI hh4 (.conjI hm4 (.conjL (.conjR (.conjL hF))))))
-  have gO := ForcingRawGuardOpening.from_opened hZ4 true Reln
-    (old 4 w) (old 4 z) (old 4 a) (old 4 f) (old 4 alpha) (old 4 b) (old 4 A) (old 4 B)
-    (old 4 t) (old 4 R) (old 4 S) (old 4 n) (old 4 x) (old 4 Parent) (old 4 own) (old 4 head)
-    (old 4 O) (slot 4 2) (fun i => old 4 (v i)) (fun i => old 4 (u i))
+  have gO := mapped_coords% (ForcingRawGuardOpening.from_opened hZ4 true Reln) [old 4] (w z a f alpha b A B t R S n x Parent own head O) (slot 4 2) (fun i => old 4 (v i)) (fun i => old 4 (u i))
     (.conjI hp4 (.conjI hh4 (.conjI ho4 (.conjL (.conjR (.conjR hF))))))
   have out : Derives Delta (guarded Reln (old 4 w) (old 4 (u 7)) (old 4 (v 9)) (old 4 alpha)
       (old 4 f) (old 4 z) (old 4 B) (old 4 t) (old 4 head) (old 4 M) (old 4 O) (old 4 L) (old 4 I) (old 4 (u 8))) := by
@@ -198,8 +190,7 @@ theorem from_negative {k m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
     from (.conjR (.conjR (.conjR (.conjR he)))) in Xi : Delta
   have hp1 := of_eq (ForcingFreshParentOpening.data_rename w z a f alpha b A B t R S n x Parent v u (old 5))
     (HornBinderRules.under_body 5 hp E)
-  have hp2 := of_eq (ForcingFreshParentOpening.data_rename (old 5 w) (old 5 z) (old 5 a) (old 5 f) (old 5 alpha) (old 5 b) (old 5 A) (old 5 B)
-    (old 5 t) (old 5 R) (old 5 S) (old 5 n) (old 5 x) (old 5 Parent)
+  have hp2 := of_eq (mapped_coords% ForcingFreshParentOpening.data_rename [old 5] (w z a f alpha b A B t R S n x Parent)
     (fun i => old 5 (v i)) (fun i => old 5 (u i)) (old 4)) (HornBinderRules.under_body 4 hp1 F)
   have he2 : Derives Xi (ForcingNegCode.data Reln (old 4 (old 5 w)) (old 4 (old 5 a)) (old 4 (old 5 alpha)) (old 4 (old 5 f)) (old 4 (old 5 j))
     (old 4 (old 5 N)) (old 4 (old 5 n)) (fun i => old 4 (slot 5 i))) :=
@@ -243,12 +234,8 @@ theorem member_atom_at_index {m} {Gamma : Context m} (hZ : ZFContext.Evidence Ga
   move_facts (HornBinderRules.under_body 2 · E) with [hw => hw2,
     hl => hl2 : SyntaxMixedImageCodeSyntax.termLists_rename, hhead => hh2 : SyntaxVariableSyntax.code_rename,
     hsrc => hc2 : ForcingMemberGuard.data_rename]
-  have fieldP := Derives.conjR (Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ2 true
-    (old 2 w) (old 2 D) (old 2 S) (old 2 a) (old 2 f) (old 2 c) (old 2 T)
-    (old 2 head) (slot 2 0) (old 2 index) hw2 hl2 hh2)) (.conjL (.conjR he)))
-  have fieldV := Derives.conjR (Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ2 false
-    (old 2 w) (old 2 D) (old 2 S) (old 2 a) (old 2 f) (old 2 c) (old 2 T)
-    (old 2 carrier) (slot 2 1) (old 2 i) hw2 hl2 (.conjL (.conjR hc2)))) (.conjR (.conjR he)))
+  have fieldP := Derives.conjR (Derives.impE (.conjL (mapped_coords% (SyntaxCodedMixedTermFields.at_field hZ2 true) [old 2] (w D S a f c T head) (slot 2 0) (old 2 index) hw2 hl2 hh2)) (.conjL (.conjR he)))
+  have fieldV := Derives.conjR (Derives.impE (.conjL (mapped_coords% (SyntaxCodedMixedTermFields.at_field hZ2 false) [old 2] (w D S a f c T carrier) (slot 2 1) (old 2 i) hw2 hl2 (.conjL (.conjR hc2)))) (.conjR (.conjR he)))
   have eP := StructuralListFieldValues.unique hZ2 (old 2 w) (old 2 D) (old 2 index) (slot 2 0) (old 2 P)
     hw2 (HornBinderRules.under_body 2 natural E)
     fieldP (of_eq (StructuralListFieldSyntax.field_rename w D index P (old 2)) (HornBinderRules.under_body 2 boundField E))

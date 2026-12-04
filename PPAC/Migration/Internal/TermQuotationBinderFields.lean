@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceHypotheses
 import PPAC.Migration.Internal.TermImageReading
 
 /-! 实际混合binder的零、旧bound后继和旧free字段与原项quotation逐项精确对应。 -/
@@ -25,14 +26,10 @@ theorem zero_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c 
   have hq := OriginalQuotationValue.at_value hZ (.node 0 [leaf 0]) w n q hw hz
   exact SyntaxTypeLocalTransfer.iff_trans he (.conjI (.conjR hq) (.conjL hq))
 
-theorem bound_at_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+source_theorem bound_at_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (bs fs : List (PureSyntaxQuotation.Tm bound free)) (j : Fin bs.length) (w R S a b c d A C K H U V z n i v t q : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (SyntaxNumeralSyntax.numeral bs.length a))
-    (hc : Derives Γ (SyntaxNumeralSyntax.numeral bound.length c)) (hd : Derives Γ (SyntaxNumeralSyntax.numeral free.length d))
-    (he : Derives Γ (TermQuotationEnvironmentSyntax.environment bs fs w a b c d R S))
-    (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a b c d A C K H))
-    (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U)) (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w d V))
-    (hh : Derives Γ (SyntaxMixedImageHead.head w C d z n)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral j.val v))
+    ⟪termQuotationBinderEnvironment⟫ (hj : Derives Γ (SyntaxNumeralSyntax.numeral j.val v))
     (hi : Derives Γ (successor i v)) (ht : Derives Γ (PureQuotationSyntax.term (bs.get j) w t)) :
     Derives Γ (((Formula.mem i A).conj (StructuralListFieldSyntax.field w K i q)).iff
       (PureQuotationSyntax.term ((bs.get j).weakenBound YesMetaZFC.SetTheory.SetSort.set) w q)) := by
@@ -42,14 +39,10 @@ theorem bound_at_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound f
   have hShift := TermQuotationShift.term_iff hZ (bs.get j) w U V c d C t q hw hc hd hU hV ht
   exact SyntaxTypeLocalTransfer.iff_trans hLift hShift
 
-theorem free_at_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+source_theorem free_at_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (bs fs : List (PureSyntaxQuotation.Tm bound free)) (j : Fin fs.length) (w R S a b c d A C K H U V z n v t q : Fin m)
     (hw : Derives Γ (omega w)) (hb : Derives Γ (SyntaxNumeralSyntax.numeral fs.length b))
-    (hc : Derives Γ (SyntaxNumeralSyntax.numeral bound.length c)) (hd : Derives Γ (SyntaxNumeralSyntax.numeral free.length d))
-    (he : Derives Γ (TermQuotationEnvironmentSyntax.environment bs fs w a b c d R S))
-    (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a b c d A C K H))
-    (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U)) (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w d V))
-    (hh : Derives Γ (SyntaxMixedImageHead.head w C d z n)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral j.val v))
+    ⟪termQuotationBinderEnvironment⟫ (hj : Derives Γ (SyntaxNumeralSyntax.numeral j.val v))
     (ht : Derives Γ (PureQuotationSyntax.term (fs.get j) w t)) :
     Derives Γ (((Formula.mem v b).conj (StructuralListFieldSyntax.field w H v q)).iff
       (PureQuotationSyntax.term ((fs.get j).weakenBound YesMetaZFC.SetTheory.SetSort.set) w q)) := by

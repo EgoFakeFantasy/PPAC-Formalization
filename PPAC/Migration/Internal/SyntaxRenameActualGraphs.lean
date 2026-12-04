@@ -14,10 +14,8 @@ theorem at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a
     let B := localRenameBody w R S a b c d n q
     let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.add L Γ)))
     apply eliminate_2 B _ (.hyp (Or.inl rfl))
-    have hr2 : Derives Δ (encoded w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc R.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise, encoded_rename]) (under_2 (add hr L) B)
-    have hs2 : Derives Δ (encoded w.castSucc.castSucc s.castSucc.castSucc b.castSucc.castSucc d.castSucc.castSucc S.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise, encoded_rename]) (under_2 (add hs L) B)
+    carry_facts Δ via (under_2 · B) with [(add hr L) ⇒ hr2 normalize [Formula.raise, encoded_rename],
+      (add hs L) ⇒ hs2 normalize [Formula.raise, encoded_rename]]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have er := SyntaxMapCode.unique_graph (zf_under_2 (ZFContext.add hZ L) B) _ (Fin.last m).castSucc r.castSucc.castSucc _ _ _ (.conjL hB) hr2
     have es := SyntaxMapCode.unique_graph (zf_under_2 (ZFContext.add hZ L) B) _ (Fin.last (m+1)) s.castSucc.castSucc _ _ _ (.conjL (.conjR hB)) hs2

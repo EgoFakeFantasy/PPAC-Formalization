@@ -30,9 +30,7 @@ def correct {m : Nat} (w Q R top D mul e mark H C zero one K mu lengthBound leng
   top.succ D.succ mul.succ e.succ mark.succ H.succ C.succ length.succ (0 : Fin (m+1)))
   (ConstructionTowerCardinality.allSmall length.succ (0 : Fin (m+1)) mu.succ)))))
 
-certify_project_model correct {m} (w Q R top D mul e mark H C zero one K mu lengthBound length) ↔ Correct hM
-  using [ConstructionSaturationIteration.recursive, ConstructionTowerValidity.valid,
-    ConstructionTowerCardinality.allSmall]
+infer_project_contract correct {m} (w Q R top D mul e mark H C zero one K mu lengthBound length) ↔ Correct hM
 
 
 model_theorem recursive_valid_small ⟪orderedModelWithDirectedChoice⟫

@@ -7,9 +7,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem pair_subset {m} {Γ : Context m} (p x y w : Fin m) (hp : Derives Γ (pair p x y))
     (hx : Derives Γ (.mem x w)) (hy : Derives Γ (.mem y w)) : Derives Γ (subset p w) := by
-  assume_object [1] M : Formula.mem (Fin.last m) p.castSucc in_context Δ := (Context.image Formula.raise Γ)
-  have hp1 : Derives Δ (pair p.castSucc x.castSucc y.castSucc) := by
-    simpa only [Formula.raise, pair_rename] using under hp M
+  assume_object [1] M in_context Δ
+  carry_facts Δ via (under · M) with [hp ⇒ hp1 normalize [Formula.raise, pair_rename]]
   apply Derives.disjE (UnorderedPairLogic.member_cases _ _ _ _ hp1 (.hyp (Or.inl rfl)))
   · exact mem_subst (eq_symm (.hyp (Or.inl rfl))) (add (under hx M) _)
   · exact mem_subst (eq_symm (.hyp (Or.inl rfl))) (add (under hy M) _)
@@ -33,9 +32,8 @@ theorem pair_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c b f
     (ha : Derives Γ (powerOf a w)) (hc : Derives Γ (powerOf c a))
     (hb : Derives Γ (.mem b w)) (hf : Derives Γ (.mem f w)) : Derives Γ (pairExistsIn c b f) := by
   have he := OrderedPairExistence.exists_pair b f (ZFContext.arithmetic hZ).base.pairing
-  obtain_object P := ordered (Fin.last m) b.castSucc f.castSucc from he in Δ : Γ
+  obtain_object hP : P from he in Δ : Γ
   move_facts (under · P) with [ha => ha1 : powerOf_rename, hc => hc1 : powerOf_rename]
-  have hP : Derives Δ P := .hyp (Or.inl rfl)
   have hm := ordered_member _ _ _ _ _ _ ha1 hc1 (under hb P) (under hf P) hP
   have hout : Derives Δ (pairExistsIn c.castSucc b.castSucc f.castSucc) := by
     apply Derives.exI (Fin.last m)

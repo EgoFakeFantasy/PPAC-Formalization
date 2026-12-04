@@ -57,15 +57,14 @@ theorem forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w k a b n : F
     let Δ := Context.add T (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := T) (.hyp (Or.inl rfl))
     have hT : Derives Δ T := .hyp (Or.inl rfl)
-    obtain_object S := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (StructuralListSyntax.consCode w.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc)
+    obtain_object hS : S := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (StructuralListSyntax.consCode w.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc)
       from (.conjR hT) in Ξ : Δ
     have hZ2 := ZFContext.under (ZFContext.under (ZFContext.add hZ E) T) S
     have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under (add hw E) T) S)
-    have hL2 : Derives Ξ (SyntaxMixedImageCodeSyntax.termList w.castSucc.castSucc k.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termList_rename]) (under (under (add hL E) T) S)
+    have hL2 : Derives Ξ (raised_coords% SyntaxMixedImageCodeSyntax.termList 2 (w k a b n)) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termList_rename]) (under (under (add hL E) T) S)
     have ht2 : Derives Ξ (.mem (Fin.last m).castSucc w.castSucc.castSucc) := under (StructuralListValidity.range _ _ (.conjL hT)) S
-    have hS : Derives Ξ S := .hyp (Or.inl rfl)
-    have hp := TypedArgumentListElimination.cons_parts hZ2 w.castSucc.castSucc k.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc hw2 hL2 (.conjL hS) ht2 (.conjR hS)
-    have ho : Derives Ξ (cases w.castSucc.castSucc k.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc) := .disjR
+    have hp := raised_coords% (TypedArgumentListElimination.cons_parts hZ2) 2 (w k a b) (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc hw2 hL2 (.conjL hS) ht2 (.conjR hS)
+    have ho : Derives Ξ (raised_coords% cases 2 (w k a b n)) := .disjR
       (intro_cons _ _ _ _ _ _ _ (.conjI (.conjI (.conjL hS) ht2) (.conjI (.conjR hS) hp)))
     simpa only [Formula.raise, cases_rename] using ho
 

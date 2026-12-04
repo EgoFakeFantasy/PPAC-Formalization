@@ -38,6 +38,17 @@ private theorem binary_right_member {n} (tag : Nat) (t u : Template n) (i : Fin 
   simpa only [Template.expr, ObjectHorn.Expr.node, ObjectHorn.Expr.list, ObjectHorn.Expr.variables,
     List.nil_append, List.append_nil, List.mem_append] using (Or.inr hi : i ∈ t.expr.variables ∨ i ∈ u.expr.variables)
 
+/-- Build the graph of a binary template from its original constructor and child graphs. -/
+theorem binary_graph {n m} {Γ : Context m} (tag : Nat) (t u : Template n)
+    (w X Y Q : Fin m) (env : Fin n → Fin m) (hx : Derives Γ (graph t.expr w env X))
+    (hy : Derives Γ (graph u.expr w env Y))
+    (hc : Derives Γ (SyntaxNodeSyntax.constructor 2 tag w (SyntaxAtomSyntax.two X Y) Q)) :
+    Derives Γ (graph (Template.binary tag t u).expr w env Q) := by
+  let es : Fin 2 → ObjectHorn.Expr n := Fin.cases t.expr (fun _ => u.expr)
+  change Derives Γ (graph (ObjectHorn.Expr.node (.literal tag) (List.ofFn es)) w env Q)
+  exact HornExprForest.constructor_graph 2 tag es w Q env (SyntaxAtomSyntax.two X Y)
+    (fun i => Fin.cases hx (fun j => Fin.cases hy (fun k => Fin.elim0 k) j) i) hc
+
 theorem quotation_graph {n} (t : Template n) (trees : Fin n → Tree)
     {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w F : Fin m) (env : Fin n → Fin m)
     (hw : Derives Γ (omega w))
@@ -77,13 +88,11 @@ theorem quotation_graph {n} (t : Template n) (trees : Fin n → Tree)
     have hu := ihu hZ1 (r w) (xs 1) (fun i => r (env i)) hw1
       (fun i hi => of_eq (OriginalTreeQuotationSyntax.tree_rename (trees i) w (env i) r)
         (lift (hs i (binary_right_member tag t u i hi)))) (hx 1)
-    let exprs : Fin 2 → ObjectHorn.Expr n := Fin.cases t.expr (fun _ => u.expr)
     let args := SyntaxAtomSyntax.two (xs 0) (xs 1)
     have hc := OriginalQuotationNodeFields.tree_to_constructor hZ1 tag [t.plug trees,u.plug trees]
       (r w) (r F) args hw1 (.conjI (hx 0) (.conjI (hx 1) (.eqRefl _))) hq1
     exact of_eq (graph_rename whole.expr w F env r).symm
-      (HornExprForest.constructor_graph 2 tag exprs (r w) (r F) (fun i => r (env i)) args
-        (fun i => Fin.cases ht (fun j => Fin.cases hu (fun k => Fin.elim0 k) j) i) hc)
+      (binary_graph tag t u (r w) (xs 0) (xs 1) (r F) (fun i => r (env i)) ht hu hc)
 
 private theorem binary_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat)
     (ht : tag = 5 ∨ tag = 6 ∨ tag = 7 ∨ tag = 8) (w z b X Y Q : Fin m)
@@ -116,55 +125,32 @@ theorem template_type {n} (t : Template n) (ht : admissible t) {m} {Γ : Context
     · exact .impE (.conjR (FormulaCodeKnownAtomic.nullary_iff hZ true w z b Q hw hc)) hctx
   | unary tag t ih =>
     obtain ⟨rfl, ht⟩ := ht
-    obtain_object hx : X := (Formula.mem (Fin.last m) w.castSucc).conj (graph t.expr w.castSucc (fun i => (env i).castSucc) (Fin.last m))
-      from (HornExprExistence.exists_value hZ t.expr w env hw hn) in Δ : Γ
-    have hZ1 := ZFContext.under hZ X
-    move_facts (under · X) with [hw => hw1, hctx => hctx1 : SyntaxTermSyntax.contexts_rename,
-      hn => hn1 : environmentNat_rename]
-    have hs1 (i) (hi : i ∈ t.expr.variables) := of_eq (formulaCode_rename w (env i) z b Fin.castSucc)
-      (under (hs i (unary_member 4 t i hi)) X)
-    have htX := ih ht hZ1 w.castSucc z.castSucc b.castSucc (Fin.last m) (fun i => (env i).castSucc) hw1 hctx1 hn1 hs1 (.conjR hx)
-    have hg1 := of_eq (graph_rename (Template.unary 4 t).expr w Q env Fin.castSucc) (under hg X)
+    apply HornExprExistence.with_values hZ 1 (fun _ => t.expr) w env hw hn (formulaCode w Q z b)
+    intro l Δ r xs hZ1 hw1 hn1 lift hx
+    have hctx1 := of_eq (SyntaxTermSyntax.contexts_rename w z b r) (lift hctx)
+    have child := ih ht hZ1 (r w) (r z) (r b) (xs 0) (fun i => r (env i)) hw1 hctx1 hn1
+      (fun i hi => of_eq (formulaCode_rename w (env i) z b r) (lift (hs i (unary_member 4 t i hi)))) (hx 0)
+    have hg1 := of_eq (graph_rename (Template.unary 4 t).expr w Q env r) (lift hg)
     have hc := Derives.impE (.conjL (HornExprConstructor.constructor_iff hZ1 1 4 (fun _ : Fin 1 => t.expr)
-      w.castSucc Q.castSucc (fun i => (env i).castSucc) (fun _ => Fin.last m) hw1 hn1 (fun _ => .conjR hx))) hg1
-    have out := Derives.impE (.conjR (FormulaCodeKnownLogical.negation_iff hZ1 w.castSucc z.castSucc b.castSucc (Fin.last m) Q.castSucc hw1 hc)) (.conjI hctx1 htX)
-    exact of_eq (formulaCode_rename w Q z b Fin.castSucc).symm out
+      (r w) (r Q) (fun i => r (env i)) (fun _ => xs 0) hw1 hn1 (fun _ => hx 0))) hg1
+    exact of_eq (formulaCode_rename w Q z b r).symm
+      (.impE (.conjR (FormulaCodeKnownLogical.negation_iff hZ1 (r w) (r z) (r b) (xs 0) (r Q) hw1 hc)) (.conjI hctx1 child))
   | binary tag t u iht ihu =>
     obtain ⟨htag, ht, hu⟩ := ht
-    obtain_object hx : X := (Formula.mem (Fin.last m) w.castSucc).conj (graph t.expr w.castSucc (fun i => (env i).castSucc) (Fin.last m))
-      from (HornExprExistence.exists_value hZ t.expr w env hw hn) in Δ : Γ
-    have hZ1 := ZFContext.under hZ X
-    move_facts (under · X) with [hw => hw1, hctx => hctx1 : SyntaxTermSyntax.contexts_rename,
-      hn => hn1 : environmentNat_rename]
-    have hst1 (i) (hi : i ∈ t.expr.variables) := of_eq (formulaCode_rename w (env i) z b Fin.castSucc)
-      (under (hs i (binary_left_member tag t u i hi)) X)
-    have hXt := iht ht hZ1 w.castSucc z.castSucc b.castSucc (Fin.last m) (fun i => (env i).castSucc) hw1 hctx1 hn1 hst1 (.conjR hx)
-    have hg1 := of_eq (graph_rename (Template.binary tag t u).expr w Q env Fin.castSucc) (under hg X)
-    let Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-      (graph u.expr w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last (m+1)))
-    let Ξ := Context.add Y (Context.image Formula.raise Δ)
-    have outer : Derives Δ (formulaCode w.castSucc Q.castSucc z.castSucc b.castSucc) := by
-      apply Derives.exE (p := Y) (HornExprExistence.exists_value hZ1 u.expr w.castSucc (fun i => (env i).castSucc) hw1 hn1)
-      have hy : Derives Ξ Y := .hyp (Or.inl rfl)
-      have hZ2 := ZFContext.under hZ1 Y
-      move_facts (under · Y) with [hw1 => hw2, hctx1 => hctx2 : SyntaxTermSyntax.contexts_rename,
-        hn1 => hn2 : environmentNat_rename]
-      have hsu2 (i) (hi : i ∈ u.expr.variables) := of_eq (formulaCode_rename w.castSucc (env i).castSucc z.castSucc b.castSucc Fin.castSucc)
-        (under (of_eq (formulaCode_rename w (env i) z b Fin.castSucc) (under (hs i (binary_right_member tag t u i hi)) X)) Y)
-      have hYt := ihu hu hZ2 w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))
-        (fun i => (env i).castSucc.castSucc) hw2 hctx2 hn2 hsu2 (.conjR hy)
-      have hXt2 := of_eq (formulaCode_rename w.castSucc (Fin.last m) z.castSucc b.castSucc Fin.castSucc) (under hXt Y)
-      have hx2 := of_eq (graph_rename t.expr w.castSucc (Fin.last m) (fun i => (env i).castSucc) Fin.castSucc) (under (.conjR hx) Y)
-      have hg2 := of_eq (graph_rename (Template.binary tag t u).expr w.castSucc Q.castSucc (fun i => (env i).castSucc) Fin.castSucc) (under hg1 Y)
-      let exprs : Fin 2 → ObjectHorn.Expr n := Fin.cases t.expr (fun _ => u.expr)
-      have hc := Derives.impE (.conjL (HornExprConstructor.constructor_iff hZ2 2 tag exprs
-        w.castSucc.castSucc Q.castSucc.castSucc (fun i => (env i).castSucc.castSucc)
-        (SyntaxAtomSyntax.two (Fin.last m).castSucc (Fin.last (m+1))) hw2 hn2
-        (fun i => Fin.cases hx2 (fun i => Fin.cases (.conjR hy) (fun e => Fin.elim0 e) i) i))) hg2
-      have out := binary_type hZ2 tag htag w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc
-        (Fin.last m).castSucc (Fin.last (m+1)) Q.castSucc.castSucc hw2 hctx2 hXt2 hYt hc
-      exact of_eq (formulaCode_rename w.castSucc Q.castSucc z.castSucc b.castSucc Fin.castSucc).symm out
-    exact of_eq (formulaCode_rename w Q z b Fin.castSucc).symm outer
+    let es : Fin 2 → ObjectHorn.Expr n := Fin.cases t.expr (fun _ => u.expr)
+    apply HornExprExistence.with_values hZ 2 es w env hw hn (formulaCode w Q z b)
+    intro l Δ r xs hZ1 hw1 hn1 lift hx
+    have hctx1 := of_eq (SyntaxTermSyntax.contexts_rename w z b r) (lift hctx)
+    have child (i) (hi : i ∈ (Template.binary tag t u).expr.variables) :=
+      of_eq (formulaCode_rename w (env i) z b r) (lift (hs i hi))
+    have left := iht ht hZ1 (r w) (r z) (r b) (xs 0) (fun i => r (env i)) hw1 hctx1 hn1
+      (fun i hi => child i (binary_left_member tag t u i hi)) (hx 0)
+    have right := ihu hu hZ1 (r w) (r z) (r b) (xs 1) (fun i => r (env i)) hw1 hctx1 hn1
+      (fun i hi => child i (binary_right_member tag t u i hi)) (hx 1)
+    have hg1 := of_eq (graph_rename (Template.binary tag t u).expr w Q env r) (lift hg)
+    have hc := Derives.impE (.conjL (HornExprConstructor.binary (tag := tag) (y := r Q) hZ1 hw1 hn1 (hx 0) (hx 1))) hg1
+    exact of_eq (formulaCode_rename w Q z b r).symm
+      (binary_type hZ1 tag htag (r w) (r z) (r b) (xs 0) (xs 1) (r Q) hw1 hctx1 left right hc)
 
 private theorem ofFn_finRange {α} (n : Nat) (f : Fin n → α) : List.ofFn f = (List.finRange n).map f := by
   induction n with
@@ -176,8 +162,7 @@ or interpreting a logical test as a proof. -/
 theorem logical_proof {m} {Γ : Context m} (test : Formula 1) (w z b F c : Fin m)
     (h : Derives Γ (InternalProofOperations.existsResult test 0 w z (SetLanguage.args3 b F c))) :
     Derives Γ (InternalProofConjunction.proved test w z b F) := by
-  obtain_object ht : T := InternalProofOperations.result test 0 w.castSucc z.castSucc (Fin.last m) (fun i => (SetLanguage.args3 b F c i).castSucc)
-    from h in Δ : Γ
+  obtain_object ht : T from h in Δ : Γ
   have out : Derives Δ (InternalProofConjunction.proved test w.castSucc z.castSucc b.castSucc F.castSucc) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, InternalMPProof.annotated_rename,
@@ -391,10 +376,6 @@ open YesMetaZFC.Logic.FirstOrder (HilbertBaseAxiom)
 attribute [local implicit_reducible] YesMetaZFC.SetTheory.signature
 
 private abbrev implicationTemplate {n} := @Template.binary n 7
-private abbrev conjunctionTemplate {n} := @Template.binary n 5
-private abbrev disjunctionTemplate {n} := @Template.binary n 6
-private abbrev biconditionalTemplate {n} := @Template.binary n 8
-private abbrev negationTemplate {n} := @Template.unary n 4
 
 theorem eliminate_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w n : Fin m) (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (out : Formula m)
@@ -517,10 +498,8 @@ theorem reflexivity_at_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (t
   let args : Fin 1 → Fin 2 := fun _ => 1
   let t : Template 2 := .binary 3 (.hole 1) (.hole 1)
   have field : Derives Γ (graph (.var 1) w env term) := .conjI hterm (.eqRefl _)
-  let exprs : Fin 2 → ObjectHorn.Expr 2 := Fin.cases (.var 1) (fun _ => .var 1)
   have hg : Derives Γ (graph t.expr w env F) :=
-    HornExprForest.constructor_graph 2 3 exprs w F env (SyntaxAtomSyntax.two term term)
-      (fun i => Fin.cases field (fun j => Fin.cases field (fun k => Fin.elim0 k) j) i) node
+    binary_graph 3 (.hole 1) (.hole 1) w term term F env field field node
   apply logical_shape hZ test 26 0 args t.expr ObjectLogicalAxiom.rule26.queries (by
     change ObjectLogicalAxiom.rule26 ∈ ObjectLogicalAxiom.shapes
     simp only [ObjectLogicalAxiom.shapes, List.mem_cons, true_or, or_true]) w z F env hw hz hn hg _ typed
@@ -818,6 +797,29 @@ private theorem exists_elimination_quotation {m} {Γ : Context m} {free : PureSy
 /-- Every original Hilbert logical axiom produces its actual proof node from
 its pure-language quotation. The seven binder/equality cases use the original
 grammar, instantiation and abstraction queries in the same logical table. -/
+/- Extract the output template from the original rule declaration. Each quotation branch
+   also checks that re-encoding the template reproduces the rule and the quoted formula. -/
+@[match_pattern] private abbrev fieldNil {n} : ObjectHorn.Expr n := .succ (.pair (.literal 0) (.literal 0))
+@[match_pattern] private abbrev fieldCons {n} (x xs : ObjectHorn.Expr n) : ObjectHorn.Expr n :=
+  .succ (.pair (.literal 1) (.pair x xs))
+@[match_pattern] private abbrev taggedFields {n} (tag : Nat) (xs : ObjectHorn.Expr n) : ObjectHorn.Expr n :=
+  .succ (.pair (.literal tag) xs)
+
+private def readTemplate {n} : ObjectHorn.Expr n → Option (Template n)
+  | .var i => some (.hole i)
+  | taggedFields tag fieldNil => some (.leaf tag)
+  | taggedFields tag (fieldCons x fieldNil) => do return .unary tag (← readTemplate x)
+  | taggedFields tag (fieldCons x (fieldCons y fieldNil)) => do
+    return .binary tag (← readTemplate x) (← readTemplate y)
+  | _ => none
+
+private def readRuleOutput {n} : ObjectHorn.Expr n → Option (Template n)
+  | taggedFields 0 (fieldCons _ (fieldCons _ (fieldCons body fieldNil))) => readTemplate body
+  | _ => none
+
+private abbrev originalTemplate (s : ObjectLogicalAxiom.Shape) (h : (readRuleOutput s.head).isSome) : Template s.arity :=
+  (readRuleOutput s.head).get h
+
 theorem from_logical_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (test : Formula 1) {φ : PureSyntaxQuotation.Fm [] free}
     (cert : HilbertBaseAxiom YesMetaZFC.SetTheory.signature φ)
@@ -828,77 +830,64 @@ theorem from_logical_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.
   cases cert with
   | implication_distribution a c d =>
     refine quoted_propositional hZ test ⟨0, by decide⟩ (fun i : Fin 3 => [a,c,d][i])
-      (implicationTemplate (implicationTemplate (.hole 1) (implicationTemplate (.hole 2) (.hole 3)))
-        (implicationTemplate (implicationTemplate (.hole 1) (.hole 2)) (implicationTemplate (.hole 1) (.hole 3))))
-      rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule0 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | self_implication a =>
     refine quoted_propositional hZ test ⟨1, by decide⟩ (fun _ : Fin 1 => a)
-      (implicationTemplate (.hole 1) (implicationTemplate (.hole 1) (.hole 1))) rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule1 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | weakening a c =>
     refine quoted_propositional hZ test ⟨2, by decide⟩ (fun i : Fin 2 => [a,c][i])
-      (implicationTemplate (.hole 1) (implicationTemplate (.hole 2) (.hole 1))) rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule2 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | contradiction a c =>
     refine quoted_propositional hZ test ⟨3, by decide⟩ (fun i : Fin 2 => [a,c][i])
-      (implicationTemplate (.hole 1) (implicationTemplate (negationTemplate (.hole 1)) (.hole 2))) rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule3 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | classical a =>
     refine quoted_propositional hZ test ⟨4, by decide⟩ (fun _ : Fin 1 => a)
-      (implicationTemplate (implicationTemplate (negationTemplate (.hole 1)) (.hole 1)) (.hole 1)) rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule4 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | explosion a c =>
     refine quoted_propositional hZ test ⟨5, by decide⟩ (fun i : Fin 2 => [a,c][i])
-      (implicationTemplate (negationTemplate (.hole 1)) (implicationTemplate (.hole 1) (.hole 2))) rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule5 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | case_analysis a c =>
     refine quoted_propositional hZ test ⟨6, by decide⟩ (fun i : Fin 2 => [a,c][i])
-      (implicationTemplate (implicationTemplate (.hole 1) (.hole 2))
-        (implicationTemplate (implicationTemplate (negationTemplate (.hole 1)) (.hole 2)) (.hole 2)))
-      rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule6 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | truth_intro =>
-    refine quoted_propositional hZ test ⟨7, by decide⟩ (fun i : Fin 0 => Fin.elim0 i) (.leaf 1) rfl (by decide) rfl w z b F hw hz hb hq
+    refine quoted_propositional hZ test ⟨7, by decide⟩ (fun i : Fin 0 => Fin.elim0 i)
+      (originalTemplate ObjectLogicalAxiom.rule7 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | falsum_elimination a =>
     refine quoted_propositional hZ test ⟨8, by decide⟩ (fun _ : Fin 1 => a)
-      (implicationTemplate (.leaf 0) (.hole 1)) rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule8 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | negation_intro a =>
     refine quoted_propositional hZ test ⟨9, by decide⟩ (fun _ : Fin 1 => a)
-      (implicationTemplate (implicationTemplate (.hole 1) (.leaf 0)) (negationTemplate (.hole 1)))
-      rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule9 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | negation_elimination a =>
     refine quoted_propositional hZ test ⟨10, by decide⟩ (fun _ : Fin 1 => a)
-      (implicationTemplate (.hole 1) (implicationTemplate (negationTemplate (.hole 1)) (.leaf 0)))
-      rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule10 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | conjunction_intro a c =>
     refine quoted_propositional hZ test ⟨11, by decide⟩ (fun i : Fin 2 => [a,c][i])
-      (implicationTemplate (.hole 1) (implicationTemplate (.hole 2) (conjunctionTemplate (.hole 1) (.hole 2))))
-      rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule11 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | conjunction_elim_left a c =>
     refine quoted_propositional hZ test ⟨12, by decide⟩ (fun i : Fin 2 => [a,c][i])
-      (implicationTemplate (conjunctionTemplate (.hole 1) (.hole 2)) (.hole 1)) rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule12 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | conjunction_elim_right a c =>
     refine quoted_propositional hZ test ⟨13, by decide⟩ (fun i : Fin 2 => [a,c][i])
-      (implicationTemplate (conjunctionTemplate (.hole 1) (.hole 2)) (.hole 2)) rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule13 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | disjunction_intro_left a c =>
     refine quoted_propositional hZ test ⟨14, by decide⟩ (fun i : Fin 2 => [a,c][i])
-      (implicationTemplate (.hole 1) (disjunctionTemplate (.hole 1) (.hole 2))) rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule14 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | disjunction_intro_right a c =>
     refine quoted_propositional hZ test ⟨15, by decide⟩ (fun i : Fin 2 => [a,c][i])
-      (implicationTemplate (.hole 2) (disjunctionTemplate (.hole 1) (.hole 2))) rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule15 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | disjunction_elimination a c d =>
     refine quoted_propositional hZ test ⟨16, by decide⟩ (fun i : Fin 3 => [a,c,d][i])
-      (implicationTemplate (implicationTemplate (.hole 1) (.hole 3))
-        (implicationTemplate (implicationTemplate (.hole 2) (.hole 3))
-          (implicationTemplate (disjunctionTemplate (.hole 1) (.hole 2)) (.hole 3))))
-      rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule16 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | biconditional_intro a c =>
     refine quoted_propositional hZ test ⟨17, by decide⟩ (fun i : Fin 2 => [a,c][i])
-      (implicationTemplate (implicationTemplate (.hole 1) (.hole 2))
-        (implicationTemplate (implicationTemplate (.hole 2) (.hole 1)) (biconditionalTemplate (.hole 1) (.hole 2))))
-      rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule17 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | biconditional_elim_left a c =>
     refine quoted_propositional hZ test ⟨18, by decide⟩ (fun i : Fin 2 => [a,c][i])
-      (implicationTemplate (biconditionalTemplate (.hole 1) (.hole 2)) (implicationTemplate (.hole 1) (.hole 2)))
-      rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule18 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | biconditional_elim_right a c =>
     refine quoted_propositional hZ test ⟨19, by decide⟩ (fun i : Fin 2 => [a,c][i])
-      (implicationTemplate (biconditionalTemplate (.hole 1) (.hole 2)) (implicationTemplate (.hole 2) (.hole 1)))
-      rfl (by decide) rfl w z b F hw hz hb hq
+      (originalTemplate ObjectLogicalAxiom.rule19 (by decide)) rfl (by decide) rfl w z b F hw hz hb hq
   | forall_specialization sort body term =>
     cases sort
     exact instantiate_quotation hZ test true body term w z b F hw hz hb hq
@@ -961,21 +950,15 @@ theorem projection_axiom {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test
     · exact hB
   have htypes : Derives Γ (LogicalStaticQueries.types 2 false w z env) := .conjI hA (.conjI hB HornRuleSyntax.truth_proved)
   let leftExpr : ObjectHorn.Expr 3 := (Template.binary 5 (.hole 1) (.hole 2)).expr
-  let ce : Fin 2 → ObjectHorn.Expr 3 := Fin.cases (.var 1) (fun _ => .var 2)
-  have hcG : Derives Γ (graph leftExpr w env C) := by
-    change Derives Γ (graph (ObjectHorn.Expr.node (.literal 5) (List.ofFn ce)) w env C)
-    exact HornExprForest.constructor_graph 2 5 ce w C env (SyntaxAtomSyntax.two A B)
-      (fun i => Fin.cases (.conjI (.conjL hgA) (.eqRefl _))
-        (fun i => Fin.cases (.conjI (.conjL hgB) (.eqRefl _)) (fun e => Fin.elim0 e) i) i) hc
+  have hcG : Derives Γ (graph leftExpr w env C) :=
+    binary_graph 5 (.hole 1) (.hole 2) w A B C env
+      (.conjI (.conjL hgA) (.eqRefl _)) (.conjI (.conjL hgB) (.eqRefl _)) hc
   have htG : Derives Γ (graph (Template.hole (selected right 1 2)).expr w env (selected right A B)) := by
     cases right
     · exact .conjI (.conjL hgA) (.eqRefl _)
     · exact .conjI (.conjL hgB) (.eqRefl _)
-  let ie : Fin 2 → ObjectHorn.Expr 3 := Fin.cases leftExpr (fun _ => (Template.hole (selected right 1 2)).expr)
-  have hiG : Derives Γ (graph (projectionTemplate right).expr w env I) := by
-    change Derives Γ (graph (ObjectHorn.Expr.node (.literal 7) (List.ofFn ie)) w env I)
-    exact HornExprForest.constructor_graph 2 7 ie w I env (SyntaxAtomSyntax.two C (selected right A B))
-      (fun i => Fin.cases hcG (fun i => Fin.cases htG (fun e => Fin.elim0 e) i) i) hi
+  have hiG : Derives Γ (graph (projectionTemplate right).expr w env I) :=
+    binary_graph 7 (.binary 5 (.hole 1) (.hole 2)) (.hole (selected right 1 2)) w C (selected right A B) I env hcG htG hi
   have haxiom := template_axiom hZ test (selected right 12 13) (projectionTemplate right) (projection_admissible right)
     (projection_original right) w z I env hw hz hctx hn htypes hs hiG
   exact haxiom

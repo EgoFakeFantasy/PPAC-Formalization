@@ -9,36 +9,28 @@ open ReplacementPredicates (paramsUp)
 
 theorem correct_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) : Derives Γ (correct w z) := by
-  assume_object [2] E : (Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj
-    (RawCodeGetSyntax.get w.castSucc.castSucc (Fin.last m).castSucc z.castSucc.castSucc (Fin.last (m+1)))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] E in_context Δ with_fact hE
   have hZ2 := ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) E
   have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise.raise := add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)) E
   move_facts lift with [hw => hw2, hz => hz2 : empty_rename]
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
   exact RawCodeProjectionBounds.step_bound hZ2 true _ _ _ hw2 (.conjL hE)
     (RawCodeGetLaws.zero_forward _ _ _ _ hz2 (.conjR hE))
 
 theorem correct_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i s : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) (hs : Derives Γ (successor s i))
     (hc : Derives Γ (correct w i)) : Derives Γ (correct w s) := by
-  assume_object [2] E : (Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj
-    (RawCodeGetSyntax.get w.castSucc.castSucc (Fin.last m).castSucc s.castSucc.castSucc (Fin.last (m+1)))
-    in_context Ξ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] E in_context Ξ with_fact hE
   have hZ2 := ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) E
   have lift {P : Formula m} (h : Derives Γ P) : Derives Ξ P.raise.raise := add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)) E
   have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (lift hw)
   have hi2 : Derives Ξ (.mem i.castSucc.castSucc w.castSucc.castSucc) := lift hi
   move_facts lift with [hs => hs2 : successor_rename, hc => hc2 : correct_rename]
-  have hE : Derives Ξ E := .hyp (Or.inl rfl)
-  obtain_object B := RawCodeProjectionSyntax.step false w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2))
-    from (RawCodeProjection.exists_step false w.castSucc.castSucc (Fin.last m).castSucc hw2) in Δ : Ξ
+  obtain_object hB : B from (RawCodeProjection.exists_step false w.castSucc.castSucc (Fin.last m).castSucc hw2) in Δ : Ξ
   have hZ3 := ZFContext.under hZ2 B
   move_facts (under · B) with [hw2 => hw3, hs2 => hs3 : successor_rename, hc2 => hc3 : correct_rename]
   have hx3 : Derives Δ (.mem (Fin.last m).castSucc.castSucc w.castSucc.castSucc.castSucc) := under (.conjL hE) B
   have hy3 : Derives Δ (RawCodeGetSyntax.get w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc s.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc) :=
     of_eq (RawCodeGetSyntax.get_rename _ _ _ _ Fin.castSucc) (under (.conjR hE) B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ht := RawCodeProjection.range_point hZ3 false _ _ _ hw3 hB
   have hget := RawCodeGetLaws.successor_forward hZ3 _ _ _ _ _ _ hw3 (under hi2 B) hs3 hB hy3
   have hyb := Derives.impE (at_value _ _ (Fin.last (m+2)) (Fin.last (m+1)).castSucc hc3) (Derives.conjI ht hget)
@@ -49,17 +41,16 @@ theorem correct_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i
 theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 1 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) : Derives Γ (OmegaInductionSyntax.base RawCodeGetBoundsSyntax.matrix ρ) := by
   simp only [OmegaInductionSyntax.base, RawCodeGetBoundsSyntax.matrix_pred, paramsUp]
-  assume_object [1] B : empty (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] B in_context Δ
   have hw1 : Derives Δ (omega (ρ 0).castSucc) := of_eq (omega_rename (ρ 0) Fin.castSucc) (under hw B)
   exact correct_zero (ZFContext.under hZ B) _ _ hw1 (.hyp (Or.inl rfl))
 
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 1 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) : Derives Γ (OmegaInductionSyntax.step RawCodeGetBoundsSyntax.matrix ρ (ρ 0)) := by
   simp only [OmegaInductionSyntax.step, RawCodeGetBoundsSyntax.matrix_pred, paramsUp]
-  assume_object [2] M : Formula.mem (Fin.last m).castSucc (ρ 0).castSucc.castSucc
-  assume_object C : correct (ρ 0).castSucc.castSucc (Fin.last m).castSucc
-  assume_object S : successor (Fin.last (m+1)) (Fin.last m).castSucc
-    in_context Δ := (Context.add C (Context.add M (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [2] M
+  assume_object C
+  assume_object S in_context Δ
   have hZ2 := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) M) C) S
   have hw2 : Derives Δ (omega (ρ 0).castSucc.castSucc) := by
     simpa only [Formula.raise, omega_rename] using add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)) M) C) S

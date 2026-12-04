@@ -25,11 +25,9 @@ theorem checked_nullary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth
   have hn := SyntaxNodeInjective.constructor_range hZ 0 (SyntaxAtomSyntax.nullaryTag truth) w Fin.elim0 n hw (.conjR ht)
   have hi := SyntaxForestSyntax.intro_inputs 3 w (SyntaxAtomSyntax.three b f n)
     (fun i => Fin.cases (.conjL (.conjL ht)) (fun j => Fin.cases (.conjR (.conjL ht)) (fun k => Fin.cases hn (fun z => Fin.elim0 z) k) j) i)
-  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (PureSyntaxTrace.formulaRow w.castSucc b.castSucc f.castSucc n.castSucc (Fin.last m))
-    from (SyntaxConstructors.exists_constructor hZ 3 4 w (SyntaxAtomSyntax.three b f n) hw hi) in Δ : Γ
+  obtain_object hB : B from (SyntaxConstructors.exists_constructor hZ 3 4 w (SyntaxAtomSyntax.three b f n) hw hi) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, ht => ht1 : SyntaxAtomSyntax.nullary_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ha := Derives.impE (.conjR (application_iff_nullary hZ1 truth w.castSucc b.castSucc f.castSucc n.castSucc (Fin.last m) w.castSucc hw1 (.conjR hB))) ht1
   have hc := PureSyntaxTraceRules.premise_free_condition hZ1 (ObjectFormulaSyntax.constantRule (SyntaxAtomSyntax.nullaryTag truth)) (PureSyntaxConstantRule.rule_mem truth) rfl _ _ (.conjL hB) ha
   exact of_eq (PureSyntaxTrace.formula_rename w b f n Fin.castSucc).symm

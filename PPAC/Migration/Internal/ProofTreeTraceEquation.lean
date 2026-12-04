@@ -26,8 +26,7 @@ theorem at_value_iff {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Evi
 
 theorem recursive_iff {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Evidence Γ) (w r : Fin m) :
     Derives Γ ((ProofTreeTraceSyntax.condition test w r).iff (equation test w r)) := by
-  obtain_object hB : B := ProofTreeUniversalSyntax.value test w.castSucc (Fin.last m)
-    from (ProofTreeUniversalValue.exists_value test hZ w) in Δ : Γ
+  obtain_object hB : B from (ProofTreeUniversalValue.exists_value test hZ w) in Δ : Γ
   have ho := at_value_iff test (ZFContext.under hZ B) w.castSucc (Fin.last m) r.castSucc hB
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, ProofTreeTraceSyntax.condition_rename, equation_rename]) ho
 

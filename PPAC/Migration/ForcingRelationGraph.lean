@@ -112,9 +112,7 @@ theorem edge_graph (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
     obtain ⟨a',b',x',c',y',d',hcode',hx',hy',hMX,hMY,hQ⟩ :=
       (testFormula_semantics R Q env P X Y i p).mp hR
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hx hx'
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hy hy'
+    identify_pair_codes [hcode hcode', hx hx', hy hy']
     exact ⟨hp,x,c,y,d,⟨a,hx,ha⟩,⟨b,hy,hb⟩,hname,hMX,hMY,hQ⟩
   · rintro ⟨hp,x,c,y,d,⟨a,hx,ha⟩,⟨b,hy,hb⟩,hname,hMX,hMY,hQ⟩
     obtain ⟨i,hcode⟩ := KuratowskiZF.exists_code hM a b

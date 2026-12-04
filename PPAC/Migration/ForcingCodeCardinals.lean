@@ -129,8 +129,7 @@ model_theorem single ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (hcompat : ConstructionCohenCompatibility.Compatible d0 d1) : beta = gamma := by
   obtain ⟨a,rankName,nb,zr,tau,s,m,x,j,name,z,pb,inner,ha,han,hnb,hzr,hRank,hd0,hsa,hEntry,hLinks,hs,hmD,hSub,hx,hxj,hFamily,hz,hForce,hSupport,hpb,hPullback,hInner,hRec⟩ := h0
   obtain ⟨a',rankName',ng,zr',tau',s',m',x',j',name',z',pb',inner',ha',han',hng,hzr',hRank',hd1,hsb,hEntry',hLinks',hs',hmD',hSub',hx',hxj',hFamily',hz',hForce',hSupport',hpb',hPullback',hInner',hRec'⟩ := h1
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hRec hRec'
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hInner hInner'
+  identify_pair_codes [hRec hRec', hInner hInner']
   have hCommon := hChain.2.2.2.1 (env zero) (env root) hChain.2.1
   obtain ⟨r',i',U',t',b',V',hc,_,hv,_,_⟩ := hCommon
   obtain ⟨rfl,rfl,rfl⟩ := ConstructionComponentCarrier.code_injective hRoot hc
@@ -224,8 +223,7 @@ model_theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
     obtain ⟨rec',hr,beta',hb,hI'⟩ := (hValues inner).mp hi
     obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hInner hI'
     obtain ⟨d'',rec'',beta'',inner'',ht'',hI'',hRecord⟩ := (he t).mp htPhi
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective ht ht''
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hInner hI''
+    identify_pair_codes [ht ht'', hInner hI'']
     exact ⟨hd,hr,hb,hRecord⟩
   · rintro ⟨hd,hr,hb,hRecord⟩
     obtain ⟨inner,hInner⟩ := pair.total rec beta

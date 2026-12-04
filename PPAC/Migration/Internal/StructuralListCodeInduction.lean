@@ -15,10 +15,9 @@ theorem empty_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a b :
 
 theorem property_empty {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty r)) : Derives Γ (property w r) := by
-  assume_object [2] A : hasLength w.castSucc.castSucc (Fin.last m).castSucc r.castSucc.castSucc
-  assume_object B : hasLength w.castSucc.castSucc (Fin.last (m+1)) r.castSucc.castSucc
-  assume_object E : agree w.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    in_context Δ := (Context.add B (Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [2] A
+  assume_object B
+  assume_object E in_context Δ
   have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) A) B) E
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ p.raise.raise := add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hp)) A) B) E
   move_facts lift with [hw => hw2, hz => hz2 : empty_rename]
@@ -27,17 +26,16 @@ theorem property_empty {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : 
 theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 1 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) : Derives Γ (OmegaInductionSyntax.base StructuralListCodeSyntax.matrix ρ) := by
   simp only [OmegaInductionSyntax.base, StructuralListCodeSyntax.matrix_pred, paramsUp]
-  assume_object [1] E : empty (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] E in_context Δ
   have hw1 : Derives Δ (omega (ρ 0).castSucc) := by simpa only [Formula.raise, omega_rename] using under hw E
   exact property_empty (ZFContext.under hZ E) _ _ hw1 (.hyp (Or.inl rfl))
 
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 1 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) : Derives Γ (OmegaInductionSyntax.step StructuralListCodeSyntax.matrix ρ (ρ 0)) := by
   simp only [OmegaInductionSyntax.step, StructuralListCodeSyntax.matrix_pred, paramsUp]
-  assume_object [2] M : Formula.mem (Fin.last m).castSucc (ρ 0).castSucc.castSucc
-  assume_object I : property (ρ 0).castSucc.castSucc (Fin.last m).castSucc
-  assume_object S : successor (Fin.last (m+1)) (Fin.last m).castSucc
-    in_context Δ := (Context.add I (Context.add M (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [2] M
+  assume_object I
+  assume_object S in_context Δ
   have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) M) I) S
   have hw2 : Derives Δ (omega (ρ 0).castSucc.castSucc) := by
     simpa only [Formula.raise, omega_rename] using add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)) M) I) S

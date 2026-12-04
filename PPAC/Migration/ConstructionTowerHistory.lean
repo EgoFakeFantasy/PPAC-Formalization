@@ -69,17 +69,13 @@ theorem time_field {J S i value : M.Carrier .set}
   have hf : Field 8 S i i := ⟨D,mul,e,mark,H,C,incoming,base,i,hR,rfl⟩
   exact ⟨fun hv => field_unique 8 hS.1 hv hf,fun he => he ▸ hf⟩
 
-project_model row {m} (S i D mul e mark H C incoming base time) ↔ Row
-  atom_rules []
-  using [source_encoding, source_edge, ConstructionRoundSelection.pack]
+infer_project_model row {m} (S i D mul e mark H C incoming base time) ↔ Row
 
 
 def records {m : Nat} (J S : Fin m) : Project.Formula 1 m :=
-  project_from Records {m} (J S) atom_rules [
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
+  project_from Records {m} (J S) atom_rules []
 
-certify_project_model records {m} (J S) ↔ Records
-  using [source_encoding, project_source_rule ForcingConditionGraphs.functionOn, row]
+infer_project_contract records {m} (J S) ↔ Records
 
 
 def field (k : Fin 9) {m : Nat} (S i value : Fin m) : Project.Formula 1 m :=
@@ -139,9 +135,7 @@ theorem chart_semantics (hM : FirstOrder.Theory.Models M nativeZF) (k : Fin 9) {
   rfl
 
 
-project_model charts {m} (J S Domains Muls Units Marks Heights Costs Incoming Origins Times) ↔ Charts
-  atom_rules []
-  using [chart]
+infer_project_model charts {m} (J S Domains Muls Units Marks Heights Costs Incoming Origins Times) ↔ Charts
 
 
 theorem exists_chart (hM : FirstOrder.Theory.Models M nativeZF) (k : Fin 9)

@@ -119,7 +119,6 @@ theorem factor_injective (hM : FirstOrder.Theory.Models M nativeZF)
     exact hFree.2.2 s x y sx hProd (heOut.symm ▸ hProd')
 
 project_model act {m0} (w D L zero mul A q m out) ↔ Act
-  atom_rules []
   using [closure_rule (ProjectSyntax.freeClosed), ConstructionProbeRaw.old, ConstructionProbeRaw.cons,
     interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)),
     project_source_rule product]
@@ -203,7 +202,6 @@ model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨C,L,projection,K,A,W,I,T,hC,hp,hL,hProjection,hEq,hK,hA,hTable,hFree,hCopy,hW,hI,hT,hWordTable,hWordFree⟩
 
 project_model actionTable {m0} (w D L zero mul A T) ↔ ActionTable
-  atom_rules []
   using [object_iff, source_encoding, project_source_rule product, act]
 
 end PPAC.Migration.ConstructionMergerWordAction

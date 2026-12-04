@@ -86,7 +86,7 @@ theorem subst_c {m} {Γ : Context m} (w R S a b c d h n q c1 : Fin m)
 theorem subst_d {m} {Γ : Context m} (w R S a b c d h n q d1 : Fin m)
     (he : Derives Γ (.equal d d1)) (hc : Derives Γ (content w R S a b c d h n q)) :
     Derives Γ (content w R S a b c d1 h n q) := by
-  let P := content w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc (Fin.last m) h.castSucc n.castSucc q.castSucc
+  let P := raised_coords% content 1 (w R S a b c) (Fin.last m) h.castSucc n.castSucc q.castSucc
   have e0 : P.instantiate d = content w R S a b c d h n q := by
     simp only [P, Formula.instantiate, content_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have e1 : P.instantiate d1 = content w R S a b c d1 h n q := by
@@ -96,7 +96,7 @@ theorem subst_d {m} {Γ : Context m} (w R S a b c d h n q d1 : Fin m)
 theorem subst_q {m} {Γ : Context m} (w R S a b c d h n q q1 : Fin m)
     (he : Derives Γ (.equal q q1)) (hc : Derives Γ (content w R S a b c d h n q)) :
     Derives Γ (content w R S a b c d h n q1) := by
-  let P := content w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc h.castSucc n.castSucc (Fin.last m)
+  let P := raised_coords% content 1 (w R S a b c d h n) (Fin.last m)
   have e0 : P.instantiate q = content w R S a b c d h n q := by
     simp only [P, Formula.instantiate, content_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have e1 : P.instantiate q1 = content w R S a b c d h n q1 := by

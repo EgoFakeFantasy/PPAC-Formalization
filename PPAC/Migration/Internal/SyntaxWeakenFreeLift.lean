@@ -11,7 +11,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem subst_l {m} {Γ : Context m} (w a c R u v L K : Fin m)
     (he : Derives Γ (.equal L K)) (hl : Derives Γ (codedLift w a c R u v L)) :
     Derives Γ (codedLift w a c R u v K) := by
-  let P := codedLift w.castSucc a.castSucc c.castSucc R.castSucc u.castSucc v.castSucc (Fin.last m)
+  let P := raised_coords% codedLift 1 (w a c R u v) (Fin.last m)
   have e0 : P.instantiate L = codedLift w a c R u v L := by
     simp only [P, Formula.instantiate, codedLift_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have e1 : P.instantiate K = codedLift w a c R u v K := by
@@ -24,7 +24,7 @@ theorem identity_lift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a R u
     Derives Γ (codedLift w a a R u u L) := by
   have he := SyntaxMapLift.exists_code hZ w a a R u u hw
     (SyntaxIdentityCode.map_code w a R hR) hu hu
-  obtain_object [change] K := codedLift w.castSucc a.castSucc a.castSucc R.castSucc u.castSucc u.castSucc (Fin.last m)
+  obtain_object [change] K := raised_coords% codedLift 1 (w a a R u u) (Fin.last m)
     from he in Δ : Γ
   have hZ1 := ZFContext.under hZ K
   move_facts (under · K) with [hw => hw1, hR => hR1 : identityCode_rename, hL => hL1 : identityCode_rename]
@@ -33,7 +33,7 @@ theorem identity_lift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a R u
     u.castSucc (Fin.last m) hw1 hR1 hK
   have hEq := SyntaxIdentityUnique.code_unique hZ1 w.castSucc u.castSucc (Fin.last m) L.castSucc
     hw1 hi hL1
-  have ho := subst_l w.castSucc a.castSucc a.castSucc R.castSucc u.castSucc u.castSucc
+  have ho := raised_coords% subst_l 1 (w a a R u u)
     (Fin.last m) L.castSucc hEq hK
   exact of_eq (codedLift_rename w a a R u u L Fin.castSucc).symm ho
 

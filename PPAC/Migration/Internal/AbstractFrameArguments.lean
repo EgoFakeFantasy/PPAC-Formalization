@@ -12,36 +12,28 @@ theorem fields_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode dep
     Derives Γ ((OriginalArgumentFieldSyntax.fields w mode depth P k n q).iff (ArgumentProgramFieldSyntax.fields w R S k n q)) := by
   apply Derives.conjI
   · assume_object E : OriginalArgumentFieldSyntax.fields w mode depth P k n q with_fact hEF
-    assume_object [3] C : (Formula.mem (slot 3 0) (old 3 k)).conj
-      ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj
-        (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
-      in_context Δ := (raisedContext 3 (Context.add E Γ))
+    assume_object [3] C in_context Δ with_fact hC
     have hZ3 := HornBinderRules.zf_body 3 (ZFContext.add hZ E) C
     have hw3 : Derives Δ (omega (old 3 w)) := of_eq (by simp only [omega_rename]) (HornBinderRules.under_body 3 (add hw E) C)
-    have hFrame3 : Derives Δ (frame (old 3 w) (old 3 mode) (old 3 depth) (old 3 P) (old 3 a) (old 3 b) (old 3 c) (old 3 e) (old 3 R) (old 3 S)) := of_eq (frame_rename w mode depth P a b c e R S (old 3)) (HornBinderRules.under_body 3 (add hFrame E) C)
+    have hFrame3 : Derives Δ (mapped_coords% frame [old 3] (w mode depth P a b c e R S)) := of_eq (frame_rename w mode depth P a b c e R S (old 3)) (HornBinderRules.under_body 3 (add hFrame E) C)
     have hL3 : Derives Δ (SyntaxMixedImageCodeSyntax.termList (old 3 w) (old 3 k) (old 3 a) (old 3 b) (old 3 n)) := of_eq (by simp only [SyntaxMixedImageCodeSyntax.termList_rename]) (HornBinderRules.under_body 3 (add hL E) C)
-    have hF : Derives Δ (OriginalArgumentFieldSyntax.fields (old 3 w) (old 3 mode) (old 3 depth) (old 3 P) (old 3 k) (old 3 n) (old 3 q)) := of_eq (OriginalArgumentFieldSyntax.fields_rename w mode depth P k n q (old 3)) (HornBinderRules.under_body 3 hEF C)
-    have hC : Derives Δ C := .hyp (Or.inl rfl)
+    have hF : Derives Δ (mapped_coords% OriginalArgumentFieldSyntax.fields [old 3] (w mode depth P k n q)) := of_eq (OriginalArgumentFieldSyntax.fields_rename w mode depth P k n q (old 3)) (HornBinderRules.under_body 3 hEF C)
     have hTyped := SyntaxMixedImageCodeFields.field_type (old 3 w) (old 3 k) (old 3 a) (old 3 b) (old 3 n) (slot 3 0) (slot 3 1)
       hL3 (.conjL hC) (.conjL (.conjR hC))
-    have hiff := AbstractFrameTerm.program_iff hZ3 (old 3 w) (old 3 mode) (old 3 depth) (old 3 P) (old 3 a) (old 3 b) (old 3 c) (old 3 e) (old 3 R) (old 3 S) (slot 3 1) (slot 3 2) hw3 hFrame3 hTyped
-    have hRel := OriginalArgumentFieldSyntax.fields_at (old 3 w) (old 3 mode) (old 3 depth) (old 3 P) (old 3 k) (old 3 n) (old 3 q)
+    have hiff := mapped_coords% (AbstractFrameTerm.program_iff hZ3) [old 3] (w mode depth P a b c e R S) (slot 3 1) (slot 3 2) hw3 hFrame3 hTyped
+    have hRel := mapped_coords% OriginalArgumentFieldSyntax.fields_at [old 3] (w mode depth P k n q)
       (slot 3 0) (slot 3 1) (slot 3 2) hF (.conjL hC) (.conjL (.conjR hC)) (.conjR (.conjR hC))
     exact .impE (.conjL hiff) hRel
   · assume_object E : ArgumentProgramFieldSyntax.fields w R S k n q with_fact hEF
-    assume_object [3] C : (Formula.mem (slot 3 0) (old 3 k)).conj
-      ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj
-        (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
-      in_context Δ := (raisedContext 3 (Context.add E Γ))
+    assume_object [3] C in_context Δ with_fact hC
     have hZ3 := HornBinderRules.zf_body 3 (ZFContext.add hZ E) C
     have hw3 : Derives Δ (omega (old 3 w)) := of_eq (by simp only [omega_rename]) (HornBinderRules.under_body 3 (add hw E) C)
-    have hFrame3 : Derives Δ (frame (old 3 w) (old 3 mode) (old 3 depth) (old 3 P) (old 3 a) (old 3 b) (old 3 c) (old 3 e) (old 3 R) (old 3 S)) := of_eq (frame_rename w mode depth P a b c e R S (old 3)) (HornBinderRules.under_body 3 (add hFrame E) C)
+    have hFrame3 : Derives Δ (mapped_coords% frame [old 3] (w mode depth P a b c e R S)) := of_eq (frame_rename w mode depth P a b c e R S (old 3)) (HornBinderRules.under_body 3 (add hFrame E) C)
     have hL3 : Derives Δ (SyntaxMixedImageCodeSyntax.termList (old 3 w) (old 3 k) (old 3 a) (old 3 b) (old 3 n)) := of_eq (by simp only [SyntaxMixedImageCodeSyntax.termList_rename]) (HornBinderRules.under_body 3 (add hL E) C)
     have hF : Derives Δ (ArgumentProgramFieldSyntax.fields (old 3 w) (old 3 R) (old 3 S) (old 3 k) (old 3 n) (old 3 q)) := of_eq (ArgumentProgramFieldSyntax.fields_rename w R S k n q (old 3)) (HornBinderRules.under_body 3 hEF C)
-    have hC : Derives Δ C := .hyp (Or.inl rfl)
     have hTyped := SyntaxMixedImageCodeFields.field_type (old 3 w) (old 3 k) (old 3 a) (old 3 b) (old 3 n) (slot 3 0) (slot 3 1)
       hL3 (.conjL hC) (.conjL (.conjR hC))
-    have hiff := AbstractFrameTerm.program_iff hZ3 (old 3 w) (old 3 mode) (old 3 depth) (old 3 P) (old 3 a) (old 3 b) (old 3 c) (old 3 e) (old 3 R) (old 3 S) (slot 3 1) (slot 3 2) hw3 hFrame3 hTyped
+    have hiff := mapped_coords% (AbstractFrameTerm.program_iff hZ3) [old 3] (w mode depth P a b c e R S) (slot 3 1) (slot 3 2) hw3 hFrame3 hTyped
     have hRel := ArgumentProgramFieldSyntax.fields_at (old 3 w) (old 3 R) (old 3 S) (old 3 k) (old 3 n) (old 3 q)
       (slot 3 0) (slot 3 1) (slot 3 2) hF (.conjL hC) (.conjL (.conjR hC)) (.conjR (.conjR hC))
     exact .impE (.conjR hiff) hRel

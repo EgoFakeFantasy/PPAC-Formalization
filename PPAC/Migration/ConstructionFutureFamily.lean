@@ -148,8 +148,7 @@ certify_project_model cutAt {m} (retained S i C) ↔ CutAt
 def supAt {m : Nat} (V GV e A Cuts i F : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Cuts.succ i.succ 0)) (ConstructionIntermediate.sup V.succ GV.succ e.succ A.succ 0 F.succ)))
 
-certify_project_model supAt {m} (V GV e A Cuts i F) ↔ SupAt
-  using [source_encoding, source_edge, ConstructionIntermediate.sup]
+infer_project_contract supAt {m} (V GV e A Cuts i F) ↔ SupAt
 
 def multiplication {m : Nat} (D GV G : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ConstructionProbeLetters.representatives D.succ D.succ 0) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo G.succ 0 D.succ)) (ConstructionConservativeHull.productGraph D.succ GV.succ G.succ))))
@@ -161,8 +160,7 @@ certify_project_model multiplication {m} (D GV G) ↔ Multiplication
 def mulAt {m : Nat} (GV Domains i G : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ i.succ 0)) (multiplication 0 GV.succ G.succ)))
 
-certify_project_model mulAt {m} (GV Domains i G) ↔ MulAt
-  using [source_encoding, source_edge, multiplication]
+infer_project_contract mulAt {m} (GV Domains i G) ↔ MulAt
 
 def Cuts (I retained S Cuts : M.Carrier .set) : Prop := FunctionOn I Cuts ∧ ∀ i x,
   PureKuratowski.PairMember M i x Cuts ↔ (Project.FirstOrderSemantics.reduct M).mem i I ∧ CutAt retained S i x

@@ -10,11 +10,9 @@ open YesMetaZFC.Automation
 
 theorem atOne_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w p y : Fin m)
     (hw : Derives Γ (omega w)) (hp : Derives Γ (.mem p w)) (ho : Derives Γ (atOne w p y)) : Derives Γ (below y p) := by
-  obtain_object B := (SyntaxNumeralSyntax.numeral 1 (Fin.last m)).conj (RawCodeFieldSyntax.field w.castSucc p.castSucc (Fin.last m) y.castSucc)
-    from ho in Δ : Γ
+  obtain_object hB : B from ho in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hi := SyntaxNumerals.range hZ1 1 w.castSucc (Fin.last m) hw1 (.conjL hB)
   have hb := RawCodeFieldBounds.bound hZ1 _ _ _ _ hw1 (under hp B) hi (.conjR hB)
   exact of_eq (below_rename y p Fin.castSucc).symm hb

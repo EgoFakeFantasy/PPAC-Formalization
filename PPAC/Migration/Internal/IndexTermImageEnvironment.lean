@@ -45,13 +45,13 @@ theorem realization_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   apply Derives.exE hf
   have hZ1 := ZFContext.under hZ F
   move_facts (under · F) with [he => he1 : environment_rename, hs => hs1 : SyntaxMapCodeSyntax.encoded_rename]
-  have hg := IndexTermImageCodeTyping.at_graph hZ1 false w.castSucc J.castSucc S.castSucc b.castSucc c.castSucc d.castSucc s.castSucc (.conjR he1) hs1
-  let G := (SyntaxVariableImageSyntax.mapped false w.castSucc.castSucc s.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1))).conj
+  have hg := raised_coords% (IndexTermImageCodeTyping.at_graph hZ1 false) 1 (w J S b c d s) (.conjR he1) hs1
+  let G := (raised_coords% (SyntaxVariableImageSyntax.mapped false) 2 (w s b c d) (Fin.last (m+1))).conj
     (SyntaxMixedImageCodeSyntax.encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc S.castSucc.castSucc)
   let Ξ := Context.add G (Context.image Formula.raise Δ)
   apply Derives.exE hg
   have hF : Derives Δ F := .hyp (Or.inl rfl)
-  have hF2 : Derives Ξ ((SyntaxVariableImageSyntax.mapped true w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc).conj
+  have hF2 : Derives Ξ ((raised_coords% (SyntaxVariableImageSyntax.mapped true) 2 (w r a c d) (Fin.last m).castSucc).conj
     (SyntaxMixedImageCodeSyntax.encoded w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc)) :=
     of_eq (by simp only [F, Formula.raise, Formula.rename, SyntaxVariableImageSyntax.mapped_rename, SyntaxMixedImageCodeSyntax.encoded_rename]) (under hF G)
   have hG : Derives Ξ G := .hyp (Or.inl rfl)

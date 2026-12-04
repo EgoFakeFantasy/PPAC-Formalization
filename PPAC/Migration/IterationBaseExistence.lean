@@ -42,7 +42,6 @@ theorem exists_base {m} {Γ : Context m} (z a : Fin m)
   have hW : Derives Γw W := .hyp (Or.inl rfl)
   have hw := IterationBase.from_singleton (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2))
     z.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc heW hzW hW
-  have hr := intro_track (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc
+  close_raised [existsTrack_rename] from intro_track (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc
     z.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc hw
-  simpa only [Formula.raise, existsTrack_rename] using hr
 end PPAC.Migration.IterationBaseExistence

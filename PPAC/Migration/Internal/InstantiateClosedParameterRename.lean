@@ -22,11 +22,10 @@ theorem from_free_branch {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w U 
     .conjI (.conjL (.conjL (.conjL (.conjR hU1)))) (.conjL (.conjL (.conjL hV1)))
   have ht := SyntaxTermSyntax.intro_term false w.castSucc c.castSucc e.castSucc P.castSucc (Fin.last m)
     (.conjI hcontexts (.conjL hB)) (.conjR hB)
-  have hr := AbstractBinderRename.free_at hZ1 w.castSucc U.castSucc V.castSucc c.castSucc e.castSucc C.castSucc P.castSucc q.castSucc (Fin.last m)
+  have hr := raised_coords% (AbstractBinderRename.free_at hZ1) 1 (w U V c e C P q) (Fin.last m)
     hw1 hU1 hV1 ht (.conjR hB)
   have he := AbstractBinderRename.code_iff_equal hZ1 false w.castSucc (Fin.last m) P.castSucc q.castSucc hw1 (.conjR hB)
-  have ho := SyntaxTypeLocalTransfer.iff_trans hr he
-  exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, SyntaxRenameTermSyntax.renamed_rename]) ho
+  close_raised [Formula.iff, Formula.rename, SyntaxRenameTermSyntax.renamed_rename] using SyntaxTypeLocalTransfer.iff_trans hr he
 
 theorem closed_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w U V c e C P q : Fin m)
     (hw : Derives Γ (omega w)) (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U))

@@ -44,12 +44,10 @@ theorem matrix_forward {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.E
     (hm : Derives Γ (ProofTreeTracedStep.matrix test (ObjectProofTree.branch (shape kind) root) w r env)) :
     Derives Γ (ProofTreeRootSyntax.normalized test w code conclusion) := by
   let s := shape kind
-  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (graph (ObjectProofTree.payload s) w.castSucc (fun i => (env i).castSucc) (Fin.last m))
-    from (HornExprExistence.exists_value hZ (ObjectProofTree.payload s) w env hw hn) in Δ : Γ
+  obtain_object hB : B from (HornExprExistence.exists_value hZ (ObjectProofTree.payload s) w env hw hn) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hr => hr1 : SyntaxNodeSyntax.constructor_rename, hm => hm1 : ProofTreeTracedStep.matrix_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho : Derives Δ (ProofTreeRootSyntax.normalized test w.castSucc code.castSucc conclusion.castSucc) := by
     cases root
     · have hc := Derives.impE (.conjL (ProofTreeBranchHead.node_iff hZ1 s w.castSucc r.castSucc (Fin.last m) (fun i => (env i).castSucc) hw1 hn1 (.conjR hB))) (.conjL hm1)

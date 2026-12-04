@@ -52,27 +52,22 @@ def Index (T J r bottom S index : M.Carrier .set) : Prop :=
 def atStage {m : Nat} (S i x : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge S.succ i.succ 0)) (.mem (.bound x.succ) (.bound 0))))
 
-certify_project_model atStage {m} (S i x) ↔ At
-  using [source_encoding, source_edge]
+infer_project_contract atStage {m} (S i x) ↔ At
 
 def cover {m : Nat} (J r i j : Fin m) : Project.Formula 1 m :=
     project_from Cover {m} (J r i j) atom_rules []
 
-certify_project_model cover {m} (J r i j) ↔ Cover
-  using [source_encoding, source_edge]
+infer_project_contract cover {m} (J r i j) ↔ Cover
 
 def timeline {m : Nat} (T J r bottom S : Fin m) : Project.Formula 1 m :=
     project_from Timeline {m} (T J r bottom S) atom_rules [
     IsSetCodedWellOrder ↦ (Project.Formula.isSetCodedWellOrder PureKuratowskiProject.convention (.bound coord[1]) (.bound coord[0])),
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
-    At ↦ (model_args% atStage),
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
+    At ↦ (model_args% atStage)]
 
 def newAt {m : Nat} (J r S i x : Fin m) : Project.Formula 1 m :=
   (.conj (.mem (.bound i) (.bound J)) (.existsE (.conj (cover J.succ r.succ i.succ 0) (.conj (atStage S.succ 0 x.succ) (.neg (atStage S.succ i.succ x.succ))))))
 
-certify_project_model newAt {m} (J r S i x) ↔ NewAt
-  using [cover, atStage]
+infer_project_contract newAt {m} (J r S i x) ↔ NewAt
 
 def value {m : Nat} (J r bottom S x i : Fin m) : Project.Formula 1 m :=
   (.disj (.conj (atStage S bottom x) (Project.Formula.extensionalEq (.bound i) (.bound bottom))) (.conj (.neg (atStage S bottom x)) (newAt J r S i x)))

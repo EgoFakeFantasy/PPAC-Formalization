@@ -23,9 +23,7 @@ set_option maxRecDepth 8192
 def Row (n Coord z f : M.Carrier .set) : Prop := ∀ i c,
   PureKuratowski.PairMember M i c f ↔ (Project.FirstOrderSemantics.reduct M).mem i n ∧ Product Coord i z c
 
-project_model row {m} (n Coord z f) ↔ Row
-  atom_rules []
-  using [object_iff, source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product]
+infer_project_model row {m} (n Coord z f) ↔ Row
 
 theorem exists_row (hM : FirstOrder.Theory.Models M nativeZF)
     {n L J R Coord z : M.Carrier .set} (hJ : Representatives n L J) (hCoord : MapsTo J R Coord)
@@ -65,13 +63,8 @@ def CoordinateEval (hM : FirstOrder.Theory.Models M nativeZF)
     (w n R op Id seed Coord z y : M.Carrier .set) : Prop := ∃ f q,
   MapsTo n R f ∧ Row n Coord z f ∧ PureKuratowski.Code M q f seed ∧ Eval hM w R R R op Id Id q y
 
-project_model coordinateEval {m} (w n R op Id seed Coord z y) ↔ CoordinateEval hM
-  atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0])),
-    Eval ↦ (model_args% ConstructionProbeHomEvaluationSyntax.eval)]
-  using [source_encoding, project_source_rule ForcingSupportSize.mapsTo, row, kuratowski_code,
-    ConstructionProbeHomEvaluationSyntax.eval]
+infer_project_model coordinateEval {m} (w n R op Id seed Coord z y) ↔ CoordinateEval hM
+  atom_rules [Eval ↦ (model_args% ConstructionProbeHomEvaluationSyntax.eval)]
 
 theorem coordinateEval_total (hM : FirstOrder.Theory.Models M nativeZF)
     {w n L R J K op Id seed Coord z : M.Carrier .set}

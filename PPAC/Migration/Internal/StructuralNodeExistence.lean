@@ -20,6 +20,5 @@ theorem exists_raw {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w tag payl
     simpa only [Q, Formula.raise, Formula.rename, GodelPairSyntax.code_rename] using under hQ N
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   have hr := intro_raw _ _ _ _ _ (.conjR hQ2) (.conjR hN)
-  have hout := intro_existsRaw _ _ _ _ (.conjL hN) hr
-  simpa only [Formula.raise, existsRaw_rename] using hout
+  close_raised [existsRaw_rename] from intro_existsRaw _ _ _ _ (.conjL hN) hr
 end PPAC.Migration.Internal.StructuralNodeExistence

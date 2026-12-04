@@ -32,8 +32,8 @@ theorem point_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c 
     have hi2 : Derives Δ (successor i.castSucc.castSucc (Fin.last m).castSucc) := of_eq (successor_rename i.castSucc (Fin.last m) Fin.castSucc) (under (.conjR hK) Q)
     have hQ : Derives Δ Q := .hyp (Or.inl rfl)
     have hv := intro_shifted f.castSucc.castSucc a.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc hk2 hi2 hQ
-    have hval : Derives Δ (value f.castSucc.castSucc a.castSucc.castSucc z.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))) := .disjR hv
-    have ho : Derives Δ (.ex (value f.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc i.castSucc.castSucc.castSucc (Fin.last (m+2)))) := by
+    have hval : Derives Δ (raised_coords% value 2 (f a z i) (Fin.last (m+1))) := .disjR hv
+    have ho : Derives Δ (.ex (raised_coords% value 3 (f a z i) (Fin.last (m+2)))) := by
       apply Derives.exI (Fin.last (m+1))
       exact of_eq (by simp only [Formula.instantiate, value_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hval
     exact of_eq (by simp only [Formula.raise, Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]) ho

@@ -276,8 +276,7 @@ theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
       (fun nu r h => (hp a nu).mp (ir nu r h))
       (fun nu r h => (hp nu a).mp (isw nu r h))
     obtain ⟨output,hs⟩ := ForcingAtomicStep.equation_exists hM R params P g a b
-    obtain ⟨key,hkey⟩ := KuratowskiZF.exists_code hM a b
-    obtain ⟨edge,hedge⟩ := KuratowskiZF.exists_code hM key output
+    obtain_pair_codes hM [key hkey := a b, edge hedge := key output]
     obtain ⟨extended,hext⟩ := SetTheory.KP.exists_insert
       (SetTheory.ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) g edge
     have he := lookup_insert hkey (ForcingEvaluation.insert_edge hedge hext)

@@ -28,7 +28,7 @@ theorem instantiate_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bou
     move_facts (under · P) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename, he => he1]
     have hP : Derives Δ P := .hyp (Or.inl rfl)
     have hm := SyntaxNumerals.less hZ1 entry.index bound.length entry.index_lt_length (Fin.last m) a.castSucc (.conjL hP) ha1
-    have hold := SyntaxTopCodedEnvironmentFields.instantiate_bound hZ1 w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc R.castSucc S.castSucc i.castSucc (Fin.last m) q.castSucc hw1 he1 hm (.conjR hP)
+    have hold := raised_coords% (SyntaxTopCodedEnvironmentFields.instantiate_bound hZ1) 1 (w a b A t R S i) (Fin.last m) q.castSucc hw1 he1 hm (.conjR hP)
     have hquote := OriginalQuotationVariableFields.variable_iff hZ1 true entry.index w.castSucc (Fin.last m) q.castSucc hw1 (.conjL hP)
     have ho := SyntaxTypeLocalTransfer.iff_trans hold (.conjI (.conjR hquote) (.conjL hquote))
     exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, StructuralListFieldSyntax.field_rename, PureQuotationSyntax.term_rename] <;> rfl) ho
@@ -54,13 +54,12 @@ theorem abstract_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound 
       (PureQuotationSyntax.term ((NativeTopQuotationIndices.abstractBound : Mapping bound (YesMetaZFC.SetTheory.SetSort.set :: bound) free) entry) w q)) := by
   have hm := SyntaxNumerals.less hZ entry.index bound.length entry.index_lt_length i a hi ha
   have hex := InsertExistence.exists_insert i i (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union
-  obtain_object P := successor (Fin.last m) i.castSucc from hex in Δ : Γ
+  obtain_object hP : P from hex in Δ : Γ
   have hZ1 := ZFContext.under hZ P
   move_facts (under · P) with [hw => hw1, he => he1, hi => hi1 : SyntaxNumeralSyntax.numeral_rename]
   have hm1 : Derives Δ (.mem i.castSucc a.castSucc) := under hm P
-  have hP : Derives Δ P := .hyp (Or.inl rfl)
   have hj := SyntaxNumeralSyntax.intro_succ entry.index (Fin.last m) i.castSucc hi1 hP
-  have hold := SyntaxTopCodedEnvironmentFields.abstract_bound hZ1 w.castSucc a.castSucc b.castSucc A.castSucc B.castSucc R.castSucc S.castSucc i.castSucc (Fin.last m) q.castSucc he1 hm1 hP
+  have hold := raised_coords% (SyntaxTopCodedEnvironmentFields.abstract_bound hZ1) 1 (w a b A B R S i) (Fin.last m) q.castSucc he1 hm1 hP
   have hquote := OriginalQuotationVariableFields.variable_iff hZ1 true (entry.index+1) w.castSucc (Fin.last m) q.castSucc hw1 hj
   have ho := SyntaxTypeLocalTransfer.iff_trans hold (.conjI (.conjR hquote) (.conjL hquote))
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, StructuralListFieldSyntax.field_rename, PureQuotationSyntax.term_rename] <;> rfl) ho
@@ -85,7 +84,7 @@ theorem abstract_free {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound f
     move_facts (under · P) with [hw => hw1, hb => hb1 : SyntaxNumeralSyntax.numeral_rename, he => he1]
     have hP : Derives Δ P := .hyp (Or.inl rfl)
     have hm := SyntaxNumerals.less hZ1 entry.index free.length entry.index_lt_length (Fin.last m) b.castSucc (.conjL hP) hb1
-    have hold := SyntaxTopCodedEnvironmentFields.abstract_free hZ1 w.castSucc a.castSucc b.castSucc A.castSucc B.castSucc R.castSucc S.castSucc i.castSucc (Fin.last m) q.castSucc hw1 he1 hm (.conjR hP)
+    have hold := raised_coords% (SyntaxTopCodedEnvironmentFields.abstract_free hZ1) 1 (w a b A B R S i) (Fin.last m) q.castSucc hw1 he1 hm (.conjR hP)
     have hquote := OriginalQuotationVariableFields.variable_iff hZ1 false entry.index w.castSucc (Fin.last m) q.castSucc hw1 (.conjL hP)
     have ho := SyntaxTypeLocalTransfer.iff_trans hold (.conjI (.conjR hquote) (.conjL hquote))
     exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, StructuralListFieldSyntax.field_rename, PureQuotationSyntax.term_rename] <;> rfl) ho

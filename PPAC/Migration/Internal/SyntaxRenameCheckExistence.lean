@@ -17,12 +17,10 @@ theorem intro_exists {m} {Γ : Context m} (advance : Bool) (w x r s a b c d q : 
 theorem from_child_exists {m} {Γ : Context m} (w x r s a b c d u v l : Fin m)
     (hl : Derives Γ (SyntaxMapLiftSyntax.codedLift w a c r u v l))
     (he : Derives Γ (existsOutput w l s u b v d x)) : Derives Γ (existsCheck true w x r s a b c d) := by
-  obtain_object Q := SyntaxRenameJudgmentSyntax.renamed w.castSucc l.castSucc s.castSucc u.castSucc b.castSucc v.castSucc d.castSucc x.castSucc (Fin.last m)
-    from he in Δ : Γ
-  have hl1 : Derives Δ (SyntaxMapLiftSyntax.codedLift w.castSucc a.castSucc c.castSucc r.castSucc u.castSucc v.castSucc l.castSucc) :=
-    of_eq (SyntaxMapLiftSyntax.codedLift_rename w a c r u v l Fin.castSucc) (under hl Q)
-  have hr := SyntaxRenameAdvancedKnown.intro_advanced w.castSucc x.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m) u.castSucc v.castSucc l.castSucc hl1 (.hyp (Or.inl rfl))
-  have ho := intro_exists true w.castSucc x.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m) hr
+  obtain_object Q from he in Δ : Γ
+  carry_facts Δ via (under · Q) with [hl ⇒ hl1 := (SyntaxMapLiftSyntax.codedLift_rename w a c r u v l Fin.castSucc)]
+  have hr := raised_coords% SyntaxRenameAdvancedKnown.intro_advanced 1 (w x r s a b c d) (Fin.last m) u.castSucc v.castSucc l.castSucc hl1 (.hyp (Or.inl rfl))
+  have ho := raised_coords% (intro_exists true) 1 (w x r s a b c d) (Fin.last m) hr
   exact of_eq (existsCheck_rename true w x r s a b c d Fin.castSucc).symm ho
 
 theorem at_lift_property {m} {Γ : Context m} (w x r s a b c d u v l : Fin m)
@@ -48,15 +46,14 @@ theorem exists_at_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ad
     obtain_object V := successor (Fin.last (m+1)) c.castSucc.castSucc from heV in Δ : Ξ
     have hZ2 := ZFContext.under hZ1 V
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw U) V)
-    have hr2 : Derives Δ (mapCode w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc r.castSucc.castSucc) := of_eq (by simp only [Formula.raise, mapCode_rename]) (under (under hr U) V)
+    have hr2 : Derives Δ (raised_coords% mapCode 2 (w a c r)) := of_eq (by simp only [Formula.raise, mapCode_rename]) (under (under hr U) V)
     have hU : Derives Ξ U := .hyp (Or.inl rfl)
     have hu2 : Derives Δ (successor (Fin.last m).castSucc a.castSucc.castSucc) := of_eq (successor_rename _ _ Fin.castSucc) (under (Derives.conjL hU) V)
-    have heL := SyntaxMapLift.exists_code hZ2 w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hw2 hr2 hu2 (.hyp (Or.inl rfl))
-    obtain_object L := SyntaxMapLiftSyntax.codedLift w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2))
-      from heL in Θ : Δ
+    have heL := raised_coords% (SyntaxMapLift.exists_code hZ2) 2 (w a c r) (Fin.last m).castSucc (Fin.last (m+1)) hw2 hr2 hu2 (.hyp (Or.inl rfl))
+    obtain_object L from heL in Θ : Δ
     have hp3 : Derives Θ (property w.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, property_rename]) (under (under (under hp U) V) L)
-    have hs3 : Derives Θ (mapCode w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, mapCode_rename]) (under (under (under hs U) V) L)
+    have hs3 : Derives Θ (raised_coords% mapCode 3 (w b d s)) := of_eq (by simp only [Formula.raise, mapCode_rename]) (under (under (under hs U) V) L)
     have hc3 : Derives Θ (FormulaCodeSyntax.formulaCode w.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc b.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) (under (under (Derives.conjR hU) V) L)
-    have ho := at_lift_property w.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hp3 (.hyp (Or.inl rfl)) hc3 hs3
+    have ho := raised_coords% at_lift_property 3 (w x r s a b c d) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hp3 (.hyp (Or.inl rfl)) hc3 hs3
     exact of_eq (by simp only [Formula.raise, existsCheck_rename]) ho
 end PPAC.Migration.Internal.SyntaxRenameCheckExistence

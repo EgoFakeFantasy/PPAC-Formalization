@@ -37,12 +37,10 @@ theorem guarded_query_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z
     (ha : Derives Γ (PureSyntaxExprQuery.query substitutionArguments w env)) :
     Derives Γ ((OriginalTransformExprQuery.query substitutionTransform w env).iff
       (FreeSubstProgramSyntax.executed w z (env 2) (env 0) (env 3) (env 5) (env 1))) := by
-  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 3 (Fin.last m))
-    from (SyntaxNumerals.exists_numeral hZ 3 w hw) in Δ : Γ
+  obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ 3 w hw) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename,
     hf => hf1 : PureSyntaxExprQuery.query_rename, ha => ha1 : PureSyntaxExprQuery.query_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hout := guarded_query_at_mode hZ1 w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc) hw1 hn1 hz1 (.conjR hB) hf1 ha1
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, OriginalTransformExprQuery.query_rename, FreeSubstProgramSyntax.executed_rename]) hout
 

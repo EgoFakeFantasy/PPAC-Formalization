@@ -15,10 +15,9 @@ theorem base {m} {Γ : Context m} (ρ : Fin 2 → Fin m) : Derives Γ (OmegaIndu
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 2 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) : Derives Γ (OmegaInductionSyntax.step StrictLookupSink.matrix ρ (ρ 0)) := by
   simp only [OmegaInductionSyntax.step, StrictLookupSink.matrix_pred, paramsUp]
-  assume_object [2] M : Formula.mem (Fin.last m).castSucc (ρ 0).castSucc.castSucc
-  assume_object I : property (ρ 0).castSucc.castSucc (ρ 1).castSucc.castSucc (Fin.last m).castSucc
-  assume_object S : successor (Fin.last (m+1)) (Fin.last m).castSucc
-    in_context Δ := (Context.add I (Context.add M (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [2] M
+  assume_object I
+  assume_object S in_context Δ
   have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) M) I) S
   have hw2 : Derives Δ (omega (ρ 0).castSucc.castSucc) := by
     simpa only [Formula.raise, omega_rename] using add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)) M) I) S

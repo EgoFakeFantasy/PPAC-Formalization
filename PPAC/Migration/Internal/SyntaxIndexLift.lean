@@ -34,9 +34,9 @@ theorem exists_lift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c u
   have hs := RelationGraph.sequence SyntaxIndexLiftSyntax.matrix _ _ _ _ hG hb1
   have huNat := OmegaStructureAlgebra.successor_member _ _ _ (ZFContext.arithmetic hZ1).base.extensionality hw1 (.conjL (.conjL hm1)) hu1
   have hvNat := OmegaStructureAlgebra.successor_member _ _ _ (ZFContext.arithmetic hZ1).base.extensionality hw1 (.conjR (.conjL hm1)) hv1
-  have hL : Derives Δ (lifted w.castSucc r.castSucc a.castSucc c.castSucc u.castSucc v.castSucc (Fin.last m)) :=
+  have hL : Derives Δ (raised_coords% lifted 1 (w r a c u v) (Fin.last m)) :=
     .conjI hm1 (.conjI hu1 (.conjI hv1 (.conjI (.conjI (.conjI huNat hvNat) hs) (.conjR hG))))
-  have ho : Derives Δ (existsLift w.castSucc r.castSucc a.castSucc c.castSucc u.castSucc v.castSucc) := by
+  have ho : Derives Δ (raised_coords% existsLift 1 (w r a c u v)) := by
     apply Derives.exI (Fin.last m)
     simpa only [Formula.instantiate, lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hL
   simpa only [Formula.raise, existsLift_rename] using ho

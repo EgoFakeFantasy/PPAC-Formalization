@@ -12,8 +12,7 @@ theorem zero_value {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w 
   have hy := NaturalAdditionCore.exists_sum hA w a z hc hw ha hzW
   obtain_object [change] Y := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc a.castSucc z.castSucc (Fin.last m))
     from hy in Ξ : Γ
-  have hzY : Derives Ξ (empty z.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using under hz Y
+  carry_facts Ξ via (under · Y) with [hz ⇒ hzY normalize [Formula.raise, empty_rename]]
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have heq := NaturalRecursionLaws.evaluation_zero NaturalSuccessorStep.matrix (params w.castSucc) w.castSucc a.castSucc z.castSucc (Fin.last m) hzY (.conjR hY)
   simpa only [Formula.raise, sum_rename] using output_subst w.castSucc a.castSucc z.castSucc (Fin.last m) a.castSucc heq (.conjR hY)

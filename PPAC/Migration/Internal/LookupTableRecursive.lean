@@ -48,13 +48,11 @@ theorem recursive_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y
     let Ξ := Context.add N Γ
     have hn : Derives Ξ N := .hyp (Or.inl rfl)
     have he := LookupTableEvaluationExistence.at_natural (ZFContext.add hZ N) w n (add hw N) hn
-    obtain_object V := LookupTableEvaluationSyntax.evaluation w.castSucc n.castSucc (Fin.last m) from he in Δ : Ξ
+    obtain_object hV : V from he in Δ : Ξ
     have hZ1 := ZFContext.under (ZFContext.add hZ N) V
     have hw1 := of_eq (omega_rename w Fin.castSucc) (under (add hw N) V)
-    have hV : Derives Δ V := .hyp (Or.inl rfl)
-    have ht := at_value hZ1 w.castSucc
+    close_raised [Formula.iff, Formula.rename, executed_rename, criterion_rename] using at_value hZ1 w.castSucc
       n.castSucc i.castSucc y.castSucc (Fin.last m) hw1 (under hn V) hV
-    exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, executed_rename, criterion_rename]) ht
   · apply Derives.conjI
     · apply Derives.impI
       exact .botE (.impE (.hyp (Or.inr (Or.inl rfl))) (.conjL (.hyp (Or.inl rfl))))

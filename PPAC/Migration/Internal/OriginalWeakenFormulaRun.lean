@@ -34,26 +34,21 @@ theorem typed_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       (SyntaxWeakenFreeSyntax.weakened w a b B n q)) := by
   have ha := Derives.conjL (.conjR (FormulaCodeProperties.guards w n a b hn))
   have hb := Derives.conjR (.conjR (FormulaCodeProperties.guards w n a b hn))
-  obtain_object E0 := SyntaxIdentityMapSyntax.identityCode (old 1 w) (old 1 a) (Fin.last m)
-    from (SyntaxIdentityCode.exists_code hZ w a hw ha) in Γ1 : Γ
+  obtain_object hI : E0 from (SyntaxIdentityCode.exists_code hZ w a hw ha) in Γ1 : Γ
   have hZ1 := ZFContext.under hZ E0
-  have hI : Derives Γ1 E0 := .hyp (Or.inl rfl)
   have hw1 : Derives Γ1 (omega (old 1 w)) := of_eq (by simp only [Formula.raise, omega_rename, old]) (under hw E0)
   have hm1 : Derives Γ1 (SyntaxNumeralSyntax.numeral 0 (old 1 mode)) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename, old]) (under hm E0)
   have hd1 : Derives Γ1 (OriginalTermTraceSyntax.metadata (old 1 w) (old 1 depth) (old 1 P)) := of_eq (by simp only [Formula.raise, OriginalTermTraceSyntax.metadata_rename, old]) (under hd E0)
   have hn1 : Derives Γ1 (FormulaCodeSyntax.formulaCode (old 1 w) (old 1 n) (old 1 a) (old 1 b)) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename, old]) (under hn E0)
   have hB1 : Derives Γ1 (successor (old 1 B) (old 1 b)) := of_eq (by simp only [Formula.raise, successor_rename, old]) (under hB E0)
   have hb1 : Derives Γ1 (Formula.mem (old 1 b) (old 1 w)) := of_eq (by simp only [Formula.raise, Formula.rename, old]) (under hb E0)
-  obtain_object E1 := SyntaxFreeShiftSyntax.shiftCode (old 2 w) (old 2 b) (old 2 B) (Fin.last (m+1))
-    from (SyntaxFreeShiftCode.exists_code hZ1 (old 1 w) (old 1 b) (old 1 B) hw1 hb1 hB1) in Γ2 : Γ1
+  obtain_object hJ : E1 from (SyntaxFreeShiftCode.exists_code hZ1 (old 1 w) (old 1 b) (old 1 B) hw1 hb1 hB1) in Γ2 : Γ1
   have hZ2 := ZFContext.under hZ1 E1
-  have hJ : Derives Γ2 E1 := .hyp (Or.inl rfl)
-  have hI2 : Derives Γ2 (SyntaxIdentityMapSyntax.identityCode (old 2 w) (old 2 a) (Fin.last m).castSucc) :=
-    of_eq (by simp only [E0, Formula.raise, SyntaxIdentityMapSyntax.identityCode_rename, old]) (under hI E1)
-  have hw2 : Derives Γ2 (omega (old 2 w)) := of_eq (by simp only [Formula.raise, omega_rename, old]) (under hw1 E1)
-  have hm2 : Derives Γ2 (SyntaxNumeralSyntax.numeral 0 (old 2 mode)) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename, old]) (under hm1 E1)
-  have hd2 : Derives Γ2 (OriginalTermTraceSyntax.metadata (old 2 w) (old 2 depth) (old 2 P)) := of_eq (by simp only [Formula.raise, OriginalTermTraceSyntax.metadata_rename, old]) (under hd1 E1)
-  have hn2 : Derives Γ2 (FormulaCodeSyntax.formulaCode (old 2 w) (old 2 n) (old 2 a) (old 2 b)) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename, old]) (under hn1 E1)
+  carry_facts Γ2 via (under · E1) with [hI ⇒ hI2 normalize [E0, Formula.raise, SyntaxIdentityMapSyntax.identityCode_rename, old] ,
+    hw1 ⇒ hw2 normalize [Formula.raise, omega_rename, old] ,
+    hm1 ⇒ hm2 normalize [Formula.raise, SyntaxNumeralSyntax.numeral_rename, old] ,
+    hd1 ⇒ hd2 normalize [Formula.raise, OriginalTermTraceSyntax.metadata_rename, old] ,
+    hn1 ⇒ hn2 normalize [Formula.raise, FormulaCodeSyntax.formulaCode_rename, old]]
   let E2 := IndexTermImageCodeSyntax.environment (old 4 w) (Fin.last m).castSucc.castSucc.castSucc
     (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
     (old 4 a) (old 4 b) (old 4 a) (old 4 B)
@@ -63,15 +58,13 @@ theorem typed_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (SyntaxIdentityCode.map_code _ _ _ hI2) (SyntaxFreeShiftCode.map_code _ _ _ _ hJ))
   have hZ4 := SyntaxRenameBinders.zf_under_2 hZ2 E2
   have hE : Derives Γ4 E2 := .hyp (Or.inl rfl)
-  have hI4 : Derives Γ4 (SyntaxIdentityMapSyntax.identityCode (old 4 w) (old 4 a) (Fin.last m).castSucc.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxIdentityMapSyntax.identityCode_rename, old]) (SyntaxRenameBinders.under_2 hI2 E2)
-  have hJ4 : Derives Γ4 (SyntaxFreeShiftSyntax.shiftCode (old 4 w) (old 4 b) (old 4 B) (Fin.last (m+1)).castSucc.castSucc) :=
-    of_eq (by simp only [E1, Formula.raise, SyntaxFreeShiftSyntax.shiftCode_rename, old]) (SyntaxRenameBinders.under_2 hJ E2)
-  have hw4 : Derives Γ4 (omega (old 4 w)) := of_eq (by simp only [Formula.raise, omega_rename, old]) (SyntaxRenameBinders.under_2 hw2 E2)
-  have hm4 : Derives Γ4 (SyntaxNumeralSyntax.numeral 0 (old 4 mode)) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename, old]) (SyntaxRenameBinders.under_2 hm2 E2)
-  have hd4 : Derives Γ4 (OriginalTermTraceSyntax.metadata (old 4 w) (old 4 depth) (old 4 P)) := of_eq (by simp only [Formula.raise, OriginalTermTraceSyntax.metadata_rename, old]) (SyntaxRenameBinders.under_2 hd2 E2)
-  have hn4 : Derives Γ4 (FormulaCodeSyntax.formulaCode (old 4 w) (old 4 n) (old 4 a) (old 4 b)) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename, old]) (SyntaxRenameBinders.under_2 hn2 E2)
-  have ht := at_codes_iff hZ4 (old 4 w) (old 4 mode) (old 4 depth) (old 4 P) (old 4 a) (old 4 b) (old 4 B) (old 4 n) (old 4 q)
+  carry_facts Γ4 via (SyntaxRenameBinders.under_2 · E2) with [hI2 ⇒ hI4 normalize [Formula.raise, SyntaxIdentityMapSyntax.identityCode_rename, old] ,
+    hJ ⇒ hJ4 normalize [E1, Formula.raise, SyntaxFreeShiftSyntax.shiftCode_rename, old] ,
+    hw2 ⇒ hw4 normalize [Formula.raise, omega_rename, old] ,
+    hm2 ⇒ hm4 normalize [Formula.raise, SyntaxNumeralSyntax.numeral_rename, old] ,
+    hd2 ⇒ hd4 normalize [Formula.raise, OriginalTermTraceSyntax.metadata_rename, old] ,
+    hn2 ⇒ hn4 normalize [Formula.raise, FormulaCodeSyntax.formulaCode_rename, old]]
+  have ht := mapped_coords% (at_codes_iff hZ4) [old 4] (w mode depth P a b B n q)
     (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) hw4 hm4 hd4 hn4 hI4 hJ4 hE
   exact of_eq (by simp only [Formula.iff, Formula.rename, Formula.raise, OriginalTransformRowSyntax.run_rename, SyntaxWeakenFreeSyntax.weakened_rename, old]) ht
 

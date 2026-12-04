@@ -17,11 +17,10 @@ theorem term_free {m} {Γ : Context m} (w z c t : Fin m)
 theorem values_free {m} {Γ : Context m} (w f z c : Fin m)
     (hz : Derives Γ (empty z)) (hv : Derives Γ (SyntaxTermImageSyntax.values w f z c)) :
     Derives Γ (SyntaxFreeSubstSyntax.values w f c) := by
-  assume_object [2] E : edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] E in_context Δ
   have hz2 : Derives Δ (empty z.castSucc.castSucc) := of_eq (by simp only [Formula.raise, empty_rename]) (SyntaxRenameBinders.under_2 hz E)
-  have hv2 : Derives Δ (SyntaxTermImageSyntax.values w.castSucc.castSucc f.castSucc.castSucc z.castSucc.castSucc c.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.values_rename]) (SyntaxRenameBinders.under_2 hv E)
-  have ht := Derives.impE (SyntaxTermImageSyntax.values_at w.castSucc.castSucc f.castSucc.castSucc z.castSucc.castSucc c.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hv2) (.hyp (Or.inl rfl))
+  have hv2 : Derives Δ (raised_coords% SyntaxTermImageSyntax.values 2 (w f z c)) := of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.values_rename]) (SyntaxRenameBinders.under_2 hv E)
+  have ht := Derives.impE (raised_coords% SyntaxTermImageSyntax.values_at 2 (w f z c) (Fin.last m).castSucc (Fin.last (m+1)) hv2) (.hyp (Or.inl rfl))
   exact term_free w.castSucc.castSucc z.castSucc.castSucc c.castSucc.castSucc (Fin.last (m+1)) hz2 ht
 
 theorem graph_free {m} {Γ : Context m} (w f a z c : Fin m)
@@ -40,10 +39,8 @@ theorem list_free {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a z c L :
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w a z c L)) :
     Derives Γ (SyntaxFreeSubstSyntax.termList w a c L) := by
-  obtain_object B := SyntaxMixedImageCodeSyntax.encoded w.castSucc (Fin.last m) a.castSucc z.castSucc c.castSucc L.castSucc
-    from (SyntaxMixedImageCodeExistence.exists_graph hZ w a z c L hw hL) in Δ : Γ
+  obtain_object he : B from (SyntaxMixedImageCodeExistence.exists_graph hZ w a z c L hw hL) in Δ : Γ
   have hz1 : Derives Δ (empty z.castSucc) := of_eq (empty_rename z Fin.castSucc) (under hz B)
-  have he : Derives Δ B := .hyp (Or.inl rfl)
   exact of_eq (SyntaxFreeSubstSyntax.termList_rename w a c L Fin.castSucc).symm
     (encoded_free w.castSucc (Fin.last m) a.castSucc z.castSucc c.castSucc L.castSucc hz1 he)
 
@@ -51,8 +48,7 @@ theorem values_mixed {m} {Γ : Context m} (w f z c : Fin m)
     (hc : Derives Γ (SyntaxTermSyntax.contexts w z c))
     (hv : Derives Γ (SyntaxFreeSubstSyntax.values w f c)) :
     Derives Γ (SyntaxTermImageSyntax.values w f z c) := by
-  assume_object [2] E : edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] E in_context Δ
   have hc2 : Derives Δ (SyntaxTermSyntax.contexts w.castSucc.castSucc z.castSucc.castSucc c.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxTermSyntax.contexts_rename]) (SyntaxRenameBinders.under_2 hc E)
   have hv2 : Derives Δ (SyntaxFreeSubstSyntax.values w.castSucc.castSucc f.castSucc.castSucc c.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxFreeSubstSyntax.values_rename]) (SyntaxRenameBinders.under_2 hv E)
   have ht := Derives.impE (SyntaxFreeSubstSyntax.values_at w.castSucc.castSucc f.castSucc.castSucc c.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hv2) (.hyp (Or.inl rfl))
@@ -69,9 +65,8 @@ theorem list_mixed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a z c L 
     (hL : Derives Γ (SyntaxFreeSubstSyntax.termList w a c L)) :
     Derives Γ (SyntaxMixedImageCodeSyntax.termList w a z c L) := by
   have hzNat := OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic hZ).base.extensionality hw hz
-  obtain_object B := SyntaxFreeSubstSyntax.listBody w a c L from hL in Δ : Γ
+  obtain_object hB : B from hL in Δ : Γ
   have hz1 : Derives Δ (.mem z.castSucc w.castSucc) := under hzNat B
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hm := graph_mixed w.castSucc (Fin.last m) a.castSucc z.castSucc c.castSucc hz1 (.conjR hB)
   have ht := SyntaxMixedImageCodeFields.term_list w.castSucc (Fin.last m) a.castSucc z.castSucc c.castSucc L.castSucc (.conjI hm (.conjL hB))
   exact of_eq (SyntaxMixedImageCodeSyntax.termList_rename w a z c L Fin.castSucc).symm ht

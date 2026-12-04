@@ -116,9 +116,7 @@ theorem act_mul (hM : FirstOrder.Theory.Models M nativeZF)
   have hbax' := (hm.2.2 b a x ba ax bax hb ha hx hba hax).mpr hbax
   exact ⟨product_closed hm hb ha hba,i,x,bax,hx,hxc,hbax',hbaxf⟩
 
-project_model act {m} (D mul projection b c d) ↔ Act
-  atom_rules []
-  using [source_encoding, project_source_rule product]
+infer_project_model act {m} (D mul projection b c d) ↔ Act
 
 def actPair {m : Nat} (D mul projection p d : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0))
@@ -198,8 +196,7 @@ def actionTable {m : Nat} (D mul projection A : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.iff (ProjectSyntax.encode id (product A.succ.succ.succ 2 1 0)) (act
     D.succ.succ.succ mul.succ.succ.succ projection.succ.succ.succ 2 1 0)))))
 
-certify_project_model actionTable {m} (D mul projection A) ↔ ActionTable
-  using [object_iff, source_encoding, project_source_rule product, act]
+infer_project_contract actionTable {m} (D mul projection A) ↔ ActionTable
 
 def actionLaws {m : Nat} (mul e L A : Fin m) : Project.Formula 1 m :=
   project_from ActionLaws {m} (mul e L A) atom_rules []

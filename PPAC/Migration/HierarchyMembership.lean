@@ -51,8 +51,7 @@ theorem history_membership {m} {Γ : Context m} (hA : OrdinalRecursionContext.Ev
   apply Derives.exE (p := H) hh
   have hAH := OrdinalRecursionContext.under hA H
   move_facts (under · H) with [hsep => hsepH : closed_rename, hp => hpH : closed_rename]
-  have hdH : Derives Ξ (OrdinalRecursionDeterminism.deterministic PowerUnionSyntax.matrix Fin.elim0) := by
-    simpa only [Formula.raise, OrdinalRecursionDeterminism.deterministic_rename, empty_parameters] using under hd H
+  carry_facts Ξ via (under · H) with [hd ⇒ hdH normalize [Formula.raise, OrdinalRecursionDeterminism.deterministic_rename, empty_parameters]]
   move_facts (under · H) with [ha => haH : ordinal_rename, hf => hfH : graph_rename, hs => hsH : subset_rename]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
   have hg := OrdinalRecursionRestriction.recursor_restrict PowerUnionSyntax.matrix Fin.elim0 (Fin.last m)

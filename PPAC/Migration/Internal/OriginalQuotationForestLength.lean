@@ -29,8 +29,7 @@ theorem at_numeral {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (children :
     have hZ3 := ZFContext.under hZ2 L
     have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 L)
     have hC : Derives Δ C := .hyp (Or.inl rfl)
-    have hC3 : Derives Ξ (consState head tail w.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc) :=
-      of_eq (by simp only [C, consBody, Formula.raise, consState_rename]) (under hC L)
+    carry_facts Ξ via (under · L) with [hC ⇒ hC3 normalize [C, consBody, Formula.raise, consState_rename]]
     have hL : Derives Ξ L := .hyp (Or.inl rfl)
     have hhW := OriginalTreeQuotationProperties.tree_range hZ3 head w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc hw3 (.conjL hC3)
     have ht := ih hZ3 w.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hw3 (.conjL (.conjR hC3)) (.conjL hL)

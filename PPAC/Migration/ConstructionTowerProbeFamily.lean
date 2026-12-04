@@ -32,7 +32,6 @@ def ProbeAt (J F Roots i k p : M.Carrier .set) : Prop :=
 
 
 project_model probeAt {m} (J F Roots i k p) ↔ ProbeAt
-  atom_rules []
   using [source_encoding, source_edge, project_shape_rule isSuccessor, ConstructionTowerTransitions.before,
     project_source_rule ForcingDiagramOrder.product]
 

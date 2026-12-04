@@ -24,8 +24,7 @@ def probe {m : Nat} (projection e K i q : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ i.succ e.succ 0))
     (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ 0 q.succ)))
 
-certify_project_model probe {m} (projection e K i q) ↔ Probe
-  using [source_encoding, project_source_rule ForcingDiagramOrder.product, source_edge]
+infer_project_contract probe {m} (projection e K i q) ↔ Probe
 
 def ProbeGraph (w projection e K P : M.Carrier .set) : Prop := ∀ i q,
   PureKuratowski.PairMember M i q P ↔

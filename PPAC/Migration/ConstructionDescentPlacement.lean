@@ -269,10 +269,7 @@ model_theorem descent_comparison_placement ⟪modelWithDirectedChoice⟫
     ⟨hC,hS,hpi,hrho,hd,hc,hdP,hdR,hWithinV,hRestr,hMoveDeltaP,hMoveDeltaR,hMovedP,hMovedR,
       hTriggerP,hTriggerR,fun j hp hr => (hExact j).mp ⟨hp,hr⟩,hAgreeE,
       hDeltaPEq.symm ▸ hcAlpha,hDeltaREq.symm ▸ hcBeta⟩
-  obtain ⟨q,hq⟩ := KuratowskiZF.exists_code hM a z
-  obtain ⟨cT,hcT⟩ := KuratowskiZF.exists_code hM c t
-  obtain ⟨pP,hpP⟩ := KuratowskiZF.exists_code hM dP vP
-  obtain ⟨pR,hpR⟩ := KuratowskiZF.exists_code hM dR vR
+  obtain_pair_codes hM [q hq := a z, cT hcT := c t, pP hpP := dP vP, pR hpR := dR vR]
   exact ⟨pi,rho,q,hpi,hrho,hPiS0,hRhoS0,shared,vP,vR,dP,dR,a,z,cT,pP,pR,
     hShared,hPiS1,hRhoS1,hVP,hPiV,hVR,hRhoV,
     ⟨fP,gP,hfP,hfgP,hgP,hggP,hdP,hImageP,hMovedP⟩,

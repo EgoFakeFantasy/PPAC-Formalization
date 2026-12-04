@@ -46,8 +46,6 @@ theorem shared_intersections {D N W WN mul mulN G GN f H HN : M.Carrier .set}
   exact ⟨j,fj,oj,Oj,hj,hfj,hoj,hOj,hA.2.2.1 x y j ox oy oj hox hoy hoj hJoin,
     hC.2.2.1 fx fy fj Ox Oy Oj hOx hOy hOj (hf.2.2.1 x y j fx fy fj hfx hfy hfj hJoin)⟩
 
-project_model conditionalJoins {m} (D mul) ↔ ConditionalJoins
-  atom_rules []
-  using [source_encoding, project_source_rule ConstructionBaseMonoid.divides, joinProperty]
+infer_project_model conditionalJoins {m} (D mul) ↔ ConditionalJoins
 
 end PPAC.Migration.ConstructionProbeSharedIntersections

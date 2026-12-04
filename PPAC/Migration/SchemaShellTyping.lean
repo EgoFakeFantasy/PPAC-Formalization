@@ -103,8 +103,7 @@ private theorem term_typed {m} {Γ : Context m} (collection : Bool) (k : Fin 3) 
     (w z : Fin m) (levels : Fin 5 → Fin m) (env : Fin 3 → Fin m) (out : Fin m)
     (hf : Frame Γ collection w z levels env) (hg : Derives Γ (graph (boundExpr k.val) w env out)) :
     Derives Γ (SyntaxTermSyntax.term w (levels d) z out) := by
-  obtain_object hI : I := (Source.Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral k.val (Fin.last m))
-    from (SyntaxNumerals.exists_numeral hf.zf k.val w hf.omega) in Δ : Γ
+  obtain_object hI : I from (SyntaxNumerals.exists_numeral hf.zf k.val w hf.omega) in Δ : Γ
   have hf1 := hf.under I
   let S := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
     (graph (Expr.node (.literal k.val) []) w.castSucc.castSucc (fun j => (env j).castSucc.castSucc) (Fin.last (m+1)))
@@ -136,15 +135,13 @@ private theorem binary_typed (collection : Bool) (kind : Fin 4) (left right : Ex
     (hl : Typed collection left d) (hr : Typed collection right d) :
     Typed collection (.node (.literal (SyntaxLogicalSyntax.binaryTag kind)) [left,right]) d := by
   intro m Γ w z levels env out hf hg
-  obtain_object X := (Source.Formula.mem (Fin.last m) w.castSucc).conj (graph left w.castSucc (fun j => (env j).castSucc) (Fin.last m))
-    from (HornExprExistence.exists_value hf.zf left w env hf.omega hf.inputs) in Δ : Γ
+  obtain_object hX : X from (HornExprExistence.exists_value hf.zf left w env hf.omega hf.inputs) in Δ : Γ
   have hf1 := hf.under X
   let Y := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
     (graph right w.castSucc.castSucc (fun j => (env j).castSucc.castSucc) (Fin.last (m+1)))
   let Ξ := Context.add Y (Context.image Formula.raise Δ)
   apply Derives.exE (p := Y) (HornExprExistence.exists_value hf1.zf right w.castSucc (fun j => (env j).castSucc) hf1.omega hf1.inputs)
   have hf2 := hf1.under Y
-  have hX : Derives Δ X := .hyp (Or.inl rfl)
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have hleft : Derives Ξ (graph left w.castSucc.castSucc (fun j => (env j).castSucc.castSucc) (Fin.last m).castSucc) :=
     of_eq (graph_rename _ _ _ _ Fin.castSucc) (under (.conjR hX) Y)
@@ -171,16 +168,13 @@ private theorem binary_typed (collection : Bool) (kind : Fin 4) (left right : Ex
     · exact FormulaCodeKnownLogical.binary1_iff hf2.zf _ _ _ _ _ _ hf2.omega hc
     · exact FormulaCodeKnownLogical.binary2_iff hf2.zf _ _ _ _ _ _ hf2.omega hc
     · exact FormulaCodeKnownLogical.binary3_iff hf2.zf _ _ _ _ _ _ hf2.omega hc
-  have ht := Derives.impE (.conjR law) (.conjI (hf2.contexts d) (.conjI hlt hrt))
-  exact of_eq (by simp only [Formula.raise,FormulaCodeSyntax.formulaCode_rename]) ht
+  close_raised [FormulaCodeSyntax.formulaCode_rename] using Derives.impE (.conjR law) (.conjI (hf2.contexts d) (.conjI hlt hrt))
 
 private theorem quantified_typed (collection : Bool) (universal : Bool) (e : Expr 3) (d : Fin 4)
     (he : Typed collection e d.succ) : Typed collection (.node (.literal (SyntaxLogicalSyntax.quantifierTag universal)) [e]) d.castSucc := by
   intro m Γ w z levels env out hf hg
-  obtain_object X := (Source.Formula.mem (Fin.last m) w.castSucc).conj (graph e w.castSucc (fun j => (env j).castSucc) (Fin.last m))
-    from (HornExprExistence.exists_value hf.zf e w env hf.omega hf.inputs) in Δ : Γ
+  obtain_object hX : X from (HornExprExistence.exists_value hf.zf e w env hf.omega hf.inputs) in Δ : Γ
   have hf1 := hf.under X
-  have hX : Derives Δ X := .hyp (Or.inl rfl)
   have hg1 : Derives Δ (graph (.node (.literal (SyntaxLogicalSyntax.quantifierTag universal)) [e]) w.castSucc
       (fun j => (env j).castSucc) out.castSucc) := of_eq (graph_rename _ _ _ _ Fin.castSucc) (under hg X)
   have hc : Derives Δ (SyntaxNodeSyntax.constructor 1 (SyntaxLogicalSyntax.quantifierTag universal) w.castSucc (fun _ => Fin.last m) out.castSucc) :=
@@ -246,9 +240,8 @@ private theorem member_typed (collection : Bool) (i j : Fin 3) (d : Fin 5) (hi :
 private theorem bound_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (Source.Formula.mem a w)) (hb : Derives Γ (successor b a)) :
     Derives Γ (boundLaw 0 b) := by
-  assume_object [1] Z : empty (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] Z in_context Δ with_fact hz
   have hZ1 := ZFContext.under hZ Z
-  have hz : Derives Δ Z := .hyp (Or.inl rfl)
   move_facts (under · Z) with [hw => hw1, hb => hb1 : successor_rename]
   have hiW := OmegaStructureAlgebra.zero_member w.castSucc (Fin.last m) (ZFContext.arithmetic hZ1).base.extensionality hw1 hz
   have ho := NaturalOrderBasic.ordinal hZ1 _ _ hw1 hiW
@@ -269,8 +262,7 @@ private theorem bound_up {m} {Γ : Context m} (k : Nat) (a b : Fin m)
 private theorem bound_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w a b : Fin m)
     (hw : Derives Γ (omega w)) (haW : Derives Γ (Source.Formula.mem a w))
     (ha : Derives Γ (boundLaw k a)) (hb : Derives Γ (successor b a)) : Derives Γ (boundLaw (k+1) b) := by
-  assume_object [1] N : SyntaxNumeralSyntax.numeral (k+1) (Fin.last m)
-    in_context Δ := (Context.image Formula.raise Γ) with_fact hN
+  assume_object [1] N in_context Δ with_fact hN
   let P := (SyntaxNumeralSyntax.numeral k (Fin.last (m+1))).conj (successor (Fin.last m).castSucc (Fin.last (m+1)))
   let Ξ := Context.add P (Context.image Formula.raise Δ)
   apply SyntaxNumeralSyntax.eliminate_succ k (Fin.last m) _ hN

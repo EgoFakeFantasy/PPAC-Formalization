@@ -9,13 +9,11 @@ theorem exists_value {m} {Γ : Context m} (h a b : Fin m)
     (hf : Derives Γ (functionOn h a)) (hb : Derives Γ (.mem b a)) : Derives Γ (PowerValueSyntax.valueExists h b) := by
   have hex := GraphProperties.output_exists h a b hf hb
   obtain_object [change] V := edge h.castSucc b.castSucc (Fin.last m) from hex in Γv : Γ
-  have hpV : Derives Γv (Source.SetLanguage.powerSet.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hp V
+  carry_facts Γv via (under · V) with [hp ⇒ hpV : (Source.SetLanguage.powerSet.rename Fin.elim0) by_simp [Formula.raise, closed_rename]]
   have hV : Derives Γv V := .hyp (Or.inl rfl)
   have hw := power_instance (Fin.last m) hpV
   obtain_object [change] W := powerOf (Fin.last (m+1)) (Fin.last m).castSucc from hw in Γw : Γv
-  have hVW : Derives Γw (edge h.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc) := by
-    simpa only [Formula.raise, V, edge_rename] using under hV W
+  carry_facts Γw via (under · W) with [hV ⇒ hVW normalize [Formula.raise, V, edge_rename]]
   have hW : Derives Γw W := .hyp (Or.inl rfl)
   have hv := intro_value h.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hVW hW
   have hout : Derives Γw (PowerValueSyntax.valueExists h.castSucc.castSucc b.castSucc.castSucc) := by
@@ -37,9 +35,7 @@ theorem unique_values {m} {Γ : Context m} (h a b w z : Fin m)
   change Derives Γv (.ex U) at hzV
   apply Derives.exE (p := U) hzV
   move_facts (under · U) with [heV => heU : closed_rename, hfV => hfU : functionOn_rename]
-  have hVU : Derives Ξ ((edge h.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc).conj
-      (powerOf w.castSucc.castSucc (Fin.last m).castSucc)) := by
-    simpa only [Formula.raise, V, Formula.rename, edge_rename, powerOf_rename] using under hV U
+  carry_facts Ξ via (under · U) with [hV ⇒ hVU normalize [Formula.raise, V, Formula.rename, edge_rename, powerOf_rename]]
   have hU : Derives Ξ U := .hyp (Or.inl rfl)
   have hvalues := GraphProperties.single_valued h.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc
     (Fin.last m).castSucc (Fin.last (m+1)) heU hfU (.conjL hVU) (.conjL hU)

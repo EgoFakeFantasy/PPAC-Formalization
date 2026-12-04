@@ -49,10 +49,9 @@ theorem trace_decomposition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
     apply Derives.exE (p := Q) hq
     have hZ1 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.add hZ P) Q
     have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw P) Q
-    have ht1 : Derives Δ (trace w.castSucc z.castSucc e.castSucc l.castSucc d.castSucc f.castSucc n.castSucc) := by simpa only [Formula.raise, trace_rename] using under (add ht P) Q
+    have ht1 : Derives Δ (raised_coords% trace 1 (w z e l d f n)) := by simpa only [Formula.raise, trace_rename] using under (add ht P) Q
     have hQ : Derives Δ Q := .hyp (Or.inl rfl)
-    have hout := successor_case hZ1 _ _ _ _ _ _ _ _ hw1 (.conjL hQ) (.conjR hQ) ht1
-    simpa only [Formula.raise, decomposition_rename] using hout
+    close_raised [decomposition_rename] from successor_case hZ1 _ _ _ _ _ _ _ _ hw1 (.conjL hQ) (.conjR hQ) ht1
 
 theorem valid_decomposition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (valid w n)) : Derives Γ (decomposition w n) := by
@@ -62,6 +61,5 @@ theorem valid_decomposition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
   have hZ5 : ZFContext.Evidence Δ := zf_under_five hZ V
   have hw5 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under_five hw V
   have hV : Derives Δ V := .hyp (Or.inl rfl)
-  have hout := trace_decomposition hZ5 _ _ _ _ _ _ _ hw5 hV
-  simpa only [Formula.raise, decomposition_rename] using hout
+  close_raised [decomposition_rename] from trace_decomposition hZ5 _ _ _ _ _ _ _ hw5 hV
 end PPAC.Migration.Internal.StructuralListTraceInvert

@@ -50,16 +50,13 @@ theorem stepSet_semantics {m : Nat}
   rfl
 
 
-project_model value {m} (w Q R top D mul e mark H C zero one Schedule history F J i raw) ↔ Value hM
-  atom_rules []
-  using [project_shape_rule isSuccessor, ConstructionTowerMapSucc.selectedAt]
+infer_project_model value {m} (w Q R top D mul e mark H C zero one Schedule history F J i raw) ↔ Value hM
 
 
 def graph {m : Nat} (w Q R top D mul e mark H C zero one Schedule history F J Steps Events : Fin m) : Project.Formula 1 m :=
   project_from Graph {m} (w Q R top D mul e mark H C zero one Schedule history F J Steps Events) atom_rules []
 
-certify_project_model graph {m} (w Q R top D mul e mark H C zero one Schedule history F J Steps Events) ↔ Graph hM
-  using [object_iff, source_encoding, source_edge, value]
+infer_project_contract graph {m} (w Q R top D mul e mark H C zero one Schedule history F J Steps Events) ↔ Graph hM
 
 
 /-- Uniqueness of the actual event tuple comes from existing source Picked,

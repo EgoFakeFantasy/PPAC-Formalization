@@ -14,34 +14,27 @@ theorem matrix_pred {m j} (w mode depth parameter a b c d : Fin m) (ρ : Fin m �
     MinimalPredicates.pred (matrix w mode depth parameter a b c d) ρ x = property (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ a) (ρ b) (ρ c) (ρ d) x := by
   simp only [matrix, MinimalPredicates.pred, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
+source_theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
     (w mode depth parameter a b c d : Fin m)
-    (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral modeIndex mode))
-    (hd : Derives Γ (Formula.mem depth w))
-    (hp : Derives Γ (Formula.mem parameter w))
+    ⟪smallModeArgumentRecursionInputs⟫
     (hc : Derives Γ (SyntaxTermSyntax.contexts w c d))
     (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
     : Derives Γ (BoundedInduction.progressive (matrix w mode depth parameter a b c d) id w) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, matrix_pred, paramsUp, id_eq]
   assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
-  assume_object I : earlier w.castSucc mode.castSucc depth.castSucc parameter.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m)
-    in_context Δ := (Context.add M (Context.image Formula.raise Γ))
+  assume_object I in_context Δ
   have hZ1 := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [omega_rename]) (add (add (Derives.rename Fin.castSucc hw) M) I)
   have hm1 : Derives Δ (SyntaxNumeralSyntax.numeral modeIndex mode.castSucc) := of_eq (by simp only [SyntaxNumeralSyntax.numeral_rename]) (add (add (Derives.rename Fin.castSucc hm) M) I)
   have hd1 : Derives Δ (Formula.mem depth.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (add (add (Derives.rename Fin.castSucc hd) M) I)
   have hp1 : Derives Δ (Formula.mem parameter.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (add (add (Derives.rename Fin.castSucc hp) M) I)
   have hc1 : Derives Δ (SyntaxTermSyntax.contexts w.castSucc c.castSucc d.castSucc) := of_eq (by simp only [SyntaxTermSyntax.contexts_rename]) (add (add (Derives.rename Fin.castSucc hc) M) I)
-  have hpr1 : Derives Δ (OriginalNumericTermValueSyntax.promise w.castSucc mode.castSucc depth.castSucc parameter.castSucc a.castSucc b.castSucc c.castSucc d.castSucc) := of_eq (by simp only [OriginalNumericTermValueSyntax.promise_rename]) (add (add (Derives.rename Fin.castSucc hpr) M) I)
-  exact SmallModeArgumentValuePoint.property_from_earlier hZ1 modeIndex hSmall w.castSucc mode.castSucc depth.castSucc parameter.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m) hw1 hm1 hd1 hp1 hc1 hpr1 (.hyp (Or.inl rfl))
+  have hpr1 : Derives Δ (raised_coords% OriginalNumericTermValueSyntax.promise 1 (w mode depth parameter a b c d)) := of_eq (by simp only [OriginalNumericTermValueSyntax.promise_rename]) (add (add (Derives.rename Fin.castSucc hpr) M) I)
+  exact raised_coords% (SmallModeArgumentValuePoint.property_from_earlier hZ1 modeIndex hSmall) 1 (w mode depth parameter a b c d) (Fin.last m) hw1 hm1 hd1 hp1 hc1 hpr1 (.hyp (Or.inl rfl))
 
-theorem all_properties {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
+source_theorem all_properties {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
     (w mode depth parameter a b c d : Fin m)
-    (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral modeIndex mode))
-    (hd : Derives Γ (Formula.mem depth w))
-    (hp : Derives Γ (Formula.mem parameter w))
+    ⟪smallModeArgumentRecursionInputs⟫
     (hc : Derives Γ (SyntaxTermSyntax.contexts w c d))
     (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
     : Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (property w.castSucc mode.castSucc depth.castSucc parameter.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m)))) := by
@@ -50,12 +43,9 @@ theorem all_properties {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIn
     (progressive hZ modeIndex hSmall w mode depth parameter a b c d hw hm hd hp hc hpr)
   exact of_eq (by simp only [BoundedInduction.holds, matrix_pred, paramsUp, id_eq]) hh
 
-theorem at_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
+source_theorem at_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
     (w mode depth parameter a b c d n : Fin m)
-    (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral modeIndex mode))
-    (hd : Derives Γ (Formula.mem depth w))
-    (hp : Derives Γ (Formula.mem parameter w))
+    ⟪smallModeArgumentRecursionInputs⟫
     (hc : Derives Γ (SyntaxTermSyntax.contexts w c d))
     (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
     (hn : Derives Γ (.mem n w)) : Derives Γ (property w mode depth parameter a b c d n) := by
@@ -64,12 +54,9 @@ theorem at_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex 
     (Derives.allE n (all_properties hZ modeIndex hSmall w mode depth parameter a b c d hw hm hd hp hc hpr))
   exact .impE hh hn
 
-theorem actual_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
+source_theorem actual_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
     (w mode depth parameter a b c d n k : Fin m)
-    (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral modeIndex mode))
-    (hd : Derives Γ (Formula.mem depth w))
-    (hp : Derives Γ (Formula.mem parameter w))
+    ⟪smallModeArgumentRecursionInputs⟫
     (hc : Derives Γ (SyntaxTermSyntax.contexts w c d))
     (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k a b n)) : Derives Γ (fiber w mode depth parameter k c d n) :=

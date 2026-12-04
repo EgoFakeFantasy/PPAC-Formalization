@@ -9,26 +9,19 @@ theorem entry_insert_domain {m} {Γ : Context m} (e d x q : Fin m)
   let B := entryWitnesses d q
   let Γb := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply entry_elim d q _ hq
-  have hiB : Derives Γb (insert e.castSucc.castSucc d.castSucc.castSucc x.castSucc.castSucc) := by
-    simpa only [Formula.raise, insert_rename] using under_two hi B
+  carry_facts Γb via (under_two · B) with [hi ⇒ hiB normalize [Formula.raise, insert_rename]]
   have hB : Derives Γb B := .hyp (Or.inl rfl)
-  have hr := entry_intro e.castSucc.castSucc q.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+  close_raised [entryOn_rename] from entry_intro e.castSucc.castSucc q.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
     (InsertLogic.old_member _ _ _ _ hiB (.conjL hB)) (.conjR hB)
-  simpa only [Formula.raise, entryOn_rename] using hr
 
 theorem entries_insert {m} {Γ : Context m} (g e f d p x y : Fin m)
     (hf : Derives Γ (entriesOn f d)) (hg : Derives Γ (insert g f p))
     (hd : Derives Γ (insert e d x)) (hp : Derives Γ (ordered p x y)) : Derives Γ (entriesOn g e) := by
   apply Derives.allI
   let Γ' := Context.image Formula.raise Γ
-  have hf' : Derives Γ' (entriesOn f.castSucc d.castSucc) := by
-    simpa only [Formula.raise, entriesOn_rename] using Derives.rename Fin.castSucc hf
-  have hg' : Derives Γ' (insert g.castSucc f.castSucc p.castSucc) := by
-    simpa only [Formula.raise, insert_rename] using Derives.rename Fin.castSucc hg
-  have hd' : Derives Γ' (insert e.castSucc d.castSucc x.castSucc) := by
-    simpa only [Formula.raise, insert_rename] using Derives.rename Fin.castSucc hd
-  have hp' : Derives Γ' (ordered p.castSucc x.castSucc y.castSucc) := by
-    simpa only [Formula.raise, ordered_rename] using Derives.rename Fin.castSucc hp
+  carry_facts Γ' via (Derives.rename Fin.castSucc) with [hf ⇒ hf' normalize [Formula.raise, entriesOn_rename],
+    hg ⇒ hg' normalize [Formula.raise, insert_rename], hd ⇒ hd' normalize [Formula.raise, insert_rename],
+    hp ⇒ hp' normalize [Formula.raise, ordered_rename]]
   apply Derives.impI
   let M := Formula.mem (Fin.last m) g.castSucc
   have hc := InsertLogic.member_cases g.castSucc f.castSucc p.castSucc (Fin.last m) (add hg' M) (.hyp (Or.inl rfl))

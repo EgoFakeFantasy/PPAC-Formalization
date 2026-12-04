@@ -20,16 +20,16 @@ theorem reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w I J R S a b
   have hSource := SyntaxMixedFormulaRecursive.source_type hZ w R S a b c d n q hw hq
   have hCodes := IndexTermImageEnvironment.source_codes w I J R S a b c d he
   have hx := SyntaxRenameOutputInduction.actual_exists hZ w I J a b c d n hw (.conjI hSource hCodes)
-  let B := SyntaxRenameJudgmentSyntax.renamed w.castSucc I.castSucc J.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)
+  let B := raised_coords% SyntaxRenameJudgmentSyntax.renamed 1 (w I J a b c d n) (Fin.last m)
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE hx
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, he => he1 : IndexTermImageCodeSyntax.environment_rename,
     hq => hq1 : SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hv := IndexFormulaRenameInduction.forward hZ1 w.castSucc I.castSucc J.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) hw1 he1 hB
-  have hEq := SyntaxMixedFormulaOutputInduction.unique hZ1 w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) q.castSucc hw1 hv hq1
-  have ho := output_subst w.castSucc I.castSucc J.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) q.castSucc hEq hB
+  have hv := raised_coords% (IndexFormulaRenameInduction.forward hZ1) 1 (w I J R S a b c d n) (Fin.last m) hw1 he1 hB
+  have hEq := raised_coords% (SyntaxMixedFormulaOutputInduction.unique hZ1) 1 (w R S a b c d n) (Fin.last m) q.castSucc hw1 hv hq1
+  have ho := raised_coords% output_subst 1 (w I J a b c d n) (Fin.last m) q.castSucc hEq hB
   exact of_eq (SyntaxRenameJudgmentSyntax.renamed_rename w I J a b c d n q Fin.castSucc).symm ho
 
 theorem rename_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w I J R S a b c d n q : Fin m)

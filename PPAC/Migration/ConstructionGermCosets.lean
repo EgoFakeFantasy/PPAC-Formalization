@@ -138,8 +138,7 @@ def Projection (w D chain H pr : M.Carrier .set) : Prop := ∀ pi C,
 def agree {m : Nat} (A pi sigma : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (.mem (.bound 1) (.bound A.succ.succ)) (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge pi.succ.succ 1 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge sigma.succ.succ 1 0))))))
 
-certify_project_model agree {m} (A pi sigma) ↔ Agree
-  using [object_iff, source_encoding, source_edge]
+infer_project_contract agree {m} (A pi sigma) ↔ Agree
 
 def same {m : Nat} (w D chain pi sigma : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 5) (.bound w.succ.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge chain.succ.succ.succ.succ.succ.succ 5 4)) (.conj (ConstructionComponentCarrier.code 4 3 2 1) (.conj (ProjectSyntax.encode id (ForcingSupportedNames.range D.succ.succ.succ.succ.succ.succ 3 0)) (agree 0 pi.succ.succ.succ.succ.succ.succ sigma.succ.succ.succ.succ.succ.succ)))))))))))
@@ -151,26 +150,22 @@ certify_project_model same {m} (w D chain pi sigma) ↔ Same
 def carrier {m : Nat} (D I mul q root H : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound H.succ)) (ConstructionCountableAlignments.stabilizes D.succ I.succ mul.succ q.succ root.succ 0)))
 
-certify_project_model carrier {m} (D I mul q root H) ↔ Carrier
-  using [object_iff, ConstructionCountableAlignments.stabilizes]
+infer_project_contract carrier {m} (D I mul q root H) ↔ Carrier
 
 def eqClass {m : Nat} (w D chain H pi C : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound C.succ)) (.conj (.mem (.bound 0) (.bound H.succ)) (same w.succ D.succ chain.succ pi.succ 0))))
 
-certify_project_model eqClass {m} (w D chain H pi C) ↔ Class
-  using [object_iff, same]
+infer_project_contract eqClass {m} (w D chain H pi C) ↔ Class
 
 def classes {m : Nat} (w D chain H Q : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound Q.succ)) (.existsE (.conj (.mem (.bound 0) (.bound H.succ.succ)) (eqClass w.succ.succ D.succ.succ chain.succ.succ H.succ.succ 0 1)))))
 
-certify_project_model classes {m} (w D chain H Q) ↔ Classes
-  using [object_iff, eqClass]
+infer_project_contract classes {m} (w D chain H Q) ↔ Classes
 
 def projection {m : Nat} (w D chain H pr : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ 1 0)) (.conj (.mem (.bound 1) (.bound H.succ.succ)) (eqClass w.succ.succ D.succ.succ chain.succ.succ H.succ.succ 1 0)))))
 
-certify_project_model projection {m} (w D chain H pr) ↔ Projection
-  using [object_iff, source_encoding, source_edge, eqClass]
+infer_project_contract projection {m} (w D chain H pr) ↔ Projection
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (D I mul q root : M.Carrier .set) :
     ∃ H, Carrier D I mul q root H := by
@@ -253,9 +248,8 @@ def CodeFor (w D I mul q root chain H p C : M.Carrier .set) : Prop :=
   ∃ pi, (Project.FirstOrderSemantics.reduct M).mem pi H ∧
     ConstructionCountableAlignments.Point D I mul q root chain pi p ∧ Class w D chain H pi C
 
-project_model codeFor {m} (w D I mul q root chain H p C) ↔ CodeFor
+infer_project_model codeFor {m} (w D I mul q root chain H p C) ↔ CodeFor
   atom_rules [Class ↦ (model_args% eqClass)]
-  using [ConstructionCountableAlignments.point, eqClass]
 
 theorem code_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q zero root vertices chain H p C E : M.Carrier .set}

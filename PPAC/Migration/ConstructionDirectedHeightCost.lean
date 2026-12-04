@@ -262,9 +262,7 @@ certify_project_model oldSuprema {m} (w Q D L mul G Ci LC f) ↔ OldSuprema hM
 
 
 def laws {m : Nat} (w Q R top J Domains Muls Heights Costs L projection G HL LC : Fin m) : Project.Formula 1 m :=
-  project_from Laws {m} (w Q R top J Domains Muls Heights Costs L projection G HL LC) atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
-    UniformMargins ↦ (model_args% ConstructionProbeIntervalsSyntax.uniformMargins)]
+  project_from Laws {m} (w Q R top J Domains Muls Heights Costs L projection G HL LC) atom_rules [UniformMargins ↦ (model_args% ConstructionProbeIntervalsSyntax.uniformMargins)]
 
 certify_project_model laws {m} (w Q R top J Domains Muls Heights Costs L projection G HL LC) ↔ Laws hM
   using [object_iff, source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo,

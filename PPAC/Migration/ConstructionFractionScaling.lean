@@ -79,8 +79,7 @@ theorem inverse_value (hM : FirstOrder.Theory.Models M nativeZF) {w n r : M.Carr
   obtain ⟨bn,hbnw,hbn⟩ := mul_exists hM hw hr.2.1 hn
   have hbnPos := ConstructionFractionAddition.mul_nonempty hM hw hr.2.1 hn hr.2.2.1 hnp hbn
   obtain ⟨an,hanw,han⟩ := mul_exists hM hw hr.1 hn
-  obtain ⟨q,hq⟩ := KuratowskiZF.exists_code hM a bn
-  obtain ⟨t,ht⟩ := KuratowskiZF.exists_code hM an bn
+  obtain_pair_codes hM [q hq := a bn, t ht := an bn]
   have hqC : Coordinates w q a bn := ⟨hr.1,hbnw,hbnPos,hq⟩
   have htC : Coordinates w t an bn := ⟨hanw,hbnw,hbnPos,ht⟩
   have he := ConstructionFractionDifference.scaled_equiv hM hw hr htC hn han hbn

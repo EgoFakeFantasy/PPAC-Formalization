@@ -15,8 +15,7 @@ theorem member_entry {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Eviden
   let Ξ := Context.add W (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate p ρ c a h _ hr hh
   have hAW := OrdinalRecursionContext.under_two hA W
-  have haW : Derives Ξ (ordinal a.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two ha W
+  carry_facts Ξ via (OrderedPairElimination.under_two · W) with [ha ⇒ haW normalize [Formula.raise, ordinal_rename]]
   have hzW : Derives Ξ (.mem z.castSucc.castSucc h.castSucc.castSucc) := OrderedPairElimination.under_two hz W
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
   have hs := Derives.conjR (domain_facts hAW p (paramsUp (paramsUp ρ)) a.castSucc.castSucc h.castSucc.castSucc
@@ -33,21 +32,16 @@ theorem entries_on {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
   have hA' := OrdinalRecursionContext.rename hA Fin.castSucc
-  have ha' : Derives Δ (ordinal a.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using Derives.rename Fin.castSucc ha
-  have hr' : Derives Δ (range p (paramsUp ρ) c.castSucc a.castSucc) := by
-    simpa only [Formula.raise, range_rename] using Derives.rename Fin.castSucc hr
-  have hu' : Derives Δ (unionOf g.castSucc c.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using Derives.rename Fin.castSucc hu
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [ha ⇒ ha' normalize [Formula.raise, ordinal_rename],
+    hr ⇒ hr' : (range p (paramsUp ρ) c.castSucc a.castSucc) by_simp [Formula.raise, range_rename],
+    hu ⇒ hu' normalize [Formula.raise, unionOf_rename]]
   assume_object M : Formula.mem (Fin.last m) g.castSucc in_context Γz := Δ with_fact hz
   have hex := Derives.impE (.conjL (add (union_at g.castSucc c.castSucc (Fin.last m) hu') M)) hz
   obtain_object [change] H := (Formula.mem (Fin.last (m+1)) c.castSucc.castSucc).conj (.mem (Fin.last m).castSucc (Fin.last (m+1)))
     from hex in Ξ : Γz
   have hAH := OrdinalRecursionContext.under (OrdinalRecursionContext.add hA' M) H
-  have haH : Derives Ξ (ordinal a.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under (add ha' M) H
-  have hrH : Derives Ξ (range p (paramsUp (paramsUp ρ)) c.castSucc.castSucc a.castSucc.castSucc) := by
-    simpa only [Formula.raise, range_rename] using under (add hr' M) H
+  carry_facts Ξ via (under · H) with [(add ha' M) ⇒ haH normalize [Formula.raise, ordinal_rename],
+    (add hr' M) ⇒ hrH : (range p (paramsUp (paramsUp ρ)) c.castSucc.castSucc a.castSucc.castSucc) by_simp [Formula.raise, range_rename]]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
   simpa only [Formula.raise, entryOn_rename] using member_entry hAH p (paramsUp (paramsUp ρ)) c.castSucc.castSucc a.castSucc.castSucc
     (Fin.last (m+1)) (Fin.last m).castSucc haH hrH (.conjL hH) (.conjR hH)
@@ -61,16 +55,14 @@ theorem covered_input {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n →
   let Γh := Context.add H (Context.image Formula.raise Γ)
   change Derives Γ (.ex H) at hex
   apply Derives.exE (p := H) hex
-  have huH : Derives Γh (unionOf g.castSucc c.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using under hu H
+  carry_facts Γh via (under · H) with [hu ⇒ huH normalize [Formula.raise, unionOf_rename]]
   have hH : Derives Γh H := .hyp (Or.inl rfl)
   let S := (OmegaSyntax.successor (Fin.last (m+1)) x.castSucc.castSucc).conj
     (recursor p (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)))
   let Ξ := Context.add S (Context.image Formula.raise Γh)
   have hs : Derives Γh (.ex S) := .conjR hH
   apply Derives.exE (p := S) hs
-  have huS : Derives Ξ (unionOf g.castSucc.castSucc c.castSucc.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using under huH S
+  carry_facts Ξ via (under · S) with [huH ⇒ huS normalize [Formula.raise, unionOf_rename]]
   have hmS : Derives Ξ (.mem (Fin.last m).castSucc c.castSucc.castSucc) := under (.conjL hH) S
   have hS : Derives Ξ S := .hyp (Or.inl rfl)
   have hxS := InsertLogic.new_member (Fin.last (m+1)) x.castSucc.castSucc x.castSucc.castSucc (.conjL hS)
@@ -84,12 +76,9 @@ theorem total_on {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin 
     (hcomp : Derives Γ (GraphFamilySyntax.compatible c)) : Derives Γ (totalOn g a) := by
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
-  have hu' : Derives Δ (unionOf g.castSucc c.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using Derives.rename Fin.castSucc hu
-  have hc' : Derives Δ (coverage p (paramsUp ρ) c.castSucc a.castSucc) := by
-    simpa only [Formula.raise, coverage_rename] using Derives.rename Fin.castSucc hc
-  have hcomp' : Derives Δ (GraphFamilySyntax.compatible c.castSucc) := by
-    simpa only [Formula.raise, GraphFamilySyntax.compatible_rename] using Derives.rename Fin.castSucc hcomp
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [hu ⇒ hu' normalize [Formula.raise, unionOf_rename],
+    hc ⇒ hc' : (coverage p (paramsUp ρ) c.castSucc a.castSucc) by_simp [Formula.raise, coverage_rename],
+    hcomp ⇒ hcomp' normalize [Formula.raise, GraphFamilySyntax.compatible_rename]]
   apply Derives.impI
   let M := Formula.mem (Fin.last m) a.castSucc
   have hin := covered_input p (paramsUp ρ) g.castSucc c.castSucc a.castSucc (Fin.last m) (add hu' M) (add hc' M) (.hyp (Or.inl rfl))

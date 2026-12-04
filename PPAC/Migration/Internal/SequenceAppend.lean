@@ -40,8 +40,7 @@ theorem exists_append {m} {Γ : Context m} (hA : SequenceContext.Evidence Γ) (k
   have ha := from_witness (Fin.last (m+2)) (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc
     k.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc
     y.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc hAW.extensionality hfW hyW hnW hkW hW
-  have hout : Derives Ξ (appendExists k.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc
-      n.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc) := by
+  have hout : Derives Ξ (raised_coords% appendExists 3 (k f n y b)) := by
     apply Derives.exI (Fin.last (m+2))
     simp only [Formula.instantiate, append_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
     exact ha

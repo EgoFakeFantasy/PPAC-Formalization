@@ -149,7 +149,7 @@ theorem eliminate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Form
   move_facts (under · E) with [hw => hw1, hz => hz1 : empty_rename]
   have hZ1 := ZFContext.under hZ E
   move_facts (under · E) with [hi => hi1, hu => hu1 : SyntaxLogicalSyntax.singleCode_rename]
-  have haxiom := universal_axiom hZ1 test w.castSucc z.castSucc b.castSucc A.castSucc F.castSucc t.castSucc N.castSucc U.castSucc (Fin.last m) hw1 hz1 hi1 hu1 (.conjR hE)
+  have haxiom := raised_coords% (universal_axiom hZ1 test) 1 (w z b A F t N U) (Fin.last m) hw1 hz1 hi1 hu1 (.conjR hE)
   have hout := InternalProofConjunction.modus_ponens hZ1 test w.castSucc z.castSucc b.castSucc U.castSucc N.castSucc (Fin.last m)
     hw1 hz1 (of_eq (formulaCode_rename w U z b Fin.castSucc) (under (.conjL hT) E))
     (of_eq (formulaCode_rename w N z b Fin.castSucc) (under (.conjR hT) E)) (.conjR hE)
@@ -183,14 +183,13 @@ private theorem at_scope {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test
     (hu : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w F U)) (hp : Derives Γ (proved test w z b U)) :
     Derives Γ (instantiatedProof test w z b F t) := by
   have hin : Derives Γ (SyntaxTopFormulaSyntax.instantiateInput w z b A t F) := .conjI (.conjI ht hA) hF
-  obtain_object hE : E := SyntaxTopFormulaSyntax.instantiated w.castSucc z.castSucc b.castSucc A.castSucc t.castSucc F.castSucc (Fin.last m)
-    from (SyntaxTopFormulaExistence.instantiate_exists hZ w z b A t F hw hin) in Δ : Γ
+  obtain_object hE : E from (SyntaxTopFormulaExistence.instantiate_exists hZ w z b A t F hw hin) in Δ : Γ
   have hproof := eliminate (ZFContext.under hZ E) test w.castSucc z.castSucc b.castSucc A.castSucc F.castSucc t.castSucc (Fin.last m) U.castSucc
     (of_eq (omega_rename w Fin.castSucc) (under hw E)) (of_eq (empty_rename z Fin.castSucc) (under hz E)) hE
     (of_eq (SyntaxLogicalSyntax.singleCode_rename 9 w F U Fin.castSucc) (under hu E))
     (of_eq (proved_rename test w z b U Fin.castSucc) (under hp E))
   exact of_eq (instantiatedProof_rename test w z b F t Fin.castSucc).symm
-    (intro_instance test w.castSucc z.castSucc b.castSucc F.castSucc t.castSucc A.castSucc (Fin.last m)
+    (raised_coords% (intro_instance test) 1 (w z b F t A) (Fin.last m)
       (of_eq (successor_rename A z Fin.castSucc) (under hA E)) hE hproof)
 
 /-- Construct the instance code as well as its proof from the actual parent
@@ -233,10 +232,10 @@ theorem guarded_eliminate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tes
   have hE : Derives Δ E := .hyp (Or.inl rfl)
   move_facts (under · E) with [hw => hw1, hz => hz1 : empty_rename]
   have hZ1 := ZFContext.under hZ E
-  have haxiom := universal_axiom hZ1 test w.castSucc z.castSucc b.castSucc A.castSucc F.castSucc term.castSucc N.castSucc U.castSucc (Fin.last m) hw1 hz1
+  have haxiom := raised_coords% (universal_axiom hZ1 test) 1 (w z b A F term N U) (Fin.last m) hw1 hz1
     (of_eq (SyntaxTopFormulaSyntax.instantiated_rename w z b A term F N Fin.castSucc) (under hi E))
     (of_eq (SyntaxLogicalSyntax.singleCode_rename 9 w F U Fin.castSucc) (under hu E)) (.conjR hE)
-  have hout := InternalProofImplication.compose hZ1 test w.castSucc z.castSucc b.castSucc B.castSucc U.castSucc N.castSucc I.castSucc (Fin.last m) K.castSucc
+  have hout := raised_coords% (InternalProofImplication.compose hZ1 test) 1 (w z b B U N I) (Fin.last m) K.castSucc
     hw1 hz1 (of_eq (formulaCode_rename w B z b Fin.castSucc) (under hB E))
     (of_eq (formulaCode_rename w U z b Fin.castSucc) (under (.conjL hT) E))
     (of_eq (formulaCode_rename w N z b Fin.castSucc) (under (.conjR hT) E))

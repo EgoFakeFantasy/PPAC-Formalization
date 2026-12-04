@@ -11,7 +11,7 @@ theorem instantiate_environment {m} {Γ : Context m} (w a b A t n q : Fin m)
   let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply SyntaxRenameBinders.eliminate_2 E _ hq
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have ho : Derives Δ (SyntaxTopEnvironmentSyntax.instantiateInput w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc) := SyntaxTopCodedEnvironmentTyping.instantiate_input w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hE)
+  have ho : Derives Δ (raised_coords% SyntaxTopEnvironmentSyntax.instantiateInput 2 (w a b A t)) := raised_coords% SyntaxTopCodedEnvironmentTyping.instantiate_input 2 (w a b A t) (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hE)
   exact of_eq (by simp only [Formula.raise, SyntaxTopEnvironmentSyntax.instantiateInput_rename]) ho
 
 theorem instantiate_source_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A t n q : Fin m)
@@ -22,7 +22,7 @@ theorem instantiate_source_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have hE : Derives Δ E := .hyp (Or.inl rfl)
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ E
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw E)
-  have ho : Derives Δ (FormulaCodeSyntax.formulaCode w.castSucc.castSucc n.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc) := SyntaxMixedFormulaRecursive.source_type hZ2 w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) A.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc hw2 (.conjR hE)
+  have ho : Derives Δ (raised_coords% FormulaCodeSyntax.formulaCode 2 (w n A b)) := SyntaxMixedFormulaRecursive.source_type hZ2 w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) A.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc hw2 (.conjR hE)
   exact of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) ho
 
 theorem instantiate_target_type {m} {Γ : Context m} (w a b A t n q : Fin m)
@@ -31,7 +31,7 @@ theorem instantiate_target_type {m} {Γ : Context m} (w a b A t n q : Fin m)
   let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply SyntaxRenameBinders.eliminate_2 E _ hq
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have ho : Derives Δ (FormulaCodeSyntax.formulaCode w.castSucc.castSucc q.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc) := SyntaxMixedFormulaJudgment.target_type w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) A.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc (.conjR hE)
+  have ho : Derives Δ (raised_coords% FormulaCodeSyntax.formulaCode 2 (w q a b)) := SyntaxMixedFormulaJudgment.target_type w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) A.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc (.conjR hE)
   exact of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) ho
 
 theorem instantiate_source_natural {m} {Γ : Context m} (w a b A t n q : Fin m)
@@ -53,7 +53,7 @@ theorem abstract_environment {m} {Γ : Context m} (w a b A B n q : Fin m)
   let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply SyntaxRenameBinders.eliminate_2 E _ hq
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have ho : Derives Δ (SyntaxTopEnvironmentSyntax.abstractInput w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc) := SyntaxTopCodedEnvironmentTyping.abstract_input w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hE)
+  have ho : Derives Δ (raised_coords% SyntaxTopEnvironmentSyntax.abstractInput 2 (w a b A B)) := raised_coords% SyntaxTopCodedEnvironmentTyping.abstract_input 2 (w a b A B) (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hE)
   exact of_eq (by simp only [Formula.raise, SyntaxTopEnvironmentSyntax.abstractInput_rename]) ho
 
 theorem abstract_source_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B n q : Fin m)
@@ -64,7 +64,7 @@ theorem abstract_source_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
   have hE : Derives Δ E := .hyp (Or.inl rfl)
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ E
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw E)
-  have ho : Derives Δ (FormulaCodeSyntax.formulaCode w.castSucc.castSucc n.castSucc.castSucc a.castSucc.castSucc B.castSucc.castSucc) := SyntaxMixedFormulaRecursive.source_type hZ2 w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc B.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc hw2 (.conjR hE)
+  have ho : Derives Δ (raised_coords% FormulaCodeSyntax.formulaCode 2 (w n a B)) := SyntaxMixedFormulaRecursive.source_type hZ2 w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc B.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc hw2 (.conjR hE)
   exact of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) ho
 
 theorem abstract_target_type {m} {Γ : Context m} (w a b A B n q : Fin m)
@@ -73,7 +73,7 @@ theorem abstract_target_type {m} {Γ : Context m} (w a b A B n q : Fin m)
   let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply SyntaxRenameBinders.eliminate_2 E _ hq
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have ho : Derives Δ (FormulaCodeSyntax.formulaCode w.castSucc.castSucc q.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc) := SyntaxMixedFormulaJudgment.target_type w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc B.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc (.conjR hE)
+  have ho : Derives Δ (raised_coords% FormulaCodeSyntax.formulaCode 2 (w q A b)) := SyntaxMixedFormulaJudgment.target_type w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc B.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc (.conjR hE)
   exact of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) ho
 
 theorem abstract_source_natural {m} {Γ : Context m} (w a b A B n q : Fin m)

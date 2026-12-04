@@ -180,10 +180,6 @@ model_theorem value_unique ⟪constructibleOrderModel⟫
   exact ConstructionTowerCanonicalSuccessor.value_unique hM hOrder hx hy
 
 
-project_model value {m} (w Q R top D mul e mark H C zero one request prev J S output) ↔ Value hM
-  atom_rules []
-  using [ConstructionTowerHistory.charts, ConstructionTowerTransitions.order,
-    ConstructionTowerTransitions.matrix, ConstructionTowerHistory.row, project_shape_rule isSuccessor,
-    ConstructionTowerCanonicalSuccessor.value]
+infer_project_model value {m} (w Q R top D mul e mark H C zero one request prev J S output) ↔ Value hM
 
 end PPAC.Migration.ConstructionTowerHistorySuccessor

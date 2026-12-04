@@ -28,7 +28,7 @@ theorem point_agrees {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → 
     simpa only [Formula.raise, recursor_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hf)
   have hg' : Derives Δ (recursor p (paramsUp (paramsUp ρ)) g.castSucc.castSucc e.castSucc.castSucc) := by
     simpa only [Formula.raise, recursor_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hg)
-  have hb' : Derives Δ (belowAgreement f.castSucc.castSucc g.castSucc.castSucc d.castSucc.castSucc e.castSucc.castSucc x.castSucc.castSucc) := by
+  have hb' : Derives Δ (raised_coords% belowAgreement 2 (f g d e x)) := by
     simpa only [Formula.raise, belowAgreement_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hb)
   have hxd' : Derives Δ (Formula.mem x.castSucc.castSucc d.castSucc.castSucc) := by
     simpa only [Formula.raise, Formula.rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hxd)

@@ -5,17 +5,13 @@ namespace PPAC.Migration.Internal.AbstractBinderCaseBridge
 open Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem to_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool)
+source_theorem to_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool)
     (w n mode depth P a b c e R S h q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hi : Derives Γ (AbstractUniformInductionSyntax.allFramesIH w n))
-    (hf : Derives Γ (AbstractOperationFrameSyntax.frame w mode depth P a b c e R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
+    ⟪abstractFormulaInductionFrame⟫
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     (he : Derives Γ (OriginalFormulaCaseSyntax.binderCase (SyntaxLogicalSyntax.quantifierTag universal) w mode depth P n q)) :
     Derives Γ (FormulaTransformLogicalSyntax.single (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b c e n q) := by
-  obtain_object hB : B := OriginalFormulaCaseSyntax.binderBody (SyntaxLogicalSyntax.quantifierTag universal) w mode depth P n q
-    from he in Δ : Γ
+  obtain_object hB : B from he in Δ : Γ
   obtain_objects 2, C := OriginalFormulaCaseSyntax.unaryBody (SyntaxLogicalSyntax.quantifierTag universal) w.castSucc mode.castSucc (Fin.last m) P.castSucc n.castSucc q.castSucc
     from (.conjR hB) in Ξ : Δ
   let ρ : Fin m → Fin ((m+1)+2) := fun i => old 2 i.castSucc
@@ -36,12 +32,9 @@ theorem to_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal 
   have ho := FormulaTransformLogicalSyntax.intro_single (SyntaxLogicalSyntax.quantifierTag universal) true (ρ w) (ρ h) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ e) (ρ n) (ρ q) (slot 2 0) (slot 2 1) (.conjI hSource (.conjI hx (.conjI hTarget ha)))
   exact of_eq (by simp only [Formula.raise, FormulaTransformLogicalSyntax.single_rename]; rfl) ho
 
-theorem from_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool)
+source_theorem from_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool)
     (w n mode depth P a b c e R S h q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hi : Derives Γ (AbstractUniformInductionSyntax.allFramesIH w n))
-    (hf : Derives Γ (AbstractOperationFrameSyntax.frame w mode depth P a b c e R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
+    ⟪abstractFormulaInductionFrame⟫
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     (he : Derives Γ (FormulaTransformLogicalSyntax.single (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b c e n q)) :
     Derives Γ (OriginalFormulaCaseSyntax.binderCase (SyntaxLogicalSyntax.quantifierTag universal) w mode depth P n q) := by
@@ -55,21 +48,17 @@ theorem from_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universa
   have hC : Derives Ξ C := .hyp (Or.inl rfl)
   have hSource := Derives.conjL hC
   have hTarget := Derives.conjL (Derives.conjR (Derives.conjR hC))
-  have hs := AbstractBinderAdvance.to_step hZ1 universal (old 2 w) (old 2 n) (old 2 mode) (old 2 depth) (old 2 P) (old 2 a) (old 2 b) (old 2 c) (old 2 e) (old 2 R) (old 2 S) (old 2 h) (slot 2 0) (slot 2 1) hw1 hi1 hf1 hn1 hSource hg1 (.conjR (.conjR (.conjR hC)))
-  obtain_object hB : B := OriginalBinderStepSyntax.body (old 2 w) (old 2 mode) (old 2 depth) (old 2 P) (slot 2 0) (slot 2 1)
-    from hs in Δ : Ξ
+  have hs := mapped_coords% (AbstractBinderAdvance.to_step hZ1 universal) [old 2] (w n mode depth P a b c e R S h) (slot 2 0) (slot 2 1) hw1 hi1 hf1 hn1 hSource hg1 (.conjR (.conjR (.conjR hC)))
+  obtain_object hB : B from hs in Δ : Ξ
   have hSource2 : Derives Δ (SyntaxLogicalSyntax.singleCode (SyntaxLogicalSyntax.quantifierTag universal) (old 2 w).castSucc (slot 2 0).castSucc (old 2 n).castSucc) := of_eq (SyntaxLogicalSyntax.singleCode_rename (SyntaxLogicalSyntax.quantifierTag universal) (old 2 w) (slot 2 0) (old 2 n) Fin.castSucc) (under hSource B)
   have hTarget2 : Derives Δ (SyntaxLogicalSyntax.singleCode (SyntaxLogicalSyntax.quantifierTag universal) (old 2 w).castSucc (slot 2 1).castSucc (old 2 q).castSucc) := of_eq (SyntaxLogicalSyntax.singleCode_rename (SyntaxLogicalSyntax.quantifierTag universal) (old 2 w) (slot 2 1) (old 2 q) Fin.castSucc) (under hTarget B)
   have hUnary := OriginalFormulaCaseSyntax.intro_unary (SyntaxLogicalSyntax.quantifierTag universal) (old 2 w).castSucc (old 2 mode).castSucc (Fin.last (m+2)) (old 2 P).castSucc (old 2 n).castSucc (old 2 q).castSucc (slot 2 0).castSucc (slot 2 1).castSucc (.conjI (.conjI hSource2 hTarget2) (.conjR hB))
   have ho := OriginalFormulaCaseSyntax.intro_binder (SyntaxLogicalSyntax.quantifierTag universal) (old 2 w).castSucc (old 2 mode).castSucc (old 2 depth).castSucc (old 2 P).castSucc (old 2 n).castSucc (old 2 q).castSucc (Fin.last (m+2)) (.conjL hB) hUnary
   exact of_eq (by simp only [Formula.raise, OriginalFormulaCaseSyntax.binderCase_rename]) ho
 
-theorem quantified_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool)
+source_theorem quantified_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool)
     (w n mode depth P a b c e R S h q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hi : Derives Γ (AbstractUniformInductionSyntax.allFramesIH w n))
-    (hf : Derives Γ (AbstractOperationFrameSyntax.frame w mode depth P a b c e R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
+    ⟪abstractFormulaInductionFrame⟫
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     : Derives Γ ((OriginalFormulaCaseSyntax.binderCase (SyntaxLogicalSyntax.quantifierTag universal) w mode depth P n q).iff
       (FormulaTransformLogicalSyntax.single (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b c e n q)) := by

@@ -24,8 +24,7 @@ def Carrier (D I mul q V : M.Carrier .set) : Prop := ∀ v,
 
 theorem code_total (hM : FirstOrder.Theory.Models M nativeZF) (r a U : M.Carrier .set) :
     ∃ v, Code v r a U := by
-  obtain ⟨t,ht⟩ := KuratowskiZF.exists_code hM a U
-  obtain ⟨v,hv⟩ := KuratowskiZF.exists_code hM r t
+  obtain_pair_codes hM [t ht := a U, v hv := r t]
   exact ⟨v,t,ht,hv⟩
 
 theorem code_unique (hM : FirstOrder.Theory.Models M nativeZF)
@@ -40,22 +39,19 @@ theorem code_injective {v r a U s b W : M.Carrier .set}
     (hv : Code v r a U) (hw : Code v s b W) : r = s ∧ a = b ∧ U = W := by
   obtain ⟨t,ht,hv⟩ := hv
   obtain ⟨z,hz,hw⟩ := hw
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hv hw
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective ht hz
+  identify_pair_codes [hv hw, ht hz]
   exact ⟨rfl,rfl,rfl⟩
 
 def code {m : Nat} (v r a U : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (PureKuratowskiProject.code (.bound 0) (.bound a.succ) (.bound U.succ))
     (PureKuratowskiProject.code (.bound v.succ) (.bound r.succ) (.bound 0)))
 
-certify_project_model code {m} (v r a U) ↔ Code
-  using [kuratowski_code]
+infer_project_contract code {m} (v r a U) ↔ Code
 
 def encodedVertex {m : Nat} (D I mul q v : Fin m) : Project.Formula 1 m :=
   project_from EncodedVertex {m} (D I mul q v) atom_rules []
 
-certify_project_model encodedVertex {m} (D I mul q v) ↔ EncodedVertex
-  using [code, ConstructionComponentVertices.vertex]
+infer_project_contract encodedVertex {m} (D I mul q v) ↔ EncodedVertex
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (D I mul q : M.Carrier .set) :
     ∃ V, Carrier D I mul q V := by
@@ -85,7 +81,6 @@ theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (D I mul q : M
 def carrier {m : Nat} (D I mul q V : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound V.succ)) (encodedVertex D.succ I.succ mul.succ q.succ 0))
 
-certify_project_model carrier {m} (D I mul q V) ↔ Carrier
-  using [object_iff, encodedVertex]
+infer_project_contract carrier {m} (D I mul q V) ↔ Carrier
 
 end PPAC.Migration.ConstructionComponentCarrier

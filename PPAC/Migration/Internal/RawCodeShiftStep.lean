@@ -14,9 +14,8 @@ theorem empty_point {m} {Γ : Context m} (head : Bool) (w a b r u v : Fin m)
 
 theorem coupled_empty {m} {Γ : Context m} (head : Bool) (w a b r : Fin m)
     (hr : Derives Γ (empty r)) (hab : Derives Γ (step head w a b)) : Derives Γ (coupled head w a b r) := by
-  assume_object [2] P : iteration head w.castSucc.castSucc a.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc
-  assume_object Q : iteration head w.castSucc.castSucc b.castSucc.castSucc r.castSucc.castSucc (Fin.last (m+1))
-    in_context Δ := (Context.add P (Context.image Formula.raise (Context.image Formula.raise Γ)))
+  assume_object [2] P
+  assume_object Q in_context Δ
   have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise :=
     add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hq)) P) Q
   move_facts lift with [hr => hr2 : empty_rename, hab => hab2 : step_rename]
@@ -40,22 +39,19 @@ theorem successor_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head 
   move_facts lift with [hs => hs2 : successor_rename, hc => hc2 : coupled_rename, hy => hy2 : iteration_rename,
     hz => hz2 : iteration_rename]
   have hU : Derives Ξ U := .hyp (Or.inl rfl)
-  have hU2 : Derives Δ (iteration head w.castSucc.castSucc a.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc) := by
-    simpa only [U, Formula.raise, iteration_rename] using under hU V
+  carry_facts Δ via (under · V) with [hU ⇒ hU2 normalize [U, Formula.raise, iteration_rename]]
   have hV : Derives Δ V := .hyp (Or.inl rfl)
   have hprev := at_values head _ _ _ _ _ _ hc2 hU2 hV
   have hnextA := RawCodeProjectionRecursion.iteration_step hZ2 head _ _ _ _ _ _ hw2 hr2 hs2 hU2 hy2
   have hnextB := RawCodeProjectionRecursion.iteration_step hZ2 head _ _ _ _ _ _ hw2 hr2 hs2 hV hz2
   have heq := RawCodeProjection.functional_point hZ2 head _ _ _ _ hw2 hnextA hprev
-  have hout := step_input_subst head _ _ _ _ (eq_symm heq) hnextB
-  simpa only [Formula.raise, step_rename] using hout
+  close_raised [step_rename] from step_input_subst head _ _ _ _ (eq_symm heq) hnextB
 
 theorem coupled_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w a b r s : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hc : Derives Γ (coupled head w a b r)) : Derives Γ (coupled head w a b s) := by
-  assume_object [2] P : iteration head w.castSucc.castSucc a.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc
-  assume_object Q : iteration head w.castSucc.castSucc b.castSucc.castSucc s.castSucc.castSucc (Fin.last (m+1))
-    in_context Δ := (Context.add P (Context.image Formula.raise (Context.image Formula.raise Γ)))
+  assume_object [2] P
+  assume_object Q in_context Δ
   have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) P) Q
   have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise :=
     add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hq)) P) Q

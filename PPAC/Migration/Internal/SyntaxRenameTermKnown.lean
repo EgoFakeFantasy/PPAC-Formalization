@@ -16,20 +16,16 @@ theorem branch_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bo
     let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Ξ))
     apply eliminate_branch bound w r a n q _ (.hyp (Or.inl rfl))
     have hZ2 := ZFContext.under_two (ZFContext.add hZ R) B
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := by
-      simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two (add hw R) B
-    have hn2 : Derives Δ (code bound w.castSucc.castSucc i.castSucc.castSucc n.castSucc.castSucc) := by
-      simpa only [Formula.raise, code_rename] using OrderedPairElimination.under_two (add hn R) B
-    have hq2 : Derives Δ (code bound w.castSucc.castSucc j.castSucc.castSucc q.castSucc.castSucc) := by
-      simpa only [Formula.raise, code_rename] using OrderedPairElimination.under_two (add hq R) B
+    carry_facts Δ via (OrderedPairElimination.under_two · B) with [(add hw R) ⇒ hw2 normalize [Formula.raise, omega_rename],
+      (add hn R) ⇒ hn2 normalize [Formula.raise, code_rename],
+      (add hq R) ⇒ hq2 normalize [Formula.raise, code_rename]]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hieq := SyntaxVariableDecode.index_eq hZ2 bound _ _ _ _ hw2 (.conjL (.conjR (.conjR hB))) hn2
     have hjeq := SyntaxVariableDecode.index_eq hZ2 bound _ _ _ _ hw2 (.conjR (.conjR (.conjR hB))) hq2
     have he1 := IterationValues.edge_subst_input r.castSucc.castSucc (Fin.last m).castSucc i.castSucc.castSucc (Fin.last (m+1))
       hieq (.conjL (.conjR hB))
     have he2 := GraphPointwiseSyntax.edge_subst_output _ _ _ _ hjeq he1
-    have ho := Derives.conjI (mem_subst hieq (.conjL hB)) he2
-    simpa only [Formula.raise, Formula.rename, edge_rename] using ho
+    close_raised [Formula.rename, edge_rename] from Derives.conjI (mem_subst hieq (.conjL hB)) he2
   · apply Derives.impI
     have hB : Derives (Context.add ((Formula.mem i a).conj (edge r i j)) Γ) ((Formula.mem i a).conj (edge r i j)) := .hyp (Or.inl rfl)
     exact intro_branch bound w r a n q i j (.conjL hB) (.conjR hB) (add hn _) (add hq _)

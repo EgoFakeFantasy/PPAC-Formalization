@@ -22,12 +22,8 @@ theorem term_list {m} {Γ : Context m} (w f a c d L : Fin m) (he : Derives Γ (e
   apply Derives.conjI (.conjL (.conjL he))
   apply Derives.conjI (.conjL (.conjR (.conjL he)))
   apply Derives.conjI (.conjL (.conjR he))
-  assume_object [2] B : (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj
-    (field w.castSucc.castSucc L.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
-  have he2 : Derives Δ (encoded w.castSucc.castSucc f.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc L.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, encoded_rename]) (SyntaxRenameBinders.under_2 he B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  assume_object [2] B in_context Δ with_fact hB
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [he ⇒ he2 normalize [Formula.raise, encoded_rename]]
   have hg := Derives.impE (.conjR (edges _ _ _ _ _ _ _ _ he2)) hB
   exact SyntaxTermImageSyntax.image_type _ _ _ _ _ _ _ (.conjL he2) hg
 
@@ -37,12 +33,9 @@ theorem from_fields {m} {Γ : Context m} (w f a c d L : Fin m)
     apply Derives.conjI (.conjL hL)
     apply Derives.conjI (.conjL (.conjR hL))
     apply Derives.conjI (.conjL hf)
-    assume_object [2] E : edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-      in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
-    have ht2 : Derives Δ (typedFields w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc L.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise, typedFields_rename]) (SyntaxRenameBinders.under_2 (.conjR (.conjR (.conjR hL))) E)
-    have hf2 : Derives Δ (fields w.castSucc.castSucc L.castSucc.castSucc a.castSucc.castSucc f.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise, fields_rename]) (SyntaxRenameBinders.under_2 hf E)
+    assume_object [2] E in_context Δ
+    carry_facts Δ via (SyntaxRenameBinders.under_2 · E) with [(.conjR (.conjR (.conjR hL))) ⇒ ht2 normalize [Formula.raise, typedFields_rename],
+      hf ⇒ hf2 normalize [Formula.raise, fields_rename]]
     have hb := Derives.impE (.conjL (law_at _ _ _ _ _ _ (.conjR (.conjR hf2)))) (.hyp (Or.inl rfl))
     exact .impE (typed_at _ _ _ _ _ _ _ ht2) hb
   exact .conjI hm (.conjI (.conjL (.conjR (.conjR hL))) hf)

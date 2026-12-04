@@ -118,11 +118,6 @@ theorem trace_block (hM : FirstOrder.Theory.Models M nativeZF)
   exact ConstructionBlockStages.range_at hcharts.1.1 hresult.2.1.1 hresult.2.2.2.2.1
     (ConstructionTowerHistory.chart_of_row 0 hcharts.1 hl hrow) hout hA
 
-project_model data {m} (code W after V J Domains E F L Out Images) ↔ Data
-  atom_rules []
-  using [ConstructionRoundSelection.pack, ConstructionTowerHistory.chart, ConstructionTowerTransitions.order,
-    ConstructionDirectedWeightData.weightFamily, ConstructionDirectedWeightData.stable,
-    ConstructionBlockStages.result, source_encoding, source_edge,
-    project_source_rule ForcingSupportedNames.range]
+infer_project_model data {m} (code W after V J Domains E F L Out Images) ↔ Data
 
 end PPAC.Migration.ConstructionActualBlocks

@@ -7,7 +7,7 @@ open ReplacementPredicates (paramsUp)
 
 theorem correct_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z i : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hi : Derives Γ (empty i)) : Derives Γ (correct w z i) := by
-  assume_object [1] B : get w.castSucc z.castSucc i.castSucc (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] B in_context Δ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hz => hz1 : empty_rename, hi => hi1 : empty_rename]
   have hhead := RawCodeGetLaws.zero_forward _ _ _ _ hi1 (.hyp (Or.inl rfl))
@@ -16,7 +16,7 @@ theorem correct_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z i : 
 theorem correct_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z r s : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hr : Derives Γ (.mem r w))
     (hs : Derives Γ (successor s r)) (hc : Derives Γ (correct w z r)) : Derives Γ (correct w z s) := by
-  assume_object [1] B : get w.castSucc z.castSucc s.castSucc (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] B in_context Δ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hz => hz1 : empty_rename]
   have hr1 : Derives Δ (.mem r.castSucc w.castSucc) := under hr B
@@ -28,17 +28,16 @@ theorem correct_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z
 theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 2 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) (hz : Derives Γ (empty (ρ 1))) : Derives Γ (OmegaInductionSyntax.base RawCodeGetZeroSyntax.matrix ρ) := by
   simp only [OmegaInductionSyntax.base, RawCodeGetZeroSyntax.matrix_pred, paramsUp]
-  assume_object [1] B : empty (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] B in_context Δ
   move_facts (under · B) with [hw => hw1, hz => hz1 : empty_rename]
   exact correct_zero (ZFContext.under hZ B) _ _ _ hw1 hz1 (.hyp (Or.inl rfl))
 
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 2 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) (hz : Derives Γ (empty (ρ 1))) : Derives Γ (OmegaInductionSyntax.step RawCodeGetZeroSyntax.matrix ρ (ρ 0)) := by
   simp only [OmegaInductionSyntax.step, RawCodeGetZeroSyntax.matrix_pred, paramsUp]
-  assume_object [2] M : Formula.mem (Fin.last m).castSucc (ρ 0).castSucc.castSucc
-  assume_object C : correct (ρ 0).castSucc.castSucc (ρ 1).castSucc.castSucc (Fin.last m).castSucc
-  assume_object S : successor (Fin.last (m+1)) (Fin.last m).castSucc
-    in_context Δ := (Context.add C (Context.add M (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [2] M
+  assume_object C
+  assume_object S in_context Δ
   have hZ2 := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) M) C) S
   have lift {P : Formula m} (hp : Derives Γ P) : Derives Δ P.raise.raise := add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hp)) M) C) S
   move_facts lift with [hw => hw2, hz => hz2 : empty_rename]
@@ -87,7 +86,6 @@ theorem checked_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z i y :
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hzero := sound hZ1 _ _ _ _ hw1 hz1 (lift hi) (.conjR hB)
     have he := OmegaUniversal.empty_unique (Fin.last m) y.castSucc (ZFContext.arithmetic hZ1).base.extensionality hzero hy1
-    have hout := output_subst _ _ _ _ _ he (.conjR hB)
-    simpa only [Formula.raise, get_rename] using hout
+    close_raised [get_rename] from output_subst _ _ _ _ _ he (.conjR hB)
 
 end PPAC.Migration.Internal.RawCodeGetZero

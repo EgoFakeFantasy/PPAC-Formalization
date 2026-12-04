@@ -200,7 +200,6 @@ def mapped {m : Nat} (w zero D mul e W G unit O N mulN eN f WN GN unitN ON H : F
     Hom ↦ (model_args% ConstructionProbePushoutSyntax.hom),
     Conservative ↦ (model_args% ConstructionProbeConservativeSyntax.conservative),
     Cell ↦ (model_args% ConstructionCellRestriction.cellFormula),
-    IsPushout ↦ (model_args% ConstructionProbePushoutSyntax.isPushout),
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
+    IsPushout ↦ (model_args% ConstructionProbePushoutSyntax.isPushout)]
 
 end PPAC.Migration.ConstructionCellBaseChange

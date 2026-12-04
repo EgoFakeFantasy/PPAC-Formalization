@@ -37,8 +37,7 @@ def principal {m : Nat} (w Q q c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound Q.succ)) (lt w.succ 0 q.succ)))
 
-certify_project_model principal {m} (w Q q c) ↔ Principal hM
-  using [object_iff, lt]
+infer_project_contract principal {m} (w Q q c) ↔ Principal hM
 
 theorem exists_principal (hM : FirstOrder.Theory.Models M nativeZF) (w Q q : M.Carrier .set) :
     ∃ c, Principal hM w Q q c := by
@@ -102,8 +101,7 @@ def CutCarrier (hM : FirstOrder.Theory.Models M nativeZF) (w Q R : M.Carrier .se
 def cutCarrier {m : Nat} (w Q R : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound R.succ)) (cut w.succ Q.succ 0))
 
-certify_project_model cutCarrier {m} (w Q R) ↔ CutCarrier hM
-  using [object_iff, cut]
+infer_project_contract cutCarrier {m} (w Q R) ↔ CutCarrier hM
 
 theorem exists_cutCarrier (hM : FirstOrder.Theory.Models M nativeZF) (w Q : M.Carrier .set) :
     ∃ R, CutCarrier hM w Q R := by

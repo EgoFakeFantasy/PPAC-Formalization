@@ -191,8 +191,7 @@ private theorem nullary_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
 private theorem nullary_typed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool)
     (k : Nat) (w a z n : Fin m) (hw : Derives Γ (omega w))
     (hn : Derives Γ (SyntaxAtomSyntax.nullary truth w a z n)) : Derives Γ (ForcingAtomicCode.typed k w a n) := by
-  obtain_object hB : B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral (k+2) (Fin.last m))
-    from (SyntaxNumerals.exists_numeral hZ (k+2) w hw) in Δ : Γ
+  obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ (k+2) w hw) in Δ : Γ
   move_facts (under · B) with [hn => hn1 : SyntaxAtomSyntax.nullary_rename, hw => hw1]
   have ht := nullary_type (ZFContext.under hZ B) truth w.castSucc a.castSucc z.castSucc n.castSucc (Fin.last m) hw1 (.conjL hB) hn1
   have ho : Derives Δ (ForcingAtomicCode.typed k w.castSucc a.castSucc n.castSucc) := by
@@ -311,7 +310,7 @@ theorem member_outputFor {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       have hB : Derives Ξ B := .hyp (Or.inl rfl)
       have hZ3 : ZFContext.Evidence Ξ := HornBinderRules.zf_body 3 (ZFContext.add (ZFContext.add hZ D) _) B
       have hw3 : Derives Ξ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (HornBinderRules.under_body 3 (add (add hw D) _) B)
-      have hn3 : Derives Ξ (SyntaxAtomSyntax.memberAt (old 3 w) (old 3 a) (old 3 z) (old 3 s) (old 3 x) (old 3 y) (old 3 n)) := of_eq (SyntaxAtomSyntax.memberAt_rename w a z s x y n (old 3)) (HornBinderRules.under_body 3 (add (add hn D) _) B)
+      have hn3 : Derives Ξ (mapped_coords% SyntaxAtomSyntax.memberAt [old 3] (w a z s x y n)) := of_eq (SyntaxAtomSyntax.memberAt_rename w a z s x y n (old 3)) (HornBinderRules.under_body 3 (add (add hn D) _) B)
       have he := SyntaxAtomUnique.member_fields hZ3 (old 3 w) (old 3 s) (old 3 x) (old 3 y)
         (slot 3 0) (slot 3 1) (slot 3 2) (old 3 n) hw3 (.conjR hn3) (.conjR (.conjL hB))
       apply of_eq (ForcingAtomicCode.compiledFor_rename (φ false) w a x y q (old 3)).symm

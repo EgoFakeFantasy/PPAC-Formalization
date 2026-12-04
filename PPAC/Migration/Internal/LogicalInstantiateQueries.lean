@@ -73,12 +73,10 @@ theorem typed_transform_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     (hf : Derives Γ (FormulaCodeSyntax.formulaCode w (env input) A (env free))) :
     Derives Γ ((OriginalTransformExprQuery.query (transformQuery parameter input output) w env).iff
       (SyntaxTopFormulaSyntax.instantiated w z (env free) A (env parameter) (env input) (env output))) := by
-  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last m))
-    from (SyntaxNumerals.exists_numeral hZ 2 w hw) in Δ : Γ
+  obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ 2 w hw) in Δ : Γ
   have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise := under h B
   move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename,
     hA => hA1 : successor_rename, hp => hp1 : SyntaxTermSyntax.term_rename, hf => hf1]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := typed_transform_at_mode (ZFContext.under hZ B) free parameter input output w.castSucc z.castSucc A.castSucc (Fin.last m) (fun i => (env i).castSucc)
     hw1 hn1 hz1 hA1 (.conjR hB) hp1 hf1
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, OriginalTransformExprQuery.query_rename, SyntaxTopFormulaSyntax.instantiated_rename]) ho

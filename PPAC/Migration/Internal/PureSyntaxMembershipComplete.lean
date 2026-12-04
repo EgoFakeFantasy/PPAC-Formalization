@@ -12,15 +12,11 @@ theorem at_forest {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f s x y
     (hf : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) args)) :
     Derives Γ (PureSyntaxTrace.formula w b f n) := by
   have hd := Derives.impE (.conjR (PureSyntaxMembershipType.at_forest_iff hZ w s x y args n hw hs hf)) hc
-  obtain_object L := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last m))
-    from (SyntaxNumerals.exists_numeral hZ 2 w hw) in Δ : Γ
+  obtain_object hL : L from (SyntaxNumerals.exists_numeral hZ 2 w hw) in Δ : Γ
   have hZ1 := ZFContext.under hZ L
   move_facts (under · L) with [hw => hw1, hd => hd1 : PureSyntaxMembershipInput.data_rename]
-  have ht1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 w.castSucc b.castSucc f.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc)) := of_eq
-    (by simp only [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (under ht L)
-  have hf1 : Derives Δ (SyntaxForestSyntax.forest 2 w.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc) args.castSucc) := of_eq
-    (by simp only [Formula.raise, SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map]) (under hf L)
-  have hL : Derives Δ L := .hyp (Or.inl rfl)
+  carry_facts Δ via (under · L) with [ht ⇒ ht1 normalize [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map] ,
+    hf ⇒ hf1 normalize [Formula.raise, SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map]]
   have hctx := Derives.conjL (ArgumentForestProgramSyntax.typed_at 2 _ _ _ _ ht1 0)
   have hlist := ArgumentForestTyping.list_of_forest hZ1 2 w.castSucc (Fin.last m) b.castSucc f.castSucc args.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc) hw1 (.conjR hL) hctx hf1 ht1
   exact of_eq (PureSyntaxTrace.formula_rename w b f n Fin.castSucc).symm
@@ -43,11 +39,10 @@ theorem checked_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f s x 
   have hZ1 := ZFContext.under hZ A
   move_facts (under · A) with [hw => hw1, hs => hs1 : SyntaxAtomSyntax.zeroScalar_rename,
     hc => hc1 : SyntaxAtomSyntax.memberCode_rename]
-  have ht1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 w.castSucc b.castSucc f.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc)) := of_eq
-    (by simp only [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (under ht A)
+  carry_facts Δ via (under · A) with [ht ⇒ ht1 normalize [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]]
   have hA : Derives Δ A := .hyp (Or.inl rfl)
   exact of_eq (PureSyntaxTrace.formula_rename w b f n Fin.castSucc).symm
-    (at_forest hZ1 w.castSucc b.castSucc f.castSucc s.castSucc x.castSucc y.castSucc (Fin.last m) n.castSucc hw1 hs1 hc1 ht1 (.conjR hA))
+    (raised_coords% (at_forest hZ1) 1 (w b f s x y) (Fin.last m) n.castSucc hw1 hs1 hc1 ht1 (.conjR hA))
 
 theorem checked_membership {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f n : Fin m)
     (hw : Derives Γ (omega w)) (ht : Derives Γ (SyntaxAtomSyntax.membership w b f n)) :

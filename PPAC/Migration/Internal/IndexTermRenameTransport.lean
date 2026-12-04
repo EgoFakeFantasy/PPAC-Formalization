@@ -14,18 +14,17 @@ theorem branch_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBoun
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply SyntaxRenameTermSyntax.eliminate_branch isBound w (SyntaxIndexMapSyntax.selectMap isBound r s) (SyntaxTermSyntax.limit isBound a b) n q _ hb
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
-  have he2 : Derives Δ (realization w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc f.castSucc.castSucc g.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, realization_rename]) (SyntaxRenameBinders.under_2 he B)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename] ,
+    he ⇒ he2 normalize [Formula.raise, realization_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hm := selected_mapped isBound w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc f.castSucc.castSucc g.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc he2
+  have hm := raised_coords% (selected_mapped isBound) 2 (w r s f g a b c d R S) he2
   have hEdge : Derives Δ (GraphSyntax.edge (SyntaxIndexMapSyntax.selectMap isBound r.castSucc.castSucc s.castSucc.castSucc) (Fin.last m).castSucc (Fin.last (m+1))) :=
     of_eq (by simp only [SyntaxIndexMapSyntax.selectMap_map]) (.conjL (.conjR hB))
   have hf := Derives.impE (.conjR (SyntaxVariableImageFields.at_index hZ2 isBound w.castSucc.castSucc (SyntaxIndexMapSyntax.selectMap isBound r.castSucc.castSucc s.castSucc.castSucc) (SyntaxTermSyntax.limit isBound a.castSucc.castSucc b.castSucc.castSucc) c.castSucc.castSucc d.castSucc.castSucc (SyntaxIndexMapSyntax.selectMap isBound f.castSucc.castSucc g.castSucc.castSucc) (Fin.last m).castSucc (Fin.last (m+1)) q.castSucc.castSucc hm hEdge)) (.conjR (.conjR (.conjR hB)))
   have hField := SyntaxMixedImageCodeFields.edges w.castSucc.castSucc (SyntaxIndexMapSyntax.selectMap isBound f.castSucc.castSucc g.castSucc.castSucc) (SyntaxTermSyntax.limit isBound a.castSucc.castSucc b.castSucc.castSucc) c.castSucc.castSucc d.castSucc.castSucc (SyntaxIndexMapSyntax.selectMap isBound R.castSucc.castSucc S.castSucc.castSucc) (Fin.last m).castSucc q.castSucc.castSucc
-    (selected_encoded isBound w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc f.castSucc.castSucc g.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc he2)
-  have hNew := SyntaxCodedMixedTermFields.at_field hZ2 isBound w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc (Fin.last m).castSucc hw2
-    (term_lists w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc f.castSucc.castSucc g.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc he2) (.conjL (.conjR (.conjR hB)))
+    (raised_coords% (selected_encoded isBound) 2 (w r s f g a b c d R S) he2)
+  have hNew := raised_coords% (SyntaxCodedMixedTermFields.at_field hZ2 isBound) 2 (w R S a b c d n q) (Fin.last m).castSucc hw2
+    (raised_coords% term_lists 2 (w r s f g a b c d R S) he2) (.conjL (.conjR (.conjR hB)))
   exact of_eq (by simp only [Formula.raise, SyntaxCodedMixedTermSyntax.substituted_rename]) (Derives.impE (.conjR hNew) (.impE (.conjL hField) hf))
 
 theorem term_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s f g a b c d R S n q : Fin m)
@@ -37,7 +36,7 @@ theorem term_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s f 
 
 theorem output_subst {m} {Γ : Context m} (w r s a b c d n q v : Fin m)
     (he : Derives Γ (.equal q v)) (hq : Derives Γ (SyntaxRenameTermSyntax.renamed w r s a b c d n q)) : Derives Γ (SyntaxRenameTermSyntax.renamed w r s a b c d n v) := by
-  let F := SyntaxRenameTermSyntax.renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)
+  let F := raised_coords% SyntaxRenameTermSyntax.renamed 1 (w r s a b c d n) (Fin.last m)
   have h0 : F.instantiate q = SyntaxRenameTermSyntax.renamed w r s a b c d n q := by simp only [F, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have h1 : F.instantiate v = SyntaxRenameTermSyntax.renamed w r s a b c d n v := by simp only [F, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact of_eq h1 (Derives.eqSubst F he (of_eq h0.symm hq))
@@ -46,16 +45,16 @@ theorem term_reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s f 
     (hw : Derives Γ (omega w)) (he : Derives Γ (realization w r s f g a b c d R S))
     (hq : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w R S a b c d n q)) : Derives Γ (SyntaxRenameTermSyntax.renamed w r s a b c d n q) := by
   have hx := SyntaxRenameTermExistence.for_term hZ w r s a b c d n hw (index_maps w r s f g a b c d R S he) (SyntaxCodedMixedTermTyping.source_type w R S a b c d n q hq)
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxRenameTermSyntax.renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m))
+  let Q := (Formula.mem (Fin.last m) w.castSucc).conj (raised_coords% SyntaxRenameTermSyntax.renamed 1 (w r s a b c d n) (Fin.last m))
   let Δ := Context.add Q (Context.image Formula.raise Γ)
   apply Derives.exE hx
   have hZ1 := ZFContext.under hZ Q
   move_facts (under · Q) with [hw => hw1, he => he1 : realization_rename,
     hq => hq1 : SyntaxCodedMixedTermSyntax.substituted_rename]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
-  have hv := term_forward hZ1 w.castSucc r.castSucc s.castSucc f.castSucc g.castSucc a.castSucc b.castSucc c.castSucc d.castSucc R.castSucc S.castSucc n.castSucc (Fin.last m) hw1 he1 (.conjR hQ)
-  have hEq := SyntaxCodedMixedTermUnique.unique hZ1 w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) q.castSucc hw1 hv hq1
-  have ho := output_subst w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) q.castSucc hEq (.conjR hQ)
+  have hv := raised_coords% (term_forward hZ1) 1 (w r s f g a b c d R S n) (Fin.last m) hw1 he1 (.conjR hQ)
+  have hEq := raised_coords% (SyntaxCodedMixedTermUnique.unique hZ1) 1 (w R S a b c d n) (Fin.last m) q.castSucc hw1 hv hq1
+  have ho := raised_coords% output_subst 1 (w r s a b c d n) (Fin.last m) q.castSucc hEq (.conjR hQ)
   exact of_eq (by simp only [Formula.raise, SyntaxRenameTermSyntax.renamed_rename]) ho
 
 theorem term_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s f g a b c d R S n q : Fin m)

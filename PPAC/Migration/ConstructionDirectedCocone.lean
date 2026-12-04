@@ -29,8 +29,6 @@ def Cocone (J E Domains F L projection K : M.Carrier .set) : Prop :=
         (Project.FirstOrderSemantics.reduct M).mem x D ∧ Product projection i x z
 
 project_model stageMap {m} (Domains L projection i f) ↔ StageMap
-  atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
   using [object_iff, source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo,
     project_source_rule ForcingDiagramOrder.product]
 

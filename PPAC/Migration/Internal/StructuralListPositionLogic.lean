@@ -13,8 +13,7 @@ theorem zero_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Boo
   have hz1 : Derives Δ (empty z.castSucc) := by simpa only [Formula.raise, empty_rename] using under hz Y
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
   have heq := StructuralListProjectionRecursion.iteration_zero head _ _ _ _ hz1 hY
-  have hout := value_subst head _ _ _ _ _ heq hY
-  simpa only [Formula.raise, iteration_rename] using hout
+  close_raised [iteration_rename] from value_subst head _ _ _ _ _ heq hY
 
 theorem advance {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w a r s u v : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
@@ -28,8 +27,7 @@ theorem advance {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) 
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
   have hnext := StructuralListProjectionRecursion.iteration_step hZ1 head _ _ _ _ _ _ hw1 (under hr Y) hs1 hu1 hY
   have heq := StructuralListProjection.functional_point hZ1 head _ _ _ _ hw1 hnext hv1
-  have hout := value_subst head _ _ _ _ _ heq hY
-  simpa only [Formula.raise, iteration_rename] using hout
+  close_raised [iteration_rename] from value_subst head _ _ _ _ _ heq hY
 
 theorem reverse_cons_step {m} {Γ : Context m} (w a b : Fin m)
     (ha : Derives Γ (.mem a w)) (hs : Derives Γ (StructuralListTraceSyntax.step w a b)) : Derives Γ (step false w b a) := by

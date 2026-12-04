@@ -12,8 +12,7 @@ theorem least_to_bounded {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n 
   obtain_object [change] Y := (rel p (paramsUp ρ) x.castSucc (Fin.last m)).conj (LayerRankSyntax.rank (Fin.last m) a.castSucc)
     from hw in Ξ : Γ
   have haY : Derives Ξ (.mem a.castSucc b.castSucc) := under ha Y
-  have heqY : Derives Ξ (HierarchyMemberSyntax.membership b.castSucc v.castSucc) := by
-    simpa only [Formula.raise, HierarchyMemberSyntax.membership_rename] using under heq Y
+  carry_facts Ξ via (under · Y) with [heq ⇒ heqY normalize [Formula.raise, HierarchyMemberSyntax.membership_rename]]
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have hm := LayerRankBound.rank_into_layer (Fin.last m) a.castSucc b.castSucc v.castSucc (.conjR hY) haY heqY
   have hout : Derives Ξ (ReplacementPredicates.boundFiber p (paramsUp ρ) v.castSucc x.castSucc) := by
@@ -75,10 +74,8 @@ theorem collects_from_range {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin
   obtain_object [change] V := HierarchyLayerSyntax.layer (Fin.last m).castSucc (Fin.last (m+1)) from hv in Ξ : Γb
   move_facts (under · V) with [hMemB => hMemV : closed_rename, htB => htV : ReplacementPredicates.total_rename,
     hrB => hrV : range_rename]
-  have hoV : Derives Ξ (ordinal (Fin.last m).castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under (.conjL hB) V
-  have hbV : Derives Ξ (OrdinalStrictBound.strictUpper c.castSucc.castSucc (Fin.last m).castSucc) := by
-    simpa only [Formula.raise, OrdinalStrictBound.strictUpper_rename] using under (.conjR hB) V
+  carry_facts Ξ via (under · V) with [(.conjL hB) ⇒ hoV normalize [Formula.raise, ordinal_rename],
+    (.conjR hB) ⇒ hbV normalize [Formula.raise, OrdinalStrictBound.strictUpper_rename]]
   have hV : Derives Ξ V := .hyp (Or.inl rfl)
   have heq := HierarchyClosedInstances.membership (Fin.last m).castSucc (Fin.last (m+1)) hMemV hoV hV
   have hc := covered p (paramsUp (paramsUp ρ)) c.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) htV hrV hbV heq

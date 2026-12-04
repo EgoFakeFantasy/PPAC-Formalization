@@ -12,14 +12,11 @@ theorem list_of_forest {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Na
     (hf : Derives Γ (forest k w xs n)) (ht : Derives Γ (typedInputs k w a b xs)) :
     Derives Γ (SyntaxMixedImageCodeSyntax.termList w l a b n) := by
   have hFields : Derives Γ (SyntaxMixedImageCodeSyntax.typedFields w l a b n) := by
-    assume_object [2] A : (Formula.mem (Fin.last m).castSucc l.castSucc.castSucc).conj
-      (StructuralListFieldSyntax.field w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-      in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+    assume_object [2] A in_context Δ with_fact hA
     have hZ2 := ZFContext.under_two hZ A
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise.raise := OrderedPairElimination.under_two h A
     move_facts lift with [hw => hw2, hl => hl2 : numeral_rename, hf => hf2 : forest_rename,
       ht => ht2 : typedInputs_rename]
-    have hA : Derives Δ A := .hyp (Or.inl rfl)
     have hb := Derives.impE (.conjL (SyntaxNumeralMembers.member_iff hZ2 k l.castSucc.castSucc (Fin.last m).castSucc hl2)) (.conjL hA)
     have hi : Derives Δ ((SyntaxPositionSyntax.below k (Fin.last m).castSucc).imp (SyntaxTermSyntax.term w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1)))) := by
       apply SyntaxPositionSyntax.below_imp
@@ -37,12 +34,10 @@ theorem typed_of_list {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w l a b n)) : Derives Γ (typedInputs k w a b xs) := by
   apply intro_typed
   intro j
-  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (numeral j.val (Fin.last m))
-    from (SyntaxNumerals.exists_numeral hZ j.val w hw) in Δ : Γ
+  obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ j.val w hw) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hl => hl1 : numeral_rename, hf => hf1 : forest_rename,
     hL => hL1 : SyntaxMixedImageCodeSyntax.termList_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hIndex := SyntaxNumeralMembers.index_member hZ1 k j l.castSucc (Fin.last m) hl1 (.conjR hB)
   have hField := Derives.impE (.conjR (SyntaxForestFieldValues.field_at hZ1 k w.castSucc (fun t => (xs t).castSucc) n.castSucc j (Fin.last m) (xs j).castSucc hw1 hf1 (.conjR hB))) (.eqRefl _)
   have ho := SyntaxMixedImageCodeFields.field_type _ _ _ _ _ _ _ hL1 hIndex hField

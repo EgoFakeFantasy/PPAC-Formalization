@@ -56,8 +56,7 @@ theorem singleton_next {m} {Γ : Context m} (f p z a : Fin m)
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI
-  exact .botE (no_singleton_step f.castSucc.castSucc.castSucc.castSucc p.castSucc.castSucc.castSucc.castSucc
-    z.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc
+  exact .botE (raised_coords% no_singleton_step 4 (f p z a) (Fin.last m).castSucc.castSucc.castSucc
     (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
     (add (add (add he' _) _) _) (add (add (add hz' _) _) _) (add (add (add hf' _) _) _) (add (add (add hp' _) _) _)
     (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl)))

@@ -24,20 +24,20 @@ theorem unique_pair {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b
   apply SyntaxRenameBinders.eliminate_4 B _ hl
   have hZ4 := SyntaxRenameBinders.zf_under_4 hZ B
   have hw4 : Derives Ξ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_4 hw B)
-  have hL4 : Derives Ξ (lifted w.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc U.castSucc.castSucc.castSucc.castSucc V.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, lifted_rename]) (SyntaxRenameBinders.under_4 hL B)
-  let D := body w.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc U.castSucc.castSucc.castSucc.castSucc V.castSucc.castSucc.castSucc.castSucc
+  have hL4 : Derives Ξ (raised_coords% lifted 4 (w R S a b c d A C U V)) := of_eq (by simp only [Formula.raise, lifted_rename]) (SyntaxRenameBinders.under_4 hL B)
+  let D := raised_coords% body 4 (w R S a b c d A C U V)
   let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Ξ))))
   apply SyntaxRenameBinders.eliminate_4 D _ hL4
   have hZ8 := SyntaxRenameBinders.zf_under_4 hZ4 D
   have hw8 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_4 hw4 D)
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
-  have hb8 : Derives Δ (state w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc K.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc H.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc
+  have hb8 : Derives Δ (raised_coords% state 8 (w R S a b c d A C K H)
       (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc
       (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc
       (Fin.last (m+2)).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc.castSucc) :=
     of_eq (by simp only [B, body, Formula.raise, state_rename]) (SyntaxRenameBinders.under_4 hB D)
   have hD : Derives Δ D := .hyp (Or.inl rfl)
-  exact from_states hZ8 w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc K.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc H.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc U.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc V.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc
+  exact raised_coords% (from_states hZ8) 8 (w R S a b c d A C K H U V)
     (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc
     (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc
     (Fin.last (m+2)).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc.castSucc

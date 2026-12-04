@@ -17,9 +17,7 @@ theorem list_of_conversion {m} {Γ : Context m} (w a c L S : Fin m)
   let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_code_conversion w a c L S _ hc
   have hH : Derives Δ H := .hyp (Or.inl rfl)
-  have ho := intro_list w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc L.castSucc.castSucc (Fin.last m).castSucc
-    (.conjL hH) (.conjL (.conjL (.conjR hH)))
-  exact of_eq (by simp only [Formula.raise, termList_rename]) ho
+  close_raised [termList_rename] using raised_coords% intro_list 2 (w a c L) (Fin.last m).castSucc (.conjL hH) (.conjL (.conjL (.conjR hH)))
 
 theorem map_of_conversion {m} {Γ : Context m} (w a c L S : Fin m)
     (hc : Derives Γ (codeConversion w a c L S)) : Derives Γ (mapCode w a c S) := by
@@ -33,10 +31,9 @@ theorem map_of_conversion {m} {Γ : Context m} (w a c L S : Fin m)
 theorem from_list {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c L : Fin m)
     (hw : Derives Γ (omega w)) (hL : Derives Γ (termList w a c L)) :
     Derives Γ (.ex (codeConversion w.castSucc a.castSucc c.castSucc L.castSucc (Fin.last m))) := by
-  obtain_object F := listBody w a c L from hL in Ξ : Γ
+  obtain_object hF : F from hL in Ξ : Γ
   have hZ1 := ZFContext.under hZ F
   have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw F)
-  have hF : Derives Ξ F := .hyp (Or.inl rfl)
   obtain_object R := conversion w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc (Fin.last (m+1))
     from (SyntaxFreeSubstGraph.decode_exists hZ1 _ _ _ _ hw1 (.conjR hF)) in Δ : Ξ
   have hZ2 := ZFContext.under hZ1 R
@@ -44,13 +41,11 @@ theorem from_list {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c L : F
   have hR : Derives Δ R := .hyp (Or.inl rfl)
   obtain_object S := encoded w.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc (Fin.last (m+2))
     from (SyntaxMapCodeExistence.exists_code hZ2 _ _ _ _ hw2 (.conjL (.conjR hR))) in Θ : Δ
-  have hl3 : Derives Θ (encoding w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc a.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, encoding_rename]) (under (under (.conjL hF) R) S)
-  have hr3 : Derives Θ (conversion w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc) :=
-    of_eq (by simp only [R, Formula.raise, conversion_rename]) (under hR S)
+  carry_facts Θ via (under · S) with [(under (.conjL hF) R) ⇒ hl3 normalize [Formula.raise, encoding_rename],
+    hR ⇒ hr3 normalize [R, Formula.raise, conversion_rename]]
   have hS : Derives Θ S := .hyp (Or.inl rfl)
   have hc := intro_code_conversion _ _ _ _ _ _ _ hl3 hr3 hS
-  have ho : Derives Θ (.ex (codeConversion w.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)))) := by
+  have ho : Derives Θ (.ex (raised_coords% codeConversion 4 (w a c L) (Fin.last (m+3)))) := by
     apply Derives.exI (Fin.last (m+2))
     exact of_eq (by simp only [Formula.instantiate, codeConversion_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc
   exact of_eq (by simp only [Formula.raise, Formula.rename, codeConversion_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]) ho
@@ -58,18 +53,16 @@ theorem from_list {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c L : F
 theorem from_map {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c S : Fin m)
     (hw : Derives Γ (omega w)) (hS : Derives Γ (mapCode w a c S)) :
     Derives Γ (.ex (codeConversion w.castSucc a.castSucc c.castSucc (Fin.last m) S.castSucc)) := by
-  obtain_object R := encoded w.castSucc (Fin.last m) a.castSucc c.castSucc S.castSucc from hS in Ξ : Γ
+  obtain_object hR : R from hS in Ξ : Γ
   have hZ1 := ZFContext.under hZ R
   have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw R)
-  have hR : Derives Ξ R := .hyp (Or.inl rfl)
   let F := (encodedGraph w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc (Fin.last (m+1))).conj
     (termGraph w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc)
   let Δ := Context.add F (Context.image Formula.raise Ξ)
   apply Derives.exE (p := F) (SyntaxFreeSubstGraph.encode_exists hZ1 _ _ _ _ hw1 (.conjR hR))
   have hZ2 := ZFContext.under hZ1 F
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (omega_rename _ Fin.castSucc) (under hw1 F)
-  have hr2 : Derives Δ (encoded w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc S.castSucc.castSucc) :=
-    of_eq (by simp only [R, Formula.raise, encoded_rename]) (under hR F)
+  carry_facts Δ via (under · F) with [hw1 ⇒ hw2 : (omega w.castSucc.castSucc) := (omega_rename _ Fin.castSucc),
+    hR ⇒ hr2 normalize [R, Formula.raise, encoded_rename]]
   have hF : Derives Δ F := .hyp (Or.inl rfl)
   have hd := SyntaxFreeSubstRoundTrip.encoded_implies_decoded hZ2 _ _ _ _ _ hw2 (.conjR hr2) (.conjL hF)
   have hconv : Derives Δ (conversion w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc (Fin.last m).castSucc) :=

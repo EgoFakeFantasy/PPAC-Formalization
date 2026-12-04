@@ -13,8 +13,7 @@ theorem shifted_empty_conflict {m} {Γ : Context m} (r a x y : Fin m)
   let B := shiftBody r a x y
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_shifted r a x y _ hv
-  have hx2 : Derives Δ (empty x.castSucc.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using OrderedPairElimination.under_two hx B
+  carry_facts Δ via (OrderedPairElimination.under_two · B) with [hx ⇒ hx2 normalize [Formula.raise, empty_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact .impE (OmegaStructureAlgebra.successor_not_empty _ _ (.conjL (.conjR hB))) hx2
 
@@ -34,10 +33,8 @@ theorem at_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a x 
     let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.add V Γ)))
     apply eliminate_shifted r a x y _ (.hyp (Or.inl rfl))
     have hZ2 := ZFContext.under_two (ZFContext.add hZ V) B
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := by
-      simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two (add hw V) B
-    have hx2 : Derives Δ (successor x.castSucc.castSucc k.castSucc.castSucc) := by
-      simpa only [Formula.raise, successor_rename] using OrderedPairElimination.under_two (add hx V) B
+    carry_facts Δ via (OrderedPairElimination.under_two · B) with [(add hw V) ⇒ hw2 normalize [Formula.raise, omega_rename],
+      (add hx V) ⇒ hx2 normalize [Formula.raise, successor_rename]]
     have hk2 : Derives Δ (.mem k.castSucc.castSucc w.castSucc.castSucc) := OrderedPairElimination.under_two (add hk V) B
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hkeq := SyntaxIndexLiftOrder.successor_injective hZ2 _ _ _ _ hw2 hk2 hx2 (.conjL (.conjR hB))
@@ -79,10 +76,9 @@ theorem target_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c
     let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.add V Γ)))
     apply eliminate_shifted r a x y _ (.hyp (Or.inl rfl))
     have hZ2 := ZFContext.under_two (ZFContext.add hZ V) B
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two (add hw V) B
-    have hv2 : Derives Δ (successor v.castSucc.castSucc c.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using OrderedPairElimination.under_two (add hv V) B
-    have hm2 : Derives Δ (indexMap w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc) := by
-      simpa only [Formula.raise, indexMap_rename] using OrderedPairElimination.under_two (add hm V) B
+    carry_facts Δ via (OrderedPairElimination.under_two · B) with [(add hw V) ⇒ hw2 normalize [Formula.raise, omega_rename],
+      (add hv V) ⇒ hv2 normalize [Formula.raise, successor_rename],
+      (add hm V) ⇒ hm2 normalize [Formula.raise, indexMap_rename]]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hl := edge_target _ _ _ _ _ _ hm2 (.conjR (.conjL hB))
     have hcNat := Derives.conjR (.conjL hm2)

@@ -19,7 +19,7 @@ theorem same_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c d L J
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hm := FreeSubstImageGraph.mapped hZ2 w.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc hw2 hc2 (.conjL (.conjR hB))
   have hf := FreeSubstImageGraph.image_map w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc hc2 (.conjL (.conjL (.conjR hB)))
-  have ho := IndexTermImageCodeSyntax.intro_converted false w.castSucc.castSucc J.castSucc.castSucc L.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc (.conjI (.conjR (.conjR hB)) (.conjI hm (.conjI hf (.conjL hB))))
+  have ho := raised_coords% (IndexTermImageCodeSyntax.intro_converted false) 2 (w J L a c d) (Fin.last (m+1)) (Fin.last m).castSucc (.conjI (.conjR (.conjR hB)) (.conjI hm (.conjI hf (.conjL hB))))
   exact of_eq (by simp only [Formula.raise, IndexTermImageCodeSyntax.converted_rename]) ho
 
 theorem converted_unique_same_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c d L J T : Fin m)

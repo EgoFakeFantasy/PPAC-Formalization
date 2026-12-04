@@ -15,10 +15,8 @@ theorem same_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i y j z
 theorem exists_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i y : Fin m)
     (hw : Derives Γ (omega w)) (hl : Derives Γ (legal w i y)) : Derives Γ (.ex (state w.castSucc i.castSucc y.castSucc (Fin.last m))) := by
   have he := GodelPairCore.exists_code hZ w i y hw (.conjL hl) (.conjR hl)
-  obtain_object P := (Formula.mem (Fin.last m) w.castSucc).conj (GodelPairSyntax.code w.castSucc i.castSucc y.castSucc (Fin.last m))
-    from he in Δ : Γ
+  obtain_object hP : P from he in Δ : Γ
   have hl1 : Derives Δ (legal w.castSucc i.castSucc y.castSucc) := of_eq (legal_rename w i y Fin.castSucc) (under hl P)
-  have hP : Derives Δ P := .hyp (Or.inl rfl)
   have hState : Derives Δ (state w.castSucc i.castSucc y.castSucc (Fin.last m)) := .conjI hl1 hP
   have ho : Derives Δ (.ex (state w.castSucc.castSucc i.castSucc.castSucc y.castSucc.castSucc (Fin.last (m+1)))) := by
     apply Derives.exI (Fin.last m)
@@ -27,8 +25,7 @@ theorem exists_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i y : 
 
 theorem contains_legal {m} {Γ : Context m} (w v i y : Fin m) (hc : Derives Γ (contains w v i y)) :
     Derives Γ (legal w i y) := by
-  obtain_object hP : P := (Formula.mem (Fin.last m) v.castSucc).conj (state w.castSucc i.castSucc y.castSucc (Fin.last m))
-    from hc in Δ : Γ
+  obtain_object hP : P from hc in Δ : Γ
   exact of_eq (legal_rename w i y Fin.castSucc).symm (.conjL (.conjR hP))
 
 theorem run_subst_index {m} {Γ : Context m} (w h n i y j : Fin m) (he : Derives Γ (.equal i j))

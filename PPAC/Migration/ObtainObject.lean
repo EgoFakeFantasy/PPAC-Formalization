@@ -1,3 +1,4 @@
+import Lean.Elab.Tactic
 import PPAC.Migration.SourceDerivation
 
 /-! Open one existential in the source calculus. An optional named hypothesis
@@ -32,5 +33,26 @@ macro "obtain_object " "[" "change" "]" h:ident " : " b:ident " := " matrix:term
   `(tactic| (
     obtain_object [change] $b := $matrix from $evidence in $ctx : $parent
     have $h : PPAC.Migration.Source.Derives $ctx $b := .hyp (Or.inl rfl)))
+
+open Lean Meta Elab Term
+
+/-- Read the actual open matrix from the type of an existential derivation.
+Only its outer existential is unfolded. Its parameters and binder remain the
+ones in the given proof. -/
+elab "object_matrix% " h:term : term => do
+  let proof ← elabTerm h none
+  let type ← whnf (← inferType proof)
+  unless type.isAppOfArity ``PPAC.Migration.Source.Derives 3 do
+    throwErrorAt h "expected a source derivation"
+  let formula ← whnf type.getAppArgs[2]!
+  unless formula.isAppOfArity ``PPAC.Migration.Source.Formula.ex 2 do
+    throwErrorAt h "expected an object existential"
+  return formula.getAppArgs[1]!
+
+macro "obtain_object " b:ident " from " evidence:term " in " ctx:ident " : " parent:ident : tactic =>
+  `(tactic| obtain_object $b := object_matrix% $evidence from $evidence in $ctx : $parent)
+
+macro "obtain_object " h:ident " : " b:ident " from " evidence:term " in " ctx:ident " : " parent:ident : tactic =>
+  `(tactic| obtain_object $h : $b := object_matrix% $evidence from $evidence in $ctx : $parent)
 
 end PPAC.Migration.ObtainObject

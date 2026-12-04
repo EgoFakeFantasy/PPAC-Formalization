@@ -225,21 +225,17 @@ theorem exists_submonoid (hM : FirstOrder.Theory.Models M nativeZF)
     conditional_joins hJ hClosed hG⟩
 
 
-project_model mulClosed {m} (S mul) ↔ MulClosed
-  atom_rules []
-  using [source_encoding, project_source_rule ForcingDiagramOrder.product]
+infer_project_model mulClosed {m} (S mul) ↔ MulClosed
 
 def factorClosed {m : Nat} (S D mul : Fin m) : Project.Formula 1 m :=
   project_from FactorClosed {m} (S D mul) atom_rules []
 
-certify_project_model factorClosed {m} (S D mul) ↔ FactorClosed
-  using [source_encoding, project_source_rule ForcingDiagramOrder.product]
+infer_project_contract factorClosed {m} (S D mul) ↔ FactorClosed
 
 def joinClosed {m : Nat} (S D mul : Fin m) : Project.Formula 1 m :=
   project_from JoinClosed {m} (S D mul) atom_rules []
 
-certify_project_model joinClosed {m} (S D mul) ↔ JoinClosed
-  using [ConstructionProbeCones.joinProperty]
+infer_project_contract joinClosed {m} (S D mul) ↔ JoinClosed
 
 def closure {m : Nat} (D mul e S : Fin m) : Project.Formula 1 m :=
   project_from Closure {m} (D mul e S) atom_rules [
@@ -251,7 +247,6 @@ certify_project_model closure {m} (D mul e S) ↔ Closure
 def productGraph {m : Nat} (S mul G : Fin m) : Project.Formula 1 m :=
   project_from ProductGraph {m} (S mul G) atom_rules []
 
-certify_project_model productGraph {m} (S mul G) ↔ ProductGraph
-  using [object_iff, source_encoding, project_source_rule ForcingDiagramOrder.product]
+infer_project_contract productGraph {m} (S mul G) ↔ ProductGraph
 
 end PPAC.Migration.ConstructionConservativeHull

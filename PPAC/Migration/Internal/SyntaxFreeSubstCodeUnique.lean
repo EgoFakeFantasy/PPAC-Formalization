@@ -23,18 +23,13 @@ theorem map_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c L S 
   let Δ := Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_code_conversion w a c L S _ h0
   have hA : Derives Δ A := .hyp (Or.inl rfl)
-  have h12 : Derives Δ (codeConversion w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc L.castSucc.castSucc T.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, codeConversion_rename]) (SyntaxRenameBinders.under_2 h1 A)
-  let B := codeBody w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc L.castSucc.castSucc T.castSucc.castSucc
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · A) with [h1 ⇒ h12 normalize [Formula.raise, codeConversion_rename]]
+  let B := raised_coords% codeBody 2 (w a c L T)
   let Θ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Δ))
-  apply eliminate_code_conversion w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc L.castSucc.castSucc T.castSucc.castSucc _ h12
+  apply raised_coords% eliminate_code_conversion 2 (w a c L T) _ h12
   have hZ4 := SyntaxRenameBinders.zf_under_2 (SyntaxRenameBinders.zf_under_2 hZ A) B
-  have hw4 : Derives Θ (omega w.castSucc.castSucc.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 (SyntaxRenameBinders.under_2 hw A) B)
-  have ha4 : Derives Θ ((encoding w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc.castSucc).conj
-      ((conversion w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc).conj (encoded w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc))) :=
-    of_eq (by simp only [A, codeBody, Formula.raise, Formula.rename, encoding_rename, conversion_rename, encoded_rename])
-      (SyntaxRenameBinders.under_2 hA B)
+  carry_facts Θ via (SyntaxRenameBinders.under_2 · B) with [(SyntaxRenameBinders.under_2 hw A) ⇒ hw4 normalize [Formula.raise, omega_rename],
+    hA ⇒ ha4 normalize [A, codeBody, Formula.raise, Formula.rename, encoding_rename, conversion_rename, encoded_rename]]
   have hb4 : Derives Θ B := .hyp (Or.inl rfl)
   have ef := eq_symm (.conjR (StructuralListEncodeReadback.decode_after_encode hZ4 w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc
     hw4 (.conjL ha4) (.conjR (.conjL (.conjL hb4))) (.conjR (.conjL hb4))))

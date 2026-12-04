@@ -21,7 +21,7 @@ theorem successor_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h
   have ht := LookupTableProgramFacts.tail_member hZ2 w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc hw2 (.conjL hB)
   have htW := StructuralListProjection.selected_range false w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (.conjL hB)
   have hRead := LookupTableJudgment.read_iff hZ2 w.castSucc.castSucc h.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) y.castSucc.castSucc hOrd ht htW hg2
-  have ho := LookupTableRecursiveSyntax.intro_successor w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc y.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hB) (.conjL (.conjL (.conjR hB))) (.conjR (.conjL (.conjR hB))) (.impE (.conjL hRead) (.conjR (.conjR hB)))
+  have ho := raised_coords% LookupTableRecursiveSyntax.intro_successor 2 (w n i y) (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hB) (.conjL (.conjL (.conjR hB))) (.conjR (.conjL (.conjR hB))) (.impE (.conjL hRead) (.conjR (.conjR hB)))
   exact of_eq (by simp only [Formula.raise, LookupTableRecursiveSyntax.successorCase_rename]) ho
 
 theorem successor_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h n i y : Fin m)
@@ -39,7 +39,7 @@ theorem successor_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   have ht := LookupTableProgramFacts.tail_member hZ2 w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc hw2 (.conjL hB)
   have htW := StructuralListProjection.selected_range false w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (.conjL hB)
   have hRead := LookupTableJudgment.read_iff hZ2 w.castSucc.castSucc h.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) y.castSucc.castSucc hOrd ht htW hg2
-  have ho := LookupTableProgramSyntax.intro_successor w.castSucc.castSucc h.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc y.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hB) (.conjL (.conjL (.conjR hB))) (.conjR (.conjL (.conjR hB))) (.impE (.conjR hRead) (.conjR (.conjR hB)))
+  have ho := raised_coords% LookupTableProgramSyntax.intro_successor 2 (w h n i y) (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hB) (.conjL (.conjL (.conjR hB))) (.conjR (.conjL (.conjR hB))) (.impE (.conjR hRead) (.conjR (.conjR hB)))
   exact of_eq (by simp only [Formula.raise, LookupTableProgramSyntax.successorCase_rename]) ho
 
 theorem successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h n i y : Fin m)

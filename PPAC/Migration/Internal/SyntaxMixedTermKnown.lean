@@ -30,9 +30,8 @@ theorem branch_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bo
 theorem opposite {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w f a n q i : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (code bound w i n))
     (hb : Derives Γ (branch (!bound) w f a n q)) : Derives Γ .bot := by
-  obtain_object B := branchBody (!bound) w f a n q from hb in Δ : Γ
+  obtain_object hB : B from hb in Δ : Γ
   move_facts (under · B) with [hw => hw1, hc => hc1 : code_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact SyntaxVariableDecode.opposite_disjoint (ZFContext.under hZ B) bound _ _ _ _ hw1 hc1 (.conjL (.conjR hB))
 
 theorem branch_of_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool)

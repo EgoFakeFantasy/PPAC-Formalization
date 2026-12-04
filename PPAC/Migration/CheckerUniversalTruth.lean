@@ -96,7 +96,7 @@ private theorem at_graph {m} (v : Fin m → (V).Domain) (w z D free x Q B c : Fi
   have assigned := (exists_evaluation_input_at_realizes hM w.castSucc Q.castSucc B.castSucc c.castSucc (Fin.last m) e).mpr
   rw [keep,keep,keep,keep,last] at assigned
   have point := graph_at v w z D free x Q B c whole g (assigned ⟨model,hg⟩)
-  have result := coherence_at e w.castSucc z.castSucc D.castSucc free.castSucc x.castSucc c.castSucc (Fin.last m) point
+  have result := raised_coords% (coherence_at e) 1 (w z D free x c) (Fin.last m) point
   simpa -implicitDefEqProofs only [keep,last] using result
 
 private theorem empty_members {m} (v : Fin m → (V).Domain) (z : Fin m) (ez : Formula.Realize (V).mem v (empty z)) :

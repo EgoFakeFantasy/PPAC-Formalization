@@ -10,17 +10,13 @@ theorem local_nullary {m} {Γ : Context m} (truth : Bool) (w r s a b c d n q : F
     (hr : Derives Γ (mapCode w a c r)) (hs : Derives Γ (mapCode w b d s))
     (ha : Derives Γ (SyntaxRenameAtomSyntax.nullary truth w a b c d n q)) :
     Derives Γ (SyntaxRenameRecursiveSyntax.localRename w r s a b c d n q) := by
-  obtain_object R := encoded w.castSucc (Fin.last m) a.castSucc c.castSucc r.castSucc from hr in Ξ : Γ
-  have hs1 : Derives Ξ (mapCode w.castSucc b.castSucc d.castSucc s.castSucc) :=
-    of_eq (mapCode_rename w b d s Fin.castSucc) (under hs R)
-  obtain_object S := encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc d.castSucc.castSucc s.castSucc.castSucc
-    from hs1 in Δ : Ξ
+  obtain_object R from hr in Ξ : Γ
+  carry_facts Ξ via (under · R) with [hs ⇒ hs1 := (mapCode_rename w b d s Fin.castSucc)]
+  obtain_object hS : S from hs1 in Δ : Ξ
   have hR : Derives Ξ R := .hyp (Or.inl rfl)
   have hR2 : Derives Δ (encoded w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc r.castSucc.castSucc) :=
     of_eq (encoded_rename _ _ _ _ _ Fin.castSucc) (under hR S)
-  have hS : Derives Δ S := .hyp (Or.inl rfl)
-  have hA : Derives Δ (SyntaxRenameAtomSyntax.nullary truth w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxRenameAtomSyntax.nullary_rename]) (under (under ha R) S)
+  carry_facts Δ via (under · S) with [(under ha R) ⇒ hA normalize [Formula.raise, SyntaxRenameAtomSyntax.nullary_rename]]
   have hc : Derives Δ (SyntaxRenameRecursiveSyntax.cases w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc) := by
     cases truth
     · exact .disjL (.disjL hA)
@@ -53,11 +49,10 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool) 
   let B := SyntaxRenameRecursiveSyntax.localRenameBody w r s a b c d n q
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_2 B _ hl
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_2 hw B)
-  have hc2 : Derives Δ (constructor 0 (nullaryTag truth) w.castSucc.castSucc Fin.elim0 n.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, constructor_rename, zero_map]) (under_2 hc B)
+  carry_facts Δ via (under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename],
+    hc ⇒ hc2 normalize [Formula.raise, constructor_rename, zero_map]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hA : Derives Δ (SyntaxRenameAtomSyntax.nullary truth w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc) := by
+  have hA : Derives Δ (raised_coords% (SyntaxRenameAtomSyntax.nullary truth) 2 (w a b c d n q)) := by
     cases truth
     · exact SyntaxRenameAtomicCases.filter (zf_under_2 hZ B) 0 0 _ _ _ _ _ _ _ _ _ _ _ Fin.elim0 hw2 hc2 (.conjR (.conjR hB))
     · exact SyntaxRenameAtomicCases.filter (zf_under_2 hZ B) 1 0 _ _ _ _ _ _ _ _ _ _ _ Fin.elim0 hw2 hc2 (.conjR (.conjR hB))
@@ -69,18 +64,15 @@ theorem actual_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : 
     Derives Γ (fiber w r s a b c d n) := by
   have hself := intro_self hZ truth w r s a b c d n hw hi hc
   have hu : Derives Γ (uniqueOutput w r s a b c d n n) := by
-    assume_object [1] Q : renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)
-      in_context Δ := (Context.image Formula.raise Γ)
-    have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw Q)
-    have hc1 : Derives Δ (constructor 0 (nullaryTag truth) w.castSucc Fin.elim0 n.castSucc) :=
-      of_eq (by simp only [Formula.raise, constructor_rename, zero_map]) (under hc Q)
+    assume_object [1] Q in_context Δ
+    carry_facts Δ via (under · Q) with [hw ⇒ hw1 := (omega_rename w Fin.castSucc),
+      hc ⇒ hc1 normalize [Formula.raise, constructor_rename, zero_map]]
     exact unique (ZFContext.under hZ Q) truth _ _ _ _ _ _ _ _ (Fin.last m) hw1 hc1 (.hyp (Or.inl rfl))
   exact intro_fiber w r s a b c d n n hself hu
 theorem property_all_parameters {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (constructor 0 (nullaryTag truth) w Fin.elim0 n)) :
     Derives Γ (property w n) := by
-  assume_object [6] I : input w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc (Fin.last (m+4)).castSucc (Fin.last (m+5)) n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Γ)))))))
+  assume_object [6] I in_context Δ
   have hw6 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_6 hw I)
   have hc6 : Derives Δ (constructor 0 (nullaryTag truth) w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc Fin.elim0 n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise, constructor_rename, zero_map]) (under_6 hc I)

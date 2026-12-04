@@ -21,16 +21,13 @@ def Value (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b gap : M.Carrier .s
   (Project.FirstOrderSemantics.reduct M).mem q gap ↔
     (Project.FirstOrderSemantics.reduct M).mem q Q ∧ GapMember hM w Q a b q
 
-project_model gapMember {m} (w Q a b q) ↔ GapMember hM
-  atom_rules []
-  using [ConstructionFractionAddition.sum]
+infer_project_model gapMember {m} (w Q a b q) ↔ GapMember hM
 
 def value {m : Nat} (w Q a b gap : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound gap.succ))
     (.conj (.mem (.bound 0) (.bound Q.succ)) (gapMember w.succ Q.succ a.succ b.succ 0)))
 
-certify_project_model value {m} (w Q a b gap) ↔ Value hM
-  using [object_iff, gapMember]
+infer_project_contract value {m} (w Q a b gap) ↔ Value hM
 
 theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b : M.Carrier .set) :
     ∃ gap, Value hM w Q a b gap := by

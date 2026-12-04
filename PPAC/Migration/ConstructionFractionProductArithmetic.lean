@@ -24,8 +24,7 @@ theorem positive_product_le_iff (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hk.2.2.2 hk'.2.2.2
   obtain ⟨a',b',c',d',n',den',hr,hk',htC,hn',hd'⟩ := ht
   obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hk.2.2.2 hk'.2.2.2
-  obtain ⟨sBase,hsBaseCode⟩ := KuratowskiZF.exists_code hM n b
-  obtain ⟨tBase,htBaseCode⟩ := KuratowskiZF.exists_code hM n' b'
+  obtain_pair_codes hM [sBase hsBaseCode := n b, tBase htBaseCode := n' b']
   have hsBase : Coordinates w sBase n b := ⟨hsC.1,hq.2.1,hq.2.2.1,hsBaseCode⟩
   have htBase : Coordinates w tBase n' b' := ⟨htC.1,hr.2.1,hr.2.2.1,htBaseCode⟩
   have hQTimes : ConstructionFractionScaling.Times hM w c q sBase := ⟨a,b,n,hq,hn,hsBase⟩
@@ -82,9 +81,7 @@ theorem fraction_distrib (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨an,hanw,han⟩ := mul_exists hM hw hq.1 hnw
   obtain ⟨bd,hbdw,hbd⟩ := mul_exists hM hw hq.2.1 hr'.2.1
   have hbdN := ConstructionFractionAddition.mul_nonempty hM hw hq.2.1 hr'.2.1 hq.2.2.1 hr'.2.2.1 hbd
-  obtain ⟨u,huCode⟩ := KuratowskiZF.exists_code hM ac bd
-  obtain ⟨v,hvCode⟩ := KuratowskiZF.exists_code hM ae bd
-  obtain ⟨out,hOutCode⟩ := KuratowskiZF.exists_code hM an bd
+  obtain_pair_codes hM [u huCode := ac bd, v hvCode := ae bd, out hOutCode := an bd]
   have hu : Coordinates w u ac bd := ⟨hacw,hbdw,hbdN,huCode⟩
   have hv : Coordinates w v ae bd := ⟨haew,hbdw,hbdN,hvCode⟩
   have hout : Coordinates w out an bd := ⟨hanw,hbdw,hbdN,hOutCode⟩

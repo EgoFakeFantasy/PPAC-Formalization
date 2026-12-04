@@ -95,8 +95,7 @@ theorem exists_value (hZ : ZFContext.Evidence Γ) (n : Fin m) (hn : Derives Γ (
   have hd := OrdinalSuccessor.ordinal _ _ (ZFContext.arithmetic (ZFContext.under hZ S)).base.foundation hs hn'
   obtain_object F := recursor p (paramsUp (paramsUp ρ)) (Fin.last (m+1)) (Fin.last m).castSucc
     from (exists_graph p _ _ (at_ordinal p _ _ hall' hd)) in Δf : Δ
-  have sf : Derives Δf (successor (Fin.last m).castSucc n.castSucc.castSucc) := by
-    simpa only [S, Formula.raise, successor_rename] using under hs F
+  carry_facts Δf via (under · F) with [hs ⇒ sf normalize [S, Formula.raise, successor_rename]]
   have hf : Derives Δf F := .hyp (Or.inl rfl)
   obtain_object Y := edge (Fin.last (m+1)).castSucc n.castSucc.castSucc.castSucc (Fin.last (m+2))
     from (GraphProperties.output_exists _ _ _ (.conjL hf) (InsertLogic.new_member _ _ _ sf)) in Δy : Δf
@@ -141,12 +140,9 @@ theorem against_value (hZ : ZFContext.Evidence Γ) (det : Derives Γ (OrdinalRec
   let D := data p env (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc u.castSucc.castSucc
   let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_value p ρ n u _ hu
-  have hn' : Derives Δ (ordinal n.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two hn D
-  have det' : Derives Δ (OrdinalRecursionDeterminism.deterministic p env) := by
-    simpa only [env, paramsUp, Formula.raise, OrdinalRecursionDeterminism.deterministic_rename] using OrderedPairElimination.under_two det D
-  have data' : Derives Δ (data p env s.castSucc.castSucc f.castSucc.castSucc n.castSucc.castSucc y.castSucc.castSucc) := by
-    simpa only [env, paramsUp, Formula.raise, data_rename] using OrderedPairElimination.under_two hy D
+  carry_facts Δ via (OrderedPairElimination.under_two · D) with [hn ⇒ hn' normalize [Formula.raise, ordinal_rename],
+    det ⇒ det' normalize [env, paramsUp, Formula.raise, OrdinalRecursionDeterminism.deterministic_rename],
+    hy ⇒ data' normalize [env, paramsUp, Formula.raise, data_rename]]
   have hd : Derives Δ D := .hyp (Or.inl rfl)
   exact data_unique p env (ZFContext.under_two hZ D) det' _ _ _ _ _ _ _ hn' data' hd
 
@@ -157,12 +153,9 @@ theorem unique (hZ : ZFContext.Evidence Γ) (det : Derives Γ (OrdinalRecursionD
   let D := data p env (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc y.castSucc.castSucc
   let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_value p ρ n y _ hy
-  have hn' : Derives Δ (ordinal n.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two hn D
-  have det' : Derives Δ (OrdinalRecursionDeterminism.deterministic p env) := by
-    simpa only [env, paramsUp, Formula.raise, OrdinalRecursionDeterminism.deterministic_rename] using OrderedPairElimination.under_two det D
-  have hu' : Derives Δ (evaluation p env n.castSucc.castSucc u.castSucc.castSucc) := by
-    simpa only [env, paramsUp, Formula.raise, evaluation_rename] using OrderedPairElimination.under_two hu D
+  carry_facts Δ via (OrderedPairElimination.under_two · D) with [hn ⇒ hn' normalize [Formula.raise, ordinal_rename],
+    det ⇒ det' normalize [env, paramsUp, Formula.raise, OrdinalRecursionDeterminism.deterministic_rename],
+    hu ⇒ hu' normalize [env, paramsUp, Formula.raise, evaluation_rename]]
   have hd : Derives Δ D := .hyp (Or.inl rfl)
   exact against_value p env (ZFContext.under_two hZ D) det' _ _ _ _ _ hn' hd hu'
 end

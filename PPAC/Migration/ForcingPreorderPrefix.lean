@@ -37,14 +37,13 @@ theorem quantified_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (all_ 
   have hX := Derives.conjR (Derives.impE (Derives.conjL (FormulaCodeKnownLogical.quantified_iff hZ all_ w a f x n A hw hs hA)) hType)
   have hDirect := SyntaxMixedFormulaOutputInduction.actual_exists hZ w D S A f z T x hw
     (Derives.conjI hX (Derives.conjI hD (Derives.conjR he)))
-  obtain_object hE : E := substituted w.castSucc D.castSucc S.castSucc A.castSucc f.castSucc z.castSucc T.castSucc x.castSucc (Fin.last m)
-    from hDirect in Δ : Γ
+  obtain_object hE : E from hDirect in Δ : Γ
   have hZ1 := ZFContext.under hZ E
   move_facts (under · E) with [hw => hw1, hz => hz1 : empty_rename,
     he => he1 : SyntaxMixedImageCodeSyntax.termLists_rename, hA => hA1 : successor_rename,
     hC => hC1 : successor_rename, hc => hc1, hs => hs1 : SyntaxLogicalSyntax.singleCode_rename,
     ht => ht1 : SyntaxLogicalSyntax.singleCode_rename, hn => hn1 : substituted_rename, hi => hi1]
-  have hLift := SyntaxCodedMixedBinderExistence.exists_pair hZ1 w.castSucc R.castSucc S.castSucc a.castSucc f.castSucc z.castSucc T.castSucc A.castSucc C.castSucc
+  have hLift := raised_coords% (SyntaxCodedMixedBinderExistence.exists_pair hZ1) 1 (w R S a f z T A C)
     hw1 (Derives.conjI he1 (Derives.conjI hA1 hC1))
   let B := SyntaxCodedMixedBinderSyntax.lifted (old 2 w.castSucc) (old 2 R.castSucc) (old 2 S.castSucc) (old 2 a.castSucc) (old 2 f.castSucc)
     (old 2 z.castSucc) (old 2 T.castSucc) (old 2 A.castSucc) (old 2 C.castSucc) (slot 2 0) (slot 2 1)
@@ -56,7 +55,7 @@ theorem quantified_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (all_ 
     he1 => he3 : SyntaxMixedImageCodeSyntax.termLists_rename, hc1 => hc3,
     hs1 => hs3 : SyntaxLogicalSyntax.singleCode_rename, ht1 => ht3 : SyntaxLogicalSyntax.singleCode_rename,
     hn1 => hn3 : substituted_rename, hi1 => hi3]
-  have hDirect3 := of_eq (substituted_rename w.castSucc D.castSucc S.castSucc A.castSucc f.castSucc z.castSucc T.castSucc x.castSucc (Fin.last m) (old 2)) (HornBinderRules.under_body 2 hE B)
+  have hDirect3 := of_eq (raised_coords% substituted_rename 1 (w D S A f z T x) (Fin.last m) (old 2)) (HornBinderRules.under_body 2 hE B)
   have hType3 := SyntaxMixedFormulaJudgmentTyping.source_type hZ3 (old 2 w.castSucc) (old 2 R.castSucc) (old 2 S.castSucc) (old 2 a.castSucc) (old 2 f.castSucc) (old 2 z.castSucc) (old 2 T.castSucc)
     (old 2 n.castSucc) (old 2 Q.castSucc) hw3 hn3
   have hAdvance := Derives.impE (Derives.conjL (SyntaxMixedFormulaEndpoints.single_iff hZ3 (SyntaxLogicalSyntax.quantifierTag all_) true

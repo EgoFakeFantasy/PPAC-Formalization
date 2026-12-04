@@ -23,8 +23,8 @@ theorem membership {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hZk := zf_under_5 hZ B
   have hwk : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_5 hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hx := SyntaxCodedMixedTermTyping.target_type w.castSucc.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc (.conjL (.conjR (.conjR (.conjR hB))))
-  have hy := SyntaxCodedMixedTermTyping.target_type w.castSucc.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc (Fin.last (m+4)) (.conjR (.conjR (.conjR (.conjR hB))))
+  have hx := raised_coords% SyntaxCodedMixedTermTyping.target_type 5 (w r s a b c d) (Fin.last (m+1)).castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc (.conjL (.conjR (.conjR (.conjR hB))))
+  have hy := raised_coords% SyntaxCodedMixedTermTyping.target_type 5 (w r s a b c d) (Fin.last (m+2)).castSucc.castSucc (Fin.last (m+4)) (.conjR (.conjR (.conjR (.conjR hB))))
   have ho := Derives.impE (.conjR (FormulaCodeKnownAtomic.member_iff hZk w.castSucc.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc (Fin.last (m+4)) q.castSucc.castSucc.castSucc.castSucc.castSucc hwk (.conjL (.conjR (.conjR hB))))) (.conjI (.conjL hB) (.conjI hx hy))
   exact of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) ho
 
@@ -37,8 +37,8 @@ theorem equality {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hZk := zf_under_4 hZ B
   have hwk : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_4 hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hx := SyntaxCodedMixedTermTyping.target_type w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (.conjL (.conjR (.conjR hB)))
-  have hy := SyntaxCodedMixedTermTyping.target_type w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3)) (.conjR (.conjR (.conjR hB)))
+  have hx := raised_coords% SyntaxCodedMixedTermTyping.target_type 4 (w r s a b c d) (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (.conjL (.conjR (.conjR hB)))
+  have hy := raised_coords% SyntaxCodedMixedTermTyping.target_type 4 (w r s a b c d) (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3)) (.conjR (.conjR (.conjR hB)))
   have ho := Derives.impE (.conjR (FormulaCodeKnownAtomic.equal_iff hZk w.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) q.castSucc.castSucc.castSucc.castSucc hwk (.conjL (.conjR hB)))) (.conjI hx hy)
   exact of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) ho
 
@@ -69,8 +69,8 @@ theorem binary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
   have hwk : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_4 hw B)
   have hctxk : Derives Δ (SyntaxTermSyntax.contexts w.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxTermSyntax.contexts_rename]) (under_4 hctx B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hx := SyntaxMixedFormulaJudgment.target_type w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (.conjL (.conjR (.conjR (.conjR (.conjR hB)))))
-  have hy := SyntaxMixedFormulaJudgment.target_type w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3)) (.conjR (.conjR (.conjR (.conjR (.conjR hB)))))
+  have hx := raised_coords% SyntaxMixedFormulaJudgment.target_type 4 (w r s a b c d) (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (.conjL (.conjR (.conjR (.conjR (.conjR hB)))))
+  have hy := raised_coords% SyntaxMixedFormulaJudgment.target_type 4 (w r s a b c d) (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3)) (.conjR (.conjR (.conjR (.conjR (.conjR hB)))))
   have ho := Derives.impE (.conjR (SyntaxMixedFormulaLogicalConstruct.binary_types hZk kind w.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) q.castSucc.castSucc.castSucc.castSucc hwk (.conjL (.conjR (.conjR (.conjR hB)))))) (.conjI hctxk (.conjI hx hy))
   exact of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) ho
 

@@ -18,8 +18,7 @@ theorem same_fields_point {m} {Γ : Context m} (w r a b f i y : Fin m)
 
 theorem from_common_fields {m} {Γ : Context m} (w r a b f : Fin m)
     (ha : Derives Γ (fields w a r f)) (hb : Derives Γ (fields w b r f)) : Derives Γ (agree w r a b) := by
-  assume_object [2] M : Formula.mem (Fin.last m).castSucc r.castSucc.castSucc
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] M in_context Δ
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ p.raise.raise := add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hp)) M
   move_facts lift with [ha => ha2 : fields_rename, hb => hb2 : fields_rename]
   exact same_fields_point _ _ _ _ _ _ _ ha2 hb2 (.hyp (Or.inl rfl))

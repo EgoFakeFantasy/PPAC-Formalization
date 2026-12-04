@@ -51,7 +51,7 @@ theorem recover_at_constructor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hc => hc1, hr => hr1 : StructuralNodeSyntax.raw_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ho := recover_at_node hZ1 k w.castSucc s.castSucc args.castSucc a.castSucc payload.castSucc two.castSucc (Fin.last m) n.castSucc (fun i => (xs i).castSucc) hw1 (under ha B) (under hargs B) (under htwo B) hc1 hr1 (.conjR hB)
+  have ho := raised_coords% (recover_at_node hZ1 k) 1 (w s args a payload two) (Fin.last m) n.castSucc (fun i => (xs i).castSucc) hw1 (under ha B) (under hargs B) (under htwo B) hc1 hr1 (.conjR hB)
   simpa only [Formula.raise, Formula.rename, forest_rename] using ho
 
 theorem recover_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat)

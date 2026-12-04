@@ -5,13 +5,8 @@ import PPAC.Migration.Internal.SmallModeLogicalDispatch
 namespace PPAC.Migration.Internal.AbstractBinderProgram
 open Source SourceAlgebra SourceLogic OmegaSyntax
 
-theorem quantified_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool)
-    (w n mode depth P a b c e R S h x q : Fin m) (hw : Derives Γ (omega w))
-    (hi : Derives Γ (AbstractUniformInductionSyntax.allFramesIH w n))
-    (hf : Derives Γ (AbstractOperationFrameSyntax.frame w mode depth P a b c e R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
-    (hc : Derives Γ (SyntaxLogicalSyntax.singleCode (SyntaxLogicalSyntax.quantifierTag universal) w x n))
-    (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n)) :
+source_theorem quantified_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool)
+    (w n mode depth P a b c e R S h x q : Fin m) ⟪abstractQuantifierHistory⟫ :
     Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff
       (FormulaTransformLogicalSyntax.single (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b c e n q)) := by
   have hm := AbstractOperationFrameSyntax.mode_number w mode depth P a b c e R S hf

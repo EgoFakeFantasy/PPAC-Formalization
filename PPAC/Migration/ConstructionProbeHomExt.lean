@@ -17,9 +17,7 @@ set_option maxRecDepth 8192
 def AgreeAt (q F H : M.Carrier .set) : Prop := ∀ y z,
   PureKuratowski.PairMember M q y F → PureKuratowski.PairMember M q z H → y = z
 
-project_model agreeAt {m} (q F H) ↔ AgreeAt
-  atom_rules []
-  using [source_encoding, source_edge, extensional_eq]
+infer_project_model agreeAt {m} (q F H) ↔ AgreeAt
 
 def agreement {m : Nat} (W F H q : Fin m) : Project.Formula 1 m :=
   .imp (.mem (.bound q) (.bound W)) (agreeAt q F H)

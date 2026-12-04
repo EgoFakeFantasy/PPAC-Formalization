@@ -35,16 +35,12 @@ theorem source_cover : Derives (Source.SetLanguage.ZF.at 0) coverSentence := by
   have hAZ := IterationContext.under (IterationContext.source_ZF 1) Z
   have hwZ : Derives Γz (.ex (omega (Fin.last 2))) := by
     simpa only [Formula.raise, Formula.rename, omega_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc] using under hw Z
-  obtain_object W := omega (Fin.last 2) from hwZ in Γw : Γz
+  obtain_object hW : W from hwZ in Γw : Γz
   have hAW := IterationContext.under hAZ W
   have hZ : Derives Γz Z := .hyp (Or.inl rfl)
-  have hzW : Derives Γw (empty (Fin.last 1).castSucc) := by
-    simpa only [Formula.raise, Z, empty_rename] using under hZ W
-  have hrZ : Derives Γz ((Source.SetLanguage.replacement matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hr Z
-  have hrW : Derives Γw ((Source.SetLanguage.replacement matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hrZ W
-  have hW : Derives Γw W := .hyp (Or.inl rfl)
+  carry_facts Γw via (under · W) with [hZ ⇒ hzW normalize [Formula.raise, Z, empty_rename]]
+  carry_facts Γz via (under · Z) with [hr ⇒ hrZ : ((Source.SetLanguage.replacement matrix).rename Fin.elim0) by_simp [Formula.raise, closed_rename]]
+  carry_facts Γw via (under · W) with [hrZ ⇒ hrW : ((Source.SetLanguage.replacement matrix).rename Fin.elim0) by_simp [Formula.raise, closed_rename]]
   have hres := TransitiveCoverExistence.exists_cover hAW (Fin.last 1).castSucc (0 : Fin 1).castSucc.castSucc (Fin.last 2) hrW hW hzW
   simpa only [Formula.raise, coverExists_rename] using hres
 end PPAC.Migration.ObjectTransitiveCover

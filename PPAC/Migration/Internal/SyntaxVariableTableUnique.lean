@@ -10,20 +10,18 @@ theorem identity_type {m} {Γ : Context m} (bound : Bool) (w c d f : Fin m)
     (hf : Derives Γ (identity bound w c d f)) :
     Derives Γ (SyntaxTermImageSyntax.imageMap w f (limit bound c d) c d) := by
   obtain_object hB : B := identityBody bound w c d f from hf in Δ : Γ
-  have ht := Derives.conjL (.conjR (.conjR hB))
-  exact of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.imageMap_rename, limit_map]) ht
+  close_raised [SyntaxTermImageSyntax.imageMap_rename, limit_map] using Derives.conjL (.conjR (.conjR hB))
 
 theorem identity_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w c d f g : Fin m)
     (hf : Derives Γ (identity bound w c d f)) (hg : Derives Γ (identity bound w c d g)) : Derives Γ (.equal f g) := by
   obtain_object B := identityBody bound w c d f from hf in Ξ : Γ
   have hg1 : Derives Ξ (identity bound w.castSucc c.castSucc d.castSucc g.castSucc) := of_eq (identity_rename bound w c d g Fin.castSucc) (under hg B)
-  obtain_object C := identityBody bound w.castSucc c.castSucc d.castSucc g.castSucc from hg1 in Δ : Ξ
+  obtain_object hC : C from hg1 in Δ : Ξ
   have hZ2 := ZFContext.under (ZFContext.under hZ B) C
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have hb2 : Derives Δ ((SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc (limit bound c.castSucc.castSucc d.castSucc.castSucc) (Fin.last m).castSucc).conj
       (SyntaxVariableImageSyntax.mapped bound w.castSucc.castSucc (Fin.last m).castSucc (limit bound c.castSucc.castSucc d.castSucc.castSucc) c.castSucc.castSucc d.castSucc.castSucc f.castSucc.castSucc)) :=
     of_eq (by simp only [B, identityBody, Formula.raise, Formula.rename, SyntaxIdentityMapSyntax.identityMap_rename, SyntaxVariableImageSyntax.mapped_rename, limit_map]) (under hB C)
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
   have he := SyntaxIdentityUnique.map_unique hZ2 w.castSucc.castSucc (limit bound c.castSucc.castSucc d.castSucc.castSucc) (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hb2) (.conjL hC)
   have hm := SyntaxVariableImageFields.mapped_subst_index_graph bound w.castSucc.castSucc (Fin.last m).castSucc (limit bound c.castSucc.castSucc d.castSucc.castSucc) c.castSucc.castSucc d.castSucc.castSucc f.castSucc.castSucc (Fin.last (m+1)) he (.conjR hb2)
   exact SyntaxVariableImageGraph.unique hZ2 bound w.castSucc.castSucc (Fin.last (m+1)) (limit bound c.castSucc.castSucc d.castSucc.castSucc) c.castSucc.castSucc d.castSucc.castSucc f.castSucc.castSucc g.castSucc.castSucc hm (.conjR hC)
@@ -32,20 +30,18 @@ theorem shifted_type {m} {Γ : Context m} (bound : Bool) (w a c d f : Fin m)
     (hf : Derives Γ (shifted bound w a c d f)) :
     Derives Γ (SyntaxTermImageSyntax.imageMap w f (a) c d) := by
   obtain_object hB : B := shiftedBody bound w a c d f from hf in Δ : Γ
-  have ht := Derives.conjL (.conjR (.conjR hB))
-  exact of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.imageMap_rename]) ht
+  close_raised [SyntaxTermImageSyntax.imageMap_rename] using Derives.conjL (.conjR (.conjR hB))
 
 theorem shifted_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w a c d f g : Fin m)
     (hf : Derives Γ (shifted bound w a c d f)) (hg : Derives Γ (shifted bound w a c d g)) : Derives Γ (.equal f g) := by
   obtain_object B := shiftedBody bound w a c d f from hf in Ξ : Γ
   have hg1 : Derives Ξ (shifted bound w.castSucc a.castSucc c.castSucc d.castSucc g.castSucc) := of_eq (shifted_rename bound w a c d g Fin.castSucc) (under hg B)
-  obtain_object C := shiftedBody bound w.castSucc a.castSucc c.castSucc d.castSucc g.castSucc from hg1 in Δ : Ξ
+  obtain_object hC : C from hg1 in Δ : Ξ
   have hZ2 := ZFContext.under (ZFContext.under hZ B) C
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have hb2 : Derives Δ ((SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc a.castSucc.castSucc (limit bound c.castSucc.castSucc d.castSucc.castSucc) (Fin.last m).castSucc).conj
       (SyntaxVariableImageSyntax.mapped bound w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc f.castSucc.castSucc)) :=
     of_eq (by simp only [B, shiftedBody, Formula.raise, Formula.rename, SyntaxFreeShiftSyntax.shiftMap_rename, SyntaxVariableImageSyntax.mapped_rename, limit_map]) (under hB C)
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
   have he := SyntaxFreeShiftGraph.unique_map hZ2 w.castSucc.castSucc a.castSucc.castSucc (limit bound c.castSucc.castSucc d.castSucc.castSucc) (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hb2) (.conjL hC)
   have hm := SyntaxVariableImageFields.mapped_subst_index_graph bound w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc f.castSucc.castSucc (Fin.last (m+1)) he (.conjR hb2)
   exact SyntaxVariableImageGraph.unique hZ2 bound w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc f.castSucc.castSucc g.castSucc.castSucc hm (.conjR hC)

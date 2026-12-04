@@ -87,9 +87,7 @@ theorem factor_injective (hM : FirstOrder.Theory.Models M nativeZF)
   have hEqProd := copy_injective hC hp hEq haxd hayd
   exact (hm.2.1 a ha).2.2 x y ax hxD hy.1 hax (hEqProd.symm ▸ hay)
 
-project_model act {m0} (D mul projection c m d) ↔ Act
-  atom_rules []
-  using [source_encoding, project_source_rule ForcingDiagramOrder.product]
+infer_project_model act {m0} (D mul projection c m d) ↔ Act
 
 def actPair {m0 : Nat} (D mul projection p d : Fin m0) : Project.Formula 1 m0 :=
   (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0)) (act

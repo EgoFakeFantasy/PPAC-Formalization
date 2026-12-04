@@ -16,7 +16,7 @@ theorem instantiate_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a 
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw E)
   have hi2 : Derives Δ (empty i.castSucc.castSucc) := of_eq (by simp only [Formula.raise, empty_rename]) (SyntaxRenameBinders.under_2 hi E)
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have ha := SyntaxTopEnvironmentFields.instantiate_zero hZ2 w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc q.castSucc.castSucc hw2 (.conjL hE) hi2
+  have ha := raised_coords% (SyntaxTopEnvironmentFields.instantiate_zero hZ2) 2 (w a b A t) (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc q.castSucc.castSucc hw2 (.conjL hE) hi2
   have hc := SyntaxMixedImageCodeFields.edges w.castSucc.castSucc (Fin.last m).castSucc A.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc R.castSucc.castSucc i.castSucc.castSucc q.castSucc.castSucc (.conjL (.conjR hE))
   have ho := SyntaxTypeLocalTransfer.iff_trans (.conjI (.conjR hc) (.conjL hc)) ha
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, StructuralListFieldSyntax.field_rename]) ho
@@ -33,7 +33,7 @@ theorem instantiate_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a
   have hj2 : Derives Δ (Formula.mem j.castSucc.castSucc a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, Formula.rename]) (SyntaxRenameBinders.under_2 hj E)
   have hi2 : Derives Δ (successor i.castSucc.castSucc j.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (SyntaxRenameBinders.under_2 hi E)
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have ha := SyntaxTopEnvironmentFields.instantiate_bound hZ2 w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc j.castSucc.castSucc q.castSucc.castSucc hw2 (.conjL hE) hj2 hi2
+  have ha := raised_coords% (SyntaxTopEnvironmentFields.instantiate_bound hZ2) 2 (w a b A t) (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc j.castSucc.castSucc q.castSucc.castSucc hw2 (.conjL hE) hj2 hi2
   have hc := SyntaxMixedImageCodeFields.edges w.castSucc.castSucc (Fin.last m).castSucc A.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc R.castSucc.castSucc i.castSucc.castSucc q.castSucc.castSucc (.conjL (.conjR hE))
   have ho := SyntaxTypeLocalTransfer.iff_trans (.conjI (.conjR hc) (.conjL hc)) ha
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, StructuralListFieldSyntax.field_rename, SyntaxVariableSyntax.code_rename]) ho
@@ -48,7 +48,7 @@ theorem instantiate_free {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a 
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ E
   have hi2 : Derives Δ (Formula.mem i.castSucc.castSucc b.castSucc.castSucc) := of_eq (by simp only [Formula.raise, Formula.rename]) (SyntaxRenameBinders.under_2 hi E)
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have ha := SyntaxTopEnvironmentFields.instantiate_free hZ2 w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc q.castSucc.castSucc (.conjL hE) hi2
+  have ha := raised_coords% (SyntaxTopEnvironmentFields.instantiate_free hZ2) 2 (w a b A t) (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc q.castSucc.castSucc (.conjL hE) hi2
   have hc := SyntaxMixedImageCodeFields.edges w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc S.castSucc.castSucc i.castSucc.castSucc q.castSucc.castSucc (.conjR (.conjR hE))
   have ho := SyntaxTypeLocalTransfer.iff_trans (.conjI (.conjR hc) (.conjL hc)) ha
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, StructuralListFieldSyntax.field_rename, SyntaxVariableSyntax.code_rename]) ho
@@ -64,7 +64,7 @@ theorem abstract_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw E)
   have hi2 : Derives Δ (empty i.castSucc.castSucc) := of_eq (by simp only [Formula.raise, empty_rename]) (SyntaxRenameBinders.under_2 hi E)
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have ha := SyntaxTopEnvironmentFields.abstract_zero hZ2 w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc q.castSucc.castSucc hw2 (.conjL hE) hi2
+  have ha := raised_coords% (SyntaxTopEnvironmentFields.abstract_zero hZ2) 2 (w a b A B) (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc q.castSucc.castSucc hw2 (.conjL hE) hi2
   have hc := SyntaxMixedImageCodeFields.edges w.castSucc.castSucc (Fin.last (m+1)) B.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc S.castSucc.castSucc i.castSucc.castSucc q.castSucc.castSucc (.conjR (.conjR hE))
   have ho := SyntaxTypeLocalTransfer.iff_trans (.conjI (.conjR hc) (.conjL hc)) ha
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, StructuralListFieldSyntax.field_rename, SyntaxVariableSyntax.code_rename]) ho
@@ -80,7 +80,7 @@ theorem abstract_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b 
   have hi2 : Derives Δ (Formula.mem i.castSucc.castSucc a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, Formula.rename]) (SyntaxRenameBinders.under_2 hi E)
   have hj2 : Derives Δ (successor j.castSucc.castSucc i.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (SyntaxRenameBinders.under_2 hj E)
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have ha := SyntaxTopEnvironmentFields.abstract_bound hZ2 w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc j.castSucc.castSucc q.castSucc.castSucc (.conjL hE) hi2 hj2
+  have ha := raised_coords% (SyntaxTopEnvironmentFields.abstract_bound hZ2) 2 (w a b A B) (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc j.castSucc.castSucc q.castSucc.castSucc (.conjL hE) hi2 hj2
   have hc := SyntaxMixedImageCodeFields.edges w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc R.castSucc.castSucc i.castSucc.castSucc q.castSucc.castSucc (.conjL (.conjR hE))
   have ho := SyntaxTypeLocalTransfer.iff_trans (.conjI (.conjR hc) (.conjL hc)) ha
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, StructuralListFieldSyntax.field_rename, SyntaxVariableSyntax.code_rename]) ho
@@ -97,7 +97,7 @@ theorem abstract_free {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A
   have hj2 : Derives Δ (Formula.mem j.castSucc.castSucc b.castSucc.castSucc) := of_eq (by simp only [Formula.raise, Formula.rename]) (SyntaxRenameBinders.under_2 hj E)
   have hi2 : Derives Δ (successor i.castSucc.castSucc j.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (SyntaxRenameBinders.under_2 hi E)
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have ha := SyntaxTopEnvironmentFields.abstract_free hZ2 w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc j.castSucc.castSucc q.castSucc.castSucc hw2 (.conjL hE) hj2 hi2
+  have ha := raised_coords% (SyntaxTopEnvironmentFields.abstract_free hZ2) 2 (w a b A B) (Fin.last m).castSucc (Fin.last (m+1)) i.castSucc.castSucc j.castSucc.castSucc q.castSucc.castSucc hw2 (.conjL hE) hj2 hi2
   have hc := SyntaxMixedImageCodeFields.edges w.castSucc.castSucc (Fin.last (m+1)) B.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc S.castSucc.castSucc i.castSucc.castSucc q.castSucc.castSucc (.conjR (.conjR hE))
   have ho := SyntaxTypeLocalTransfer.iff_trans (.conjI (.conjR hc) (.conjL hc)) ha
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, StructuralListFieldSyntax.field_rename, SyntaxVariableSyntax.code_rename]) ho

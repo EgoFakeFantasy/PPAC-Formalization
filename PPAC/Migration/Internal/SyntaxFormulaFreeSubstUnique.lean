@@ -17,18 +17,14 @@ theorem at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b a c L n 
   let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_substituted w b a c L n q _ hq
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ H
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw H)
-  have hr2 : Derives Δ (identityCode w.castSucc.castSucc b.castSucc.castSucc R.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, identityCode_rename]) (SyntaxRenameBinders.under_2 hR H)
-  have hs2 : Derives Δ (codeConversion w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc L.castSucc.castSucc S.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, codeConversion_rename]) (SyntaxRenameBinders.under_2 hS H)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · H) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename],
+    hR ⇒ hr2 normalize [Formula.raise, identityCode_rename],
+    hS ⇒ hs2 normalize [Formula.raise, codeConversion_rename]]
   have hH : Derives Δ H := .hyp (Or.inl rfl)
   have er := SyntaxIdentityUnique.code_unique hZ2 _ _ _ _ hw2 (.conjL hH) hr2
   have es := SyntaxFreeSubstCodeUnique.map_unique hZ2 _ _ _ _ _ _ hw2 (.conjL (.conjR hH)) hs2
   have ho := SyntaxRenameJudgmentSubst.subst_r _ _ _ _ _ _ _ _ _ _ er (.conjR (.conjR hH))
-  have hp := SyntaxWeakenFreeSyntax.renamed_subst_s _ _ _ _ _ _ _ _ _ _ es ho
-  exact of_eq (by simp only [Formula.raise, renamed_rename]) hp
+  close_raised [renamed_rename] using SyntaxWeakenFreeSyntax.renamed_subst_s _ _ _ _ _ _ _ _ _ _ es ho
 
 theorem at_codes_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b a c L n q R S : Fin m)
     (hw : Derives Γ (omega w)) (hR : Derives Γ (identityCode w b R))

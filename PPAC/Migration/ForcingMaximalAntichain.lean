@@ -21,8 +21,7 @@ def prior {n : Nat} (history x : Fin n) : Project.Formula 1 n :=
   .existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge history.succ.succ 1 0))
     (.mem (.bound x.succ.succ) (.bound 0))))
 
-certify_project_model prior {n} (history x) ↔ Prior
-  using [source_encoding, source_edge]
+infer_project_contract prior {n} (history x) ↔ Prior
 
 def Selected (hM : FirstOrder.Theory.Models M nativeZF) (enumeration history x : M.Carrier .set) : Prop :=
   ∃ i, (Project.FirstOrderSemantics.reduct M).IsSequenceOfLength (KuratowskiZF.interpretation hM) history i ∧
@@ -44,8 +43,7 @@ def operation {n : Nat} (D enumeration history A : Fin n) : Project.Formula 1 n 
   .forallE (.iff (.mem (.bound 0) (.bound A.succ))
     (.conj (.mem (.bound 0) (.bound D.succ)) (.disj (prior history.succ 0) (selected enumeration.succ history.succ 0))))
 
-certify_project_model operation {n} (D enumeration history A) ↔ Operation hM
-  using [object_iff, prior, selected]
+infer_project_contract operation {n} (D enumeration history A) ↔ Operation hM
 
 theorem operation_exists_unique (hM : FirstOrder.Theory.Models M nativeZF) (D enumeration history : M.Carrier .set) :
     ∃ A, Operation hM D enumeration history A ∧ ∀ B, Operation hM D enumeration history B → B = A := by
@@ -84,10 +82,9 @@ def Antichain (A : M.Carrier .set) : Prop :=
   ∀ p, (Project.FirstOrderSemantics.reduct M).mem p A →
     ∀ q, (Project.FirstOrderSemantics.reduct M).mem q A → Compatible p q → p = q
 
-project_model antichain {n} (A) ↔ Antichain
+infer_project_model antichain {n} (A) ↔ Antichain
   atom_rules [
     Compatible ↦ (model_args% ConstructionCompatiblePlacement.compatible)]
-  using [ConstructionCompatiblePlacement.compatible, extensional_eq]
 
 private theorem compatible_symm {p q : M.Carrier .set} (h : Compatible p q) : Compatible q p :=
   fun x b c hb hc => (h x c b hc hb).symm
@@ -166,8 +163,7 @@ def allGood {n : Nat} (S i : Fin n) : Project.Formula 1 n :=
   .forallE (.imp (.mem (.bound 0) (.bound i.succ))
     (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge S.succ.succ 1 0)) (antichain 0))))
 
-certify_project_model allGood {n} (S i) ↔ AllGood
-  using [source_encoding, source_edge, antichain]
+infer_project_contract allGood {n} (S i) ↔ AllGood
 
 /-- Definable counterexamples and native ordinal induction, not a host
 well-founded induction on the model's ordinal elements. -/

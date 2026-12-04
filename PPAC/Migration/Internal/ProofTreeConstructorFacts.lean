@@ -18,12 +18,10 @@ theorem field_equal {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : N
     (xs ys : Fin k → Fin m) (i : Fin k) (hw : Derives Γ (omega w))
     (hx : Derives Γ (SyntaxNodeSyntax.constructor k tag w xs n)) (hy : Derives Γ (SyntaxNodeSyntax.constructor k tag w ys n)) :
     Derives Γ (.equal (xs i) (ys i)) := by
-  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral i.val (Fin.last m))
-    from (SyntaxNumerals.exists_numeral hZ i.val w hw) in Δ : Γ
+  obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ i.val w hw) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hx => hx1 : SyntaxNodeSyntax.constructor_rename,
     hy => hy1 : SyntaxNodeSyntax.constructor_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hfx := RawCodeFieldAtConstructor.constructor_at hZ1 k tag w.castSucc (fun j => (xs j).castSucc) n.castSucc i (Fin.last m) (xs i).castSucc hw1 hx1 (.conjR hB)
   have hfy := RawCodeFieldAtConstructor.constructor_at hZ1 k tag w.castSucc (fun j => (ys j).castSucc) n.castSucc i (Fin.last m) (xs i).castSucc hw1 hy1 (.conjR hB)
   exact .impE (.conjL hfy) (.impE (.conjR hfx) (.eqRefl _))

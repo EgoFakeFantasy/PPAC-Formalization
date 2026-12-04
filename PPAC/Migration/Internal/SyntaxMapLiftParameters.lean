@@ -12,8 +12,7 @@ theorem successors {m} {Γ : Context m} (w a c k u v l : Fin m)
   apply eliminate_lift w a c k u v l _ hl
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hL := Derives.conjL (.conjR hB)
-  have ho := Derives.conjI (.conjL (.conjR hL)) (.conjL (.conjR (.conjR hL)))
-  exact of_eq (by simp only [Formula.raise, Formula.rename, successor_rename]) ho
+  close_raised [Formula.rename, successor_rename] using Derives.conjI (.conjL (.conjR hL)) (.conjL (.conjR (.conjR hL)))
 
 theorem subst_u {m} {Γ : Context m} (w a c k u v l u1 : Fin m)
     (he : Derives Γ (.equal u u1)) (hl : Derives Γ (codedLift w a c k u v l)) :

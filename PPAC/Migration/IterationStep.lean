@@ -20,25 +20,19 @@ theorem successor_agrees {m} {Γ : Context m} (f g d e z a j k : Fin m)
   have ha : Derives Γ (agreesAt f g j) := .impE (.impE hj hjd) hje
   have hu := GraphProperties.output_exists f d j (.conjL hf) hjd
   obtain_object [change] U := edge f.castSucc j.castSucc (Fin.last m) from hu in Γu : Γ
-  have heU : Derives Γu (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he U
-  have hfU : Derives Γu (next f.castSucc) := by
-    simpa only [Formula.raise, next_rename] using under (.conjR (.conjR hf)) U
+  carry_facts Γu via (under · U) with [he ⇒ heU : (Source.SetLanguage.extensionality.rename Fin.elim0) by_simp [Formula.raise, closed_rename],
+    (.conjR (.conjR hf)) ⇒ hfU normalize [Formula.raise, next_rename]]
   move_facts (under · U) with [hg => hgU : track_rename, ha => haU : agreesAt_rename, hs => hsU : successor_rename]
   have hjeU : Derives Γu (.mem j.castSucc e.castSucc) := under hje U
   have hv := GraphProperties.output_exists g.castSucc e.castSucc j.castSucc (.conjL hgU) hjeU
   obtain_object [change] V := edge g.castSucc.castSucc j.castSucc.castSucc (Fin.last (m+1)) from hv in Γv : Γu
   move_facts (under · V) with [heU => heV : closed_rename, hfU => hfV : next_rename]
-  have hgV : Derives Γv (next g.castSucc.castSucc) := by
-    simpa only [Formula.raise, next_rename] using under (.conjR (.conjR hgU)) V
+  carry_facts Γv via (under · V) with [(.conjR (.conjR hgU)) ⇒ hgV normalize [Formula.raise, next_rename]]
   move_facts (under · V) with [haU => haV : agreesAt_rename, hsU => hsV : successor_rename]
   have hU : Derives Γu U := .hyp (Or.inl rfl)
-  have hUV : Derives Γv (edge f.castSucc.castSucc j.castSucc.castSucc (Fin.last m).castSucc) := by
-    simpa only [Formula.raise, U, edge_rename] using under hU V
+  carry_facts Γv via (under · V) with [hU ⇒ hUV normalize [Formula.raise, U, edge_rename]]
   have hV : Derives Γv V := .hyp (Or.inl rfl)
-  have hr := IterationValues.step_agrees f.castSucc.castSucc g.castSucc.castSucc j.castSucc.castSucc k.castSucc.castSucc
-    (Fin.last m).castSucc (Fin.last (m+1)) heV hfV hgV hsV haV hUV hV
-  simpa only [Formula.raise, agreesAt_rename] using hr
+  close_raised [agreesAt_rename] from raised_coords% IterationValues.step_agrees 2 (f g j k) (Fin.last m).castSucc (Fin.last (m+1)) heV hfV hgV hsV haV hUV hV
 
 theorem successor_common {m} {Γ : Context m} (f g d e z a j k : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))

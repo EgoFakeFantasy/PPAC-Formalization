@@ -183,14 +183,14 @@ theorem twice {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 
     (of_eq (formulaCode_rename w G z b Fin.castSucc) (under hG E)) (of_eq (formulaCode_rename w A z b Fin.castSucc) (under hA E)) hJ
     (of_eq (SyntaxLogicalSyntax.binaryCode_rename 0 w G A C1 Fin.castSucc) (under hc1 E)) (.conjR hE)
   let F := (SyntaxLogicalSyntax.binaryCode 2 w.castSucc.castSucc A.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).conj
-    (implication test w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc G.castSucc.castSucc (Fin.last (m+1)))
+    (raised_coords% (implication test) 2 (w z b G) (Fin.last (m+1)))
   let Ξ := Context.add F (Context.image Formula.raise Δ)
   apply Derives.exE (p := F) hNext
   have hF : Derives Ξ F := .hyp (Or.inl rfl)
   have hE2 : Derives Ξ ((SyntaxLogicalSyntax.binaryCode 2 w.castSucc.castSucc B.castSucc.castSucc D.castSucc.castSucc (Fin.last m).castSucc).conj
-      (implication test w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc C1.castSucc.castSucc (Fin.last m).castSucc)) :=
+      (raised_coords% (implication test) 2 (w z b C1) (Fin.last m).castSucc)) :=
     of_eq (by simp only [E, Formula.raise, Formula.rename, SyntaxLogicalSyntax.binaryCode_rename, implication_rename]) (under hE F)
-  have hout : Derives Ξ (doubleResult test w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc G.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc D.castSucc.castSucc) := by
+  have hout : Derives Ξ (raised_coords% (doubleResult test) 2 (w z b G A B D)) := by
     apply HornBinderRules.intro_many 2 _ (SetLanguage.args2 (Fin.last m).castSucc (Fin.last (m+1)))
     exact of_eq (by simp only [doubleBody, doubleData_rename, assign_old, assign_slot]; rfl) (.conjI (.conjL hE2) hF)
   exact of_eq (by simp only [Formula.raise, doubleResult_rename]) hout

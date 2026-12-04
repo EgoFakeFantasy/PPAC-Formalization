@@ -38,8 +38,8 @@ theorem discharge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Form
   have hL : Derives Δ2 L := .hyp (Or.inl rfl)
   have hZ2 := ZFContext.under (ZFContext.under hZ I) L
   have hw2 : Derives Δ2 (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw I) L)
-  have hG2 : Derives Δ2 (formulaCode w.castSucc.castSucc G.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc) := of_eq (by simp only [Formula.raise, formulaCode_rename]) (under (under hG I) L)
-  have hRT2 : Derives Δ2 (formulaCode w.castSucc.castSucc Rest.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc) := of_eq (by simp only [Formula.raise, formulaCode_rename]) (under (under hRT I) L)
+  have hG2 : Derives Δ2 (raised_coords% formulaCode 2 (w G z b)) := of_eq (by simp only [Formula.raise, formulaCode_rename]) (under (under hG I) L)
+  have hRT2 : Derives Δ2 (raised_coords% formulaCode 2 (w Rest z b)) := of_eq (by simp only [Formula.raise, formulaCode_rename]) (under (under hRT I) L)
   have he := SyntaxConstructors.exists_constructor hZ2 2 7 w.castSucc.castSucc (SyntaxAtomSyntax.two G.castSucc.castSucc Rest.castSucc.castSucc) hw2
     (.conjI (.conjL (FormulaCodeProperties.guards _ _ _ _ hG2)) (.conjI (.conjL (FormulaCodeProperties.guards _ _ _ _ hRT2)) (.eqRefl _)))
   let K := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
@@ -65,7 +65,7 @@ theorem discharge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Form
     (of_eq (by simp only [SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map]) (.conjL hL3))
     (of_eq (by simp only [proved_rename]) (.conjR hL3))
     (of_eq (by simp only [proved_rename]) (.conjR hI3))
-  have hout : Derives Δ3 (implication test w.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc G.castSucc.castSucc.castSucc Rest.castSucc.castSucc.castSucc) := by
+  have hout : Derives Δ3 (raised_coords% (implication test) 3 (w z b G Rest)) := by
     apply Derives.exI (Fin.last (m+2))
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map, proved_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI (.conjR hK) hProof)
   exact of_eq (by simp only [Formula.raise, implication_rename]) hout

@@ -10,18 +10,16 @@ theorem base {m} {Γ : Context m} (head : Bool) (ρ : Fin 3 → Fin m)
     (hab : Derives Γ (step head (ρ 0) (ρ 1) (ρ 2))) :
     Derives Γ (OmegaInductionSyntax.base (RawCodeShiftSyntax.matrix head) ρ) := by
   simp only [OmegaInductionSyntax.base, RawCodeShiftSyntax.matrix_pred, paramsUp]
-  assume_object [1] E : empty (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
-  have hab1 : Derives Δ (step head (ρ 0).castSucc (ρ 1).castSucc (ρ 2).castSucc) := by
-    simpa only [Formula.raise, step_rename] using under hab E
+  assume_object [1] E in_context Δ
+  carry_facts Δ via (under · E) with [hab ⇒ hab1 normalize [Formula.raise, step_rename]]
   exact RawCodeShiftStep.coupled_empty head _ _ _ _ (.hyp (Or.inl rfl)) hab1
 
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (ρ : Fin 3 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) : Derives Γ (OmegaInductionSyntax.step (RawCodeShiftSyntax.matrix head) ρ (ρ 0)) := by
   simp only [OmegaInductionSyntax.step, RawCodeShiftSyntax.matrix_pred, paramsUp]
-  assume_object [2] M : Formula.mem (Fin.last m).castSucc (ρ 0).castSucc.castSucc
-  assume_object C : coupled head (ρ 0).castSucc.castSucc (ρ 1).castSucc.castSucc (ρ 2).castSucc.castSucc (Fin.last m).castSucc
-  assume_object S : successor (Fin.last (m+1)) (Fin.last m).castSucc
-    in_context Δ := (Context.add C (Context.add M (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [2] M
+  assume_object C
+  assume_object S in_context Δ
   have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add
     (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) M) C) S
   have hw2 : Derives Δ (omega (ρ 0).castSucc.castSucc) := by

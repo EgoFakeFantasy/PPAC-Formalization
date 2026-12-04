@@ -34,11 +34,10 @@ theorem trace_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three 
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral (mode three) (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (ht : Derives Γ (HornLookupConditionSyntax.condition w r)) : Derives Γ (.equal (xs 4) (xs 3)) := by
-  obtain_object B := HornLookupConditionSyntax.witness w.castSucc r.castSucc (Fin.last m) from ht in Δ : Γ
+  obtain_object hB : B from ht in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hm => hm1 : SyntaxNumeralSyntax.numeral_rename, hv => hv1 : SyntaxVariableSyntax.code_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ha := OriginalVariableDispatch.closed_member_application hZ1 three true _ _ _ _ _ hw1 hc1 hm1 hv1 (.conjR (.conjR hB)) (.conjL (.conjR hB))
   exact application_identity hZ1 three _ _ _ _ hw1 hc1 ha
 

@@ -34,20 +34,13 @@ theorem compare {m} {Γ : Context m} (a b : Fin m)
       (add (add ha _) _) (add (add hb _) _) (.hyp (Or.inl rfl))
     exact .impE (add hno _) hc
   have hex := exists_minimal a b (add hs _) (add hf _) (has_of_not_subset a b hn)
-  obtain_object M := minimal a.castSucc b.castSucc (Fin.last m) from hex in Ξ : Δ
-  have he' : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under (add he _) M
-  have hf' : Derives Ξ (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under (add hf _) M
-  have hs' : Derives Ξ ((Source.SetLanguage.separation outsideMatrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under (add hs _) M
-  have ha' : Derives Ξ (ordinal a.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under (add ha _) M
-  have hb' : Derives Ξ (ordinal b.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under (add hb _) M
-  have hno' : Derives Ξ (comparison a.castSucc b.castSucc).neg := by
-    simpa only [Formula.raise, Formula.neg, Formula.rename, comparison_rename] using under hno M
-  have hm : Derives Ξ M := .hyp (Or.inl rfl)
+  obtain_object hm : M from hex in Ξ : Δ
+  carry_facts Ξ via (under · M) with [(add he _) ⇒ he' : (Source.SetLanguage.extensionality.rename Fin.elim0) by_simp [Formula.raise, closed_rename],
+    (add hf _) ⇒ hf' : (Source.SetLanguage.foundation.rename Fin.elim0) by_simp [Formula.raise, closed_rename],
+    (add hs _) ⇒ hs' : ((Source.SetLanguage.separation outsideMatrix).rename Fin.elim0) by_simp [Formula.raise, closed_rename],
+    (add ha _) ⇒ ha' normalize [Formula.raise, ordinal_rename],
+    (add hb _) ⇒ hb' normalize [Formula.raise, ordinal_rename],
+    hno ⇒ hno' normalize [Formula.raise, Formula.neg, Formula.rename, comparison_rename]]
   have hua : Derives Ξ (.mem (Fin.last m) a.castSucc) := .conjL (.conjL hm)
   have hnu : Derives Ξ (Formula.mem (Fin.last m) b.castSucc).neg := .conjR (.conjL hm)
   have ht := OrdinalTransitivity.member_transitive a.castSucc (Fin.last m) ha' hua

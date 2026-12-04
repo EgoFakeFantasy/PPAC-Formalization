@@ -85,20 +85,15 @@ theorem terminal_zero {w D mul e zero a node t : M.Carrier .set}
   subst ni
   exact (((hm.1.2 t htD a).1).mp ht).symm
 
-project_model factor {m} (D mul node i j f) ↔ Factor
-  atom_rules []
-  using [source_encoding, source_edge, project_source_rule product]
+infer_project_model factor {m} (D mul node i j f) ↔ Factor
 
 def terminal {m : Nat} (D mul node a i t : Fin m) : Project.Formula 1 m :=
   project_from Terminal {m} (D mul node a i t) atom_rules []
 
-certify_project_model terminal {m} (D mul node a i t) ↔ Terminal
-  using [source_encoding, source_edge, project_source_rule product]
+infer_project_contract terminal {m} (D mul node a i t) ↔ Terminal
 
 def path {m : Nat} (w D mul e zero a node : Fin m) : Project.Formula 1 m :=
-  project_from Path {m} (w D mul e zero a node) atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
-    NatLe ↦ (model_args% natLeF)]
+  project_from Path {m} (w D mul e zero a node) atom_rules [NatLe ↦ (model_args% natLeF)]
 
 certify_project_model path {m} (w D mul e zero a node) ↔ Path
   using [source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo, natLeF, factor, terminal]
@@ -111,8 +106,7 @@ def orderedPair {m : Nat} (w p : Fin m) : Project.Formula 1 m := .existsE (.exis
   (.conj (.mem (.bound 1) (.bound w.succ.succ)) (.conj (.mem (.bound 0) (.bound w.succ.succ))
     (.conj (natLeF (1 : Fin (m+2)) 0) (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0))))))
 
-certify_project_model orderedPair {m} (w p) ↔ OrderedPair
-  using [natLeF, kuratowski_code]
+infer_project_contract orderedPair {m} (w p) ↔ OrderedPair
 
 def OrderedPairs (w pairs : M.Carrier .set) : Prop :=
   ∀ p, (Project.FirstOrderSemantics.reduct M).mem p pairs ↔ OrderedPair w p
@@ -247,13 +241,11 @@ theorem table_laws (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨_,ht⟩ := (hT j t).mp ht
     exact (hT i v).mpr ⟨hi,factor_terminal hm hp.1 hf ht hft⟩
 
-project_model factorTable {m} (w D mul node F) ↔ FactorTable
+infer_project_model factorTable {m} (w D mul node F) ↔ FactorTable
   atom_rules [NatLe ↦ (model_args% natLeF)]
-  using [object_iff, source_encoding, project_source_rule product, natLeF, factor]
 
 def terminalTable {m : Nat} (w D mul node a T : Fin m) : Project.Formula 1 m := project_from TerminalTable {m} (w D mul node a T) atom_rules []
 
-certify_project_model terminalTable {m} (w D mul node a T) ↔ TerminalTable
-  using [object_iff, source_encoding, source_edge, terminal]
+infer_project_contract terminalTable {m} (w D mul node a T) ↔ TerminalTable
 
 end PPAC.Migration.ConstructionProbePath

@@ -54,8 +54,7 @@ theorem step_point {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w 
     from hv0 in Ξ : Γ
   let Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (sum w.castSucc.castSucc u.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1)))
   let Δ := Context.add Y (Context.image Formula.raise Ξ)
-  have hy0' : Derives Ξ (existsSum w.castSucc u.castSucc n.castSucc) := by
-    simpa only [Formula.raise, existsSum_rename] using under hy0 V
+  carry_facts Ξ via (under · V) with [hy0 ⇒ hy0' normalize [Formula.raise, existsSum_rename]]
   change Derives Ξ (.ex Y) at hy0'
   apply Derives.exE (p := Y) hy0'
   have lift {q : Formula m} (h : Derives Γ q) : Derives Δ q.raise.raise := under (under h V) Y
@@ -73,7 +72,7 @@ theorem zero_property {m} {Γ : Context m} (w a b u n : Fin m) (hab : Derives Γ
   apply Derives.allI
   apply Derives.allI
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hab' : Derives Δ (sum w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc u.castSucc.castSucc) := by simpa only [Formula.raise, sum_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hab)
+  have hab' : Derives Δ (raised_coords% sum 2 (w a b u)) := by simpa only [Formula.raise, sum_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hab)
   have hn' : Derives Δ (empty n.castSucc.castSucc) := by simpa only [Formula.raise, empty_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hn)
   apply Derives.impI
   apply Derives.impI

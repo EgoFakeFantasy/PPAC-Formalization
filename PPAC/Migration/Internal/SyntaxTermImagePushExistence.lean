@@ -12,16 +12,13 @@ theorem point_fiber {p m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S c
   have he : Derives Γ (hasValue (matrix w R S c d C D f) ρ i) :=
     of_eq (by simp only [hasValue, matrix_rel, paramsUp])
       (SyntaxTermImagePushPoint.exists_value hZ (ρ w) (ρ R) (ρ S) (ρ c) (ρ d) (ρ C) (ρ D) (ρ f) a i hw hf hm hi)
-  obtain_object hY : Y := rel (matrix w R S c d C D f) (paramsUp ρ) i.castSucc (Fin.last m) from he in Ξ : Γ
+  obtain_object hY : Y from he in Ξ : Γ
   have hu : Derives Ξ (unique (matrix w R S c d C D f) (paramsUp ρ) i.castSucc (Fin.last m)) := by
-    assume_object [1] Z : rel (matrix w R S c d C D f) (paramsUp (paramsUp ρ)) i.castSucc.castSucc (Fin.last (m+1))
-      in_context Δ := (Context.image Formula.raise Ξ)
+    assume_object [1] Z in_context Δ
     have hZ2 := ZFContext.under (ZFContext.under hZ Y) Z
-    have hw2 : Derives Δ (omega (ρ w).castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw Y) Z)
-    have hf2 : Derives Δ (SyntaxTermImageSyntax.imageMap (ρ w).castSucc.castSucc (ρ f).castSucc.castSucc a.castSucc.castSucc (ρ c).castSucc.castSucc (ρ d).castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.imageMap_rename]) (under (under hf Y) Z)
-    have hy2 : Derives Δ (value (ρ w).castSucc.castSucc (ρ R).castSucc.castSucc (ρ S).castSucc.castSucc (ρ c).castSucc.castSucc (ρ d).castSucc.castSucc (ρ C).castSucc.castSucc (ρ D).castSucc.castSucc (ρ f).castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc) :=
-      of_eq (by simp only [Y, Formula.raise, matrix_rel, value_rename, paramsUp]) (under hY Z)
+    carry_facts Δ via (under · Z) with [(under hw Y) ⇒ hw2 normalize [Formula.raise, omega_rename],
+      (under hf Y) ⇒ hf2 normalize [Formula.raise, SyntaxTermImageSyntax.imageMap_rename],
+      hY ⇒ hy2 normalize [Y, Formula.raise, matrix_rel, value_rename, paramsUp]]
     have hz2 : Derives Δ (value (ρ w).castSucc.castSucc (ρ R).castSucc.castSucc (ρ S).castSucc.castSucc (ρ c).castSucc.castSucc (ρ d).castSucc.castSucc (ρ C).castSucc.castSucc (ρ D).castSucc.castSucc (ρ f).castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))) :=
       of_eq (by simp only [Z, matrix_rel, paramsUp]) (Derives.hyp (Or.inl rfl) : Derives Δ Z)
     exact SyntaxTermImagePushPoint.unique hZ2 (ρ w).castSucc.castSucc (ρ R).castSucc.castSucc (ρ S).castSucc.castSucc (ρ c).castSucc.castSucc (ρ d).castSucc.castSucc (ρ C).castSucc.castSucc (ρ D).castSucc.castSucc (ρ f).castSucc.castSucc a.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc hw2
@@ -36,16 +33,14 @@ theorem total_matrix {p m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S 
     (hw : Derives Γ (omega (ρ w))) (hf : Derives Γ (SyntaxTermImageSyntax.imageMap (ρ w) (ρ f) a (ρ c) (ρ d)))
     (hm : Derives Γ (SyntaxIndexMapSyntax.maps (ρ w) (ρ R) (ρ S) (ρ c) (ρ d) (ρ C) (ρ D))) :
     Derives Γ (ReplacementPredicates.total (matrix w R S c d C D f) ρ a) := by
-  assume_object [1] I : Formula.mem (Fin.last m) a.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] I in_context Δ
   move_facts (under · I) with [hw => hw1, hf => hf1 : SyntaxTermImageSyntax.imageMap_rename,
     hm => hm1 : SyntaxIndexMapSyntax.maps_rename]
   exact point_fiber (ZFContext.under hZ I) w R S c d C D f (paramsUp ρ) a.castSucc (Fin.last m) hw1 hf1 hm1 (.hyp (Or.inl rfl))
 
 theorem typed_outputs {p m} {Γ : Context m} (w R S c d C D f : Fin p) (ρ : Fin p → Fin m) (a : Fin m) :
     Derives Γ (SyntaxTermImageGraph.outputsTyped (matrix w R S c d C D f) ρ (ρ w) a (ρ C) (ρ D)) := by
-  assume_object [2] H : (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj
-    (rel (matrix w R S c d C D f) (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ)) with_fact hH
+  assume_object [2] H in_context Δ with_fact hH
   have hv : Derives Δ (value (ρ w).castSucc.castSucc (ρ R).castSucc.castSucc (ρ S).castSucc.castSucc (ρ c).castSucc.castSucc (ρ d).castSucc.castSucc (ρ C).castSucc.castSucc (ρ D).castSucc.castSucc (ρ f).castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))) :=
     of_eq (by simp only [matrix_rel, paramsUp]) (.conjR hH)
   exact SyntaxTermImagePushPoint.target_type (ρ w).castSucc.castSucc (ρ R).castSucc.castSucc (ρ S).castSucc.castSucc (ρ c).castSucc.castSucc (ρ d).castSucc.castSucc (ρ C).castSucc.castSucc (ρ D).castSucc.castSucc (ρ f).castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hv

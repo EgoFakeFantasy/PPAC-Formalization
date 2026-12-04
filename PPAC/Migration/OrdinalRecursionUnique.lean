@@ -13,12 +13,9 @@ theorem unique_formula {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evid
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
   have hA' := OrdinalRecursionContext.rename hA Fin.castSucc
-  have hdet' : Derives Δ (deterministic p (paramsUp ρ)) := by
-    simpa only [Formula.raise, deterministic_rename] using Derives.rename Fin.castSucc hdet
-  have ha' : Derives Δ (ordinal a.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using Derives.rename Fin.castSucc ha
-  have hf' : Derives Δ (recursor p (paramsUp ρ) f.castSucc a.castSucc) := by
-    simpa only [Formula.raise, recursor_rename] using Derives.rename Fin.castSucc hf
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [hdet ⇒ hdet' : (deterministic p (paramsUp ρ)) by_simp [Formula.raise, deterministic_rename],
+    ha ⇒ ha' normalize [Formula.raise, ordinal_rename],
+    hf ⇒ hf' : (recursor p (paramsUp ρ) f.castSucc a.castSucc) by_simp [Formula.raise, recursor_rename]]
   apply Derives.impI
   let M := recursor p (paramsUp ρ) (Fin.last m) a.castSucc
   have hAx := OrdinalRecursionContext.add hA' M
@@ -47,10 +44,8 @@ theorem all_unique {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
   have hA' := OrdinalRecursionContext.rename hA Fin.castSucc
-  have hdet' : Derives Δ (deterministic p (paramsUp ρ)) := by
-    simpa only [Formula.raise, deterministic_rename] using Derives.rename Fin.castSucc hdet
-  have hx' : Derives Δ (holds p (paramsUp ρ)) := by
-    simpa only [Formula.raise, holds_rename] using Derives.rename Fin.castSucc hx
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [hdet ⇒ hdet' : (deterministic p (paramsUp ρ)) by_simp [Formula.raise, deterministic_rename],
+    hx ⇒ hx' : (holds p (paramsUp ρ)) by_simp [Formula.raise, holds_rename]]
   assume_object M : ordinal (Fin.last m) with_fact hOrd
   exact fiber_of_exists (OrdinalRecursionContext.add hA' M) p (paramsUp ρ) (Fin.last m) (add hdet' M) hOrd
     (.impE (add (holds_at p (paramsUp ρ) (Fin.last m) hx') M) hOrd)

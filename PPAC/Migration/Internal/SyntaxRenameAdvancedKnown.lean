@@ -38,14 +38,14 @@ theorem at_lift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x r s a b c
     apply eliminate_advanced w x r s a b c d q _ (.hyp (Or.inl rfl))
     have hZ3 := SyntaxAtomLogic.zf_under_three (ZFContext.add hZ T) B
     have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxAtomLogic.under_three (add hw T) B)
-    have hl3 : Derives Δ (SyntaxMapLiftSyntax.codedLift w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc u.castSucc.castSucc.castSucc v.castSucc.castSucc.castSucc l.castSucc.castSucc.castSucc) :=
+    have hl3 : Derives Δ (raised_coords% SyntaxMapLiftSyntax.codedLift 3 (w a c r u v l)) :=
       of_eq (by simp only [Formula.raise, SyntaxMapLiftSyntax.codedLift_rename]) (SyntaxAtomLogic.under_three (add hl T) B)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
-    have he := SyntaxMapLiftParameters.unique hZ3 w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc
+    have he := raised_coords% (SyntaxMapLiftParameters.unique hZ3) 3 (w a c r)
       (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) u.castSucc.castSucc.castSucc v.castSucc.castSucc.castSucc l.castSucc.castSucc.castSucc hw3 (.conjL hB) hl3
     have h0 := SyntaxRenameJudgmentSubst.subst_r w.castSucc.castSucc.castSucc (Fin.last (m+2)) s.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc d.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc l.castSucc.castSucc.castSucc (.conjR (.conjR he)) (.conjR hB)
     have h1 := SyntaxRenameJudgmentSubst.subst_a w.castSucc.castSucc.castSucc l.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc d.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc u.castSucc.castSucc.castSucc (.conjL he) h0
-    have h2 := SyntaxRenameJudgmentSubst.subst_c w.castSucc.castSucc.castSucc l.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc u.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc d.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc v.castSucc.castSucc.castSucc (.conjL (.conjR he)) h1
+    have h2 := raised_coords% SyntaxRenameJudgmentSubst.subst_c 3 (w l s u b) (Fin.last (m+1)).castSucc d.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc v.castSucc.castSucc.castSucc (.conjL (.conjR he)) h1
     exact of_eq (by simp only [Formula.raise, renamed_rename]) h2
   · apply Derives.impI
     exact intro_advanced w x r s a b c d q u v l (add hl _) (.hyp (Or.inl rfl))

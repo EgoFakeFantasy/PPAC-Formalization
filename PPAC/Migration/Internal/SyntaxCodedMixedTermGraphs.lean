@@ -31,8 +31,7 @@ theorem at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c
   let B := body w R S a b c d n q
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply SyntaxRenameBinders.eliminate_2 B _ hq
-  have he2 : Derives Δ (SyntaxMixedImageCodeSyntax.encodings w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.encodings_rename]) (SyntaxRenameBinders.under_2 he B)
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [he ⇒ he2 normalize [Formula.raise, SyntaxMixedImageCodeSyntax.encodings_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have eq := SyntaxMixedImageCodePairs.graphs_unique (SyntaxRenameBinders.zf_under_2 hZ B) w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc (.conjL hB) he2
   have hr := subst_bound_graph w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc r.castSucc.castSucc (.conjL eq) (.conjR hB)

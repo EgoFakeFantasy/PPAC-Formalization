@@ -130,8 +130,7 @@ private theorem assemble {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hV : Derives Γ (identityImages w a f V)) : Derives Γ (existsCompiled order R w a f x) := by
   have hi : Derives Γ (SyntaxMixedFormulaOutputSyntax.input w U V t f a f N) :=
     .conjI (.conjR hN) (.conjI htU (ForcingAtomicCode.identityImages_typed w a f V hV))
-  obtain_object hB : B := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc U.castSucc V.castSucc t.castSucc f.castSucc a.castSucc f.castSucc N.castSucc (Fin.last m)
-    from (SyntaxMixedFormulaOutputInduction.actual_exists hZ w U V t f a f N h.hw hi) in Δ : Γ
+  obtain_object hB : B from (SyntaxMixedFormulaOutputInduction.actual_exists hZ w U V t f a f N h.hw hi) in Δ : Γ
   have h1 := underInputs h B
   move_facts (under · B) with [hN => hN1 : quotation_rename, hU => hU1 : SyntaxForestSyntax.forest_rename,
     htU => htU1 : SyntaxMixedImageCodeSyntax.termList_rename, hV => hV1]
@@ -151,8 +150,7 @@ private theorem with_free_images {n m} {Γ : Context m} (hZ : ZFContext.Evidence
     (h : Inputs n Γ w t f a x) (hN : Derives Γ (quotation order R w t f N))
     (hU : Derives Γ (SyntaxForestSyntax.forest 1 w (fun _ => x) U))
     (htU : Derives Γ (SyntaxMixedImageCodeSyntax.termList w t a f U)) : Derives Γ (existsCompiled order R w a f x) := by
-  obtain_object B := identityImages w.castSucc a.castSucc f.castSucc (Fin.last m)
-    from (ForcingAtomicCode.identityImages_exists hZ w a f h.hw (.conjL (.conjL h.hx)) (.conjR (.conjL h.hx))) in Δ : Γ
+  obtain_object B from (ForcingAtomicCode.identityImages_exists hZ w a f h.hw (.conjL (.conjL h.hx)) (.conjR (.conjL h.hx))) in Δ : Γ
   have ho := assemble (ZFContext.under hZ B) order R w.castSucc t.castSucc f.castSucc a.castSucc x.castSucc N.castSucc U.castSucc (Fin.last m)
     (underInputs h B) (of_eq (quotation_rename order R w t f N Fin.castSucc) (under hN B))
     (of_eq (SyntaxForestSyntax.forest_rename 1 w (fun _ => x) U Fin.castSucc) (under hU B))
@@ -164,8 +162,7 @@ private theorem with_bound_images {n m} {Γ : Context m} (hZ : ZFContext.Evidenc
     (h : Inputs n Γ w t f a x) (hN : Derives Γ (quotation order R w t f N)) : Derives Γ (existsCompiled order R w a f x) := by
   have hn : ∀ i : Fin 1, Derives Γ (.mem ((fun _ => x) i) w) := fun _ => SyntaxTerms.range hZ w a f x h.hw h.hx
   have he := SyntaxForests.exists_forest hZ 1 w (fun _ => x) h.hw (SyntaxForestSyntax.intro_inputs 1 w (fun _ => x) hn)
-  obtain_object hB : B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxForestSyntax.forest 1 w.castSucc (fun _ => x.castSucc) (Fin.last m))
-    from he in Δ : Γ
+  obtain_object hB : B from he in Δ : Γ
   have h1 := underInputs h B
   have htU := ForcingAtomicCode.bound_forest_typed (ZFContext.under hZ B) w.castSucc t.castSucc a.castSucc f.castSucc (Fin.last m)
     (fun _ => x.castSucc) h1.hw h1.ht (.conjL h1.hx) (fun _ => h1.hx) (.conjR hB)
@@ -183,7 +180,7 @@ private theorem with_template {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     have e : (YesMetaZFC.SetTheory.Definitional.Project.fo_bound_context (n+2)).length = n+2 := List.length_replicate ..
     exact Eq.mpr (congrArg (fun k => Derives Γ (SyntaxNumeralSyntax.numeral k f)) e) h.hf
   have he := PureQuotationTypedFormulas.exists_typed hZ (template order R) w t f h.hw ht hf
-  obtain_object B := quotation order R w.castSucc t.castSucc f.castSucc (Fin.last m) from he in Δ : Γ
+  obtain_object B from he in Δ : Γ
   have ho := with_bound_images (ZFContext.under hZ B) order R w.castSucc t.castSucc f.castSucc a.castSucc x.castSucc (Fin.last m)
     (underInputs h B) (.hyp (Or.inl rfl))
   exact of_eq (existsCompiled_rename order R w a f x Fin.castSucc).symm ho
@@ -193,8 +190,7 @@ parameter/P/p free scope, not an externally chosen compiler output. -/
 theorem total {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (order : Bool) (R : Source.Formula (n+2))
     (w a f x : Fin m) (hw : Derives Γ (omega w)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral (n+2) f))
     (hx : Derives Γ (SyntaxTermSyntax.term w a f x)) : Derives Γ (existsCompiled order R w a f x) := by
-  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 1 (Fin.last m))
-    from (SyntaxNumerals.exists_numeral hZ 1 w hw) in Δ : Γ
+  obtain_object B from (SyntaxNumerals.exists_numeral hZ 1 w hw) in Δ : Γ
   have h1 : Inputs n Δ w.castSucc (Fin.last m) f.castSucc a.castSucc x.castSucc :=
     ⟨of_eq (omega_rename w Fin.castSucc) (under hw B), .conjR (.hyp (Or.inl rfl)),
       of_eq (SyntaxNumeralSyntax.numeral_rename (n+2) f Fin.castSucc) (under hf B),

@@ -88,8 +88,7 @@ theorem value_unique {J S zero p f g : M.Carrier .set}
 def before {m : Nat} (i j : Fin m) : Project.Formula 1 m :=
   (.disj (.mem (.bound i) (.bound j)) (Project.Formula.extensionalEq (.bound i) (.bound j)))
 
-certify_project_model before {m} (i j) ↔ Before
-  using [extensional_eq]
+infer_project_contract before {m} (i j) ↔ Before
 
 
 def leg {m : Nat} (S zero i j f : Fin m) : Project.Formula 1 m :=
@@ -100,16 +99,13 @@ certify_project_model leg {m} (S zero i j f) ↔ Leg
 
 
 def value {m : Nat} (J S zero pair f : Fin m) : Project.Formula 1 m :=
-  project_from Value {m} (J S zero pair f) atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  project_from Value {m} (J S zero pair f) atom_rules []
 
-certify_project_model value {m} (J S zero pair f) ↔ Value
-  using [kuratowski_code, leg]
+infer_project_contract value {m} (J S zero pair f) ↔ Value
 
 
 def matrix {m : Nat} (J S zero P F : Fin m) : Project.Formula 1 m :=
-  project_from Matrix {m} (J S zero P F) atom_rules [
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
+  project_from Matrix {m} (J S zero P F) atom_rules []
 
 certify_project_model matrix {m} (J S zero P F) ↔ Matrix
   using [object_iff, source_encoding, ConstructionProbeLetters.representatives,
@@ -117,8 +113,7 @@ certify_project_model matrix {m} (J S zero P F) ↔ Matrix
 
 
 def order {m : Nat} (J E : Fin m) : Project.Formula 1 m :=
-  project_from Order {m} (J E) atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  project_from Order {m} (J E) atom_rules []
 
 certify_project_model order {m} (J E) ↔ Order
   using [object_iff, source_encoding, source_edge, kuratowski_code, before]

@@ -24,10 +24,7 @@ def Sites (Q X reps det S : M.Carrier .set) : Prop := ∀ y,
     (Project.FirstOrderSemantics.reduct M).mem C Q ∧ (Project.FirstOrderSemantics.reduct M).mem t X ∧
     PureKuratowski.PairMember M C pi reps ∧ PureKuratowski.PairMember M t x det ∧ PureKuratowski.PairMember M x y pi
 
-project_model value {m} (reps det p y) ↔ Value
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
-  using [kuratowski_code, source_encoding, source_edge]
+infer_project_model value {m} (reps det p y) ↔ Value
 
 theorem value_unique {D I mul q root H Q X reps det p y z : M.Carrier .set}
     (hH : Carrier D I mul q root H) (hReps : Representatives H Q reps) (hDet : MapsTo X I det)

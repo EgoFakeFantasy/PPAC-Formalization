@@ -49,8 +49,7 @@ theorem at_natural {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fi
   simp only [OrdinalRecursionExistenceSyntax.fiber, extend_up] at hf
   change Derives Γd (.ex F) at hf
   apply Derives.exE (p := F) hf
-  have hsF : Derives Ξ (successor (Fin.last m).castSucc r.castSucc.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using under (.conjR hD) F
+  carry_facts Ξ via (under · F) with [(.conjR hD) ⇒ hsF normalize [Formula.raise, successor_rename]]
   have hF : Derives Ξ F := .hyp (Or.inl rfl)
   have ht : Derives Ξ (trace p (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))) :=
     .conjI hsF (.conjL hF)

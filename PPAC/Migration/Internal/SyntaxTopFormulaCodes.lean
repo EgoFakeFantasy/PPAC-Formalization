@@ -15,11 +15,10 @@ theorem instantiate_at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise (Context.add T Γ)))
     apply SyntaxRenameBinders.eliminate_2 E _ (.hyp (Or.inl rfl))
     have hZ2 := SyntaxRenameBinders.zf_under_2 (ZFContext.add hZ T) E
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 (add hw T) E)
-    have he2 : Derives Δ (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise, SyntaxTopCodedEnvironmentSyntax.instantiateCoded_rename]) (SyntaxRenameBinders.under_2 (add he T) E)
+    carry_facts Δ via (SyntaxRenameBinders.under_2 · E) with [(add hw T) ⇒ hw2 normalize [Formula.raise, omega_rename],
+      (add he T) ⇒ he2 normalize [Formula.raise, SyntaxTopCodedEnvironmentSyntax.instantiateCoded_rename]]
     have hE : Derives Δ E := .hyp (Or.inl rfl)
-    have eq := SyntaxTopCodedEnvironmentUnique.instantiate_unique hZ2 w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) R.castSucc.castSucc S.castSucc.castSucc hw2 (.conjL hE) he2
+    have eq := raised_coords% (SyntaxTopCodedEnvironmentUnique.instantiate_unique hZ2) 2 (w a b A t) (Fin.last m).castSucc (Fin.last (m+1)) R.castSucc.castSucc S.castSucc.castSucc hw2 (.conjL hE) he2
     have hr := SyntaxMixedFormulaJudgmentSubst.subst_r w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) A.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc R.castSucc.castSucc (.conjL eq) (.conjR hE)
     have hs := SyntaxMixedFormulaJudgmentSubst.subst_s w.castSucc.castSucc R.castSucc.castSucc (Fin.last (m+1)) A.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc S.castSucc.castSucc (.conjR eq) hr
     exact of_eq (by simp only [Formula.raise, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]) hs
@@ -36,11 +35,10 @@ theorem abstract_at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a
     let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise (Context.add T Γ)))
     apply SyntaxRenameBinders.eliminate_2 E _ (.hyp (Or.inl rfl))
     have hZ2 := SyntaxRenameBinders.zf_under_2 (ZFContext.add hZ T) E
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 (add hw T) E)
-    have he2 : Derives Δ (SyntaxTopCodedEnvironmentSyntax.abstractCoded w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise, SyntaxTopCodedEnvironmentSyntax.abstractCoded_rename]) (SyntaxRenameBinders.under_2 (add he T) E)
+    carry_facts Δ via (SyntaxRenameBinders.under_2 · E) with [(add hw T) ⇒ hw2 normalize [Formula.raise, omega_rename],
+      (add he T) ⇒ he2 normalize [Formula.raise, SyntaxTopCodedEnvironmentSyntax.abstractCoded_rename]]
     have hE : Derives Δ E := .hyp (Or.inl rfl)
-    have eq := SyntaxTopCodedEnvironmentUnique.abstract_unique hZ2 w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) R.castSucc.castSucc S.castSucc.castSucc hw2 (.conjL hE) he2
+    have eq := raised_coords% (SyntaxTopCodedEnvironmentUnique.abstract_unique hZ2) 2 (w a b A B) (Fin.last m).castSucc (Fin.last (m+1)) R.castSucc.castSucc S.castSucc.castSucc hw2 (.conjL hE) he2
     have hr := SyntaxMixedFormulaJudgmentSubst.subst_r w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc B.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc R.castSucc.castSucc (.conjL eq) (.conjR hE)
     have hs := SyntaxMixedFormulaJudgmentSubst.subst_s w.castSucc.castSucc R.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc B.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc S.castSucc.castSucc (.conjR eq) hr
     exact of_eq (by simp only [Formula.raise, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]) hs

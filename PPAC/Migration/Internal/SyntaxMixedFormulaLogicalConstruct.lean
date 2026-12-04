@@ -40,17 +40,17 @@ theorem single_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag
     hctx => hctx1 : SyntaxTermSyntax.contexts_rename, hx => hx1 : SyntaxMixedFormulaRecursiveSyntax.check_rename]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hb1 : Derives Δ (.mem x.castSucc n.castSucc) := under hb Q
-  have htX := SyntaxMixedFormulaCheckUnique.target_type advance w.castSucc x.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc X.castSucc hx1
+  have htX := raised_coords% (SyntaxMixedFormulaCheckUnique.target_type advance) 1 (w x R S a b c d X) hx1
   have ht := Derives.impE (.conjR (single_types hZ1 tag advance valid w.castSucc c.castSucc d.castSucc X.castSucc (Fin.last m) hw1 (.conjR hQ))) (.conjI hctx1 htX)
-  have hd : Derives Δ (SyntaxMixedFormulaRecursiveSyntax.singleData tag advance w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) x.castSucc X.castSucc) := .conjI hc1 (.conjI hb1 (.conjI (.conjR hQ) hx1))
-  have ha := SyntaxMixedFormulaRecursiveSyntax.intro_single tag advance w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) x.castSucc X.castSucc hd
-  have hCases : Derives Δ (SyntaxMixedFormulaRecursiveSyntax.cases w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)) := by
+  have hd : Derives Δ (raised_coords% (SyntaxMixedFormulaRecursiveSyntax.singleData tag advance) 1 (w R S a b c d n) (Fin.last m) x.castSucc X.castSucc) := .conjI hc1 (.conjI hb1 (.conjI (.conjR hQ) hx1))
+  have ha := raised_coords% (SyntaxMixedFormulaRecursiveSyntax.intro_single tag advance) 1 (w R S a b c d n) (Fin.last m) x.castSucc X.castSucc hd
+  have hCases : Derives Δ (raised_coords% SyntaxMixedFormulaRecursiveSyntax.cases 1 (w R S a b c d n) (Fin.last m)) := by
     rcases valid with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact .disjR (.disjR (.disjR (.disjL ha)))
     · exact .disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjL ha))))))))
     · exact .disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (ha)))))))))
-  have hout := SyntaxMixedFormulaCases.intro_from_cases hZ1 w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) hw1 hi1 ht hCases
-  have ho := intro_exists w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) hout
+  have hout := raised_coords% (SyntaxMixedFormulaCases.intro_from_cases hZ1) 1 (w R S a b c d n) (Fin.last m) hw1 hi1 ht hCases
+  have ho := raised_coords% intro_exists 1 (w R S a b c d n) (Fin.last m) hout
   exact of_eq (existsOutput_rename w R S a b c d n Fin.castSucc).symm ho
 
 theorem binary_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
@@ -76,20 +76,20 @@ theorem binary_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kin
     hy => hy1 : SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hb1 : Derives Δ ((Formula.mem x.castSucc n.castSucc).conj (.mem y.castSucc n.castSucc)) := of_eq (by simp only [Formula.raise, Formula.rename]) (under hb Q)
-  have htX := SyntaxMixedFormulaJudgment.target_type w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc x.castSucc X.castSucc hx1
-  have htY := SyntaxMixedFormulaJudgment.target_type w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc y.castSucc Y.castSucc hy1
+  have htX := raised_coords% SyntaxMixedFormulaJudgment.target_type 1 (w R S a b c d x X) hx1
+  have htY := raised_coords% SyntaxMixedFormulaJudgment.target_type 1 (w R S a b c d y Y) hy1
   have ht := Derives.impE (.conjR (binary_types hZ1 kind w.castSucc c.castSucc d.castSucc X.castSucc Y.castSucc (Fin.last m) hw1 (.conjR hQ))) (.conjI hctx1 (.conjI htX htY))
-  have hd : Derives Δ (SyntaxMixedFormulaRecursiveSyntax.binaryData kind w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) x.castSucc y.castSucc X.castSucc Y.castSucc) := .conjI hc1 (.conjI (.conjL hb1) (.conjI (.conjR hb1) (.conjI (.conjR hQ) (.conjI hx1 hy1))))
-  have ha := SyntaxMixedFormulaRecursiveSyntax.intro_binary kind w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) x.castSucc y.castSucc X.castSucc Y.castSucc hd
-  have hCases : Derives Δ (SyntaxMixedFormulaRecursiveSyntax.cases w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)) := by
+  have hd : Derives Δ (raised_coords% (SyntaxMixedFormulaRecursiveSyntax.binaryData kind) 1 (w R S a b c d n) (Fin.last m) x.castSucc y.castSucc X.castSucc Y.castSucc) := .conjI hc1 (.conjI (.conjL hb1) (.conjI (.conjR hb1) (.conjI (.conjR hQ) (.conjI hx1 hy1))))
+  have ha := raised_coords% (SyntaxMixedFormulaRecursiveSyntax.intro_binary kind) 1 (w R S a b c d n) (Fin.last m) x.castSucc y.castSucc X.castSucc Y.castSucc hd
+  have hCases : Derives Δ (raised_coords% SyntaxMixedFormulaRecursiveSyntax.cases 1 (w R S a b c d n) (Fin.last m)) := by
     have hk : kind = (0 : Fin 4) ∨ kind = 1 ∨ kind = 2 ∨ kind = 3 := by omega
     rcases hk with rfl | rfl | rfl | rfl
     · exact .disjR (.disjR (.disjR (.disjR (.disjL ha))))
     · exact .disjR (.disjR (.disjR (.disjR (.disjR (.disjL ha)))))
     · exact .disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjL ha))))))
     · exact .disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjL ha)))))))
-  have hout := SyntaxMixedFormulaCases.intro_from_cases hZ1 w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) hw1 hi1 ht hCases
-  have ho := intro_exists w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) hout
+  have hout := raised_coords% (SyntaxMixedFormulaCases.intro_from_cases hZ1) 1 (w R S a b c d n) (Fin.last m) hw1 hi1 ht hCases
+  have ho := raised_coords% intro_exists 1 (w R S a b c d n) (Fin.last m) hout
   exact of_eq (existsOutput_rename w R S a b c d n Fin.castSucc).symm ho
 
 end PPAC.Migration.Internal.SyntaxMixedFormulaLogicalConstruct

@@ -19,9 +19,7 @@ def Value (f p mulN projection s y : M.Carrier .set) : Prop := ∃ i x fx pi,
   Product projection i x s ∧ PureKuratowski.PairMember M x fx f ∧
   PureKuratowski.PairMember M i pi p ∧ Product mulN fx pi y
 
-project_model value {m} (f p mulN projection s y) ↔ Value
-  atom_rules []
-  using [source_encoding, project_source_rule ForcingDiagramOrder.product, source_edge]
+infer_project_model value {m} (f p mulN projection s y) ↔ Value
 
 /-- The original lift compatibility calculation, with actual graph values. -/
 theorem value_transition {w D mul node factor N mulN f p i j x z fx fz pi pj y : M.Carrier .set}

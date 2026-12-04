@@ -28,7 +28,7 @@ theorem subst_free_source {m} {Γ : Context m} (w r s a b c d A C k h V : Fin m)
 theorem subst_bound_target {m} {Γ : Context m} (w r s a b c d A C k h V : Fin m)
     (he : Derives Γ (.equal k V)) (hl : Derives Γ (SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k h)) :
     Derives Γ (SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C V h) := by
-  let P := SyntaxMixedImageBinderSyntax.lifted w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc (Fin.last m) h.castSucc
+  let P := raised_coords% SyntaxMixedImageBinderSyntax.lifted 1 (w r s a b c d A C) (Fin.last m) h.castSucc
   have e0 : P.instantiate k = SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k h := by
     simp only [P, Formula.instantiate, SyntaxMixedImageBinderSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have e1 : P.instantiate V = SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C V h := by
@@ -38,7 +38,7 @@ theorem subst_bound_target {m} {Γ : Context m} (w r s a b c d A C k h V : Fin m
 theorem subst_free_target {m} {Γ : Context m} (w r s a b c d A C k h V : Fin m)
     (he : Derives Γ (.equal h V)) (hl : Derives Γ (SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k h)) :
     Derives Γ (SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k V) := by
-  let P := SyntaxMixedImageBinderSyntax.lifted w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc k.castSucc (Fin.last m)
+  let P := raised_coords% SyntaxMixedImageBinderSyntax.lifted 1 (w r s a b c d A C k) (Fin.last m)
   have e0 : P.instantiate h = SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k h := by
     simp only [P, Formula.instantiate, SyntaxMixedImageBinderSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have e1 : P.instantiate V = SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k V := by
@@ -53,15 +53,15 @@ theorem at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
   apply SyntaxRenameBinders.eliminate_4 B _ hl
   have hZ4 := SyntaxRenameBinders.zf_under_4 hZ B
-  have hi4 : Derives Δ (SyntaxMixedImageCodeSyntax.encodings w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.encodings_rename]) (SyntaxRenameBinders.under_4 hi B)
-  have ho4 : Derives Δ (SyntaxMixedImageCodeSyntax.encodings w.castSucc.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc K.castSucc.castSucc.castSucc.castSucc H.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.encodings_rename]) (SyntaxRenameBinders.under_4 ho B)
+  have hi4 : Derives Δ (raised_coords% SyntaxMixedImageCodeSyntax.encodings 4 (w r s a b c d R S)) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.encodings_rename]) (SyntaxRenameBinders.under_4 hi B)
+  have ho4 : Derives Δ (raised_coords% SyntaxMixedImageCodeSyntax.encodings 4 (w k h A b C d K H)) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.encodings_rename]) (SyntaxRenameBinders.under_4 ho B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ei := SyntaxMixedImageCodePairs.graphs_unique hZ4 w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc (.conjL hB) hi4
   have eo := SyntaxMixedImageCodePairs.graphs_unique hZ4 w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) A.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc K.castSucc.castSucc.castSucc.castSucc H.castSucc.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc.castSucc (.conjR (.conjR hB)) ho4
   have hr := subst_bound_source w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) r.castSucc.castSucc.castSucc.castSucc (.conjL ei) (.conjL (.conjR hB))
   have hs := subst_free_source w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) s.castSucc.castSucc.castSucc.castSucc (.conjR ei) hr
-  have hk := subst_bound_target w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) k.castSucc.castSucc.castSucc.castSucc (.conjL eo) hs
-  have hh := subst_free_target w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)) h.castSucc.castSucc.castSucc.castSucc (.conjR eo) hk
+  have hk := raised_coords% subst_bound_target 4 (w r s a b c d A C) (Fin.last (m+2)).castSucc (Fin.last (m+3)) k.castSucc.castSucc.castSucc.castSucc (.conjL eo) hs
+  have hh := raised_coords% subst_free_target 4 (w r s a b c d A C k) (Fin.last (m+3)) h.castSucc.castSucc.castSucc.castSucc (.conjR eo) hk
   exact of_eq (by simp only [Formula.raise, SyntaxMixedImageBinderSyntax.lifted_rename]) hh
 
 end PPAC.Migration.Internal.SyntaxCodedMixedBinderGraphs

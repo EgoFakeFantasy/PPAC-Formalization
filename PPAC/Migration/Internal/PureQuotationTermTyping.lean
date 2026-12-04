@@ -19,11 +19,10 @@ theorem variable_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound :
     Derives Γ (SyntaxTermSyntax.term w b f n) := by
   have hctx := contexts_of_lengths hZ bLen fLen w b f hw hb hf
   have he := SyntaxNumerals.exists_numeral hZ k w hw
-  obtain_object I := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral k (Fin.last m)) from he in Δ : Γ
+  obtain_object hI : I from he in Δ : Γ
   have hZ1 := ZFContext.under hZ I
   move_facts (under · I) with [hw => hw1, hn => hn1 : tree_rename, hb => hb1 : SyntaxNumeralSyntax.numeral_rename,
     hf => hf1 : SyntaxNumeralSyntax.numeral_rename, hctx => hctx1 : SyntaxTermSyntax.contexts_rename]
-  have hI : Derives Δ I := .hyp (Or.inl rfl)
   have hc := OriginalQuotationVariableFields.variable_of_tree hZ1 bound k w.castSucc (Fin.last m) n.castSucc hw1 (.conjR hI) hn1
   have hl : Derives Δ (SyntaxNumeralSyntax.numeral (if bound then bLen else fLen) (SyntaxTermSyntax.limit bound b.castSucc f.castSucc)) := by
     cases bound

@@ -177,8 +177,7 @@ theorem cut {k} {test : (Fin (1+k) → (N).Carrier .set) → Prop} (ps : Fin k �
   · rintro ⟨t,v,leaf,node,yes⟩
     exact (seen t v leaf node).mp yes
   · intro yes
-    obtain ⟨t,leaf⟩ := KuratowskiZF.exists_code zfL x seed
-    obtain ⟨v,node⟩ := KuratowskiZF.exists_code zfL param t
+    obtain_pair_codes zfL [t leaf := x seed, v node := param t]
     exact ⟨t,v,leaf,node,(seen t v leaf node).mpr yes⟩
 
 open SymmetricQuotient InternalForcingTable

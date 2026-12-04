@@ -14,8 +14,7 @@ theorem term_output_subst {m} {Γ : Context m} (w a b x y : Fin m) (he : Derives
 
 theorem nil_typed_fields {m} {Γ : Context m} (w z a b n : Fin m) (hz : Derives Γ (empty z)) :
     Derives Γ (SyntaxMixedImageCodeSyntax.typedFields w z a b n) := by
-  assume_object [2] A : (Formula.mem (Fin.last m).castSucc z.castSucc.castSucc).conj (StructuralListFieldSyntax.field w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] A in_context Δ
   have hz2 : Derives Δ (empty z.castSucc.castSucc) := of_eq (by simp only [Formula.raise, empty_rename]) (OrderedPairElimination.under_two hz A)
   exact .botE (.impE (empty_at _ _ hz2) (.conjL (.hyp (Or.inl rfl))))
 
@@ -33,13 +32,11 @@ theorem cons_typed_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w e
   have hhN := SyntaxTerms.range hZ w a b h hw hh
   have htN : Derives Γ (.mem t w) := .conjL (.conjL (.conjR (.conjR hT)))
   have hkN := OmegaStructureAlgebra.successor_member w k ell (ZFContext.arithmetic hZ).base.extensionality hw (.conjL hT) hs
-  assume_object [2] A : (Formula.mem (Fin.last m).castSucc k.castSucc.castSucc).conj (StructuralListFieldSyntax.field w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] A in_context Δ with_fact hA
   have hZ2 := ZFContext.under_two hZ A
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ p.raise.raise := OrderedPairElimination.under_two hp A
   move_facts lift with [hw => hw2, hh => hh2 : SyntaxTermSyntax.term_rename,
     hT => hT2 : SyntaxMixedImageCodeSyntax.termList_rename, hc => hc2, hs => hs2 : successor_rename]
-  have hA : Derives Δ A := .hyp (Or.inl rfl)
   have hi := StructuralListTraceOrder.member_member hZ2 w.castSucc.castSucc (Fin.last m).castSucc k.castSucc.castSucc hw2 (lift hkN) (.conjL hA)
   have hcases := OmegaStructureAlgebra.decomposition_at w.castSucc.castSucc (Fin.last m).castSucc
     (OmegaStructureInduction.decomposition w.castSucc.castSucc (ZFContext.separation hZ2 OmegaStructureSyntax.splitMatrix) hw2) hi
@@ -55,13 +52,13 @@ theorem cons_typed_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w e
     have hZ3 := ZFContext.under (ZFContext.add hZ2 E) Q
     have lift3 {p : Formula (m+2)} (hp : Derives Δ p) : Derives Ξ p.raise := under (add hp E) Q
     have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename _ Fin.castSucc) (lift3 hw2)
-    have hT3 : Derives Ξ (SyntaxMixedImageCodeSyntax.termList w.castSucc.castSucc.castSucc ell.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc t.castSucc.castSucc.castSucc) := of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ Fin.castSucc) (lift3 hT2)
-    have hc3 : Derives Ξ (StructuralListSyntax.consCode w.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc t.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ Fin.castSucc) (lift3 hc2)
+    have hT3 : Derives Ξ (raised_coords% SyntaxMixedImageCodeSyntax.termList 3 (w ell a b t)) := of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ Fin.castSucc) (lift3 hT2)
+    have hc3 : Derives Ξ (raised_coords% StructuralListSyntax.consCode 3 (w h t n)) := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ Fin.castSucc) (lift3 hc2)
     have hs3 : Derives Ξ (successor k.castSucc.castSucc.castSucc ell.castSucc.castSucc.castSucc) := of_eq (successor_rename _ _ Fin.castSucc) (lift3 hs2)
     have hf3 : Derives Ξ (StructuralListFieldSyntax.field w.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc) := of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ Fin.castSucc) (lift3 (.conjR hA))
     have hQ : Derives Ξ Q := .hyp (Or.inl rfl)
     have hj := SyntaxIndexLiftOrder.predecessor_member hZ3 w.castSucc.castSucc.castSucc ell.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2)) hw3 (.conjL hT3) hs3 (lift3 (.conjL hA)) (.conjR hQ)
-    have hf := StructuralListFieldCons.successor_forward hZ3 w.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc t.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last (m+2)) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc hw3 (lift3 (lift hhN)) (lift3 (lift htN)) (.conjL hQ) (.conjR hQ) hc3 hf3
+    have hf := raised_coords% (StructuralListFieldCons.successor_forward hZ3) 3 (w h t n) (Fin.last (m+2)) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc hw3 (lift3 (lift hhN)) (lift3 (lift htN)) (.conjL hQ) (.conjR hQ) hc3 hf3
     have hout := SyntaxMixedImageCodeFields.field_type _ _ _ _ _ _ _ hT3 hj hf
     exact of_eq (SyntaxTermSyntax.term_rename w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1)) Fin.castSucc).symm hout
 

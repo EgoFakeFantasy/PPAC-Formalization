@@ -211,9 +211,7 @@ private theorem term_diagram {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (ForcingTermDiagram.diagram w (four z (v 0) B d) (four j f f T)
       (four (s 1) (v 2) L (s 1)) (four (s 2) (v 3) M D)) := by
   apply OriginalUniversalBlock.intro_many 5
-  assume_object E : path (old 5 w) (old 5 z) (old 5 B) (old 5 f) (old 5 j) (old 5 d) (old 5 T) (old 5 L) (old 5 M) (old 5 D)
-    (slot 5 0) (slot 5 1) (slot 5 2) (slot 5 3) (slot 5 4) (fun i => old 5 (v i)) (fun i => old 5 (s i))
-    in_context Δ := (raisedContext 5 Γ) with_fact hE
+  assume_object E in_context Δ with_fact hE
   exact term_from_inputs ⟨HornBinderRules.zf_body 5 hZ E,
     he.map (old 5) (fun hp => HornBinderRules.under_body 5 hp E),
     of_eq (rows_rename Dom w z B f j x Nraw v s (old 5)) (HornBinderRules.under_body 5 hr E), hE⟩

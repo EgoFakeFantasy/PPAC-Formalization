@@ -20,8 +20,8 @@ theorem input_natural {m} {Γ : Context m} (w r s a b c d n : Fin m)
 
 theorem exists_of_fiber {m} {Γ : Context m} (w r s a b c d n : Fin m)
     (hf : Derives Γ (fiber w r s a b c d n)) : Derives Γ (existsOutput w r s a b c d n) := by
-  let B := (renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)).conj
-    (uniqueOutput w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m))
+  let B := (raised_coords% renamed 1 (w r s a b c d n) (Fin.last m)).conj
+    (raised_coords% uniqueOutput 1 (w r s a b c d n) (Fin.last m))
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) hf
   have hB : Derives Δ B := .hyp (Or.inl rfl)

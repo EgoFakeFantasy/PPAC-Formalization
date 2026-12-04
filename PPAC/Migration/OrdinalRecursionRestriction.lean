@@ -30,14 +30,9 @@ theorem equations_restrict {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin 
     (hg : Derives Γ (restrict g f b)) (hf : Derives Γ (equations p ρ f d)) : Derives Γ (equations p ρ g b) := by
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
-  have ht' : Derives Δ (transitiveSet b.castSucc) := by
-    simpa only [Formula.raise, transitiveSet_rename] using Derives.rename Fin.castSucc ht
-  have hs' : Derives Δ (subset b.castSucc d.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using Derives.rename Fin.castSucc hs
-  have hg' : Derives Δ (restrict g.castSucc f.castSucc b.castSucc) := by
-    simpa only [Formula.raise, restrict_rename] using Derives.rename Fin.castSucc hg
-  have hf' : Derives Δ (equations p (paramsUp ρ) f.castSucc d.castSucc) := by
-    simpa only [Formula.raise, equations_rename] using Derives.rename Fin.castSucc hf
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [ht ⇒ ht' normalize [Formula.raise, transitiveSet_rename],
+    hs ⇒ hs' normalize [Formula.raise, subset_rename], hg ⇒ hg' normalize [Formula.raise, restrict_rename],
+    hf ⇒ hf' : (equations p (paramsUp ρ) f.castSucc d.castSucc) by_simp [Formula.raise, equations_rename]]
   assume_object X : Formula.mem (Fin.last m) b.castSucc in_context Γx := Δ with_fact hx
   have hxd : Derives Γx (.mem (Fin.last m) d.castSucc) := .impE (add (subset_at b.castSucc d.castSucc (Fin.last m) hs') _) hx
   have hxb := OrdinalTransitivity.subset_of_member b.castSucc (Fin.last m) (add ht' X) hx
@@ -48,9 +43,8 @@ theorem equations_restrict {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin 
   have hgY : Derives Γy (restrict g.castSucc.castSucc f.castSucc.castSucc b.castSucc.castSucc) := by
     simpa only [Formula.raise, restrict_rename] using Derives.rename Fin.castSucc (add hg' X)
   have hxdY : Derives Γy (.mem (Fin.last m).castSucc d.castSucc.castSucc) := Derives.rename Fin.castSucc hxd
-  have hxbY : Derives Γy (subset (Fin.last m).castSucc b.castSucc.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using Derives.rename Fin.castSucc hxb
-  assume_object E : edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) in_context Ξ := Γy with_fact he
+  carry_facts Γy via (Derives.rename Fin.castSucc) with [hxb ⇒ hxbY normalize [Formula.raise, subset_rename]]
+  assume_object E in_context Ξ with_fact he
   have hold := RestrictionEdges.old_edge g.castSucc.castSucc f.castSucc.castSucc b.castSucc.castSucc
     (Fin.last m).castSucc (Fin.last (m+1)) (add hgY E) he
   have hhist := Derives.impE (Derives.impE (add (equations_at p (paramsUp (paramsUp ρ))

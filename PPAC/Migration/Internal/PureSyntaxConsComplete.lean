@@ -45,14 +45,14 @@ theorem checked_cons {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f el
   obtain_object hP : P := (PureSyntaxTrace.termRow w.castSucc b.castSucc f.castSucc h.castSucc (Fin.last m)).conj (PureSyntaxTrace.condition w.castSucc (Fin.last m))
     from hhead in Δ : Γ
   have hq1 : Derives Δ (PureSyntaxTrace.arguments w.castSucc b.castSucc f.castSucc ell.castSucc t.castSucc) := of_eq (PureSyntaxTrace.arguments_rename _ _ _ _ _ Fin.castSucc) (under hq P)
-  let Q := (PureSyntaxTrace.argumentRow w.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc ell.castSucc.castSucc t.castSucc.castSucc (Fin.last (m+1))).conj
+  let Q := (raised_coords% PureSyntaxTrace.argumentRow 2 (w b f ell t) (Fin.last (m+1))).conj
     (PureSyntaxTrace.condition w.castSucc.castSucc (Fin.last (m+1)))
   let Ξ := Context.add Q (Context.image Formula.raise Δ)
   apply Derives.exE (p := Q) hq1
   have hZ2 := ZFContext.under (ZFContext.under hZ P) Q
   have lift {A : Formula m} (ha : Derives Γ A) : Derives Ξ A.raise.raise := under (under ha P) Q
   move_facts lift with [hw => hw2, hen => hn2 : environmentNat_rename, hk => hk2 : successor_rename, hc => hc2]
-  have hP1 : Derives Ξ ((PureSyntaxTrace.termRow w.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc h.castSucc.castSucc (Fin.last m).castSucc).conj (PureSyntaxTrace.condition w.castSucc.castSucc (Fin.last m).castSucc)) := of_eq
+  have hP1 : Derives Ξ ((raised_coords% PureSyntaxTrace.termRow 2 (w b f h) (Fin.last m).castSucc).conj (PureSyntaxTrace.condition w.castSucc.castSucc (Fin.last m).castSucc)) := of_eq
     (by simp only [P, Formula.raise, Formula.rename, PureSyntaxTrace.termRow_rename, PureSyntaxTrace.condition_rename]) (under hP Q)
   have hQ : Derives Ξ Q := .hyp (Or.inl rfl)
   have hout := from_rows hZ2 w.castSucc.castSucc k.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))

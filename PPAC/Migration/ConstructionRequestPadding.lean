@@ -59,15 +59,13 @@ def padValue {m : Nat} (zero one P key value : Fin m) : Project.Formula 1 m :=
   (.existsE (ProjectSyntax.encode id (Source.SetLanguage.edge P.succ key.succ (0 : Fin (m+1))))))
   (PureKuratowskiProject.code (.bound value) (.bound zero) (.bound zero))))
 
-certify_project_model padValue {m} (zero one P key value) ↔ Value
-  using [source_encoding, source_edge, kuratowski_code]
+infer_project_contract padValue {m} (zero one P key value) ↔ Value
 
 
 def padding {m : Nat} (WW zero one P f : Fin m) : Project.Formula 1 m :=
   project_from Padding {m} (WW zero one P f) atom_rules [Value ↦ (model_args% padValue)]
 
-certify_project_model padding {m} (WW zero one P f) ↔ Padding
-  using [object_iff, source_encoding, source_edge, padValue]
+infer_project_contract padding {m} (WW zero one P f) ↔ Padding
 
 
 theorem exists_padding (hM : FirstOrder.Theory.Models M nativeZF)

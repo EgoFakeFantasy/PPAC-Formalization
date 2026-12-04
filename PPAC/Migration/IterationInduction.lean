@@ -35,17 +35,17 @@ theorem agreement_step {m} {Γ : Context m} (f g d e z a w : Fin m)
     Derives Γ (step agreementMatrix (args4 f g d e) w) := by
   simp only [step, agreement_pred, paramsUp]
   change Derives Γ (.all (.all ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).imp
-    ((commonAt f.castSucc.castSucc g.castSucc.castSucc d.castSucc.castSucc e.castSucc.castSucc (Fin.last m).castSucc).imp
+    ((raised_coords% commonAt 2 (f g d e) (Fin.last m).castSucc).imp
       ((successor (Fin.last (m+1)) (Fin.last m).castSucc).imp
-        (commonAt f.castSucc.castSucc g.castSucc.castSucc d.castSucc.castSucc e.castSucc.castSucc (Fin.last (m+1))))))))
+        (raised_coords% commonAt 2 (f g d e) (Fin.last (m+1))))))))
   apply Derives.allI
   apply Derives.allI
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
   have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc he)
-  have hf' : Derives Δ (track f.castSucc.castSucc d.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc) := by
+  have hf' : Derives Δ (raised_coords% track 2 (f d z a)) := by
     simpa only [Formula.raise, track_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hf)
-  have hg' : Derives Δ (track g.castSucc.castSucc e.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc) := by
+  have hg' : Derives Δ (raised_coords% track 2 (g e z a)) := by
     simpa only [Formula.raise, track_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hg)
   have hd' : Derives Δ (transitive d.castSucc.castSucc) := by
     simpa only [Formula.raise, transitive_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hd)
@@ -54,8 +54,7 @@ theorem agreement_step {m} {Γ : Context m} (f g d e z a w : Fin m)
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI
-  exact IterationStep.successor_common f.castSucc.castSucc g.castSucc.castSucc d.castSucc.castSucc e.castSucc.castSucc
-    z.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+  exact raised_coords% IterationStep.successor_common 2 (f g d e z a) (Fin.last m).castSucc (Fin.last (m+1))
     (add (add (add he' _) _) _) (add (add (add hf' _) _) _) (add (add (add hg' _) _) _)
     (add (add (add hd' _) _) _) (add (add (add hc' _) _) _) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 

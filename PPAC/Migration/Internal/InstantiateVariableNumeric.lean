@@ -39,10 +39,10 @@ theorem bound_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r id
     (hm : Derives Γ (SyntaxNumeralSyntax.numeral 2 (xs 0))) (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (ht : Derives Γ (boundValue w (xs 1) (xs 2) idx (xs 3) (xs 4))) : Derives Γ (HornLookupConditionSyntax.condition w r) := by
   have h0 : Derives Γ (((Formula.mem idx (xs 1)).conj (.equal (xs 4) (xs 3))).imp (HornLookupConditionSyntax.condition w r)) := by
-    assume_object E : (Formula.mem idx (xs 1)).conj (.equal (xs 4) (xs 3)) with_fact hE
+    assume_object E with_fact hE
     exact InstantiateVariableComplete.bound_preserved (ZFContext.add hZ E) w r idx xs (add hw E) (add hc E) (add hm E) (add hv E) (.conjL hE) (.conjR hE)
   have h1 : Derives Γ (((Formula.equal idx (xs 1)).conj (.equal (xs 4) (xs 2))).imp (HornLookupConditionSyntax.condition w r)) := by
-    assume_object E : (Formula.equal idx (xs 1)).conj (.equal (xs 4) (xs 2)) with_fact hE
+    assume_object E with_fact hE
     exact InstantiateVariableComplete.bound_point (ZFContext.add hZ E) w r idx xs (add hw E) (add hc E) (add hm E) (add hv E) (.conjL hE) (.conjR hE)
   have h2 : Derives Γ ((boundTail w (xs 1) idx (xs 4)).imp (HornLookupConditionSyntax.condition w r)) := by
     apply Derives.impI

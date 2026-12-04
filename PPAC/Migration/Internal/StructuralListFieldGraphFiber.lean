@@ -31,11 +31,9 @@ theorem exists_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l :
   have hcomplete := StructuralListFieldGraphFunction.complete hZ1 _ _ _ _ hw1 (under hl G) hG
   have hu : Derives Ξ (.all ((graph w.castSucc.castSucc n.castSucc.castSucc l.castSucc.castSucc (Fin.last (m+1))).imp
       (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) := by
-    assume_object [1] H : graph w.castSucc.castSucc n.castSucc.castSucc l.castSucc.castSucc (Fin.last (m+1))
-      in_context Δ := (Context.image Formula.raise Ξ)
+    assume_object [1] H in_context Δ
     have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 H
-    have hOld : Derives Δ (graph w.castSucc.castSucc n.castSucc.castSucc l.castSucc.castSucc (Fin.last m).castSucc) := by
-      simpa only [G, Formula.raise, graph_rename] using under hG H
+    carry_facts Δ via (under · H) with [hG ⇒ hOld normalize [G, Formula.raise, graph_rename]]
     exact unique hZ2 _ _ _ _ _ (.hyp (Or.inl rfl)) hOld
   have hout : Derives Ξ (fieldsFiber w.castSucc n.castSucc l.castSucc) := by
     apply Derives.exI (Fin.last m)

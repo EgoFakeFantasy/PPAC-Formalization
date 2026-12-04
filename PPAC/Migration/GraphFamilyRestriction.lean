@@ -16,8 +16,7 @@ theorem edge_to_member {m} {Γ : Context m} (g c h d x y : Fin m)
   obtain_object [change] V := edge h.castSucc x.castSucc (Fin.last m) from hv in Ξ : Γ
   move_facts (under · V) with [hu => huV : unionOf_rename, hc => hcV : compatible_rename]
   have hmV : Derives Ξ (.mem h.castSucc c.castSucc) := under hm V
-  have hyV : Derives Ξ (edge g.castSucc x.castSucc y.castSucc) := by
-    simpa only [Formula.raise, edge_rename] using under hy V
+  carry_facts Ξ via (under · V) with [hy ⇒ hyV normalize [Formula.raise, edge_rename]]
   have hV : Derives Ξ V := .hyp (Or.inl rfl)
   have hgv := edge_into_union g.castSucc c.castSucc h.castSucc x.castSucc (Fin.last m) huV hmV hV
   have heq := GraphFamilyValues.single_valued g.castSucc c.castSucc x.castSucc (Fin.last m) y.castSucc huV hcV hgv hyV
@@ -36,8 +35,7 @@ theorem member_restriction {m} {Γ : Context m} (g c h d : Fin m)
   have hc' : Derives Δ (compatible c.castSucc) := by
     simpa only [Formula.raise, compatible_rename] using Derives.rename Fin.castSucc hc
   have hm' : Derives Δ (.mem h.castSucc c.castSucc) := Derives.rename Fin.castSucc hm
-  have hf' : Derives Δ (functionOn h.castSucc d.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using Derives.rename Fin.castSucc hf
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [hf ⇒ hf' normalize [Formula.raise, functionOn_rename]]
   apply Derives.conjI
   · apply Derives.impI
     exact .conjI (.impE (add (subset_at h.castSucc g.castSucc (Fin.last m)
@@ -56,23 +54,20 @@ theorem member_restriction {m} {Γ : Context m} (g c h d : Fin m)
       simpa only [Formula.raise, compatible_rename] using OrderedPairElimination.under_two (add hc' P) B
     have hmB : Derives Ξ (.mem h.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc) :=
       OrderedPairElimination.under_two (add hm' P) B
-    have hfB : Derives Ξ (functionOn h.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc) := by
-      simpa only [Formula.raise, functionOn_rename] using OrderedPairElimination.under_two (add hf' P) B
+    carry_facts Ξ via (OrderedPairElimination.under_two · B) with [(add hf' P) ⇒ hfB normalize [Formula.raise, functionOn_rename]]
     have hpB : Derives Ξ (.mem (Fin.last m).castSucc.castSucc g.castSucc.castSucc.castSucc) :=
       OrderedPairElimination.under_two (.conjL hP) B
     have hB : Derives Ξ B := .hyp (Or.inl rfl)
     have hgEdge := edge_intro g.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2))
       (Fin.last m).castSucc.castSucc hpB (.conjR hB)
-    have hhEdge := edge_to_member g.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc
-      d.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) huB hcB hmB hfB (.conjL hB) hgEdge
+    have hhEdge := raised_coords% edge_to_member 3 (g c h d) (Fin.last (m+1)).castSucc (Fin.last (m+2)) huB hcB hmB hfB (.conjL hB) hgEdge
     exact GraphPointwiseEntries.member_from_edge h.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc
       (Fin.last (m+1)).castSucc (Fin.last (m+2)) heB (.conjR hB) hhEdge
 theorem input_into_union {m} {Γ : Context m} (g c h x : Fin m)
     (hu : Derives Γ (unionOf g c)) (hm : Derives Γ (.mem h c)) (hx : Derives Γ (hasEdge h x)) :
     Derives Γ (hasEdge g x) := by
   obtain_object [change] Y := edge h.castSucc x.castSucc (Fin.last m) from hx in Ξ : Γ
-  have huY : Derives Ξ (unionOf g.castSucc c.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using under hu Y
+  carry_facts Ξ via (under · Y) with [hu ⇒ huY normalize [Formula.raise, unionOf_rename]]
   have hmY : Derives Ξ (.mem h.castSucc c.castSucc) := under hm Y
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have hed := edge_into_union g.castSucc c.castSucc h.castSucc x.castSucc (Fin.last m) huY hmY hY

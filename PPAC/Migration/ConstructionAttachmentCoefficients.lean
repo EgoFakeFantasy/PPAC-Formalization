@@ -202,7 +202,6 @@ model_theorem probe_image (hM : FirstOrder.Theory.Models M nativeZF)
 def imageResult {m : Nat} (w D I W V H e O P F R old generators : Fin m) : Project.Formula 1 m :=
   project_from ImageResult {m} (w D I W V H e O P F R old generators) atom_rules [
     Subset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0])),
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
     NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap)]
 
 model_formula_contract imageResult {m} (w D I W V H e O P F R old generators) ↔ ImageResult

@@ -96,6 +96,5 @@ theorem exists_product {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ)
     simpa only [Formula.raise, closed_rename] using under hA'.base.extensionality Y
   have hwΔ : Derives Δ (omega w.castSucc.castSucc) := by
     simpa only [Formula.raise, omega_rename] using under hw' Y
-  have hout := intro_exists _ _ _ _ (closure _ _ _ _ hextΔ hwΔ hy) hy
-  simpa only [Formula.raise, existsProduct_rename] using hout
+  close_raised [existsProduct_rename] from intro_exists _ _ _ _ (closure _ _ _ _ hextΔ hwΔ hy) hy
 end PPAC.Migration.Internal.NaturalMultiplicationCore

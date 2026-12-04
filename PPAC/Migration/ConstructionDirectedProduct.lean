@@ -162,8 +162,6 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨p,hcode⟩ := KuratowskiZF.exists_code hM a b
     exact ⟨p,hcode,(hGraph p c).mpr ⟨(hB p).mpr ⟨a,b,ha,hb,hcode⟩,(he p c).mpr ⟨a,b,hcode,hv⟩⟩⟩
 
-project_model graph {m} (J Domains Muls projection G) ↔ Graph
-  atom_rules []
-  using [object_iff, source_encoding, project_source_rule ForcingDiagramOrder.product, value]
+infer_project_model graph {m} (J Domains Muls projection G) ↔ Graph
 
 end PPAC.Migration.ConstructionDirectedProduct

@@ -21,8 +21,7 @@ theorem positive {m} {Γ : Context m} (w tag payload n : Fin m) (hn : Derives Γ
   let Δ := Context.add R (Context.image Formula.raise Γ)
   apply eliminate_raw w tag payload n _ hn
   have hR : Derives Δ R := .hyp (Or.inl rfl)
-  have hout := OmegaStructureAlgebra.successor_not_empty _ _ (.conjR hR)
-  simpa only [Formula.raise, Formula.neg, Formula.rename, empty_rename] using hout
+  close_raised [Formula.neg, Formula.rename, empty_rename] from OmegaStructureAlgebra.successor_not_empty _ _ (.conjR hR)
 
 theorem components {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w tag payload n : Fin m)
     (hw : Derives Γ (omega w)) (ht : Derives Γ (.mem tag w)) (hp : Derives Γ (.mem payload w))

@@ -56,8 +56,7 @@ private theorem canonical_image {k m} {Γ : Context m} (hZ : ZFContext.Evidence 
     (hG : Derives Γ (StructuralListFieldGraphSyntax.fields w Whole h G)) :
     Derives Γ (SyntaxTermImageSyntax.imageMap w G h c T) := by
   have hv : Derives Γ (SyntaxTermImageSyntax.values w G c T) := by
-    assume_object [2] E : edge G.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-      in_context Δ := (raisedContext 2 Γ) with_fact hE
+    assume_object [2] E in_context Δ with_fact hE
     have hZ2 := HornBinderRules.zf_body 2 hZ E
     move_facts (HornBinderRules.under_body 2 · E) with [hh => hh2 : SyntaxNumeralSyntax.numeral_rename,
       hf => hf2 : SyntaxNumeralSyntax.numeral_rename, hWhole => ht2 : termList_rename,
@@ -78,13 +77,12 @@ private theorem from_fields {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hf := Derives.conjL (.conjR (.conjR (.conjR hi)))
   have hWhole := ForcingReflexiveImages.target_type w f c T Base I Name Whole hr
   have himage := canonical_image hZ w f h c T Whole G hw hh hf hWhole hg
-  obtain_object hB : B := encoded w.castSucc G.castSucc h.castSucc c.castSucc T.castSucc (Fin.last m)
-    from (SyntaxMixedImageCodeExistence.exists_code hZ w G h c T hw himage) in Δ : Γ
+  obtain_object hB : B from (SyntaxMixedImageCodeExistence.exists_code hZ w G h c T hw himage) in Δ : Γ
   move_facts (under · B) with [hi => hi1 : input_rename, hr => hr1 : ForcingReflexiveImages.replacement_rename,
     hg => hg1 : StructuralListFieldGraphSyntax.fields_rename]
-  have hout : Derives Δ (produced k w.castSucc f.castSucc h.castSucc c.castSucc T.castSucc Base.castSucc I.castSucc Name.castSucc) := by
+  have hout : Derives Δ (raised_coords% (produced k) 1 (w f h c T Base I Name)) := by
     apply HornBinderRules.intro_many 3 _ (SetLanguage.args3 Whole.castSucc G.castSucc (Fin.last m))
-    have hd : Derives Δ (data k w.castSucc f.castSucc h.castSucc c.castSucc T.castSucc Base.castSucc I.castSucc Name.castSucc Whole.castSucc G.castSucc (Fin.last m)) := .conjI hi1 (.conjI hr1 (.conjI hg1 hB))
+    have hd : Derives Δ (raised_coords% (data k) 1 (w f h c T Base I Name Whole G) (Fin.last m)) := .conjI hi1 (.conjI hr1 (.conjI hg1 hB))
     exact of_eq (by simp only [body, data_rename, assign_old, assign_slot]; rfl) hd
   exact of_eq (produced_rename k w f h c T Base I Name Fin.castSucc).symm hout
 
@@ -109,7 +107,7 @@ and actual encoded H argument table inside THREE OBJECT existential binders. -/
 theorem produce {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w f h c T Base I Name : Fin m) (hi : Derives Γ (input k w f h c T Base I Name)) :
     Derives Γ (produced k w f h c T Base I Name) := by
-  let B := ForcingReflexiveImages.replacement w.castSucc f.castSucc c.castSucc T.castSucc Base.castSucc I.castSucc Name.castSucc (Fin.last m)
+  let B := raised_coords% ForcingReflexiveImages.replacement 1 (w f c T Base I Name) (Fin.last m)
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) (ForcingReflexiveImages.exists_replacement hZ w f c T Base I Name
     (.conjL hi) (.conjL (.conjR (.conjR (.conjR (.conjR hi))))) (.conjR (.conjR (.conjR (.conjR (.conjR hi))))))

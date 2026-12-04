@@ -10,11 +10,8 @@ theorem branch_source {m} {Γ : Context m} (bound : Bool) (w r s a b c d n q : F
     (hm : Derives Γ (maps w r s a b c d))
     (hb : Derives Γ (branch bound w (SyntaxIndexMapSyntax.selectMap bound r s) (SyntaxTermSyntax.limit bound a b) n q)) :
     Derives Γ (SyntaxTermSyntax.term w a b n) := by
-  obtain_object B := branchBody bound w (SyntaxIndexMapSyntax.selectMap bound r s) (SyntaxTermSyntax.limit bound a b) n q
-    from hb in Δ : Γ
-  have hm1 : Derives Δ (maps w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc) :=
-    of_eq (maps_rename w r s a b c d Fin.castSucc) (under hm B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B from hb in Δ : Γ
+  carry_facts Δ via (under · B) with [hm ⇒ hm1 := (maps_rename w r s a b c d Fin.castSucc)]
   have hi : Derives Δ (.mem (Fin.last m) (SyntaxTermSyntax.limit bound a.castSucc b.castSucc)) :=
     of_eq (by simp only [SyntaxTermSyntax.limit_map]) (.conjL hB)
   have ho := SyntaxTermSyntax.intro_term bound w.castSucc a.castSucc b.castSucc n.castSucc (Fin.last m)
@@ -24,19 +21,15 @@ theorem branch_source {m} {Γ : Context m} (bound : Bool) (w r s a b c d n q : F
 theorem branch_target {m} {Γ : Context m} (bound : Bool) (w f a c d n q : Fin m)
     (hm : Derives Γ (imageMap w f a c d)) (hb : Derives Γ (branch bound w f a n q)) :
     Derives Γ (SyntaxTermSyntax.term w c d q) := by
-  obtain_object B := branchBody bound w f a n q from hb in Δ : Γ
-  have hm1 : Derives Δ (imageMap w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc) :=
-    of_eq (imageMap_rename w f a c d Fin.castSucc) (under hm B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B from hb in Δ : Γ
+  carry_facts Δ via (under · B) with [hm ⇒ hm1 := (imageMap_rename w f a c d Fin.castSucc)]
   have ho := SyntaxTermImageSyntax.image_type w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m) q.castSucc hm1 (.conjR (.conjR hB))
   exact of_eq (SyntaxTermSyntax.term_rename w c d q Fin.castSucc).symm ho
 
 theorem branch_natural {m} {Γ : Context m} (bound : Bool) (w f a c d n q : Fin m)
     (hm : Derives Γ (imageMap w f a c d)) (hb : Derives Γ (branch bound w f a n q)) : Derives Γ (.mem q w) := by
-  obtain_object B := branchBody bound w f a n q from hb in Δ : Γ
-  have hm1 : Derives Δ (imageMap w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc) :=
-    of_eq (imageMap_rename w f a c d Fin.castSucc) (under hm B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B from hb in Δ : Γ
+  carry_facts Δ via (under · B) with [hm ⇒ hm1 := (imageMap_rename w f a c d Fin.castSucc)]
   exact SyntaxTermImageSyntax.image_natural w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m) q.castSucc hm1 (.conjR (.conjR hB))
 
 theorem source_type {m} {Γ : Context m} (w r s a b c d n q : Fin m)

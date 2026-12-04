@@ -20,8 +20,7 @@ theorem positive {m} {Γ : Context m} (w e h t n : Fin m) (hn : Derives Γ (cons
   let Δ := Context.add N (Context.image Formula.raise Γ)
   apply eliminate_consAt w e h t n _ hn
   have hN : Derives Δ N := .hyp (Or.inl rfl)
-  have hout := StructuralNodeProperties.positive _ _ _ _ (.conjR hN)
-  simpa only [Formula.raise, Formula.neg, Formula.rename, empty_rename] using hout
+  close_raised [Formula.neg, Formula.rename, empty_rename] from StructuralNodeProperties.positive _ _ _ _ (.conjR hN)
 
 theorem components {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w e h t n : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (.mem e w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))

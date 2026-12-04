@@ -13,7 +13,7 @@ theorem input_of_converted {m} {Γ : Context m} (isBound : Bool) (w I T a c d : 
   apply SyntaxRenameBinders.eliminate_2 B _ hc
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hm := Derives.conjL (Derives.conjR hB)
-  have ho : Derives Δ (input isBound w.castSucc.castSucc I.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) :=
+  have ho : Derives Δ (raised_coords% (input isBound) 2 (w I a c d)) :=
     .conjI (.conjL (.conjL hm)) (SyntaxMapCodeSyntax.intro_code w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc (SyntaxTermSyntax.limit isBound c.castSucc.castSucc d.castSucc.castSucc) I.castSucc.castSucc (.conjL hB))
   exact of_eq (by simp only [Formula.raise, input_rename]) ho
 
@@ -39,7 +39,7 @@ theorem at_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound : Bo
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have he := SyntaxMapCode.unique_graph hZ2 w.castSucc.castSucc (Fin.last m).castSucc r.castSucc.castSucc a.castSucc.castSucc (SyntaxTermSyntax.limit isBound c.castSucc.castSucc d.castSucc.castSucc) I.castSucc.castSucc (.conjL hB) hr2
   have hm := SyntaxVariableImageFields.mapped_subst_index_graph isBound w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)) r.castSucc.castSucc he (.conjL (.conjR hB))
-  have ho := intro_atGraph isBound w.castSucc.castSucc r.castSucc.castSucc T.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)) hm (.conjR (.conjR hB))
+  have ho := raised_coords% (intro_atGraph isBound) 2 (w r T a c d) (Fin.last (m+1)) hm (.conjR (.conjR hB))
   exact of_eq (by simp only [Formula.raise, atGraph_rename]) ho
 
 theorem environment_lists {m} {Γ : Context m} (w I J R S a b c d : Fin m)

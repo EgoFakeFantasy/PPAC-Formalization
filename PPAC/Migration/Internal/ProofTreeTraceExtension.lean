@@ -8,7 +8,7 @@ open SyntaxRenameQuerySyntax (of_eq)
 theorem closed {m} {Γ : Context m} (test : Formula 1) (w R r S : Fin m)
     (hc : Derives Γ (ProofTreeTraceSyntax.closed test w R)) (hr : Derives Γ (ProofTreeTraceSyntax.step test w r R))
     (hi : Derives Γ (InsertSyntax.insert S R r)) : Derives Γ (ProofTreeTraceSyntax.closed test w S) := by
-  assume_object [1] M : Formula.mem (Fin.last m) S.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   move_facts (under · M) with [hi => hi1 : InsertSyntax.insert_rename, hc => hc1 : ProofTreeTraceSyntax.closed_rename,
     hr => hr1 : ProofTreeTraceSyntax.step_rename]
   have hs1 := HornTraceExtension.includes _ _ _ hi1
@@ -28,7 +28,7 @@ theorem condition {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Eviden
     (hc : Derives Γ (ProofTreeTraceSyntax.closed test w R)) (hr : Derives Γ (ProofTreeTraceSyntax.step test w r R)) :
     Derives Γ (ProofTreeTraceSyntax.condition test w r) := by
   have he := InsertExistence.exists_insert R r (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union
-  obtain_object B := InsertSyntax.insert (Fin.last m) R.castSucc r.castSucc from he in Δ : Γ
+  obtain_object B from he in Δ : Γ
   have hs1 : Derives Δ (RestrictionSyntax.subset R.castSucc w.castSucc) := of_eq (RestrictionSyntax.subset_rename R w Fin.castSucc) (under hs B)
   have hn1 : Derives Δ (.mem r.castSucc w.castSucc) := under hn B
   have hc1 : Derives Δ (ProofTreeTraceSyntax.closed test w.castSucc R.castSucc) := of_eq (ProofTreeTraceSyntax.closed_rename test w R Fin.castSucc) (under hc B)

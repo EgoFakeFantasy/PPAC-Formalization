@@ -141,7 +141,7 @@ private theorem node_spec {m} {Γ : Context m} {w : Fin m} {a b A R S K H : Fin 
 private theorem rename_input {m} {Γ : Context m} (w r s a b A x y X : Fin m)
     (he : Derives Γ (.equal x y)) (hr : Derives Γ (SyntaxRenameTermSyntax.renamed w r s a b A b x X)) :
     Derives Γ (SyntaxRenameTermSyntax.renamed w r s a b A b y X) := by
-  let F := SyntaxRenameTermSyntax.renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc A.castSucc b.castSucc (Fin.last m) X.castSucc
+  let F := raised_coords% SyntaxRenameTermSyntax.renamed 1 (w r s a b A b) (Fin.last m) X.castSucc
   have hi : Derives Γ (F.instantiate x) := of_eq (by simp only [F, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hr
   exact of_eq (by simp only [F, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.eqSubst F he hi)
 
@@ -185,8 +185,7 @@ private theorem from_old_source {m} {Γ : Context m} {w X I J Y O : Fin m} {a b 
   have h3 := h2.under E2
   have maps3 := maps2.under E2
   have path3 := path2.under E2
-  have ht3 : Derives _ (SyntaxTermSyntax.term w.castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc (b 0).castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxTermSyntax.term_rename]) (under (under (under ht E0) E1) E2)
+  carry_facts Γ3 via (under · E2) with [(under (under ht E0) E1) ⇒ ht3 normalize [Formula.raise, SyntaxTermSyntax.term_rename]]
   obtain_object hE3 : E3 := step w.castSucc.castSucc.castSucc.castSucc (fun i => (a i).castSucc.castSucc.castSucc.castSucc) (fun i => (b i).castSucc.castSucc.castSucc.castSucc) (fun i => (R i).castSucc.castSucc.castSucc.castSucc) (fun i => (S i).castSucc.castSucc.castSucc.castSucc) 3 x.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3))
     from (SyntaxCodedMixedTermExistence.exists_output h3.zf w.castSucc.castSucc.castSucc (R 3).castSucc.castSucc.castSucc (S 3).castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc (b 0).castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc h3.omega (.conjI (input_lists h3 3) ht3)) in Γ4 : Γ3
   have h4 := h3.under E3
@@ -252,8 +251,7 @@ private theorem at_old_variable {m} {Γ : Context m} {w X I J Y O : Fin m} {a b 
     · exact .conjL (.conjR hn)
     · exact .conjL hn
   have hin := StructuralListTraceOrder.member_member h.zf w i (SyntaxTermSyntax.limit bound (a 0) (b 0)) h.omega hlim hi
-  obtain_object hE : E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxVariableSyntax.code bound w.castSucc i.castSucc (Fin.last m))
-    from (SyntaxVariables.exists_code h.zf bound w i h.omega hin) in Δ : Γ
+  obtain_object hE : E from (SyntaxVariables.exists_code h.zf bound w i h.omega hin) in Δ : Γ
   have h1 := h.under E
   have maps1 := maps.under E
   have path1 := path.under E
@@ -328,8 +326,7 @@ private theorem Maps.in_body {m} {Γ : Context m} {w : Fin m} {a b A U V : Fin 4
 private theorem closure_at_maps {m} {Γ : Context m} {w : Fin m} {a b A R S K H U V : Fin 4 → Fin m}
     (h : Basic Γ w a b A R S K H) (maps : Maps Γ w a b A U V) : Derives Γ (diagram w A b K H) := by
   apply OriginalUniversalBlock.intro_many 5
-  assume_object D : runs (old 5 w) (fun i => old 5 (A i)) (fun i => old 5 (b i)) (fun i => old 5 (K i)) (fun i => old 5 (H i))
-    (slot 5 0) (slot 5 1) (slot 5 2) (slot 5 3) (slot 5 4) in_context Δ := (raisedContext 5 Γ) with_fact hD
+  assume_object D in_context Δ with_fact hD
   have p : Path Δ (old 5 w) (fun i => old 5 (A i)) (fun i => old 5 (b i)) (fun i => old 5 (K i)) (fun i => old 5 (H i))
       (slot 5 0) (slot 5 1) (slot 5 2) (slot 5 3) (slot 5 4) := {
     first := .conjL hD
@@ -362,12 +359,10 @@ theorem lifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (a 
       (Fin.cases (.conjL (.conjR (.conjR hl))) (Fin.cases (.conjR (.conjR (.conjR hl))) (fun z => Fin.elim0 z))))
   }
   have node0 := node_spec h0 0
-  obtain_object hE0 : E0 := SyntaxFreeShiftSyntax.shiftMap w.castSucc (a 0).castSucc (A 0).castSucc (Fin.last m)
-    from (SyntaxFreeShiftGraph.exists_map h0.zf w (a 0) (A 0) h0.omega (.conjL node0) (.conjR (.conjR node0))) in Γ1 : Γ
+  obtain_object hE0 : E0 from (SyntaxFreeShiftGraph.exists_map h0.zf w (a 0) (A 0) h0.omega (.conjL node0) (.conjR (.conjR node0))) in Γ1 : Γ
   have h1 := h0.under E0
   have node1 := node_spec h1 0
-  obtain_object hE1 : E1 := SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc (b 0).castSucc.castSucc (Fin.last (m+1))
-    from (SyntaxIdentityGraph.exists_map h1.zf w.castSucc (b 0).castSucc (.conjL (.conjR node1))) in Γ2 : Γ1
+  obtain_object hE1 : E1 from (SyntaxIdentityGraph.exists_map h1.zf w.castSucc (b 0).castSucc (.conjL (.conjR node1))) in Γ2 : Γ1
   have h2 := h1.under E1
   have node2 := node_spec h2 1
   obtain_object hE2 : E2 := SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc.castSucc (a 1).castSucc.castSucc.castSucc (A 1).castSucc.castSucc.castSucc (Fin.last (m+2))

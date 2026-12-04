@@ -22,6 +22,5 @@ theorem value_exists_from_edge {m} {Γ : Context m} (g f x : Fin m)
     apply Derives.impI
     exact GraphFamilyValues.single_valued g.castSucc.castSucc f.castSucc.castSucc x.castSucc.castSucc
       (Fin.last (m+1)) (Fin.last m).castSucc (add huZ _) (add hcZ _) (.hyp (Or.inl rfl)) (add hyZ _)
-  have hr := value_exists g.castSucc x.castSucc (Fin.last m) hv
-  simpa only [Formula.raise, valueExists_rename] using hr
+  close_raised [valueExists_rename] from value_exists g.castSucc x.castSucc (Fin.last m) hv
 end PPAC.Migration.GraphFamilyFunction

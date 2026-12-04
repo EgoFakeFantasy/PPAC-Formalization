@@ -12,20 +12,16 @@ theorem input_at_frame {m} {Γ : Context m} (w n mode depth P a b c e R S : Fin 
     Derives Γ (SyntaxMixedFormulaOutputSyntax.input w R S a b c e n) :=
   .conjI hn (AbstractOperationFrameSyntax.term_lists w mode depth P a b c e R S hf)
 
-theorem execution_iff_from_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w n mode depth P a b c e R S h q : Fin m) (hw : Derives Γ (omega w))
-    (hi : Derives Γ (AbstractUniformInductionSyntax.allFramesIH w n)) (hf : Derives Γ (AbstractOperationFrameSyntax.frame w mode depth P a b c e R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b)) (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n)) :
+source_theorem execution_iff_from_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w n mode depth P a b c e R S h q : Fin m) ⟪abstractFormulaInductionFrame⟫ (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n)) :
     Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformExecutionSyntax.executed w R S a b c e n q)) := by
   have hp := AbstractFullFormulaProgram.program_iff hZ w n mode depth P a b c e R S h q hw hi hf hn hg
   have he := FormulaTransformRootStep.execution_iff_program hZ w R S a b c e h n q hw
     (input_at_frame w n mode depth P a b c e R S hf hn) hg
   exact iff_trans hp (.conjI (.conjR he) (.conjL he))
 
-theorem execution_iff_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w n mode depth P a b c e R S q : Fin m) (hw : Derives Γ (omega w))
-    (hi : Derives Γ (AbstractUniformInductionSyntax.allFramesIH w n)) (hf : Derives Γ (AbstractOperationFrameSyntax.frame w mode depth P a b c e R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b)) : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformExecutionSyntax.executed w R S a b c e n q)) := by
+source_theorem execution_iff_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w n mode depth P a b c e R S q : Fin m) ⟪abstractFormulaInductionFrame⟫ : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformExecutionSyntax.executed w R S a b c e n q)) := by
   have ho := NaturalOrderBasic.ordinal hZ w n hw (.conjL (FormulaCodeProperties.guards w n a b hn))
   obtain_objects 1, B := FormulaTransformRecursionSyntax.graph w.castSucc (Fin.last m) n.castSucc
     from (FormulaTransformRecursionCorrectness.graph_exists hZ w n hw ho) in Δ : Γ
@@ -41,14 +37,12 @@ theorem correct_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hi : Derives Γ (AbstractUniformInductionSyntax.allFramesIH w n)) :
     Derives Γ (AbstractUniformInductionSyntax.correct w n) := by
   apply OriginalUniversalBlock.intro_many 10 (AbstractUniformInductionSyntax.body w n)
-  assume_object F : AbstractOperationFrameSyntax.frame (old 10 w) (slot 10 0) (slot 10 1) (slot 10 2) (slot 10 3) (slot 10 4) (slot 10 5) (slot 10 6) (slot 10 7) (slot 10 8)
-  assume_object C : FormulaCodeSyntax.formulaCode (old 10 w) (old 10 n) (slot 10 3) (slot 10 4)
-    in_context Δ := (Context.add F (raisedContext 10 Γ))
+  assume_object F
+  assume_object C in_context Δ with_fact hn
   have hZ1 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (HornBinderRules.zf_many 10 hZ) F) C
   have hw1 : Derives Δ (omega (old 10 w)) := add (add (of_eq (omega_rename w (old 10)) (HornBinderRules.under_many 10 hw)) F) C
   have hi1 : Derives Δ (AbstractUniformInductionSyntax.allFramesIH (old 10 w) (old 10 n)) := add (add (of_eq (AbstractUniformInductionSyntax.allFramesIH_rename w n (old 10)) (HornBinderRules.under_many 10 hi)) F) C
   have hf : Derives Δ F := .hyp (Or.inr (Or.inl rfl))
-  have hn : Derives Δ C := .hyp (Or.inl rfl)
   exact execution_iff_from_induction hZ1 (old 10 w) (old 10 n) (slot 10 0) (slot 10 1) (slot 10 2) (slot 10 3) (slot 10 4) (slot 10 5) (slot 10 6) (slot 10 7) (slot 10 8) (slot 10 9) hw1 hi1 hf hn
 
 end PPAC.Migration.Internal.AbstractFormulaCorrectnessPoint

@@ -10,8 +10,7 @@ theorem valid_of_length {m} {Γ : Context m} (w n l : Fin m) (hl : Derives Γ (h
   let Δ := Context.add L (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
   apply eliminate_length w n l _ hl
   have hL : Derives Δ L := .hyp (Or.inl rfl)
-  have hout := intro_valid _ _ _ _ _ _ _ hL
-  simpa only [Formula.raise, valid_rename] using hout
+  close_raised [valid_rename] from intro_valid _ _ _ _ _ _ _ hL
 
 theorem length_member {m} {Γ : Context m} (w n l : Fin m) (hl : Derives Γ (hasLength w n l)) : Derives Γ (.mem l w) := by
   let L := lengthBody w n l
@@ -26,8 +25,7 @@ theorem code_member {m} {Γ : Context m} (w n l : Fin m) (hl : Derives Γ (hasLe
 theorem from_existsTrace {m} {Γ : Context m} (w z e l d n : Fin m) (hf : Derives Γ (existsTrace w z e l d n)) : Derives Γ (hasLength w n l) := by
   obtain_object [change] hF : F := trace w.castSucc z.castSucc e.castSucc l.castSucc d.castSucc (Fin.last m) n.castSucc
     from hf in Δ : Γ
-  have hout := intro_length _ _ _ _ _ _ _ hF
-  simpa only [Formula.raise, hasLength_rename] using hout
+  close_raised [hasLength_rename] from intro_length _ _ _ _ _ _ _ hF
 
 theorem intro_existsLength {m} {Γ : Context m} (w n l : Fin m) (hl : Derives Γ (.mem l w)) (hL : Derives Γ (hasLength w n l)) : Derives Γ (existsLength w n) := by
   apply Derives.exI l
@@ -41,6 +39,5 @@ theorem exists_length {m} {Γ : Context m} (w n : Fin m) (hv : Derives Γ (valid
   have hV : Derives Δ V := .hyp (Or.inl rfl)
   have hlW := StructuralListTraceProperties.length_at _ _ _ _ _ _ _ hV
   have hLen := intro_length _ _ _ _ _ _ _ hV
-  have hout := intro_existsLength _ _ _ hlW hLen
-  simpa only [Formula.raise, existsLength_rename] using hout
+  close_raised [existsLength_rename] from intro_existsLength _ _ _ hlW hLen
 end PPAC.Migration.Internal.StructuralListLengthBasic

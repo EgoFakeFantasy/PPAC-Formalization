@@ -17,12 +17,10 @@ theorem intro_exists {m} {Γ : Context m} (advance : Bool) (w x r s a b c d q : 
 theorem from_child_exists {m} {Γ : Context m} (w x r s a b c d A C K H : Fin m)
     (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A C K H))
     (he : Derives Γ (existsOutput w K H A b C d x)) : Derives Γ (existsCheck true w x r s a b c d) := by
-  obtain_object Q := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc K.castSucc H.castSucc A.castSucc b.castSucc C.castSucc d.castSucc x.castSucc (Fin.last m)
-    from he in Δ : Γ
-  have hl1 : Derives Δ (SyntaxCodedMixedBinderSyntax.lifted w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc K.castSucc H.castSucc) :=
-    of_eq (SyntaxCodedMixedBinderSyntax.lifted_rename w r s a b c d A C K H Fin.castSucc) (under hl Q)
-  have hr := SyntaxMixedFormulaAdvancedOutput.intro_advanced w.castSucc x.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m) A.castSucc C.castSucc K.castSucc H.castSucc hl1 (.hyp (Or.inl rfl))
-  have ho := intro_exists true w.castSucc x.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m) hr
+  obtain_object Q from he in Δ : Γ
+  carry_facts Δ via (under · Q) with [hl ⇒ hl1 := (SyntaxCodedMixedBinderSyntax.lifted_rename w r s a b c d A C K H Fin.castSucc)]
+  have hr := raised_coords% SyntaxMixedFormulaAdvancedOutput.intro_advanced 1 (w x r s a b c d) (Fin.last m) A.castSucc C.castSucc K.castSucc H.castSucc hl1 (.hyp (Or.inl rfl))
+  have ho := raised_coords% (intro_exists true) 1 (w x r s a b c d) (Fin.last m) hr
   exact of_eq (existsCheck_rename true w x r s a b c d Fin.castSucc).symm ho
 
 theorem at_lift_property {m} {Γ : Context m} (w x r s a b c d A C K H : Fin m)
@@ -49,15 +47,15 @@ theorem exists_at_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ad
     obtain_object V := successor (Fin.last (m+1)) c.castSucc.castSucc from heV in Δ : Ξ
     have hZ2 := ZFContext.under hZ1 V
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw U) V)
-    have hl2 : Derives Δ (SyntaxMixedImageCodeSyntax.termLists w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termLists_rename]) (under (under hl U) V)
+    have hl2 : Derives Δ (raised_coords% SyntaxMixedImageCodeSyntax.termLists 2 (w a b c d r s)) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termLists_rename]) (under (under hl U) V)
     have hU : Derives Ξ U := .hyp (Or.inl rfl)
     have hu2 : Derives Δ (successor (Fin.last m).castSucc a.castSucc.castSucc) := of_eq (successor_rename _ _ Fin.castSucc) (under (Derives.conjL hU) V)
-    have heL := SyntaxCodedMixedBinderExistence.exists_pair hZ2 w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hw2 (.conjI hl2 (.conjI hu2 (.hyp (Or.inl rfl))))
-    let L := SyntaxCodedMixedBinderSyntax.lifted w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
+    have heL := raised_coords% (SyntaxCodedMixedBinderExistence.exists_pair hZ2) 2 (w r s a b c d) (Fin.last m).castSucc (Fin.last (m+1)) hw2 (.conjI hl2 (.conjI hu2 (.hyp (Or.inl rfl))))
+    let L := raised_coords% SyntaxCodedMixedBinderSyntax.lifted 4 (w r s a b c d) (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
     let Θ := Context.add L (Context.image Formula.raise (Context.image Formula.raise Δ))
     apply SyntaxRenameBinders.eliminate_2 L _ heL
     have hp4 : Derives Θ (property w.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, property_rename]) (SyntaxRenameBinders.under_2 (under (under hp U) V) L)
     have hc4 : Derives Θ (FormulaCodeSyntax.formulaCode w.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) (SyntaxRenameBinders.under_2 (under (Derives.conjR hU) V) L)
-    have ho := at_lift_property w.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) hp4 (.hyp (Or.inl rfl)) hc4
+    have ho := raised_coords% at_lift_property 4 (w x r s a b c d) (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) hp4 (.hyp (Or.inl rfl)) hc4
     exact of_eq (by simp only [Formula.raise, existsCheck_rename]) ho
 end PPAC.Migration.Internal.SyntaxMixedFormulaCheckExistence

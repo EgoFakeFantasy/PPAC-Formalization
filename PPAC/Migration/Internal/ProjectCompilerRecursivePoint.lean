@@ -33,8 +33,8 @@ theorem at_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n v b 
   have ho1 := of_eq (OrdinalSyntax.ordinal_rename n Fin.castSucc) (under ho H)
   have hc1 := of_eq (ProjectCompilerCodeSyntax.carrier_rename w a c Fin.castSucc) (under hc H)
   have hv1 := of_eq (ProjectCompilerEvaluationSyntax.evaluation_rename w c n v Fin.castSucc) (under hv H)
-  have h0 := ProjectCompilerCodeCarrier.code_iff_atCarrier hZ1 w.castSucc a.castSucc c.castSucc n.castSucc b.castSucc q.castSucc hc1
-  have h1 := ProjectCompilerJudgment.at_value hZ1 w.castSucc c.castSucc n.castSucc b.castSucc q.castSucc v.castSucc ho1 hn1 hv1
+  have h0 := raised_coords% (ProjectCompilerCodeCarrier.code_iff_atCarrier hZ1) 1 (w a c n b q) hc1
+  have h1 := raised_coords% (ProjectCompilerJudgment.at_value hZ1) 1 (w c n b q v) ho1 hn1 hv1
   have h2 := at_state hZ1 w.castSucc a.castSucc c.castSucc n.castSucc (Fin.last m) v.castSucc b.castSucc q.castSucc
     hw1 hn1 hc1 (.conjL hH) (.conjR hH)
   have hr := ProjectSourceTypeLocalTransfer.iff_trans h0 (ProjectSourceTypeLocalTransfer.iff_trans h1 h2)

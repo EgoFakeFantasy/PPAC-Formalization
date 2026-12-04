@@ -22,16 +22,14 @@ def Value (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b c : M.Carrier .set
   (Project.FirstOrderSemantics.reduct M).mem p c ↔
     (Project.FirstOrderSemantics.reduct M).mem p Q ∧ Member hM w a b p
 
-project_model member {m} (w a b p) ↔ Member hM
+infer_project_model member {m} (w a b p) ↔ Member hM
   atom_rules [Lt ↦ (model_args% lt)]
-  using [product, lt]
 
 def value {m : Nat} (w Q a b c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound Q.succ)) (member w.succ a.succ b.succ 0)))
 
-certify_project_model value {m} (w Q a b c) ↔ Value hM
-  using [object_iff, member]
+infer_project_contract value {m} (w Q a b c) ↔ Value hM
 
 theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b : M.Carrier .set) :
     ∃ c, Value hM w Q a b c := by

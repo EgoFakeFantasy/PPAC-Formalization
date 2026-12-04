@@ -39,8 +39,7 @@ theorem generalize_body {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test 
   apply Derives.exE (p := E) hp
   have hE : Derives Δ E := .hyp (Or.inl rfl)
   have hAbs := Derives.conjL (.conjR (.conjR (.conjR h)))
-  have hi : Derives Δ (InternalProofUniversal.input test w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc
-      G.castSucc W.castSucc F.castSucc J.castSucc (Fin.last m)) := .conjI
+  have hi : Derives Δ (raised_coords% (InternalProofUniversal.input test) 1 (w z b A B G W F J) (Fin.last m)) := .conjI
     (of_eq (omega_rename w Fin.castSucc) (under hw E)) (.conjI
       (of_eq (empty_rename z Fin.castSucc) (under hz E)) (.conjI
         (of_eq (formulaCode_rename w G z b Fin.castSucc) (under hG E)) (.conjI

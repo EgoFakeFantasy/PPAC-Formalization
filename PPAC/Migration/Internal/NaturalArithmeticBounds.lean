@@ -66,11 +66,9 @@ theorem factor_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n p 
   obtain_object [change] E := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
     from he in Δ : Ξ
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 E
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 E
-  have hn02 : Derives Δ (empty n.castSucc.castSucc).neg := by
-    simpa only [Formula.raise, Formula.neg, Formula.rename, empty_rename] using under (under hn0 Z) E
-  have hp2 : Derives Δ (product w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc p.castSucc.castSucc) := by
-    simpa only [Formula.raise, product_rename] using under (under hp Z) E
+  carry_facts Δ via (under · E) with [hw1 ⇒ hw2 normalize [Formula.raise, omega_rename],
+    (under hn0 Z) ⇒ hn02 normalize [Formula.raise, Formula.neg, Formula.rename, empty_rename],
+    (under hp Z) ⇒ hp2 normalize [Formula.raise, product_rename]]
   have hZero2 : Derives Δ Z.raise := under hZero E
   have hz2 : Derives Δ (empty (Fin.last m).castSucc) := by
     simpa only [Z, Formula.raise, Formula.rename, empty_rename] using Derives.conjR hZero2

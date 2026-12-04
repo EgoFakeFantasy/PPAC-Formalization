@@ -38,9 +38,7 @@ def legs {m : Nat} (J Domains Muls Units K N GN uN : Fin m) : Project.Formula 1 
   (3 : Fin (m+5)) N.succ.succ.succ.succ.succ (2 : Fin (m+5)) GN.succ.succ.succ.succ.succ (0 : Fin
   (m+5)))))))))))))))
 
-certify_project_model legs {m} (J Domains Muls Units K N GN uN) ↔ Legs
-  using [source_encoding, source_edge, ConstructionProbeLiftHomSyntax.preservesProducts,
-    ConstructionProbeConservativeSyntax.conservative]
+infer_project_contract legs {m} (J Domains Muls Units K N GN uN) ↔ Legs
 
 
 def weightedLegs {m : Nat} (J Domains Muls Heights Costs K HN CN N GN : Fin m) : Project.Formula 1 m :=
@@ -82,8 +80,7 @@ def markLegs {m : Nat} (J Marks K mN : Fin m) : Project.Formula 1 m :=
   (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+3)) (1 : Fin (m+3))
   mN.succ.succ.succ))))))))
 
-certify_project_model markLegs {m} (J Marks K mN) ↔ MarkLegs
-  using [source_encoding, source_edge]
+infer_project_contract markLegs {m} (J Marks K mN) ↔ MarkLegs
 
 
 def liftLaws {m : Nat} (J Domains K projection L N G GN unit uN mark mN HL LC HN CN lift : Fin m) : Project.Formula 1 m :=
@@ -138,8 +135,6 @@ def universalProperty {m : Nat} (J E Domains F Muls Units Heights Costs Marks L 
   HL.succ.succ.succ.succ.succ.succ.succ.succ LC.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+7)).succ
   (0 : Fin (m+7)).succ (0 : Fin (m+8))))))))))))))))
 
-certify_project_model universalProperty {m} (J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC) ↔ Universal
-  using [ConstructionDirectedWeightData.weightFamily, ConstructionDirectedWeightData.stable, legs, weightedLegs,
-    markLegs, liftLaws]
+infer_project_contract universalProperty {m} (J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC) ↔ Universal
 
 end PPAC.Migration.ConstructionDirectedLiftSyntax

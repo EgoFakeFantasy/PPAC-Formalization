@@ -36,13 +36,11 @@ theorem at_forest_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w s x y
     (hw : Derives Γ (omega w)) (hs : Derives Γ (SyntaxAtomSyntax.zeroScalar w s))
     (hf : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) args)) :
     Derives Γ ((PureSyntaxMembershipInput.data w args n).iff (SyntaxAtomSyntax.memberCode w s x y n)) := by
-  obtain_object Z := (Formula.mem (Fin.last m) w.castSucc).conj (Source.SetLanguage.empty (Fin.last m))
+  obtain_object hZ0 : Z := (Formula.mem (Fin.last m) w.castSucc).conj (Source.SetLanguage.empty (Fin.last m))
     from (.conjL (.conjL hw)) in Δ : Γ
   have hZ1 := ZFContext.under hZ Z
   move_facts (under · Z) with [hw => hw1, hs => hs1 : SyntaxAtomSyntax.zeroScalar_rename]
-  have hf1 : Derives Δ (SyntaxForestSyntax.forest 2 w.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc) args.castSucc) := of_eq
-    (by simp only [Formula.raise, SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map]) (under hf Z)
-  have hZ0 : Derives Δ Z := .hyp (Or.inl rfl)
+  carry_facts Δ via (under · Z) with [hf ⇒ hf1 normalize [Formula.raise, SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map]]
   have ho := SyntaxTypeLocalTransfer.iff_trans (data_app_iff hZ1 w.castSucc (Fin.last m) args.castSucc n.castSucc (.conjR hZ0))
     (OriginalFormulaMemberApplication.member_at_forest_iff hZ1 w.castSucc (Fin.last m) s.castSucc x.castSucc y.castSucc args.castSucc n.castSucc hw1 (.conjR hZ0) hs1 hf1)
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, PureSyntaxMembershipInput.data_rename, SyntaxAtomSyntax.memberCode_rename]) ho
@@ -52,15 +50,11 @@ theorem from_typed_forest {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b
     (ht : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w b f (SyntaxAtomSyntax.two x y)))
     (hf : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) args)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w n b f) := by
-  obtain_object Z := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxAtomSyntax.zeroScalar w.castSucc (Fin.last m))
-    from (SyntaxConstructors.exists_constructor hZ 0 0 w Fin.elim0 hw (.eqRefl w)) in Δ : Γ
+  obtain_object hZ0 : Z from (SyntaxConstructors.exists_constructor hZ 0 0 w Fin.elim0 hw (.eqRefl w)) in Δ : Γ
   have hZ1 := ZFContext.under hZ Z
   move_facts (under · Z) with [hw => hw1, hd => hd1 : PureSyntaxMembershipInput.data_rename]
-  have ht1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 w.castSucc b.castSucc f.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc)) := of_eq
-    (by simp only [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (under ht Z)
-  have hf1 : Derives Δ (SyntaxForestSyntax.forest 2 w.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc) args.castSucc) := of_eq
-    (by simp only [Formula.raise, SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map]) (under hf Z)
-  have hZ0 : Derives Δ Z := .hyp (Or.inl rfl)
+  carry_facts Δ via (under · Z) with [ht ⇒ ht1 normalize [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map] ,
+    hf ⇒ hf1 normalize [Formula.raise, SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map]]
   have hcode := Derives.impE (.conjL (at_forest_iff hZ1 _ _ _ _ _ _ hw1 (.conjR hZ0) hf1)) hd1
   have hx := ArgumentForestProgramSyntax.typed_at 2 _ _ _ _ ht1 0
   have hy := ArgumentForestProgramSyntax.typed_at 2 _ _ _ _ ht1 1

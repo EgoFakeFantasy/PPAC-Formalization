@@ -35,8 +35,7 @@ theorem range_union_member {m} {Γ : Context m} (c a h y z : Fin m)
     (hz : Derives Γ (.mem z y)) : Derives Γ (graphMember a h z) := by
   have hx := Derives.impE (.conjL (union_at y c z hu)) hz
   obtain_object [change] W := (Formula.mem (Fin.last m) c.castSucc).conj (.mem z.castSucc (Fin.last m)) from hx in Ξ : Γ
-  have hrW : Derives Ξ (PowerValueSyntax.range c.castSucc a.castSucc h.castSucc) := by
-    simpa only [Formula.raise, PowerValueSyntax.range_rename] using under hr W
+  carry_facts Ξ via (under · W) with [hr ⇒ hrW normalize [Formula.raise, PowerValueSyntax.range_rename]]
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
   have hi := Derives.impE (.conjL (PowerValueSyntax.range_at c.castSucc a.castSucc h.castSucc (Fin.last m) hrW)) (.conjL hW)
   simpa only [Formula.raise, graphMember_rename] using image_member a.castSucc h.castSucc (Fin.last m) z.castSucc hi (.conjR hW)
@@ -73,7 +72,7 @@ theorem range_union_back {m} {Γ : Context m} (c a h y z : Fin m)
   move_facts (OrderedPairElimination.under_two · W) with [hp => hpW : closed_rename,
     hr => hrW : PowerValueSyntax.range_rename, hu => huW : unionOf_rename]
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
-  exact range_union_point c.castSucc.castSucc a.castSucc.castSucc h.castSucc.castSucc y.castSucc.castSucc z.castSucc.castSucc
+  exact raised_coords% range_union_point 2 (c a h y z)
     (Fin.last m).castSucc (Fin.last (m+1)) hpW hrW huW (.conjL hW) (.conjL (.conjR hW)) (.conjR (.conjR hW))
 
 theorem operation_forward {m} {Γ : Context m} (a h y z : Fin m)

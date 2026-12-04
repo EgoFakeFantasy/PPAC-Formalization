@@ -40,13 +40,10 @@ private theorem identity_term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (by simp only [B, Formula.raise, Formula.rename, SyntaxMapCodeSyntax.encoded_rename, SyntaxRenameTermIdentity.diagonal_rename]) (under hB E)
   have hZ2 := ZFContext.under (ZFContext.under hZ B) E
   have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw B) E)
-  have he2 : Derives Ξ (IndexTermImageCodeSyntax.environment w.castSucc.castSucc I.castSucc.castSucc J.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc) := of_eq (by simp only [Formula.raise, IndexTermImageCodeSyntax.environment_rename]) (under (under he B) E)
-  have hq2 : Derives Ξ (SyntaxCodedMixedTermSyntax.substituted w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc x.castSucc.castSucc u.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxCodedMixedTermSyntax.substituted_rename]) (under (under hq B) E)
-  have hp := Derives.impE (Derives.conjR (TermTransformProgramCorrectness.checked_iff hZ2
-    w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc
-    x.castSucc.castSucc u.castSucc.castSucc hw2)) hq2
-  have hr := Derives.impE (Derives.conjL (IndexTermImageEnvironment.term_program_iff hZ2
-    w.castSucc.castSucc I.castSucc.castSucc J.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc
+  have he2 : Derives Ξ (raised_coords% IndexTermImageCodeSyntax.environment 2 (w I J R S a b a b)) := of_eq (by simp only [Formula.raise, IndexTermImageCodeSyntax.environment_rename]) (under (under he B) E)
+  have hq2 : Derives Ξ (raised_coords% SyntaxCodedMixedTermSyntax.substituted 2 (w R S a b a b x u)) := of_eq (by simp only [Formula.raise, SyntaxCodedMixedTermSyntax.substituted_rename]) (under (under hq B) E)
+  have hp := Derives.impE (Derives.conjR (raised_coords% (TermTransformProgramCorrectness.checked_iff hZ2) 2 (w R S a b a b x u) hw2)) hq2
+  have hr := Derives.impE (Derives.conjL (raised_coords% (IndexTermImageEnvironment.term_program_iff hZ2) 2 (w I J R S a b a b)
     (Fin.last m).castSucc (Fin.last (m+1)) x.castSucc.castSucc u.castSucc.castSucc hw2 he2 (Derives.conjL hB2) (Derives.conjL hE))) hp
   exact SyntaxRenameTermIdentity.identity hZ2 w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
     a.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc x.castSucc.castSucc u.castSucc.castSucc
@@ -56,7 +53,7 @@ private theorem term_input {m} {Γ : Context m} (w R S a b c d x y u : Fin m)
     (he : Derives Γ (.equal x y))
     (hq : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w R S a b c d x u)) :
     Derives Γ (SyntaxCodedMixedTermSyntax.substituted w R S a b c d y u) := by
-  let F := SyntaxCodedMixedTermSyntax.substituted w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m) u.castSucc
+  let F := raised_coords% SyntaxCodedMixedTermSyntax.substituted 1 (w R S a b c d) (Fin.last m) u.castSucc
   have h0 : Derives Γ (F.instantiate x) := of_eq
     (by simp only [F, Formula.instantiate, SyntaxCodedMixedTermSyntax.substituted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hq
   exact of_eq
@@ -73,21 +70,16 @@ private theorem term_diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (ForcingTermDiagram.diagram w (four A A C z) (four f f T T)
       (four B K r D) (four F H s S)) := by
   apply OriginalUniversalBlock.intro_many 5
-  assume_object E : (SyntaxCodedMixedTermSyntax.substituted (old 5 w) (old 5 B) (old 5 F) (old 5 A) (old 5 f) (old 5 A) (old 5 f) (slot 5 0) (slot 5 1)).conj
-    ((SyntaxCodedMixedTermSyntax.substituted (old 5 w) (old 5 K) (old 5 H) (old 5 A) (old 5 f) (old 5 C) (old 5 T) (slot 5 1) (slot 5 2)).conj
-      ((SyntaxCodedMixedTermSyntax.substituted (old 5 w) (old 5 r) (old 5 s) (old 5 C) (old 5 T) (old 5 z) (old 5 T) (slot 5 2) (slot 5 3)).conj
-        (SyntaxCodedMixedTermSyntax.substituted (old 5 w) (old 5 D) (old 5 S) (old 5 A) (old 5 f) (old 5 z) (old 5 T) (slot 5 0) (slot 5 4))))
-    in_context Δ := (raisedContext 5 Γ) with_fact hE
+  assume_object E in_context Δ with_fact hE
   have hZ5 := HornBinderRules.zf_body 5 hZ E
   move_facts (HornBinderRules.under_body 5 · E) with [hf => hf5 : ForcingBinderInstantiation.frame_rename,
     hI => hI5 : SyntaxIdentityMapSyntax.identityCode_rename, hJ => hJ5 : SyntaxIdentityMapSyntax.identityCode_rename,
     he => he5 : IndexTermImageCodeSyntax.environment_rename]
   have hEq := identity_term hZ5 (old 5 w) (old 5 A) (old 5 f) (old 5 I) (old 5 J) (old 5 B) (old 5 F)
     (slot 5 0) (slot 5 1) (Derives.conjL hf5) hI5 hJ5 he5 (Derives.conjL hE)
-  have hFirst := term_input (old 5 w) (old 5 K) (old 5 H) (old 5 A) (old 5 f) (old 5 C) (old 5 T)
+  have hFirst := mapped_coords% term_input [old 5] (w K H A f C T)
     (slot 5 1) (slot 5 0) (slot 5 2) (eq_symm hEq) (Derives.conjL (Derives.conjR hE))
-  exact ForcingBinderInstantiation.term hZ5 (old 5 w) (old 5 z) (old 5 a) (old 5 f) (old 5 T) (old 5 A) (old 5 C)
-    (old 5 R) (old 5 S) (old 5 K) (old 5 H) (old 5 P) (old 5 r) (old 5 s) (old 5 D)
+  exact mapped_coords% (ForcingBinderInstantiation.term hZ5) [old 5] (w z a f T A C R S K H P r s D)
     (slot 5 0) (slot 5 2) (slot 5 3) (slot 5 4) hf5
     (Derives.conjI hFirst (Derives.conjI (Derives.conjL (Derives.conjR (Derives.conjR hE))) (Derives.conjR (Derives.conjR (Derives.conjR hE)))))
 
@@ -133,9 +125,7 @@ private theorem at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   move_facts (HornBinderRules.under_body 2 · E) with [hf => hf2 : ForcingBinderInstantiation.frame_rename,
     hI => hI2 : SyntaxIdentityMapSyntax.identityCode_rename, hJ => hJ2 : SyntaxIdentityMapSyntax.identityCode_rename,
     hp => hp2 : path_rename]
-  exact at_identity hZ2 (old 2 w) (old 2 z) (old 2 a) (old 2 f) (old 2 T) (old 2 A) (old 2 C)
-    (old 2 R) (old 2 S) (old 2 K) (old 2 H) (old 2 P) (old 2 r) (old 2 s) (old 2 D)
-    (old 2 I) (old 2 J) (slot 2 0) (slot 2 1) (old 2 n) (old 2 u) (old 2 v) (old 2 y)
+  exact mapped_coords% (at_identity hZ2) [old 2] (w z a f T A C R S K H P r s D I J) (slot 2 0) (slot 2 1) (old 2 n) (old 2 u) (old 2 v) (old 2 y)
     hf2 hI2 hJ2 hE (Derives.conjL hp2) (Derives.conjL (Derives.conjR hp2)) (Derives.conjR (Derives.conjR hp2))
 
 /-- All internal formulas, including nonstandard codes and scopes. All four
@@ -150,21 +140,17 @@ theorem formula {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hl := Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR hf)))
   have hLists := SyntaxCodedMixedBinderTyping.output_lists w R S a f z T A C K H hl
   have hi := SyntaxIdentityCode.exists_code hZ w A hw (Derives.conjL (Derives.conjL hLists))
-  obtain_object hE : E := SyntaxIdentityMapSyntax.identityCode w.castSucc A.castSucc (Fin.last m) from hi in Δ : Γ
+  obtain_object hE : E from hi in Δ : Γ
   have hZ1 := ZFContext.under hZ E
   move_facts (under · E) with [hw => hw1, hf => hf1 : ForcingBinderInstantiation.frame_rename]
   have hfw1 : Derives Δ (.mem f.castSucc w.castSucc) := under (Derives.conjL (Derives.conjR hLists)) E
   have hj := SyntaxIdentityCode.exists_code hZ1 w.castSucc f.castSucc hw1 hfw1
-  obtain_object hB : B := SyntaxIdentityMapSyntax.identityCode w.castSucc.castSucc f.castSucc.castSucc (Fin.last (m+1))
-    from hj in Ξ : Δ
+  obtain_object hB : B from hj in Ξ : Δ
   have hZ2 := ZFContext.under hZ1 B
-  have hf2 := of_eq (ForcingBinderInstantiation.frame_rename w.castSucc z.castSucc a.castSucc f.castSucc T.castSucc A.castSucc C.castSucc R.castSucc S.castSucc K.castSucc H.castSucc P.castSucc r.castSucc s.castSucc D.castSucc Fin.castSucc) (under hf1 B)
+  have hf2 := of_eq (raised_coords% ForcingBinderInstantiation.frame_rename 1 (w z a f T A C R S K H P r s D) Fin.castSucc) (under hf1 B)
   have hI2 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w.castSucc A.castSucc (Fin.last m) Fin.castSucc) (under hE B)
-  have hp2 : Derives Ξ (path w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc T.castSucc.castSucc A.castSucc.castSucc C.castSucc.castSucc
-    S.castSucc.castSucc K.castSucc.castSucc H.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc D.castSucc.castSucc n.castSucc.castSucc u.castSucc.castSucc v.castSucc.castSucc y.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, path_rename]) (under (under hp E) B)
-  exact at_codes hZ2 w.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc f.castSucc.castSucc T.castSucc.castSucc A.castSucc.castSucc C.castSucc.castSucc
-    R.castSucc.castSucc S.castSucc.castSucc K.castSucc.castSucc H.castSucc.castSucc P.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc D.castSucc.castSucc
+  carry_facts Ξ via (under · B) with [(under hp E) ⇒ hp2 normalize [Formula.raise, path_rename]]
+  exact raised_coords% (at_codes hZ2) 2 (w z a f T A C R S K H P r s D)
     (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc u.castSucc.castSucc v.castSucc.castSucc y.castSucc.castSucc hf2 hI2 hB hp2
 
 
@@ -182,7 +168,7 @@ theorem native {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hi : Derives Γ (SyntaxTopFormulaSyntax.instantiated w z T C P u v))
     (h3 : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w D S A f z T n y)) :
     Derives Γ (.equal v y) := by
-  obtain_objects 2, hE : E := SyntaxTopFormulaSyntax.instantiateState (old 2 w) (old 2 z) (old 2 T) (old 2 C) (old 2 P) (old 2 u) (old 2 v) (slot 2 0) (slot 2 1)
+  obtain_objects 2, hE : E := mapped_coords% SyntaxTopFormulaSyntax.instantiateState [old 2] (w z T C P u v) (slot 2 0) (slot 2 1)
     from hi in Δ : Γ
   have hZ2 := HornBinderRules.zf_body 2 hZ E
   move_facts (HornBinderRules.under_body 2 · E) with [hw => hw2, hz => hz2 : empty_rename,
@@ -191,14 +177,12 @@ theorem native {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     h1 => h12 : SyntaxMixedFormulaJudgmentSyntax.substituted_rename,
     h3 => h32 : SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
   have htP := Derives.conjL (SyntaxTopCodedEnvironmentTyping.instantiate_input (old 2 w) (old 2 z) (old 2 T) (old 2 C) (old 2 P) (slot 2 0) (slot 2 1) (Derives.conjL hE))
-  have hA := Derives.conjL (Derives.conjR (SyntaxCodedMixedBinderTyping.input_of_lifted (old 2 w) (old 2 R) (old 2 S) (old 2 a) (old 2 f) (old 2 z) (old 2 T) (old 2 A) (old 2 C) (old 2 K) (old 2 H) hl2))
-  have hD := TypedArgumentListConstruction.cons_list hZ2 (old 2 w) (old 2 a) (old 2 A) (old 2 z) (old 2 T) (old 2 P) (old 2 R) (old 2 D)
+  have hA := Derives.conjL (Derives.conjR (mapped_coords% SyntaxCodedMixedBinderTyping.input_of_lifted [old 2] (w R S a f z T A C K H) hl2))
+  have hD := mapped_coords% (TypedArgumentListConstruction.cons_list hZ2) [old 2] (w a A z T P R D)
     hw2 htP (Derives.conjL hLists2) hc2 hA
-  have hf : Derives Δ (ForcingBinderInstantiation.frame (old 2 w) (old 2 z) (old 2 a) (old 2 f) (old 2 T) (old 2 A) (old 2 C) (old 2 R) (old 2 S)
-    (old 2 K) (old 2 H) (old 2 P) (slot 2 0) (slot 2 1) (old 2 D)) :=
+  have hf : Derives Δ (mapped_coords% ForcingBinderInstantiation.frame [old 2] (w z a f T A C R S K H P) (slot 2 0) (slot 2 1) (old 2 D)) :=
     .conjI hw2 (.conjI hz2 (.conjI hLists2 (.conjI hl2 (.conjI (Derives.conjL hE) (.conjI hc2 hD)))))
-  exact formula hZ2 (old 2 w) (old 2 z) (old 2 a) (old 2 f) (old 2 T) (old 2 A) (old 2 C) (old 2 R) (old 2 S)
-    (old 2 K) (old 2 H) (old 2 P) (slot 2 0) (slot 2 1) (old 2 D) (old 2 n) (old 2 u) (old 2 v) (old 2 y)
+  exact mapped_coords% (formula hZ2) [old 2] (w z a f T A C R S K H P) (slot 2 0) (slot 2 1) (old 2 D) (old 2 n) (old 2 u) (old 2 v) (old 2 y)
     hf (.conjI h12 (.conjI (Derives.conjR hE) h32))
 
 /-- Public access to the existing identity-term proof. The original private

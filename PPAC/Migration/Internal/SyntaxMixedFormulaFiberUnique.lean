@@ -16,8 +16,8 @@ theorem at_unique {m} {Γ : Context m} (w r s a b c d n q v : Fin m)
 theorem fiber_unique {m} {Γ : Context m} (w r s a b c d n q v : Fin m)
     (hf : Derives Γ (fiber w r s a b c d n)) (hq : Derives Γ (substituted w r s a b c d n q))
     (hv : Derives Γ (substituted w r s a b c d n v)) : Derives Γ (.equal q v) := by
-  let B := (substituted w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)).conj
-    (uniqueOutput w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m))
+  let B := (raised_coords% substituted 1 (w r s a b c d n) (Fin.last m)).conj
+    (raised_coords% uniqueOutput 1 (w r s a b c d n) (Fin.last m))
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) hf
   have hB : Derives Δ B := .hyp (Or.inl rfl)

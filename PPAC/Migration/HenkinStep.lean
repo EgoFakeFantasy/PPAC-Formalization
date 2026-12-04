@@ -89,7 +89,7 @@ private theorem existential {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w
     Derives Γ (outputs w z b D A F) := by
   apply Derives.disjE (HenkinWitness.decide_exists zf w z b D body A F ow ez dt atp head qf)
   · exact no w z b D A F (add dt _) (add ok _) (.hyp (Or.inl rfl))
-  · let H := Formula.ex ((positiveAt w.castSucc z.castSucc b.castSucc D.castSucc A.castSucc F.castSucc (Fin.last m)).conj
+  · let H := Formula.ex ((raised_coords% positiveAt 1 (w z b D A F) (Fin.last m)).conj
       (HenkinWitness.extension w.castSucc z.castSucc b.castSucc (Fin.last m) body.castSucc F.castSucc))
     refine NativeProofQuotation.eliminate_objects (ZFContext.add zf H) 1 (fun r v =>
       (positiveAt (r w) (r z) (r b) (r D) (r A) (r F) (v 0)).conj
@@ -126,7 +126,7 @@ theorem total {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b D A F : F
     have ft := Derives.impE (.conjR (FormulaCodeKnownAtomic.nullary_iff zf false w z b F ow fHead))
       (.conjR (FormulaCodeProperties.guards _ _ _ _ dt))
     apply Derives.disjE (add (HenkinConditions.decide_formula zf w z b D A F ow ez dt atp ft) H.neg)
-    · let J := Formula.ex (positiveAt w.castSucc z.castSucc b.castSucc D.castSucc A.castSucc F.castSucc (Fin.last m))
+    · let J := Formula.ex (raised_coords% positiveAt 1 (w z b D A F) (Fin.last m))
       refine NativeProofQuotation.eliminate_objects (ZFContext.add (ZFContext.add zf H.neg) J) 1
         (fun r v => positiveAt (r w) (r z) (r b) (r D) (r A) (r F) (v 0)) (.hyp (Or.inl rfl)) _ ?_
       intro l Δ r v _ move pos

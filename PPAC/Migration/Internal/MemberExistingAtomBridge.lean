@@ -18,16 +18,16 @@ theorem to_existing {m} {Γ : Context m} (_hZ : ZFContext.Evidence Γ)
   have hs1 : Derives Δ (SyntaxAtomSyntax.zeroScalar (old 2 w) (old 2 s)) := of_eq (SyntaxAtomSyntax.zeroScalar_rename w s (old 2)) (lift hs)
   have hn1 : Derives Δ (SyntaxAtomSyntax.memberCode (old 2 w) (old 2 s) (old 2 x) (old 2 y) (old 2 n)) := of_eq (SyntaxAtomSyntax.memberCode_rename w s x y n (old 2)) (lift hn)
   have ht1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 (old 2 w) (old 2 a) (old 2 b) (SyntaxAtomSyntax.two (old 2 x) (old 2 y))) := of_eq (by simp only [ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (lift ht)
-  have hMaps1 : Derives Δ (SyntaxMixedImageCodeSyntax.termLists (old 2 w) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 R) (old 2 S)) := of_eq (SyntaxMixedImageCodeSyntax.termLists_rename w a b c d R S (old 2)) (lift hMaps)
+  have hMaps1 : Derives Δ (mapped_coords% SyntaxMixedImageCodeSyntax.termLists [old 2] (w a b c d R S)) := of_eq (SyntaxMixedImageCodeSyntax.termLists_rename w a b c d R S (old 2)) (lift hMaps)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hx := ArgumentForestProgramSyntax.typed_at 2 _ _ _ _ ht1 0
   have hy := ArgumentForestProgramSyntax.typed_at 2 _ _ _ _ ht1 1
   have hrx := ArgumentForestProgramSyntax.run_at 2 _ _ _ _ _ (.conjR (.conjR hB)) 0
   have hry := ArgumentForestProgramSyntax.run_at 2 _ _ _ _ _ (.conjR (.conjR hB)) 1
-  have hCheckedX : Derives Δ (TermTransformProgramSyntax.checked (old 2 w) (old 2 R) (old 2 S) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 x) (slot 2 0)) := .conjI (.conjI hMaps1 hx) hrx
-  have hCheckedY : Derives Δ (TermTransformProgramSyntax.checked (old 2 w) (old 2 R) (old 2 S) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 y) (slot 2 1)) := .conjI (.conjI hMaps1 hy) hry
+  have hCheckedX : Derives Δ (mapped_coords% TermTransformProgramSyntax.checked [old 2] (w R S a b c d x) (slot 2 0)) := .conjI (.conjI hMaps1 hx) hrx
+  have hCheckedY : Derives Δ (mapped_coords% TermTransformProgramSyntax.checked [old 2] (w R S a b c d y) (slot 2 1)) := .conjI (.conjI hMaps1 hy) hry
   have hData := Derives.conjI hs1 (.conjI hn1 (.conjI (.conjL (.conjR hB)) (.conjI hCheckedX hCheckedY)))
-  have ho := FormulaTransformAtomSyntax.intro_membership (old 2 w) (old 2 R) (old 2 S) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 n) (old 2 q) (old 2 s) (old 2 x) (old 2 y) (slot 2 0) (slot 2 1) hData
+  have ho := mapped_coords% FormulaTransformAtomSyntax.intro_membership [old 2] (w R S a b c d n q s x y) (slot 2 0) (slot 2 1) hData
   exact of_eq (FormulaTransformAtomSyntax.membership_rename w R S a b c d n q (old 2)).symm ho
 
 theorem from_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -52,7 +52,7 @@ theorem from_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hMember := AtomicProgramAlignment.member_symbol_subst (old 5 w) (slot 5 0) (old 5 s) (slot 5 3) (slot 5 4) (old 5 q) hSymbol (.conjL (.conjR (.conjR hB)))
   have hTypes : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 (old 5 w) (old 5 c) (old 5 d) (SyntaxAtomSyntax.two (slot 5 3) (slot 5 4))) := .conjI hxType (.conjI hyType (.eqRefl _))
   have hRuns : Derives Δ (ArgumentForestProgramSyntax.runs 2 (old 5 w) (old 5 R) (old 5 S) (SyntaxAtomSyntax.two (old 5 x) (old 5 y)) (SyntaxAtomSyntax.two (slot 5 3) (slot 5 4))) := .conjI hxRun (.conjI hyRun (.eqRefl _))
-  have ho := MemberProgramSyntax.intro_returned (old 5 w) (old 5 R) (old 5 S) (old 5 c) (old 5 d) (old 5 s) (old 5 x) (old 5 y) (old 5 q) (slot 5 3) (slot 5 4) hTypes hMember hRuns
+  have ho := mapped_coords% MemberProgramSyntax.intro_returned [old 5] (w R S c d s x y q) (slot 5 3) (slot 5 4) hTypes hMember hRuns
   exact of_eq (MemberProgramSyntax.returned_rename w R S c d s x y q (old 5)).symm ho
 
 theorem iff_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)

@@ -77,8 +77,7 @@ model_theorem selected_record ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment
   obtain ⟨m,hmD,hSub⟩ := hsr
   obtain ⟨x,hx,hxj⟩ := hImage
   obtain ⟨pb,hpb,hPullback⟩ := ForcingLocalRecordPullback.exists_pullback hM hCoord hLocal hp.1 hp.2.1 hs hf
-  obtain ⟨inner,hInner⟩ := KuratowskiZF.exists_code hM x pb
-  obtain ⟨rec,hRec⟩ := KuratowskiZF.exists_code hM m inner
+  obtain_pair_codes hM [inner hInner := x pb, rec hRec := m inner]
   exact ⟨f,tau,s,m,x,j,label,name,z,pb,inner,rec,hf,hdf,ForcingCodeSelection.isSelected_mono hdf hSelected,
     hEntry,ForcingCodeLinks.links_mono hM env rho mul hm hp ((hp.2.2.1 f).mpr hf) hdf hLinks,
     hs,hmD,hSub,hx,hxj,hj,hLabel,hName,hClass,hz,heq,

@@ -17,8 +17,7 @@ theorem exists_cover {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (z
   have hb := union_instance (Fin.last m) hAC.union
   obtain_object [change] B := unionOf (Fin.last (m+1)) (Fin.last m).castSucc from hb in Γb : Γc
   have hsB : Derives Γb (.mem a.castSucc.castSucc (Fin.last m).castSucc) := under hseed B
-  have hcB : Derives Γb (closedUnion (Fin.last m).castSucc) := by
-    simpa only [Formula.raise, closedUnion_rename] using under hclosed B
+  carry_facts Γb via (under · B) with [hclosed ⇒ hcB normalize [Formula.raise, closedUnion_rename]]
   have hB : Derives Γb B := .hyp (Or.inl rfl)
   have hcover := TransitiveCoverLogic.from_union (Fin.last (m+1)) (Fin.last m).castSucc a.castSucc.castSucc hB hsB hcB
   have hres : Derives Γb (coverExists a.castSucc.castSucc) := by

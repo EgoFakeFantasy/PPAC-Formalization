@@ -337,7 +337,7 @@ theorem finish {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (p : Frame m) (
     simp only [property_rename, Frame.map, Fin.lastCases_last, Fin.lastCases_castSucc]
   have start : Derives Γ (OmegaInductionSyntax.base matrix id) := by
     simp only [OmegaInductionSyntax.base, eval, ReplacementPredicates.paramsUp]
-    assume_object [1] E : empty (Fin.last m) in_context Δ := (Context.image Formula.raise Γ) with_fact ez
+    assume_object [1] E in_context Δ with_fact ez
     apply intro_rows (ZFContext.under hZ E) (p.map Fin.castSucc) (Fin.last m)
     intro l Ξ r a R bodyCode query zf move row
     let e := r ∘ Fin.castSucc

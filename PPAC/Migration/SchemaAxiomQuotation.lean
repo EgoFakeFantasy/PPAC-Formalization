@@ -109,12 +109,10 @@ private theorem result_iff {m parameterCount source} {Γ : Context m} (hZ : ZFCo
     apply Derives.exE (p := P) (add he E)
     have hP : Derives Δ P := .hyp (Or.inl rfl)
     have hZ1 := ZFContext.under (ZFContext.add hZ E) P
-    have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add hw E) P)
-    have hn1 : Derives Δ (SyntaxNumeralSyntax.numeral parameterCount count.castSucc) :=
-      of_eq (SyntaxNumeralSyntax.numeral_rename _ count Fin.castSucc) (under (add hn E) P)
-    have hz1 : Derives Δ (empty z.castSucc) := of_eq (empty_rename z Fin.castSucc) (under (add hz E) P)
-    have hc1 : Derives Δ (chain count.castSucc (fun i => (scopes i).castSucc)) :=
-      of_eq (chain_rename count scopes Fin.castSucc) (under (add hChain E) P)
+    carry_facts Δ via (under · P) with [(add hw E) ⇒ hw1 := (omega_rename w Fin.castSucc),
+      (add hn E) ⇒ hn1 : (SyntaxNumeralSyntax.numeral parameterCount count.castSucc) := (SyntaxNumeralSyntax.numeral_rename _ count Fin.castSucc),
+      (add hz E) ⇒ hz1 := (empty_rename z Fin.castSucc),
+      (add hChain E) ⇒ hc1 : (chain count.castSucc (fun i => (scopes i).castSucc)) := (chain_rename count scopes Fin.castSucc)]
     have hb1 := of_eq (OriginalTreeQuotationSyntax.tree_rename _ w body Fin.castSucc) (under (add hBody E) P)
     have hv1 : Derives Δ (ProjectSourceCodeSyntax.sourceCode w.castSucc body.castSucc
         (sourceScope (SchemaAxiomCompilation.firstSite collection) (fun i => (scopes i).castSucc)) z.castSucc) :=
@@ -125,8 +123,7 @@ private theorem result_iff {m parameterCount source} {Γ : Context m} (hZ : ZFCo
     have hQout := of_eq (PureQuotationSyntax.formula_rename output w out Fin.castSucc) (under hE P)
     have hEq := OriginalTreeQuotationUnique.tree_unique hZ1 (PureSyntaxQuotation.formulaTree output)
       w.castSucc (Fin.last m) out.castSucc hw1 hQx hQout
-    let Q := SchemaAxiomCompilation.schemaResult collection w.castSucc.castSucc count.castSucc.castSucc z.castSucc.castSucc
-      body.castSucc.castSucc (Fin.last (m+1)) (fun i => (scopes i).castSucc.castSucc)
+    let Q := raised_coords% (SchemaAxiomCompilation.schemaResult collection) 2 (w count z body) (Fin.last (m+1)) (fun i => (scopes i).castSucc.castSucc)
     have q0 : Q.instantiate (Fin.last m) = SchemaAxiomCompilation.schemaResult collection w.castSucc count.castSucc z.castSucc body.castSucc (Fin.last m) (fun i => (scopes i).castSucc) := by
       simp only [Q,Formula.instantiate,SchemaAxiomCompilation.schemaResult_rename,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq]
     have q1 : Q.instantiate out.castSucc = SchemaAxiomCompilation.schemaResult collection w.castSucc count.castSucc z.castSucc body.castSucc out.castSucc (fun i => (scopes i).castSucc) := by

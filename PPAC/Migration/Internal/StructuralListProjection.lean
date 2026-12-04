@@ -27,8 +27,7 @@ theorem selected_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head 
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ A) B
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw A) B
   have hA : Derives Ξ A := .hyp (Or.inl rfl)
-  have hA2 : Derives Δ (body head w.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc (Fin.last m).castSucc) := by
-    simpa only [A, Formula.raise, body_rename] using under hA B
+  carry_facts Δ via (under · B) with [hA ⇒ hA2 normalize [A, Formula.raise, body_rename]]
   exact body_unique hZ2 head _ _ _ _ _ _ hw2 hA2 (.hyp (Or.inl rfl))
 
 theorem exists_step {m} {Γ : Context m} (head : Bool) (w x : Fin m) (hw : Derives Γ (omega w)) : Derives Γ (hasStep head w x) := by

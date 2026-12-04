@@ -29,7 +29,7 @@ theorem member_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R r : F
 
 theorem closed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R : Fin m)
     (hw : Derives Γ (omega w)) (hv : Derives Γ (value w R)) : Derives Γ (HornLookupSoundSyntax.closed w R) := by
-  assume_object [1] M : Formula.mem (Fin.last m) R.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   move_facts (under · M) with [hw => hw1, hv => hv1 : value_rename]
   exact member_step (ZFContext.under hZ M) w.castSucc R.castSucc (Fin.last m) hw1 hv1 (.hyp (Or.inl rfl))
 

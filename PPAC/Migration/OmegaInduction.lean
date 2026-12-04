@@ -13,6 +13,5 @@ theorem induction_on_omega {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin 
   obtain_object [change] S := separated p (paramsUp ρ) w.castSucc (Fin.last m) from he in Γs : Γ
   move_facts (under · S) with [hw => hwS, hb => hbS : base_rename, ht => htS : step_rename]
   have hS : Derives Γs S := .hyp (Or.inl rfl)
-  have hr := OmegaInductionCut.holds_from_separated p (paramsUp ρ) w.castSucc (Fin.last m) hwS hS hbS htS
-  simpa only [Formula.raise, holds_rename] using hr
+  close_raised [holds_rename] from OmegaInductionCut.holds_from_separated p (paramsUp ρ) w.castSucc (Fin.last m) hwS hS hbS htS
 end PPAC.Migration.OmegaInduction

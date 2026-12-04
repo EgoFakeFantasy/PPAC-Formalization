@@ -52,12 +52,11 @@ theorem histories_agree {m} {Γ : Context m} (h k f g d e x : Fin m)
     simpa only [Formula.raise, restrict_rename] using OrdinalRestriction.raise_three hh
   have hk' : Derives Δ (restrict k.castSucc.castSucc.castSucc g.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) := by
     simpa only [Formula.raise, restrict_rename] using OrdinalRestriction.raise_three hk
-  have hb' : Derives Δ (belowAgreement f.castSucc.castSucc.castSucc g.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc e.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) := by
+  have hb' : Derives Δ (raised_coords% belowAgreement 3 (f g d e x)) := by
     simpa only [Formula.raise, belowAgreement_rename] using OrdinalRestriction.raise_three hb
   apply Derives.impI
   apply Derives.impI
-  exact history_values h.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc
-    g.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc e.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc
+  exact raised_coords% history_values 3 (h k f g d e x)
     (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2))
     (add (add he' _) _) (add (add hf' _) _) (add (add hg' _) _) (add (add hh' _) _)
     (add (add hk' _) _) (add (add hb' _) _) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))

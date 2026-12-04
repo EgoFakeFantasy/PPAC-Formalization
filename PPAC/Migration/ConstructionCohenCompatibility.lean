@@ -99,10 +99,7 @@ theorem entries_ext (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨forward hp (fun i k b => (he i k b).mp),
     forward hq (fun i k b => (he i k b).mpr)⟩
 
-project_model label {m} (z i) ↔ Label
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
-  using [kuratowski_code]
+infer_project_model label {m} (z i) ↔ Label
 
 theorem exists_support (hM : FirstOrder.Theory.Models M nativeZF)
     {I K C B S w p : M.Carrier .set}
@@ -369,9 +366,7 @@ def within {m : Nat} (p V : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.forallE (.imp (entry p.succ.succ.succ 2 1 0)
     (.mem (.bound 2) (.bound V.succ.succ.succ)))))
 
-project_model restricted {m} (A p q) ↔ Restricted
-  atom_rules []
-  using [object_iff, label]
+infer_project_model restricted {m} (A p q) ↔ Restricted
 
 def moved {m : Nat} (pi p q : Fin m) : Project.Formula 1 m :=
   project_from Moved {m} (pi p q) atom_rules [

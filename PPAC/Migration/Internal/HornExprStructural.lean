@@ -9,9 +9,8 @@ open YesMetaZFC.Automation.ObjectHorn (Expr)
 theorem raw_graph {m n} {Γ : Context m} (e f : Expr n) (w a b y : Fin m) (env : Fin n → Fin m)
     (ha : Derives Γ (graph e w env a)) (hb : Derives Γ (graph f w env b))
     (hy : Derives Γ (StructuralNodeSyntax.raw w a b y)) : Derives Γ (graph (.succ (.pair e f)) w env y) := by
-  obtain_object P := StructuralNodeSyntax.rawWitness w a b y from hy in Δ : Γ
+  obtain_object hP : P from hy in Δ : Γ
   move_facts (under · P) with [ha => ha1 : graph_rename, hb => hb1 : graph_rename]
-  have hP : Derives Δ P := .hyp (Or.inl rfl)
   exact of_eq (graph_rename (.succ (.pair e f)) w y env Fin.castSucc).symm
     (intro_succ (.pair e f) _ _ _ _ (intro_pair e f _ _ _ _ _ ha1 hb1 (.conjL hP)) (.conjR hP))
 
@@ -58,10 +57,9 @@ theorem cons_graph {m n} {Γ : Context m} (e f : Expr n) (w h t y : Fin m) (env 
   have ht2 : Derives Δ (graph f w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) t.castSucc.castSucc) := of_eq (by simp only [Formula.raise, graph_rename]) (SyntaxRenameBinders.under_2 ht C)
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   have he2 : Derives Δ (graph (.literal 1) w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last (m+1))) := SyntaxNumeralSyntax.intro_succ 0 _ _ (.conjL hC) (.conjL (.conjR hC))
-  obtain_object P := StructuralListSyntax.consAtWitness w.castSucc.castSucc (Fin.last (m+1)) h.castSucc.castSucc t.castSucc.castSucc y.castSucc.castSucc
+  obtain_object hP : P := StructuralListSyntax.consAtWitness w.castSucc.castSucc (Fin.last (m+1)) h.castSucc.castSucc t.castSucc.castSucc y.castSucc.castSucc
     from (.conjR (.conjR hC)) in Ξ : Δ
   move_facts (under · P) with [hh2 => hh3 : graph_rename, ht2 => ht3 : graph_rename, he2 => he3 : graph_rename]
-  have hP : Derives Ξ P := .hyp (Or.inl rfl)
   have ho := raw_graph (.literal 1) (.pair e f) _ _ _ _ _ he3 (intro_pair e f _ _ _ _ _ hh3 ht3 (.conjL hP)) (.conjR hP)
   exact of_eq (by simp only [Formula.raise, graph_rename]) ho
 

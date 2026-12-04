@@ -146,8 +146,6 @@ model_theorem root_system (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 project_model rootSystem {m} (n P W G O roots) ↔ RootSystem
-  atom_rules [
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
   using [source_encoding, source_edge, extensional_eq, ConstructionMergerRelations.start,
     project_source_rule ForcingDiagramOrder.product, project_source_rule ConstructionBaseMonoid.divides,
     ConstructionProbeCones.joinProperty]

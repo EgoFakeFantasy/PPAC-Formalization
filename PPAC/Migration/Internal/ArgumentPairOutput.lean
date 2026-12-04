@@ -52,8 +52,7 @@ theorem at_indices {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w len zero one a b q : Fin m) (hw : Derives Γ (omega w))
     (hl : Derives Γ (numeral 2 len)) (hz : Derives Γ (numeral 0 zero)) (ho : Derives Γ (numeral 1 one))
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w len a b q)) : Derives Γ (output w a b q) := by
-  obtain_object X := (Formula.mem (Fin.last m) w.castSucc).conj (StructuralListFieldSyntax.field w.castSucc q.castSucc zero.castSucc (Fin.last m))
-    from (StructuralListFieldValues.exists_value hZ w q zero hw (SyntaxNumerals.range hZ 0 w zero hw hz)) in Ξ : Γ
+  obtain_object X from (StructuralListFieldValues.exists_value hZ w q zero hw (SyntaxNumerals.range hZ 0 w zero hw hz)) in Ξ : Γ
   have hZ1 := ZFContext.under hZ X
   move_facts (under · X) with [hw => hw1, ho => ho1 : numeral_rename]
   obtain_object Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (StructuralListFieldSyntax.field w.castSucc.castSucc q.castSucc.castSucc one.castSucc.castSucc (Fin.last (m+1)))
@@ -69,25 +68,21 @@ theorem at_indices {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hty := SyntaxMixedImageCodeFields.field_type _ _ _ _ _ _ _ hL2 (SyntaxNumeralMembers.index_member hZ2 2 (1 : Fin 2) _ _ hl2 ho2) (.conjR hY)
   have hForest := forest_of_fields hZ2 _ _ _ _ _ _ _ hw2 hl2 hz2 ho2 (.conjR (.conjL (.conjR (.conjR hL2)))) hx2 (.conjR hY)
   have hTypes : Derives Δ (typedInputs 2 w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (two (Fin.last m).castSucc (Fin.last (m+1)))) := .conjI htx (.conjI hty (.eqRefl _))
-  have hOut := intro_output _ _ _ _ _ _ hTypes hForest
-  simpa only [Formula.raise, output_rename] using hOut
+  close_raised [output_rename] from intro_output _ _ _ _ _ _ hTypes hForest
 
 theorem exists_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w len a b q : Fin m) (hw : Derives Γ (omega w)) (hl : Derives Γ (numeral 2 len))
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w len a b q)) : Derives Γ (output w a b q) := by
-  obtain_object Z := (Formula.mem (Fin.last m) w.castSucc).conj (numeral 0 (Fin.last m))
-    from (SyntaxNumerals.exists_numeral hZ 0 w hw) in Ξ : Γ
+  obtain_object Z from (SyntaxNumerals.exists_numeral hZ 0 w hw) in Ξ : Γ
   have hZ1 := ZFContext.under hZ Z
   have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw Z)
-  obtain_object O := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (numeral 1 (Fin.last (m+1)))
-    from (SyntaxNumerals.exists_numeral hZ1 1 w.castSucc hw1) in Δ : Ξ
+  obtain_object hO : O from (SyntaxNumerals.exists_numeral hZ1 1 w.castSucc hw1) in Δ : Ξ
   have hZ2 := ZFContext.under hZ1 O
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw1 O)
   have hl2 : Derives Δ (numeral 2 len.castSucc.castSucc) := of_eq (by simp only [Formula.raise, numeral_rename]) (under (under hl Z) O)
-  have hL2 : Derives Δ (SyntaxMixedImageCodeSyntax.termList w.castSucc.castSucc len.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc q.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termList_rename]) (under (under hL Z) O)
+  have hL2 : Derives Δ (raised_coords% SyntaxMixedImageCodeSyntax.termList 2 (w len a b q)) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termList_rename]) (under (under hL Z) O)
   have hZ : Derives Ξ Z := .hyp (Or.inl rfl)
   have hz2 : Derives Δ (numeral 0 (Fin.last m).castSucc) := of_eq (numeral_rename 0 _ Fin.castSucc) (under (.conjR hZ) O)
-  have hO : Derives Δ O := .hyp (Or.inl rfl)
   have hOut := at_indices hZ2 w.castSucc.castSucc len.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc q.castSucc.castSucc hw2 hl2 hz2 (.conjR hO) hL2
   simpa only [Formula.raise, output_rename] using hOut
 

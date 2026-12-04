@@ -18,8 +18,7 @@ def finiteSequence {m : Nat} (w S f : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (.mem (.bound 0) (.bound w.succ))
     (ProjectSyntax.encode id (Source.SetLanguage.mapsTo f.succ 0 S.succ)))
 
-certify_project_model finiteSequence {m} (w S f) ↔ FiniteSequence
-  using [source_encoding, project_source_rule ForcingSupportSize.mapsTo]
+infer_project_contract finiteSequence {m} (w S f) ↔ FiniteSequence
 
 def Raw (w D S q : M.Carrier .set) : Prop := ∃ f x,
   FiniteSequence w S f ∧ (Project.FirstOrderSemantics.reduct M).mem x D ∧ PureKuratowski.Code M q f x
@@ -228,8 +227,7 @@ certify_project_model raw {m} (w D S q) ↔ Raw
 def carrier {m : Nat} (w D S R : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound R.succ)) (raw w.succ D.succ S.succ 0)))
 
-certify_project_model carrier {m} (w D S R) ↔ Carrier
-  using [object_iff, raw]
+infer_project_contract carrier {m} (w D S R) ↔ Carrier
 
 def old {m : Nat} (zero D x q : Fin m) : Project.Formula 1 m :=
   (.conj (.mem (.bound x) (.bound D)) (ProjectSyntax.encode id (PairSyntax.ordered q zero x)))
@@ -271,7 +269,6 @@ def ConstructorLaws (w D S zero : M.Carrier .set) : Prop :=
   (∀ q, Raw w D S q → (∃ x, Old zero D x q) ∨ ∃ a t, Cons w D S a t q)
 
 project_model constructorLaws {m} (w D S zero) ↔ ConstructorLaws
-  atom_rules []
   using [closure_rule (Project.Formula.extensionalEq_freeClosed_iff),
     interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.project_models_iff.mp hM).1),
     old, cons, raw]

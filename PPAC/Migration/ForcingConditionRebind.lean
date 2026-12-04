@@ -60,7 +60,7 @@ private theorem value_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hn : Derives Δ (Formula.equal i.castSucc j.castSucc).neg := of_eq (by simp only [N, Formula.raise, Formula.neg, Formula.rename])
       (under (Derives.hyp (Or.inl rfl) : Derives (Context.add N Γ) N) B)
-    have ho : Derives Δ (.ex (value w.castSucc.castSucc j.castSucc.castSucc t.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1)))) := by
+    have ho : Derives Δ (.ex (raised_coords% value 2 (w j t i) (Fin.last (m+1)))) := by
       apply Derives.exI (Fin.last m)
       have hv : Derives Δ (value w.castSucc j.castSucc t.castSucc i.castSucc (Fin.last m)) := .disjR (.conjI hn (.conjR hB))
       exact of_eq (by simp only [Formula.instantiate, value_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hv
@@ -86,15 +86,14 @@ private theorem matrix_rel {p m} (w j t : Fin p) (rho : Fin p → Fin m) (i q : 
 private theorem total_matrix {p m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w j t : Fin p)
     (rho : Fin p → Fin m) (f : Fin m) (hw : Derives Γ (omega (rho w))) (hf : Derives Γ (.mem f (rho w))) :
     Derives Γ (ReplacementPredicates.total (matrix w j t) rho f) := by
-  assume_object [1] I : Formula.mem (Fin.last m) f.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] I in_context Δ
   have hZ1 := ZFContext.under hZ I
   have hw1 := of_eq (omega_rename (rho w) Fin.castSucc) (under hw I)
   have hi := StructuralListTraceOrder.member_member hZ1 (rho w).castSucc (Fin.last m) f.castSucc hw1 (under hf I) (.hyp (Or.inl rfl))
   have he : Derives Δ (ReplacementPredicates.hasValue (matrix w j t) (paramsUp rho) (Fin.last m)) :=
     of_eq (by simp only [ReplacementPredicates.hasValue, matrix_rel, paramsUp])
       (value_exists hZ1 (rho w).castSucc (rho j).castSucc (rho t).castSucc (Fin.last m) hw1 hi)
-  obtain_object hB : B := ReplacementPredicates.rel (matrix w j t) (paramsUp (paramsUp rho)) (Fin.last m).castSucc (Fin.last (m+1))
-    from he in Ξ : Δ
+  obtain_object hB : B from he in Ξ : Δ
   have hu : Derives Ξ (ReplacementPredicates.unique (matrix w j t) (paramsUp (paramsUp rho)) (Fin.last m).castSucc (Fin.last (m+1))) := by
     apply Derives.allI
     apply Derives.impI
@@ -120,9 +119,7 @@ private theorem total_matrix {p m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 private theorem typed_matrix {p m} {Γ : Context m} (w j t : Fin p) (rho : Fin p → Fin m) (f A : Fin m)
     (hc : Derives Γ (SyntaxTermSyntax.contexts (rho w) A f)) (ht : Derives Γ (SyntaxTermSyntax.term (rho w) A f (rho t))) :
     Derives Γ (SyntaxTermImageGraph.outputsTyped (matrix w j t) rho (rho w) f A f) := by
-  assume_object [2] B : (Formula.mem (Fin.last m).castSucc f.castSucc.castSucc).conj
-    (ReplacementPredicates.rel (matrix w j t) (paramsUp (paramsUp rho)) (Fin.last m).castSucc (Fin.last (m+1)))
-    in_context Δ := (raisedContext 2 Γ) with_fact hB
+  assume_object [2] B in_context Δ with_fact hB
   have hv : Derives Δ (value (rho w).castSucc.castSucc (rho j).castSucc.castSucc (rho t).castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))) := of_eq (by simp only [matrix_rel, paramsUp]) (.conjR hB)
   move_facts (OrderedPairElimination.under_two · B) with [hc => hc2 : SyntaxTermSyntax.contexts_rename,
     ht => ht2 : SyntaxTermSyntax.term_rename]
@@ -149,7 +146,7 @@ private theorem exists_map {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   apply Derives.exE (p := B) he
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hl := of_eq (matrix_law w j t (paramsUp (id : Fin m → Fin m)) f.castSucc (Fin.last m)) (.conjR (.conjR hB))
-  have ho : Derives Δ (.ex (mapped w.castSucc.castSucc j.castSucc.castSucc t.castSucc.castSucc f.castSucc.castSucc A.castSucc.castSucc (Fin.last (m+1)))) := by
+  have ho : Derives Δ (.ex (raised_coords% mapped 2 (w j t f A) (Fin.last (m+1)))) := by
     apply Derives.exI (Fin.last m)
     have hm : Derives Δ (mapped w.castSucc j.castSucc t.castSucc f.castSucc A.castSucc (Fin.last m)) := .conjI (.conjL hB) hl
     exact of_eq (by simp only [Formula.instantiate, mapped_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hm
@@ -181,14 +178,13 @@ private def existsBound {m} (w a f A : Fin m) : Formula m := existsMany 2 (bound
 private theorem bound_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a f A : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxTermSyntax.contexts w A f))
     (ha : Derives Γ (.mem a w)) (hs : Derives Γ (successor A a)) : Derives Γ (existsBound w a f A) := by
-  obtain_object hB : B := SyntaxVariableTableSyntax.shifted true w.castSucc a.castSucc A.castSucc f.castSucc (Fin.last m)
-    from (SyntaxVariableTableExistence.shifted_exists hZ true w a A f hw hc ha hs) in Δ : Γ
+  obtain_object hB : B from (SyntaxVariableTableExistence.shifted_exists hZ true w a A f hw hc ha hs) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hm := SyntaxVariableTableUnique.shifted_type true w.castSucc a.castSucc A.castSucc f.castSucc (Fin.last m) hB
   obtain_object hC : C := SyntaxMixedImageCodeSyntax.encoded w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc A.castSucc.castSucc f.castSucc.castSucc (Fin.last (m+1))
     from (SyntaxMixedImageCodeExistence.exists_code (ZFContext.under hZ B) w.castSucc (Fin.last m) a.castSucc A.castSucc f.castSucc hw1 hm) in Ξ : Δ
   have hb := of_eq (SyntaxVariableTableSyntax.shifted_rename true w.castSucc a.castSucc A.castSucc f.castSucc (Fin.last m) Fin.castSucc) (under hB C)
-  have ho : Derives Ξ (existsBound w.castSucc.castSucc a.castSucc.castSucc f.castSucc.castSucc A.castSucc.castSucc) := by
+  have ho : Derives Ξ (raised_coords% existsBound 2 (w a f A)) := by
     apply HornBinderRules.intro_many 2 _ (SetLanguage.args2 (Fin.last m).castSucc (Fin.last (m+1)))
     exact of_eq (by simp only [boundBody, boundData_rename, assign_old, assign_slot]; rfl) (.conjI hb hC)
   exact of_eq (by simp only [existsBound, Formula.raise, existsMany_rename, boundBody, boundData_rename,
@@ -208,13 +204,12 @@ private def existsFree {m} (w j t f A : Fin m) : Formula m := existsMany 2 (free
 private theorem free_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w j t f A : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxTermSyntax.contexts w A f))
     (ht : Derives Γ (SyntaxTermSyntax.term w A f t)) : Derives Γ (existsFree w j t f A) := by
-  obtain_object hB : B := mapped w.castSucc j.castSucc t.castSucc f.castSucc A.castSucc (Fin.last m)
-    from (exists_map hZ w j t f A hw hc ht) in Δ : Γ
+  obtain_object hB : B from (exists_map hZ w j t f A hw hc ht) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   obtain_object hC : C := SyntaxMixedImageCodeSyntax.encoded w.castSucc.castSucc (Fin.last m).castSucc f.castSucc.castSucc A.castSucc.castSucc f.castSucc.castSucc (Fin.last (m+1))
     from (SyntaxMixedImageCodeExistence.exists_code (ZFContext.under hZ B) w.castSucc (Fin.last m) f.castSucc A.castSucc f.castSucc hw1 (.conjL hB)) in Ξ : Δ
   have hb := of_eq (mapped_rename w.castSucc j.castSucc t.castSucc f.castSucc A.castSucc (Fin.last m) Fin.castSucc) (under hB C)
-  have ho : Derives Ξ (existsFree w.castSucc.castSucc j.castSucc.castSucc t.castSucc.castSucc f.castSucc.castSucc A.castSucc.castSucc) := by
+  have ho : Derives Ξ (raised_coords% existsFree 2 (w j t f A)) := by
     apply HornBinderRules.intro_many 2 _ (SetLanguage.args2 (Fin.last m).castSucc (Fin.last (m+1)))
     exact of_eq (by simp only [freeBody, freeData_rename, assign_old, assign_slot]; rfl) (.conjI hb hC)
   exact of_eq (by simp only [existsFree, Formula.raise, existsMany_rename, freeBody, freeData_rename,
@@ -273,17 +268,16 @@ private theorem from_tables {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hi : Derives Γ (SyntaxMixedFormulaOutputSyntax.input w R S a f A f n) := .conjI h.hn
     (.conjI (SyntaxMixedImageCodeFields.term_list w F a A f R (.conjR hb))
       (SyntaxMixedImageCodeFields.term_list w G f A f S (.conjR hf)))
-  obtain_object hB : B := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc R.castSucc S.castSucc a.castSucc f.castSucc A.castSucc f.castSucc n.castSucc (Fin.last m)
-    from (SyntaxMixedFormulaOutputInduction.actual_exists hZ w R S a f A f n h.hw hi) in Δ : Γ
+  obtain_object hB : B from (SyntaxMixedFormulaOutputInduction.actual_exists hZ w R S a f A f n h.hw hi) in Δ : Γ
   move_facts (under · B) with [hh => hh1 : SyntaxMixedImageHead.head_rename, hb => hb1, hf => hf1]
   let v : Fin 6 → Fin (m+1) := Fin.cases z.castSucc (Fin.cases t.castSucc
     (Fin.cases F.castSucc (Fin.cases R.castSucc (SetLanguage.args2 G.castSucc S.castSucc))))
-  have hd : Derives Δ (data w.castSucc a.castSucc f.castSucc A.castSucc j.castSucc n.castSucc (Fin.last m) v) :=
+  have hd : Derives Δ (raised_coords% data 1 (w a f A j n) (Fin.last m) v) :=
     .conjI hh1 (.conjI hb1 (.conjI hf1 hB))
-  have hc : Derives Δ (compiled w.castSucc a.castSucc f.castSucc A.castSucc j.castSucc n.castSucc (Fin.last m)) := by
+  have hc : Derives Δ (raised_coords% compiled 1 (w a f A j n) (Fin.last m)) := by
     apply HornBinderRules.intro_many 6 _ v
     exact of_eq (by simp only [body, data_rename, assign_old, assign_slot]) hd
-  have ho : Derives Δ (existsCompiled w.castSucc a.castSucc f.castSucc A.castSucc j.castSucc n.castSucc) := by
+  have ho : Derives Δ (raised_coords% existsCompiled 1 (w a f A j n)) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, compiled_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc
   exact of_eq (existsCompiled_rename w a f A j n Fin.castSucc).symm ho
@@ -387,7 +381,7 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a f A j n q 
     (hv : Derives Γ (compiled w a f A j n v)) : Derives Γ (.equal q v) := by
   obtain_objects 6, hB : B := body w a f A j n q from hq in Δ : Γ
   have hv1 := of_eq (compiled_rename w a f A j n v (old 6)) (HornBinderRules.under_body 6 hv B)
-  obtain_objects 6, hC : C := body (old 6 w) (old 6 a) (old 6 f) (old 6 A) (old 6 j) (old 6 n) (old 6 v) from hv1 in Ξ : Δ
+  obtain_objects 6, hC : C := mapped_coords% body [old 6] (w a f A j n v) from hv1 in Ξ : Δ
   have hw2 : Derives Ξ (omega (old 6 (old 6 w))) := of_eq (by simp only [omega_rename])
     (HornBinderRules.under_body 6 (HornBinderRules.under_body 6 hw B) C)
   have hx2 : Derives Ξ (data (old 6 (old 6 w)) (old 6 (old 6 a)) (old 6 (old 6 f))

@@ -13,7 +13,6 @@ def probeGraph {m : Nat} (w projection e K P : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge P.succ.succ 1 0))
     (.conj (.mem (.bound 1) (.bound w.succ.succ)) (probe projection.succ.succ e.succ.succ K.succ.succ 1 0))))
 
-certify_project_model probeGraph {m} (w projection e K P) ↔ ProbeGraph
-  using [object_iff, source_encoding, source_edge, probe]
+infer_project_contract probeGraph {m} (w projection e K P) ↔ ProbeGraph
 
 end PPAC.Migration.ConstructionProbeIndexedGeneratorsSyntax

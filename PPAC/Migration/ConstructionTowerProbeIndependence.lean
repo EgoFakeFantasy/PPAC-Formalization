@@ -183,9 +183,6 @@ theorem exists_independent_family (hM : FirstOrder.Theory.Models M nativeZF)
     independent hM hCtx hRec hF hSteps hEvents hRoots hCode hk hCut hPositions hMap hGraph⟩
 
 project_model independentFamily {m} (Inputs V GV Family baseV a markV) ↔ Independent
-  atom_rules [
-    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1])),
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
   using [source_encoding, source_edge, extensional_eq, project_source_rule ForcingSupportSize.injection,
     project_source_rule ForcingDiagramOrder.product, ConstructionProbeCones.joinProperty]
 

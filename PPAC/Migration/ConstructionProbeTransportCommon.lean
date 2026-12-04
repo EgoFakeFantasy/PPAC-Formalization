@@ -128,9 +128,7 @@ def CommonAt (W WN G GN H x : M.Carrier .set) : Prop := ∀ y X Y q,
     ∃ j J, (Project.FirstOrderSemantics.reduct M).mem j W ∧ PureKuratowski.PairMember M j J H ∧
       Divides W G x j ∧ Divides W G y j ∧ Divides WN GN J q
 
-project_model commonAt {m} (W WN G GN H x) ↔ CommonAt
-  atom_rules []
-  using [source_encoding, source_edge, project_source_rule ConstructionBaseMonoid.divides]
+infer_project_model commonAt {m} (W WN G GN H x) ↔ CommonAt
 
 model_theorem transport_common_below (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}

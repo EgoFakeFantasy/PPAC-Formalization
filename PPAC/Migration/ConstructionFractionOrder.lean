@@ -175,16 +175,12 @@ theorem le_trans (hM : FirstOrder.Theory.Models M nativeZF) {w q r s : M.Carrier
   exact (le_iff_cross hM hq hs).mpr ⟨af,eb,haf,heb,
     (mul_le_iff hM hw hr.2.1 hr.2.2.1 hAf hEb hdaf hdeb).mp h4⟩
 
-project_model coordinates {m} (w q a b) ↔ Coordinates
-  atom_rules [
-    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
-  using [kuratowski_code]
+infer_project_model coordinates {m} (w q a b) ↔ Coordinates
 
 def fraction {m : Nat} (w q : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (coordinates w.succ.succ q.succ.succ 1 0))
 
-certify_project_model fraction {m} (w q) ↔ Fraction
-  using [coordinates]
+infer_project_contract fraction {m} (w q) ↔ Fraction
 
 def cross {m : Nat} (a b c d : Fin m) : Project.Formula 1 m := project_from Cross {m} (a b c d) atom_rules [
     Mul ↦ (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound coord[0]) (.bound coord[2]) (.bound coord[1])),
@@ -198,8 +194,7 @@ interpret_project_formula cross {m} (a b c d) ↔ Cross hM
 def le {m : Nat} (w q r : Fin m) : Project.Formula 1 m :=
   project_from Le {m} (w q r) atom_rules []
 
-certify_project_model le {m} (w q r) ↔ Le hM
-  using [coordinates, cross]
+infer_project_contract le {m} (w q r) ↔ Le hM
 
 def Carrier (w Q : M.Carrier .set) : Prop :=
   ∀ q, (Project.FirstOrderSemantics.reduct M).mem q Q ↔ Fraction w q
@@ -207,8 +202,7 @@ def Carrier (w Q : M.Carrier .set) : Prop :=
 def carrier {m : Nat} (w Q : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound Q.succ)) (fraction w.succ 0))
 
-certify_project_model carrier {m} (w Q) ↔ Carrier
-  using [object_iff, fraction]
+infer_project_contract carrier {m} (w Q) ↔ Carrier
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (w : M.Carrier .set) : ∃ Q, Carrier w Q := by
   have hZF := ModelTransfer.project_models_iff.mp hM

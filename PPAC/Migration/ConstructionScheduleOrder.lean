@@ -92,7 +92,6 @@ def Lt (r x y : M.Carrier .set) : Prop :=
   (¬ Empty x ∧ Empty y) ∨ ∃ p q, Single x p ∧ Single y q ∧ PureKuratowski.PairMember M p q r
 
 project_model lt {m} (r x y) ↔ Lt
-  atom_rules []
   using [source_encoding, interpretation_rule (ForcingWithTopCarrier.empty_semantics),
     interpretation_rule (ForcingWithTopCarrier.single_semantics), source_edge]
 

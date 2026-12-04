@@ -11,11 +11,9 @@ theorem prefix_at_frame {m} {Γ : Context m} (w n mode depth P a b c e R S : Fin
     (hi : Derives Γ (InstantiateUniformInductionSyntax.allFramesIH w n))
     (hf : Derives Γ (frame w mode depth P a b c e R S)) :
     Derives Γ (OriginalFormulaInductionSyntax.prefixIH w mode depth P R S a b c e n) := by
-  assume_object [2] G : (Formula.mem (slot 2 0) (old 2 n)).conj (FormulaCodeSyntax.formulaCode (old 2 w) (slot 2 0) (old 2 a) (old 2 b))
-    in_context Δ := (raisedContext 2 Γ)
+  assume_object [2] G in_context Δ with_fact hG
   have hi1 : Derives Δ (InstantiateUniformInductionSyntax.allFramesIH (old 2 w) (old 2 n)) := of_eq (InstantiateUniformInductionSyntax.allFramesIH_rename w n (old 2)) (HornBinderRules.under_body 2 hi G)
-  have hf1 : Derives Δ (frame (old 2 w) (old 2 mode) (old 2 depth) (old 2 P) (old 2 a) (old 2 b) (old 2 c) (old 2 e) (old 2 R) (old 2 S)) := of_eq (frame_rename w mode depth P a b c e R S (old 2)) (HornBinderRules.under_body 2 hf G)
-  have hG : Derives Δ G := .hyp (Or.inl rfl)
+  have hf1 : Derives Δ (mapped_coords% frame [old 2] (w mode depth P a b c e R S)) := of_eq (frame_rename w mode depth P a b c e R S (old 2)) (HornBinderRules.under_body 2 hf G)
   have hc := InstantiateUniformInductionSyntax.allFramesIH_at (old 2 w) (old 2 n) (slot 2 0) hi1 (.conjL hG)
   exact InstantiateUniformInductionSyntax.correct_at (old 2 w) (slot 2 0) (old 2 mode) (old 2 depth) (old 2 P) (old 2 a) (old 2 b) (old 2 c) (old 2 e) (old 2 R) (old 2 S) (slot 2 1) hc hf1 (.conjR hG)
 

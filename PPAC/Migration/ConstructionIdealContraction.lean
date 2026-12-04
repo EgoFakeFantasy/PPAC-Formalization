@@ -22,9 +22,7 @@ def Contract (D mul n U V : M.Carrier .set) : Prop := ∀ x,
     (Project.FirstOrderSemantics.reduct M).mem x D ∧
       ∃ nx, Product mul n x nx ∧ (Project.FirstOrderSemantics.reduct M).mem nx U
 
-project_model contract {m} (D mul n U V) ↔ Contract
-  atom_rules []
-  using [object_iff, source_encoding, project_source_rule ForcingDiagramOrder.product]
+infer_project_model contract {m} (D mul n U V) ↔ Contract
 
 theorem exists_contract (hM : FirstOrder.Theory.Models M nativeZF)
     (D mul n U : M.Carrier .set) : ∃ V, Contract D mul n U V := by

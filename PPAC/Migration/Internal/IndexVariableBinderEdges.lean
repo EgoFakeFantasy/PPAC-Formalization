@@ -34,9 +34,9 @@ theorem bound_read {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r f g a 
     hl => hl1 : SyntaxMixedImageLiftSyntax.lifted_rename, he => he1 : edge_rename, hi => hi1 : successor_rename,
     hMaps => hMaps1 : SyntaxIndexMapSyntax.maps_rename, hShift => hShift1 : edge_rename]
   have hT : Derives Δ T := .hyp (Or.inl rfl)
-  have hCode := Derives.impE (.conjL (SyntaxVariableImageFields.at_index hZ1 true w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc f.castSucc p.castSucc l.castSucc (Fin.last m) hm1 he1)) hT
-  have hNew := SyntaxMixedImageLiftFields.bound_iff hZ1 w.castSucc U.castSucc V.castSucc f.castSucc g.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc n.castSucc k.castSucc h.castSucc i.castSucc p.castSucc (Fin.last m) q.castSucc hl1 hw1 (under hp T) hi1 hT
-  have hOld := IndexVariableTermReading.source_iff hZ1 true w.castSucc U.castSucc V.castSucc c.castSucc d.castSucc C.castSucc d.castSucc (Fin.last m) q.castSucc l.castSucc j.castSucc hw1 hMaps1 hCode hShift1
+  have hCode := Derives.impE (.conjL (raised_coords% (SyntaxVariableImageFields.at_index hZ1 true) 1 (w r a c d f p l) (Fin.last m) hm1 he1)) hT
+  have hNew := raised_coords% (SyntaxMixedImageLiftFields.bound_iff hZ1) 1 (w U V f g a b c d A C n k h i p) (Fin.last m) q.castSucc hl1 hw1 (under hp T) hi1 hT
+  have hOld := raised_coords% (IndexVariableTermReading.source_iff hZ1 true) 1 (w U V c d C d) (Fin.last m) q.castSucc l.castSucc j.castSucc hw1 hMaps1 hCode hShift1
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, edge_rename, SyntaxVariableSyntax.code_rename]) (SyntaxTypeLocalTransfer.iff_trans hNew hOld)
 
 theorem free_read {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w s f g a b c d A C n k h U V i j q : Fin m)
@@ -57,9 +57,9 @@ theorem free_read {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w s f g a b
     hl => hl1 : SyntaxMixedImageLiftSyntax.lifted_rename, he => he1 : edge_rename,
     hMaps => hMaps1 : SyntaxIndexMapSyntax.maps_rename, hId => hId1 : edge_rename]
   have hT : Derives Δ T := .hyp (Or.inl rfl)
-  have hCode := Derives.impE (.conjL (SyntaxVariableImageFields.at_index hZ1 false w.castSucc s.castSucc b.castSucc c.castSucc d.castSucc g.castSucc i.castSucc j.castSucc (Fin.last m) hm1 he1)) hT
-  have hNew := SyntaxMixedImageLiftFields.free_iff hZ1 w.castSucc U.castSucc V.castSucc f.castSucc g.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc n.castSucc k.castSucc h.castSucc i.castSucc (Fin.last m) q.castSucc hl1 hT
-  have hOld := IndexVariableTermReading.source_iff hZ1 false w.castSucc U.castSucc V.castSucc c.castSucc d.castSucc C.castSucc d.castSucc (Fin.last m) q.castSucc j.castSucc j.castSucc hw1 hMaps1 hCode hId1
+  have hCode := Derives.impE (.conjL (raised_coords% (SyntaxVariableImageFields.at_index hZ1 false) 1 (w s b c d g i j) (Fin.last m) hm1 he1)) hT
+  have hNew := raised_coords% (SyntaxMixedImageLiftFields.free_iff hZ1) 1 (w U V f g a b c d A C n k h i) (Fin.last m) q.castSucc hl1 hT
+  have hOld := raised_coords% (IndexVariableTermReading.source_iff hZ1 false) 1 (w U V c d C d) (Fin.last m) q.castSucc j.castSucc j.castSucc hw1 hMaps1 hCode hId1
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, edge_rename, SyntaxVariableSyntax.code_rename]) (SyntaxTypeLocalTransfer.iff_trans hNew hOld)
 
 end PPAC.Migration.Internal.IndexVariableBinderEdges

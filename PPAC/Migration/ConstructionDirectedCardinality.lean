@@ -107,9 +107,7 @@ theorem bound (hM : FirstOrder.Theory.Models M nativeZF)
     (fun _ hc => ConstructionDirectedLimitCarrier.projection_onto hL hProjection hc)
 
 
-project_model stageSmall {m} (J Domains mu) ↔ StageSmall
-  atom_rules []
-  using [source_encoding, source_edge, project_source_rule ForcingSupportSize.small]
+infer_project_model stageSmall {m} (J Domains mu) ↔ StageSmall
 
 
 def boundProperty {m : Nat} (J Domains L : Fin m) : Project.Formula 1 m :=

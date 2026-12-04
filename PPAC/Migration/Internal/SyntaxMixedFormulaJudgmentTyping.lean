@@ -24,9 +24,8 @@ theorem source_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b
   apply Derives.exE (p := H) (SyntaxMixedFormulaHistory.from_value hZ1 w.castSucc n.castSucc (Fin.last m)
     (NaturalOrderBasic.ordinal hZ1 w.castSucc n.castSucc hw1 hn1) (.conjL hB))
   have hZ2 := ZFContext.under hZ1 H
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 H)
-  have hc2 : Derives Δ (SyntaxMixedFormulaQuerySyntax.contains w.castSucc.castSucc (Fin.last m).castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc q.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxMixedFormulaQuerySyntax.contains_rename]) (under (.conjR hB) H)
+  carry_facts Δ via (under · H) with [hw1 ⇒ hw2 := (omega_rename w.castSucc Fin.castSucc),
+    (.conjR hB) ⇒ hc2 normalize [Formula.raise, SyntaxMixedFormulaQuerySyntax.contains_rename]]
   have hH : Derives Δ H := .hyp (Or.inl rfl)
   have hs := SyntaxMixedFormulaJudgmentState.contains_content hZ2 w.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc q.castSucc.castSucc hw2 (.conjR hH) hc2
   exact of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) (.conjL hs)

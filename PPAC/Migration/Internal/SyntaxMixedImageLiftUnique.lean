@@ -19,16 +19,13 @@ theorem unique_pair {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s
     (hl : Derives Γ (lifted w R S r s a b c d A C n k h))
     (hL : Derives Γ (lifted w R S r s a b c d A C n K H)) : Derives Γ ((Formula.equal k K).conj (Formula.equal h H)) := by
   obtain_object B := body w R S r s a b c d A C n k h from hl in Ξ : Γ
-  have hL1 : Derives Ξ (lifted w.castSucc R.castSucc S.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc n.castSucc K.castSucc H.castSucc) :=
-    of_eq (lifted_rename w R S r s a b c d A C n K H Fin.castSucc) (under hL B)
-  obtain_object D := body w.castSucc R.castSucc S.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc n.castSucc K.castSucc H.castSucc
-    from hL1 in Δ : Ξ
+  carry_facts Ξ via (under · B) with [hL ⇒ hL1 := (lifted_rename w R S r s a b c d A C n K H Fin.castSucc)]
+  obtain_object hD : D from hL1 in Δ : Ξ
   have hZ2 := ZFContext.under (ZFContext.under hZ B) D
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
-  have hb2 : Derives Δ ((SyntaxTermImagePushBoth.both w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc C.castSucc.castSucc d.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc h.castSucc.castSucc).conj
+  have hb2 : Derives Δ ((raised_coords% SyntaxTermImagePushBoth.both 2 (w R S c d C d r s a b) (Fin.last m).castSucc h.castSucc.castSucc).conj
       (SyntaxTermImagePrefixSyntax.prefixed w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc C.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc A.castSucc.castSucc k.castSucc.castSucc)) :=
     of_eq (by simp only [B, body, Formula.raise, Formula.rename, SyntaxTermImagePushBoth.both_rename, SyntaxTermImagePrefixSyntax.prefixed_rename]) (under hB D)
-  have hD : Derives Δ D := .hyp (Or.inl rfl)
   have he := SyntaxTermImagePushBoth.unique_pair hZ2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (.conjL hb2) (.conjL hD)
   have hp := prefixed_subst_table _ _ _ _ _ _ _ _ _ (.conjL he) (.conjR hb2)
   have hk := SyntaxTermImagePrefixGraph.unique hZ2 _ _ _ _ _ _ _ _ _ hp (.conjR hD)

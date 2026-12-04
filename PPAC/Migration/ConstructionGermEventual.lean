@@ -67,8 +67,7 @@ def Space (w A S : M.Carrier .set) : Prop := ∀ f,
 def space {m : Nat} (w A S : Fin m) : Project.Formula 1 m := .forallE (.iff
   (.mem (.bound 0) (.bound S.succ)) (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 0 w.succ A.succ)))
 
-certify_project_model space {m} (w A S) ↔ Space
-  using [object_iff, source_encoding, project_source_rule ForcingSupportSize.mapsTo]
+infer_project_contract space {m} (w A S) ↔ Space
 
 def Class (w S f C : M.Carrier .set) : Prop := ∀ g,
   (Project.FirstOrderSemantics.reduct M).mem g C ↔ (Project.FirstOrderSemantics.reduct M).mem g S ∧ Same w f g
@@ -76,15 +75,13 @@ def Class (w S f C : M.Carrier .set) : Prop := ∀ g,
 def eqClass {m : Nat} (w S f C : Fin m) : Project.Formula 1 m := .forallE (.iff
   (.mem (.bound 0) (.bound C.succ)) (.conj (.mem (.bound 0) (.bound S.succ)) (same w.succ f.succ 0)))
 
-certify_project_model eqClass {m} (w S f C) ↔ Class
-  using [object_iff, same]
+infer_project_contract eqClass {m} (w S f C) ↔ Class
 
 def Classes (w S Q : M.Carrier .set) : Prop := ∀ C,
   (Project.FirstOrderSemantics.reduct M).mem C Q ↔ ∃ f, (Project.FirstOrderSemantics.reduct M).mem f S ∧ Class w S f C
 
-project_model classes {m} (w S Q) ↔ Classes
+infer_project_model classes {m} (w S Q) ↔ Classes
   atom_rules [Class ↦ (model_args% eqClass)]
-  using [object_iff, eqClass]
 
 def Projection (w S pr : M.Carrier .set) : Prop := ∀ f C,
   PureKuratowski.PairMember M f C pr ↔ (Project.FirstOrderSemantics.reduct M).mem f S ∧ Class w S f C
@@ -145,7 +142,6 @@ def Exact (w pr : M.Carrier .set) : Prop := ∀ f g C E,
   PureKuratowski.PairMember M f C pr → PureKuratowski.PairMember M g E pr → (C = E ↔ Same w f g)
 
 project_model exactProjection {m} (w pr) ↔ Exact
-  atom_rules []
   using [closure_rule (ProjectSyntax.freeClosed), object_iff, extensional_eq, same,
     interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)), source_edge]
 

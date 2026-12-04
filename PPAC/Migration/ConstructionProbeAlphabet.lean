@@ -23,8 +23,7 @@ def exitValue {m : Nat} (mul K d c z : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ c.succ 0))
     (ProjectSyntax.encode id (product mul.succ 0 d.succ z.succ)))
 
-certify_project_model exitValue {m} (mul K d c z) ↔ ExitValue
-  using [source_encoding, source_edge, project_source_rule product]
+infer_project_contract exitValue {m} (mul K d c z) ↔ ExitValue
 
 def ExitGraph (mul K d E : M.Carrier .set) : Prop :=
   ∀ c z, PureKuratowski.PairMember M c z E ↔ ExitValue mul K d c z
@@ -127,15 +126,13 @@ def exitGraph {m : Nat} (mul K d E : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge E.succ.succ 1 0)) (exitValue
     mul.succ.succ K.succ.succ d.succ.succ 1 0))))
 
-certify_project_model exitGraph {m} (mul K d E) ↔ ExitGraph
-  using [object_iff, source_encoding, source_edge, exitValue]
+infer_project_contract exitGraph {m} (mul K d E) ↔ ExitGraph
 
 def inCone {m : Nat} (L A b c : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (.mem (.bound 0) (.bound L.succ)) (ProjectSyntax.encode id (product A.succ b.succ 0
     c.succ))))
 
-certify_project_model inCone {m} (L A b c) ↔ InCone
-  using [source_encoding, project_source_rule product]
+infer_project_contract inCone {m} (L A b c) ↔ InCone
 
 def exitLaws {m : Nat} (mul L A E : Fin m) : Project.Formula 1 m :=
   project_from ExitLaws {m} (mul L A E) atom_rules []

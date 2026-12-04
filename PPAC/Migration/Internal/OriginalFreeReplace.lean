@@ -12,11 +12,10 @@ theorem trace_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 3 (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (ht : Derives Γ (HornLookupConditionSyntax.condition w r)) : Derives Γ (LookupTableExecutionSyntax.executed w (xs 2) idx (xs 4)) := by
-  obtain_object B := HornLookupConditionSyntax.witness w.castSucc r.castSucc (Fin.last m) from ht in Δ : Γ
+  obtain_object hB : B from ht in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hm => hm1 : SyntaxNumeralSyntax.numeral_rename, hv => hv1 : SyntaxVariableSyntax.code_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ha := OriginalVariableDispatch.closed_member_application hZ1 true false _ _ _ _ _ hw1 hc1 hm1 hv1 (.conjR (.conjR hB)) (.conjL (.conjR hB))
   have ho := OriginalFreeReplaceSound.application_execution hZ1 _ _ _ _ _ hw1 hc1 hv1 (.conjR (.conjR hB)) ha
   exact of_eq (LookupTableExecutionSyntax.executed_rename w (xs 2) idx (xs 4) Fin.castSucc).symm ho

@@ -48,17 +48,17 @@ theorem single_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag
     hx => hx1 : SyntaxRenameRecursiveSyntax.check_rename]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hb1 : Derives Δ (.mem x.castSucc n.castSucc) := under hb Q
-  have htX := SyntaxRenameCheckUnique.target_type advance w.castSucc x.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc X.castSucc hx1
+  have htX := raised_coords% (SyntaxRenameCheckUnique.target_type advance) 1 (w x R S a b c d X) hx1
   have ht := Derives.impE (.conjR (single_types hZ1 tag advance valid w.castSucc c.castSucc d.castSucc X.castSucc (Fin.last m) hw1 (.conjR hQ))) (.conjI hctx1 htX)
-  have hd : Derives Δ (SyntaxRenameRecursiveSyntax.singleData tag advance w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) x.castSucc X.castSucc) := .conjI hc1 (.conjI hb1 (.conjI (.conjR hQ) hx1))
-  have ha := SyntaxRenameRecursiveSyntax.intro_single tag advance w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) x.castSucc X.castSucc hd
-  have hCases : Derives Δ (SyntaxRenameRecursiveSyntax.cases w.castSucc R.castSucc S.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)) := by
+  have hd : Derives Δ (raised_coords% (SyntaxRenameRecursiveSyntax.singleData tag advance) 1 (w R S a b c d n) (Fin.last m) x.castSucc X.castSucc) := .conjI hc1 (.conjI hb1 (.conjI (.conjR hQ) hx1))
+  have ha := raised_coords% (SyntaxRenameRecursiveSyntax.intro_single tag advance) 1 (w R S a b c d n) (Fin.last m) x.castSucc X.castSucc hd
+  have hCases : Derives Δ (raised_coords% SyntaxRenameRecursiveSyntax.cases 1 (w R S r s a b c d n) (Fin.last m)) := by
     rcases valid with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact .disjR (.disjR (.disjR (.disjL ha)))
     · exact .disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjL ha))))))))
     · exact .disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (ha)))))))))
-  have hout := SyntaxRenameActualGraphs.intro_from_cases hZ1 w.castSucc R.castSucc S.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) hw1 hi1 hr1 hs1 ht hCases
-  have ho := intro_exists w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) hout
+  have hout := raised_coords% (SyntaxRenameActualGraphs.intro_from_cases hZ1) 1 (w R S r s a b c d n) (Fin.last m) hw1 hi1 hr1 hs1 ht hCases
+  have ho := raised_coords% intro_exists 1 (w R S a b c d n) (Fin.last m) hout
   exact of_eq (existsOutput_rename w R S a b c d n Fin.castSucc).symm ho
 
 theorem binary_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
@@ -86,20 +86,20 @@ theorem binary_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kin
     hx => hx1 : SyntaxRenameJudgmentSyntax.renamed_rename, hy => hy1 : SyntaxRenameJudgmentSyntax.renamed_rename]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hb1 : Derives Δ ((Formula.mem x.castSucc n.castSucc).conj (.mem y.castSucc n.castSucc)) := of_eq (by simp only [Formula.raise, Formula.rename]) (under hb Q)
-  have htX := SyntaxRenameJudgment.target_type w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc x.castSucc X.castSucc hx1
-  have htY := SyntaxRenameJudgment.target_type w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc y.castSucc Y.castSucc hy1
+  have htX := raised_coords% SyntaxRenameJudgment.target_type 1 (w R S a b c d x X) hx1
+  have htY := raised_coords% SyntaxRenameJudgment.target_type 1 (w R S a b c d y Y) hy1
   have ht := Derives.impE (.conjR (binary_types hZ1 kind w.castSucc c.castSucc d.castSucc X.castSucc Y.castSucc (Fin.last m) hw1 (.conjR hQ))) (.conjI hctx1 (.conjI htX htY))
-  have hd : Derives Δ (SyntaxRenameRecursiveSyntax.binaryData kind w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) x.castSucc y.castSucc X.castSucc Y.castSucc) := .conjI hc1 (.conjI (.conjL hb1) (.conjI (.conjR hb1) (.conjI (.conjR hQ) (.conjI hx1 hy1))))
-  have ha := SyntaxRenameRecursiveSyntax.intro_binary kind w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) x.castSucc y.castSucc X.castSucc Y.castSucc hd
-  have hCases : Derives Δ (SyntaxRenameRecursiveSyntax.cases w.castSucc R.castSucc S.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)) := by
+  have hd : Derives Δ (raised_coords% (SyntaxRenameRecursiveSyntax.binaryData kind) 1 (w R S a b c d n) (Fin.last m) x.castSucc y.castSucc X.castSucc Y.castSucc) := .conjI hc1 (.conjI (.conjL hb1) (.conjI (.conjR hb1) (.conjI (.conjR hQ) (.conjI hx1 hy1))))
+  have ha := raised_coords% (SyntaxRenameRecursiveSyntax.intro_binary kind) 1 (w R S a b c d n) (Fin.last m) x.castSucc y.castSucc X.castSucc Y.castSucc hd
+  have hCases : Derives Δ (raised_coords% SyntaxRenameRecursiveSyntax.cases 1 (w R S r s a b c d n) (Fin.last m)) := by
     have hk : kind = (0 : Fin 4) ∨ kind = 1 ∨ kind = 2 ∨ kind = 3 := by omega
     rcases hk with rfl | rfl | rfl | rfl
     · exact .disjR (.disjR (.disjR (.disjR (.disjL ha))))
     · exact .disjR (.disjR (.disjR (.disjR (.disjR (.disjL ha)))))
     · exact .disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjL ha))))))
     · exact .disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjL ha)))))))
-  have hout := SyntaxRenameActualGraphs.intro_from_cases hZ1 w.castSucc R.castSucc S.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) hw1 hi1 hr1 hs1 ht hCases
-  have ho := intro_exists w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) hout
+  have hout := raised_coords% (SyntaxRenameActualGraphs.intro_from_cases hZ1) 1 (w R S r s a b c d n) (Fin.last m) hw1 hi1 hr1 hs1 ht hCases
+  have ho := raised_coords% intro_exists 1 (w R S a b c d n) (Fin.last m) hout
   exact of_eq (existsOutput_rename w R S a b c d n Fin.castSucc).symm ho
 
 end PPAC.Migration.Internal.SyntaxRenameLogicalConstruct

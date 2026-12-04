@@ -97,12 +97,8 @@ theorem value_snoc_iff (hM : FirstOrder.Theory.Models M nativeZF)
       (ConstructionProbeHomEvaluation.eval_cons_iff hM hw hJ hGN hFN hId hCons).mpr ⟨v,he,
         (ConstructionMergerWordOperation.prepend_iff hLN hWN hi hg hs hvW).mpr hSnoc⟩⟩
 
-project_model value {m0} (w D L W N G Id T left right out) ↔ Value hM
-  atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
-    Eval ↦ (model_args% ConstructionProbeHomEvaluationSyntax.eval)]
-  using [source_encoding, project_source_rule ForcingSupportSize.mapsTo, initial,
-    ConstructionProbeHomEvaluationSyntax.eval]
+infer_project_model value {m0} (w D L W N G Id T left right out) ↔ Value hM
+  atom_rules [Eval ↦ (model_args% ConstructionProbeHomEvaluationSyntax.eval)]
 
 def pairValue {m0 : Nat} (w D L W N G Id T p out : Fin m0) : Project.Formula 1 m0 :=
   (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0)) (value
@@ -216,7 +212,6 @@ model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨C,L,projection,K,A,W,I,T,B,H,hC,hp,hL,hProjection,hEq,hK,hA,hTable,hFree,hCopy,hW,hI,hT,hWordTable,hWordFree,hB,hH,hLaws⟩
 
 project_model laws {m0} (w D L zero T H) ↔ Laws
-  atom_rules []
   using [closure_rule (ProjectSyntax.freeClosed), object_iff, ConstructionProbeRaw.old,
     ConstructionProbeRaw.cons,
     interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)),

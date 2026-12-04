@@ -74,10 +74,7 @@ private theorem binary_template_graph {m} {Γ : Context m} (P Q : Template 2)
     (hX : Derives Γ (graph P.expr w env X)) (hY : Derives Γ (graph Q.expr w env Y))
     (hI : Derives Γ (binaryCode 2 w X Y I)) :
     Derives Γ (graph (Template.binary 7 P Q).expr w env I) := by
-  let es : Fin 2 → ObjectHorn.Expr 2 := Fin.cases P.expr (fun _ => Q.expr)
-  change Derives Γ (graph (ObjectHorn.Expr.node (.literal 7) (List.ofFn es)) w env I)
-  exact HornExprForest.constructor_graph 2 7 es w I env (SyntaxAtomSyntax.two X Y)
-    (fun i => Fin.cases hX (fun j => Fin.cases hY (fun e => Fin.elim0 e) j) i) hI
+  exact InternalProofTemplates.binary_graph 7 P Q w X Y I env hX hY hI
 
 -- Only the original unary propositional axioms are used here. The single
 -- hole can be any actual internal formula code in the current scope.
@@ -105,10 +102,8 @@ theorem unary_axiom_implication {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
       Derives Δ (formulaCode (r w) (env i) (r z) (env 0)) := by
     intro i
     exact Fin.cases (fun h => False.elim (hNoScope h)) (fun j => Fin.cases (fun _ => hA1) (fun e => Fin.elim0 e) j) i
-  have gL1 : Derives Δ (graph P.expr (r w) env (r L)) :=
-    of_eq (by simp only [graph_rename, ProjectionTraceSyntax.args2_map, env]) (lift gL)
-  have gR1 : Derives Δ (graph Q.expr (r w) env (r R)) :=
-    of_eq (by simp only [graph_rename, ProjectionTraceSyntax.args2_map, env]) (lift gR)
+  carry_facts Δ via lift with [gL ⇒ gL1 normalize [graph_rename, ProjectionTraceSyntax.args2_map, env] ,
+    gR ⇒ gR1 normalize [graph_rename, ProjectionTraceSyntax.args2_map, env]]
   have hp := InternalProofTemplates.template_axiom hZ1 test tag (.binary 7 P Q) hAdmissible hActual
     (r w) (r z) I env (of_eq (omega_rename _ r) (lift hw)) (of_eq (empty_rename _ r) (lift hz))
     (.conjR guards) hn hTypes hs (binary_template_graph P Q (r w) (r L) (r R) I env gL1 gR1 hI)

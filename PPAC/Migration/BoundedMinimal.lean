@@ -15,6 +15,5 @@ theorem minimal_exists {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n �
   move_facts (under · C) with [hf => hf' : closed_rename, he => he' : has_rename]
   have hr := Derives.impE (foundation_instance (Fin.last m) hf')
     (separated_inhabited p (paramsUp ρ) a.castSucc (Fin.last m) hs' he')
-  have hm := minimal_from_regular p (paramsUp ρ) a.castSucc (Fin.last m) hs' hr
-  simpa only [Formula.raise, minimalExists_rename] using hm
+  close_raised [minimalExists_rename] from minimal_from_regular p (paramsUp ρ) a.castSucc (Fin.last m) hs' hr
 end PPAC.Migration.BoundedMinimal

@@ -16,14 +16,9 @@ theorem aligned_execution_iff {m} {Γ : Context m} (w K S H A b C c x X : Fin m)
     exact FreeSubstProgramBinder.execution_subst_bound w K S A b C c x X A (add (eq_symm ha) _)
       (FreeSubstProgramBinder.execution_subst_free w K H A b C c x X S (add hs _) (.hyp (Or.inl rfl)))
 
-theorem read_at_lift_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three universal : Bool)
+source_theorem read_at_lift_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three universal : Bool)
     (w n mode depth P a b c I J R S h x X A C K H D : Fin m)
-    (hw : Derives Γ (omega w))
-    (hi : Derives Γ (OriginalUniformInductionSyntax.allFramesIH three w n))
-    (hf : Derives Γ (OriginalOperationFrameSyntax.frame three w mode depth P a b c I J R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
-    (hc : Derives Γ (SyntaxLogicalSyntax.singleCode (SyntaxLogicalSyntax.quantifierTag universal) w x n))
-    (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
+    ⟪originalQuantifierHistory⟫
     (hd : Derives Γ (successor D depth))
     (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a b a c A C K H)) :
     Derives Γ ((OriginalTransformRowSyntax.run 3 w mode D (OriginalOperationFrameSyntax.parameter three P S) x X).iff

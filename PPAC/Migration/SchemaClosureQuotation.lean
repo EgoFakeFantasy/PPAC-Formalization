@@ -42,10 +42,8 @@ theorem construct {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (count : Nat
     have hw2 := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 X)
     have hn2 := of_eq (SyntaxNumeralSyntax.numeral_rename count (Fin.last m) Fin.castSucc) (under (.conjL hN) X)
     have hs2 := of_eq (successor_rename n.castSucc (Fin.last m) Fin.castSucc) (under (.conjR hN) X)
-    have ha2 : Derives Δ (OriginalTreeQuotationSyntax.tree input w.castSucc.castSucc a.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,OriginalTreeQuotationSyntax.tree_rename]) (under (under ha N) X)
-    have hy2 : Derives Δ (OriginalTreeQuotationSyntax.tree (.node 9 [wrapped count input]) w.castSucc.castSucc y.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise,OriginalTreeQuotationSyntax.tree_rename,wrapped]) (under (under hy N) X)
+    carry_facts Δ via (under · X) with [(under ha N) ⇒ ha2 normalize [Formula.raise,OriginalTreeQuotationSyntax.tree_rename] ,
+      (under hy N) ⇒ hy2 normalize [Formula.raise,OriginalTreeQuotationSyntax.tree_rename,wrapped]]
     have hi := ih hZ2 w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hw2 hn2 ha2 (.conjR hX)
     have hc := OriginalQuotationNodeFields.tree_to_constructor hZ2 9 [wrapped count input] w.castSucc.castSucc y.castSucc.castSucc
       (fun _ => Fin.last (m+1)) hw2 (.conjI (.conjR hX) (.eqRefl w.castSucc.castSucc)) hy2

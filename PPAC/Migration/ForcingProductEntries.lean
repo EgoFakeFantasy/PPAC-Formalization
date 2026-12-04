@@ -38,9 +38,7 @@ theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {t i v w : M.Carrier .set} (hv : Value t i v) (hw : Value t i w) : v = w := by
   obtain ⟨a,b,x,p,y,q,hi,ha,hb,hv⟩ := hv
   obtain ⟨a',b',x',p',y',q',hi',ha',hb',hw⟩ := hw
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hi hi'
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective ha ha'
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hb hb'
+  identify_pair_codes [hi hi', ha ha', hb hb']
   exact ForcingOrderedPairName.unique hM hv hw
 
 theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF)

@@ -123,11 +123,8 @@ private theorem forest_typed {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply SyntaxForestSyntax.eliminate_cons k w.castSucc (fun i => (xs i).castSucc) L.castSucc _ hf1
     have hB : Derives Ξ B := .hyp (Or.inl rfl)
     have lift2 {Q : Formula m} (h : Derives Γ Q) : Derives Ξ Q.raise.raise := under (under h P) B
-    have hw2 : Derives Ξ (omega w.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise, omega_rename]) (lift2 hw)
-    have hc2 : Derives Ξ (SyntaxTermSyntax.contexts w.castSucc.castSucc
-        a.castSucc.castSucc b.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise, SyntaxTermSyntax.contexts_rename]) (lift2 hc)
+    carry_facts Ξ via lift2 with [hw ⇒ hw2 normalize [Formula.raise, omega_rename] ,
+      hc ⇒ hc2 normalize [Formula.raise, SyntaxTermSyntax.contexts_rename]]
     have ht2 (i : Fin (k+1)) : Derives Ξ (SyntaxTermSyntax.term w.castSucc.castSucc
         a.castSucc.castSucc b.castSucc.castSucc (xs i).castSucc.castSucc) := of_eq
       (by simp only [Formula.raise, SyntaxTermSyntax.term_rename]) (lift2 (ht i))
@@ -136,11 +133,10 @@ private theorem forest_typed {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have htail := ih (ZFContext.under (ZFContext.under hZ P) B) w.castSucc.castSucc
       (Fin.last m).castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))
       (fun i => (xs i.succ).castSucc.castSucc) hw2 hn2 hc2 (fun i => ht2 i.succ) (.conjL (.conjR hB))
-    have hout := TypedArgumentListConstruction.cons_list (ZFContext.under (ZFContext.under hZ P) B)
-      w.castSucc.castSucc (Fin.last m).castSucc size.castSucc.castSucc
-      a.castSucc.castSucc b.castSucc.castSucc (xs 0).castSucc.castSucc
-      (Fin.last (m+1)) L.castSucc.castSucc hw2 (ht2 0) htail (.conjR (.conjR hB)) hs2
-    exact of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termList_rename]) hout
+    close_raised [SyntaxMixedImageCodeSyntax.termList_rename] using TypedArgumentListConstruction.cons_list
+      (ZFContext.under (ZFContext.under hZ P) B) w.castSucc.castSucc (Fin.last m).castSucc
+      size.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (xs 0).castSucc.castSucc (Fin.last (m+1))
+      L.castSucc.castSucc hw2 (ht2 0) htail (.conjR (.conjR hB)) hs2
 
 private def freeImages {m} (w a f S : Fin m) : Formula m := .ex
   ((SyntaxIdentityMapSyntax.identityCode w.castSucc f.castSucc (Fin.last m)).conj
@@ -164,8 +160,7 @@ private theorem freeImages_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence 
     (w a f : Fin m) (hw : Derives Γ (omega w))
     (ha : Derives Γ (.mem a w)) (hf : Derives Γ (.mem f w)) :
     Derives Γ (existsFreeImages w a f) := by
-  obtain_object hB : B := SyntaxIdentityMapSyntax.identityCode w.castSucc f.castSucc (Fin.last m)
-    from (SyntaxIdentityCode.exists_code hZ w f hw hf) in Δ : Γ
+  obtain_object hB : B from (SyntaxIdentityCode.exists_code hZ w f hw hf) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hctx : Derives Δ (SyntaxTermSyntax.contexts w.castSucc a.castSucc f.castSucc) :=
     .conjI (under ha B) (under hf B)
@@ -309,8 +304,7 @@ private theorem assemble {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (existsCompiledFor φ w a x y) := by
   have hi : Derives Γ (SyntaxMixedFormulaOutputSyntax.input w U V t f a f N) :=
     .conjI (.conjR hN) (.conjI htU (freeImages_typed w a f V hV))
-  let B := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc U.castSucc V.castSucc
-    t.castSucc f.castSucc a.castSucc f.castSucc N.castSucc (Fin.last m)
+  let B := raised_coords% SyntaxMixedFormulaJudgmentSyntax.substituted 1 (w U V t f a f N) (Fin.last m)
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B)
     (SyntaxMixedFormulaOutputInduction.actual_exists hZ w U V t f a f N h.hw hi)
@@ -412,8 +406,7 @@ theorem totalFor {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hx : Derives Γ (SyntaxTermSyntax.term w a z x))
     (hy : Derives Γ (SyntaxTermSyntax.term w a z y)) :
     Derives Γ (existsCompiledFor φ w a x y) := by
-  obtain_object hB : B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last m))
-    from (SyntaxNumerals.exists_numeral hZ 2 w hw) in Δ : Γ
+  obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ 2 w hw) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   let C := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
     (SyntaxNumeralSyntax.numeral (n+2) (Fin.last (m+1)))
@@ -421,24 +414,19 @@ theorem totalFor {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   apply Derives.exE (p := C) (SyntaxNumerals.exists_numeral (ZFContext.under hZ B) (n+2) w.castSucc hw1)
   have hC : Derives Ξ C := .hyp (Or.inl rfl)
   have lift2 {Q : Formula m} (h : Derives Γ Q) : Derives Ξ Q.raise.raise := under (under h B) C
-  have hw2 : Derives Ξ (omega w.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, omega_rename]) (lift2 hw)
-  have hz2 : Derives Ξ (empty z.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, empty_rename]) (lift2 hz)
-  have hx2 : Derives Ξ (SyntaxTermSyntax.term w.castSucc.castSucc a.castSucc.castSucc z.castSucc.castSucc x.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxTermSyntax.term_rename]) (lift2 hx)
-  have hy2 : Derives Ξ (SyntaxTermSyntax.term w.castSucc.castSucc a.castSucc.castSucc z.castSucc.castSucc y.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxTermSyntax.term_rename]) (lift2 hy)
+  carry_facts Ξ via lift2 with [hw ⇒ hw2 normalize [Formula.raise, omega_rename] ,
+    hz ⇒ hz2 normalize [Formula.raise, empty_rename] ,
+    hx ⇒ hx2 normalize [Formula.raise, SyntaxTermSyntax.term_rename] ,
+    hy ⇒ hy2 normalize [Formula.raise, SyntaxTermSyntax.term_rename]]
   have hc : Derives Ξ (SyntaxTermSyntax.contexts w.castSucc.castSucc a.castSucc.castSucc (Fin.last (m+1))) :=
     .conjI (.conjL (.conjL hx2)) (.conjL hC)
   have ht2 := of_eq (SyntaxNumeralSyntax.numeral_rename 2 (Fin.last m) Fin.castSucc) (under (.conjR hB) C)
   have h : Inputs n (m+2) Ξ w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
       a.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc :=
     ⟨hw2, ht2, .conjR hC, closed_term_target _ _ _ _ _ hz2 hc hx2, closed_term_target _ _ _ _ _ hz2 hc hy2⟩
-  have ho := with_template (ZFContext.under (ZFContext.under hZ B) C) φ
+  close_raised [existsCompiledFor_rename] using with_template (ZFContext.under (ZFContext.under hZ B) C) φ
     w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc
     x.castSucc.castSucc y.castSucc.castSucc h
-  exact of_eq (by simp only [Formula.raise, existsCompiledFor_rename]) ho
 
 theorem intro_compiled {n m} {Γ : Context m} (equality : Bool) (R : Source.Formula (n+2))
     (w a x y q t f N U V : Fin m)
@@ -526,8 +514,7 @@ private theorem freeImages_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence 
   apply Derives.exE (p := C) hT1
   have hC : Derives Ξ C := .hyp (Or.inl rfl)
   have hZ2 := ZFContext.under (ZFContext.under hZ B) C
-  have hw2 : Derives Ξ (omega w.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw B) C)
+  carry_facts Ξ via (under · C) with [(under hw B) ⇒ hw2 normalize [Formula.raise, omega_rename]]
   have hId := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w.castSucc f.castSucc (Fin.last m) Fin.castSucc)
     (under (.conjL hB) C)
   have hConv := of_eq (IndexTermImageCodeSyntax.converted_rename false w.castSucc (Fin.last m) S.castSucc

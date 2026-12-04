@@ -99,8 +99,7 @@ def atStage {m : Nat} (J Domains i x : Fin m) : Project.Formula 1 m :=
   (.conj (.mem (.bound i) (.bound J)) (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
   (Domains).succ (i).succ (0 : Fin (m+1)))) (.mem (.bound (x).succ) (.bound (0 : Fin (m+1)))))))
 
-certify_project_model atStage {m} (J Domains i x) ↔ At
-  using [source_encoding, source_edge]
+infer_project_contract atStage {m} (J Domains i x) ↔ At
 
 def transition {m : Nat} (J Domains F i j x y : Fin m) : Project.Formula 1 m :=
   (.conj (atStage J Domains i x) (.conj (atStage J Domains j y) (.existsE (.conj (ProjectSyntax.encode id

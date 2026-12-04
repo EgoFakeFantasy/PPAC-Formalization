@@ -14,8 +14,7 @@ theorem no_predecessor_at_empty {m} {Γ : Context m} (w z : Fin m) (hz : Derives
   let Ξ := Context.add T (Context.image Formula.raise (Context.add P Γ))
   have hp : Derives (Context.add P Γ) (.ex T) := .hyp (Or.inl rfl)
   apply Derives.exE (p := T) hp
-  have hzT : Derives Ξ (empty z.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using under (add hz P) T
+  carry_facts Ξ via (under · T) with [(add hz P) ⇒ hzT normalize [Formula.raise, empty_rename]]
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
   exact .impE (empty_at z.castSucc (Fin.last m) hzT) (InsertLogic.new_member z.castSucc (Fin.last m) (Fin.last m) (.conjR hT))
 
@@ -42,12 +41,9 @@ theorem operation_successor {n m} {Γ : Context m} (hA : SequenceContext.Evidenc
     have hwW : Derives Ξ (omega w.castSucc.castSucc) := by
       simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two (add hw P) W
     have hrW : Derives Ξ (.mem r.castSucc.castSucc w.castSucc.castSucc) := OrderedPairElimination.under_two (add hr P) W
-    have hsW : Derives Ξ (successor s.castSucc.castSucc r.castSucc.castSucc) := by
-      simpa only [Formula.raise, successor_rename] using OrderedPairElimination.under_two (add hs P) W
-    have hfW : Derives Ξ (functionOn h.castSucc.castSucc s.castSucc.castSucc) := by
-      simpa only [Formula.raise, functionOn_rename] using OrderedPairElimination.under_two (add hf P) W
-    have huW : Derives Ξ (edge h.castSucc.castSucc r.castSucc.castSucc u.castSucc.castSucc) := by
-      simpa only [Formula.raise, edge_rename] using OrderedPairElimination.under_two (add hu P) W
+    carry_facts Ξ via (OrderedPairElimination.under_two · W) with [(add hs P) ⇒ hsW normalize [Formula.raise, successor_rename],
+      (add hf P) ⇒ hfW normalize [Formula.raise, functionOn_rename],
+      (add hu P) ⇒ huW normalize [Formula.raise, edge_rename]]
     have hW : Derives Ξ W := .hyp (Or.inl rfl)
     have ht := OmegaStructureAlgebra.element_transitive_at w.castSucc.castSucc r.castSucc.castSucc
       (OmegaStructureInduction.elements_transitive w.castSucc.castSucc hsepW hwW) hrW
@@ -70,8 +66,7 @@ theorem recursor_zero {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n →
   let Ξ := Context.add H (Context.image Formula.raise Γ)
   change Derives Γ (.ex H) at hh
   apply Derives.exE (p := H) hh
-  have hzH : Derives Ξ (empty z.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using under hz H
+  carry_facts Ξ via (under · H) with [hz ⇒ hzH normalize [Formula.raise, empty_rename]]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
   have hop : Derives Ξ (operation p (paramsUp ρ) w.castSucc a.castSucc z.castSucc (Fin.last m) y.castSucc) := by
     simpa only [extend_up, matrix_operator] using Derives.conjR hH
@@ -82,8 +77,7 @@ theorem evaluation_zero {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n �
   let Y := witness p ρ w a z y
   let Ξ := Context.add Y (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_evaluation p ρ w a z y _ hy
-  have hzY : Derives Ξ (empty z.castSucc.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using OrderedPairElimination.under_two hz Y
+  carry_facts Ξ via (OrderedPairElimination.under_two · Y) with [hz ⇒ hzY normalize [Formula.raise, empty_rename]]
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   exact recursor_zero p (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc z.castSucc.castSucc
     (Fin.last m).castSucc (Fin.last (m+1)) y.castSucc.castSucc hzY (.conjL (.conjL hY)) (.conjR (.conjL hY)) (.conjR hY)

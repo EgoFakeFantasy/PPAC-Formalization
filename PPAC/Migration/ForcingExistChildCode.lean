@@ -112,13 +112,9 @@ private theorem keeps_head {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     w.castSucc R3.castSucc I.castSucc G.castSucc D.castSucc a.castSucc f.castSucc B.castSucc f.castSucc
     A.castSucc C.castSucc t.castSucc K.castSucc H.castSucc z.castSucc (Fin.last m) hl1 hw1 hz1
 
-private theorem assemble {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private source_theorem assemble {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a A B C f j N z t F R2 R3 I G D K H L S: Fin m) (h : Inputs Γ w a A B C f N)
-    (h0 : Derives Γ (SyntaxMixedImageHead.head w C f z t))
-    (h1 : Derives Γ (SyntaxVariableTableSyntax.shifted true w a A f F))
-    (h2 : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w A B R2))
-    (h3 : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w B C R3))
-    (h4 : Derives Γ (SyntaxIdentityMapSyntax.identityMap w f I))
+    ⟪forcingChildShiftTables⟫
     (h5 : Derives Γ (SyntaxTermImagePushSyntax.pushed w R2 I A f B f F a G))
     (h6 : Derives Γ (ForcingConditionRebind.mapped w j t f B D))
     (h7 : Derives Γ (SyntaxMixedImageLiftSyntax.lifted w R3 I G D a f B f A C t K H))
@@ -129,8 +125,7 @@ private theorem assemble {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (.conjI (SyntaxMixedImageCodeFields.term_list w K A C f L h8) (SyntaxMixedImageCodeFields.term_list w H f C f S h9))
   have hk := keeps_head hZ w a A B C f R3 I G D t K H z h.hw (.conjL h0) h7
   have hflow := condition_flow hZ w a A B C f R3 I G D t K H j h7 h6
-  obtain_object hT : T := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc L.castSucc S.castSucc A.castSucc f.castSucc C.castSucc f.castSucc N.castSucc (Fin.last m)
-    from (SyntaxMixedFormulaOutputInduction.actual_exists hZ w L S A f C f N h.hw hi) in Δ : Γ
+  obtain_object hT : T from (SyntaxMixedFormulaOutputInduction.actual_exists hZ w L S A f C f N h.hw hi) in Δ : Γ
   move_facts (under · T) with [h0 => h01 : SyntaxMixedImageHead.head_rename,
     h1 => h11 : SyntaxVariableTableSyntax.shifted_rename, h2 => h21 : SyntaxFreeShiftSyntax.shiftMap_rename,
     h3 => h31 : SyntaxFreeShiftSyntax.shiftMap_rename, h4 => h41 : SyntaxIdentityMapSyntax.identityMap_rename,
@@ -138,30 +133,25 @@ private theorem assemble {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     h7 => h71 : SyntaxMixedImageLiftSyntax.lifted_rename, h8 => h81 : SyntaxMixedImageCodeSyntax.encoded_rename,
     h9 => h91 : SyntaxMixedImageCodeSyntax.encoded_rename, hk => hk1, hflow => hflow1]
   let v : Fin 12 → Fin (m+1) := Fin.cases z.castSucc (Fin.cases t.castSucc (Fin.cases F.castSucc (Fin.cases R2.castSucc (Fin.cases R3.castSucc (Fin.cases I.castSucc (Fin.cases G.castSucc (Fin.cases D.castSucc (Fin.cases K.castSucc (Fin.cases H.castSucc (Fin.cases L.castSucc (Fin.cases S.castSucc (fun i => Fin.elim0 i))))))))))))
-  have hd : Derives Δ (data w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc (Fin.last m) v) := .conjI h01 (.conjI h11 (.conjI h21 (.conjI h31 (.conjI h41 (.conjI h51 (.conjI h61 (.conjI h71 (.conjI h81 (.conjI h91 (.conjI hT (.conjI hk1 hflow1)))))))))))
-  have hc : Derives Δ (compiled w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc (Fin.last m)) := by
+  have hd : Derives Δ (raised_coords% data 1 (w a A B C f j N) (Fin.last m) v) := .conjI h01 (.conjI h11 (.conjI h21 (.conjI h31 (.conjI h41 (.conjI h51 (.conjI h61 (.conjI h71 (.conjI h81 (.conjI h91 (.conjI hT (.conjI hk1 hflow1)))))))))))
+  have hc : Derives Δ (raised_coords% compiled 1 (w a A B C f j N) (Fin.last m)) := by
     apply HornBinderRules.intro_many 12 _ v
     exact of_eq (by simp only [body, data_rename, assign_old, assign_slot]) hd
-  have ho : Derives Δ (existsCompiled w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc) := by
+  have ho : Derives Δ (raised_coords% existsCompiled 1 (w a A B C f j N)) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, compiled_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc
   exact of_eq (existsCompiled_rename w a A B C f j N Fin.castSucc).symm ho
 
-private theorem stage9 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private source_theorem stage9 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a A B C f j N z t F R2 R3 I G D K H L: Fin m) (h : Inputs Γ w a A B C f N)
-    (h0 : Derives Γ (SyntaxMixedImageHead.head w C f z t))
-    (h1 : Derives Γ (SyntaxVariableTableSyntax.shifted true w a A f F))
-    (h2 : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w A B R2))
-    (h3 : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w B C R3))
-    (h4 : Derives Γ (SyntaxIdentityMapSyntax.identityMap w f I))
+    ⟪forcingChildShiftTables⟫
     (h5 : Derives Γ (SyntaxTermImagePushSyntax.pushed w R2 I A f B f F a G))
     (h6 : Derives Γ (ForcingConditionRebind.mapped w j t f B D))
     (h7 : Derives Γ (SyntaxMixedImageLiftSyntax.lifted w R3 I G D a f B f A C t K H))
     (h8 : Derives Γ (SyntaxMixedImageCodeSyntax.encoded w K A C f L))
     : Derives Γ (existsCompiled w a A B C f j N) := by
   have he := SyntaxMixedImageCodeExistence.exists_code hZ w H f C f h.hw (.conjR (SyntaxMixedImageLiftFields.target_maps w R3 I G D a f B f A C t K H h7))
-  obtain_object hT : T := SyntaxMixedImageCodeSyntax.encoded w.castSucc H.castSucc f.castSucc C.castSucc f.castSucc (Fin.last m)
-    from he in Δ : Γ
+  obtain_object hT : T from he in Δ : Γ
   move_facts (under · T) with [h0 => h01 : SyntaxMixedImageHead.head_rename,
     h1 => h11 : SyntaxVariableTableSyntax.shifted_rename, h2 => h21 : SyntaxFreeShiftSyntax.shiftMap_rename,
     h3 => h31 : SyntaxFreeShiftSyntax.shiftMap_rename, h4 => h41 : SyntaxIdentityMapSyntax.identityMap_rename,
@@ -170,20 +160,15 @@ private theorem stage9 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have ho := assemble (ZFContext.under hZ T) w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc z.castSucc t.castSucc F.castSucc R2.castSucc R3.castSucc I.castSucc G.castSucc D.castSucc K.castSucc H.castSucc L.castSucc (Fin.last m) (underInputs h T) h01 h11 h21 h31 h41 h51 h61 h71 h81 hT
   exact of_eq (existsCompiled_rename w a A B C f j N Fin.castSucc).symm ho
 
-private theorem stage8 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private source_theorem stage8 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a A B C f j N z t F R2 R3 I G D K H: Fin m) (h : Inputs Γ w a A B C f N)
-    (h0 : Derives Γ (SyntaxMixedImageHead.head w C f z t))
-    (h1 : Derives Γ (SyntaxVariableTableSyntax.shifted true w a A f F))
-    (h2 : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w A B R2))
-    (h3 : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w B C R3))
-    (h4 : Derives Γ (SyntaxIdentityMapSyntax.identityMap w f I))
+    ⟪forcingChildShiftTables⟫
     (h5 : Derives Γ (SyntaxTermImagePushSyntax.pushed w R2 I A f B f F a G))
     (h6 : Derives Γ (ForcingConditionRebind.mapped w j t f B D))
     (h7 : Derives Γ (SyntaxMixedImageLiftSyntax.lifted w R3 I G D a f B f A C t K H))
     : Derives Γ (existsCompiled w a A B C f j N) := by
   have he := SyntaxMixedImageCodeExistence.exists_code hZ w K A C f h.hw (.conjL (SyntaxMixedImageLiftFields.target_maps w R3 I G D a f B f A C t K H h7))
-  obtain_object hT : T := SyntaxMixedImageCodeSyntax.encoded w.castSucc K.castSucc A.castSucc C.castSucc f.castSucc (Fin.last m)
-    from he in Δ : Γ
+  obtain_object hT : T from he in Δ : Γ
   move_facts (under · T) with [h0 => h01 : SyntaxMixedImageHead.head_rename,
     h1 => h11 : SyntaxVariableTableSyntax.shifted_rename, h2 => h21 : SyntaxFreeShiftSyntax.shiftMap_rename,
     h3 => h31 : SyntaxFreeShiftSyntax.shiftMap_rename, h4 => h41 : SyntaxIdentityMapSyntax.identityMap_rename,
@@ -192,18 +177,14 @@ private theorem stage8 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have ho := stage9 (ZFContext.under hZ T) w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc z.castSucc t.castSucc F.castSucc R2.castSucc R3.castSucc I.castSucc G.castSucc D.castSucc K.castSucc H.castSucc (Fin.last m) (underInputs h T) h01 h11 h21 h31 h41 h51 h61 h71 hT
   exact of_eq (existsCompiled_rename w a A B C f j N Fin.castSucc).symm ho
 
-private theorem stage7 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private source_theorem stage7 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a A B C f j N z t F R2 R3 I G D: Fin m) (h : Inputs Γ w a A B C f N)
-    (h0 : Derives Γ (SyntaxMixedImageHead.head w C f z t))
-    (h1 : Derives Γ (SyntaxVariableTableSyntax.shifted true w a A f F))
-    (h2 : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w A B R2))
-    (h3 : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w B C R3))
-    (h4 : Derives Γ (SyntaxIdentityMapSyntax.identityMap w f I))
+    ⟪forcingChildShiftTables⟫
     (h5 : Derives Γ (SyntaxTermImagePushSyntax.pushed w R2 I A f B f F a G))
     (h6 : Derives Γ (ForcingConditionRebind.mapped w j t f B D))
     : Derives Γ (existsCompiled w a A B C f j N) := by
   have he := SyntaxMixedImageLiftExistence.exists_pair hZ w R3 I G D a f B f A C t h.hw (.conjI (.conjL (.conjR (.conjR h5))) (.conjL h6)) (.conjI (.conjL (.conjR h3)) (.conjL h4)) (.conjR (.conjR h0)) h.hA
-  obtain_objects 2, hT : T := SyntaxMixedImageLiftSyntax.lifted (old 2 w) (old 2 R3) (old 2 I) (old 2 G) (old 2 D) (old 2 a) (old 2 f) (old 2 B) (old 2 f) (old 2 A) (old 2 C) (old 2 t) (slot 2 0) (slot 2 1)
+  obtain_objects 2, hT : T := mapped_coords% SyntaxMixedImageLiftSyntax.lifted [old 2] (w R3 I G D a f B f A C t) (slot 2 0) (slot 2 1)
     from he in Δ : Γ
   move_facts (HornBinderRules.under_body 2 · T) with [h0 => h01 : SyntaxMixedImageHead.head_rename,
     h1 => h11 : SyntaxVariableTableSyntax.shifted_rename, h2 => h21 : SyntaxFreeShiftSyntax.shiftMap_rename,
@@ -212,18 +193,13 @@ private theorem stage7 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have ho := stage8 (HornBinderRules.zf_body 2 hZ T) (old 2 w) (old 2 a) (old 2 A) (old 2 B) (old 2 C) (old 2 f) (old 2 j) (old 2 N) (old 2 z) (old 2 t) (old 2 F) (old 2 R2) (old 2 R3) (old 2 I) (old 2 G) (old 2 D) (slot 2 0) (slot 2 1) (underInputs2 h T) h01 h11 h21 h31 h41 h51 h61 hT
   exact of_eq (existsCompiled_rename w a A B C f j N (old 2)).symm ho
 
-private theorem stage6 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private source_theorem stage6 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a A B C f j N z t F R2 R3 I G: Fin m) (h : Inputs Γ w a A B C f N)
-    (h0 : Derives Γ (SyntaxMixedImageHead.head w C f z t))
-    (h1 : Derives Γ (SyntaxVariableTableSyntax.shifted true w a A f F))
-    (h2 : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w A B R2))
-    (h3 : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w B C R3))
-    (h4 : Derives Γ (SyntaxIdentityMapSyntax.identityMap w f I))
+    ⟪forcingChildShiftTables⟫
     (h5 : Derives Γ (SyntaxTermImagePushSyntax.pushed w R2 I A f B f F a G))
     : Derives Γ (existsCompiled w a A B C f j N) := by
   have he := ForcingConditionRebind.selected_map_exists hZ w j t f B h.hw (context_B hZ h) (SyntaxMixedImageHead.term_at_zero hZ w A B f z t h.hw (.conjL (context_A h)) (.conjR (context_A h)) h.hB (.conjL h0) (.conjL (.conjR h0)))
-  obtain_object hT : T := ForcingConditionRebind.mapped w.castSucc j.castSucc t.castSucc f.castSucc B.castSucc (Fin.last m)
-    from he in Δ : Γ
+  obtain_object hT : T from he in Δ : Γ
   move_facts (under · T) with [h0 => h01 : SyntaxMixedImageHead.head_rename,
     h1 => h11 : SyntaxVariableTableSyntax.shifted_rename, h2 => h21 : SyntaxFreeShiftSyntax.shiftMap_rename,
     h3 => h31 : SyntaxFreeShiftSyntax.shiftMap_rename, h4 => h41 : SyntaxIdentityMapSyntax.identityMap_rename,
@@ -231,17 +207,12 @@ private theorem stage6 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have ho := stage7 (ZFContext.under hZ T) w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc z.castSucc t.castSucc F.castSucc R2.castSucc R3.castSucc I.castSucc G.castSucc (Fin.last m) (underInputs h T) h01 h11 h21 h31 h41 h51 hT
   exact of_eq (existsCompiled_rename w a A B C f j N Fin.castSucc).symm ho
 
-private theorem stage5 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private source_theorem stage5 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a A B C f j N z t F R2 R3 I: Fin m) (h : Inputs Γ w a A B C f N)
-    (h0 : Derives Γ (SyntaxMixedImageHead.head w C f z t))
-    (h1 : Derives Γ (SyntaxVariableTableSyntax.shifted true w a A f F))
-    (h2 : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w A B R2))
-    (h3 : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w B C R3))
-    (h4 : Derives Γ (SyntaxIdentityMapSyntax.identityMap w f I))
+    ⟪forcingChildShiftTables⟫
     : Derives Γ (existsCompiled w a A B C f j N) := by
   have he := SyntaxTermImagePushGraph.exists_push hZ w R2 I A f B f F a h.hw (SyntaxVariableTableUnique.shifted_type true w a A f F h1) (.conjI (.conjL (.conjR h2)) (.conjL h4))
-  obtain_object hT : T := SyntaxTermImagePushSyntax.pushed w.castSucc R2.castSucc I.castSucc A.castSucc f.castSucc B.castSucc f.castSucc F.castSucc a.castSucc (Fin.last m)
-    from he in Δ : Γ
+  obtain_object hT : T from he in Δ : Γ
   move_facts (under · T) with [h0 => h01 : SyntaxMixedImageHead.head_rename,
     h1 => h11 : SyntaxVariableTableSyntax.shifted_rename, h2 => h21 : SyntaxFreeShiftSyntax.shiftMap_rename,
     h3 => h31 : SyntaxFreeShiftSyntax.shiftMap_rename, h4 => h41 : SyntaxIdentityMapSyntax.identityMap_rename]
@@ -256,7 +227,7 @@ private theorem stage4 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (h3 : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w B C R3))
     : Derives Γ (existsCompiled w a A B C f j N) := by
   have he := SyntaxIdentityGraph.exists_map hZ w f (.conjR (context_A h))
-  obtain_object hT : T := SyntaxIdentityMapSyntax.identityMap w.castSucc f.castSucc (Fin.last m) from he in Δ : Γ
+  obtain_object hT : T from he in Δ : Γ
   move_facts (under · T) with [h0 => h01 : SyntaxMixedImageHead.head_rename,
     h1 => h11 : SyntaxVariableTableSyntax.shifted_rename, h2 => h21 : SyntaxFreeShiftSyntax.shiftMap_rename,
     h3 => h31 : SyntaxFreeShiftSyntax.shiftMap_rename]
@@ -270,7 +241,7 @@ private theorem stage3 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (h2 : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w A B R2))
     : Derives Γ (existsCompiled w a A B C f j N) := by
   have he := SyntaxFreeShiftGraph.exists_map hZ w B C h.hw (natural_B hZ h) h.hC
-  obtain_object hT : T := SyntaxFreeShiftSyntax.shiftMap w.castSucc B.castSucc C.castSucc (Fin.last m) from he in Δ : Γ
+  obtain_object hT : T from he in Δ : Γ
   move_facts (under · T) with [h0 => h01 : SyntaxMixedImageHead.head_rename,
     h1 => h11 : SyntaxVariableTableSyntax.shifted_rename, h2 => h21 : SyntaxFreeShiftSyntax.shiftMap_rename]
   have ho := stage4 (ZFContext.under hZ T) w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc z.castSucc t.castSucc F.castSucc R2.castSucc (Fin.last m) (underInputs h T) h01 h11 h21 hT
@@ -282,7 +253,7 @@ private theorem stage2 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (h1 : Derives Γ (SyntaxVariableTableSyntax.shifted true w a A f F))
     : Derives Γ (existsCompiled w a A B C f j N) := by
   have he := SyntaxFreeShiftGraph.exists_map hZ w A B h.hw (.conjL (context_A h)) h.hB
-  obtain_object hT : T := SyntaxFreeShiftSyntax.shiftMap w.castSucc A.castSucc B.castSucc (Fin.last m) from he in Δ : Γ
+  obtain_object hT : T from he in Δ : Γ
   have h01 := of_eq (SyntaxMixedImageHead.head_rename w C f z t Fin.castSucc) (under h0 T)
   have h11 := of_eq (SyntaxVariableTableSyntax.shifted_rename true w a A f F Fin.castSucc) (under h1 T)
   have ho := stage3 (ZFContext.under hZ T) w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc z.castSucc t.castSucc F.castSucc (Fin.last m) (underInputs h T) h01 h11 hT
@@ -293,8 +264,7 @@ private theorem stage1 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (h0 : Derives Γ (SyntaxMixedImageHead.head w C f z t))
     : Derives Γ (existsCompiled w a A B C f j N) := by
   have he := SyntaxVariableTableExistence.shifted_exists hZ true w a A f h.hw (context_A h) h.ha h.hA
-  obtain_object hT : T := SyntaxVariableTableSyntax.shifted true w.castSucc a.castSucc A.castSucc f.castSucc (Fin.last m)
-    from he in Δ : Γ
+  obtain_object hT : T from he in Δ : Γ
   have h01 := of_eq (SyntaxMixedImageHead.head_rename w C f z t Fin.castSucc) (under h0 T)
   have ho := stage2 (ZFContext.under hZ T) w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc z.castSucc t.castSucc (Fin.last m) (underInputs h T) h01 hT
   exact of_eq (existsCompiled_rename w a A B C f j N Fin.castSucc).symm ho

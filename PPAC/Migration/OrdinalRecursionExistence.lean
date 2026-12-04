@@ -24,10 +24,8 @@ theorem predecessors_from_below {n m} {Γ : Context m} (p : Formula (n+3)) (ρ :
     (hb : Derives Γ (SetInductionSyntax.below (existenceMatrix p) ρ a)) : Derives Γ (predecessors p ρ a) := by
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
-  have ha' : Derives Δ (ordinal a.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using Derives.rename Fin.castSucc ha
-  have hb' : Derives Δ (SetInductionSyntax.below (existenceMatrix p) (paramsUp ρ) a.castSucc) := by
-    simpa only [Formula.raise, SetInductionSyntax.below_rename] using Derives.rename Fin.castSucc hb
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [ha ⇒ ha' normalize [Formula.raise, ordinal_rename],
+    hb ⇒ hb' : (SetInductionSyntax.below (existenceMatrix p) (paramsUp ρ) a.castSucc) by_simp [Formula.raise, SetInductionSyntax.below_rename]]
   assume_object M : Formula.mem (Fin.last m) a.castSucc in_context Ξ := Δ with_fact hx
   have hpoint : Derives Ξ ((ordinal (Fin.last m)).imp (recursorExists p (paramsUp ρ) (Fin.last m))) := by
     simpa only [existence_pred, existsAt] using Derives.impE

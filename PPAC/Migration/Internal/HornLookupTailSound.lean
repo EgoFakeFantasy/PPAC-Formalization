@@ -12,19 +12,18 @@ theorem matrix_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n 
     Derives Γ (LookupTableExecutionSyntax.executed w n i y) := by
   have hc := StructuralConsCore.exists_cons hZ w (env 0) (env 1) hw
     (HornExprSyntax.environmentNat_at w env hn 0) (HornExprSyntax.environmentNat_at w env hn 1)
-  obtain_object N := (Formula.mem (Fin.last m) w.castSucc).conj (StructuralListSyntax.consCode w.castSucc (env 0).castSucc (env 1).castSucc (Fin.last m))
-    from hc in Δ : Γ
+  obtain_object N from hc in Δ : Γ
   have hZ1 := ZFContext.under hZ N
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw N)
   have hx := InsertExistence.exists_insert (env 2).castSucc (env 2).castSucc (ZFContext.arithmetic hZ1).base.pairing (ZFContext.arithmetic hZ1).base.union
-  obtain_object S := successor (Fin.last (m+1)) (env 2).castSucc.castSucc from hx in Ξ : Δ
+  obtain_object S from hx in Ξ : Δ
   have hZ2 := ZFContext.under hZ1 S
   have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 S)
   have hn2 : Derives Ξ (HornExprSyntax.environmentNat 4 w.castSucc.castSucc (fun j => (env j).castSucc.castSucc)) := of_eq
     (by simp only [Formula.raise, HornExprSyntax.environmentNat_rename]) (under (under hn N) S)
   have hm2 : Derives Ξ (HornRuleSyntax.matrix lookupTail w.castSucc.castSucc r.castSucc.castSucc R.castSucc.castSucc (fun j => (env j).castSucc.castSucc)) := of_eq
     (by simp only [Formula.raise, HornRuleSyntax.matrix_rename]) (under (under hm N) S)
-  have hr2 : Derives Ξ (row w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc y.castSucc.castSucc r.castSucc.castSucc) := of_eq
+  have hr2 : Derives Ξ (raised_coords% row 2 (w n i y r)) := of_eq
     (by simp only [Formula.raise, row_rename]) (under (under hr N) S)
   have he2 : Derives Ξ (earlier w.castSucc.castSucc R.castSucc.castSucc n.castSucc.castSucc) := of_eq
     (by simp only [Formula.raise, earlier_rename]) (under (under he N) S)
@@ -50,10 +49,9 @@ theorem matrix_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n 
   have hChild := earlier_at _ _ _ _ _ _ _ he3 (HornExprSyntax.environmentNat_at _ _ hn3 1) hTail (.conjL hK) (.conjR hK)
   have hChild1 := execution_value_subst _ _ _ _ _ (eq_symm hy3) hChild
   have hyW := mem_subst (eq_symm hy3) (HornExprSyntax.environmentNat_at _ _ hn3 3)
-  have ho := HornLookupExecution.successor hZ3 _ _ _ _ _ _ _ hw3
+  close_raised [LookupTableExecutionSyntax.executed_rename] using HornLookupExecution.successor hZ3 _ _ _ _ _ _ _ hw3
     (HornExprSyntax.environmentNat_at _ _ hn3 0) (HornExprSyntax.environmentNat_at _ _ hn3 1)
     (HornExprSyntax.environmentNat_at _ _ hn3 2) hyW hC3 hs3 hChild1
-  exact of_eq (by simp only [Formula.raise, LookupTableExecutionSyntax.executed_rename]) ho
 
 theorem application_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y r R : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (row w n i y r)) (he : Derives Γ (earlier w R n))

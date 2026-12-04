@@ -145,10 +145,7 @@ theorem adjacent_gap (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨c,hca,hbbc⟩ := (ZF.ordinalAddition_two_iff hZF I ⟨one,hd.2.2.2.1,hd.2.2.2.2.1⟩).mp
     (double_successor hM hw hd hAa hba haaaa hbb)
   have hC := add_range hM hw hAaaa hd.1 (succ_add hM hd.2.2.2.1 hca)
-  obtain ⟨q2,hq2c⟩ := KuratowskiZF.exists_code hM aa p2
-  obtain ⟨q4,hq4c⟩ := KuratowskiZF.exists_code hM aaaa p4
-  obtain ⟨r2,hr2c⟩ := KuratowskiZF.exists_code hM bb p4
-  obtain ⟨t,htc⟩ := KuratowskiZF.exists_code hM c p4
+  obtain_pair_codes hM [q2 hq2c := aa p2, q4 hq4c := aaaa p4, r2 hr2c := bb p4, t htc := c p4]
   have hq2 : Coordinates w q2 aa p2 := ⟨hAa,hr.2.1,hr.2.2.1,hq2c⟩
   have hq4 : Coordinates w q4 aaaa p4 := ⟨hAaaa,hc.2.1,hc.2.2.1,hq4c⟩
   have hr2 : Coordinates w r2 bb p4 := ⟨hBb,hc.2.1,hc.2.2.1,hr2c⟩

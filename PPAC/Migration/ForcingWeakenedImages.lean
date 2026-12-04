@@ -67,16 +67,15 @@ private theorem at_operations {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (produced w a b c d D R S) := by
   have hm : Derives Γ (SyntaxIndexMapSyntax.maps w I J c d c D) :=
     .conjI (.conjR (.conjL (.conjR (.conjR hp)))) (.conjR (.conjR (.conjR (.conjR hp))))
-  let E := ForcingReindexedImages.data (old 6 w) (old 6 a) (old 6 b) (old 6 c) (old 6 d) (old 6 c) (old 6 D)
-    (old 6 R) (old 6 S) (old 6 I) (old 6 J) (slot 6)
+  let E := mapped_coords% ForcingReindexedImages.data [old 6] (w a b c d c D R S I J) (slot 6)
   let Δ := Context.add E (raisedContext 6 Γ)
   apply HornBinderRules.eliminate_many 6 E _
     (ForcingReindexedImages.produce hZ w a b c d c D R S I J (.conjL hi) hm (.conjR (.conjR hi)))
   move_facts (HornBinderRules.under_body 6 · E) with [hi => hi6 : input_rename, hp => hp6 : operations_rename]
   let v : Fin 10 → Fin (m+6) := Fin.cases (old 6 Ib) (Fin.cases (old 6 Jb) (Fin.cases (old 6 I) (Fin.cases (old 6 J) (slot 6))))
-  have hd : Derives Δ (data (old 6 w) (old 6 a) (old 6 b) (old 6 c) (old 6 d) (old 6 D) (old 6 R) (old 6 S) v) :=
+  have hd : Derives Δ (mapped_coords% data [old 6] (w a b c d D R S) v) :=
     .conjI hi6 (.conjI hp6 (.hyp (Or.inl rfl)))
-  have ho : Derives Δ (produced (old 6 w) (old 6 a) (old 6 b) (old 6 c) (old 6 d) (old 6 D) (old 6 R) (old 6 S)) := by
+  have ho : Derives Δ (mapped_coords% produced [old 6] (w a b c d D R S)) := by
     apply HornBinderRules.intro_many 10 _ v
     exact of_eq (by simp only [body, data_rename, assign_old, assign_slot]) hd
   exact of_eq (produced_rename w a b c d D R S (old 6)).symm ho
@@ -91,7 +90,7 @@ private theorem at_identity_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence 
   let Δ := Context.add E (Context.image Formula.raise Γ)
   apply Derives.exE (p := E) hJb
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have hp : Derives Δ (operations w.castSucc c.castSucc d.castSucc D.castSucc Ib.castSucc Jb.castSucc I.castSucc (Fin.last m)) :=
+  have hp : Derives Δ (raised_coords% operations 1 (w c d D Ib Jb I) (Fin.last m)) :=
     .conjI (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w c Ib Fin.castSucc) (under hIb E))
       (.conjI (of_eq (SyntaxFreeShiftSyntax.shiftCode_rename w d D Jb Fin.castSucc) (under hJb E))
         (.conjI (of_eq (SyntaxMapCodeSyntax.encoded_rename w I c c Ib Fin.castSucc) (under hI E)) (.conjL hE)))
@@ -150,8 +149,7 @@ private theorem at_realization {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hx := SyntaxRenameOutputInduction.actual_exists hZ w (v 0) (v 1) c d c D u hw
     (.conjI ht (.conjI (SyntaxIdentityCode.map_code _ _ _ (.conjL hOps))
       (SyntaxFreeShiftCode.map_code _ _ _ _ (.conjL (.conjR hOps)))))
-  obtain_object hE : E := SyntaxRenameJudgmentSyntax.renamed w.castSucc (v 0).castSucc (v 1).castSucc c.castSucc d.castSucc c.castSucc D.castSucc u.castSucc (Fin.last m)
-    from hx in Δ : Γ
+  obtain_object hE : E from hx in Δ : Γ
   have hZ1 := ZFContext.under hZ E
   move_facts (under · E) with [hi => h1 : queryInput_rename, hw => hw1,
     he => he1 : IndexTermImageCodeSyntax.environment_rename,
@@ -159,8 +157,7 @@ private theorem at_realization {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hImage := Derives.conjR (.conjR (.conjL h1))
   have hSequential := IndexFormulaRenameInduction.forward hZ1 w.castSucc (v 0).castSucc (v 1).castSucc P.castSucc Q.castSucc
     c.castSucc d.castSucc c.castSucc D.castSucc u.castSucc (Fin.last m) hw1 he1 hE
-  have hCompare := ForcingReindexedImages.compare hZ1
-    w.castSucc a.castSucc b.castSucc c.castSucc d.castSucc c.castSucc D.castSucc R.castSucc S.castSucc
+  have hCompare := raised_coords% (ForcingReindexedImages.compare hZ1) 1 (w a b c d c D R S)
     (v 2).castSucc (v 3).castSucc F.castSucc G.castSucc P.castSucc Q.castSucc n.castSucc u.castSucc (Fin.last m) o.castSucc
     (images (fun i => (v i).castSucc))
     (.conjI hw1 (.conjI hImage (.conjI hr1 (.conjI (.conjL (.conjR h1)) (.conjI hSequential (.conjR (.conjR h1)))))))
@@ -281,11 +278,8 @@ theorem rebase_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Γ3 (p.rename rho) := by
     simpa only [rho, rho2, rename_comp] using
       HornBinderRules.under_body 1 (HornBinderRules.under_body 1 (HornBinderRules.under_body 1 hp E) P) C
-  have base : Derives Γ3 (data (rho w) (rho a0) (rho f) (rho c) (rho d) (rho D)
-      (rho R) (rho S) vv) := by
-    simpa only [data_rename, vv] using lift hv
-  have t : Derives Γ3 (SyntaxMixedImageCodeSyntax.termList (rho w) (rho a) (rho c) (rho d) (rho T)) := by
-    simpa only [SyntaxMixedImageCodeSyntax.termList_rename] using lift ht
+  carry_facts Γ3 via lift with [hv ⇒ base normalize [data_rename, vv] ,
+    ht ⇒ t normalize [SyntaxMixedImageCodeSyntax.termList_rename]]
   have er : Derives Γ3 (SyntaxMixedImageCodeSyntax.encoded (rho w) r (rho a) (rho c) (rho d) (rho T)) := by
     simpa only [rho, rho2, r, E, SyntaxMixedImageCodeSyntax.encoded_rename] using
       HornBinderRules.under_body 1 (HornBinderRules.under_body 1 hE P) C
@@ -325,14 +319,12 @@ private theorem reindexed_at_equal_maps {m} {Γ : Context m}
     (eI : Derives Γ (.equal I I')) (eJ : Derives Γ (.equal J J'))
     (h : Derives Γ (ForcingReindexedImages.data w a f z b z d R S I J v)) :
     Derives Γ (ForcingReindexedImages.data w a f z b z d R S I' J' v) := by
-  let P := ForcingReindexedImages.data w.castSucc a.castSucc f.castSucc z.castSucc b.castSucc
-    z.castSucc d.castSucc R.castSucc S.castSucc (Fin.last m) J.castSucc (Fin.castSucc ∘ v)
+  let P := raised_coords% ForcingReindexedImages.data 1 (w a f z b z d R S) (Fin.last m) J.castSucc (Fin.castSucc ∘ v)
   have evalP (x : Fin m) : P.instantiate x = ForcingReindexedImages.data w a f z b z d R S x J v := by
     simp only [P, Formula.instantiate, ForcingReindexedImages.data_rename,
       Function.comp_apply, Fin.lastCases_castSucc, Fin.lastCases_last, id_eq]
   have h' := of_eq (evalP I') (.eqSubst P eI (of_eq (evalP I).symm h))
-  let Q := ForcingReindexedImages.data w.castSucc a.castSucc f.castSucc z.castSucc b.castSucc
-    z.castSucc d.castSucc R.castSucc S.castSucc I'.castSucc (Fin.last m) (Fin.castSucc ∘ v)
+  let Q := raised_coords% ForcingReindexedImages.data 1 (w a f z b z d R S I') (Fin.last m) (Fin.castSucc ∘ v)
   have evalQ (x : Fin m) : Q.instantiate x = ForcingReindexedImages.data w a f z b z d R S I' x v := by
     simp only [Q, Formula.instantiate, ForcingReindexedImages.data_rename,
       Function.comp_apply, Fin.lastCases_castSucc, Fin.lastCases_last, id_eq]
@@ -442,9 +434,8 @@ theorem bound_tail_agrees_with_free_arities {m} {Γ : Context m} (hZ : ZFContext
   have hq'N := SyntaxTerms.range hZ w z d q' hw hq'
   apply StructuralListCodeInduction.unique hZ w a (v 8) K hw
     (.conjR (.conjL (.conjR (.conjR hV8)))) (.conjR (.conjL (.conjR (.conjR hK))))
-  assume_object [2] H : Formula.mem (slot 2 0) (old 2 a) in_context Δ := (raisedContext 2 Γ)
+  assume_object [2] H in_context Δ with_fact hIndex
   let r : Fin m → Fin (m+2) := old 2
-  have hIndex : Derives Δ H := .hyp (Or.inl rfl)
   have lift {P : Formula m} (h : Derives Γ P) : Derives Δ (P.rename r) :=
     HornBinderRules.under_body 2 h H
   exact compare_bound_tail_at_index (HornBinderRules.zf_body 2 hZ H) (r w) (r a) (r A) (r f) (r z)

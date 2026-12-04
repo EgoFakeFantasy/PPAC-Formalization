@@ -85,12 +85,10 @@ private theorem all_terms {m} {Γ : Context m} {w R S a b c d A C K H U V r s z 
     apply SyntaxTermSyntax.eliminate_branch true w a x _ (.hyp (Or.inl rfl))
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have h1 := (h.add E).under B
-    have ht1 := SyntaxCodedMixedTermTyping.source_type w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc x.castSucc q.castSucc h1.old
+    have ht1 := raised_coords% SyntaxCodedMixedTermTyping.source_type 1 (w R S a b c d x q) h1.old
     have hin := StructuralListTraceOrder.member_member h1.zf w.castSucc (Fin.last m) a.castSucc h1.omega (.conjL (.conjL ht1)) (.conjL hB)
-    obtain_object hF : F := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
-      from (OriginalBinderStepSyntax.successor_exists w.castSucc (Fin.last m) h1.omega hin) in Ξ : Δ
-    have hc : Derives Ξ (SyntaxVariableSyntax.code true w.castSucc.castSucc (Fin.last m).castSucc x.castSucc.castSucc) :=
-      of_eq (SyntaxVariableSyntax.code_rename true w.castSucc (Fin.last m) x.castSucc Fin.castSucc) (under (.conjR hB) F)
+    obtain_object hF : F from (OriginalBinderStepSyntax.successor_exists w.castSucc (Fin.last m) h1.omega hin) in Ξ : Δ
+    carry_facts Ξ via (under · F) with [(.conjR hB) ⇒ hc := (SyntaxVariableSyntax.code_rename true w.castSucc (Fin.last m) x.castSucc Fin.castSucc)]
     have ho := at_variable (h1.under F) true (Fin.last m).castSucc (Fin.last (m+1)) hc (.conjR hF)
     exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, SyntaxCodedMixedTermSyntax.substituted_rename, SyntaxRenameTermSyntax.renamed_rename]) ho
   · let E := SyntaxTermSyntax.branch false w b x

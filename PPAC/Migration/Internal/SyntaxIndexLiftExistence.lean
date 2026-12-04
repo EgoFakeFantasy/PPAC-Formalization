@@ -22,10 +22,9 @@ theorem point_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin
     let Ξ := Context.add K (Context.image Formula.raise (Context.add V Γ))
     apply Derives.exE (p := K) (.hyp (Or.inl rfl))
     have hZ1 := ZFContext.under (ZFContext.add hZ V) K
-    have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw V) K
-    have hm1 : Derives Ξ (indexMap w.castSucc (ρ 0).castSucc (ρ 1).castSucc c.castSucc) := by
-      simpa only [Formula.raise, indexMap_rename] using under (add hm V) K
-    have hu1 : Derives Ξ (successor u.castSucc (ρ 1).castSucc) := by simpa only [Formula.raise, successor_rename] using under (add hu V) K
+    carry_facts Ξ via (under · K) with [(add hw V) ⇒ hw1 normalize [Formula.raise, omega_rename],
+      (add hm V) ⇒ hm1 normalize [Formula.raise, indexMap_rename],
+      (add hu V) ⇒ hu1 normalize [Formula.raise, successor_rename]]
     have hK : Derives Ξ K := .hyp (Or.inl rfl)
     have hk := SyntaxIndexLiftOrder.predecessor_member hZ1 _ _ _ _ _ hw1 (.conjL (.conjL hm1)) hu1
       (under (add hx V) K) (.conjR hK)
@@ -44,10 +43,8 @@ theorem point_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin
     change Derives Ψ (.ex Y) at hy
     apply Derives.exE hy
     have hk3 : Derives Δ (.mem (Fin.last m).castSucc.castSucc (ρ 1).castSucc.castSucc.castSucc) := under (under hk J) Y
-    have he3 : Derives Δ (edge (ρ 0).castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc) := by
-      simpa only [Formula.raise, edge_rename] using under (Derives.conjL (.conjR hJ)) Y
-    have hx3 : Derives Δ (successor x.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc) := by
-      simpa only [Formula.raise, successor_rename] using under (under (Derives.conjR hK) J) Y
+    carry_facts Δ via (under · Y) with [(Derives.conjL (.conjR hJ)) ⇒ he3 normalize [Formula.raise, edge_rename],
+      (under (Derives.conjR hK) J) ⇒ hx3 normalize [Formula.raise, successor_rename]]
     have hY : Derives Δ Y := .hyp (Or.inl rfl)
     have hshift := intro_shifted _ _ _ _ _ _ hk3 he3 hx3 hY
     have ho : Derives Δ (hasValue SyntaxIndexLiftSyntax.matrix (paramsUp (paramsUp (paramsUp ρ))) x.castSucc.castSucc.castSucc) := by
@@ -68,14 +65,11 @@ theorem point_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 
   apply Derives.exE he
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have hi : Derives Ξ (unique SyntaxIndexLiftSyntax.matrix (paramsUp ρ) x.castSucc (Fin.last m)) := by
-    assume_object [1] Z : rel SyntaxIndexLiftSyntax.matrix (paramsUp (paramsUp ρ)) x.castSucc.castSucc (Fin.last (m+1))
-      in_context Δ := (Context.image Formula.raise Ξ)
+    assume_object [1] Z in_context Δ
     have hZ2 := ZFContext.under (ZFContext.under hZ Y) Z
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw Y) Z
-    have hm2 : Derives Δ (indexMap w.castSucc.castSucc (ρ 0).castSucc.castSucc (ρ 1).castSucc.castSucc c.castSucc.castSucc) := by
-      simpa only [Formula.raise, indexMap_rename] using under (under hm Y) Z
-    have hy2 : Derives Δ (value (ρ 0).castSucc.castSucc (ρ 1).castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc) := by
-      simpa only [Y, Formula.raise, rel_rename, matrix_rel, value_rename, paramsUp] using under hY Z
+    carry_facts Δ via (under · Z) with [(under hw Y) ⇒ hw2 normalize [Formula.raise, omega_rename],
+      (under hm Y) ⇒ hm2 normalize [Formula.raise, indexMap_rename],
+      hY ⇒ hy2 normalize [Y, Formula.raise, rel_rename, matrix_rel, value_rename, paramsUp]]
     have hz2 : Derives Δ (value (ρ 0).castSucc.castSucc (ρ 1).castSucc.castSucc x.castSucc.castSucc (Fin.last (m+1))) := by
       simpa only [Z, matrix_rel, paramsUp] using (Derives.hyp (Or.inl rfl) : Derives Δ Z)
     exact SyntaxIndexLiftUnique.unique hZ2 _ _ _ _ _ _ _ hw2 hm2 hz2 hy2
@@ -89,19 +83,16 @@ theorem point_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 
 theorem total {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 2 → Fin m) (w c u : Fin m)
     (hw : Derives Γ (omega w)) (hm : Derives Γ (indexMap w (ρ 0) (ρ 1) c))
     (hu : Derives Γ (successor u (ρ 1))) : Derives Γ (ReplacementPredicates.total SyntaxIndexLiftSyntax.matrix ρ u) := by
-  assume_object [1] M : Formula.mem (Fin.last m) u.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] M in_context Δ
   move_facts (under · M) with [hw => hw1, hm => hm1 : indexMap_rename, hu => hu1 : successor_rename]
   exact point_fiber (ZFContext.under hZ M) (paramsUp ρ) _ _ _ _ hw1 hm1 hu1 (.hyp (Or.inl rfl))
 
 theorem outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 2 → Fin m) (w c u v : Fin m)
     (hw : Derives Γ (omega w)) (hm : Derives Γ (indexMap w (ρ 0) (ρ 1) c))
     (hv : Derives Γ (successor v c)) : Derives Γ (RelationGraph.outputsInto SyntaxIndexLiftSyntax.matrix ρ u v) := by
-  assume_object [2] B : (Formula.mem (Fin.last m).castSucc u.castSucc.castSucc).conj
-    (rel SyntaxIndexLiftSyntax.matrix (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] B in_context Δ with_fact hB
   move_facts (OrderedPairElimination.under_two · B) with [hw => hw2, hm => hm2 : indexMap_rename,
     hv => hv2 : successor_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hh : Derives Δ (value (ρ 0).castSucc.castSucc (ρ 1).castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))) := by
     simpa only [matrix_rel, paramsUp] using Derives.conjR hB
   exact SyntaxIndexLiftPoint.target_member (ZFContext.under_two hZ B) _ _ _ _ _ _ _ hw2 hm2 hv2 hh

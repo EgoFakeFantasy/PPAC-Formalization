@@ -194,8 +194,7 @@ def Germs (D I mul q roots germs : M.Carrier .set) : Prop := ∀ a root germ,
 def germs {k : Nat} (D I mul q roots germs : Fin k) : Project.Formula 1 k :=
   project_from Germs {k} (D I mul q roots germs) atom_rules []
 
-certify_project_model germs {k} (D I mul q roots germFamily) ↔ Germs
-  using [source_encoding, source_edge, ConstructionGermCosets.carrier]
+infer_project_contract germs {k} (D I mul q roots germFamily) ↔ Germs
 
 model_theorem assigned_iff_at (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices Q pr a d vertex label tau : Fin k)
     (families : Fin 16 → Fin k)

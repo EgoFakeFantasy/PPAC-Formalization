@@ -14,8 +14,7 @@ theorem layer_of_edge {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidenc
   have hAS := OrdinalRecursionContext.under hA S
   move_facts (under · S) with [hsep => hsepS : closed_rename, ha => haS : ordinal_rename, hh => hhS : graph_rename]
   have hbS : Derives Γs (.mem b.castSucc a.castSucc) := under hb S
-  have hvS : Derives Γs (edge h.castSucc b.castSucc v.castSucc) := by
-    simpa only [Formula.raise, edge_rename] using under hv S
+  carry_facts Γs via (under · S) with [hv ⇒ hvS normalize [Formula.raise, edge_rename]]
   have hS : Derives Γs S := .hyp (Or.inl rfl)
   have hOrdB := OrdinalRestriction.member a.castSucc b.castSucc haS hbS
   have hOrdS := OrdinalSuccessor.ordinal (Fin.last m) b.castSucc hAS.foundation hS hOrdB
@@ -28,10 +27,8 @@ theorem layer_of_edge {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidenc
   let Ξ := Context.add G (Context.image Formula.raise Γs)
   change Derives Γs (.ex G) at hg
   apply Derives.exE (p := G) hg
-  have hSG : Derives Ξ (OmegaSyntax.successor (Fin.last m).castSucc b.castSucc.castSucc) := by
-    simpa only [Formula.raise, S, OmegaSyntax.successor_rename] using under hS G
-  have hvG : Derives Ξ (edge h.castSucc.castSucc b.castSucc.castSucc v.castSucc.castSucc) := by
-    simpa only [Formula.raise, edge_rename] using under hvS G
+  carry_facts Ξ via (under · G) with [hS ⇒ hSG normalize [Formula.raise, S, OmegaSyntax.successor_rename],
+    hvS ⇒ hvG normalize [Formula.raise, edge_rename]]
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
   have he := RestrictionEdges.restricted_edge (Fin.last (m+1)) h.castSucc.castSucc (Fin.last m).castSucc
     b.castSucc.castSucc v.castSucc.castSucc (.conjL hG) hvG
@@ -67,6 +64,5 @@ theorem edge_of_layer {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidenc
   move_facts (OrderedPairElimination.under_two · W) with [ha => haW : ordinal_rename, hh => hhW : graph_rename]
   have hbW : Derives Ξ (.mem b.castSucc.castSucc a.castSucc.castSucc) := OrderedPairElimination.under_two hb W
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
-  simpa only [Formula.raise, edge_rename] using edge_of_data hAW h.castSucc.castSucc a.castSucc.castSucc
-    b.castSucc.castSucc v.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hdW haW hhW hbW hW
+  simpa only [Formula.raise, edge_rename] using raised_coords% (edge_of_data hAW) 2 (h a b v) (Fin.last m).castSucc (Fin.last (m+1)) hdW haW hhW hbW hW
 end PPAC.Migration.HierarchyHistory

@@ -15,10 +15,8 @@ theorem restricted_bounded {m} {Γ : Context m} (g f n b : Fin m)
   apply Derives.allI
   apply Derives.allI
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hf' : Derives Δ (bounded f.castSucc.castSucc b.castSucc.castSucc) := by
-    simpa only [Formula.raise, bounded_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hf)
-  have hr' : Derives Δ (RestrictionSyntax.restrict g.castSucc.castSucc f.castSucc.castSucc n.castSucc.castSucc) := by
-    simpa only [Formula.raise, RestrictionSyntax.restrict_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hr)
+  carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hf) ⇒ hf' normalize [Formula.raise, bounded_rename],
+    (Derives.rename Fin.castSucc hr) ⇒ hr' normalize [Formula.raise, RestrictionSyntax.restrict_rename]]
   apply Derives.impI
   exact .impE (add (bounded_at f.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hf') _)
     (RestrictionEdges.old_edge g.castSucc.castSucc f.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (add hr' _) (.hyp (Or.inl rfl)))
@@ -30,8 +28,7 @@ theorem exists_prefix {m} {Γ : Context m} (f d n b : Fin m)
     Derives Γ (existsPrefix f n b) := by
   have hg := RestrictionExistence.exists_function_restriction f d n hs he (.conjL hf) hn
   obtain_object [change] G := RestrictionSyntax.witness (Fin.last m) f.castSucc n.castSucc from hg in Ξ : Γ
-  have hbG : Derives Ξ (bounded f.castSucc b.castSucc) := by
-    simpa only [Formula.raise, bounded_rename] using under (.conjR hf) G
+  carry_facts Ξ via (under · G) with [(.conjR hf) ⇒ hbG normalize [Formula.raise, bounded_rename]]
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
   have hb := restricted_bounded (Fin.last m) f.castSucc n.castSucc b.castSucc hbG (.conjL hG)
   have hw : Derives Ξ (witness (Fin.last m) f.castSucc n.castSucc b.castSucc) :=

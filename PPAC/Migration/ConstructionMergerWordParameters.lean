@@ -58,7 +58,6 @@ def Recipe (hM : FirstOrder.Theory.Models M nativeZF)
     SumCut hM w Q theta sigma unit ∧ ConstructionCutMinimum.Value eighth qc factor
 
 project_model recipe {m} (w Q four unit quarter eighth H C s theta sigma factor) ↔ Recipe hM
-  atom_rules []
   using [source_encoding, source_edge, ConstructionCutDivision.value, ConstructionCutDifference.value,
     ConstructionCutAddition.sumCut, closure_rule (ConstructionCutMinimum.value_freeClosed),
     interpretation_rule (ConstructionCutMinimum.value_semantics)]

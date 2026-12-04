@@ -26,10 +26,8 @@ theorem output_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
 theorem from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hI : Derives Γ (allIH w n)) : Derives Γ (correct w n) := by
   assume_object [3] E : empty (slot 3 2 : Fin (m+3))
-  assume_object C : ProjectCompilerCodeSyntax.compiled (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)
-    in_context Δ := (Context.add E (raisedContext 3 Γ))
+  assume_object C in_context Δ with_fact hc
   have hz : Derives Δ E := .hyp (Or.inr (Or.inl rfl))
-  have hc : Derives Δ C := .hyp (Or.inl rfl)
   have hw3 := of_eq (omega_rename w (old 3)) (add (HornBinderRules.under_body 3 hw E) C)
   have hI3 := of_eq (allIH_rename w n (old 3)) (add (HornBinderRules.under_body 3 hI E) C)
   exact output_from_induction (ZFContext.add (HornBinderRules.zf_body 3 hZ E) C)

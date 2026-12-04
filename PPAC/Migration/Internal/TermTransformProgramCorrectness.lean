@@ -19,7 +19,7 @@ theorem at_typed_branch {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBou
   have hBN : Derives Δ ((Formula.mem (Fin.last m) (SyntaxTermSyntax.limit isBound a.castSucc b.castSucc)).conj
       (SyntaxVariableSyntax.code isBound w.castSucc (Fin.last m) n.castSucc)) := of_eq (by simp only [B, SyntaxTermSyntax.branchWitness, SyntaxTermSyntax.limit_map]) hB
   have hProgram := TermTransformProgramVariable.at_variable hZ1 isBound w.castSucc R.castSucc S.castSucc n.castSucc q.castSucc (Fin.last m) hw1 (.conjR hBN)
-  have hOld := SyntaxCodedMixedTermFields.at_field hZ1 isBound w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc q.castSucc (Fin.last m) hw1 hL1 (.conjR hBN)
+  have hOld := raised_coords% (SyntaxCodedMixedTermFields.at_field hZ1 isBound) 1 (w R S a b c d n q) (Fin.last m) hw1 hL1 (.conjR hBN)
   have hField := TermQuotationBinderFields.drop_member _ _ _ (.conjL hBN) (.conjI (.conjR hOld) (.conjL hOld))
   have ho := SyntaxTypeLocalTransfer.iff_trans hProgram hField
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, run_rename, SyntaxCodedMixedTermSyntax.substituted_rename]) ho

@@ -21,12 +21,11 @@ theorem matrix_shifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R 
   have hcode := HornVariableValue.graph_code hZ false (.var 2) w (env 2) (xs 3) env hw hn hi hf3
   have hei := SyntaxVariableDecode.index_eq hZ false w (env 2) idx (xs 3) hw hcode hv
   have he := InsertExistence.exists_insert (env 2) (env 2) (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union
-  obtain_object S := successor (Fin.last m) (env 2).castSucc from he in Δ : Γ
+  obtain_object hS : S from he in Δ : Γ
   have hZ1 := ZFContext.under hZ S
   move_facts (under · S) with [hw => hw1, hn => hn1 : environmentNat_rename, hi => hi1 : graph_rename,
     hf4 => hf1 : graph_rename]
   have hei1 : Derives Δ (.equal (env 2).castSucc idx.castSucc) := under hei S
-  have hS : Derives Δ S := .hyp (Or.inl rfl)
   have hsgraph := intro_succ (.var 2) _ _ _ _ hi1 hS
   have hout := HornVariableValue.graph_code hZ1 false (.succ (.var 2)) _ _ _ _ hw1 hn1 hsgraph hf1
   have hs := FreeWeakenValueSyntax.successor_input_subst _ _ _ hei1 hS

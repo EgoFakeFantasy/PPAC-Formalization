@@ -79,8 +79,7 @@ certify_project_model prescription {m} (n D P) ↔ Prescription
   using [extensional_eq, start]
 
 def rel {m : Nat} (n D mul P i x j y : Fin m) : Project.Formula 1 m :=
-  project_from CopyRel {m} (n D mul P i x j y) atom_rules [
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
+  project_from CopyRel {m} (n D mul P i x j y) atom_rules []
 
 certify_project_model rel {m} (n D mul P i x j y) ↔ CopyRel
   using [closure_rule (ProjectSyntax.freeClosed), extensional_eq, start,
@@ -90,7 +89,6 @@ certify_project_model rel {m} (n D mul P i x j y) ↔ CopyRel
 def valid {m : Nat} (n D mul P : Fin m) : Project.Formula 1 m :=
   project_from Valid {m} (n D mul P) atom_rules [CopyRel ↦ (model_args% rel)]
 
-certify_project_model valid {m} (n D mul P) ↔ Valid
-  using [rel]
+infer_project_contract valid {m} (n D mul P) ↔ Valid
 
 end PPAC.Migration.ConstructionMergerRelations

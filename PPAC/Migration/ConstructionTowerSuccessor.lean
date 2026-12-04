@@ -54,33 +54,25 @@ def SuccessorEquation (J K N O Out : M.Carrier .set) : Prop := ∀ i ki out,
   (Project.FirstOrderSemantics.reduct M).mem i J → PureKuratowski.PairMember M i ki K →
     ForcingConditionGraphs.IdentityGraph N ki → PureKuratowski.PairMember M i out Out → out = O
 
-project_model value {m} (Domains K O W i out) ↔ Value
-  atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
-    NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap)]
-  using [source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo,
-    ConstructionProbeMappedPathSyntax.nodeMap]
+infer_project_model value {m} (Domains K O W i out) ↔ Value
+  atom_rules [NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap)]
 
 
 def graph {m : Nat} (J Domains K O W Out : Fin m) : Project.Formula 1 m :=
   project_from Graph {m} (J Domains K O W Out) atom_rules []
 
-certify_project_model graph {m} (J Domains K O W Out) ↔ Graph
-  using [object_iff, source_encoding, source_edge, value]
+infer_project_contract graph {m} (J Domains K O W Out) ↔ Graph
 
 
 def compositeFamily {m : Nat} (J K O Out : Fin m) : Project.Formula 1 m :=
   project_from CompositeFamily {m} (J K O Out) atom_rules [
     NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap)]
 
-certify_project_model compositeFamily {m} (J K O Out) ↔ CompositeFamily
-  using [source_encoding, source_edge, ConstructionProbeMappedPathSyntax.nodeMap]
+infer_project_contract compositeFamily {m} (J K O Out) ↔ CompositeFamily
 
 
 def fullLegs {m : Nat} (w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN : Fin m) : Project.Formula 1 m :=
-  project_from FullLegs {m} (w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN) atom_rules [
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
-    MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields)]
+  project_from FullLegs {m} (w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN) atom_rules [MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields)]
 
 certify_project_model fullLegs {m} (w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN) ↔ FullLegs hM
   using [source_encoding, source_edge, project_source_rule ForcingConditionGraphs.functionOn,
@@ -90,23 +82,20 @@ certify_project_model fullLegs {m} (w Q J Domains Muls Units Marks Heights Costs
 def profileLegs {m : Nat} (w J Domains Muls K N mulN : Fin m) : Project.Formula 1 m :=
   project_from ProfileLegs {m} (w J Domains Muls K N mulN) atom_rules [Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles)]
 
-certify_project_model profileLegs {m} (w J Domains Muls K N mulN) ↔ ProfileLegs
-  using [source_encoding, source_edge, ConstructionRoundStepSyntax.profiles]
+infer_project_contract profileLegs {m} (w J Domains Muls K N mulN) ↔ ProfileLegs
 
 
 def baseNatural {m : Nat} (J Origins K f : Fin m) : Project.Formula 1 m :=
   project_from BaseNatural {m} (J Origins K f) atom_rules [
     NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap)]
 
-certify_project_model baseNatural {m} (J Origins K f) ↔ BaseNatural
-  using [source_encoding, source_edge, ConstructionProbeMappedPathSyntax.nodeMap]
+infer_project_contract baseNatural {m} (J Origins K f) ↔ BaseNatural
 
 
 def successorEquation {m : Nat} (J K N O Out : Fin m) : Project.Formula 1 m :=
   project_from SuccessorEquation {m} (J K N O Out) atom_rules []
 
-certify_project_model successorEquation {m} (J K N O Out) ↔ SuccessorEquation
-  using [source_encoding, source_edge, project_source_rule ForcingConditionGraphs.identityGraph, extensional_eq]
+infer_project_contract successorEquation {m} (J K N O Out) ↔ SuccessorEquation
 
 
 theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
@@ -295,9 +284,7 @@ model_theorem exists_extended ⟪constructibleOrderModel⟫
 
 
 project_model extended {m} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins output) ↔ Extended hM
-  atom_rules [
-    Step ↦ (model_args% ConstructionRoundStepSyntax.step),
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
+  atom_rules [Step ↦ (model_args% ConstructionRoundStepSyntax.step)]
   using [source_encoding, ConstructionRoundSelection.picked, ConstructionRoundSelection.pack,
     ConstructionRoundStepSyntax.step, ConstructionRoundSelection.done, graph,
     ConstructionDirectedWeightData.weightFamily, compositeFamily, ConstructionDirectedWeightData.stable,
@@ -415,9 +402,7 @@ theorem exists_self_extension (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 project_model selfExtension {m} (J next Domains Out W identity NewDomains NewOut) ↔ SelfExtension
-  atom_rules [
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[2]))]
+  atom_rules [MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[2]))]
   using [object_iff, source_encoding, source_edge, extensional_eq,
     project_source_rule ForcingConditionGraphs.functionOn, project_source_rule ForcingSupportSize.mapsTo,
     project_source_rule ForcingConditionGraphs.identityGraph, ConstructionDirectedWeightData.weightFamily]

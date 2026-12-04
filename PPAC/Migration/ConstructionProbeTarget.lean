@@ -82,9 +82,7 @@ theorem target_act {w D mul e zero a node F C L projection T b c d z bz : M.Carr
   exact ⟨i,bx,t,product_closed hm hb hx hbx,hbxd,ht,
     (hm.2.2 b x t bx z bz hb hx (hT.2 i t ht) hbx hxt).mpr hbz⟩
 
-project_model target {m} (D mul projection T c z) ↔ Target
-  atom_rules []
-  using [source_encoding, project_source_rule product, source_edge]
+infer_project_model target {m} (D mul projection T c z) ↔ Target
 
 def TargetGraph (D mul projection T K : M.Carrier .set) : Prop := ∀ c z,
   PureKuratowski.PairMember M c z K ↔ Target D mul projection T c z
@@ -137,8 +135,7 @@ def targetGraph {m : Nat} (D mul projection T K : Fin m) : Project.Formula 1 m :
   (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ.succ 1 0)) (target
     D.succ.succ mul.succ.succ projection.succ.succ T.succ.succ 1 0))))
 
-certify_project_model targetGraph {m} (D mul projection T K) ↔ TargetGraph
-  using [object_iff, source_encoding, source_edge, target]
+infer_project_contract targetGraph {m} (D mul projection T K) ↔ TargetGraph
 
 def targetLaws {m : Nat} (mul projection T A K : Fin m) : Project.Formula 1 m :=
   project_from TargetLaws {m} (mul projection T A K) atom_rules []

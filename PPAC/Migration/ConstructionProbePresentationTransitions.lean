@@ -18,9 +18,7 @@ def Transport (factor f p mulN i j : M.Carrier .set) : Prop := ∀ d fd pi pj,
   Product factor i j d → PureKuratowski.PairMember M d fd f →
   PureKuratowski.PairMember M i pi p → PureKuratowski.PairMember M j pj p → Product mulN fd pj pi
 
-project_model transport {m} (factor f p mulN i j) ↔ Transport
-  atom_rules []
-  using [source_encoding, project_source_rule ForcingDiagramOrder.product, source_edge]
+infer_project_model transport {m} (factor f p mulN i j) ↔ Transport
 
 def Stage (w factor f p mulN j : M.Carrier .set) : Prop := ∀ i,
   (Project.FirstOrderSemantics.reduct M).mem i w → NatLe i j → Transport factor f p mulN i j
@@ -29,8 +27,7 @@ def stage {m : Nat} (w factor f p mulN j : Fin m) : Project.Formula 1 m :=
   .forallE (.imp (.mem (.bound 0) (.bound w.succ)) (.imp (natLeF 0 j.succ)
     (transport factor.succ f.succ p.succ mulN.succ 0 j.succ)))
 
-certify_project_model stage {m} (w factor f p mulN j) ↔ Stage
-  using [natLeF, transport]
+infer_project_contract stage {m} (w factor f p mulN j) ↔ Stage
 
 def Adjacent (w factor f p mulN : M.Carrier .set) : Prop := ∀ i j,
   (Project.FirstOrderSemantics.reduct M).mem i w → (Project.FirstOrderSemantics.reduct M).mem j w →

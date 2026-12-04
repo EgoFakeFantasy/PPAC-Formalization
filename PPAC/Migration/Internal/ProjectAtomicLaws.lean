@@ -50,7 +50,7 @@ theorem unique_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : 
     Derives Γ (uniqueOutput kind w b z x y n q) := by
   apply Derives.allI
   apply Derives.impI
-  let E := compiled kind w.castSucc b.castSucc z.castSucc x.castSucc y.castSucc n.castSucc (Fin.last m)
+  let E := raised_coords% (compiled kind) 1 (w b z x y n) (Fin.last m)
   move_facts (under · E) with [hw => hw1, hq => hq1 : compiled_rename]
   exact compiled_unique (ZFContext.under hZ E) kind w.castSucc b.castSucc z.castSucc x.castSucc y.castSucc n.castSucc
     (Fin.last m) q.castSucc hw1 (.hyp (Or.inl rfl)) hq1

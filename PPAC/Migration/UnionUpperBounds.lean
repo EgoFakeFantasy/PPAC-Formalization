@@ -17,8 +17,7 @@ theorem least_member {m} {Γ : Context m} (u c b x : Fin m)
     Derives Γ (.mem x b) := by
   have hex := Derives.impE (.conjL (union_at u c x hu)) hx
   obtain_object [change] W := (Formula.mem (Fin.last m) c.castSucc).conj (.mem x.castSucc (Fin.last m)) from hex in Ξ : Γ
-  have hb' : Derives Ξ (upperBound c.castSucc b.castSucc) := by
-    simpa only [Formula.raise, upperBound_rename] using under hb W
+  carry_facts Ξ via (under · W) with [hb ⇒ hb' normalize [Formula.raise, upperBound_rename]]
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
   have hs := Derives.impE (upperBound_at c.castSucc b.castSucc (Fin.last m) hb') (.conjL hW)
   exact .impE (subset_at (Fin.last m) b.castSucc x.castSucc hs) (.conjR hW)

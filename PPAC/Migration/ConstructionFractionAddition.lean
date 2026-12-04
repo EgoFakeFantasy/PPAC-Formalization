@@ -186,7 +186,6 @@ project_model dataF {m} (a b c d n den) ↔ Data hM
 def sum {m : Nat} (w q r s : Fin m) : Project.Formula 1 m :=
   project_from Sum {m} (w q r s) atom_rules [Data ↦ (model_args% dataF)]
 
-certify_project_model sum {m} (w q r s) ↔ Sum hM
-  using [coordinates, dataF]
+infer_project_contract sum {m} (w q r s) ↔ Sum hM
 
 end PPAC.Migration.ConstructionFractionAddition

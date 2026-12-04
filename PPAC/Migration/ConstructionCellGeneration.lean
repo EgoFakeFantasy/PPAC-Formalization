@@ -226,8 +226,7 @@ model_formula_contract imageIn {m} (coefficients O S) ↔ ImageIn
     rfl
 
 def closureMember {m : Nat} (I W G unit O P coefficients x : Fin m) : Project.Formula 1 m :=
-  project_from ClosureMember {m} (I W G unit O P coefficients x) atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
+  project_from ClosureMember {m} (I W G unit O P coefficients x) atom_rules []
 
 model_formula_contract closureMember {m} (I W G unit O P coefficients x) ↔ ClosureMember
   closed_by by

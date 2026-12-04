@@ -24,19 +24,18 @@ theorem no_head_no_tail {m} {Γ : Context m} (w n : Fin m) (hn : Derives Γ (has
 theorem successor_absurd {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r s y : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hn : Derives Γ (hasCons true w n).neg) (hy : Derives Γ (returned w n s y)) : Derives Γ .bot := by
-  obtain_object Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m)) from (.conjL (.conjL hw)) in Δ : Γ
+  obtain_object hZval : Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
+    from (.conjL (.conjL hw)) in Δ : Γ
   have hZ1 := ZFContext.under hZ Z
   move_facts (under · Z) with [hw => hw1, hs => hs1 : successor_rename, hy => hy1 : returned_rename]
   have hn1 : Derives Δ (hasCons true w.castSucc n.castSucc).neg := of_eq (by simp only [Formula.raise, Formula.neg, Formula.rename, hasCons_rename]) (under hn Z)
-  have hZval : Derives Δ Z := .hyp (Or.inl rfl)
   have hStep : Derives Δ (step false w.castSucc n.castSucc (Fin.last m)) := .disjR (.conjI (no_head_no_tail w.castSucc n.castSucc hn1) (.conjR hZval))
-  obtain_object T := body w.castSucc n.castSucc s.castSucc y.castSucc from hy1 in Ξ : Δ
+  obtain_object hT : T from hy1 in Ξ : Δ
   have hZ2 := ZFContext.under hZ1 T
   move_facts (under · T) with [hw1 => hw2, hs1 => hs2 : successor_rename]
   have hr2 : Derives Ξ (.mem r.castSucc.castSucc w.castSucc.castSucc) := under (under hr Z) T
   have hz2 : Derives Ξ (empty (Fin.last m).castSucc) := of_eq (empty_rename (Fin.last m) Fin.castSucc) (under (.conjR hZval) T)
   have hStep2 : Derives Ξ (step false w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc) := of_eq (step_rename false w.castSucc n.castSucc (Fin.last m) Fin.castSucc) (under hStep T)
-  have hT : Derives Ξ T := .hyp (Or.inl rfl)
   have hTail := StructuralListShift.shift_forward hZ2 false w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc r.castSucc.castSucc s.castSucc.castSucc (Fin.last (m+1)) hw2 hr2 hs2 hStep2 (.conjL hT)
   have hEmpty := StrictLookupSinkInduction.empty_iteration hZ2 w.castSucc.castSucc (Fin.last m).castSucc r.castSucc.castSucc (Fin.last (m+1)) hw2 hr2 hz2 hTail
   exact StrictLookupSink.selected_empty_absurd true w.castSucc.castSucc (Fin.last (m+1)) y.castSucc.castSucc hEmpty (.conjR hT)

@@ -17,31 +17,25 @@ theorem advanced {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c h n x b 
     Derives Γ ((SyntaxContextReadSyntax.advanced h x b f).iff (advancedTyped w c x b f)) := by
   apply Derives.conjI
   · assume_object P : SyntaxContextReadSyntax.advanced h x b f in_context Ξ := Γ
-    obtain_object K := (successor (Fin.last m) b.castSucc).conj (read h.castSucc x.castSucc (Fin.last m) f.castSucc)
+    obtain_object hK : K := (successor (Fin.last m) b.castSucc).conj (read h.castSucc x.castSucc (Fin.last m) f.castSucc)
       from (.hyp (Or.inl rfl)) in Δ : Ξ
     have hZ1 := ZFContext.under (ZFContext.add hZ P) K
-    have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw P) K
-    have hg1 : Derives Δ (graph w.castSucc c.castSucc h.castSucc n.castSucc) := by
-      simpa only [Formula.raise, graph_rename] using under (add hg P) K
-    have hK : Derives Δ K := .hyp (Or.inl rfl)
+    carry_facts Δ via (under · K) with [(add hw P) ⇒ hw1 normalize [Formula.raise, omega_rename],
+      (add hg P) ⇒ hg1 normalize [Formula.raise, graph_rename]]
     have hh := plain hZ1 w.castSucc c.castSucc h.castSucc n.castSucc x.castSucc (Fin.last m) f.castSucc
       hw1 (under (add hn P) K) (under (add hx P) K) hg1
     have ht := Derives.impE (.conjL hh) (.conjR hK)
-    have hout := SyntaxTypeRecursiveSyntax.intro_advanced _ _ _ _ _ (Fin.last m) (.conjL hK) ht
-    simpa only [Formula.raise, advancedTyped_rename] using hout
+    close_raised [advancedTyped_rename] from SyntaxTypeRecursiveSyntax.intro_advanced _ _ _ _ _ (Fin.last m) (.conjL hK) ht
   · assume_object P : advancedTyped w c x b f in_context Ξ := Γ
-    obtain_object K := (successor (Fin.last m) b.castSucc).conj (typed w.castSucc c.castSucc x.castSucc (Fin.last m) f.castSucc)
+    obtain_object hK : K := (successor (Fin.last m) b.castSucc).conj (typed w.castSucc c.castSucc x.castSucc (Fin.last m) f.castSucc)
       from (.hyp (Or.inl rfl)) in Δ : Ξ
     have hZ1 := ZFContext.under (ZFContext.add hZ P) K
-    have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw P) K
-    have hg1 : Derives Δ (graph w.castSucc c.castSucc h.castSucc n.castSucc) := by
-      simpa only [Formula.raise, graph_rename] using under (add hg P) K
-    have hK : Derives Δ K := .hyp (Or.inl rfl)
+    carry_facts Δ via (under · K) with [(add hw P) ⇒ hw1 normalize [Formula.raise, omega_rename],
+      (add hg P) ⇒ hg1 normalize [Formula.raise, graph_rename]]
     have hh := plain hZ1 w.castSucc c.castSucc h.castSucc n.castSucc x.castSucc (Fin.last m) f.castSucc
       hw1 (under (add hn P) K) (under (add hx P) K) hg1
     have hr := Derives.impE (.conjR hh) (.conjR hK)
-    have hout := SyntaxContextReadSyntax.intro_advanced _ _ _ _ (Fin.last m) (.conjL hK) hr
-    simpa only [Formula.raise, advanced_rename] using hout
+    close_raised [advanced_rename] from SyntaxContextReadSyntax.intro_advanced _ _ _ _ (Fin.last m) (.conjL hK) hr
 
 theorem check_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (advance : Bool) (w c h n x b f : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hx : Derives Γ (.mem x n))

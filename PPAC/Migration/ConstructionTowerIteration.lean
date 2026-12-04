@@ -79,15 +79,13 @@ def good {m : Nat} (w Q R top D mul e mark H C lengthBound S J : Fin m) : Projec
   (.conj (Project.Formula.isOrdinal (.bound J)) (.conj (.mem (.bound J) (.bound lengthBound))
   (ConstructionTowerValidity.valid w Q R top D mul e mark H C J S)))
 
-certify_project_model good {m} (w Q R top D mul e mark H C lengthBound S J) ↔ Good hM
-  using [project_shape_rule isOrdinal, ConstructionTowerValidity.valid]
+infer_project_contract good {m} (w Q R top D mul e mark H C lengthBound S J) ↔ Good hM
 
 
 def operation {m : Nat} (w Q R top D mul e mark H C zero one lengthBound Schedule S output : Fin m) : Project.Formula 1 m :=
   project_from Operation {m} (w Q R top D mul e mark H C zero one lengthBound Schedule S output) atom_rules [Case ↦ (model_args% ConstructionTowerIterationCases.caseValue)]
 
-certify_project_model operation {m} (w Q R top D mul e mark H C zero one lengthBound Schedule S output) ↔ Operation hM
-  using [good, ConstructionTowerIterationCases.caseValue, extensional_eq]
+infer_project_contract operation {m} (w Q R top D mul e mark H C zero one lengthBound Schedule S output) ↔ Operation hM
 
 
 def operatorSchema : Project.BinarySchema 14 where

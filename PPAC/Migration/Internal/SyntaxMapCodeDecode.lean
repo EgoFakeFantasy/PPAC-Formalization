@@ -18,6 +18,5 @@ theorem contexts {m} {Γ : Context m} (w a c k : Fin m) (hc : Derives Γ (mapCod
   change Derives Γ (.ex R) at hc
   apply Derives.exE hc
   have hR : Derives Δ R := .hyp (Or.inl rfl)
-  have ho := Derives.conjL (.conjR hR)
-  simpa only [Formula.raise, SyntaxTermSyntax.contexts_rename] using ho
+  close_raised [SyntaxTermSyntax.contexts_rename] from Derives.conjL (.conjR hR)
 end PPAC.Migration.Internal.SyntaxMapCodeDecode

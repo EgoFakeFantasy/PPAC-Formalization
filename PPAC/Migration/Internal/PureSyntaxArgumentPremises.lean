@@ -8,8 +8,7 @@ open YesMetaZFC.Automation.ObjectHorn (Expr)
 
 theorem succ_variable {m a} {Γ : Context m} (i : Fin a) (w y : Fin m) (env : Fin a → Fin m)
     (hg : Derives Γ (graph (.succ (.var i)) w env y)) : Derives Γ (successor y (env i)) := by
-  obtain_object hB : B := (graph (.var i) w.castSucc (fun j => (env j).castSucc) (Fin.last m)).conj (successor y.castSucc (Fin.last m))
-    from hg in Δ : Γ
+  obtain_object hB : B from hg in Δ : Γ
   let P := successor y.castSucc.castSucc (Fin.last (m+1))
   have h0 : P.instantiate (Fin.last m) = successor y.castSucc (Fin.last m) := by simp only [P, Formula.instantiate, successor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have h1 : P.instantiate (env i).castSucc = successor y.castSucc (env i).castSucc := by simp only [P, Formula.instantiate, successor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
@@ -21,13 +20,11 @@ theorem head_term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R : Fin m
     (hc : Derives Γ (PureSyntaxTrace.closed w R))
     (hp : Derives Γ (HornRuleSyntax.premise (Expr.node (.literal 0) (List.ofFn headFields)) w R env)) :
     Derives Γ (SyntaxTermSyntax.term w (env 0) (env 1) (env 3)) := by
-  obtain_object B := (graph (Expr.node (.literal 0) (List.ofFn headFields)) w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (.mem (Fin.last m) R.castSucc)
-    from hp in Δ : Γ
+  obtain_object hB : B from hp in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hc => hc1 : PureSyntaxTrace.closed_rename]
   have hv (i : Fin 5) : Derives Δ (graph (.var i) w.castSucc (fun j => (env j).castSucc) (env i).castSucc) := .conjI (environmentNat_at _ _ hn1 i) (.eqRefl _)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hi := HornExprConstructor.constructor_iff hZ1 3 0 headFields w.castSucc (Fin.last m) (fun i => (env i).castSucc)
     (SyntaxAtomSyntax.three (env 0).castSucc (env 1).castSucc (env 3).castSucc) hw1 hn1
     (fun j => Fin.cases (hv 0) (fun i => Fin.cases (hv 1) (fun l => Fin.cases (hv 3) (fun z => Fin.elim0 z) l) i) j)
@@ -41,13 +38,11 @@ theorem tail_checked {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R : Fi
     (hs : Derives Γ (RestrictionSyntax.subset R w)) (hc : Derives Γ (PureSyntaxTrace.closed w R))
     (hp : Derives Γ (HornRuleSyntax.premise (Expr.node (.literal 1) (List.ofFn tailFields)) w R env)) :
     Derives Γ (PureSyntaxTrace.arguments w (env 0) (env 1) (env 2) (env 4)) := by
-  obtain_object B := (graph (Expr.node (.literal 1) (List.ofFn tailFields)) w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (.mem (Fin.last m) R.castSucc)
-    from hp in Δ : Γ
+  obtain_object hB : B from hp in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hs => hs1 : RestrictionSyntax.subset_rename, hc => hc1 : PureSyntaxTrace.closed_rename]
   have hv (i : Fin 5) : Derives Δ (graph (.var i) w.castSucc (fun j => (env j).castSucc) (env i).castSucc) := .conjI (environmentNat_at _ _ hn1 i) (.eqRefl _)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hi := HornExprConstructor.constructor_iff hZ1 4 1 tailFields w.castSucc (Fin.last m) (fun i => (env i).castSucc)
     (PureSyntaxTrace.four (env 0).castSucc (env 1).castSucc (env 2).castSucc (env 4).castSucc) hw1 hn1
     (fun j => Fin.cases (hv 0) (fun i => Fin.cases (hv 1) (fun l => Fin.cases (hv 2) (fun t => Fin.cases (hv 4) (fun z => Fin.elim0 z) t) l) i) j)

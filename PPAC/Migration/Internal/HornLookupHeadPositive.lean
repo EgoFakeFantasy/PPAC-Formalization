@@ -8,12 +8,11 @@ open SyntaxRenameQuerySyntax (of_eq)
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R n i y r : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (row w n i y r))
     (hc : Derives Γ (LookupTableProgramSyntax.zeroCase w n i y)) : Derives Γ (HornStepSyntax.originalStep w r R) := by
-  obtain_object T := StructuralListProjectionSyntax.body true w.castSucc n.castSucc y.castSucc (Fin.last m)
+  obtain_object hT : T := StructuralListProjectionSyntax.body true w.castSucc n.castSucc y.castSucc (Fin.last m)
     from (.conjR hc) in Δ : Γ
   have hZ1 := ZFContext.under hZ T
   move_facts (under · T) with [hw => hw1, hr => hr1 : row_rename]
   have hi1 : Derives Δ (empty i.castSucc) := of_eq (empty_rename i Fin.castSucc) (under (.conjL hc) T)
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
   have he := env2_natural w.castSucc y.castSucc (Fin.last m) (.conjL (.conjL hT)) (.conjR (.conjL hT))
   have hm := Derives.impE (.conjR (OriginalLookupRuleMatrix.head_matrix_iff hZ1 w.castSucc n.castSucc i.castSucc r.castSucc R.castSucc (env2 y.castSucc (Fin.last m)) hw1 he (.conjR hT) hi1)) hr1
   have ha := HornApplicationRules.lookup_head_intro hZ1 w.castSucc r.castSucc R.castSucc (env2 y.castSucc (Fin.last m)) hw1 he hm

@@ -19,8 +19,7 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (x y 
     apply eliminate_succ k y.castSucc _ hy1
     have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ X) Y
     have hX : Derives Ξ X := .hyp (Or.inl rfl)
-    have hX2 : Derives Δ ((numeral k (Fin.last m).castSucc).conj (successor x.castSucc.castSucc (Fin.last m).castSucc)) := by
-      simpa only [X, Formula.raise, Formula.rename, numeral_rename, successor_rename] using under hX Y
+    carry_facts Δ via (under · Y) with [hX ⇒ hX2 normalize [X, Formula.raise, Formula.rename, numeral_rename, successor_rename]]
     have hY : Derives Δ Y := .hyp (Or.inl rfl)
     have heq := ih hZ2 _ _ (.conjL hX2) (.conjL hY)
     have hs := GodelUnpairArithmetic.successor_base_subst _ _ _ heq (.conjR hX2)

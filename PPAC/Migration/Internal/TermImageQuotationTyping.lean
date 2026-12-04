@@ -11,22 +11,19 @@ theorem typed_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound fr
     (hw : Derives Γ (omega w)) (ha : Derives Γ (SyntaxNumeralSyntax.numeral values.length a))
     (hc : Derives Γ (SyntaxNumeralSyntax.numeral bound.length c)) (hd : Derives Γ (SyntaxNumeralSyntax.numeral free.length d))
     (hL : Derives Γ (images values w L)) : Derives Γ (SyntaxMixedImageCodeSyntax.typedFields w a c d L) := by
-  assume_object [2] B : (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj
-    (StructuralListFieldSyntax.field w.castSucc.castSucc L.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] B in_context Δ with_fact hB
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have ha2 : Derives Δ (SyntaxNumeralSyntax.numeral values.length a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha B)
   have hc2 : Derives Δ (SyntaxNumeralSyntax.numeral bound.length c.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 hc B)
   have hd2 : Derives Δ (SyntaxNumeralSyntax.numeral free.length d.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 hd B)
   have hL2 : Derives Δ (images values w.castSucc.castSucc L.castSucc.castSucc) := of_eq (by simp only [Formula.raise, images_rename]) (SyntaxRenameBinders.under_2 hL B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hBelow := Derives.impE (.conjL (SyntaxNumeralMembers.member_iff hZ2 values.length a.castSucc.castSucc (Fin.last m).castSucc ha2)) (.conjL hB)
   have hi : Derives Δ ((SyntaxPositionSyntax.below values.length (Fin.last m).castSucc).imp
       (SyntaxTermSyntax.term w.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)))) := by
     apply SyntaxPositionSyntax.below_imp
     intro j
-    assume_object J : SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc in_context Ξ := Δ with_fact hJ
+    assume_object J in_context Ξ with_fact hJ
     have hQ := Derives.impE (.conjL (TermImageQuotationFields.field_at (ZFContext.add hZ2 J) values w.castSucc.castSucc L.castSucc.castSucc j (Fin.last m).castSucc (Fin.last (m+1)) (add hw2 J) (add hL2 J) hJ)) (.conjR (add hB J))
     exact PureQuotationTermTyping.term_type (ZFContext.add hZ2 J) (values.get j) w.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)) (add hw2 J) (add hc2 J) (add hd2 J) hQ
   exact Derives.impE hi hBelow

@@ -23,7 +23,7 @@ theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m
     Derives Γ (BoundedInduction.progressive StructuralListLengthSyntax.matrix (fun _ : Fin 1 => w) w) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, StructuralListLengthSyntax.matrix_pred, paramsUp]
   assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
-  assume_object I : earlier w.castSucc (Fin.last m) in_context Δ := (Context.add M (Context.image Formula.raise Γ))
+  assume_object I in_context Δ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using add (add (Derives.rename Fin.castSucc hw) M) I
   exact property_from_earlier hZ1 _ _ hw1 (.hyp (Or.inl rfl))

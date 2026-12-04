@@ -25,10 +25,8 @@ theorem value_at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound 
     let Δ := Context.add B (Context.image Formula.raise (Context.add V Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have hZ1 := ZFContext.under (ZFContext.add hZ V) B
-    have hi1 : Derives Δ (input bound w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc) :=
-      of_eq (input_rename bound w r a c d Fin.castSucc) (under (add hi V) B)
-    have he1 : Derives Δ (edge r.castSucc i.castSucc j.castSucc) :=
-      of_eq (edge_rename r i j Fin.castSucc) (under (add he V) B)
+    carry_facts Δ via (under · B) with [(add hi V) ⇒ hi1 := (input_rename bound w r a c d Fin.castSucc),
+      (add he V) ⇒ he1 := (edge_rename r i j Fin.castSucc)]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have eq := GraphProperties.single_valued _ _ _ _ _ (ZFContext.arithmetic hZ1).base.extensionality (.conjL (.conjR (.conjR hi1))) (.conjL hB) he1
     have hc := SyntaxVariableImagePoint.code_subst_index bound w.castSucc (Fin.last m) q.castSucc j.castSucc eq (.conjL (.conjR hB))

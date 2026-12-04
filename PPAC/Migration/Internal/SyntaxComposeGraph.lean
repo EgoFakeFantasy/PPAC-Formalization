@@ -16,15 +16,13 @@ theorem exists_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r t a 
     (hr : Derives Γ (indexMap w r a c)) (ht : Derives Γ (indexMap w t c e)) : Derives Γ (existsGraph w r t a c e) := by
   let ρ := Source.SetLanguage.args2 r t
   have he := RelationGraphFunction.exists_graph hZ SyntaxComposeSyntax.matrix ρ a (SyntaxComposeExistence.total hZ ρ w a c e hr ht)
-  obtain_object G := RelationGraphSyntax.functionGraph SyntaxComposeSyntax.matrix (paramsUp ρ) a.castSucc (Fin.last m)
-    from he in Δ : Γ
+  obtain_object hG : G from he in Δ : Γ
   move_facts (under · G) with [hr => hr1 : indexMap_rename, ht => ht1 : indexMap_rename]
-  have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hb := SyntaxComposeExistence.outputs (paramsUp ρ) w.castSucc a.castSucc c.castSucc e.castSucc ht1
   have hs := RelationGraph.sequence SyntaxComposeSyntax.matrix (paramsUp ρ) a.castSucc e.castSucc (Fin.last m) hG hb
-  have hg : Derives Δ (composed w.castSucc r.castSucc t.castSucc a.castSucc c.castSucc e.castSucc (Fin.last m)) :=
+  have hg : Derives Δ (raised_coords% composed 1 (w r t a c e) (Fin.last m)) :=
     .conjI hr1 (.conjI ht1 (.conjI (.conjI (.conjI (.conjL (.conjL hr1)) (.conjR (.conjL ht1))) hs) (.conjR hG)))
-  have ho : Derives Δ (existsGraph w.castSucc r.castSucc t.castSucc a.castSucc c.castSucc e.castSucc) := by
+  have ho : Derives Δ (raised_coords% existsGraph 1 (w r t a c e)) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, composed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hg
   exact of_eq (existsGraph_rename w r t a c e Fin.castSucc).symm ho

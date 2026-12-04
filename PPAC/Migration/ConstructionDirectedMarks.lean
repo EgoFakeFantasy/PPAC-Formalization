@@ -61,9 +61,7 @@ theorem exists_mark (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 def markFamily {m : Nat} (J Domains Units Marks : Fin m) : Project.Formula 1 m :=
-  project_from MarkFamily {m} (J Domains Units Marks) atom_rules [
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
+  project_from MarkFamily {m} (J Domains Units Marks) atom_rules []
 
 theorem markFamily_freeClosed {m : Nat} (J Domains Units Marks : Fin m) :
     (markFamily J Domains Units Marks).FreeClosed := by
@@ -81,7 +79,6 @@ theorem stable_freeClosed {m : Nat} (J E Domains F Marks : Fin m) :
 def markImage {m : Nat} (J Marks projection mark : Fin m) : Project.Formula 1 m :=
   project_from MarkImage {m} (J Marks projection mark) atom_rules []
 
-certify_project_model markImage {m} (J Marks projection mark) ↔ MarkImage
-  using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product]
+infer_project_contract markImage {m} (J Marks projection mark) ↔ MarkImage
 
 end PPAC.Migration.ConstructionDirectedMarks

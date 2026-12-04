@@ -42,8 +42,7 @@ private theorem header_one {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ki
     (env : Fin ((shape kind).extra+2) → Fin m) (hw : Derives Γ (omega w))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor ((shape kind).extra+2) (shape kind).tag w env code)) :
     Derives Γ (ProofSubstitutionProjectionSyntax.atOne w code (env 1)) := by
-  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 1 (Fin.last m))
-    from (SyntaxNumerals.exists_numeral hZ 1 w hw) in Δ : Γ
+  obtain_object hT : T from (SyntaxNumerals.exists_numeral hZ 1 w hw) in Δ : Γ
   have hc1 := of_eq (SyntaxNodeSyntax.constructor_rename ((shape kind).extra+2) (shape kind).tag w env code Fin.castSucc) (under hc T)
   have hf := RawCodeFieldAtConstructor.constructor_at (ZFContext.under hZ T) ((shape kind).extra+2) (shape kind).tag w.castSucc (fun i => (env i).castSucc) code.castSucc 1 (Fin.last m) (env 1).castSucc
     (of_eq (omega_rename w Fin.castSucc) (under hw T)) hc1 (.conjR hT)

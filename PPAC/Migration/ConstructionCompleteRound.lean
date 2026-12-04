@@ -335,8 +335,7 @@ project_model probeFamilies {m} (w K V GV markV baseV zero Requests) ↔ ProbeFa
 
 
 def mergerFamilies {m : Nat} (V GV baseV one Requests : Fin m) : Project.Formula 1 m :=
-  project_from MergerFamilies {m} (V GV baseV one Requests) atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
+  project_from MergerFamilies {m} (V GV baseV one Requests) atom_rules []
 
 certify_project_model mergerFamilies {m} (V GV baseV one Requests) ↔ MergerFamilies
   using [source_encoding, ConstructionRequestSchedule.mergerCode, project_source_rule ForcingSupportSize.mapsTo,

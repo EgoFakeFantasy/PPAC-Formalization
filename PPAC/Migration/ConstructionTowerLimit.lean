@@ -285,9 +285,7 @@ model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 def originLegs {m : Nat} (w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C : Fin m) : Project.Formula 1 m :=
-  project_from OriginLegs {m} (w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C) atom_rules [
-    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
-    MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields)]
+  project_from OriginLegs {m} (w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C) atom_rules [MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields)]
 
 theorem originLegs_freeClosed {m : Nat} (w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C : Fin m) :
     (originLegs w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C).FreeClosed := by
@@ -321,7 +319,6 @@ theorem profileTransitions_freeClosed {m : Nat} (w J E Domains F Muls : Fin m) :
 
 def result {m : Nat} (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C L G unit markL HL LC K base : Fin m) : Project.Formula 1 m :=
   project_from Result {m} (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C L G unit markL HL LC K base) atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
     Projection ↦ (model_args% ConstructionDirectedLimitCarrier.projectionGraph),
     ObjectFields ↦ (model_args% ConstructionRoundStepSyntax.objectFields),
     MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields),

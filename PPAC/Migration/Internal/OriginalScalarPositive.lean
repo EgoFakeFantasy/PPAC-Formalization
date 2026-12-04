@@ -29,11 +29,9 @@ theorem from_canonical {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : 
     (hc : Derives (Context.add (HornLookupTraceValueSyntax.value w.castSucc (Fin.last m)) (Context.image Formula.raise Γ))
       (HornStepSyntax.originalStep w.castSucc r.castSucc (Fin.last m))) :
     Derives Γ (HornLookupConditionSyntax.condition w r) := by
-  obtain_object V := HornLookupTraceValueSyntax.value w.castSucc (Fin.last m)
-    from (HornLookupTraceValue.exists_value hZ w) in Δ : Γ
+  obtain_object hv : V from (HornLookupTraceValue.exists_value hZ w) in Δ : Γ
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw V)
   have hn1 : Derives Δ (.mem r.castSucc w.castSucc) := under hn V
-  have hv : Derives Δ V := .hyp (Or.inl rfl)
   have ho := HornTraceExtension.condition (ZFContext.under hZ V) w.castSucc (Fin.last m) r.castSucc
     (HornLookupTraceValue.subset _ _ hv) hn1 (HornLookupTraceClosed.closed (ZFContext.under hZ V) _ _ hw1 hv) hc
   exact of_eq (HornLookupConditionSyntax.condition_rename w r Fin.castSucc).symm ho
@@ -60,8 +58,7 @@ theorem lookup_premise {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R : 
     Derives Γ (premise OriginalLookupExpr.premiseExpr w R env) := by
   have hex := HornLookupRowSyntax.exists_row hZ w (env 1) (env 2) (env 3) hw
     (environmentNat_at w env hn 1) (environmentNat_at w env hn 2) (environmentNat_at w env hn 3)
-  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (HornLookupRowSyntax.row w.castSucc (env 1).castSucc (env 2).castSucc (env 3).castSucc (Fin.last m))
-    from hex in Δ : Γ
+  obtain_object B from hex in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hv => hv1 : HornLookupTraceValueSyntax.value_rename, he => he1 : LookupTableExecutionSyntax.executed_rename]

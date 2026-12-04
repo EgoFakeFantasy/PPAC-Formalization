@@ -36,14 +36,12 @@ theorem from_common {m} {Γ : Context m} (f g d e w : Fin m)
   have hb' : Derives Δ (subset d.castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc) := by
     simpa only [Formula.raise, subset_rename] using
       Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hb))
-  have hh' : Derives Δ (allCommon f.castSucc.castSucc.castSucc g.castSucc.castSucc.castSucc
-      d.castSucc.castSucc.castSucc e.castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc) := by
+  have hh' : Derives Δ (raised_coords% allCommon 3 (f g d e w)) := by
     simpa only [Formula.raise, allCommon_rename] using
       Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hh))
   apply Derives.impI
   apply Derives.impI
-  exact values_at f.castSucc.castSucc.castSucc g.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc
-    e.castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc
+  exact raised_coords% values_at 3 (f g d e w) (Fin.last m).castSucc.castSucc
     (Fin.last (m+1)).castSucc (Fin.last (m+2)) (add (add he' _) _) (add (add hf' _) _) (add (add hg' _) _)
     (add (add hb' _) _) (add (add hh' _) _) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 

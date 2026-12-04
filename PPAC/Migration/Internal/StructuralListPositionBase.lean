@@ -19,13 +19,9 @@ theorem zero_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w l d f n 
 theorem positions_empty {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w l d f n r : Fin m)
     (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f d w)) (hn : Derives Γ (edge f l n))
     (hr : Derives Γ (empty r)) : Derives Γ (positions w l f n r) := by
-  assume_object [2] A : (((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj
-    (sum w.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc l.castSucc.castSucc)).conj
-    (edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] A in_context Δ with_fact hA
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ A
   have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise := OrderedPairElimination.under_two hq A
   move_facts lift with [hw => hw2, hf => hf2 : sequence_rename, hn => hn2 : edge_rename, hr => hr2 : empty_rename]
-  have hA : Derives Δ A := .hyp (Or.inl rfl)
   exact zero_point hZ2 _ _ _ _ _ _ _ _ hw2 hf2 hn2 hr2 (.conjL (.conjL hA)) (.conjR (.conjL hA)) (.conjR hA)
 end PPAC.Migration.Internal.StructuralListPositionBase

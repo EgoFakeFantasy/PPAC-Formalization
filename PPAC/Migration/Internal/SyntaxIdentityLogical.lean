@@ -19,26 +19,23 @@ theorem quantified {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal 
     (hr : Derives Γ (identityCode w a R)) (hs : Derives Γ (identityCode w b S))
     (hc : Derives Γ (singleCode (quantifierTag universal) w x n)) (hx : Derives Γ (.mem x n))
     (ht : Derives Γ (advancedCode w x a b)) : Derives Γ (self w R S a b n) := by
-  obtain_object hU : U := (successor (Fin.last m) a.castSucc).conj (formulaCode w.castSucc x.castSucc (Fin.last m) b.castSucc)
-    from ht in Ξ : Γ
+  obtain_object hU : U from ht in Ξ : Γ
   have hZ1 := ZFContext.under hZ U
   move_facts (under · U) with [hw => hw1, he => he1 : earlier_rename, hr => hr1 : identityCode_rename,
     hs => hs1 : identityCode_rename, hc => hc1 : singleCode_rename]
   have hx1 : Derives Ξ (Formula.mem x.castSucc n.castSucc) := of_eq (by simp only [Formula.raise, Formula.rename]) (under hx U)
   have hl := SyntaxMapLift.exists_code hZ1 w.castSucc a.castSucc a.castSucc R.castSucc (Fin.last m) (Fin.last m) hw1
     (SyntaxIdentityCode.map_code _ _ _ hr1) (.conjL hU) (.conjL hU)
-  obtain_object L := SyntaxMapLiftSyntax.codedLift w.castSucc.castSucc a.castSucc.castSucc a.castSucc.castSucc R.castSucc.castSucc (Fin.last m).castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    from hl in Δ : Ξ
+  obtain_object hL : L from hl in Δ : Ξ
   have hZ2 := ZFContext.under hZ1 L
   move_facts (under · L) with [hw1 => hw2, he1 => he2 : earlier_rename, hr1 => hr2 : identityCode_rename,
     hs1 => hs2 : identityCode_rename, hc1 => hc2 : singleCode_rename]
   have hx2 : Derives Δ (Formula.mem x.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, Formula.rename]) (under hx1 L)
   have hU2 : Derives Δ ((successor (Fin.last m).castSucc a.castSucc.castSucc).conj (formulaCode w.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc b.castSucc.castSucc)) :=
     of_eq (by simp only [U, Formula.raise, Formula.rename, successor_rename, formulaCode_rename]) (under hU L)
-  have hL : Derives Δ L := .hyp (Or.inl rfl)
   have hid := SyntaxIdentityLift.code_same_successor hZ2 w.castSucc.castSucc a.castSucc.castSucc R.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hw2 hr2 hL
   have hb := child w.castSucc.castSucc n.castSucc.castSucc x.castSucc.castSucc (Fin.last (m+1)) S.castSucc.castSucc (Fin.last m).castSucc b.castSucc.castSucc he2 hx2 (.conjR hU2) hid hs2
-  have ho := Derives.impE (.conjR (SyntaxRenameCodeFields.quantified_at_lift hZ2 universal w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc n.castSucc.castSucc x.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc (Fin.last m).castSucc (Fin.last (m+1)) hw2 (SyntaxIdentityCode.map_code _ _ _ hs2) hL hc2 hc2)) hb
+  have ho := Derives.impE (.conjR (raised_coords% (SyntaxRenameCodeFields.quantified_at_lift hZ2 universal) 2 (w R S a b a b n n x x) (Fin.last m).castSucc (Fin.last m).castSucc (Fin.last (m+1)) hw2 (SyntaxIdentityCode.map_code _ _ _ hs2) hL hc2 hc2)) hb
   exact of_eq (by simp only [Formula.raise, self, SyntaxRenameJudgmentSyntax.renamed_rename]) ho
 
 theorem single_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)

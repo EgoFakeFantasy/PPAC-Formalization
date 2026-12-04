@@ -25,7 +25,7 @@ theorem all_edges {m} {Γ : Context m} (g f p x y : Fin m)
     simpa only [Formula.raise, insert_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hg)
   have hp' : Derives Δ (ordered p.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc) := by
     simpa only [Formula.raise, ordered_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hp)
-  exact GraphInsertEdges.edge_iff g.castSucc.castSucc f.castSucc.castSucc p.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc
+  exact raised_coords% GraphInsertEdges.edge_iff 2 (g f p x y)
     (Fin.last m).castSucc (Fin.last (m+1)) he' hg' hp'
 
 theorem intro_extension {m} {Γ : Context m} (p e g f d x y : Fin m)

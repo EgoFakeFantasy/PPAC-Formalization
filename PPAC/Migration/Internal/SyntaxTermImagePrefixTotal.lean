@@ -12,16 +12,13 @@ theorem point_fiber {p m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (f a z :
   have he : Derives Γ (hasValue (matrix f a z) ρ i) :=
     of_eq (by simp only [hasValue, matrix_rel, paramsUp])
       (SyntaxTermImagePrefixExistence.point_exists hZ w (ρ f) (ρ a) c d (ρ z) A i hw hf hA hi)
-  obtain_object hY : Y := rel (matrix f a z) (paramsUp ρ) i.castSucc (Fin.last m) from he in Ξ : Γ
+  obtain_object hY : Y from he in Ξ : Γ
   have hu : Derives Ξ (unique (matrix f a z) (paramsUp ρ) i.castSucc (Fin.last m)) := by
-    assume_object [1] Z : rel (matrix f a z) (paramsUp (paramsUp ρ)) i.castSucc.castSucc (Fin.last (m+1))
-      in_context Δ := (Context.image Formula.raise Ξ)
+    assume_object [1] Z in_context Δ
     have hZ2 := ZFContext.under (ZFContext.under hZ Y) Z
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw Y) Z)
-    have hf2 : Derives Δ (imageMap w.castSucc.castSucc (ρ f).castSucc.castSucc (ρ a).castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) :=
-      of_eq (by simp only [Formula.raise, imageMap_rename]) (under (under hf Y) Z)
-    have hy2 : Derives Δ (value (ρ f).castSucc.castSucc (ρ a).castSucc.castSucc (ρ z).castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc) :=
-      of_eq (by simp only [Y, Formula.raise, matrix_rel, value_rename, paramsUp]) (under hY Z)
+    carry_facts Δ via (under · Z) with [(under hw Y) ⇒ hw2 normalize [Formula.raise, omega_rename],
+      (under hf Y) ⇒ hf2 normalize [Formula.raise, imageMap_rename],
+      hY ⇒ hy2 normalize [Y, Formula.raise, matrix_rel, value_rename, paramsUp]]
     have hz2 : Derives Δ (value (ρ f).castSucc.castSucc (ρ a).castSucc.castSucc (ρ z).castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))) :=
       of_eq (by simp only [Z, matrix_rel, paramsUp]) (Derives.hyp (Or.inl rfl) : Derives Δ Z)
     exact SyntaxTermImagePrefixUnique.unique hZ2 _ _ _ _ _ _ _ _ _ hw2 hf2 hz2 hy2
@@ -34,21 +31,16 @@ theorem point_fiber {p m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (f a z :
 theorem total {p m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (f a z : Fin p) (ρ : Fin p → Fin m)
     (w c d A : Fin m) (hw : Derives Γ (omega w)) (hf : Derives Γ (imageMap w (ρ f) (ρ a) c d))
     (hA : Derives Γ (successor A (ρ a))) : Derives Γ (ReplacementPredicates.total (matrix f a z) ρ A) := by
-  assume_object [1] I : Formula.mem (Fin.last m) A.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  assume_object [1] I in_context Δ
   move_facts (under · I) with [hw => hw1, hf => hf1 : imageMap_rename, hA => hA1 : successor_rename]
   exact point_fiber (ZFContext.under hZ I) f a z (paramsUp ρ) w.castSucc c.castSucc d.castSucc A.castSucc (Fin.last m) hw1 hf1 hA1 (.hyp (Or.inl rfl))
 
 theorem typed_outputs {p m} {Γ : Context m} (f a z : Fin p) (ρ : Fin p → Fin m) (w c d A : Fin m)
     (hf : Derives Γ (imageMap w (ρ f) (ρ a) c d)) (hz : Derives Γ (SyntaxTermSyntax.term w c d (ρ z))) :
     Derives Γ (SyntaxTermImageGraph.outputsTyped (matrix f a z) ρ w A c d) := by
-  assume_object [2] H : (Formula.mem (Fin.last m).castSucc A.castSucc.castSucc).conj
-    (rel (matrix f a z) (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)))
-    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
-  have hf2 : Derives Δ (imageMap w.castSucc.castSucc (ρ f).castSucc.castSucc (ρ a).castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, imageMap_rename]) (SyntaxRenameBinders.under_2 hf H)
-  have hz2 : Derives Δ (SyntaxTermSyntax.term w.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (ρ z).castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxTermSyntax.term_rename]) (SyntaxRenameBinders.under_2 hz H)
-  have hH : Derives Δ H := .hyp (Or.inl rfl)
+  assume_object [2] H in_context Δ with_fact hH
+  carry_facts Δ via (SyntaxRenameBinders.under_2 · H) with [hf ⇒ hf2 normalize [Formula.raise, imageMap_rename],
+    hz ⇒ hz2 normalize [Formula.raise, SyntaxTermSyntax.term_rename]]
   have hv : Derives Δ (value (ρ f).castSucc.castSucc (ρ a).castSucc.castSucc (ρ z).castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))) :=
     of_eq (by simp only [matrix_rel, paramsUp]) (.conjR hH)
   exact SyntaxTermImagePrefixPoint.target_type _ _ _ _ _ _ _ _ hf2 hz2 hv

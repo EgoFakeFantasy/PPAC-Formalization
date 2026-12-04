@@ -14,11 +14,9 @@ theorem range {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e : Expr n) (
   | literal k => exact SyntaxNumerals.range hZ k w y hw hy
   | var i => exact mem_subst (eq_symm (.conjR hy)) (.conjL hy)
   | succ e ih =>
-    obtain_object B := (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (successor y.castSucc (Fin.last m))
-      from hy in Δ : Γ
+    obtain_object hB : B from hy in Δ : Γ
     have hZ1 := ZFContext.under hZ B
     move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename]
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
     exact OmegaStructureAlgebra.successor_member w.castSucc y.castSucc (Fin.last m) (ZFContext.arithmetic hZ1).base.extensionality hw1 (ih hZ1 _ _ _ hw1 hn1 (.conjL hB)) (.conjR hB)
   | pair e f _ _ =>
     let B := (graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last m).castSucc).conj

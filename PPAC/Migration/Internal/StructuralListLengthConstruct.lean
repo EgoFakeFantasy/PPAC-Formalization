@@ -23,8 +23,7 @@ theorem nil_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n z : Fi
   have hL : Derives Δ L := .hyp (Or.inl rfl)
   have he := StructuralListLengthRules.nil_empty hZ1 _ _ _ hw1 hn1 (.conjR hL)
   have heq := OmegaUniversal.empty_unique _ _ (ZFContext.arithmetic hZ1).base.extensionality he hz1
-  have hout := length_subst _ _ _ _ heq (.conjR hL)
-  simpa only [Formula.raise, hasLength_rename] using hout
+  close_raised [hasLength_rename] from length_subst _ _ _ _ heq (.conjR hL)
 
 theorem cons_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n r s : Fin m)
     (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (hc : Derives Γ (consCode w h t n))
@@ -61,6 +60,5 @@ theorem nil_of_empty_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
   have hZ4 : ZFContext.Evidence Δ := zf_under_four hZ L
   have hz4 : Derives Δ (empty z.castSucc.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, empty_rename] using under_four hz L
   have hL : Derives Δ L := .hyp (Or.inl rfl)
-  have hout := StructuralListTraceInvert.zero_case hZ4 _ _ _ _ _ _ _ hL hz4
-  simpa only [Formula.raise, nilCode_rename] using hout
+  close_raised [nilCode_rename] from StructuralListTraceInvert.zero_case hZ4 _ _ _ _ _ _ _ hL hz4
 end PPAC.Migration.Internal.StructuralListLengthConstruct

@@ -57,9 +57,7 @@ def Merger (w n D mul e zero P W G unit O roots : M.Carrier .set) : Prop :=
 
 
 project_model alpha {m} (w D mul e zero mark a node S A E projection) ↔ Alpha
-  atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
-    Projection ↦ (model_args% ConstructionProbeLetters.projectionGraph)]
+  atom_rules [Projection ↦ (model_args% ConstructionProbeLetters.projectionGraph)]
   using [source_encoding, ConstructionProbeAlphabet.alphabet, ConstructionProbeCones.coneLaws,
     ConstructionProbePath.factorTable, ConstructionProbePath.terminalTable, ConstructionProbeTarget.targetLaws,
     ConstructionProbeAlphabet.exitGraph, ConstructionProbeLetters.representatives,
@@ -68,10 +66,8 @@ project_model alpha {m} (w D mul e zero mark a node S A E projection) ↔ Alpha
 
 def probe {m : Nat} (w D mul e zero mark a b node W G unit O gen : Fin m) : Project.Formula 1 m :=
   project_from Probe {m} (w D mul e zero mark a b node W G unit O gen) atom_rules [
-    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0]))),
     MultiplicationGraph ↦ (model_args% ConstructionProbeWordMonoidSyntax.multiplicationGraph),
     OldGraph ↦ (model_args% ConstructionProbeOldEmbeddingSyntax.oldGraph),
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
     GeneratorGraph ↦ (model_args% ConstructionProbeGeneratorSyntax.generatorGraph),
     ProbeGraph ↦ (model_args% ConstructionProbeIndexedGeneratorsSyntax.probeGraph)]
 
@@ -85,7 +81,6 @@ certify_project_model probe {m} (w D mul e zero mark a b node W G unit O gen) �
 
 def merger {m : Nat} (w n D mul e zero P W G unit O roots : Fin m) : Project.Formula 1 m :=
   project_from Merger {m} (w n D mul e zero P W G unit O roots) atom_rules [
-    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
     Projection ↦ (model_args% ConstructionMergerCopies.projectionGraph),
     OldGraph ↦ (model_args% ConstructionProbeOldEmbeddingSyntax.oldGraph)]
 
