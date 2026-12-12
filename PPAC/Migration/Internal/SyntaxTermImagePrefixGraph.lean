@@ -14,11 +14,8 @@ theorem exists_prefix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c
   have hANat := OmegaStructureAlgebra.successor_member w A a (ZFContext.arithmetic hZ).base.extensionality hw (.conjL hf) hA
   have he := SyntaxTermImageGraph.exists_image hZ (matrix f a z) (id : Fin m → Fin m) w A c d hw hANat
     (.conjL (.conjR hf)) ht (SyntaxTermImagePrefixTotal.typed_outputs f a z id w c d A hf hz)
-  let G := (imageMap w.castSucc (Fin.last m) A.castSucc c.castSucc d.castSucc).conj
-    (graph f.castSucc a.castSucc z.castSucc A.castSucc (Fin.last m))
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  have he1 : Derives Γ (.ex G) := of_eq (by simp only [G, matrix_graph, paramsUp, id_eq]) he
-  apply Derives.exE (p := G) he1
+  obtain_object G := (imageMap w.castSucc (Fin.last m) A.castSucc c.castSucc d.castSucc).conj
+    (graph f.castSucc a.castSucc z.castSucc A.castSucc (Fin.last m)) from (show Derives Γ (.ex G) from of_eq (by simp only [G, matrix_graph, paramsUp, id_eq]) he) in Δ : Γ
   move_facts (under · G) with [hf => hf1 : imageMap_rename, hz => hz1 : SyntaxTermSyntax.term_rename,
     hA => hA1 : successor_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
@@ -57,11 +54,9 @@ theorem zero_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c d z 
     Derives Γ ((edge g i q).iff (Formula.equal q z)) := by
   have he := edge_iff hZ w f a c d z A g i q hw hg
   have hv := SyntaxTermImagePrefixPoint.zero_iff f a z i q hi
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjL hv) _) (.impE (add (.conjL he) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (add (.conjR he) _) (.impE (add (.conjR hv) _) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .impE (add (.conjL hv) _) (.impE (add (.conjL he) _) (.hyp (Or.inl rfl)))
+  · exact .impE (add (.conjR he) _) (.impE (add (.conjR hv) _) (.hyp (Or.inl rfl)))
 
 theorem successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c d z A g i q k : Fin m)
     (hw : Derives Γ (omega w)) (hg : Derives Γ (prefixed w f a c d z A g))
@@ -69,10 +64,8 @@ theorem successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c
   have hkNat := StructuralListTraceOrder.member_member hZ w k a hw (.conjL (.conjL hg)) hk
   have he := edge_iff hZ w f a c d z A g i q hw hg
   have hv := SyntaxTermImagePrefixPoint.successor_iff hZ w f a z i q k hw hkNat hi
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .conjR (.impE (add (.conjL hv) _) (.impE (add (.conjL he) _) (.hyp (Or.inl rfl))))
-  · apply Derives.impI
-    exact .impE (add (.conjR he) _) (.impE (add (.conjR hv) _) (.conjI (add hk _) (.hyp (Or.inl rfl))))
+  apply Derives.conjImpI
+  · exact .conjR (.impE (add (.conjL hv) _) (.impE (add (.conjL he) _) (.hyp (Or.inl rfl))))
+  · exact .impE (add (.conjR he) _) (.impE (add (.conjR hv) _) (.conjI (add hk _) (.hyp (Or.inl rfl))))
 
 end PPAC.Migration.Internal.SyntaxTermImagePrefixGraph

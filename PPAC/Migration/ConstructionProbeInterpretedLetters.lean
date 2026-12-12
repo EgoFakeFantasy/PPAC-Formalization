@@ -1,6 +1,8 @@
 /- Pinned Path.interpretedLetter: descend f(x)*p(i) through the actual letter quotient. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbePresentationTransitions
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeInterpretedLetters
 ppac_model M in_universe u
@@ -79,25 +81,16 @@ theorem exists_interpretation (hM : FirstOrder.Theory.Models M nativeZF)
     (hAssoc : Associative N mulN) (hPres : PreservesProducts mul mulN f)
     (hAll : ∀ j, (Project.FirstOrderSemantics.reduct M).mem j w → Stage w factor f p mulN j) :
     ∃ Q, MapsTo S N Q ∧ InterpretationGraph S f p mulN projection Q := by
-  let schema : Project.BinarySchema 4 := {
-    body := value 2 3 4 5 1 0
-    freeClosed := value_freeClosed _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 := {
-    bound := Fin.cases f (Fin.cases p (Fin.cases mulN (fun _ => projection))), free := fun _ => w }
-  have he (s y : M.Carrier .set) : schema.denote env s y ↔ Value f p mulN projection s y :=
-    value_semantics hM ((env.push s).push y) 2 3 4 5 1 0
-  obtain ⟨Q,hQ,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := S) (target := N) (by
+  bind_model_schema schema env he := value [f, p, mulN, projection]
+    free_at w in_model M using hM (s y) => Value f p mulN projection s y
+  exact ConstructionValueGraphs.of_typed (D := S) (B := N) hM schema env he
+    (by
       intro s hs
       obtain ⟨y,hy⟩ := value_total hM hC hS hProjection hJ hMul hf hp hs
-      exact ⟨y,(he s y).mpr hy⟩) (by
-      intro s _ y z hy hz
-      exact value_unique hM hm hFactor hEq hMul hf hp hAssoc hPres hAll ((he s y).mp hy) ((he s z).mp hz)) (by
-      intro s y _ hy
-      obtain ⟨_,_,_,_,_,_,_,hy⟩ := (he s y).mp hy
-      exact projected_range hMul hy)
-  exact ⟨Q,(ForcingSupportSize.native_mapsTo hM S N Q).mpr hQ,
-    fun s y => (hgraph s y).trans (and_congr_right (fun _ => he s y))⟩
+      refine ⟨y,?_,hy⟩
+      obtain ⟨_,_,_,_,_,_,_,hp⟩ := hy
+      exact projected_range hMul hp)
+    (fun _ _ _ _ => value_unique hM hm hFactor hEq hMul hf hp hAssoc hPres hAll)
 
 /-- Source interpretedLetter_mk for every actual representative. -/
 theorem interpretation_mk (hM : FirstOrder.Theory.Models M nativeZF)

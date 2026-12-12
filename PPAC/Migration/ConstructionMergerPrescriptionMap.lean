@@ -4,6 +4,7 @@ Actual one-step start graph, never a transitive closure. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerRelations
 import PPAC.Migration.ConstructionProbeSharedIntersections
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionMergerPrescriptionMap
 ppac_model M in_universe u
@@ -42,20 +43,13 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨A,hA⟩ := ZF.exists_cartesianProduct hZF I n n
   obtain ⟨B,hB⟩ := ZF.exists_cartesianProduct hZF I N N
   obtain ⟨Box,hBox⟩ := ZF.exists_cartesianProduct hZF I A B
-  let schema : Project.UnarySchema 2 := { body := entry 1 2 0, freeClosed := entry_freeClosed _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {
-    bound := Fin.cases P (fun _ => f), free := fun _ => P }
-  have he (q) : schema.denote env q ↔ Entry P f q := entry_semantics hM (env.push q) 1 2 0
-  obtain ⟨PN,hPN⟩ := ZF.separation_exists_d hZF schema env Box
-  refine ⟨PN,fun q => ?_⟩
-  constructor
-  · exact fun h => (he q).mp ((hPN q).mp h).2
-  · intro h
-    refine (hPN q).mpr ⟨?_,(he q).mpr h⟩
-    obtain ⟨i,j,a,b,fa,fb,ij,ab,hij,hab,hq,hS,hafa,hbfb⟩ := h
-    have hRange := hP.1 i j a b hS
-    exact (hBox q).mpr ⟨ij,(hA ij).mpr ⟨i,hRange.1,j,hRange.2.1,hij⟩,
-      ab,(hB ab).mpr ⟨fa,hf.2 a fa hafa,fb,hf.2 b fb hbfb,hab⟩,hq⟩
+  bind_model_schema schema env he := entry [P, f]
+    free_at P in_model M using hM (q) => Entry P f q
+  apply ExactSeparation.bounded hZF schema env Box he
+  rintro q ⟨i,j,a,b,fa,fb,ij,ab,hij,hab,hq,hS,hafa,hbfb⟩
+  have hRange := hP.1 i j a b hS
+  exact (hBox q).mpr ⟨ij,(hA ij).mpr ⟨i,hRange.1,j,hRange.2.1,hij⟩,
+    ab,(hB ab).mpr ⟨fa,hf.2 a fa hafa,fb,hf.2 b fb hbfb,hab⟩,hq⟩
 
 theorem mapped (hM : FirstOrder.Theory.Models M nativeZF)
     {P f PN : M.Carrier .set} (hG : Graph P f PN) : Mapped P f PN := by

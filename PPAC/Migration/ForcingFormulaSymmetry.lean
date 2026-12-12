@@ -6,18 +6,12 @@ import PPAC.Migration.ForcingSound
 import PPAC.Migration.ForcingAtomicSymmetry
 
 namespace PPAC.Migration.ForcingFormulaSymmetry
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel Mapped mapping)
 open ForcingClassEvaluation (Predicate)
 open ForcingFormula (Basic BasicForce Force formula)
 open ForcingAtomicSymmetry (Transport)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The two witness directions used by the original name permutation. -/
 def DomainTransport {k : Nat} (f : Formula (k+2)) (H : Formula (k+1))

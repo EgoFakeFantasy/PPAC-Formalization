@@ -6,17 +6,11 @@ import PPAC.Migration.ForcingDiagramPoset
 import PPAC.Migration.ForcingProductSymmetry
 
 namespace PPAC.Migration.ForcingProductPoset
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingDiagramPoset (LeftCancelMonoid Conical leftCancelMonoid conical)
 open ForcingCohenCoordinates (Cartesian)
 open ForcingWithTopCarrier (Carrier Single Empty)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem product_refl {D I mul e X Y P z : M.Carrier .set} (h : LeftCancelMonoid D mul e)
     (hP : Cartesian X Y P) (hY : ForcingDiagramCarrier.Carrier D I Y)

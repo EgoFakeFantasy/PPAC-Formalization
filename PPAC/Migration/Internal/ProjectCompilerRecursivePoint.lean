@@ -6,10 +6,8 @@ open Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem at_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n h v b q : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w))
-    (hc : Derives Γ (ProjectCompilerCodeSyntax.carrier w a c))
-    (hg : Derives Γ (ProjectCompilerRecursionSyntax.graph w c h n))
+model_theorem at_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n h v b q : Fin m)
+    ⟪compilerCarrierAndGraph⟫
     (hs : Derives Γ (ProjectCompilerStateSyntax.state w c n h v)) :
     Derives Γ ((GraphSyntax.edge v b q).iff (ProjectCompilerRecursiveSyntax.criterion w n b q)) :=
   ProjectSourceTypeLocalTransfer.iff_trans
@@ -22,12 +20,8 @@ theorem at_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n v b 
     (hv : Derives Γ (ProjectCompilerEvaluationSyntax.evaluation w c n v)) :
     Derives Γ ((ProjectCompilerCodeSyntax.compiled w n b q).iff (ProjectCompilerRecursiveSyntax.criterion w n b q)) := by
   have ho := NaturalOrderBasic.ordinal hZ w n hw hn
-  let H := (ProjectCompilerRecursionSyntax.graph w.castSucc c.castSucc (Fin.last m) n.castSucc).conj
-    (ProjectCompilerStateSyntax.state w.castSucc c.castSucc n.castSucc (Fin.last m) v.castSucc)
-  let Δ := Context.add H (Context.image Formula.raise Γ)
-  apply Derives.exE (p := H) (ProjectCompilerHistory.from_value hZ w c n v ho hv)
-  have hH : Derives Δ H := .hyp (Or.inl rfl)
-  have hZ1 := ZFContext.under hZ H
+  with_zf hZ as hZ1 : obtain_object hH : H := (ProjectCompilerRecursionSyntax.graph w.castSucc c.castSucc (Fin.last m) n.castSucc).conj
+    (ProjectCompilerStateSyntax.state w.castSucc c.castSucc n.castSucc (Fin.last m) v.castSucc) from (ProjectCompilerHistory.from_value hZ w c n v ho hv) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw H)
   have hn1 : Derives Δ (.mem n.castSucc w.castSucc) := under hn H
   have ho1 := of_eq (OrdinalSyntax.ordinal_rename n Fin.castSucc) (under ho H)

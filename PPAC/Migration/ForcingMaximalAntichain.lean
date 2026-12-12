@@ -54,8 +54,7 @@ theorem operation_exists_unique (hM : FirstOrder.Theory.Models M nativeZF) (D en
   have he x : schema.denote env x ↔ Prior history x ∨ Selected hM enumeration history x := by
     simp only [schema,Project.UnarySchema.denote,Project.Formula.satisfies_disj_iff,prior_semantics hM,selected_semantics hM]
     rfl
-  obtain ⟨A,hA⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env D
-  have hOp : Operation hM D enumeration history A := fun x => (hA x).trans (and_congr_right fun _ => he x)
+  obtain ⟨A,hOp⟩ := ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) schema env D he
   exact ⟨A,hOp,fun B hB => (ModelTransfer.extensionality hM).eq_of_same_members B A
     (fun x => (hB x).trans (hOp x).symm)⟩
 
@@ -175,9 +174,8 @@ theorem recursive_antichains (hM : FirstOrder.Theory.Models M nativeZF) {D K F S
   let schema : Project.UnarySchema 1 := {body := allGood 1 0,freeClosed := allGood_freeClosed ..}
   have he i : schema.denote env i ↔ AllGood S i := allGood_semantics hM _ _ _
   apply hRec.1.1.induction (AllGood S)
-  · obtain ⟨bad,hBad⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema.neg env K
-    refine ⟨bad,fun i => (hBad i).trans (and_congr_right fun _ => ?_)⟩
-    simp only [Project.UnarySchema.neg,Project.Formula.satisfies_neg_iff]
+  · refine ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) schema.neg env K (fun i => ?_)
+    simp only [Project.UnarySchema.denote, Project.UnarySchema.neg, Project.Formula.satisfies_neg_iff]
     exact not_congr (he i)
   · intro i hi hPrevious j hji A hjA
     obtain ⟨T,hT,hOp⟩ := hRec.2 j ((hRec.1.2.2 j).mpr ⟨A,hjA⟩) A hjA

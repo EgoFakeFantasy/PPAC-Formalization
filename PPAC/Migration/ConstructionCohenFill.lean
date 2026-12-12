@@ -68,15 +68,9 @@ theorem exists_fill (hM : FirstOrder.Theory.Models M nativeZF)
   have hu : ∀ a, (Project.FirstOrderSemantics.reduct M).mem a A → ∀ y z,
       schema.denote env a y → schema.denote env a z → y = z :=
     fun a _ y z hy hz => KuratowskiZF.code_unique hM ((he a y).mp hy) ((he a z).mp hz)
-  obtain ⟨E,hE⟩ := ZF.exists_functionalImageOn hZF schema env A ht hu
-  obtain ⟨f,hf,hEdge⟩ := ZF.exists_setFunctionFromTo_of_denote hZF P schema env ht hu
-    (fun a z ha hz => (hE z).mpr ⟨a,ha,hz⟩)
-  have hESmall := ExistingOrdinalImage.ordinal_image_bound_l P hZF
-    (ExistingCardinalBounds.omega_cardinal_l P hZF hw).1
-    ((ForcingSupportSize.native_small hM A w).mp hSmall) hf (by
-      intro z hz
-      obtain ⟨a,ha,haz⟩ := (hE z).mp hz
-      exact ⟨a,ha,(hEdge a z).mpr ⟨ha,haz⟩⟩)
+  obtain ⟨E,f,hE,hf,hEdge,hOnto⟩ := DefinableOperation.schema_image_graph hM schema env A ht hu
+  have hESmall := ExistingOrdinalImage.ordinal_image_bound_l P hZF (hw.isOrdinal hZF)
+    ((ForcingSupportSize.native_small hM A w).mp hSmall) hf hOnto
   let fresh : Project.UnarySchema 2 := {
     body := .existsE (.conj (PureKuratowskiProject.code (.bound 1) (.bound 0) (.bound 2))
       (.neg (.existsE (ProjectSyntax.encode id (Source.SetLanguage.edge 4 1 0)))))

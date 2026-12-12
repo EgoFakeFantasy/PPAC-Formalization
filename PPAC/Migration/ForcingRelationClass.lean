@@ -6,9 +6,7 @@ import PPAC.Migration.ForcingEligibility
 import PPAC.Migration.ForcingLocalNormalize
 
 namespace PPAC.Migration.ForcingRelationClass
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args2 args3)
 open ForcingAtomicRelations (Forces)
@@ -21,12 +19,9 @@ open ForcingPairUnion (domain domain_semantics)
 open ForcingHS (HS)
 open ForcingSeparation (Separated)
 open ForcingPowerName (Bound Subset)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
-universe u v w
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v w
 
 private theorem comp_args2 {α : Type v} {β : Type w} (v : α → β) (a b : α) :
     (fun i => v (args2 a b i)) = args2 (v a) (v b) := by
@@ -53,13 +48,10 @@ theorem relationClass_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
       Class R H (fun j => env (rr j)) (env P) (env A) (env E) (env x) (env name) := by
   simp only [relationClass,Class,ForcingSeparation.separated_semantics (M := M),comp_args2]
 
-model_theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
+family_theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w A E x : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) A)
-    (hE : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) E)
+    ⟪indexedFailurePresentation⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪symmetricNamesForPower [hs => hA, sigma => A, hnu => hE, nu => E]⟫
     (hx : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) x) :
     ∃ name, HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) name ∧
       Class (orderFormula (rho 0) mul) (domain rho G F) env (env (rho 6)) A E x name := by
@@ -68,9 +60,7 @@ model_theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
     (Source.SetLanguage.edge 0 1 2)
 
 /-- Keep the source graph formula expanded, avoiding an assumed App relation. -/
-theorem edge_formula (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set} {P p : M.Carrier .set}
-    (hpre : PreorderOn R env P) (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+family_theorem edge_formula ⟪basicForcePreorder [params => env]⟫ (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
     (v : Fin n → M.Carrier .set) (E x y : Fin n) :
     Force R H env v P p (Source.SetLanguage.edge E x y) ↔
       Force R H env (args3 (v E) (v x) (v y)) P p (Source.SetLanguage.edge 0 1 2) := by
@@ -93,9 +83,7 @@ theorem bounded {k n : Nat} {R : Formula (k+2)} {H : Formula (k+1)}
   obtain ⟨⟨c,he⟩,_,_,_⟩ := (hc child p).mp ⟨z,hcode,hz⟩
   exact (hb z).mpr ⟨child,c,he,p,hp,hcode⟩
 
-theorem congr (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {S : Formula (n+2)} {v : Fin n → M.Carrier .set}
+family_theorem congr ⟪selectedRankEnvironment [L => R, lp => env, R => S]⟫ {v : Fin n → M.Carrier .set}
     {G F P A A' E E' x x' name name' p : M.Carrier .set}
     (hpre : PreorderOn R env P) (hn : HS S v G P F name) (hn' : HS S v G P F name')
     (hc : Class R H env P A E x name) (hc' : Class R H env P A' E' x' name')
@@ -112,8 +100,7 @@ theorem congr (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (fun i => Fin.cases (ForcingAtomicBasic.eq_mono hM hpre hq hqp hx)
       (fun i => Fin.cases (ForcingAtomicBasic.eq_refl hM hpre y q hq) (fun j => Fin.elim0 j) i) i) i
 
-theorem forces_classOf (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem forces_classOf ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul : Fin k)
     {p name : M.Carrier .set}
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
@@ -153,11 +140,7 @@ theorem forces_classOf (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
 
 /-- Source forces_isClass, with the actual class witness and its HS proof.
 All witnesses range over the internal universe, including nonstandard names. -/
-theorem forces_isClass (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
-    {I K B w p : M.Carrier .set}
-    (hpresentation : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+family_theorem forces_isClass ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) ⟪indexedGraphPresentation [f => G, d => F, e => mul, m => k, hpres => hpresentation]⟫
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
@@ -187,17 +170,18 @@ theorem forces_isClass (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     exact ⟨r,hr,hrq,x,(domain_semantics env rho G F x).mpr hx,hm,
       (forces_classOf hM env rho G F mul hpre hr _ (0 : Fin 4) 1 2 3 ht hn hc).mpr he⟩
 
+model_hypotheses fixedCompletionNames :=
+  (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
+  (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
+  (hX0 : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env x0))
+
 /-- The common-support constructor already used by localNormalize, now at
 exactly the source relationClass formula. -/
-model_theorem exists_supported (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul A E x : Fin k)
+family_theorem exists_supported (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul A E x : Fin k)
     {I K B w fixing bound : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedFailurePresentation⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (hFix : ForcingConjugationGraph.Subgroup I (env G) fixing)
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
-    (hE : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env E))
-    (hx : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env x))
+    ⟪fixedCompletionNames [hX => hE, X => E, hX0 => hx, x0 => x]⟫
     (hAf : ForcingSupportedNames.Supported (fun j => env (rho j)) fixing (env A))
     (hEf : ForcingSupportedNames.Supported (fun j => env (rho j)) fixing (env E))
     (hxf : ForcingSupportedNames.Supported (fun j => env (rho j)) fixing (env x))
@@ -212,13 +196,11 @@ model_theorem exists_supported (hM : FirstOrder.Theory.Models M nativeZF) ⟪dia
 
 /-- Literal labelClass/localLabelClass, reusing the actual label name and
 labelSet. Support and forced membership are proved, not supplied as oracles. -/
-model_theorem actual_labelClass (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul A E x : Fin k)
+family_theorem actual_labelClass (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul A E x : Fin k)
     {I K B w mu c t b j J fixing bound e : M.Carrier .set}
     ⟪infiniteOmegaCardinal⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
+    ⟪indexedFailurePresentation [hp => hpres]⟫ (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
     (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)
     (hA : ForcingLabelSet.LabelSet (env (rho 6)) I K c t b (env A))
     (hx : ForcingLabelNames.Label (env (rho 6)) K c t j b (env x))

@@ -16,14 +16,11 @@ theorem instantiate_at_states {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
 theorem instantiate_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A t R S U V : Fin m)
     (hw : Derives Γ (omega w)) (h1 : Derives Γ (instantiateCoded w a b A t R S))
     (h2 : Derives Γ (instantiateCoded w a b A t U V)) : Derives Γ ((Formula.equal R U).conj (.equal S V)) := by
-  let E := instantiateBody w a b A t R S
-  let Ξ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 E _ h1
+  obtain_objects 2, E := instantiateBody w a b A t R S in Ξ : Γ
+    via (SyntaxRenameBinders.eliminate_2 E _ h1)
   have h2k : Derives Ξ (raised_coords% instantiateCoded 2 (w a b A t U V)) := of_eq (by simp only [Formula.raise, instantiateCoded_rename]) (SyntaxRenameBinders.under_2 h2 E)
-  let H := raised_coords% instantiateBody 2 (w a b A t U V)
-  let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Ξ))
-  apply SyntaxRenameBinders.eliminate_2 H _ h2k
-  have hZ4 := SyntaxRenameBinders.zf_under_2 (SyntaxRenameBinders.zf_under_2 hZ E) H
+  with_zf (SyntaxRenameBinders.zf_under_2 hZ E) as hZ4 : obtain_objects 2, H := raised_coords% instantiateBody 2 (w a b A t U V) in Δ : Ξ
+    via (SyntaxRenameBinders.eliminate_2 H _ h2k)
   have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 (SyntaxRenameBinders.under_2 hw E) H)
   have hE : Derives Ξ E := .hyp (Or.inl rfl)
   carry_facts Δ via (SyntaxRenameBinders.under_2 · H) with [hE ⇒ he4 normalize [E, instantiateBody, Formula.raise, instantiateState_rename]]
@@ -41,14 +38,11 @@ theorem abstract_at_states {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
 theorem abstract_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B R S U V : Fin m)
     (hw : Derives Γ (omega w)) (h1 : Derives Γ (abstractCoded w a b A B R S))
     (h2 : Derives Γ (abstractCoded w a b A B U V)) : Derives Γ ((Formula.equal R U).conj (.equal S V)) := by
-  let E := abstractBody w a b A B R S
-  let Ξ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 E _ h1
+  obtain_objects 2, E := abstractBody w a b A B R S in Ξ : Γ
+    via (SyntaxRenameBinders.eliminate_2 E _ h1)
   have h2k : Derives Ξ (raised_coords% abstractCoded 2 (w a b A B U V)) := of_eq (by simp only [Formula.raise, abstractCoded_rename]) (SyntaxRenameBinders.under_2 h2 E)
-  let H := raised_coords% abstractBody 2 (w a b A B U V)
-  let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Ξ))
-  apply SyntaxRenameBinders.eliminate_2 H _ h2k
-  have hZ4 := SyntaxRenameBinders.zf_under_2 (SyntaxRenameBinders.zf_under_2 hZ E) H
+  with_zf (SyntaxRenameBinders.zf_under_2 hZ E) as hZ4 : obtain_objects 2, H := raised_coords% abstractBody 2 (w a b A B U V) in Δ : Ξ
+    via (SyntaxRenameBinders.eliminate_2 H _ h2k)
   have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 (SyntaxRenameBinders.under_2 hw E) H)
   have hE : Derives Ξ E := .hyp (Or.inl rfl)
   carry_facts Δ via (SyntaxRenameBinders.under_2 · H) with [hE ⇒ he4 normalize [E, abstractBody, Formula.raise, abstractState_rename]]

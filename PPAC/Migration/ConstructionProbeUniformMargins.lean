@@ -49,10 +49,9 @@ model_theorem atTarget_semantics ⟪modelFormulaEnvironment⟫ (w Q W G HL LC z 
   rfl
 
 /-- Source UniformMargin.trans, on the actual nonnegative-cut witnesses. -/
-theorem uniform_trans (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem uniform_trans (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q W G LC x mid z hx hm hzv : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (hHX : Cut hM w Q hx) (hHM : Cut hM w Q hm)
+    ⟪cutInOmegaCarrier [ha => hHX, a => hx]⟫ (hHM : Cut hM w Q hm)
     (hLeft : UniformAt hM w Q W G LC x mid hx hm)
     (hRight : UniformAt hM w Q W G LC mid z hm hzv) : UniformAt hM w Q W G LC x z hx hzv := by
   obtain ⟨c1,s1,hC1,hS1,hStrict1,hMiss1⟩ := hLeft
@@ -83,12 +82,7 @@ theorem uniform_trans (hM : FirstOrder.Theory.Models M nativeZF)
 model_theorem uniform_margin (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul S A b zero W Emb H C Off V B F K E one u unit four e G unitW I HL LC Cap : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : Principal hM w Q u unit)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hCon : ForcingDiagramPoset.Conical D mul e)
-    (hAlpha : ConstructionProbeAlphabet.Alphabet D mul e S I A E)
-    (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hne : b ≠ e)
+    ⟪ConstructionProbeNewOldMargin.oldCost⟫
     (hW : WordCarrier w D S mul A b W)
     (hMult : ConstructionProbeWordMonoid.MultiplicationGraph hM w D S zero mul A b W E G)
     (hUnit : Old zero D e unitW) (hEmb : MapsTo D W Emb) (hOld : ConstructionProbeOldEmbedding.OldGraph zero D Emb)

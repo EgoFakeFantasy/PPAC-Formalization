@@ -111,11 +111,28 @@ private model_theorem availability_family (hM : FirstOrder.Theory.Models M nativ
     intro d _ U V hU hV
     exact (ModelTransfer.extensionality hM).eq_of_same_members U V
       (fun n => ((hRel d U).mp hU n).trans ((hRel d V).mp hV n).symm)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨image,hImage⟩ := ZF.exists_functionalImageOn hZF schema penv (env (rho 3)) ht hu
-  obtain ⟨graph,_,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (KuratowskiZF.interpretation hM)
-    schema penv ht hu (fun d U hd hU => (hImage U).mpr ⟨d,hd,hU⟩)
+  obtain ⟨_,graph,_,_,hGraph,_⟩ := DefinableOperation.schema_image_graph hM schema penv (env (rho 3)) ht hu
   exact ⟨graph,fun d U => (hGraph d U).trans (and_congr_right (fun _ => hRel d U))⟩
+
+model_hypotheses forcedStableAvailability :=
+  (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
+  (hLabelBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env bound))
+
+  (hQ : ConstructionFractionOrder.Carrier (env w) (env Qcuts))
+  (hR : ConstructionRealCuts.CutCarrier hM (env w) (env Qcuts) (env Rcuts))
+  (hTopCut : ConstructionRealCuts.Cut hM (env w) (env Qcuts) (env realTop))
+  (hObj : ConstructionRoundFields.ObjectFields hM (env w) (env Qcuts) (env Rcuts) (env realTop)
+    (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C))
+  (hr : Injection (env (rho 0)) (env I) (env r))
+  (hAr : ForcingSupportedNames.Range (env (rho 0)) (env r) (env Ar))
+  (hHr : ForcingLabelPermutations.Fixing (env G) (env Ar) (env Hr))
+  (hLocal : ForcingLocalNames.LocalName (fun j => env (rho j)) (env G) (env F) (env bound) (env Hr) (env tau))
+  (ha : (Project.FirstOrderSemantics.reduct M).mem (env a) (env (rho 0)))
+  (hRoot : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env r) (env a) (env q))
+  (hd : (Project.FirstOrderSemantics.reduct M).mem (env d) (env (rho 3)))
+  (hForce : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z (env (rho 6)) →
+    ForcingFormula.Force (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
+      (Source.SetLanguage.args3 (env tau) (env labels) (env E)) (env (rho 6)) z (ForcingEligibility.isClass 0 1 2))
 
 model_theorem class_dense_stable ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau d Qcuts Rcuts realTop : Fin k)
     ⟪smallMergerDiagram⟫
@@ -126,24 +143,7 @@ model_theorem class_dense_stable ⟪modelWithDirectedChoice⟫ ⟪diagramAssignm
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env labels))
     (hq : Injection (env (rho 0)) (env I) (env q)) (hAq : ForcingSupportedNames.Range (env (rho 0)) (env q) (env Aq))
     (hHq : ForcingLabelPermutations.Fixing (env G) (env Aq) (env Hq))
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
-    (hLabelBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env bound))
-
-    (hQ : ConstructionFractionOrder.Carrier (env w) (env Qcuts))
-    (hR : ConstructionRealCuts.CutCarrier hM (env w) (env Qcuts) (env Rcuts))
-    (hTopCut : ConstructionRealCuts.Cut hM (env w) (env Qcuts) (env realTop))
-    (hObj : ConstructionRoundFields.ObjectFields hM (env w) (env Qcuts) (env Rcuts) (env realTop)
-      (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C))
-    (hr : Injection (env (rho 0)) (env I) (env r))
-    (hAr : ForcingSupportedNames.Range (env (rho 0)) (env r) (env Ar))
-    (hHr : ForcingLabelPermutations.Fixing (env G) (env Ar) (env Hr))
-    (hLocal : ForcingLocalNames.LocalName (fun j => env (rho j)) (env G) (env F) (env bound) (env Hr) (env tau))
-    (ha : (Project.FirstOrderSemantics.reduct M).mem (env a) (env (rho 0)))
-    (hRoot : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env r) (env a) (env q))
-    (hd : (Project.FirstOrderSemantics.reduct M).mem (env d) (env (rho 3)))
-    (hForce : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z (env (rho 6)) →
-      ForcingFormula.Force (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
-        (Source.SetLanguage.args3 (env tau) (env labels) (env E)) (env (rho 6)) z (ForcingEligibility.isClass 0 1 2)) :
+    ⟪forcedStableAvailability⟫ :
     ∃ e U, (Project.FirstOrderSemantics.reduct M).mem e (env (rho 3)) ∧ ConstructionRealCuts.Subset (env d) e ∧
       ConstructionIdealProbes.ConeIdeal (env (rho 0)) (env mul) (env a) U ∧
       ∀ f, (Project.FirstOrderSemantics.reduct M).mem f (env (rho 3)) → ConstructionRealCuts.Subset e f →
@@ -189,24 +189,7 @@ model_theorem class_dense_vertex ⟪modelWithDirectedChoice⟫ ⟪diagramAssignm
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env labels))
     (hq : Injection (env (rho 0)) (env I) (env q)) (hAq : ForcingSupportedNames.Range (env (rho 0)) (env q) (env Aq))
     (hHq : ForcingLabelPermutations.Fixing (env G) (env Aq) (env Hq))
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
-    (hLabelBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env bound))
-
-    (hQ : ConstructionFractionOrder.Carrier (env w) (env Qcuts))
-    (hR : ConstructionRealCuts.CutCarrier hM (env w) (env Qcuts) (env Rcuts))
-    (hTopCut : ConstructionRealCuts.Cut hM (env w) (env Qcuts) (env realTop))
-    (hObj : ConstructionRoundFields.ObjectFields hM (env w) (env Qcuts) (env Rcuts) (env realTop)
-      (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C))
-    (hr : Injection (env (rho 0)) (env I) (env r))
-    (hAr : ForcingSupportedNames.Range (env (rho 0)) (env r) (env Ar))
-    (hHr : ForcingLabelPermutations.Fixing (env G) (env Ar) (env Hr))
-    (hLocal : ForcingLocalNames.LocalName (fun j => env (rho j)) (env G) (env F) (env bound) (env Hr) (env tau))
-    (ha : (Project.FirstOrderSemantics.reduct M).mem (env a) (env (rho 0)))
-    (hRoot : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env r) (env a) (env q))
-    (hd : (Project.FirstOrderSemantics.reduct M).mem (env d) (env (rho 3)))
-    (hForce : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z (env (rho 6)) →
-      ForcingFormula.Force (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
-        (Source.SetLanguage.args3 (env tau) (env labels) (env E)) (env (rho 6)) z (ForcingEligibility.isClass 0 1 2)) :
+    ⟪forcedStableAvailability⟫ :
     ∃ e U vertex, (Project.FirstOrderSemantics.reduct M).mem e (env (rho 3)) ∧
       ConstructionRealCuts.Subset (env d) e ∧ ConstructionComponentCarrier.Code vertex (env r) (env a) U ∧
       ConstructionComponentVertices.Vertex (env (rho 0)) (env I) (env mul) (env q) (env r) (env a) U ∧

@@ -59,8 +59,7 @@ theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨X,hX⟩ := hsep env C
   exact ⟨X,fun nu => (hX nu).trans (and_congr (hC nu) (hq nu))⟩
 
-theorem unique (hM : FirstOrder.Theory.Models M nativeZF)
-    {v : Fin 7 → M.Carrier .set} {G F B H X Y : M.Carrier .set}
+model_theorem unique ⟪sevenPlaceModelAssignment⟫ {G F B H X Y : M.Carrier .set}
     (hX : Carrier v G F B H X) (hY : Carrier v G F B H Y) : X = Y :=
   (ModelTransfer.extensionality hM).eq_of_same_members X Y (fun nu => (hX nu).trans (hY nu).symm)
 

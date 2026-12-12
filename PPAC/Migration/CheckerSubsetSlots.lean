@@ -57,7 +57,7 @@ theorem fresh {w z lim L t} (ow : ConstructibleParameters.omegaValue (V).mem w)
     .hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)
   have empty : Source.Derives (SourceInterpretation.valuation (V).mem v) (OmegaSyntax.empty 2) := .hyp ez
   have zw := SourceInterpretation.read v (OmegaStructureAlgebra.zero_member 0 2 (ZFContext.arithmetic zf).base.extensionality omega empty)
-  have base := (HenkinIndex.sum_at v 0 1 2 1).mp (SourceInterpretation.read v (ZFArithmetic.add_zero zf 0 1 2 omega (.hyp lw) empty))
+  have base := HenkinIndex.sum_zero_right hM ow lw ez
   obtain ⟨one,su,oneW⟩ := (ForcingSeparationTrace.source_omega hM (fun _ : Fin 1 => w) 0 ow).1.2 z zw
   exact ⟨lw,z,one,term,su,oneW,sum_succ hM ow lw zw base su sl⟩
 

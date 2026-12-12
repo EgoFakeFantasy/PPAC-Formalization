@@ -15,18 +15,11 @@ theorem query_unique {m} {Γ : Context m} (w n x b q r : Fin m) (hI : Derives Γ
 theorem advanced_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n x b q r : Fin m) (hI : Derives Γ (allIH w n))
     (hq : Derives Γ (ProjectCompilerCaseSyntax.advanced codeMatrix (parameters w) n x b q))
     (hr : Derives Γ (ProjectCompilerCaseSyntax.advanced codeMatrix (parameters w) n x b r)) : Derives Γ (.equal q r) := by
-  let S := (successor (Fin.last m) b.castSucc).conj
-    (ProjectCompilerCaseSyntax.queried codeMatrix (parameters w.castSucc) n.castSucc x.castSucc (Fin.last m) q.castSucc)
-  let Ξ := Context.add S (Context.image Formula.raise Γ)
-  apply Derives.exE (p := S) hq
-  have hS : Derives Ξ S := .hyp (Or.inl rfl)
+  obtain_object hS : S := (successor (Fin.last m) b.castSucc).conj
+    (ProjectCompilerCaseSyntax.queried codeMatrix (parameters w.castSucc) n.castSucc x.castSucc (Fin.last m) q.castSucc) from hq in Ξ : Γ
   have hr1 := of_eq (ProjectCompilerCaseSyntax.advanced_rename codeMatrix (parameters w) n x b r Fin.castSucc) (under hr S)
-  let T := (successor (Fin.last (m+1)) b.castSucc.castSucc).conj
-    (ProjectCompilerCaseSyntax.queried codeMatrix (parameters w.castSucc.castSucc) n.castSucc.castSucc x.castSucc.castSucc (Fin.last (m+1)) r.castSucc.castSucc)
-  let Δ := Context.add T (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := T) hr1
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
-  have hZ2 := ZFContext.under (ZFContext.under hZ S) T
+  with_zf (ZFContext.under hZ S) as hZ2 : obtain_object hT : T := (successor (Fin.last (m+1)) b.castSucc.castSucc).conj
+    (ProjectCompilerCaseSyntax.queried codeMatrix (parameters w.castSucc.castSucc) n.castSucc.castSucc x.castSucc.castSucc (Fin.last (m+1)) r.castSucc.castSucc) from hr1 in Δ : Ξ
   carry_facts Δ via (under · T) with [(under hI S) ⇒ hI2 normalize [Formula.raise, allIH_rename]]
   have hs2 := of_eq (successor_rename (Fin.last m) b.castSucc Fin.castSucc) (under (.conjL hS) T)
   have hq2 := of_eq (ProjectCompilerCaseSyntax.queried_rename codeMatrix (parameters w.castSucc)

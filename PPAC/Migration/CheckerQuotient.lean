@@ -386,16 +386,11 @@ theorem universal_reading {w z Q B c b D n x t} (ow : ConstructibleParameters.om
     Read (M := M) true w z b z n c t ↔ ∀ a g, (V).mem a Q → SetTheory.Internal.Senv_update_d I t b a g →
       Read (M := M) true w z D z x c g := by
   let v := w ::: b ::: z ::: n ::: Fin.elim0
-  let zf := SourceInterpretation.zf hM v
-  have hw : Source.Derives (SourceInterpretation.valuation (V).mem v) (OmegaSyntax.omega 0) :=
-    .hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)
   have scopes := Source.Derives.conjR (FormulaCodeProperties.guards (Γ := SourceInterpretation.valuation (V).mem v)
     0 3 1 2 (.hyp ((HenkinRebase.typed_at v 0 1 2 3).mpr typed)))
-  have bw : (V).mem b w := SourceInterpretation.read v (.conjL scopes)
-  have zw : (V).mem z w := SourceInterpretation.read v (.conjR scopes)
-  have sum := (HenkinIndex.sum_at v 0 2 1 1).mp (SourceInterpretation.read v
-    (ZFArithmetic.add_commute zf 0 1 2 1 hw (.conjL scopes) (.conjR scopes)
-      (ZFArithmetic.add_zero zf 0 1 2 hw (.conjL scopes) (.hyp ez))))
+  have bw : (V).mem b w := (SourceInterpretation.typed_guards typed).2.1
+  have zw : (V).mem z w := (SourceInterpretation.typed_guards typed).2.2
+  have sum := HenkinIndex.sum_zero_left_of_typed hM ow ez typed
   have tx := HenkinQuotientTruth.quantified_body_type hM true ow succ head typed
   have childValues (k : Entry (M := M)) (kw : k.v k.w = w) (kz : k.v k.z = z)
       (kb : k.v k.b = D) (kf : k.v k.free = z) (kn : k.root = x) :
@@ -430,14 +425,10 @@ theorem member_reading {w z b n Q B c t x y i j X Y} (ow : ConstructibleParamete
     (ix : (V).PairMember I i X t) (jy : (V).PairMember I j Y t) :
     Read (M := M) true w z b z n c t ↔ (V).PairMember I X Y B := by
   let v := w ::: z ::: b ::: n ::: Fin.elim0
-  let zf := SourceInterpretation.zf hM v
-  have hw : Source.Derives (SourceInterpretation.valuation (V).mem v) (OmegaSyntax.omega 0) :=
-    .hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)
   have scopes := Source.Derives.conjR (FormulaCodeProperties.guards (Γ := SourceInterpretation.valuation (V).mem v) 0 3 2 1
     (.hyp ((HenkinRebase.typed_at v 0 2 1 3).mpr ty)))
-  have bw : (V).mem b w := SourceInterpretation.read v (.conjL scopes)
-  have sum := (HenkinIndex.sum_at v 0 1 2 2).mp (SourceInterpretation.read v (ZFArithmetic.add_commute zf 0 2 1 2
-    hw (.conjL scopes) (.conjR scopes) (ZFArithmetic.add_zero zf 0 2 1 hw (.conjL scopes) (.hyp ez))))
+  have bw : (V).mem b w := (SourceInterpretation.typed_guards ty).2.1
+  have sum := HenkinIndex.sum_zero_left_of_typed hM ow ez ty
   obtain ⟨e,ew,ze,be,fe,en⟩ := choose_entry hM c t ow ez ty
   exact (canonical hM e ew ze be fe en ow ez ty model fn).trans
     (CheckerSubsetBody.member_value hM e ⟨ew,be,fe,en⟩ ow bw sum head left right model fn ix jy)

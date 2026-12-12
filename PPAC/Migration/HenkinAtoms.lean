@@ -18,16 +18,25 @@ theorem map_cons {α β : Type} (f : α → β) {n} (x : α) (xs : Fin n → α)
 theorem map_nil {α β : Type} (f : α → β) : (fun j => f (Fin.elim0 j)) = (Fin.elim0 : Fin 0 → β) :=
   funext (fun j => j.elim0)
 
+/-- Read a relation at its ordered coordinates. The supplied renaming law
+    fixes the formula, including any parameters before the coordinates. -/
+macro "read_tuple " rel:ident " (" e:term ", " v:ident ")" " [" xs:ident+ "] " &"using" rule:term:max : tactic => do
+  let n : Lean.Term := ⟨Lean.Syntax.mkNumLit (toString xs.size)⟩
+  let mut coords ← `(term| Fin.elim0)
+  for x in xs.reverse do
+    coords ← `(term| HenkinAtoms.cons $x $coords)
+  let mut args := #[(← `(term| (0 : Fin $n)))]
+  for i in [1:xs.size] do
+    args := args.push ⟨Lean.Syntax.mkNumLit (toString i)⟩
+  `(tactic| simpa only [$rel:ident, HenkinAtoms.map_cons, HenkinAtoms.map_nil] using!
+      DefinableMinimaChoice.realize_coordinates $e $v $coords ($rule $args* $coords))
+
 def VariableCode (bound : Bool) (w k t : (V).Domain) := Source.Formula.Realize (V).mem (w ::: k ::: t ::: Fin.elim0)
   (SyntaxVariableSyntax.code bound 0 1 2)
 
 theorem variable_at {m} (v : Fin m → (V).Domain) (bound : Bool) (w k t : Fin m) :
     Source.Formula.Realize (V).mem v (SyntaxVariableSyntax.code bound w k t) ↔ VariableCode (M := M) bound (v w) (v k) (v t) := by
-  let r : Fin 3 → Fin m := w ::: k ::: t ::: Fin.elim0
-  have e := SyntaxVariableSyntax.code_rename bound (0 : Fin 3) 1 2 r
-  change _ = SyntaxVariableSyntax.code bound w k t at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,VariableCode,map_cons,map_nil]
+  read_tuple VariableCode ((V).mem, v) [w k t] using (SyntaxVariableSyntax.code_rename bound)
 
 abbrev Var (w k t : (V).Domain) := VariableCode (M := M) false w k t
 
@@ -39,41 +48,25 @@ def Term (w z b t : (V).Domain) := Source.Formula.Realize (V).mem (w ::: z ::: b
 
 theorem term_at {m} (v : Fin m → (V).Domain) (w z b t : Fin m) :
     Source.Formula.Realize (V).mem v (SyntaxTermSyntax.term w z b t) ↔ Term (M := M) (v w) (v z) (v b) (v t) := by
-  let r : Fin 4 → Fin m := w ::: z ::: b ::: t ::: Fin.elim0
-  have e := SyntaxTermSyntax.term_rename (0 : Fin 4) 1 2 3 r
-  change _ = SyntaxTermSyntax.term w z b t at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Term,map_cons,map_nil]
+  read_tuple Term ((V).mem, v) [w z b t] using SyntaxTermSyntax.term_rename
 
 def Equality (w t s n : (V).Domain) := Source.Formula.Realize (V).mem (w ::: t ::: s ::: n ::: Fin.elim0) (SyntaxAtomSyntax.equalCode 0 1 2 3)
 
 theorem equality_at {m} (v : Fin m → (V).Domain) (w t s n : Fin m) :
     Source.Formula.Realize (V).mem v (SyntaxAtomSyntax.equalCode w t s n) ↔ Equality (M := M) (v w) (v t) (v s) (v n) := by
-  let r : Fin 4 → Fin m := w ::: t ::: s ::: n ::: Fin.elim0
-  have e := SyntaxAtomSyntax.equalCode_rename (0 : Fin 4) 1 2 3 r
-  change _ = SyntaxAtomSyntax.equalCode w t s n at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Equality,map_cons,map_nil]
+  read_tuple Equality ((V).mem, v) [w t s n] using SyntaxAtomSyntax.equalCode_rename
 
 def Symbol (w sym : (V).Domain) := Source.Formula.Realize (V).mem (w ::: sym ::: Fin.elim0) (SyntaxAtomSyntax.zeroScalar 0 1)
 
 theorem symbol_at {m} (v : Fin m → (V).Domain) (w sym : Fin m) :
     Source.Formula.Realize (V).mem v (SyntaxAtomSyntax.zeroScalar w sym) ↔ Symbol (M := M) (v w) (v sym) := by
-  let r : Fin 2 → Fin m := w ::: sym ::: Fin.elim0
-  have e := SyntaxAtomSyntax.zeroScalar_rename (0 : Fin 2) 1 r
-  change _ = SyntaxAtomSyntax.zeroScalar w sym at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Symbol,map_cons,map_nil]
+  read_tuple Symbol ((V).mem, v) [w sym] using SyntaxAtomSyntax.zeroScalar_rename
 
 def Member (w sym t s n : (V).Domain) := Source.Formula.Realize (V).mem (w ::: sym ::: t ::: s ::: n ::: Fin.elim0) (SyntaxAtomSyntax.memberCode 0 1 2 3 4)
 
 theorem member_at {m} (v : Fin m → (V).Domain) (w sym t s n : Fin m) :
     Source.Formula.Realize (V).mem v (SyntaxAtomSyntax.memberCode w sym t s n) ↔ Member (M := M) (v w) (v sym) (v t) (v s) (v n) := by
-  let r : Fin 5 → Fin m := w ::: sym ::: t ::: s ::: n ::: Fin.elim0
-  have e := SyntaxAtomSyntax.memberCode_rename (0 : Fin 5) 1 2 3 4 r
-  change _ = SyntaxAtomSyntax.memberCode w sym t s n at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Member,map_cons,map_nil]
+  read_tuple Member ((V).mem, v) [w sym t s n] using SyntaxAtomSyntax.memberCode_rename
 
 def NameTerm (w r b t : (V).Domain) := ∃ k, HenkinIndex.Index (M := M) w r b k ∧ Var (M := M) w k t
 

@@ -9,8 +9,7 @@ theorem from_branch {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : B
     (w r s a b c d n q v : Fin m) (hw : Derives Γ (omega w))
     (hb : Derives Γ (branch bound w (SyntaxIndexMapSyntax.selectMap bound r s) (SyntaxTermSyntax.limit bound a b) n q))
     (hv : Derives Γ (substituted w r s a b c d n v)) : Derives Γ (.equal q v) := by
-  obtain_object hB : B from hb in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from hb in Δ : Γ
   move_facts (under · B) with [hw => hw1, hv => hv1 : substituted_rename]
   have hk := raised_coords% (SyntaxMixedTermKnown.at_code hZ1 bound) 1 (w r s a b c d n v) (Fin.last m)
     hw1 (.conjL hv1) (.conjL (.conjR hB))

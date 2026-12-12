@@ -40,9 +40,7 @@ model_theorem headDiv_intersection (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A e node F projection x y j q : M.Carrier .set}
     ⟪omegaWithZero⟫
     (hCone : ConeLaws w D mul e zero node F S projection A)
-    (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y D)
-    (hj : (Project.FirstOrderSemantics.reduct M).mem j D)
+    ⟪probeConeMembership⟫
     (hJoin : JoinProperty D mul x y j) (hq : Raw w D S q) :
     (HeadDiv w D S zero mul A x q ∧ HeadDiv w D S zero mul A y q) ↔ HeadDiv w D S zero mul A j q := by
   rcases cases_raw hM hw hz hzw hq with ⟨z,hOld⟩ | ⟨s,t,hCons⟩
@@ -84,9 +82,7 @@ model_theorem old_conservative (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem exists_conservative_old (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit node F projection : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫ (hUnit : Old zero D e unit)
     (hCone : ConeLaws w D mul e zero node F S projection A) :
     ∃ H, OldGraph zero D H ∧ EmbeddingLaws w D S zero mul A W G e unit H ∧ Conservative D W mul G H := by
   obtain ⟨H,hInj,hH⟩ := exists_old_graph hM hz hzw hW

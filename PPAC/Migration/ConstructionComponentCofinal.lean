@@ -2,10 +2,12 @@
 Reuse the actual internal ideal cofinal sequence, unique contraction vertices,
 and native definable function graphs. The final cofinality quantifies the
 ENTIRE original component, including vertices not reached from the root. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionComponentCarrier
 import PPAC.Migration.ConstructionProbeMappedPath
 import PPAC.Migration.ConstructionRoundStepSyntax
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionComponentCofinal
 ppac_model M in_universe u
@@ -62,28 +64,15 @@ theorem exists_contractions (hM : FirstOrder.Theory.Models M nativeZF)
     (hm : LeftCancelMonoid D mul e) (hv : Vertex D I mul q r a U)
     (hX : Carrier D I mul q X) :
     ∃ G, MapsTo U X G ∧ Contractions D I mul q r U G := by
-  let schema : Project.BinarySchema 6 := {
-    body := step 2 3 4 5 6 7 1 0
-    freeClosed := step_freeClosed _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 6 := {
-    bound := Fin.cases D (Fin.cases I (Fin.cases mul (Fin.cases q (Fin.cases r (fun _ => U))))),
-    free := fun _ => D }
-  have he n v : schema.denote env n v ↔ Step D I mul q r U n v :=
-    step_semantics hM ((env.push n).push v) 2 3 4 5 6 7 1 0
-  obtain ⟨G,hG,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote
-    (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM)
-    schema env (source := U) (target := X) (by
+  bind_model_schema schema env he := step [D, I, mul, q, r, U]
+    free_at D in_model M using hM (n v) => Step D I mul q r U n v
+  exact ConstructionValueGraphs.of_typed (D := U) (B := X) hM schema env he
+    (by
       intro n hn
       obtain ⟨s,b,V,hS,hA⟩ := ConstructionComponentVertices.exists_contraction hM hm hv hn
-      obtain ⟨v,hvcode⟩ := ConstructionComponentCarrier.code_total hM s b V
-      exact ⟨v,(he n v).mpr ⟨s,b,V,hvcode,hS,hA⟩⟩) (by
-      intro n _ v z hV hZ
-      exact step_unique hM hm hv ((he n v).mp hV) ((he n z).mp hZ)) (by
-      intro n v _ hV
-      obtain ⟨s,b,V,hCode,hS,_⟩ := (he n v).mp hV
-      exact (hX v).mpr ⟨s,b,V,hCode,hS⟩)
-  exact ⟨G,(ForcingSupportSize.native_mapsTo hM U X G).mpr hG,
-    fun n v => (hGraph n v).trans (and_congr_right (fun _ => he n v))⟩
+      obtain ⟨v,hCode⟩ := ConstructionComponentCarrier.code_total hM s b V
+      exact ⟨v,(hX v).mpr ⟨s,b,V,hCode,hS⟩,s,b,V,hCode,hS,hA⟩)
+    (fun _ _ _ _ => step_unique hM hm hv)
 
 /-- A chain is a function on every internal natural, with cofinality over
 ALL vertices in the component of its first vertex. -/

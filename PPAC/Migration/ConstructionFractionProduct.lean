@@ -37,10 +37,8 @@ theorem product_comm (hM : FirstOrder.Theory.Models M nativeZF) {w q r s : M.Car
     mul_comm hM hw hq.2.1 hr.2.1 hd⟩
 
 /-- Native natural multiplication, including an empty (zero) factor. -/
-theorem nat_mul_mono (hM : FirstOrder.Theory.Models M nativeZF) {w a x y ax ay : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a w)
-    (hx : (Project.FirstOrderSemantics.reduct M).mem x w) (hy : (Project.FirstOrderSemantics.reduct M).mem y w)
+family_theorem nat_mul_mono (hM : FirstOrder.Theory.Models M nativeZF) {w a x y ax ay : M.Carrier .set}
+    ⟪baseHeightUnits [ht => ha, two => a, ho => hx, offset => x]⟫ (hy : (Project.FirstOrderSemantics.reduct M).mem y w)
     (hax : Mul hM a x ax) (hay : Mul hM a y ay) (hxy : NatLe x y) : NatLe ax ay := by
   classical
   by_cases hn : ∃ z, (Project.FirstOrderSemantics.reduct M).mem z a
@@ -56,11 +54,9 @@ theorem nat_mul_mono (hM : FirstOrder.Theory.Models M nativeZF) {w a x y ax ay :
 
 /-- (a*b)*(c*d) = (a*c)*(b*d), using only native associativity and the
 already accepted three-factor swap. All intermediates remain internal. -/
-theorem four_swap (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem four_swap (hM : FirstOrder.Theory.Models M nativeZF)
     {w a b c d ab cd ac bd left right : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a w) (hb : (Project.FirstOrderSemantics.reduct M).mem b w)
-    (hc : (Project.FirstOrderSemantics.reduct M).mem c w) (hd : (Project.FirstOrderSemantics.reduct M).mem d w)
+    ⟪omegaAndIndex [hn => ha, n => a]⟫ ⟪twoOmegaMembers [hx => hb, x => b, hy => hc, y => c]⟫ (hd : (Project.FirstOrderSemantics.reduct M).mem d w)
     (hab : Mul hM a b ab) (hcd : Mul hM c d cd) (hac : Mul hM a c ac) (hbd : Mul hM b d bd)
     (hl : Mul hM ab cd left) (hr : Mul hM ac bd right) : left = right := by
   have hZF := ModelTransfer.project_models_iff.mp hM

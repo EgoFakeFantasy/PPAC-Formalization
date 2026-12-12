@@ -85,13 +85,9 @@ theorem stage_semantics {m : Nat} (v : Fin m → M.Carrier .set) (rho : Fin 7 �
 
 /-- The common stabilizer is obtained by induction in the model's omega.
 The induction property is a fixed separation matrix on the value graph. -/
-theorem closure (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (v : Fin m → M.Carrier .set) (rho : Fin 7 → Fin m) (I K B w G F values : Fin m)
+family_theorem closure ⟪forcingModelAssignment [n => m, env => v]⟫ (rho : Fin 7 → Fin m) (I K B w G F values : Fin m)
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (v w))
-    (hp : Presentation (v (rho 0)) (v I) (v K) (v B) (v w)
-      (v (rho 1)) (v (rho 2)) (v (rho 3)) (v (rho 4)) (v (rho 5)) (v (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (v I) (v G))
-    (hF : ForcingNormalFilter.Normal (v I) (v G) (v F)) :
+    ⟪supportedArrowAction [env => v]⟫ :
     ∀ d, (Project.FirstOrderSemantics.reduct M).mem d (v w) →
       Stage (fun i => v (rho i)) (v I) (v G) (v F) (v values) d := by
   have hZF := ModelTransfer.project_models_iff.mp hM

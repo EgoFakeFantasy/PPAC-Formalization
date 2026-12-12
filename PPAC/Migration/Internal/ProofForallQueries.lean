@@ -28,19 +28,11 @@ theorem predecessorFormula_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 theorem transform_at_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z A : Fin m) (env : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) (hz : Derives Γ (empty z))
     (hA : Derives Γ (SyntaxNumeralSyntax.numeral 1 A)) :
-    Derives Γ ((OriginalTransformExprQuery.query transformQuery w env).iff (OriginalTransformRowSyntax.run 3 w A z z (env 3) (env 1))) := by
-  have hv (j : Fin 4) : Derives Γ (graph (.var j) w env (env j)) := .conjI (environmentNat_at w env hn j) (.eqRefl _)
-  have hq := OriginalTransformExprQuery.constructor_query_iff hZ 5 3
-    (HornRowFields.five (.literal 1) (.literal 0) (.literal 0) (.var 3) (.var 1)) w env
-    (HornRowFields.five A z z (env 3) (env 1)) hw hn
-    (fun i => Fin.cases hA (fun j => Fin.cases hz (fun k => Fin.cases hz (fun l => Fin.cases (hv 3) (fun _ => hv 1) l) k) j) i)
-  change Derives Γ ((OriginalTransformExprQuery.query transformQuery w env).iff
-    (OriginalTransformExprQuery.rowQuery 5 3 w (HornRowFields.five A z z (env 3) (env 1)))) at hq
-  simpa only [OriginalTransformExprQuery.rowQuery, OriginalTransformRowSyntax.run, OriginalTransformRowSyntax.row, FreeWeakenResultSyntax.five_map] using hq
+    Derives Γ ((OriginalTransformExprQuery.query transformQuery w env).iff (OriginalTransformRowSyntax.run 3 w A z z (env 3) (env 1))) :=
+  OriginalTransformExprQuery.transform_query_iff hZ 1 (.literal 0) 3 1 w z A z env hw hn hz hA hz
 
-theorem guarded_transform_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z A B : Fin m) (env : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) (hz : Derives Γ (empty z))
-    (hA : Derives Γ (successor A z)) (hs : Derives Γ (successor B (env 0)))
+model_theorem guarded_transform_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z A B : Fin m) (env : Fin 4 → Fin m)
+    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) ⟪zeroAndSuccessor⟫ (hs : Derives Γ (successor B (env 0)))
     (hf : Derives Γ (PureSyntaxExprQuery.query formulaQuery w env)) :
     Derives Γ ((OriginalTransformExprQuery.query transformQuery w env).iff (SyntaxTopFormulaSyntax.abstracted w z (env 0) A B (env 3) (env 1))) := by
   have ht := Derives.impE (.conjL (formula_iff hZ w z B env hw hn hz hs)) hf

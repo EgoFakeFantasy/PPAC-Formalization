@@ -29,6 +29,17 @@ theorem root_fixed {D I q A pi : M.Carrier .set} (hp : Permutation I pi)
     have hyy := hFix y ((hA y).mpr ⟨k,hk,hky⟩)
     exact (ForcingConditionGraphs.function_unique hp.1.1 hyx hyy).symm ▸ hky
 
+theorem mem_fixing_of_root {D I q A G H pi : M.Carrier .set}
+    (hq : Injection D I q) (hA : ForcingSupportedNames.Range D q A)
+    (hH : ForcingLabelPermutations.Fixing G A H) (hG : ForcingLabelPermutations.Carrier I G)
+    (hp : Permutation I pi) (hf : CompositionGraph D pi q q) :
+    (Project.FirstOrderSemantics.reduct M).mem pi H := by
+  refine (hH pi).mpr ⟨(hG pi).mpr hp,?_⟩
+  intro x hx
+  obtain ⟨j,_,hjx⟩ := (hA x).mp hx
+  obtain ⟨_,y,hjy,hyx⟩ := (hf j x).mp hjx
+  exact (ForcingConditionGraphs.function_unique hq.1.1 hjy hjx) ▸ hyx
+
 theorem exists_move (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul q pi v : M.Carrier .set} (hp : Permutation I pi)
     (hFix : CompositionGraph D pi q q) (hv : EncodedVertex D I mul q v) :

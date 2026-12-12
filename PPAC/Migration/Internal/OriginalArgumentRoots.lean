@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.OriginalTransformRowRun
 import PPAC.Migration.Internal.OriginalArgumentsTraceEquation
 
 /-! 原五字段根行实际存在及两分支的自然输入/输出，消去预给行码所需的对象见证。 -/
@@ -10,12 +11,8 @@ theorem exists_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Nat
     (hm : Derives Γ (.mem mode w)) (hd : Derives Γ (.mem depth w)) (hp : Derives Γ (.mem parameter w))
     (hn : Derives Γ (.mem input w)) (hq : Derives Γ (.mem output w)) :
     Derives Γ (.ex ((Formula.mem (Fin.last m) w.castSucc).conj
-      (OriginalTransformRowSyntax.row kind w.castSucc mode.castSucc depth.castSucc parameter.castSucc input.castSucc output.castSucc (Fin.last m)))) := by
-  have hs : ∀ i, Derives Γ (.mem (HornRowFields.five mode depth parameter input output i) w) := by
-    intro i
-    exact Fin.cases hm (fun a => Fin.cases hd (fun b => Fin.cases hp (fun c => Fin.cases hn (fun _ => hq) c) b) a) i
-  have he := SyntaxConstructors.exists_constructor hZ 5 kind w (HornRowFields.five mode depth parameter input output) hw (SyntaxForestSyntax.intro_inputs 5 _ _ hs)
-  exact of_eq (by simp only [SyntaxNodeSyntax.existsConstructor, OriginalTransformRowSyntax.row, FreeWeakenResultSyntax.five_map]) he
+      (OriginalTransformRowSyntax.row kind w.castSucc mode.castSucc depth.castSucc parameter.castSucc input.castSucc output.castSucc (Fin.last m)))) :=
+  OriginalTransformRowRun.exists_row hZ kind w mode depth parameter input output hw hm hd hp hn hq
 
 theorem outcomes_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w mode depth parameter input output : Fin m) (hw : Derives Γ (omega w))

@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceDerivationHypotheses
 import PPAC.Migration.ModelHypotheses
 
 /-! Evidence shared by families of source-calculus proofs. A named block expands to
@@ -139,3 +140,28 @@ source_hypotheses originalQuantifierHistory :=
   (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
   (hc : Derives Γ (SyntaxLogicalSyntax.singleCode (SyntaxLogicalSyntax.quantifierTag universal) w x n))
   (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
+
+model_hypotheses smallArgumentFieldFrame :=
+  (hw : Derives Γ (omega w))
+  (hm : Derives Γ (SyntaxNumeralSyntax.numeral modeIndex mode))
+  (hd : Derives Γ (.mem depth w))
+
+model_hypotheses originalFreeTraceContext :=
+  {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+  (w r idx : Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
+  (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
+
+model_hypotheses scalarRuleEnvironment :=
+  (env : Fin rule.arity → Fin m)
+  (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat rule.arity w env))
+  (hh : Derives Γ (graph rule.head w env r))
+
+model_hypotheses ordinalFamilyAxioms :=
+  (c : Fin m)
+  (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
+  (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
+
+model_hypotheses abstractVariableInput :=
+  {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R idx : Fin m)
+  (env : Fin 3 → Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
+  (hn : Derives Γ (environmentNat 3 w env))

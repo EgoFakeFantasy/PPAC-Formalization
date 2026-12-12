@@ -1,5 +1,4 @@
 import PPAC.Migration.OrdinalRecursionSuccessorUnique
-import PPAC.Migration.ReplacementInstances
 
 /-! 仅包装五个既有原公理的Derives证书；不含递归存在、相容或收集结论。 -/
 namespace PPAC.Migration.OrdinalRecursionContext

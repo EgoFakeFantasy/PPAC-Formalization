@@ -12,6 +12,7 @@ theorem empty_point {m} {Γ : Context m} (head : Bool) (w a b r u v : Fin m)
   have hvb := RawCodeProjectionRecursion.iteration_zero head w b r v hr hv
   exact step_output_subst head w u b v (eq_symm hvb) (step_input_subst head w a u b (eq_symm hua) hab)
 
+formula_proofs RawCodeShiftStep.coupled_empty {
 theorem coupled_empty {m} {Γ : Context m} (head : Bool) (w a b r : Fin m)
     (hr : Derives Γ (empty r)) (hab : Derives Γ (step head w a b)) : Derives Γ (coupled head w a b r) := by
   assume_object [2] P
@@ -20,19 +21,19 @@ theorem coupled_empty {m} {Γ : Context m} (head : Bool) (w a b r : Fin m)
     add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hq)) P) Q
   move_facts lift with [hr => hr2 : empty_rename, hab => hab2 : step_rename]
   exact empty_point head _ _ _ _ _ _ hr2 hab2 (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
+}
 
+formula_proofs RawCodeShiftStep.successor_point {
 theorem successor_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w a b r s y z : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hc : Derives Γ (coupled head w a b r)) (hy : Derives Γ (iteration head w a s y))
     (hz : Derives Γ (iteration head w b s z)) : Derives Γ (step head w y z) := by
   have hu := exists_value hZ head w a r hw hr
-  obtain_object [change] U := iteration head w.castSucc a.castSucc r.castSucc (Fin.last m) from hu in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ U
+  with_zf hZ as hZ1 : obtain_object [change] U := iteration head w.castSucc a.castSucc r.castSucc (Fin.last m) from hu in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw U
   have hv := exists_value hZ1 head w.castSucc b.castSucc r.castSucc hw1 (under hr U)
-  obtain_object [change] V := iteration head w.castSucc.castSucc b.castSucc.castSucc r.castSucc.castSucc (Fin.last (m+1))
+  with_zf hZ1 as hZ2 : obtain_object [change] V := iteration head w.castSucc.castSucc b.castSucc.castSucc r.castSucc.castSucc (Fin.last (m+1))
     from hv in Δ : Ξ
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 V
   have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise := under (under hq U) V
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
   have hr2 : Derives Δ (.mem r.castSucc.castSucc w.castSucc.castSucc) := lift hr
@@ -46,7 +47,9 @@ theorem successor_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head 
   have hnextB := RawCodeProjectionRecursion.iteration_step hZ2 head _ _ _ _ _ _ hw2 hr2 hs2 hV hz2
   have heq := RawCodeProjection.functional_point hZ2 head _ _ _ _ hw2 hnextA hprev
   close_raised [step_rename] from step_input_subst head _ _ _ _ (eq_symm heq) hnextB
+}
 
+formula_proofs RawCodeShiftStep.coupled_successor {
 theorem coupled_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w a b r s : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hc : Derives Γ (coupled head w a b r)) : Derives Γ (coupled head w a b s) := by
@@ -59,4 +62,5 @@ theorem coupled_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (hea
   have hr2 : Derives Δ (.mem r.castSucc.castSucc w.castSucc.castSucc) := lift hr
   move_facts lift with [hs => hs2 : successor_rename, hc => hc2 : coupled_rename]
   exact successor_point hZ2 head _ _ _ _ _ _ _ hw2 hr2 hs2 hc2 (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
+}
 end PPAC.Migration.Internal.RawCodeShiftStep

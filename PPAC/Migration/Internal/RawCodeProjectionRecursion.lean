@@ -5,6 +5,7 @@ namespace PPAC.Migration.Internal.RawCodeProjectionRecursion
 open Source SourceAlgebra SourceLogic OmegaSyntax RawCodeProjectionSyntax ReplacementPredicates
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
+formula_proofs RawCodeProjectionRecursion.total {
 theorem total {m} {Γ : Context m} (head : Bool) (ρ : Fin 1 → Fin m) (hw : Derives Γ (omega (ρ 0))) :
     Derives Γ (NaturalRecursionSyntax.relationTotal (matrix head) ρ) := by
   simp only [NaturalRecursionSyntax.relationTotal, matrix_rel, paramsUp]
@@ -12,7 +13,9 @@ theorem total {m} {Γ : Context m} (head : Bool) (ρ : Fin 1 → Fin m) (hw : De
   have hw1 : Derives (Context.image Formula.raise Γ) (omega (ρ 0).castSucc) := by
     simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc hw
   exact RawCodeProjection.exists_step head (ρ 0).castSucc (Fin.last m) hw1
+}
 
+formula_proofs RawCodeProjectionRecursion.functional {
 theorem functional {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (ρ : Fin 1 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) : Derives Γ (NaturalRecursionSyntax.relationFunctional (matrix head) ρ) := by
   simp only [NaturalRecursionSyntax.relationFunctional, matrix_rel, paramsUp]
@@ -27,6 +30,7 @@ theorem functional {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Boo
   apply Derives.impI
   exact RawCodeProjection.functional_point (ZFContext.add (ZFContext.add hZ3 _) _) head _ _ _ _
     (add (add hw3 _) _) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
+}
 
 theorem actual_recursors {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w a : Fin m)
     (hw : Derives Γ (omega w)) : Derives Γ (recursors head w a) := by

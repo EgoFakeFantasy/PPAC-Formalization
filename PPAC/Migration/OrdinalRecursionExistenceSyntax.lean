@@ -11,33 +11,25 @@ source_relation existsAt {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a :
 
 def existenceMatrix {n} (p : Formula (n+3)) : Formula (n+1) := existsAt p Fin.castSucc (Fin.last n)
 
-def holds {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) : Formula m := .all
+source_relation holds {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) via r := .all
   (existsAt p (paramsUp ρ) (Fin.last m))
+  naturality_by simp only [holds, Formula.rename, existsAt_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def uniqueAt {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a f : Fin m) : Formula m := .all
+source_relation uniqueAt {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a f : Fin m) via r := .all
   ((recursor p (paramsUp ρ) (Fin.last m) a.castSucc).imp (.equal (Fin.last m) f.castSucc))
+  naturality_by simp only [uniqueAt, Formula.rename, recursor_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def fiber {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m := .ex
+source_relation fiber {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) via r := .ex
   ((recursor p (paramsUp ρ) (Fin.last m) a.castSucc).conj (uniqueAt p (paramsUp ρ) a.castSucc (Fin.last m)))
+  naturality_by simp only [fiber, Formula.rename, recursor_rename, uniqueAt_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def allUnique {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) : Formula m := .all
+source_relation allUnique {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) via r := .all
   ((ordinal (Fin.last m)).imp (fiber p (paramsUp ρ) (Fin.last m)))
+  naturality_by simp only [allUnique, Formula.rename, ordinal_rename, fiber_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-derive_rename holds {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
-  simp only [holds, Formula.rename, existsAt_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-derive_rename uniqueAt {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a f : Fin m) (r : Fin m → Fin k) by
-  simp only [uniqueAt, Formula.rename, recursor_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-
-derive_rename fiber {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
-  simp only [fiber, Formula.rename, recursor_rename, uniqueAt_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-
-derive_rename allUnique {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
-  simp only [allUnique, Formula.rename, ordinal_rename, fiber_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem existence_pred {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) :
     MinimalPredicates.pred (existenceMatrix p) ρ a = existsAt p ρ a := by

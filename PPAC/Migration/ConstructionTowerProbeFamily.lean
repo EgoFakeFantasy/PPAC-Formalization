@@ -58,8 +58,7 @@ theorem exists_positions (hM : FirstOrder.Theory.Models M nativeZF)
       Project.Formula.satisfies_isSuccessor_iff,ConstructionTowerTransitions.before_semantics hM,
       GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
     rfl
-  obtain ⟨Inputs,hI⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env Steps
-  exact ⟨Inputs,fun i => (hI i).trans (and_congr_right (fun _ => he i))⟩
+  exact ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) schema env Steps he
 
 /-- The actual root table and actual target incoming function make the cut
 value unique. No separately chosen pointwise witness may change it. -/
@@ -90,18 +89,21 @@ theorem probe_unique (hM : FirstOrder.Theory.Models M nativeZF)
     hj hk hBefore hRowA hRowV hEntry).1
   exact ForcingConditionGraphs.function_unique hMap.1.1.1.1 hx hy
 
+model_hypotheses ConstructionTowerProbeFamily.towerFamily :=
+  (hCtx : Context hM w Q R top D mul e mark H C zero one u J Schedule)
+  (hRec : Recursive hM w Q R top D mul e mark H C zero one J Schedule J history)
+  (hF : Matrix J history zero P F) (hSteps : StepSet J Steps)
+  (hEvents : ConstructionTowerExecution.Graph hM w Q R top D mul e mark H C zero one Schedule history F J Steps Events)
+  (hRoots : Chart 8 Steps Events Roots)
+  (hCode : ConstructionRequestSchedule.ProbeCode zero a b node request)
+  (hk : (Project.FirstOrderSemantics.reduct M).mem k J)
+
 /-- Construct the actual single-valued probe family at a fixed cut and retain
 the exact source profile at that cut's SAME fromBase and distinguished mark. -/
-theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one u J Schedule history P F Steps Events Roots
       request a b node k V GV unitV markV HV CV KV baseV : M.Carrier .set}
-    (hCtx : Context hM w Q R top D mul e mark H C zero one u J Schedule)
-    (hRec : Recursive hM w Q R top D mul e mark H C zero one J Schedule J history)
-    (hF : Matrix J history zero P F) (hSteps : StepSet J Steps)
-    (hEvents : ConstructionTowerExecution.Graph hM w Q R top D mul e mark H C zero one Schedule history F J Steps Events)
-    (hRoots : Chart 8 Steps Events Roots)
-    (hCode : ConstructionRequestSchedule.ProbeCode zero a b node request)
-    (hk : (Project.FirstOrderSemantics.reduct M).mem k J)
+    ⟪ConstructionTowerProbeFamily.towerFamily⟫
     (hCut : Row history k V GV unitV markV HV CV KV baseV k) :
     ∃ Inputs Family, Positions J Steps Schedule request k Inputs ∧ MapsTo Inputs V Family ∧
       (∀ i p, PureKuratowski.PairMember M i p Family ↔

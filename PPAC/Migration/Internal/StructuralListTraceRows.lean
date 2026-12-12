@@ -6,11 +6,8 @@ open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax SequenceSyntax Str
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem old_included {m} {Γ : Context m} (g f d y : Fin m) (hl : Derives Γ (GraphInsertSyntax.edgeLaw g f d y)) : Derives Γ (edgeIncluded f g) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hl2 : Derives Δ (raised_coords% GraphInsertSyntax.edgeLaw 2 (g f d y)) := by
-    simpa only [Formula.raise, GraphInsertSyntax.edgeLaw_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hl)
+  open_universals 2 in Δ : Γ
+  raise_facts 2 with [hl => hl2 : GraphInsertSyntax.edgeLaw_rename]
   apply Derives.impI
   exact .impE (.conjR (SequenceSyntax.law_at _ _ _ _ _ _ (add hl2 _))) (.disjL (.hyp (Or.inl rfl)))
 
@@ -19,11 +16,9 @@ theorem new_edge {m} {Γ : Context m} (g f d y : Fin m) (hl : Derives Γ (GraphI
 
 theorem row_map {m} {Γ : Context m} (w f g i : Fin m) (hi : Derives Γ (edgeIncluded f g))
     (hr : Derives Γ (row w f i)) : Derives Γ (row w g i) := by
-  let R := rowWitness w f i
-  let Δ := Context.add R (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-  apply eliminate_row w f i _ hr
-  have hi3 : Derives Δ (edgeIncluded f.castSucc.castSucc.castSucc g.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, edgeIncluded_rename] using GraphInsertElimination.under_three hi R
+  obtain_objects 3, R := rowWitness w f i in Δ : Γ
+    via (eliminate_row w f i _ hr)
+  move_facts (GraphInsertElimination.under_three · R) with [hi => hi3 : edgeIncluded_rename]
   have hR : Derives Δ R := .hyp (Or.inl rfl)
   have ha := Derives.impE (edgeIncluded_at _ _ _ _ hi3) (.conjL (.conjR hR))
   have hb := Derives.impE (edgeIncluded_at _ _ _ _ hi3) (.conjL (.conjR (.conjR hR)))
@@ -34,11 +29,7 @@ theorem links_map {m} {Γ : Context m} (w l f g : Fin m) (hl : Derives Γ (links
   move_facts (under · M) with [hl => hl1 : links_rename, hi => hi1 : edgeIncluded_rename]
   exact row_map _ _ _ _ hi1 (StructuralListTraceSyntax.links_at _ _ _ _ hl1 (.hyp (Or.inl rfl)))
 
-theorem row_index_subst {m} {Γ : Context m} (w f i j : Fin m) (he : Derives Γ (.equal i j)) (hr : Derives Γ (row w f i)) : Derives Γ (row w f j) := by
-  have hi : Derives Γ ((row w.castSucc f.castSucc (Fin.last m)).instantiate i) := by
-    simpa only [Formula.instantiate, row_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hr
-  have ho := Derives.eqSubst (row w.castSucc f.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, row_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+object_subst_rule row_index_subst for row () [w f i] along i => j using he hr
 
 theorem append_links {m} {Γ : Context m} (w l d f g : Fin m) (hd : Derives Γ (successor d l))
     (hl : Derives Γ (links w l f)) (hi : Derives Γ (edgeIncluded f g)) (hnew : Derives Γ (row w g l)) : Derives Γ (links w d g) := by

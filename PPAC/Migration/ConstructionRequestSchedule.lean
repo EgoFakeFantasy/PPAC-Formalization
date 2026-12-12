@@ -4,7 +4,6 @@ native Replacement/function construction for arbitrary varying stage domains.
 No omega-only stage restriction or Type-level choice of mapped requests. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRoundStepSyntax
-import PPAC.Migration.ConstructionDirectedMonoidData
 
 namespace PPAC.Migration.ConstructionRequestSchedule
 ppac_model M in_universe u

@@ -28,9 +28,8 @@ theorem value_for_input {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l
     (hi : Derives Γ (.mem i l)) : Derives Γ (valueExists g i) := by
   have hiW := StructuralListTraceOrder.member_member hZ w i l hw hl hi
   have hy := StructuralListFieldValues.exists_value hZ w n i hw hiW
-  obtain_object [change] Y := (Formula.mem (Fin.last m) w.castSucc).conj (field w.castSucc n.castSucc i.castSucc (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object [change] Y := (Formula.mem (Fin.last m) w.castSucc).conj (field w.castSucc n.castSucc i.castSucc (Fin.last m))
     from hy in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ Y
   move_facts (under · Y) with [hw => hw1, hg => hg1 : graph_rename]
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
   have hv := value_from_field hZ1 _ _ _ _ _ _ hw1 (under hl Y) hg1 (under hi Y) (.conjR hY)

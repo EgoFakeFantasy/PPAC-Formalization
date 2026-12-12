@@ -26,10 +26,8 @@ theorem step_condition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w V r 
 theorem unfold_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w V r : Fin m)
     (hv : Derives Γ (value w V)) (hn : Derives Γ (.mem r w)) :
     Derives Γ ((HornLookupConditionSyntax.condition w r).iff (HornStepSyntax.originalStep w r V)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact condition_step w V r (add hv _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact step_condition (ZFContext.add hZ _) w V r (add hv _) (add hn _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact condition_step w V r (add hv _) (.hyp (Or.inl rfl))
+  · exact step_condition (ZFContext.add hZ _) w V r (add hv _) (add hn _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.HornUniversalTraceClosed

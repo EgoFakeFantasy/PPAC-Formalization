@@ -5,22 +5,18 @@ namespace PPAC.Migration.Internal.NativeTopQuotationCorrespondence
 open Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem instantiate_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+model_theorem instantiate_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (input : PureSyntaxQuotation.Fm (YesMetaZFC.SetTheory.SetSort.set :: bound) free) (replacement : PureSyntaxQuotation.Tm bound free)
     (w a b A t n q : Fin m)
-    (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bound.length a))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    ⟪quotationCorrespondence⟫
     (ht : Derives Γ (PureQuotationSyntax.term replacement w t))
     (hn : Derives Γ (PureQuotationSyntax.formula input w n))
     (hA : Derives Γ (successor A a)) :
     Derives Γ ((SyntaxTopFormulaSyntax.instantiated w a b A t n q).iff (PureQuotationSyntax.formula (input.instantiateTop replacement) w q)) := by
   have htType := PureQuotationTermTyping.term_type hZ replacement w a b t hw ha hb ht
   have hex := SyntaxTopCodedEnvironmentExistence.instantiate_exists hZ w a b A t hw (.conjI htType hA)
-  let E := raised_coords% SyntaxTopCodedEnvironmentSyntax.instantiateCoded 2 (w a b A t) (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 E _ hex
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ E
+  with_zf hZ as hZ2 : obtain_objects 2, E := raised_coords% SyntaxTopCodedEnvironmentSyntax.instantiateCoded 2 (w a b A t) (Fin.last m).castSucc (Fin.last (m+1)) in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 E _ hex)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw E)
   have ha2 : Derives Δ (SyntaxNumeralSyntax.numeral bound.length a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha E)
   have hb2 : Derives Δ (SyntaxNumeralSyntax.numeral free.length b.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 hb E)
@@ -30,21 +26,17 @@ theorem instantiate_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound
   have ho := raised_coords% (NativeTopQuotationAtCodes.instantiate_at_codes hZ2 input replacement) 2 (w a b A t n q) (Fin.last m).castSucc (Fin.last (m+1)) hw2 ha2 hb2 hE ht2 hn2
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, SyntaxTopFormulaSyntax.instantiated_rename, PureQuotationSyntax.formula_rename]) ho
 
-theorem abstract_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+model_theorem abstract_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (input : PureSyntaxQuotation.Fm bound (YesMetaZFC.SetTheory.SetSort.set :: free))
     (w a b A B n q : Fin m)
-    (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bound.length a))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    ⟪quotationCorrespondence⟫
     (hn : Derives Γ (PureQuotationSyntax.formula input w n))
     (hA : Derives Γ (successor A a)) (hB : Derives Γ (successor B b)) :
     Derives Γ ((SyntaxTopFormulaSyntax.abstracted w a b A B n q).iff (PureQuotationSyntax.formula (input.abstractFreeTop) w q)) := by
   have hContexts := PureQuotationTermTyping.contexts_of_lengths hZ bound.length free.length w a b hw ha hb
   have hex := SyntaxTopCodedEnvironmentExistence.abstract_exists hZ w a b A B hw (.conjI hContexts (.conjI hA hB))
-  let E := raised_coords% SyntaxTopCodedEnvironmentSyntax.abstractCoded 2 (w a b A B) (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 E _ hex
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ E
+  with_zf hZ as hZ2 : obtain_objects 2, E := raised_coords% SyntaxTopCodedEnvironmentSyntax.abstractCoded 2 (w a b A B) (Fin.last m).castSucc (Fin.last (m+1)) in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 E _ hex)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw E)
   have ha2 : Derives Δ (SyntaxNumeralSyntax.numeral bound.length a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha E)
   have hb2 : Derives Δ (SyntaxNumeralSyntax.numeral free.length b.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 hb E)

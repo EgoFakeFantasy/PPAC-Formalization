@@ -5,28 +5,19 @@ namespace PPAC.Migration.BoundedInduction
 open Source SourceAlgebra SourceLogic MinimalPredicates
 open ReplacementPredicates (paramsUp)
 
-def below {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a x : Fin m) : Formula m :=
+source_relation below {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a x : Fin m) via r :=
   .all ((Formula.mem (Fin.last m) a.castSucc).imp
     ((Formula.mem (Fin.last m) x.castSucc).imp (pred p (paramsUp ρ) (Fin.last m))))
+  naturality_by simp only [below, Formula.rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def progressive {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m :=
+source_relation progressive {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) via r :=
   .all ((Formula.mem (Fin.last m) a.castSucc).imp
     ((below p (paramsUp ρ) a.castSucc (Fin.last m)).imp (pred p (paramsUp ρ) (Fin.last m))))
+  naturality_by simp only [progressive, Formula.rename, below_rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def holds {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m :=
+source_relation holds {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) via r :=
   .all ((Formula.mem (Fin.last m) a.castSucc).imp (pred p (paramsUp ρ) (Fin.last m)))
-
-derive_rename below {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a x : Fin m) (r : Fin m → Fin k) by
-  simp only [below, Formula.rename, pred_rename, paramsUp, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename progressive {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
-  simp only [progressive, Formula.rename, below_rename, pred_rename, paramsUp, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename holds {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
-  simp only [holds, Formula.rename, pred_rename, paramsUp, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
+  naturality_by simp only [holds, Formula.rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem progressive_at {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a x : Fin m)
     (h : Derives Γ (progressive p ρ a)) :
@@ -40,10 +31,8 @@ theorem no_minimal_counterexample {n m} {Γ : Context m} (p : Formula (n+1)) (ρ
     (a x : Fin m) (hp : Derives Γ (progressive p ρ a)) (hx : Derives Γ (minimal p.neg ρ a x)) :
     Derives Γ .bot := by
   have hb : Derives Γ (below p ρ a x) := by
-    apply Derives.allI
-    let Γ' := Context.image Formula.raise Γ
-    have hx' : Derives Γ' (minimal p.neg (paramsUp ρ) a.castSucc x.castSucc) := by
-      simpa only [Formula.raise, minimal_rename] using Derives.rename Fin.castSucc hx
+    open_universals 1 in Γ' : Γ
+    raise_facts 1 with [hx => hx' : minimal_rename]
     apply Derives.impI
     apply Derives.impI
     apply Derives.classical
@@ -63,14 +52,8 @@ theorem induction_on_set {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n 
     (hs : Derives Γ ((Source.SetLanguage.separation p.neg).rename Fin.elim0))
     (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
     (hp : Derives Γ (progressive p ρ a)) : Derives Γ (holds p ρ a) := by
-  apply Derives.allI
-  let Γ' := Context.image Formula.raise Γ
-  have hs' : Derives Γ' ((Source.SetLanguage.separation p.neg).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hs
-  have hf' : Derives Γ' (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hf
-  have hp' : Derives Γ' (progressive p (paramsUp ρ) a.castSucc) := by
-    simpa only [Formula.raise, progressive_rename] using Derives.rename Fin.castSucc hp
+  open_universals 1 in Γ' : Γ
+  raise_facts 1 with [hs => hs' : closed_rename, hf => hf' : closed_rename, hp => hp' : progressive_rename]
   apply Derives.impI
   apply Derives.classical
   let Δ := Context.add (pred p (paramsUp ρ) (Fin.last m)).neg

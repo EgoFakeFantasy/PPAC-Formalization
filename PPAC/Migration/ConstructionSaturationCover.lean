@@ -19,6 +19,62 @@ def Representative (history F kappa x : M.Carrier .set) : Prop :=
     ForcingDiagramOrder.Product F i kappa leg ∧
     (Project.FirstOrderSemantics.reduct M).mem y N ∧ PureKuratowski.PairMember M y x leg
 
+theorem limit_excludes_zero_successor (hM : FirstOrder.Theory.Models M nativeZF) {kappa zero : M.Carrier .set}
+    (hLimit : (Project.FirstOrderSemantics.reduct M).IsLimitOrdinal kappa)
+    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero) :
+    kappa ≠ zero ∧ ∀ prev, ¬ (Project.FirstOrderSemantics.reduct M).SuccessorOf kappa prev := by
+  have hZF := ModelTransfer.project_models_iff.mp hM
+  constructor
+  · intro he
+    obtain ⟨q,hq⟩ := hLimit.2.1
+    exact hz q (he ▸ hq)
+  · intro prev hSucc
+    obtain ⟨larger,hl,hpl⟩ := hLimit.2.2 prev hSucc.predecessor_mem
+    rcases (hSucc larger).mp hl with hlp | he
+    · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) prev
+        ((hLimit.1.mem hSucc.predecessor_mem).transitive larger hlp prev hpl))
+    · have eq := hZF.1.eq_of_same_members larger prev he
+      subst larger
+      exact (KP.mem_irrefl_d (ZF.modelsKP hZF) prev hpl)
+
+/-- Decode the canonical colimit value at a row, and lift its actual source
+representative through the restricted history and the full transition matrix. -/
+theorem representative_of_limit_value (hM : FirstOrder.Theory.Models M nativeZF)
+    {P F kappa N m v a W V incoming base x prior code : M.Carrier .set}
+    (hk : (Project.FirstOrderSemantics.reduct M).mem kappa B)
+    (hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset kappa B)
+    (hValid : ConstructionTowerHistory.Records B history) (hPrior : ConstructionTowerHistory.Records kappa prior)
+    (hF : ConstructionTowerTransitions.Matrix B history zero P F)
+    (hRestrict : (Project.FirstOrderSemantics.reduct M).IsRestrictionOf (KuratowskiZF.interpretation hM) prior history kappa)
+    (hCode : PureKuratowski.PairMember M kappa code history)
+    (hTargetPack : ConstructionRoundSelection.Pack N m v a W V incoming base kappa code)
+    (hValue : ConstructionTowerHistoryLimit.Value hM w Q R top D mul e mark H C kappa prior zero code)
+    (hx : (Project.FirstOrderSemantics.reduct M).mem x N) : Representative history F kappa x := by
+  obtain ⟨Domains,Muls,Units,Marks,Heights,Costs,Incoming,Origins,Times,E,P0,F0,hCharts,_,_,
+    L,G,unitL,markL,HL,LC,Legs,baseL,next,identity,NewDomains,NewOut,hResult,_,hSelf,hPack⟩ := hValue
+  have eqN := (ConstructionRoundSelection.pack_injective hPack hTargetPack).1
+  subst N
+  obtain ⟨rep,projection,Bproduct,hRep,hProjectionMap,hCarrier,hProjection,hBproduct,hG,hGraph,
+    hUnit,hMark,hWeights,hObj,hCocone,hFull,hProfiles,hBase,hNatural,hBaseProfiles,hColimit,hCard,hUnique⟩ := hResult
+  obtain ⟨p,hp,hpx⟩ := ConstructionDirectedLimitCarrier.projection_onto hCarrier hProjection hx
+  obtain ⟨i,y,⟨hi,A,hAi,hy⟩,hCodeP⟩ := (hRep p).mp hp
+  obtain ⟨leg,hLeg,_⟩ := hCocone.1.1.2 i hi
+  have hyx : PureKuratowski.PairMember M y x leg :=
+    (hCocone.2.2 i A leg hi hAi hLeg y x).mpr ⟨hy,p,hCodeP,hpx⟩
+  obtain ⟨N0,m0,v0,a0,W0,V0,in0,b0,hSourceRow⟩ := hPrior.2 i hi
+  have hN0 := ConstructionTowerHistory.chart_of_row 0 hCharts.1 hi hSourceRow
+  have eqA := ForcingConditionGraphs.function_unique hCharts.1.1 hAi hN0
+  subst A
+  have hGlobalRow := (ConstructionTowerIterationValidity.row_restriction_iff hM hRestrict hi).mp hSourceRow
+  obtain ⟨_,_,_,_,_,hNewGraph,_⟩ := hSelf
+  have hNewLeg := (hNewGraph i leg).mpr (Or.inl hLeg)
+  have hFinalRow : Row history kappa L G unitL markL HL LC NewOut baseL kappa :=
+    ⟨code,hCode,hPack⟩
+  have hGlobalLeg : ForcingDiagramOrder.Product F i kappa leg :=
+    (ConstructionTowerTransitions.matrix_at hValid hF (hSub i hi) hk
+      (Or.inl hi) (row_field 6 hFinalRow)).mpr hNewLeg
+  exact ⟨i,N0,m0,v0,a0,W0,V0,in0,b0,leg,y,hi,hGlobalRow,hGlobalLeg,hy,hyx⟩
+
 model_theorem exists_rep ⟪orderedModelWithDirectedChoice⟫
     {P F kappa N m v a W V incoming base x : M.Carrier .set}
     (hCtx : ConstructionSaturationIterationCases.Context hM w Q R top D mul e mark H C zero one u K mu B)
@@ -29,8 +85,6 @@ model_theorem exists_rep ⟪orderedModelWithDirectedChoice⟫
     (hRow : Row history kappa N m v a W V incoming base kappa)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x N) :
     Representative history F kappa x := by
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  let rawM := Project.FirstOrderSemantics.reduct M
   have hCtxCopy := hCtx
   obtain ⟨_,_,_,_,_,_,_,hz,_,_,_,_,_,_,hB,_⟩ := hCtxCopy
   have hValid := (ConstructionSaturationIterationValidity.recursive_valid_small hM hOrder hChoice
@@ -42,42 +96,12 @@ model_theorem exists_rep ⟪orderedModelWithDirectedChoice⟫
     hCtx hPriorRec (hB.transitive kappa hk)
   have hCase := (ConstructionSaturationIteration.valid_step hM hOrder hChoice hCtx
     ⟨hLimit.1,hk,hPrior.1,hPrior.2⟩ hOp).1
+  obtain ⟨hnz,hns⟩ := ConstructionSaturationCover.limit_excludes_zero_successor hM hLimit hz
   rcases hCase with ⟨he,_⟩ | ⟨_,prev,hSucc,_⟩ | ⟨_,_,hValue⟩
-  · obtain ⟨q,hq⟩ := hLimit.2.1
-    exact False.elim (hz q (he ▸ hq))
-  · obtain ⟨larger,hl,hpl⟩ := hLimit.2.2 prev hSucc.predecessor_mem
-    rcases (hSucc larger).mp hl with hlp | he
-    · exact False.elim (KP.mem_irrefl_d (ZF.modelsKP hZF) prev
-        ((hLimit.1.mem hSucc.predecessor_mem).transitive larger hlp prev hpl))
-    · have eq := hZF.1.eq_of_same_members larger prev he
-      subst larger
-      exact False.elim (KP.mem_irrefl_d (ZF.modelsKP hZF) prev hpl)
-  · obtain ⟨Domains,Muls,Units,Marks,Heights,Costs,Incoming,Origins,Times,E,P0,F0,hCharts,_,_,
-      L,G,unitL,markL,HL,LC,Legs,baseL,next,identity,NewDomains,NewOut,hResult,_,hSelf,hPack⟩ := hValue
-    have eqN := (ConstructionRoundSelection.pack_injective hPack hTargetPack).1
-    subst N
-    obtain ⟨rep,projection,Bproduct,hRep,hProjectionMap,hCarrier,hProjection,hBproduct,hG,hGraph,
-      hUnit,hMark,hWeights,hObj,hCocone,hFull,hProfiles,hBase,hNatural,hBaseProfiles,hColimit,hCard,hUnique⟩ := hResult
-    obtain ⟨p,hp,hpx⟩ := ConstructionDirectedLimitCarrier.projection_onto hCarrier hProjection hx
-    obtain ⟨i,y,⟨hi,A,hAi,hy⟩,hCodeP⟩ := (hRep p).mp hp
-    obtain ⟨leg,hLeg,_⟩ := hCocone.1.1.2 i hi
-    have hyx : PureKuratowski.PairMember M y x leg :=
-      (hCocone.2.2 i A leg hi hAi hLeg y x).mpr ⟨hy,p,hCodeP,hpx⟩
-    obtain ⟨N0,m0,v0,a0,W0,V0,in0,b0,hSourceRow⟩ := hPrior.1.1.2 i hi
-    have hN0 := ConstructionTowerHistory.chart_of_row 0 hCharts.1 hi hSourceRow
-    have eqA := ForcingConditionGraphs.function_unique hCharts.1.1 hAi hN0
-    subst A
-    have hGlobalRow : Row history i N0 m0 v0 a0 W0 V0 in0 b0 i := by
-      obtain ⟨c,hc,hp⟩ := hSourceRow
-      exact ⟨c,((hRestrict.2 i c).mp hc).2,hp⟩
-    obtain ⟨_,_,_,_,_,hNewGraph,_⟩ := hSelf
-    have hNewLeg := (hNewGraph i leg).mpr (Or.inl hLeg)
-    have hFinalRow : Row history kappa L G unitL markL HL LC NewOut baseL kappa :=
-      ⟨code,hCode,hPack⟩
-    have hGlobalLeg : ForcingDiagramOrder.Product F i kappa leg :=
-      (ConstructionTowerTransitions.matrix_at hValid.1 hF (hB.transitive kappa hk i hi) hk
-        (Or.inl hi) (row_field 6 hFinalRow)).mpr hNewLeg
-    exact ⟨i,N0,m0,v0,a0,W0,V0,in0,b0,leg,y,hi,hGlobalRow,hGlobalLeg,hy,hyx⟩
+  · exact (hnz he).elim
+  · exact (hns prev hSucc).elim
+  · exact ConstructionSaturationCover.representative_of_limit_value hM hk (hB.transitive kappa hk)
+      hValid.1 hPrior.1.1 hF hRestrict hCode hTargetPack hValue hx
 
 
 def Birth (F kappa input a i : M.Carrier .set) : Prop :=
@@ -86,14 +110,12 @@ def Birth (F kappa input a i : M.Carrier .set) : Prop :=
 
 infer_project_model birth {m} (F kappa input a i) ↔ Birth
 
-def preimage {m : Nat} (input leg a y : Fin m) : Project.Formula 1 m :=
+model_formula preimage {m : Nat} (input leg a y : Fin m) : Project.Formula 1 m :=
   .existsE (.conj
     (ProjectSyntax.encode id (Source.SetLanguage.edge input.succ a.succ 0))
     (ProjectSyntax.encode id (Source.SetLanguage.edge leg.succ y.succ 0)))
-
-theorem preimage_freeClosed {m : Nat} (input leg a y : Fin m) :
-    (preimage input leg a y).FreeClosed := by
-  simp -implicitDefEqProofs [preimage,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [preimage,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
 model_theorem preimage_semantics ⟪modelFormulaEnvironment⟫ (input leg a y : Fin m) :
     Project.Formula.satisfies env (preimage input leg a y) ↔

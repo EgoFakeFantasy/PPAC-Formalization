@@ -19,10 +19,8 @@ theorem diagonal_at {m} {Γ : Context m} (r i j : Fin m) (hh : Derives Γ (diago
 theorem branch_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w r a n q : Fin m)
     (hw : Derives Γ (omega w)) (hd : Derives Γ (diagonal r)) (hh : Derives Γ (branch bound w r a n q)) :
     Derives Γ (.equal n q) := by
-  let B := branchBody bound w r a n q
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_branch bound w r a n q _ hh
-  have hZ2 := ZFContext.under_two hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := branchBody bound w r a n q in Δ : Γ
+    via (eliminate_branch bound w r a n q _ hh)
   move_facts (OrderedPairElimination.under_two · B) with [hw => hw2, hd => hd2 : diagonal_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hij := diagonal_at _ _ _ hd2 (.conjL (.conjR hB))
@@ -50,11 +48,8 @@ theorem reflexive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c
     (hr : Derives Γ (diagonal r)) (hs : Derives Γ (diagonal s))
     (hn : Derives Γ (SyntaxTermSyntax.term w a b n)) : Derives Γ (renamed w r s a b c d n n) := by
   have he := SyntaxRenameTermExistence.for_term hZ w r s a b c d n hw hm hn
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj
-    (raised_coords% renamed 1 (w r s a b c d n) (Fin.last m))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Q) at he
-  apply Derives.exE he
+  obtain_object [change] Q := (Formula.mem (Fin.last m) w.castSucc).conj
+    (raised_coords% renamed 1 (w r s a b c d n) (Fin.last m)) from he in Δ : Γ
   move_facts (under · Q) with [hw => hw1, hr => hr1 : diagonal_rename, hs => hs1 : diagonal_rename]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hEq := identity (ZFContext.under hZ Q) _ _ _ _ _ _ _ _ _ hw1 hr1 hs1 (.conjR hQ)

@@ -17,10 +17,8 @@ theorem against_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f d n 
 theorem against_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f d n y u : Fin m)
     (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (graph w f d))
     (hy : Derives Γ (edge f n y)) (hu : Derives Γ (evaluation w n u)) : Derives Γ (.equal y u) := by
-  let D := witnesses w n u
-  let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_value w n u _ hu
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ D
+  with_zf hZ as hZ2 : obtain_objects 2, D := witnesses w n u in Δ : Γ
+    via (eliminate_value w n u _ hu)
   have hd2 : Derives Δ (ordinal d.castSucc.castSucc) := by exact SyntaxRenameQuerySyntax.of_eq (by simp only [Formula.raise, ordinal_rename]) (OrderedPairElimination.under_two hd D)
   have hn2 := OrderedPairElimination.under_two hn D
   move_facts (OrderedPairElimination.under_two · D) with [hf => hf2 : graph_rename, hy => hy2 : edge_rename]
@@ -31,8 +29,7 @@ theorem value_of_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f d n
     (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (graph w f d))
     (hy : Derives Γ (edge f n y)) : Derives Γ (evaluation w n y) := by
   have hv := LookupTableEvaluationExistence.exists_value hZ w n (OrdinalRestriction.member d n hd hn)
-  obtain_object [change] U := evaluation w.castSucc n.castSucc (Fin.last m) from hv in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ U
+  with_zf hZ as hZ1 : obtain_object [change] U := evaluation w.castSucc n.castSucc (Fin.last m) from hv in Δ : Γ
   move_facts (under · U) with [hd => hd1 : ordinal_rename, hf => hf1 : graph_rename, hy => hy1 : edge_rename]
   have hU : Derives Δ U := .hyp (Or.inl rfl)
   have heq := against_value hZ1 _ _ _ _ _ _ hd1 (under hn U) hf1 hy1 hU
@@ -52,10 +49,8 @@ theorem edge_of_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f d n 
 theorem edge_of_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f d n y : Fin m)
     (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (graph w f d))
     (hy : Derives Γ (evaluation w n y)) : Derives Γ (edge f n y) := by
-  let D := witnesses w n y
-  let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_value w n y _ hy
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ D
+  with_zf hZ as hZ2 : obtain_objects 2, D := witnesses w n y in Δ : Γ
+    via (eliminate_value w n y _ hy)
   move_facts (OrderedPairElimination.under_two · D) with [hd => hd2 : ordinal_rename, hf => hf2 : graph_rename]
   have hD : Derives Δ D := .hyp (Or.inl rfl)
   have hout := edge_of_data hZ2 _ _ _ _ _ _ _ hd2 (OrderedPairElimination.under_two hn D) hf2 hD
@@ -64,9 +59,7 @@ theorem edge_of_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f d n
 theorem edge_iff_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f d n y : Fin m)
     (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (graph w f d)) :
     Derives Γ ((edge f n y).iff (evaluation w n y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact value_of_edge (ZFContext.add hZ _) _ _ _ _ _ (add hd _) (add hn _) (add hf _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact edge_of_value (ZFContext.add hZ _) _ _ _ _ _ (add hd _) (add hn _) (add hf _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact value_of_edge (ZFContext.add hZ _) _ _ _ _ _ (add hd _) (add hn _) (add hf _) (.hyp (Or.inl rfl))
+  · exact edge_of_value (ZFContext.add hZ _) _ _ _ _ _ (add hd _) (add hn _) (add hf _) (.hyp (Or.inl rfl))
 end PPAC.Migration.Internal.LookupTableGraphValues

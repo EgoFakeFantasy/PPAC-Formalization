@@ -35,8 +35,7 @@ theorem preservesAt_semantics {k m : Nat} (env : Fin m → M.Carrier .set) (A : 
   rfl
 
 /-- Exact source Child induction; no HS-closure hypothesis is used. -/
-theorem hs_action (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {A : Formula (k+2)} {params : Fin k → M.Carrier .set} {G P F c r i : M.Carrier .set}
+family_theorem hs_action ⟪binaryMapModelAssignment [n => k, f => A]⟫ {G P F c r i : M.Carrier .set}
     (hc : Context A params G P F c r i) :
     ∀ sigma, HS A params G P F sigma → ∀ out, Action P r sigma out → HS A params G P F out := by
   have hr := hc.2.2.1
@@ -67,8 +66,7 @@ theorem hs_action (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- Discharge the two name-domain obligations for actual HS, using both source
 normal-filter conjugations and the already constructed inverse name action. -/
-theorem domain_transport_graphs (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (A : Formula (k+2)) (params : Fin k → M.Carrier .set) (G P F r i : Fin k) (c d : M.Carrier .set)
+family_theorem domain_transport_graphs ⟪binaryRelationModelAssignment [n => k, R => A]⟫ (G P F r i : Fin k) (c d : M.Carrier .set)
     (hf : Context A params (params G) (params P) (params F) c (params r) (params i))
     (hb : Context A params (params G) (params P) (params F) d (params i) (params r)) :
     ForcingFormulaSymmetry.DomainTransport (ForcingConditionAction.actFormula P r) (ForcingHS.predicate A G P F) params := by

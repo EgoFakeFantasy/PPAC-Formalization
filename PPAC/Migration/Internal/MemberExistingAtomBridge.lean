@@ -5,11 +5,9 @@ namespace PPAC.Migration.Internal.MemberExistingAtomBridge
 open Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem to_existing {m} {Γ : Context m} (_hZ : ZFContext.Evidence Γ)
+family_theorem to_existing {m} {Γ : Context m} (_hZ : ZFContext.Evidence Γ)
     (w R S a b c d s x y n q : Fin m)
-    (hs : Derives Γ (SyntaxAtomSyntax.zeroScalar w s))
-    (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
-    (ht : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y)))
+    ⟪atomReplacementTables [hT => ht]⟫
     (hMaps : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a b c d R S))
     (hp : Derives Γ (MemberProgramSyntax.returned w R S c d s x y q)) :
     Derives Γ (FormulaTransformAtomSyntax.membership w R S a b c d n q) := by
@@ -35,8 +33,7 @@ theorem from_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
     (hp : Derives Γ (FormulaTransformAtomSyntax.membership w R S a b c d n q)) :
     Derives Γ (MemberProgramSyntax.returned w R S c d s x y q) := by
-  obtain_objects 5, B := FormulaTransformAtomSyntax.membershipBody w R S a b c d n q from hp in Δ : Γ
-  have hZ1 := HornBinderRules.zf_body 5 hZ B
+  with_zf hZ as hZ1 : obtain_objects 5, B := FormulaTransformAtomSyntax.membershipBody w R S a b c d n q from hp in Δ : Γ
   move_facts (HornBinderRules.under_body 5 · B) with [hw => hw1, hn => hn1 : SyntaxAtomSyntax.memberCode_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hSource := Derives.conjL (Derives.conjR hB)
@@ -55,17 +52,13 @@ theorem from_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have ho := mapped_coords% MemberProgramSyntax.intro_returned [old 5] (w R S c d s x y q) (slot 5 3) (slot 5 4) hTypes hMember hRuns
   exact of_eq (MemberProgramSyntax.returned_rename w R S c d s x y q (old 5)).symm ho
 
-theorem iff_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+family_theorem iff_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w R S a b c d s x y n q : Fin m) (hw : Derives Γ (omega w))
-    (hs : Derives Γ (SyntaxAtomSyntax.zeroScalar w s))
-    (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
-    (ht : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y)))
+    ⟪atomReplacementTables [hT => ht]⟫
     (hMaps : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a b c d R S)) :
     Derives Γ ((MemberProgramSyntax.returned w R S c d s x y q).iff (FormulaTransformAtomSyntax.membership w R S a b c d n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact to_existing (ZFContext.add hZ _) w R S a b c d s x y n q (add hs _) (add hn _) (add ht _) (add hMaps _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact from_existing (ZFContext.add hZ _) w R S a b c d s x y n q (add hw _) (add hn _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact to_existing (ZFContext.add hZ _) w R S a b c d s x y n q (add hs _) (add hn _) (add ht _) (add hMaps _) (.hyp (Or.inl rfl))
+  · exact from_existing (ZFContext.add hZ _) w R S a b c d s x y n q (add hw _) (add hn _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.MemberExistingAtomBridge

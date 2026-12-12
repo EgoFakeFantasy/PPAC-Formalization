@@ -8,9 +8,7 @@ open SyntaxRenameQuerySyntax (of_eq)
 open AbstractVariableComplete (field_natural)
 open YesMetaZFC.Automation.ObjectSyntaxTransform
 
-theorem bound_preserved {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r idx : Fin m)
-    (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral 2 (xs 0))) (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
+model_theorem bound_preserved ⟪variableInstantiationFrame⟫ (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (hlt : Derives Γ (.mem idx (xs 1))) (he : Derives Γ (.equal (xs 4) (xs 3))) : Derives Γ (HornLookupConditionSyntax.condition w r) := by
   let env : Fin 3 → Fin m := Fin.cases (xs 1) (Fin.cases (xs 2) (fun _ => idx))
   have hi := SyntaxVariableDecode.index_natural true w idx (xs 3) hv
@@ -27,9 +25,7 @@ theorem bound_preserved {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r i
   have hh := Derives.impE (.conjR (HornExprConstructor.constructor_iff hZ 5 1 boundIdentityFields w r env xs hw hn hfields)) hc
   exact OriginalInstantiatePositive.bound_preserved hZ w r env hw hn hh hlt
 
-theorem free_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r idx : Fin m)
-    (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral 2 (xs 0))) (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
+model_theorem free_identity ⟪variableInstantiationFrame⟫ (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (he : Derives Γ (.equal (xs 4) (xs 3))) : Derives Γ (HornLookupConditionSyntax.condition w r) := by
   let env : Fin 3 → Fin m := Fin.cases (xs 1) (Fin.cases (xs 2) (fun _ => idx))
   have hi := SyntaxVariableDecode.index_natural false w idx (xs 3) hv
@@ -46,9 +42,7 @@ theorem free_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r idx
   have hh := Derives.impE (.conjR (HornExprConstructor.constructor_iff hZ 5 1 freeIdentityFields w r env xs hw hn hfields)) hc
   exact OriginalInstantiatePositive.free_identity hZ w r env hw hn hh
 
-theorem bound_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r idx : Fin m)
-    (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral 2 (xs 0))) (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
+model_theorem bound_point ⟪variableInstantiationFrame⟫ (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (hi : Derives Γ (.equal idx (xs 1))) (hy : Derives Γ (.equal (xs 4) (xs 2))) : Derives Γ (HornLookupConditionSyntax.condition w r) := by
   let env : Fin 2 → Fin m := SetLanguage.args2 (xs 1) (xs 2)
   have hn : Derives Γ (environmentNat 2 w env) := HornApplicationRules.intro_nat w env
@@ -85,15 +79,11 @@ theorem bound_predecessor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r
   have hh := Derives.impE (.conjR (HornExprConstructor.constructor_iff hZ 5 1 boundPredecessorFields w r env xs hw hn hfields)) hc
   exact OriginalInstantiatePositive.bound_predecessor hZ w r idx env hw hn hh hs hd
 
-theorem from_tail {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r idx : Fin m)
-    (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral 2 (xs 0))) (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
+model_theorem from_tail ⟪variableInstantiationFrame⟫ (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (ht : Derives Γ (InstantiateVariableValueSyntax.boundTail w (xs 1) idx (xs 4))) :
     Derives Γ (HornLookupConditionSyntax.condition w r) := by
-  let B := (successor idx.castSucc (Fin.last m)).conj ((Formula.mem (xs 1).castSucc idx.castSucc).conj
-    (SyntaxVariableSyntax.code true w.castSucc (Fin.last m) (xs 4).castSucc))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) ht
+  obtain_object B := (successor idx.castSucc (Fin.last m)).conj ((Formula.mem (xs 1).castSucc idx.castSucc).conj
+    (SyntaxVariableSyntax.code true w.castSucc (Fin.last m) (xs 4).castSucc)) from ht in Δ : Γ
   move_facts (under · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hm => hm1 : SyntaxNumeralSyntax.numeral_rename, hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)

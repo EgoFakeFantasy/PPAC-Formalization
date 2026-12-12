@@ -15,24 +15,17 @@ source_relation instantiateState {m k} (w a b A t n q R S : Fin m) via ρ :=
 def instantiateBody {m} (w a b A t n q : Fin m) : Formula (m+2) :=
   instantiateState w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
 
-def instantiated {m} (w a b A t n q : Fin m) : Formula m := .ex (.ex (instantiateBody w a b A t n q))
+source_relation instantiated {m k} (w a b A t n q : Fin m) via ρ := .ex (.ex (instantiateBody w a b A t n q))
+  naturality_by simp only [instantiated, instantiateBody, Formula.rename, instantiateState_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def instantiateExists {m} (w a b A t n : Fin m) : Formula m := .ex
-  (instantiated w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc n.castSucc (Fin.last m))
-
-theorem instantiated_rename {m k} (w a b A t n q : Fin m) (ρ : Fin m → Fin k) :
-    (instantiated w a b A t n q).rename ρ = instantiated (ρ w) (ρ a) (ρ b) (ρ A) (ρ t) (ρ n) (ρ q) := by
-  simp only [instantiated, instantiateBody, Formula.rename, instantiateState_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename instantiateExists {m k} (w a b A t n) with ρ using
-  [Formula.rename, instantiated_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation instantiateExists {m k} (w a b A t n : Fin m) via ρ :=
+  ⟪∃ x, instantiated(w, a, b, A, t, n, x)⟫
 
 theorem intro_instantiated {m} {Γ : Context m} (w a b A t n q R S : Fin m)
     (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w a b A t R S))
     (hq : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w R S A b a b n q)) :
     Derives Γ (instantiated w a b A t n q) := by
-  apply Derives.exI R
-  apply Derives.exI S
+  supply_objects [R, S]
   exact of_eq (by simp only [instantiateBody, Formula.instantiate, instantiateState_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (show Derives Γ (instantiateState w a b A t n q R S) from .conjI he hq)
 
@@ -51,24 +44,16 @@ source_relation abstractState {m k} (w a b A B n q R S : Fin m) via ρ :=
 def abstractBody {m} (w a b A B n q : Fin m) : Formula (m+2) :=
   abstractState w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
 
-def abstracted {m} (w a b A B n q : Fin m) : Formula m := .ex (.ex (abstractBody w a b A B n q))
+source_relation abstracted {m k} (w a b A B n q : Fin m) via ρ := .ex (.ex (abstractBody w a b A B n q))
+  naturality_by simp only [abstracted, abstractBody, Formula.rename, abstractState_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def abstractExists {m} (w a b A B n : Fin m) : Formula m := .ex
-  (abstracted w.castSucc a.castSucc b.castSucc A.castSucc B.castSucc n.castSucc (Fin.last m))
-
-theorem abstracted_rename {m k} (w a b A B n q : Fin m) (ρ : Fin m → Fin k) :
-    (abstracted w a b A B n q).rename ρ = abstracted (ρ w) (ρ a) (ρ b) (ρ A) (ρ B) (ρ n) (ρ q) := by
-  simp only [abstracted, abstractBody, Formula.rename, abstractState_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename abstractExists {m k} (w a b A B n) with ρ using
-  [Formula.rename, abstracted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation abstractExists {m k} (w a b A B n : Fin m) via ρ := ⟪∃ x, abstracted(w, a, b, A, B, n, x)⟫
 
 theorem intro_abstracted {m} {Γ : Context m} (w a b A B n q R S : Fin m)
     (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.abstractCoded w a b A B R S))
     (hq : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w R S a B A b n q)) :
     Derives Γ (abstracted w a b A B n q) := by
-  apply Derives.exI R
-  apply Derives.exI S
+  supply_objects [R, S]
   exact of_eq (by simp only [abstractBody, Formula.instantiate, abstractState_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (show Derives Γ (abstractState w a b A B n q R S) from .conjI he hq)
 

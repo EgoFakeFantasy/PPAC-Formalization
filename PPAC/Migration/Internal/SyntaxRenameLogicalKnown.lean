@@ -5,10 +5,7 @@ namespace PPAC.Migration.Internal.SyntaxRenameLogicalKnown
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax SyntaxRenameOutputSyntax SyntaxMapCodeSyntax SyntaxLogicalSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem single_of_renamed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
-    (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
-    (w R S r s a b c d n q x : Fin m)
-    (hw : Derives Γ (omega w)) (hr : Derives Γ (encoded w r a c R)) (hs : Derives Γ (encoded w s b d S))
+family_theorem single_of_renamed ⟪renamedSingleInput [x => q, X => x]⟫ (hr : Derives Γ (encoded w r a c R)) (hs : Derives Γ (encoded w s b d S))
     (hc : Derives Γ (singleCode tag w x n))
     (hq : Derives Γ (SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q)) :
     Derives Γ (SyntaxRenameRecursiveSyntax.single tag advance w R S a b c d n q) := by

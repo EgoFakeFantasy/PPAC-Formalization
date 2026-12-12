@@ -1,7 +1,6 @@
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ObtainObjects
 import PPAC.Migration.Internal.FormulaTransformProgramSyntax
-import PPAC.Migration.Internal.HornBinderRules
 
 /-! 四类原子组成实际既有公式程序的有限子程序；输入类型由原受检调用恢复。 -/
 namespace PPAC.Migration.Internal.FormulaAtomicProgramSyntax

@@ -18,9 +18,7 @@ project_model times {m} (w n q r) ↔ Times hM
   using [interpretation_rule (ConstructionFractionOrder.Mul), coordinates,
     interpretation_rule (Project.Formula.satisfies_isOrdinalMultiplication_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM))]
 
-theorem exists_times (hM : FirstOrder.Theory.Models M nativeZF) {w n q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hq : Fraction w q) : ∃ r, Times hM w n q r := by
+family_theorem exists_times ⟪codeLinkOmega [l => q]⟫ (hq : Fraction w q) : ∃ r, Times hM w n q r := by
   obtain ⟨a,b,hq⟩ := hq
   obtain ⟨an,han,hm⟩ := mul_exists hM hw hq.1 hn
   obtain ⟨r,hr⟩ := KuratowskiZF.exists_code hM an b
@@ -41,9 +39,8 @@ theorem times_range {hM : FirstOrder.Theory.Models M nativeZF} {w n q r : M.Carr
   obtain ⟨a,b,an,_,_,hr⟩ := hr
   exact ⟨an,b,hr⟩
 
-theorem order_iff (hM : FirstOrder.Theory.Models M nativeZF) {w n q r t u : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
+model_theorem order_iff (hM : FirstOrder.Theory.Models M nativeZF) {w n q r t u : M.Carrier .set}
+    ⟪omegaAndIndex⟫
     (hnp : ∃ z, (Project.FirstOrderSemantics.reduct M).mem z n)
     (ht : Times hM w n q t) (hu : Times hM w n r u) : Le hM w t u ↔ Le hM w q r := by
   obtain ⟨a,b,an,hq,han,ht⟩ := ht
@@ -61,18 +58,15 @@ theorem order_iff (hM : FirstOrder.Theory.Models M nativeZF) {w n q r t u : M.Ca
     (mul_comm hM hw hadw hn hadn) (mul_comm hM hw hcbw hn hcbn)).trans
     (le_iff_products hM hw hq hr had hcb).symm
 
-theorem strict_iff (hM : FirstOrder.Theory.Models M nativeZF) {w n q r t u : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
+model_theorem strict_iff (hM : FirstOrder.Theory.Models M nativeZF) {w n q r t u : M.Carrier .set}
+    ⟪omegaAndIndex⟫
     (hnp : ∃ z, (Project.FirstOrderSemantics.reduct M).mem z n)
     (ht : Times hM w n q t) (hu : Times hM w n r u) : Lt hM w t u ↔ Lt hM w q r :=
   and_congr (order_iff hM hw hn hnp ht hu) (not_congr (order_iff hM hw hn hnp hu ht))
 
 /-- Divide the denominator, then use the already proved scaled_equiv.
 Surjectivity is by value; fraction code equality is not incorrectly required. -/
-theorem inverse_value (hM : FirstOrder.Theory.Models M nativeZF) {w n r : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
+family_theorem inverse_value ⟪codeLinkOmega [l => r]⟫
     (hnp : ∃ z, (Project.FirstOrderSemantics.reduct M).mem z n)
     (hr : Fraction w r) : ∃ q t, Fraction w q ∧ Times hM w n q t ∧ Le hM w t r ∧ Le hM w r t := by
   obtain ⟨a,b,hr⟩ := hr

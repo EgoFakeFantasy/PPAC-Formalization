@@ -17,10 +17,8 @@ theorem point_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c 
     have hv : Derives (Context.add (empty i) Γ) (value f a z i z) := .disjL (.conjI (.hyp (Or.inl rfl)) (.eqRefl z))
     exact of_eq (by simp only [Formula.instantiate, value_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hv
   · let V := OmegaStructureSyntax.predecessor w i
-    let K := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m))
-    let Ξ := Context.add K (Context.image Formula.raise (Context.add V Γ))
-    apply Derives.exE (p := K) (.hyp (Or.inl rfl))
-    have hZ1 := ZFContext.under (ZFContext.add hZ V) K
+    with_zf (ZFContext.add hZ V) as hZ1 : obtain_objects 1, K := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m)) in Ξ : (Context.add V Γ)
+      via (Derives.exE (p := K) (.hyp (Or.inl rfl)))
     have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add hw V) K)
     have hf1 : Derives Ξ (imageMap w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc) := of_eq (imageMap_rename w f a c d Fin.castSucc) (under (add hf V) K)
     have hA1 : Derives Ξ (successor A.castSucc a.castSucc) := of_eq (successor_rename A a Fin.castSucc) (under (add hA V) K)

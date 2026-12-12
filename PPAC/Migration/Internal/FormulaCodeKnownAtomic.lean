@@ -15,31 +15,16 @@ theorem atomic_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (arity labe
   apply Derives.conjI
   · assume_object F : formulaCode w n b f in_context Ξ := Γ
     have hall : Derives Ξ (allCases w n b f) := .conjR (.impE (add (.conjL hr) F) (.hyp (Or.inl rfl)))
-    have himp : Derives Ξ ((allCases w n b f).imp (atomic w b f n)) := by
-      apply all_imp w n b f (atomic w b f n)
-      · exact .impI (.hyp (Or.inl rfl))
-      · apply Derives.impI
-        exact .botE (FormulaCodeBranchReject.single_conflict (ZFContext.add (ZFContext.add hZ F) _) 4 false arity label (by omega) w b f n xs
-          (add (add hw F) _) (add (add hc F) _) (.hyp (Or.inl rfl)))
-      · apply Derives.impI
-        exact .botE (FormulaCodeBranchReject.binary_conflict (ZFContext.add (ZFContext.add hZ F) _) 0 arity label (by simp only [SyntaxLogicalSyntax.binaryTag]; omega) w b f n xs
-          (add (add hw F) _) (add (add hc F) _) (.hyp (Or.inl rfl)))
-      · apply Derives.impI
-        exact .botE (FormulaCodeBranchReject.binary_conflict (ZFContext.add (ZFContext.add hZ F) _) 1 arity label (by simp only [SyntaxLogicalSyntax.binaryTag]; omega) w b f n xs
-          (add (add hw F) _) (add (add hc F) _) (.hyp (Or.inl rfl)))
-      · apply Derives.impI
-        exact .botE (FormulaCodeBranchReject.binary_conflict (ZFContext.add (ZFContext.add hZ F) _) 2 arity label (by simp only [SyntaxLogicalSyntax.binaryTag]; omega) w b f n xs
-          (add (add hw F) _) (add (add hc F) _) (.hyp (Or.inl rfl)))
-      · apply Derives.impI
-        exact .botE (FormulaCodeBranchReject.binary_conflict (ZFContext.add (ZFContext.add hZ F) _) 3 arity label (by simp only [SyntaxLogicalSyntax.binaryTag]; omega) w b f n xs
-          (add (add hw F) _) (add (add hc F) _) (.hyp (Or.inl rfl)))
-      · apply Derives.impI
-        exact .botE (FormulaCodeBranchReject.single_conflict (ZFContext.add (ZFContext.add hZ F) _) 9 true arity label (by omega) w b f n xs
-          (add (add hw F) _) (add (add hc F) _) (.hyp (Or.inl rfl)))
-      · apply Derives.impI
-        exact .botE (FormulaCodeBranchReject.single_conflict (ZFContext.add (ZFContext.add hZ F) _) 10 true arity label (by omega) w b f n xs
-          (add (add hw F) _) (add (add hc F) _) (.hyp (Or.inl rfl)))
-    exact .impE himp hall
+    apply FormulaCodeCaseLogic.eliminate w n b f (atomic w b f n) hall
+    · exact .hyp (Or.inl rfl)
+    · intro tag advance valid
+      rcases valid with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+        exact .botE (FormulaCodeBranchReject.single_conflict (ZFContext.add (ZFContext.add hZ F) _) _ _ arity label
+          (by omega) w b f n xs (add (add hw F) _) (add (add hc F) _) (.hyp (Or.inl rfl)))
+    · intro kind
+      exact .botE (FormulaCodeBranchReject.binary_conflict (ZFContext.add (ZFContext.add hZ F) _) kind arity label
+        (by simp only [SyntaxLogicalSyntax.binaryTag]; omega) w b f n xs
+        (add (add hw F) _) (add (add hc F) _) (.hyp (Or.inl rfl)))
   · apply Derives.impI
     exact .impE (add (.conjR hr) _) (.conjI (add hn _) (.disjL (.hyp (Or.inl rfl))))
 

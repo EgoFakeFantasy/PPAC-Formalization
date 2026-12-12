@@ -21,17 +21,9 @@ theorem intro_exists {m} {Γ : Context m} (w n i y : Fin m) (hy : Derives Γ (.m
   simp only [Formula.instantiate, Formula.rename, get_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI hy hf
 
-theorem output_subst {m} {Γ : Context m} (w n i y z : Fin m) (he : Derives Γ (.equal y z))
-    (hy : Derives Γ (get w n i y)) : Derives Γ (get w n i z) := by
-  have hi : Derives Γ ((get w.castSucc n.castSucc i.castSucc (Fin.last m)).instantiate y) := by
-    simpa only [Formula.instantiate, get_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
-  have ho := Derives.eqSubst (get w.castSucc n.castSucc i.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, get_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+object_subst_rule output_subst for get () [w n i y] along y => z using he hy
 
 theorem index_subst {m} {Γ : Context m} (w n i j y : Fin m) (he : Derives Γ (.equal i j))
     (hy : Derives Γ (get w n i y)) : Derives Γ (get w n j y) := by
-  have hi : Derives Γ ((get w.castSucc n.castSucc (Fin.last m) y.castSucc).instantiate i) := by
-    simpa only [Formula.instantiate, get_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
-  have ho := Derives.eqSubst (get w.castSucc n.castSucc (Fin.last m) y.castSucc) he hi
-  simpa only [Formula.instantiate, get_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hy at_matrix (get w.castSucc n.castSucc (Fin.last m) y.castSucc) via [get_rename]
 end PPAC.Migration.Internal.RawCodeGetSyntax

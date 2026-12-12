@@ -30,9 +30,7 @@ theorem cohen_composition (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem shift_eq ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order group r idx U ranks selection rankBound labelSet tab ac d movedD vertex movedVertex tau movedTau label diagrams objImage objects maps movedLabel sigma sigmaInv sigmaAct sigmaAc sigmaD sigmaVertex sigmaLabel sigmaTau : Fin k)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
+    ⟪ForcingWorksCovariance.covarianceSystem⟫
     ⟪omegaAndHartogsCardinal⟫
     ⟪smallDiagramAndOmega⟫
     ⟪mergersAndRows⟫
@@ -49,10 +47,7 @@ model_theorem shift_eq ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (hType : ForcingOrdinalFixed.Fixed (fun j => env (rho j)) (env G) (env F) (env group) (env selection))
     (hMove : ForcingComponentMove.Move (env (rho 0)) (env I) (env mul) (env q) (env inv) (env vertex) (env movedVertex))
     (hTau : ForcingStabilizer.Action (env (rho 6)) (env ai) (env tau) (env movedTau))
-    (hDiagrams : ForcingDiagramCarrier.Carrier (env (rho 0)) (env I) (env diagrams))
-    (hObj : MapsTo (env diagrams) (env objImage) (env objects))
-    (hObjects : ForcingLabelSystem.Objects (env (rho 0)) (env diagrams) (env objects))
-    (hCommon : ForcingConcreteLabels.CommonFibers (env (rho 0)) (env I) (env mul) (env objects) (env maps))
+    ⟪ForcingAssignmentCovariance.diagramFibers⟫
     (hRootFiber : VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) (env root) (env labelSet))
     (hLabelMove : PureKuratowski.PairMember M (env label) (env movedLabel) (env inv))
     (hSigma : Permutation (env I) (env sigma))

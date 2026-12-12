@@ -1,4 +1,5 @@
 import PPAC.Migration.Internal.OriginalArgumentFieldUnique
+import PPAC.Migration.Internal.SmallModeArgumentFieldCompletion
 
 /-! 原Run₂与全部内部字段像的完整双条件：反向由实际输出及字段码单射性取得。 -/
 namespace PPAC.Migration.Internal.OriginalArgumentFieldCompletion
@@ -9,9 +10,8 @@ open SyntaxRenameQuerySyntax (of_eq)
 def mapped {m} (w mode depth parameter k c d n q : Fin m) : Formula m :=
   (SyntaxMixedImageCodeSyntax.termList w k c d q).conj (fields w mode depth parameter k n q)
 
-theorem run_from_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (w mode depth parameter a b c d n k q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) mode))
+model_theorem run_from_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (w mode depth parameter a b c d n k q : Fin m)
+    ⟪originalModeNumeral⟫
     (hd : Derives Γ (Formula.mem depth w))
     (hparam : Derives Γ (Formula.mem parameter w))
     (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
@@ -19,36 +19,18 @@ theorem run_from_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three 
     (hf : Derives Γ (OriginalArgumentValueSyntax.fiber w mode depth parameter k c d n))
     (hQ : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k c d q))
     (hF : Derives Γ (fields w mode depth parameter k n q))
-    : Derives Γ (OriginalTransformRowSyntax.run 2 w mode depth parameter n q) := by
-  obtain_object hV : V from hf in Δ : Γ
-  have hZ1 := ZFContext.under hZ V
-  move_facts (under · V) with [hw => hw1, hm => hm1 : SyntaxNumeralSyntax.numeral_rename]
-  have hd1 : Derives Δ (Formula.mem depth.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (under hd V)
-  have hparam1 : Derives Δ (Formula.mem parameter.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (under hparam V)
-  move_facts (under · V) with [hpr => hpr1 : OriginalNumericTermValueSyntax.promise_rename,
-    hL => hL1 : SyntaxMixedImageCodeSyntax.termList_rename, hQ => hQ1 : SyntaxMixedImageCodeSyntax.termList_rename,
-    hF => hF1 : fields_rename]
-  have hFR := raised_coords% (OriginalArgumentFieldInduction.actual_fields hZ1 three) 1 (w mode depth parameter a b n k) (Fin.last m) hw1 hm1 hd1 hparam1 hL1 (.conjL hV)
-  have he := raised_coords% (OriginalArgumentFieldUnique.outputs_unique hZ1) 1 (w mode depth parameter a b c d k n q) (Fin.last m) hw1 hL1 hpr1 hF1 hFR hQ1 (.conjL (.conjR hV))
-  have ho := OriginalRunValueSubstitution.run_output 2 w.castSucc mode.castSucc depth.castSucc parameter.castSucc n.castSucc (Fin.last m) q.castSucc (eq_symm he) (.conjL hV)
-  exact of_eq (OriginalTransformRowSyntax.run_rename 2 w mode depth parameter n q Fin.castSucc).symm ho
+    : Derives Γ (OriginalTransformRowSyntax.run 2 w mode depth parameter n q) :=
+  SmallModeArgumentFieldCompletion.run_from_fiber hZ (OriginalScalarClasses.mode three) (OriginalScalarClasses.mode_lt_four three)
+    w mode depth parameter a b c d n k q hw hm hd hparam hpr hL hf hQ hF
 
-theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (w mode depth parameter a b c d n k q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) mode))
+model_theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (w mode depth parameter a b c d n k q : Fin m)
+    ⟪originalModeNumeral⟫
     (hd : Derives Γ (Formula.mem depth w))
     (hparam : Derives Γ (Formula.mem parameter w))
-    (hc : Derives Γ (SyntaxTermSyntax.contexts w c d))
-    (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
+    ⟪typedArgumentPromise⟫
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k a b n))
-    : Derives Γ ((OriginalTransformRowSyntax.run 2 w mode depth parameter n q).iff (mapped w mode depth parameter k c d n q)) := by
-  have hf := OriginalArgumentValueInduction.actual_fiber hZ three w mode depth parameter a b c d n k hw hm hd hparam hc hpr hL
-  apply Derives.conjI
-  · assume_object E : OriginalTransformRowSyntax.run 2 w mode depth parameter n q with_fact hE
-    have hV := OriginalArgumentCandidateValue.at_run w mode depth parameter k c d n q (add hf E) hE
-    have hF := OriginalArgumentFieldInduction.actual_fields (ZFContext.add hZ E) three w mode depth parameter a b n k q (add hw E) (add hm E) (add hd E) (add hparam E) (add hL E) hE
-    exact .conjI (.conjL (.conjR hV)) hF
-  · assume_object E : mapped w mode depth parameter k c d n q with_fact hE
-    exact run_from_fiber (ZFContext.add hZ E) three w mode depth parameter a b c d n k q (add hw E) (add hm E) (add hd E) (add hparam E) (add hpr E) (add hL E) (add hf E) (.conjL hE) (.conjR hE)
+    : Derives Γ ((OriginalTransformRowSyntax.run 2 w mode depth parameter n q).iff (mapped w mode depth parameter k c d n q)) :=
+  SmallModeArgumentFieldCompletion.run_iff hZ (OriginalScalarClasses.mode three) (OriginalScalarClasses.mode_lt_four three)
+    w mode depth parameter a b c d n k q hw hm hd hparam hc hpr hL
 
 end PPAC.Migration.Internal.OriginalArgumentFieldCompletion

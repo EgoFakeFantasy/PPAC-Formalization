@@ -46,14 +46,12 @@ def At (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- No supplied cut leg, conservative law, image graph or fromBase equation.
 They are read from the same valid recursive tower, including the cut j itself. -/
-theorem at_later (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem at_later (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one u J Schedule history P F i j k : M.Carrier .set}
     (hCtx : Context hM w Q R top D mul e mark H C zero one u J Schedule)
     (hRec : Recursive hM w Q R top D mul e mark H C zero one J Schedule J history)
     (hF : Matrix J history zero P F)
-    (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hj : (Project.FirstOrderSemantics.reduct M).mem j J)
-    (hk : (Project.FirstOrderSemantics.reduct M).mem k J)
+    ⟪probeConeMembership [hx => hi, x => i, D => J, hy => hj, y => j, hj => hk, j => k]⟫
     (hSucc : (Project.FirstOrderSemantics.reduct M).SuccessorOf j i) (hBefore : Before j k) :
     At hM w Q R top D mul e mark H C zero one Schedule history F i j k := by
   have hV := ConstructionTowerIterationValidity.recursive_valid hM hCtx hRec (fun _ h => h)

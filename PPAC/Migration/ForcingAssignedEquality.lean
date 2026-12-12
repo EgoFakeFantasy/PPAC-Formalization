@@ -14,22 +14,16 @@ set_option maxHeartbeats 8000000
 open ForcingAssigned (Assigned assigned Fields Functions Germs fields functions germs)
 
 model_theorem assigned_eq_iff ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab d vertex tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector localRoot index U otherLabel sigma projection reps detectorDomain detectorSites patternCarrier Q pr a : Fin k) (families : Fin 16 → Fin k)
-    (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
-    (hResult : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env root) (env chain) (env K) (env zero) (env germGroup) (env quotient) (env projection) (env reps) (env nonidentity) (env detectorDomain) (env detector) (env detectorSites) (env high) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrier) (env patternOrder) (env selectorDomain) (env selector))
+    ⟪ordinalSelectorResult⟫
     ⟪diagramActionAndFilter⟫
     ⟪omegaAndHartogsCardinal⟫
     ⟪smallDiagramAndOmega⟫
     ⟪mergersAndRows⟫
     ⟪boundedLabels⟫
     ⟪supportedChainSelector⟫
-    (hRanks : ForcingOrdinalRanks.Ranks (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation rho I G F mul q bound labels E root w chain codes order) id (rho 0) I (rho 2) w) env (env codes) (env order) (env (rho 6)) (env ranks))
-    (hTable : ForcingOrdinalTable.Table hM (env labelSet) (env rankBound) (env tab))
-    (hCode : ConstructionComponentCarrier.Code (env vertex) (env localRoot) (env index) (env U))
-    (hSigmaName : ForcingNames.IsName (env (rho 6)) (env sigma))
+    ⟪assignedEqualityTables⟫
     ⟪orbitRepresentatives⟫
-    (hFunctions : Functions env families (env Q))
-    (hGerms : Germs (env (rho 0)) (env I) (env mul) (env q) (env (families 0)) (env (families 10)))
-    (hIndex : PureKuratowski.PairMember M (env vertex) (env a) (env pr))
+    ⟪ForcingAssigned.assignedIndex⟫
     (hFields : Fields env families (env a) (env root) (env chain) (env codes) (env order) (env ranks) (env selection) (env rankBound) (env labelSet) (env tab) (env r) (env germGroup) (env quotient) (env nonidentity) (env high) (env detector) (env patternOrder))
     (hA : Assigned hM env rho I G F mul q bound labels E w top K B zero Q families (env d) (env vertex) (env label) (env tau))
     (hB : Assigned hM env rho I G F mul q bound labels E w top K B zero Q families (env d) (env vertex) (env otherLabel) (env sigma)) :

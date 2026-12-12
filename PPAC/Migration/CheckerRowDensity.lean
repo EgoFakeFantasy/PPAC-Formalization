@@ -109,11 +109,7 @@ open ProgramRequests CheckerProgram
 /-- A quotient of the fixed forcing ground which interprets every original
 program. The name and condition spaces are fixed when the filter varies. -/
 structure GenericQuotient (g : GroundData (V).Domain) (w P R E pairs : (V).Domain) where
-  filter : (V).Domain
-  carrier : (V).Domain
-  membership : (V).Domain
-  code : (V).Domain
-  assignments : (V).Domain
+  (filter carrier membership code assignments : (V).Domain)
   generic : GenericThrough.GroundFilter I g.carrier P R g.relation (g.params 1) filter
   model : SetTheory.Internal.Smdl_d I code carrier membership
   space : (V).IsFunctionSpace I assignments w carrier
@@ -162,19 +158,22 @@ private theorem refine_hit {g : GroundData (V).Domain} {w P R E pairs f p Y}
   have good := s.generic.2.1 r hr
   exact ⟨r,good,rp,(regular f hf a (s.generic.2.1 a inG)).1 r good ra yes⟩
 
+model_hypotheses genericRowDensityData :=
+  (regular : Conditions hM P R E Y)
+  (all : ∀ q, (V).mem q P → ∃ s : GenericQuotient hM (g.map env.bound) w P R E pairs, (V).mem q s.filter)
+  (ns : (V).IsFunctionSpace I E w (env.bound g.carrier)) (prod : (V).IsCartesianProduct I pairs E P)
+  (hf : (V).mem f E) (tail : Eventually I w f (env.bound (g.params 1)))
+  (hs : ∀ i a, (V).PairMember I i a f → isHS hM (g.map env.bound) a)
+
 /-- A point of an internal matrix's actual row is detected by the checked
 reading in all symmetric quotients through that point. For the reverse
 direction a missing regular-open value has an extension disjoint from the
 row; build the original quotient through precisely that extension. -/
-theorem at_condition {m} (env : SetTheory.Env V m) (g : Ground m) {w z b n P R E pairs Y f p}
+model_theorem at_condition {m} (env : SetTheory.Env V m) (g : Ground m) {w z b n P R E pairs Y f p}
     (ow : ConstructibleParameters.omegaValue (V).mem w) (ez : ∀ a, ¬ (V).mem a z)
     (typed : HenkinRebase.Typed (M := M) w b z n)
     (hist : CheckerQuotient.MatrixHistory hM (g.map env.bound) w z b n E P R Y)
-    (regular : Conditions hM P R E Y)
-    (all : ∀ q, (V).mem q P → ∃ s : GenericQuotient hM (g.map env.bound) w P R E pairs, (V).mem q s.filter)
-    (ns : (V).IsFunctionSpace I E w (env.bound g.carrier)) (prod : (V).IsCartesianProduct I pairs E P)
-    (hf : (V).mem f E) (tail : Eventually I w f (env.bound (g.params 1)))
-    (hs : ∀ i a, (V).PairMember I i a f → isHS hM (g.map env.bound) a) (hp : (V).mem p P) :
+    ⟪genericRowDensityData⟫ (hp : (V).mem p P) :
     (V).PairMember I f p Y ↔ AtCondition hM (g.map env.bound) w z b n P R E pairs f p := by
   constructor
   · intro yes s atP t ht rep
@@ -202,18 +201,14 @@ theorem conjunction_at_condition {g : GroundData (V).Domain} {w z b n x y P R E 
 
 /-- The checked negation excludes the body's row at every stronger
 condition on the same assignment. -/
-theorem negation_at_condition {m} (env : SetTheory.Env V m) (g : Ground m)
+family_theorem negation_at_condition {m} (env : SetTheory.Env V m) (g : Ground m)
     {w z b n x P R E pairs Y X f p}
     (ow : ConstructibleParameters.omegaValue (V).mem w) (ez : ∀ a, ¬ (V).mem a z)
     (typed : HenkinRebase.Typed (M := M) w b z n) (tx : HenkinRebase.Typed (M := M) w b z x)
     (head : CheckerQuotient.NegationHead (M := M) w x n)
     (parent : CheckerQuotient.MatrixHistory hM (g.map env.bound) w z b n E P R Y)
     (child : CheckerQuotient.MatrixHistory hM (g.map env.bound) w z b x E P R X)
-    (parentReg : Conditions hM P R E Y) (childReg : Conditions hM P R E X)
-    (all : ∀ q, (V).mem q P → ∃ s : GenericQuotient hM (g.map env.bound) w P R E pairs, (V).mem q s.filter)
-    (ns : (V).IsFunctionSpace I E w (env.bound g.carrier)) (prod : (V).IsCartesianProduct I pairs E P)
-    (hf : (V).mem f E) (tail : Eventually I w f (env.bound (g.params 1)))
-    (hs : ∀ i a, (V).PairMember I i a f → isHS hM (g.map env.bound) a) (hp : (V).mem p P) :
+    (parentReg : Conditions hM P R E Y) ⟪genericRowDensityData [regular => childReg, Y => X]⟫ (hp : (V).mem p P) :
     (V).PairMember I f p Y ↔ ∀ q, (V).mem q P → (V).PairMember I q p R → ¬ (V).PairMember I f q X := by
   have det := at_condition hM env g ow ez typed parent parentReg all ns prod hf tail hs hp
   refine det.trans ⟨?_,?_⟩
@@ -233,26 +228,21 @@ theorem negation_at_condition {m} (env : SetTheory.Env V m) (g : Ground m)
 /-- The checked existential forces a dense set of extensions with a
 hereditarily symmetric witness. Both rows are the original matrices at
 their original widths, including internally nonstandard binders. -/
-theorem existential_at_condition {m} (env : SetTheory.Env V m) (g : Ground m)
+family_theorem existential_at_condition {m} (env : SetTheory.Env V m) (g : Ground m)
     {w z b next n x P R E pairs Y X f p}
     (ow : ConstructibleParameters.omegaValue (V).mem w) (ez : ∀ a, ¬ (V).mem a z)
     (typed : HenkinRebase.Typed (M := M) w b z n) (succ : (V).SuccessorOf next b)
     (head : HenkinExistential.Head (M := M) w x n)
     (parent : CheckerQuotient.MatrixHistory hM (g.map env.bound) w z b n E P R Y)
     (child : CheckerQuotient.MatrixHistory hM (g.map env.bound) w z next x E P R X)
-    (parentReg : Conditions hM P R E Y) (childReg : Conditions hM P R E X)
-    (all : ∀ q, (V).mem q P → ∃ s : GenericQuotient hM (g.map env.bound) w P R E pairs, (V).mem q s.filter)
-    (ns : (V).IsFunctionSpace I E w (env.bound g.carrier)) (prod : (V).IsCartesianProduct I pairs E P)
-    (hf : (V).mem f E) (tail : Eventually I w f (env.bound (g.params 1)))
-    (hs : ∀ i a, (V).PairMember I i a f → isHS hM (g.map env.bound) a) (hp : (V).mem p P) :
+    (parentReg : Conditions hM P R E Y) ⟪genericRowDensityData [regular => childReg, Y => X]⟫ (hp : (V).mem p P) :
     (V).PairMember I f p Y ↔ DenseBelow hM P R p (fun r =>
       ∃ a, (V).mem a (env.bound g.carrier) ∧ isHS hM (g.map env.bound) a ∧
         ∃ u, SetTheory.Internal.Senv_update_d I f b a u ∧ (V).PairMember I u r X) := by
   let zf := ModelTransfer.project_models_iff.mp hM
   have hw := ForcingSeparationTrace.source_omega hM (fun _ : Fin 1 => w) 0 ow
   let v := HenkinAtoms.cons w (HenkinAtoms.cons b (HenkinAtoms.cons z (HenkinAtoms.cons n Fin.elim0)))
-  have bw : (V).mem b w := SourceInterpretation.read v (Source.Derives.conjL (Source.Derives.conjR (Internal.FormulaCodeProperties.guards
-    0 3 1 2 (.hyp ((HenkinRebase.typed_at v 0 1 2 3).mpr typed)))))
+  have bw : (V).mem b w := (SourceInterpretation.typed_guards typed).2.1
   have tx := HenkinQuotientTruth.quantified_body_type hM false ow succ head typed
   have fn := (ns f).mp hf
   constructor

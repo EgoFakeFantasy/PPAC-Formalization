@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.FormulaProofFamily
 import PPAC.Migration.Internal.FormulaTransformBranchSelection
 import PPAC.Migration.Internal.AbstractBinderProgram
 import PPAC.Migration.Internal.SmallModeLogicalFromInduction
@@ -9,6 +10,7 @@ open SyntaxRenameQuerySyntax (of_eq)
 open OriginalAtomicRunDispatch (disj_imp)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
+formula_proofs AbstractFullFormulaProgram.modeProgram {
 theorem atomic_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w n mode depth P a b c e R S h q : Fin m)
     (hw : Derives Γ (omega w))
@@ -31,7 +33,7 @@ source_theorem negation_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)  (
   have hp := AbstractUniformInductionRules.prefix_at_frame w n mode depth P a b c e R S hi hf
   have oldGraph := Derives.impE (.conjL (FormulaTransformRecursionCorrectness.graph_iff hZ w h n hw)) hg
   have hb := iff_trans (FormulaTransformStepCorrectness.single_iff 4 false w h R S a b c e n q) (SyntaxMixedFormulaCaseTransfer.single_iff hZ 4 false w h R S a b c e n q ho oldGraph)
-  have hr := SmallModeLogicalFromInduction.negation_iff hZ 1 (by decide) w mode depth P h R S a b c e n q x hw
+  have hr := SmallModeLogicalFromInduction.negation_iff hZ AbstractOperationFrameSyntax.modeIndex (by decide) w mode depth P h R S a b c e n q x hw
     (AbstractOperationFrameSyntax.mode_number w mode depth P a b c e R S hf)
     (AbstractOperationFrameSyntax.metadata w mode depth P a b c e R S hf) hn hc hg hp
   have hs := FormulaTransformBranchSelection.program_iff_selected hZ 4 1 w R S a b c e h n q (fun _ => x) hw ho hg hc
@@ -47,7 +49,7 @@ source_theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)  (ki
   have hp := AbstractUniformInductionRules.prefix_at_frame w n mode depth P a b c e R S hi hf
   have oldGraph := Derives.impE (.conjL (FormulaTransformRecursionCorrectness.graph_iff hZ w h n hw)) hg
   have hb := iff_trans (FormulaTransformStepCorrectness.binary_iff kind w h R S a b c e n q) (SyntaxMixedFormulaCaseTransfer.binary_iff hZ kind w h R S a b c e n q ho oldGraph)
-  have hr := SmallModeLogicalFromInduction.binary_iff hZ 1 (by decide) kind w mode depth P h R S a b c e n q x y hw
+  have hr := SmallModeLogicalFromInduction.binary_iff hZ AbstractOperationFrameSyntax.modeIndex (by decide) kind w mode depth P h R S a b c e n q x y hw
     (AbstractOperationFrameSyntax.mode_number w mode depth P a b c e R S hf)
     (AbstractOperationFrameSyntax.metadata w mode depth P a b c e R S hf) hn hc hg hp
   have hs : Derives Γ ((FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q).iff
@@ -126,5 +128,6 @@ source_theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   · intro kind
     exact binary_case_iff (ZFContext.add hZ _) kind w n mode depth P a b c e R S h q
       (add hw _) (add hi _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
+}
 
 end PPAC.Migration.Internal.AbstractFullFormulaProgram

@@ -1,3 +1,4 @@
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingFreshBackground
 import PPAC.Migration.Internal.SyntaxWeakenFreeAtoms
@@ -61,22 +62,13 @@ private theorem Inputs.abs {m} {Γ : Context m} {w z b A B t I J R S L M K H x u
     (h : Inputs Γ w z b A B t I J R S L M K H x u v y) : Derives Γ (SyntaxTopCodedEnvironmentSyntax.abstractCoded w z b A B K H) :=
   .conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h.hf)))))))
 
-private theorem value_subst {m} {Γ : Context m} (bound : Bool) (w i x y : Fin m)
-    (he : Derives Γ (.equal x y)) (hc : Derives Γ (SyntaxVariableSyntax.code bound w i x)) :
-    Derives Γ (SyntaxVariableSyntax.code bound w i y) := by
-  let P := SyntaxVariableSyntax.code bound w.castSucc i.castSucc (Fin.last m)
-  exact of_eq (by simp only [P, Formula.instantiate, SyntaxVariableSyntax.code_rename,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (.eqSubst P he (of_eq (by simp only [P, Formula.instantiate, SyntaxVariableSyntax.code_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc))
+object_subst_rule private value_subst (bound : Bool) for SyntaxVariableSyntax.code (bound)
+    [w i x] along x => y using he hc
 private theorem index_subst {m} {Γ : Context m} (bound : Bool) (w i j x : Fin m)
     (he : Derives Γ (.equal i j)) (hc : Derives Γ (SyntaxVariableSyntax.code bound w i x)) :
     Derives Γ (SyntaxVariableSyntax.code bound w j x) := by
-  let P := SyntaxVariableSyntax.code bound w.castSucc (Fin.last m) x.castSucc
-  exact of_eq (by simp only [P, Formula.instantiate, SyntaxVariableSyntax.code_rename,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (.eqSubst P he (of_eq (by simp only [P, Formula.instantiate, SyntaxVariableSyntax.code_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc))
+  subst_object he in hc at_matrix
+    (SyntaxVariableSyntax.code bound w.castSucc (Fin.last m) x.castSucc) via [SyntaxVariableSyntax.code_rename]
 
 private theorem bound_zero {m} {Γ : Context m} {w z b A B t I J R S L M K H x u v y : Fin m}
     (h : Inputs Γ w z b A B t I J R S L M K H x u v y)
@@ -88,23 +80,17 @@ private theorem bound_zero {m} {Γ : Context m} {w z b A B t I J R S L M K H x u
   have hE : Derives Δ E := .hyp (Or.inl rfl)
   have h1 := h.in_body E
   have hx1 := of_eq (SyntaxVariableSyntax.code_rename true w z x Fin.castSucc) (SourceLogic.under hx E)
-  have f0 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h1.zf true
-    w.castSucc R.castSucc S.castSucc A.castSucc b.castSucc A.castSucc B.castSucc x.castSucc u.castSucc z.castSucc
-    h1.hw (IndexTermImageCodeTyping.environment_lists _ _ _ _ _ _ _ _ _ h1.weak) hx1)) (.conjL h1.hp)
+  have f0 := SyntaxCodedMixedTermFields.field_of_substituted h1.zf true h1.hw hx1 (.conjL h1.hp)
   have edge := SyntaxIdentityUnique.diagonal_edge w.castSucc A.castSucc (Fin.last m) z.castSucc
     (.conjR (.conjL hE)) (.conjR hE) (.conjL f0)
   have hu := Derives.impE (.conjL (IndexTermImageCodeFields.at_edge h1.zf true
     w.castSucc I.castSucc R.castSucc A.castSucc A.castSucc B.castSucc (Fin.last m) z.castSucc z.castSucc u.castSucc
     (.conjL h1.weak) (.conjL hE) edge)) f0
-  have f1 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h1.zf true
-    w.castSucc L.castSucc M.castSucc A.castSucc B.castSucc z.castSucc B.castSucc u.castSucc v.castSucc z.castSucc
-    h1.hw (SyntaxTopCodedEnvironmentTyping.instantiate_lists _ _ _ _ _ _ _ h1.inst) hu)) (.conjL (.conjR h1.hp))
+  have f1 := SyntaxCodedMixedTermFields.field_of_substituted h1.zf true h1.hw hu (.conjL (.conjR h1.hp))
   have ev := Derives.impE (.conjL (SyntaxTopCodedEnvironmentFields.instantiate_zero h1.zf
     w.castSucc z.castSucc B.castSucc A.castSucc t.castSucc L.castSucc M.castSucc z.castSucc v.castSucc h1.hw h1.inst h1.hz)) f1
   have hv := value_subst false w.castSucc z.castSucc t.castSucc v.castSucc (eq_symm ev) h1.fresh
-  have f2 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h1.zf false
-    w.castSucc K.castSucc H.castSucc z.castSucc B.castSucc A.castSucc b.castSucc v.castSucc y.castSucc z.castSucc
-    h1.hw (SyntaxTopCodedEnvironmentTyping.abstract_lists _ _ _ _ _ _ _ h1.abs) hv)) (.conjR (.conjR h1.hp))
+  have f2 := SyntaxCodedMixedTermFields.field_of_substituted h1.zf false h1.hw hv (.conjR (.conjR h1.hp))
   have hy := Derives.impE (.conjL (SyntaxTopCodedEnvironmentFields.abstract_zero h1.zf
     w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc K.castSucc H.castSucc z.castSucc y.castSucc h1.hw h1.abs h1.hz)) f2
   exact SyntaxVariables.unique h1.zf true w.castSucc z.castSucc x.castSucc y.castSucc h1.hw hx1 hy
@@ -132,11 +118,8 @@ private theorem free_index {m} {Γ : Context m} {w z b A B t I J R S L M K H x u
   apply Derives.exE (p := E0) h.shift
   have hE0 : Derives Δ1 E0 := .hyp (Or.inl rfl)
   have h1 := h.in_body E0
-  let E1 := successor (Fin.last (m+1)) i.castSucc.castSucc
-  let Δ2 := Context.add E1 (Context.image Formula.raise Δ1)
-  apply Derives.exE (p := E1) (InsertExistence.exists_insert i.castSucc i.castSucc
-    (ZFContext.arithmetic h1.zf).base.pairing (ZFContext.arithmetic h1.zf).base.union)
-  have hE1 : Derives Δ2 E1 := .hyp (Or.inl rfl)
+  obtain_object hE1 : E1 := successor (Fin.last (m+1)) i.castSucc.castSucc from (InsertExistence.exists_insert i.castSucc i.castSucc
+    (ZFContext.arithmetic h1.zf).base.pairing (ZFContext.arithmetic h1.zf).base.union) in Δ2 : Δ1
   have h2 := h1.in_body E1
   have hi2 : Derives Δ2 (.mem i.castSucc.castSucc b.castSucc.castSucc) := SourceLogic.under (SourceLogic.under hi E0) E1
   carry_facts Δ2 via (SourceLogic.under · E1) with [(SourceLogic.under hx E0) ⇒ hx2 normalize [Formula.raise, SyntaxVariableSyntax.code_rename] ,
@@ -145,25 +128,16 @@ private theorem free_index {m} {Γ : Context m} {w z b A B t I J R S L M K H x u
     i.castSucc.castSucc (Fin.last (m+1)) (SyntaxFreeShiftGraph.to_graph _ _ _ _ (.conjR hg)))) (.conjI hi2 hE1)
   have hj := SyntaxIndexMapSyntax.edge_target w.castSucc.castSucc (Fin.last m).castSucc b.castSucc.castSucc B.castSucc.castSucc
     i.castSucc.castSucc (Fin.last (m+1)) (.conjL (.conjR (.conjR hg))) edge
-  have f0 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h2.zf false
-    w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc
-    x.castSucc.castSucc u.castSucc.castSucc i.castSucc.castSucc h2.hw
-    (IndexTermImageCodeTyping.environment_lists _ _ _ _ _ _ _ _ _ h2.weak) hx2)) (.conjL h2.hp)
+  have f0 := SyntaxCodedMixedTermFields.field_of_substituted h2.zf false h2.hw hx2 (.conjL h2.hp)
   have hu := Derives.impE (.conjL (IndexTermImageCodeFields.at_edge h2.zf false
     w.castSucc.castSucc J.castSucc.castSucc S.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc
     (Fin.last m).castSucc i.castSucc.castSucc (Fin.last (m+1)) u.castSucc.castSucc
     (.conjR h2.weak) (.conjL hg) edge)) f0
-  have f1 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h2.zf false
-    w.castSucc.castSucc L.castSucc.castSucc M.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc z.castSucc.castSucc B.castSucc.castSucc
-    u.castSucc.castSucc v.castSucc.castSucc (Fin.last (m+1)) h2.hw
-    (SyntaxTopCodedEnvironmentTyping.instantiate_lists _ _ _ _ _ _ _ h2.inst) hu)) (.conjL (.conjR h2.hp))
+  have f1 := SyntaxCodedMixedTermFields.field_of_substituted h2.zf false h2.hw hu (.conjL (.conjR h2.hp))
   have hv := Derives.impE (.conjL (SyntaxTopCodedEnvironmentFields.instantiate_free h2.zf
     w.castSucc.castSucc z.castSucc.castSucc B.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc
     L.castSucc.castSucc M.castSucc.castSucc (Fin.last (m+1)) v.castSucc.castSucc h2.inst hj)) f1
-  have f2 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h2.zf false
-    w.castSucc.castSucc K.castSucc.castSucc H.castSucc.castSucc z.castSucc.castSucc B.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc
-    v.castSucc.castSucc y.castSucc.castSucc (Fin.last (m+1)) h2.hw
-    (SyntaxTopCodedEnvironmentTyping.abstract_lists _ _ _ _ _ _ _ h2.abs) hv)) (.conjR (.conjR h2.hp))
+  have f2 := SyntaxCodedMixedTermFields.field_of_substituted h2.zf false h2.hw hv (.conjR (.conjR h2.hp))
   have hy := Derives.impE (.conjL (SyntaxTopCodedEnvironmentFields.abstract_free h2.zf
     w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc
     K.castSucc.castSucc H.castSucc.castSucc (Fin.last (m+1)) i.castSucc.castSucc y.castSucc.castSucc h2.hw h2.abs hi2 hE1)) f2
@@ -225,8 +199,7 @@ private theorem at_tables {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hj : Derives Γ (SyntaxIdentityMapSyntax.identityCode w b J3))
     (he : Derives Γ (IndexTermImageCodeSyntax.environment w I J3 R3 S3 A b A b)) :
     Derives Γ (.equal Q F) := by
-  have hw := Derives.conjL hf
-  have hI := Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hf))))
+  read_conjunction hf as ⟨hw, _, _, _, hI, _⟩
   have hF := Derives.conjL (SyntaxMixedFormulaOutput.input_of_substituted hZ w R S A b A B F U hw h0)
   have hs := ForcingScopeIdentity.reflexive hZ w I J3 A b A b F hw hI hj hF
   have h3 := IndexFormulaRenameInduction.forward hZ w I J3 R3 S3 A b A b F F hw he hs
@@ -287,24 +260,15 @@ source_relation operationInput {m l} (w z b A B t F U V Q : Fin m) via ρ :=
     ∧ SyntaxTopFormulaSyntax.instantiated(w, z, B, A, t, U, V)
     ∧ SyntaxTopFormulaSyntax.abstracted(w, z, b, A, B, V, Q)⟫
 private structure OpParams (m : Nat) where
-  w : Fin m
-  z : Fin m
-  b : Fin m
-  A : Fin m
-  B : Fin m
-  t : Fin m
-  F : Fin m
-  U : Fin m
-  V : Fin m
-  Q : Fin m
+  (w z b A B t : Fin m)
+  (F U V Q : Fin m)
 private def OpParams.map {m l} (p : OpParams m) (ρ : Fin m → Fin l) : OpParams l :=
   ⟨ρ p.w,ρ p.z,ρ p.b,ρ p.A,ρ p.B,ρ p.t,ρ p.F,ρ p.U,ρ p.V,ρ p.Q⟩
 private def weakState {m} (p : OpParams m) (I J : Fin m) : Formula m :=
   (SyntaxIdentityMapSyntax.identityCode p.w p.A I).conj
     ((SyntaxFreeShiftSyntax.shiftCode p.w p.b p.B J).conj
       (SyntaxRenameJudgmentSyntax.renamed p.w I J p.A p.b p.A p.B p.F p.U))
-private theorem weakState_rename {m l} (p : OpParams m) (I J : Fin m) (ρ : Fin m → Fin l) :
-    (weakState p I J).rename ρ = weakState (p.map ρ) (ρ I) (ρ J) := by
+derive_rename private weakState {m l} (p : OpParams m) (I J : Fin m) (ρ : Fin m → Fin l) reindex [p := p.map ρ] by
   simp only [weakState, OpParams.map, Formula.rename, SyntaxIdentityMapSyntax.identityCode_rename,
     SyntaxFreeShiftSyntax.shiftCode_rename, SyntaxRenameJudgmentSyntax.renamed_rename]
 
@@ -319,12 +283,8 @@ private theorem at_operations {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
   have he := IndexTermImageEnvironment.exists_environment hZ p.w I J p.A p.b p.A p.B hw
     (SyntaxIdentityCode.map_code p.w p.A I (.conjL hwk))
     (SyntaxFreeShiftCode.map_code p.w p.b p.B J (.conjL (.conjR hwk)))
-  let E := IndexTermImageCodeSyntax.environment (old 2 p.w) (old 2 I) (old 2 J) (slot 2 0) (slot 2 1)
-    (old 2 p.A) (old 2 p.b) (old 2 p.A) (old 2 p.B)
-  let Δ := Context.add E (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 E _ he
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have hZ2 := HornBinderRules.zf_body 2 hZ E
+  with_zf hZ as hZ2 : obtain_objects 2, hE : E := IndexTermImageCodeSyntax.environment (old 2 p.w) (old 2 I) (old 2 J) (slot 2 0) (slot 2 1)
+    (old 2 p.A) (old 2 p.b) (old 2 p.A) (old 2 p.B) from he in Δ : Γ
   move_facts (HornBinderRules.under_body 2 · E) with [hi => hi2 : operationInput_rename, hwk => hwk2,
     hin => hin2 : SyntaxTopFormulaSyntax.instantiateState_rename,
     hab => hab2 : SyntaxTopFormulaSyntax.abstractState_rename]
@@ -398,10 +358,7 @@ operation/output/equality is an input to this theorem. -/
 theorem derive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z b A B t F U V : Fin m)
     (hi : Derives Γ (input w z b A B t F U V)) :
     Derives Γ (SyntaxTopFormulaSyntax.abstracted w z b A B V F) := by
-  have hw := Derives.conjL hi
-  have ha := Derives.conjL (Derives.conjR (Derives.conjR hi))
-  have weak := Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hi))))
-  have inst := Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hi))))
+  read_conjunction hi as ⟨hw, _, ha, _, weak, inst⟩
   have weakInput := SyntaxWeakenFreeOutput.input_of_weakened hZ w A b B F U hw weak
   have instEnv := SyntaxTopFormulaTyping.instantiate_environment w z B A t U V inst
   have hzN := Derives.conjL (Derives.conjL (Derives.conjL instEnv))

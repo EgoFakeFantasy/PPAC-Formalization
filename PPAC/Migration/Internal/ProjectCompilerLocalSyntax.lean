@@ -34,21 +34,13 @@ derive_rename localStep {m l} (w b q h n) with σ using
 
 theorem subst_bound {m} {Γ : Context m} (w b B q h n : Fin m) (he : Derives Γ (.equal b B))
     (hs : Derives Γ (localStep w b q h n)) : Derives Γ (localStep w B q h n) := by
-  let P := localStep w.castSucc (Fin.last m) q.castSucc h.castSucc n.castSucc
-  have h0 : P.instantiate b = localStep w b q h n := by
-    simp only [P, Formula.instantiate, localStep_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate B = localStep w B q h n := by
-    simp only [P, Formula.instantiate, localStep_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hs))
+  subst_object he in hs at_matrix
+    (localStep w.castSucc (Fin.last m) q.castSucc h.castSucc n.castSucc) via [localStep_rename]
 
 theorem subst_output {m} {Γ : Context m} (w b q Q h n : Fin m) (he : Derives Γ (.equal q Q))
     (hs : Derives Γ (localStep w b q h n)) : Derives Γ (localStep w b Q h n) := by
-  let P := localStep w.castSucc b.castSucc (Fin.last m) h.castSucc n.castSucc
-  have h0 : P.instantiate q = localStep w b q h n := by
-    simp only [P, Formula.instantiate, localStep_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate Q = localStep w b Q h n := by
-    simp only [P, Formula.instantiate, localStep_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hs))
+  subst_object he in hs at_matrix
+    (localStep w.castSucc b.castSucc (Fin.last m) h.castSucc n.castSucc) via [localStep_rename]
 
 theorem intro_local {m} {Γ : Context m} (w b q h n z : Fin m) (hn : Derives Γ (.mem n w))
     (hc : Derives Γ (SyntaxTermSyntax.contexts w b q)) (hz : Derives Γ (empty z))

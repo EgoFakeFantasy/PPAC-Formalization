@@ -1,20 +1,15 @@
 /- Pinned ProductNames.system uses Equiv.Perm I; SupportFilter.Fix uses
 pointwise stabilizers of label sets. Construct their actual internal carriers
 from the donor function space and Separation, without assuming a group set. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingNameConjugacy
 import YesMetaZFC.SetTheory.FunctionSpaceConstruction
 import PPAC.Migration.RestrictionSyntax
 
 namespace PPAC.Migration.ForcingLabelPermutations
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem subset_semantics {m : Nat} (env : Fin m → M.Carrier .set) (I J : Fin m) :
     Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (Source.SetLanguage.subset I J) ↔
@@ -26,14 +21,7 @@ theorem subset_semantics {m : Nat} (env : Fin m → M.Carrier .set) (I J : Fin m
 def Carrier (I G : M.Carrier .set) : Prop :=
   ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r G ↔ Permutation I r
 
-def carrier {m : Nat} (I G : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) G.castSucc).iff (permutation I.castSucc (Fin.last m)))
-
-theorem carrier_semantics {m : Nat} (env : Fin m → M.Carrier .set) (I G : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (carrier I G) ↔ Carrier (env I) (env G) := by
-  simp only [carrier,Carrier,Source.Formula.iff,Formula.Realize,permutation_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h r => ⟨(h r).1,(h r).2⟩,fun h r => ⟨(h r).mp,(h r).mpr⟩⟩
+source_model carrier {m} (I G) ↔ Carrier in_model M at_env env using [permutation_semantics (M := M)]
 
 /-- Reuse the completed native function-space theorem, then separate bijections. -/
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (I : M.Carrier .set) :
@@ -76,27 +64,13 @@ theorem composition_mem (hM : FirstOrder.Theory.Models M nativeZF) {I G r s : M.
 def Fixes (J r : M.Carrier .set) : Prop :=
   ∀ x, (Definitional.Project.FirstOrderSemantics.reduct M).mem x J → PureKuratowski.PairMember M x x r
 
-def fixes {m : Nat} (J r : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) J.castSucc).imp (Source.SetLanguage.edge r.castSucc (Fin.last m) (Fin.last m)))
-
-theorem fixes_semantics {m : Nat} (env : Fin m → M.Carrier .set) (J r : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (fixes J r) ↔ Fixes (env J) (env r) := by
-  simp only [fixes,Fixes,Formula.Realize,KuratowskiZF.source_edge,Fin.lastCases_last,Fin.lastCases_castSucc]
+source_model fixes {m} (J r) ↔ Fixes in_model M at_env env using [KuratowskiZF.source_edge]
 
 def Fixing (G J K : M.Carrier .set) : Prop :=
   ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r K ↔
     (Definitional.Project.FirstOrderSemantics.reduct M).mem r G ∧ Fixes J r
 
-def fixing {m : Nat} (G J K : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) K.castSucc).iff
-    ((Formula.mem (Fin.last m) G.castSucc).conj (fixes J.castSucc (Fin.last m))))
-
-theorem fixing_semantics {m : Nat} (env : Fin m → M.Carrier .set) (G J K : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (fixing G J K) ↔
-      Fixing (env G) (env J) (env K) := by
-  simp only [fixing,Fixing,Source.Formula.iff,Formula.Realize,fixes_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h r => ⟨(h r).1,(h r).2⟩,fun h r => ⟨(h r).mp,(h r).mpr⟩⟩
+source_model fixing {m} (G J K) ↔ Fixing in_model M at_env env using [fixes_semantics (M := M)]
 
 theorem exists_fixing (hM : FirstOrder.Theory.Models M nativeZF) (G J : M.Carrier .set) :
     ∃ K, Fixing G J K := by
@@ -111,9 +85,8 @@ theorem fixing_unique (hM : FirstOrder.Theory.Models M nativeZF) {G J K L : M.Ca
     (hK : Fixing G J K) (hL : Fixing G J L) : K = L :=
   (ModelTransfer.extensionality hM).eq_of_same_members K L (fun r => (hK r).trans (hL r).symm)
 
-theorem fixes_identity {I J e : M.Carrier .set}
-    (hJI : ∀ x, (Definitional.Project.FirstOrderSemantics.reduct M).mem x J →
-      (Definitional.Project.FirstOrderSemantics.reduct M).mem x I) (he : IdentityGraph I e) : Fixes J e :=
+model_theorem fixes_identity {I J e : M.Carrier .set}
+    ⟪labelSetInAmbient⟫ (he : IdentityGraph I e) : Fixes J e :=
   fun x hx => (he x x).mpr ⟨hJI x hx,rfl⟩
 
 theorem fixes_inverse {J r i : M.Carrier .set} (hri : InverseGraph r i) (hr : Fixes J r) : Fixes J i :=
@@ -124,10 +97,9 @@ theorem fixes_composition {I J r s t : M.Carrier .set} (hs : FunctionOn I s)
   fun x hx => (hc x x).mpr ⟨function_input hs (ht x hx),x,ht x hx,hr x hx⟩
 
 /-- The source pointwise stabilizer is closed under the actual internal operations. -/
-theorem fixing_closed (hM : FirstOrder.Theory.Models M nativeZF) {I G J K : M.Carrier .set}
+model_theorem fixing_closed (hM : FirstOrder.Theory.Models M nativeZF) {I G J K : M.Carrier .set}
     (hG : Carrier I G) (hK : Fixing G J K)
-    (hJI : ∀ x, (Definitional.Project.FirstOrderSemantics.reduct M).mem x J →
-      (Definitional.Project.FirstOrderSemantics.reduct M).mem x I) :
+    ⟪labelSetInAmbient⟫ :
     (∃ e, (Definitional.Project.FirstOrderSemantics.reduct M).mem e K ∧ IdentityGraph I e) ∧
     (∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r K →
       ∃ i, (Definitional.Project.FirstOrderSemantics.reduct M).mem i K ∧ InverseGraph r i) ∧

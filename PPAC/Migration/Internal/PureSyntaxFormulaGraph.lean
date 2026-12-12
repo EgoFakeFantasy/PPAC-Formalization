@@ -1,6 +1,5 @@
 import PPAC.Migration.Internal.PureSyntaxArgumentInduction
 import PPAC.Migration.Internal.OriginalFreeSubstFormulaRun
-import PPAC.Migration.Internal.FormulaCodeKnownAtomic
 
 /-! 真实kind4行的通用三字段表达式图；类型比较不进入接受关系定义。 -/
 namespace PPAC.Migration.Internal.PureSyntaxFormulaGraph
@@ -11,9 +10,8 @@ open YesMetaZFC.Automation.ObjectHorn (Expr)
 def fields {a} (i j : Fin a) (e : Expr a) : Fin 3 → Expr a := Fin.cases (.var i) (Fin.cases (.var j) (Fin.cases e Fin.elim0))
 def head {a} (i j : Fin a) (e : Expr a) : Expr a := Expr.node (.literal 4) (List.ofFn (fields i j e))
 
-theorem recover {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (i j : Fin a) (e : Expr a)
-    (w b f n r : Fin m) (env : Fin a → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (environmentNat a w env)) (hr : Derives Γ (PureSyntaxTrace.formulaRow w b f n r))
+model_theorem recover {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (i j : Fin a) (e : Expr a)
+    (w b f n r : Fin m) (env : Fin a → Fin m) ⟪omegaNaturalEnvironment⟫ (hr : Derives Γ (PureSyntaxTrace.formulaRow w b f n r))
     (hg : Derives Γ (graph (head i j e) w env r)) :
     Derives Γ ((Formula.equal b (env i)).conj ((Formula.equal f (env j)).conj (graph e w env n))) := by
   have h0 := HornNodeFields.field_3 hZ 4 (fields i j e) w r env (SyntaxAtomSyntax.three b f n) 0 hw hn hg hr

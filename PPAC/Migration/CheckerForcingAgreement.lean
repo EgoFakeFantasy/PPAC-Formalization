@@ -18,14 +18,8 @@ local infixr:65 " ::: " => HenkinAtoms.cons
 
 include hM in
 private theorem limit_eq {w z a lim} (ow : ConstructibleParameters.omegaValue (V).mem w) (ez : ∀ u, ¬ (V).mem u z)
-    (zw : (V).mem z w) (aw : (V).mem a w) (sum : Sum (M := M) w z a lim) : lim = a := by
-  let v := w ::: z ::: a ::: lim ::: Fin.elim0
-  let zf := SourceInterpretation.zf hM v
-  have hw : Source.Derives (SourceInterpretation.valuation (V).mem v) (OmegaSyntax.omega 0) :=
-    .hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)
-  have zero := ZFArithmetic.add_zero zf 0 2 1 hw (.hyp aw) (.hyp ez)
-  exact SourceInterpretation.read v (ZFArithmetic.add_unique zf 0 1 2 3 2 hw (.hyp aw)
-    (.hyp ((sum_at v 0 1 2 3).mpr sum)) (ZFArithmetic.add_commute zf 0 2 1 2 hw (.hyp aw) (.hyp zw) zero))
+    (zw : (V).mem z w) (aw : (V).mem a w) (sum : Sum (M := M) w z a lim) : lim = a :=
+  HenkinIndex.sum_unique hM ow aw sum (HenkinIndex.sum_zero_left hM ow aw zw ez)
 
 /-- The original donor instruction names a position from the left. The same
 source term indexes the substitution column from the right. -/
@@ -62,11 +56,10 @@ private theorem operand {w E width b D state names term pos x}
 
 /-- The Henkin query on the actual compiler result and the history of the
 original matrix give the same answer at each condition for either atom. -/
-theorem atom {w z F H Z T X E R K B ne width f j b n forced D S out state names nameSpace P order Y tx ty}
+model_theorem atom {w z F H Z T X E R K B ne width f j b n forced D S out state names nameSpace P order Y tx ty}
     {g : GroundData (V).Domain} (d : Data hM w z F H Z T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
     (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (reach : Reached hM H b)
-    (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ i, (V).mem (g.params i) g.carrier)
+    ⟪codedGroundPresentation⟫ (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (hist : CheckerQuotient.MatrixHistory hM g w z width n nameSpace P order Y)
     (typed : HenkinRebase.Typed (M := M) w width z n) (eq : Bool) (hd : CheckerAtomEvaluation.Head (M := M) eq w tx ty n)
     (p : {u // (V).mem u g.carrier}) (pin : (V).mem p.val P) (pc : (V).PairMember I p.val (g.params 33) g.relation)
@@ -78,9 +71,7 @@ theorem atom {w z F H Z T X E R K B ne width f j b n forced D S out state names 
     (assigned : Assigned hM w E width state names) :
     (V).PairMember I b out T ↔ (V).PairMember I state p.val Y := by
   obtain ⟨lim,i,j',sum,left,rightPos,atRow⟩ := CheckerQuotient.atom_at_conditions hM d.omega hist eq hd
-  let v := w ::: width ::: z ::: n ::: Fin.elim0
-  have aw : (V).mem width w := SourceInterpretation.read v (Source.Derives.conjL (.conjR (FormulaCodeProperties.guards
-    0 3 1 2 (.hyp ((HenkinRebase.typed_at v 0 1 2 3).mpr typed)))))
+  have aw : (V).mem width w := (SourceInterpretation.typed_guards typed).2.1
   obtain rfl := limit_eq hM d.omega d.zero d.zero_mem aw sum
   obtain ⟨x,xL,ix⟩ := fn.2.2 i left.1
   obtain ⟨y,yL,jy⟩ := fn.2.2 j' rightPos.1
@@ -90,9 +81,8 @@ theorem atom {w z F H Z T X E R K B ne width f j b n forced D S out state names 
 
 /-- Read the compiler's literal name-domain test in the coded parent at the
 forty values of the actual construction. -/
-theorem name_domain {K B ne} {g : GroundData (V).Domain}
-    (parent : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ i, (V).mem (g.params i) g.carrier)
+family_theorem name_domain {K B ne} {g : GroundData (V).Domain}
+    ⟪codedGroundPresentation [zf => parent]⟫ (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (x : {a // (V).mem a g.carrier}) (ground : FirstOrder.Theory.Models (codedGround hM g ⟨x.val,x.property⟩) nativeZF)
     (core : ForcingConcreteSystem.Core ground (groundParameters g ok)) :
     let inc := CodedConstructibleGround.inParent hM pres
@@ -127,9 +117,8 @@ theorem name_domain {K B ne} {g : GroundData (V).Domain}
 
 /-- The compiled name guard first restricts every element of the Henkin
 parent to its own constructible universe, then tests hereditary symmetry there. -/
-theorem name_guard {K B ne} {g : GroundData (V).Domain}
-    (parent : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ i, (V).mem (g.params i) g.carrier)
+family_theorem name_guard {K B ne} {g : GroundData (V).Domain}
+    ⟪codedGroundPresentation [zf => parent]⟫ (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (ground : FirstOrder.Theory.Models (codedGround hM g ⟨g.params 1,ok 1⟩) nativeZF)
     (core : ForcingConcreteSystem.Core ground (groundParameters g ok)) (x p : {a // (V).mem a K}) :
     let ps := CodedConstructibleGround.inParent hM pres ∘ groundParameters g ok
@@ -160,10 +149,9 @@ theorem name_guard {K B ne} {g : GroundData (V).Domain}
 
 /-- Each actual domain query in the bound table is true at this Henkin
 stage whenever the corresponding assignment consists of HS names. -/
-model_theorem admitted_query {w z F H P T X E R K B ne width f j k b D S state names i q} {g : GroundData (V).Domain}
+family_theorem admitted_query {w z F H P T X E R K B ne width f j k b D S state names i q} {g : GroundData (V).Domain}
     ⟪quotientWithQuotedFalsum⟫ (reach : Reached hM H b)
-    (parent : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ l, (V).mem (g.params l) g.carrier)
+    ⟪codedGroundPresentation [zf => parent]⟫ (ok : ∀ l, (V).mem (g.params l) g.carrier)
     (cond : {u // (V).mem u g.carrier}) (ground : FirstOrder.Theory.Models (codedGround hM g ⟨cond.val,cond.property⟩) nativeZF)
     (core : ForcingConcreteSystem.Core ground (groundParameters g ok))
     (aw : (V).mem width w) (ii : (V).mem i width) (n41 : Num (M := M) 41 j) (n40 : Num (M := M) 40 k)
@@ -184,15 +172,12 @@ model_theorem admitted_query {w z F H P T X E R K B ne width f j k b D S state n
   let zf := SourceInterpretation.zf hM v
   have om : Source.Derives (SourceInterpretation.valuation (V).mem v) (OmegaSyntax.omega 0) :=
     .hyp ((ConstructibleParameters.omega_at _ v 0).mpr d.omega)
-  have flip : Index (M := M) w pos width i := ⟨iw,end',dw,sd,(sum_at v 0 2 1 3).mp (SourceInterpretation.read v
-    (ZFArithmetic.add_commute zf 0 1 2 3 om (.hyp iw) (.hyp pw) (.hyp ((sum_at v 0 1 2 3).mpr sum))))⟩
+  have flip : Index (M := M) w pos width i := ⟨iw,end',dw,sd,HenkinIndex.sum_comm hM d.omega iw pw sum⟩
   obtain ⟨x,xl,edge⟩ := fn.2.2 pos pw
   obtain ⟨c,cw,rep,atName⟩ := assigned pos pi i flip x edge
   obtain ⟨t',field',named⟩ := col i ii c cw atName
   let u := t' ::: v
-  have same : t = t' := SourceInterpretation.read u (StructuralListFieldValues.unique (SourceInterpretation.zf hM u)
-    1 5 2 6 0 (.hyp ((ConstructibleParameters.omega_at _ u 1).mpr d.omega)) (.hyp iw)
-    (.hyp ((field_at u 1 5 2 6).mpr field)) (.hyp ((field_at u 1 5 2 0).mpr field')))
+  have same : t = t' := HenkinAssignment.field_unique hM d.omega iw field field'
   let inc := CodedConstructibleGround.inParent hM pres
   let ps := groundParameters g ok
   let y := (⟨x,xl⟩ : {a // (V).mem a g.carrier})

@@ -1,5 +1,7 @@
 /- Exact pinned 7979336 OrdinalImage proof; only namespace/theorem path adapted.
 Actual consumer: original RoundOrdinal/countable_stage successor regularity. -/
+import PPAC.Migration.ExactSeparation
+import PPAC.Migration.SetFunctionRange
 import YesMetaZFC.SetTheory.Card.Basic
 import YesMetaZFC.SetTheory.FunctionConstruction
 
@@ -46,9 +48,8 @@ theorem ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOrdinal 
   · intro x hx
     let η : Env M 3 := ((⟨fun _ => G, fun _ => G⟩ : Env M 1).push F).push x
     let ψ : UnarySchema 3 := { body := ord_image_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
-    obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ η κ
-    have hd n : M.mem n D ↔ M.mem n κ ∧ Ord_image_d I G F x n :=
-      (hD n).trans (and_congr_right fun _ => ord_image_sat_l I _ _ _ _ _)
+    obtain ⟨D,hd⟩ := ExactSeparation.restrict (Q := Ord_image_d I G F x) hZF ψ η κ
+      (fun n => ord_image_sat_l I _ _ _ _ _)
     obtain ⟨a, ha, hax⟩ := hs x hx
     obtain ⟨n, hn, han⟩ := hG.1.2.2 a ha
     obtain ⟨m, hm, hmin⟩ := hκ.wellOrder.least D (fun i hi => ((hd i).mp hi).1)
@@ -75,5 +76,18 @@ theorem ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOrdinal 
     have he := hG.2 a b n ha hb
     subst b
     exact hF.1.2 a x y hax hby
+
+/-- Factor the very same graph onto its range before bounding the image. -/
+theorem range_bound (hZF : M.Models ZF) {κ A B f R} (hκ : M.IsOrdinal κ)
+    (hA : M.CardinalLessOrEqual I A κ) (hf : M.IsSetFunctionFromTo I f A B) (hr : M.IsRangeOf I R f) :
+    M.MemberSubset R B ∧ M.CardinalLessOrEqual I R κ := by
+  obtain ⟨hmap,honto,hsub⟩ := SetFunctionRange.factor hf hr
+  exact ⟨hsub,ordinal_image_bound_l I hZF hκ hA hmap honto⟩
+
+theorem exists_bounded_range (hZF : M.Models ZF) {κ A B f} (hκ : M.IsOrdinal κ)
+    (hA : M.CardinalLessOrEqual I A κ) (hf : M.IsSetFunctionFromTo I f A B) :
+    ∃ R, M.IsRangeOf I R f ∧ M.MemberSubset R B ∧ M.CardinalLessOrEqual I R κ := by
+  obtain ⟨R,hr⟩ := ZF.exists_range_of_setFunction hZF I hf.1 hf.2.1
+  exact ⟨R,hr,range_bound I hZF hκ hA hf hr⟩
 
 end PPAC.Migration.ExistingOrdinalImage

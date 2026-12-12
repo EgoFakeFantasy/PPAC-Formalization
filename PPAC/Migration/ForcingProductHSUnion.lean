@@ -19,8 +19,7 @@ set_option maxRecDepth 8192
 universe u
 variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
-theorem union_hs (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (mul : Fin n)
+model_theorem union_hs ⟪forcingModelAssignment⟫ (rho : Fin 7 → Fin n) (mul : Fin n)
     {I K B w G F sigma name : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))

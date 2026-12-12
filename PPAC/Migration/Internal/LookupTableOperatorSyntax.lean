@@ -9,22 +9,19 @@ def rowBody {m} (w n h p : Fin m) : Formula (m+2) :=
   (state w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) p.castSucc.castSucc).conj
     (run w.castSucc.castSucc h.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
 
-def row {m} (w n h p : Fin m) : Formula m := .ex (.ex (rowBody w n h p))
+source_relation row {m k} (w n h p : Fin m) via ρ := .ex (.ex (rowBody w n h p))
+  naturality_by simp only [row, rowBody, Formula.rename, state_rename, run_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 def selectionMatrix : Formula (3+1) := row (0 : Fin 3).castSucc (1 : Fin 3).castSucc (2 : Fin 3).castSucc (Fin.last 3)
 
-def value {m} (w n h v : Fin m) : Formula m := MinimalPredicates.separated selectionMatrix (three w n h) w v
+source_relation value {m k} (w n h v : Fin m) via ρ := MinimalPredicates.separated selectionMatrix (three w n h) w v
+  naturality_by simp only [value, MinimalPredicates.separated_rename, three_map]
 
 def existsValue {m} (w n h : Fin m) : Formula m := .ex (value w.castSucc n.castSucc h.castSucc (Fin.last m))
-
-derive_rename row {m k} (w n h p) with ρ using
-  [rowBody, Formula.rename, state_rename, run_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem selection_at {m} (ρ : Fin 3 → Fin m) (p : Fin m) :
     MinimalPredicates.pred selectionMatrix ρ p = row (ρ 0) (ρ 1) (ρ 2) p := by
   simp only [MinimalPredicates.pred, selectionMatrix, row_rename, Fin.lastCases_castSucc, Fin.lastCases_last]
-
-derive_rename value {m k} (w n h v) with ρ using [MinimalPredicates.separated_rename, three_map]
 
 theorem value_at {m} {Γ : Context m} (w n h v p : Fin m) (hv : Derives Γ (value w n h v)) :
     Derives Γ ((Formula.mem p v).iff ((Formula.mem p w).conj (row w n h p))) := by
@@ -33,8 +30,7 @@ theorem value_at {m} {Γ : Context m} (w n h v p : Fin m) (hv : Derives Γ (valu
 
 theorem intro_row {m} {Γ : Context m} (w n h p i y : Fin m)
     (hs : Derives Γ (state w i y p)) (hc : Derives Γ (run w h n i y)) : Derives Γ (row w n h p) := by
-  apply Derives.exI i
-  apply Derives.exI y
+  supply_objects [i, y]
   exact of_eq (by simp only [rowBody, Formula.instantiate, Formula.rename, state_rename, run_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI hs hc)
 
 end PPAC.Migration.Internal.LookupTableOperatorSyntax

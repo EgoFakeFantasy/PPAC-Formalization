@@ -11,14 +11,17 @@ open ForcingGermCorrected (Corrected corrected)
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
 
+model_hypotheses ForcingGermCorrectedStability.germExtension :=
+  (hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
+  (hRoot : ConstructionComponentCarrier.Code (env root) (env r) (env idx) (env U))
+  (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
+  (hResult : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env root) (env chain) (env K) (env zero) (env germGroup) (env quotient) (env projection) (env reps) (env nonidentity) (env detectorDomain) (env detector) (env detectorSites) (env high) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrier) (env patternOrder) (env selectorDomain) (env selector))
+  (he : (Project.FirstOrderSemantics.reduct M).mem (env e) (env (rho 3)))
+  (hde : ForcingPowerName.Subset (env d) (env e))
+
 model_theorem corrected_mono (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices idx U projection reps detectorDomain detectorSites patternCarrier selectorDomain selector d e vertex label tau : Fin k)
     ⟪monoidAndPresentation⟫
-    (hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
-    (hRoot : ConstructionComponentCarrier.Code (env root) (env r) (env idx) (env U))
-    (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
-    (hResult : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env root) (env chain) (env K) (env zero) (env germGroup) (env quotient) (env projection) (env reps) (env nonidentity) (env detectorDomain) (env detector) (env detectorSites) (env high) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrier) (env patternOrder) (env selectorDomain) (env selector))
-    (he : (Project.FirstOrderSemantics.reduct M).mem (env e) (env (rho 3)))
-    (hde : ForcingPowerName.Subset (env d) (env e))
+    ⟪ForcingGermCorrectedStability.germExtension⟫
     (h : Corrected hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder (env d) (env vertex) (env label) (env tau)) :
     Corrected hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder (env e) (env vertex) (env label) (env tau) := by
   obtain ⟨pi,cls,hpi,hClass,hSelected,inv,act,ac,movedD,movedVertex,movedLabel,movedTau,
@@ -27,9 +30,7 @@ model_theorem corrected_mono (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagr
   have hd := ForcingConditionGraphs.function_input hac.1.1 hdd
   obtain ⟨movedE,hee,_⟩ := hac.1.1.2 (env e) he
   have hMovedE := hac.1.2 (env e) movedE hee
-  have hOrder : ForcingCohenOrderAction.OrderPreserving ac := by
-    obtain ⟨f,t,hf,hfg,ht,htg,_,hacg⟩ := hCohen
-    exact ForcingCohenOrderAction.graph_order hp.2.2.1 ht hacg
+  have hOrder := ForcingLocalTransport.part_order hp.2.2.1 hCohen
   have hMovedSubset := (hOrder (env e) (env d) movedE movedD hee hdd).mpr hde
   obtain ⟨hGerm,_,_,hX,hDet,_,_,_,_,hZero,hHigh,hBits,hCoords,hS,hCover,hWO,_,_⟩ := hResult
   have hSelectedE := ConstructionGermSelected.selected_mono hM hGerm.1 hDet.1 hX hCoords hS hK hCover hWO

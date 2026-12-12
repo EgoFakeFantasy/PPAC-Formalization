@@ -1,5 +1,4 @@
 import PPAC.Migration.SourceFormulaDSL
-import PPAC.Migration.GlobalMinimal
 import PPAC.Migration.ObjectOrdinalComparison
 
 /-! 任意有限参数公式的最小序数模式；外部模式索引不替换成内部统一真值。 -/
@@ -13,36 +12,26 @@ source_relation property {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a :
 
 def matrix {n} (p : Formula (n+1)) : Formula (n+1) := property p Fin.castSucc (Fin.last n)
 
-def has {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) : Formula m := .ex
+source_relation has {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) via r := .ex
   (property p (paramsUp ρ) (Fin.last m))
+  naturality_by simp only [has, Formula.rename, property_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def least {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m :=
+source_relation least {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) via r :=
   (property p ρ a).conj (.all ((property p (paramsUp ρ) (Fin.last m)).imp
     ((Formula.equal a.castSucc (Fin.last m)).disj (.mem a.castSucc (Fin.last m)))))
+  naturality_by simp only [least, Formula.rename, property_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def leastExists {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) : Formula m := .ex
+source_relation leastExists {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) via r := .ex
   (least p (paramsUp ρ) (Fin.last m))
+  naturality_by simp only [leastExists, Formula.rename, least_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def uniqueLeast {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m := .all
+source_relation uniqueLeast {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) via r := .all
   ((least p (paramsUp ρ) (Fin.last m)).imp (.equal (Fin.last m) a.castSucc))
+  naturality_by simp only [uniqueLeast, Formula.rename, least_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def fiber {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) : Formula m := .ex
+source_relation fiber {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) via r := .ex
   ((least p (paramsUp ρ) (Fin.last m)).conj (uniqueLeast p (paramsUp ρ) (Fin.last m)))
-
-derive_rename has {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
-  simp only [has, Formula.rename, property_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename least {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
-  simp only [least, Formula.rename, property_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename leastExists {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
-  simp only [leastExists, Formula.rename, least_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename uniqueLeast {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
-  simp only [uniqueLeast, Formula.rename, least_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename fiber {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
-  simp only [fiber, Formula.rename, least_rename, uniqueLeast_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+  naturality_by simp only [fiber, Formula.rename, least_rename, uniqueLeast_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) :
     pred (matrix p) ρ a = property p ρ a := by

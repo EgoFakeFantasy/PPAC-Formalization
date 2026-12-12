@@ -52,14 +52,9 @@ theorem apply_axiom {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : 
   have hRN := Derives.conjL (FormulaCodeProperties.guards w R z (env 0) hRT)
   have hin := SyntaxForestSyntax.intro_inputs 2 w (SyntaxAtomSyntax.two L R)
     (fun i => Fin.cases hLN (fun i => Fin.cases hRN (fun e => Fin.elim0 e) i) i)
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two L.castSucc R.castSucc) (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  have he : Derives Γ (.ex T) := of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, SyntaxAtomSyntax.two_map])
-    (SyntaxConstructors.exists_constructor hZ 2 7 w (SyntaxAtomSyntax.two L R) hw hin)
-  apply Derives.exE (p := T) he
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
-  have hZ1 := ZFContext.under hZ T
+  with_zf hZ as hZ1 : obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj
+    (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two L.castSucc R.castSucc) (Fin.last m)) from (show Derives Γ (.ex T) from of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, SyntaxAtomSyntax.two_map])
+    (SyntaxConstructors.exists_constructor hZ 2 7 w (SyntaxAtomSyntax.two L R) hw hin)) in Δ : Γ
   move_facts (under · T) with [hw => hw1, hz => hz1 : empty_rename, hctx => hctx1 : SyntaxTermSyntax.contexts_rename,
     hn => hn1 : environmentNat_rename]
   have hTypes1 : Derives Δ (LogicalStaticQueries.types n false w.castSucc z.castSucc (fun i => (env i).castSucc)) :=
@@ -124,14 +119,17 @@ private theorem s_original : ObjectLogicalAxiom.prop 0 3 sTemplate.expr ∈ Obje
 private theorem s_no_zero : 0 ∉ sTemplate.expr.variables := by decide
 private def four {m} (b A B C : Fin m) : Fin 4 → Fin m := Fin.cases b (Fin.cases A (SyntaxAtomSyntax.two B C))
 
+model_hypotheses implicationCodingChain :=
+  (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+  (hA : Derives Γ (formulaCode w A z b)) (hB : Derives Γ (formulaCode w B z b)) (hC : Derives Γ (formulaCode w C z b))
+  (hI : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A B) I))
+  (hJ : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two B C) J))
+  (hK : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A C) K))
+
 /-- Original S/rule0 consumes an actual proof of A→(B→C) and
 constructs an actual proof of (A→B)→(A→C). No logical query or proof oracle. -/
-theorem map_from_left {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
-    (w z b A B C I J K L D : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hA : Derives Γ (formulaCode w A z b)) (hB : Derives Γ (formulaCode w B z b)) (hC : Derives Γ (formulaCode w C z b))
-    (hI : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A B) I))
-    (hJ : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two B C) J))
-    (hK : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A C) K))
+model_theorem map_from_left {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
+    (w z b A B C I J K L D : Fin m) ⟪implicationCodingChain⟫
     (hL : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A J) L))
     (hD : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two I K) D))
     (hpL : Derives Γ (proved test w z b L)) : Derives Γ (proved test w z b D) := by
@@ -159,12 +157,8 @@ theorem map_from_left {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : 
   have hpD := apply_axiom hZ test 0 sLeft sRight s_admissible s_original w z L D env hw hz (.conjR hgA) hn hTypes hs gL gD hpL
   exact hpD
 
-private theorem distribute_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
-    (w z b A B C I J K L D : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hA : Derives Γ (formulaCode w A z b)) (hB : Derives Γ (formulaCode w B z b)) (hC : Derives Γ (formulaCode w C z b))
-    (hI : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A B) I))
-    (hJ : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two B C) J))
-    (hK : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A C) K))
+private model_theorem distribute_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
+    (w z b A B C I J K L D : Fin m) ⟪implicationCodingChain⟫
     (hL : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A J) L))
     (hD : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two I K) D))
     (hpL : Derives Γ (proved test w z b L)) (hpI : Derives Γ (proved test w z b I)) : Derives Γ (proved test w z b K) := by
@@ -174,25 +168,17 @@ private theorem distribute_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
 
 /-- Original S/rule0 plus two actual MP nodes. No proof of the distribution
 axiom or intermediate implication code is supplied. -/
-theorem distribute {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
-    (w z b A B C I J K L : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hA : Derives Γ (formulaCode w A z b)) (hB : Derives Γ (formulaCode w B z b)) (hC : Derives Γ (formulaCode w C z b))
-    (hI : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A B) I))
-    (hJ : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two B C) J))
-    (hK : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A C) K))
+model_theorem distribute {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
+    (w z b A B C I J K L : Fin m) ⟪implicationCodingChain⟫
     (hL : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A J) L))
     (hpL : Derives Γ (proved test w z b L)) (hpI : Derives Γ (proved test w z b I)) : Derives Γ (proved test w z b K) := by
   have hIN := Derives.conjL (FormulaCodeProperties.guards w I z b (imp_type hZ w z b A B I hw hA hB hI))
   have hKN := Derives.conjL (FormulaCodeProperties.guards w K z b (imp_type hZ w z b A C K hw hA hC hK))
   have hin := SyntaxForestSyntax.intro_inputs 2 w (SyntaxAtomSyntax.two I K)
     (fun i => Fin.cases hIN (fun i => Fin.cases hKN (fun e => Fin.elim0 e) i) i)
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two I.castSucc K.castSucc) (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  have he : Derives Γ (.ex T) := of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, SyntaxAtomSyntax.two_map])
-    (SyntaxConstructors.exists_constructor hZ 2 7 w (SyntaxAtomSyntax.two I K) hw hin)
-  apply Derives.exE (p := T) he
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj
+    (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two I.castSucc K.castSucc) (Fin.last m)) from (show Derives Γ (.ex T) from of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, SyntaxAtomSyntax.two_map])
+    (SyntaxConstructors.exists_constructor hZ 2 7 w (SyntaxAtomSyntax.two I K) hw hin)) in Δ : Γ
   have out := distribute_at (ZFContext.under hZ T) test w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc C.castSucc
     I.castSucc J.castSucc K.castSucc L.castSucc (Fin.last m)
     (of_eq (omega_rename w Fin.castSucc) (under hw T)) (of_eq (empty_rename z Fin.castSucc) (under hz T))
@@ -209,26 +195,17 @@ theorem distribute {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : For
 /-- Compose actual proofs of A→B and B→C into an actual proof of A→C.
 Both original K/S instances, every intermediate code and all MP parents are
 constructed internally, even for nonstandard formulas/free scopes/proofs. -/
-theorem compose {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
-    (w z b A B C I J K : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hA : Derives Γ (formulaCode w A z b)) (hB : Derives Γ (formulaCode w B z b)) (hC : Derives Γ (formulaCode w C z b))
-    (hI : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A B) I))
-    (hJ : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two B C) J))
-    (hK : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A C) K))
+model_theorem compose {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
+    (w z b A B C I J K : Fin m) ⟪implicationCodingChain⟫
     (hpI : Derives Γ (proved test w z b I)) (hpJ : Derives Γ (proved test w z b J)) : Derives Γ (proved test w z b K) := by
   have hJT := imp_type hZ w z b B C J hw hB hC hJ
   have hAN := Derives.conjL (FormulaCodeProperties.guards w A z b hA)
   have hJN := Derives.conjL (FormulaCodeProperties.guards w J z b hJT)
   have hin := SyntaxForestSyntax.intro_inputs 2 w (SyntaxAtomSyntax.two A J)
     (fun i => Fin.cases hAN (fun i => Fin.cases hJN (fun e => Fin.elim0 e) i) i)
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two A.castSucc J.castSucc) (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  have he : Derives Γ (.ex T) := of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, SyntaxAtomSyntax.two_map])
-    (SyntaxConstructors.exists_constructor hZ 2 7 w (SyntaxAtomSyntax.two A J) hw hin)
-  apply Derives.exE (p := T) he
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
-  have hZ1 := ZFContext.under hZ T
+  with_zf hZ as hZ1 : obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj
+    (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two A.castSucc J.castSucc) (Fin.last m)) from (show Derives Γ (.ex T) from of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, SyntaxAtomSyntax.two_map])
+    (SyntaxConstructors.exists_constructor hZ 2 7 w (SyntaxAtomSyntax.two A J) hw hin)) in Δ : Γ
   move_facts (under · T) with [hw => hw1, hz => hz1 : empty_rename, hA => hA1, hB => hB1, hC => hC1]
   carry_facts Δ via (under · T) with [hI ⇒ hI1 normalize [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map] ,
     hJ ⇒ hJ1 normalize [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map] ,

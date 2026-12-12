@@ -138,10 +138,9 @@ theorem approximate_mono (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨n,one,step,eps,hy,out,hs,hone,hstep,hEps,hyh,hOut,
     fun p hp => ConstructionCutArithmetic.sum_mono hTotal hOut hMono (fun _ h => h) p (hBound p hp)⟩
 
-theorem small_cost_step (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem small_cost_step (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q cost : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (hc : Cut hM w Q cost) (hn : ∃ q, (Project.FirstOrderSemantics.reduct M).mem q cost) :
+    ⟪cutInOmegaCarrier [ha => hc, a => cost]⟫ (hn : ∃ q, (Project.FirstOrderSemantics.reduct M).mem q cost) :
     ∃ i n one step eps,
       (Project.FirstOrderSemantics.reduct M).mem i w ∧
       (Project.FirstOrderSemantics.reduct M).SuccessorOf n i ∧

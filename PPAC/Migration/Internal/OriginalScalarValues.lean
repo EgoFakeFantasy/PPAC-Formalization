@@ -18,9 +18,8 @@ derive_rename valueSpec {m k} (three bound : Bool) (w parameter input idx output
     | true => exact LookupTableExecutionSyntax.executed_rename w parameter idx output ρ
     | false => exact FreeWeakenValueSyntax.shifted_rename w idx output ρ
 
-theorem trace_iff_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three bound : Bool)
-    (w r idx : Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
+model_theorem trace_iff_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three bound : Bool)
+    (w r idx : Fin m) (xs : Fin 5 → Fin m) ⟪omegaApplicationConstructor⟫
     (hm : Derives Γ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code bound w idx (xs 3))) :
     Derives Γ ((HornLookupConditionSyntax.condition w r).iff (valueSpec three bound w (xs 2) (xs 3) idx (xs 4))) := by

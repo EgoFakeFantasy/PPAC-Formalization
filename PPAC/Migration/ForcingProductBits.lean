@@ -26,10 +26,9 @@ def coordinateEntry {k : Nat} (d j alpha b : Fin k) : Formula k :=
   .ex ((PairSyntax.ordered (Fin.last k) j.castSucc alpha.castSucc).conj
     (Source.SetLanguage.edge d.castSucc (Fin.last k) b.castSucc))
 
-theorem coordinateEntry_semantics {k : Nat} (env : Fin k → M.Carrier .set)
-    (d j alpha b : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (coordinateEntry d j alpha b) ↔
-      Entry (env d) (env j) (env alpha) (env b) := by
+source_readback coordinateEntry_semantics {k : Nat} (env : Fin k → M.Carrier .set)
+    (d j alpha b : Fin k)
+    coordinateEntry as_relation Entry in_model M at_env env on [d, j, alpha, b] := by
   simp only [coordinateEntry,Entry,Formula.Realize,KuratowskiZF.source_code,
     KuratowskiZF.source_edge,Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
@@ -40,10 +39,9 @@ def bit {k : Nat} (W p j alpha b : Fin k) : Formula k :=
       (coordinateEntry (Fin.last k).castSucc j.castSucc.castSucc
         alpha.castSucc.castSucc b.castSucc.castSucc))))
 
-theorem bit_semantics {k : Nat} (env : Fin k → M.Carrier .set)
-    (W p j alpha b : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (bit W p j alpha b) ↔
-      Bit (env W) (env p) (env j) (env alpha) (env b) := by
+source_readback bit_semantics {k : Nat} (env : Fin k → M.Carrier .set)
+    (W p j alpha b : Fin k)
+    bit as_relation Bit in_model M at_env env on [W, p, j, alpha, b] := by
   simp only [bit,Bit,Formula.Realize,ForcingSupportingRoot.code_semantics (M := M),
     coordinateEntry_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl

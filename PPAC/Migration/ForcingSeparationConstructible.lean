@@ -1,3 +1,5 @@
+import PPAC.Migration.ObjectConjunction
+import PPAC.Migration.ProofTransport
 /- OpenAI 1581d4c, the fixed part of SymmetricNames.separationTest.
 The filter uses the actual candidate pair and the ambient atomic compiler
 whose order is already relativized to the same constructible universe. -/
@@ -391,10 +393,7 @@ open NaturalAdditionSyntax (sum sum_rename)
 /-- The two positions in the actual bound table carrying the identical
 term for ground slot 33 and carrier slot 40. The prefix length is internal. -/
 structure CarrierInterval {m : Nat} (Γ : Context m) (w K offset width T : Fin m) where
-  index : Fin m
-  ground : Fin m
-  carrierPos : Fin m
-  term : Fin m
+  (index ground carrierPos term : Fin m)
   thirtyThree : Derives Γ (numeral 33 index)
   groundIn : Derives Γ (.mem ground width)
   carrierIn : Derives Γ (.mem carrierPos width)
@@ -420,6 +419,19 @@ def CarrierInterval.map {m l : Nat} {Γ : Context m} {Δ : Context l} {w K offse
 
 
 open HornBinderSyntax (old slot raisedContext)
+open SyntaxMixedFormulaJudgmentSyntax (substituted)
+
+/-- Open an internal substitution query at its own witnesses and retain the original
+    tables, scopes and input formula in the derivation supplied to the continuation. -/
+theorem with_query_result {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    {w T S a f z b raw : Fin m}
+    (found : Derives Γ (SyntaxMixedFormulaOutputSyntax.existsOutput w T S a f z b raw)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (v : Fin 1 → Fin l), ZFContext.Evidence Δ →
+      ProofTransport.Along Γ Δ r →
+      Derives Δ (substituted (r w) (r T) (r S) (r a) (r f) (r z) (r b) (r raw) (v 0)) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  exact eliminate_objects zf 1 (fun r v => substituted (r w) (r T) (r S) (r a) (r f) (r z) (r b)
+    (r raw) (v 0)) found out (fun r v hZ move row => use r v hZ (fun h => move h) row)
 
 theorem width_before_opening {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     {w offset next f width big : Fin m} (hw : Derives Γ (omega w)) (ho : Derives Γ (.mem offset w))
@@ -458,8 +470,7 @@ theorem with_agreement_at_assignment {n m : Nat} {Γ : Source.Context m} (hZ : Z
     (r w) (r z) (r f) (v 0)) he out ?_
   intro l Δ r v hZ₁ carry valid
   move_facts carry with [hw => hw₁, args => operands : SyntaxMixedImageCodeSyntax.termLists_rename]
-  refine eliminate_objects hZ₁ 1 (fun s x => SyntaxMixedFormulaJudgmentSyntax.substituted
-    (s (r w)) (s (r L)) (s (r S)) (s (r z)) (s (r f)) (s (r z)) (s (r b)) (s (v 0)) (x 0))
+  refine with_query_result hZ₁
     (SyntaxMixedFormulaOutputInduction.actual_exists hZ₁ _ _ _ _ _ _ _ _ hw₁ (.conjI (.conjR valid) operands))
     (out.rename r) ?_
   intro l₁ Γ₁ s x hZ₂ move actual
@@ -538,9 +549,8 @@ private def conditionGuardData {m : Nat} (w z f b S G : Fin m) (v : Fin 3 → Fi
       ((substituted w (v 0) S z f z b (v 1) (v 2)).conj
         (InternalProofBackground.implication (OriginalAxiomCodeTest.test false) w z b G (v 2))))
 
-private theorem conditionGuardData_rename {m l : Nat} (w z f b S G : Fin m) (v : Fin 3 → Fin m)
-    (r : Fin m → Fin l) :
-    (conditionGuardData w z f b S G v).rename r = conditionGuardData (r w) (r z) (r f) (r b) (r S) (r G) (r ∘ v) := by
+derive_rename private conditionGuardData {m l : Nat} (w z f b S G : Fin m) (v : Fin 3 → Fin m)
+    (r : Fin m → Fin l) reindex [v := r ∘ v] by
   simp only [conditionGuardData, Source.Formula.rename, SyntaxMixedImageCodeSyntax.termList_rename,
     PureQuotationSyntax.formula_rename, substituted_rename, InternalProofBackground.implication_rename, Function.comp_apply]
 
@@ -563,8 +573,7 @@ theorem with_raised_mixed_query {m} {Γ : Source.Context m} (hZ : ZFContext.Evid
     (.conjR (.conjR image))
   have existsQuery := SyntaxMixedFormulaOutputInduction.actual_exists hZ w (v 8) (v 9) a f z B
     C hw (.conjI code lists)
-  refine eliminate_objects hZ 1 (fun r x => substituted (r w) (r (v 8)) (r (v 9))
-    (r a) (r f) (r z) (r B) (r C) (x 0)) existsQuery out ?_
+  refine with_query_result hZ existsQuery out ?_
   intro l Δ r x hZ1 lift atRaised
   have data := of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ v r) (lift hd)
   have weak := ForcingWeakenedImages.from_queries hZ1 (r w) (r a) (r f) (r z) (r b) (r B)
@@ -701,10 +710,8 @@ theorem with_atomic_carrier_guard {m} {Γ : Source.Context m} (hZ : ZFContext.Ev
     (of_eq (ForcingPPLeaf.carrierAlignment_rename _ _ _ _ _ r) (move (.conjL guard))) (out.rename r) ?_
   intro k Ξ s i carrier zf₁ carry aligned
   let e := s ∘ r
-  have pass {F : Formula m} (h : Derives Γ F) : Derives Ξ (F.rename e) :=
-    of_eq (rename_comp F r s) (carry (move h))
-  have hw₁ := of_eq (omega_rename _ e) (pass hw)
-  have hj₁ := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hj)
+  have pass : ProofTransport.Along Γ Ξ e := ProofTransport.compose r s @move @carry
+  move_facts pass with [hw => hw₁ : omega_rename, hj => hj₁ : SyntaxNumeralSyntax.numeral_rename]
   have natural := SyntaxNumerals.range zf₁ 41 (e w) (e j) hw₁ hj₁
   have inside := SyntaxNumerals.less zf₁ 41 42 (by decide) (e j) (e f) hj₁
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hf))
@@ -714,8 +721,7 @@ theorem with_atomic_carrier_guard {m} {Γ : Source.Context m} (hZ : ZFContext.Ev
     (StructuralListFieldValues.exists_value zf₁ (e w) (e S) (e j) hw₁ natural) (out.rename e) ?_
   intro n Θ t h zf₂ step actual
   let ρ := t ∘ e
-  have keep {F : Formula m} (p : Derives Γ F) : Derives Θ (F.rename ρ) :=
-    of_eq (rename_comp F e t) (step (pass p))
+  have keep : ProofTransport.Along Γ Θ ρ := ProofTransport.compose e t @pass @step
   have row := of_eq (conditionGuardData_rename _ _ _ _ _ _ _ (t ∘ s))
     (of_eq (rename_comp _ s t) (step (carry record)))
   have member := Derives.conjL (.conjR (.conjR row))
@@ -758,11 +764,9 @@ theorem carrier_guard_after_condition_opening {m : Nat} {Γ : Source.Context m} 
     (.impE (OmegaSyntax.step_at (r w) (r z) (.conjL hw₁)) hwZero) (out.rename r) ?_
   intro l₁ Ξ s xs hZ₂ move lengthOne
   let ρ := s ∘ r
-  have pass {F : Formula m} (p : Derives Γ F) : Derives Ξ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry p))
-  have hw₂ := of_eq (omega_rename _ ρ) (pass hw)
-  have hz₂ := of_eq (empty_rename _ ρ) (pass hz)
-  have replace₂ := of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ ρ) (pass update)
+  have pass : ProofTransport.Along Γ Ξ ρ := ProofTransport.compose r s @carry @move
+  move_facts pass with [hw => hw₂ : omega_rename, hz => hz₂ : empty_rename,
+    update => replace₂ : ForcingReflexiveImages.replacement_rename]
   have termContext := Derives.conjL (.conjR
     (ForcingReflexiveImages.target_type (ρ w) (ρ f) (ρ z) (ρ B) (ρ (v 9)) (ρ j) (ρ t) (ρ E) replace₂))
   have emptyArgs := TypedArgumentListConstruction.nil_list hZ₂ (ρ w) (ρ z) (ρ z) (ρ B) (xs 0)
@@ -777,8 +781,7 @@ theorem carrier_guard_after_condition_opening {m : Nat} {Γ : Source.Context m} 
     (of_eq (ForcingMemberGuardOpening.result_rename _ _ _ _ s) (move literal)) (out.rename ρ) ?_
   intro l₂ Ω u quoted hZ₃ lift quote query
   let τ := u ∘ ρ
-  have finish {F : Formula m} (p : Derives Γ F) : Derives Ω (F.rename τ) :=
-    of_eq (rename_comp F ρ u) (lift (pass p))
+  have finish : ProofTransport.Along Γ Ω τ := ProofTransport.compose ρ u @pass @lift
   refine of_eq ((rename_comp out ρ u).trans (carrierGuard_rename _ _ _ _ _ _ _ _ τ)).symm ?_
   apply Derives.conjI (of_eq (ForcingPPLeaf.carrierAlignment_rename _ _ _ _ _ τ) (finish aligned))
   let env : Fin 3 → Fin l₂ := SyntaxAtomSyntax.three (u (xs 0)) quoted (τ Member)
@@ -895,21 +898,17 @@ theorem with_compiled_atom_comparison {k m : Nat} {Γ : Source.Context m} (hZ : 
     (s W) (s T) (s F) (q 0)) typed (out.rename r) ?_
   intro l₁ Ξ s raw zf₁ move quoted
   let ρ := s ∘ r
-  have pass {P : Formula m} (p : Derives Γ P) : Derives Ξ (P.rename ρ) :=
-    of_eq (rename_comp P r s) (move (carry p))
+  have pass : ProofTransport.Along Γ Ξ ρ := ProofTransport.compose r s @carry @move
   have args₁ := of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ s) (move (.conjL terms))
   have result := SyntaxMixedFormulaOutputInduction.actual_exists zf₁ (ρ w) (s U) (s I)
     (ρ t) (ρ f) (ρ a) (ρ f) (raw 0) (of_eq (omega_rename _ ρ) (pass hw)) (.conjI (.conjR quoted) args₁)
   apply of_eq (rename_comp out r s).symm
-  refine eliminate_objects zf₁ 1 (fun e v' => substituted (e (ρ w)) (e (s U)) (e (s I))
-    (e (ρ t)) (e (ρ f)) (e (ρ a)) (e (ρ f)) (e (raw 0)) (v' 0)) result (out.rename ρ) ?_
+  refine with_query_result zf₁ result (out.rename ρ) ?_
   intro l₂ Ω e v' zf₂ bind output
   let δ := e ∘ ρ
   let τ := e ∘ s
-  have pass₂ {P : Formula m} (p : Derives Γ P) : Derives Ω (P.rename δ) :=
-    of_eq (rename_comp P ρ e) (bind (pass p))
-  have keep {P : Formula l} (p : Derives Δ P) : Derives Ω (P.rename τ) :=
-    of_eq (rename_comp P s e) (bind (move p))
+  have pass₂ : ProofTransport.Along Γ Ω δ := ProofTransport.compose ρ e @pass @bind
+  have keep : ProofTransport.Along Δ Ω τ := ProofTransport.compose s e @move @bind
   have hU : Derives Ω (SyntaxForestSyntax.forest 2 (δ w) (Source.SetLanguage.args2 (δ y) (δ x)) (τ U)) :=
     of_eq (by rw [SyntaxForestSyntax.forest_rename, ProofTreeEntryFacts.args2_map]; rfl) (keep forest)
   have hI := of_eq (ForcingAtomicCode.identityImages_rename _ _ _ _ τ) (keep (.conjR terms))
@@ -1026,13 +1025,11 @@ theorem with_atomic_transfer_at_query {k m : Nat} {Γ : Source.Context m} (hZ : 
   let e := u ∘ τ
   have pass {F : Formula m} (hF : Derives Γ F) : Derives Δ₃ (F.rename e) :=
     of_eq (by simp only [rename_comp]; rfl) (finish (next (move (carry hF))))
-  have hw₄ := of_eq (omega_rename _ e) (pass hw)
-  have hz₄ := of_eq (empty_rename _ e) (pass hz)
+  move_facts pass with [hw => hw₄ : omega_rename, hz => hz₄ : empty_rename]
   have atomQuote := of_eq (by simp only [PureQuotationSyntax.formula_rename]; rfl) (finish (next (move atAtom)))
   have sameRaw := PureQuotationSyntax.formula_unique hZ₄ ambient (e w) rawOld (u (t (s N))) hw₄ oldQuote atomQuote
   have prev := of_eq (by simp only [substituted_rename]; rfl) (finish (next (move oldQuery)))
-  have oldAt := Derives.conjL (.conjR parts)
-  have newAt := Derives.conjR (.conjR parts)
+  read_conjunction parts as ⟨_, oldAt, newAt⟩
   have sameQuery := SyntaxMixedFormulaOutputInduction.unique hZ₄ (e w) (e B) (u (t (s L)))
     (e z) (u (t (s g))) (e z) (e b) (u (t (s N))) old (e Q) hw₄
     (SyntaxMixedFormulaJudgmentSubst.subst_n _ _ _ _ _ _ _ _ _ _ sameRaw oldAt) prev
@@ -1080,8 +1077,7 @@ theorem with_atomic_transfer_at_query {k m : Nat} {Γ : Source.Context m} (hZ : 
       Derives Ξ (InternalProofBackground.implication test (v (e w)) (v (e z)) (v (e b)) G (v Y)) := by
     have p := ForcingRelationGuardProof.chain hZ₄ test (e w) (e z) (e b) (u (t H)) (u (t equiv))
       I hw₄ hz₄ typeH typeEquiv typeI root projection
-    have hw₅ := of_eq (omega_rename _ v) (step hw₄)
-    have hz₅ := of_eq (empty_rename _ v) (step hz₄)
+    move_facts step with [hw₄ => hw₅ : omega_rename, hz₄ => hz₅ : empty_rename]
     have liftType {q : Fin l₃} (h : Derives Δ₃ (formulaCode (e w) q (e z) (e b))) :=
       of_eq (formulaCode_rename _ _ _ _ v) (step h)
     exact ForcingDensityGuards.apply_under_background hZ₅ (v (e w)) (v (e z)) (v (e b)) G (v X) (v Y) (v I)
@@ -1128,8 +1124,7 @@ theorem with_atomic_premise_at_query {m : Nat} {Γ : Source.Context m} (hZ : ZFC
     (r b) rawI I hw₁ quote atI (out.rename r) ?_
   intro l₁ Δ₁ s raw rawH₁ A H₁ hZ₂ move leftQuote rightQuote parts
   let ρ := s ∘ r
-  have pass {F : Formula m} (hF : Derives Γ F) : Derives Δ₁ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry hF))
+  have pass : ProofTransport.Along Γ Δ₁ ρ := ProofTransport.compose r s @carry @move
   have hw₂ := of_eq (omega_rename _ ρ) (pass hw)
   have sameRaw := PureQuotationSyntax.formula_unique hZ₂ right (ρ w) rawH₁ (ρ rawH) hw₂ rightQuote
     (of_eq (PureQuotationSyntax.formula_rename _ _ _ ρ) (pass quoted))
@@ -1187,8 +1182,7 @@ theorem with_atomic_guard_at_query {m : Nat} {Γ : Source.Context m} (hZ : ZFCon
   let e := u ∘ τ
   have pass {F : Formula m} (hF : Derives Γ F) : Derives Δ₃ (F.rename e) :=
     of_eq (by simp only [rename_comp]; rfl) (finish (next (move (carry hF))))
-  have hw₄ := of_eq (omega_rename _ e) (pass hw)
-  have hz₄ := of_eq (empty_rename _ e) (pass hz)
+  move_facts pass with [hw => hw₄ : omega_rename, hz => hz₄ : empty_rename]
   let raw : Fin 4 → Fin l₃ := Fin.cases (u (t rawLeft))
     (Fin.cases (u rawRight) (two rawEq rawMember))
   let query : Fin 4 → Fin l₃ := Fin.cases (u (t left))
@@ -1269,8 +1263,7 @@ private theorem comparison_query_agrees {k m : Nat} {Γ : Source.Context m}
   have type := SyntaxMixedFormulaJudgmentTyping.source_type hZ w U I t f a f raw C hw code
   have existsDirect := SyntaxMixedFormulaOutputInduction.actual_exists hZ w V S t f z b raw hw (.conjI type args)
   have flatArgs := Derives.conjL (SyntaxMixedFormulaJudgment.legal _ _ _ _ _ _ _ _ _ flatAt)
-  refine eliminate_objects hZ 1 (fun r o => substituted (r w) (r V) (r S) (r t) (r f)
-    (r z) (r b) (r raw) (o 0)) existsDirect (.equal Q QL) ?_
+  refine with_query_result hZ existsDirect (.equal Q QL) ?_
   intro l Δ r o zf carry direct
   let O := o 0
   move_facts carry with [hw => hw₁, ht => ht₁ : SyntaxNumeralSyntax.numeral_rename]
@@ -1355,16 +1348,12 @@ theorem atomic_guard_carrier {m : Nat} {Γ : Source.Context m} (hZ : ZFContext.E
   have actual := SyntaxMixedFormulaOutputInduction.actual_exists hZ₁ (r w) (r B) (r Selected) (r z)
     (r f) (r z) (r b) (codes 0) hw₁
     (.conjI typed (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ r) (carry tables)))
-  refine eliminate_objects hZ₁ 1 (fun s v => substituted (s (r w)) (s (r B)) (s (r Selected))
-    (s (r z)) (s (r f)) (s (r z)) (s (r b)) (s (codes 0)) (v 0)) actual (out.rename r) ?_
+  refine with_query_result hZ₁ actual (out.rename r) ?_
   intro l₁ Δ₁ s v hZ₂ move atOriginal
   let ρ := s ∘ r
-  have pass {P : Formula m} (hP : Derives Γ P) : Derives Δ₁ (P.rename ρ) :=
-    of_eq (rename_comp P r s) (move (carry hP))
-  have hw₂ := of_eq (omega_rename _ ρ) (pass hw)
-  have hz₂ := of_eq (empty_rename _ ρ) (pass hz)
-  have hf₂ := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ ρ) (pass hf)
-  have hg₂ := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ ρ) (pass hg)
+  have pass : ProofTransport.Along Γ Δ₁ ρ := ProofTransport.compose r s @carry @move
+  move_facts pass with [hw => hw₂ : omega_rename, hz => hz₂ : empty_rename,
+    hf => hf₂ : SyntaxNumeralSyntax.numeral_rename, hg => hg₂ : SyntaxNumeralSyntax.numeral_rename]
   have quoteOriginal := of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (move hOriginal)
   have quoteRefl := of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (move hRefl)
   have atRefl := ForcingAtomicMonoImages.carrier_query_on_ground_slot hZ₂ F (33 : Fin 40)
@@ -1479,8 +1468,7 @@ theorem with_query_on_same_tables {m : Nat} {Γ : Source.Context m} (hZ : ZFCont
       Derives Δ (out.rename r)) : Derives Γ out := by
   have tables := Derives.conjL (SyntaxMixedFormulaJudgment.legal _ _ _ _ _ _ _ _ _ atOld)
   have existsQuery := SyntaxMixedFormulaOutputInduction.actual_exists hZ w T S a f z b n hw (.conjI hn tables)
-  refine eliminate_objects hZ 1 (fun r v => substituted (r w) (r T) (r S) (r a) (r f) (r z) (r b)
-    (r n) (v 0)) existsQuery out ?_
+  refine with_query_result hZ existsQuery out ?_
   intro l Δ r v hZ₁ carry queried
   exact use r (v 0) hZ₁ carry queried
 
@@ -1531,12 +1519,9 @@ theorem with_atomic_transfer_from_runtime {m : Nat} {Γ : Source.Context m} (hZ 
     (of_eq (omega_rename _ r) (carry hw)) (of_eq (empty_rename _ r) (carry hz)) width quoteH atH (out.rename r) ?_
   intro l₁ Δ₁ s raw query hZ₂ move quotes queries guard
   let ρ := s ∘ r
-  have pass {F : Formula m} (hF : Derives Γ F) : Derives Δ₁ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry hF))
-  have hw₂ := of_eq (omega_rename _ ρ) (pass hw)
-  have hz₂ := of_eq (empty_rename _ ρ) (pass hz)
-  have hf₂ := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ ρ) (pass hf)
-  have hj₂ := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ ρ) (pass hj)
+  have pass : ProofTransport.Along Γ Δ₁ ρ := ProofTransport.compose r s @carry @move
+  move_facts pass with [hw => hw₂ : omega_rename, hz => hz₂ : empty_rename,
+    hf => hf₂ : SyntaxNumeralSyntax.numeral_rename, hj => hj₂ : SyntaxNumeralSyntax.numeral_rename]
   have width₂ := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ s) (move width)
   have typeG := of_eq (formulaCode_rename _ _ _ _ ρ) (pass hG)
   have update₂ := of_eq (ForcingReflexiveImages.replacement_rename w f z b Base j condition Selected ρ) (pass update)
@@ -1576,10 +1561,7 @@ theorem with_atomic_transfer_from_runtime {m : Nat} {Γ : Source.Context m} (hZ 
       rw [same]
       exact selectedAt
   have guardProof := guard (ρ G) typeG fields
-  have ht := Derives.conjL run
-  have hx := Derives.conjL (.conjR (.conjR run))
-  have hy := Derives.conjL (.conjR (.conjR (.conjR run)))
-  have actual := Derives.conjR (.conjR (.conjR (.conjR (.conjR run))))
+  read_conjunction run as ⟨ht, _, hx, hy, _, actual⟩
   have compactArgs := Derives.conjL (SyntaxMixedFormulaJudgment.legal _ _ _ _ _ _ _ _ _ actual)
   refine of_eq (rename_comp out r s).symm ?_
   refine with_compiled_atom_comparison hZ₂ equality R (ρ w) (ρ (row 0)) (ρ a) (ρ f) (ρ x) (ρ y) (ρ C)
@@ -1587,8 +1569,7 @@ theorem with_atomic_transfer_from_runtime {m : Nat} {Γ : Source.Context m} (hZ 
     (of_eq (ForcingAtomicCode.compiled_rename _ _ _ _ _ _ _ ρ) (pass compiled)) (out.rename ρ) ?_
   intro l₂ Ξ t U I rawL code zf₃ enter hU hI quoted built builtCompiled
   let σ := t ∘ ρ
-  have keep {F : Formula m} (p : Derives Γ F) : Derives Ξ (F.rename σ) :=
-    of_eq (rename_comp F ρ t) (enter (pass p))
+  have keep : ProofTransport.Along Γ Ξ σ := ProofTransport.compose ρ t @pass @enter
   have hw₃ := of_eq (omega_rename _ σ) (keep hw)
   have codeType := SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ built
   refine of_eq (rename_comp out ρ t).symm ?_
@@ -1598,10 +1579,8 @@ theorem with_atomic_transfer_from_runtime {m : Nat} {Γ : Source.Context m} (hZ 
   intro l₃ Ω u LQ zf₄ bind queried
   let v := u ∘ t
   let τ := v ∘ ρ
-  have retain {F : Formula l₁} (p : Derives Δ₁ F) : Derives Ω (F.rename v) :=
-    of_eq (rename_comp F t u) (bind (enter p))
-  have finish {F : Formula m} (p : Derives Γ F) : Derives Ω (F.rename τ) :=
-    of_eq (rename_comp F ρ v) (retain (pass p))
+  have retain : ProofTransport.Along Δ₁ Ω v := ProofTransport.compose t u @enter @bind
+  have finish : ProofTransport.Along Γ Ω τ := ProofTransport.compose ρ v @pass @retain
   have forest₄ : Derives Ω (SyntaxForestSyntax.forest 2 (τ w)
       (Source.SetLanguage.args2 (τ (row 3)) (τ (row 2))) (τ (row 4))) :=
     of_eq (by simp only [SyntaxForestSyntax.forest_rename, terms, two_map]; rfl) (finish forest)

@@ -1,7 +1,7 @@
 /- Pinned MonoidBase.Base.margin, second branch: every missing divisor has
 cost at most 2^(-(x+3)). Reuse native exponent monotonicity and the existing
 source cost graph. This is not the strict height-gap estimate. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ModelRelationSchema
 import PPAC.Migration.ConstructionCutWeights
 
 namespace PPAC.Migration.ConstructionBaseCostBound
@@ -10,15 +10,13 @@ open ConstructionBaseWeights ConstructionFractionOrder ConstructionFractionDensi
 open ConstructionRealCuts
 set_option maxRecDepth 8192
 
-theorem denominator_strict (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem denominator_strict (hM : FirstOrder.Theory.Models M nativeZF)
     {w one two offset n m p t : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (ht : (Project.FirstOrderSemantics.reduct M).mem two w)
     (hot : (Project.FirstOrderSemantics.reduct M).mem one two)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem offset w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
-    (hm : (Project.FirstOrderSemantics.reduct M).mem m w)
+    ⟪probeConeMembership [hx => ho, x => offset, D => w, hy => hn, y => n, hj => hm, j => m]⟫
     (hnm : (Project.FirstOrderSemantics.reduct M).mem n m)
     (hp : Denominator hM w two offset n p) (htp : Denominator hM w two offset m t) :
     (Project.FirstOrderSemantics.reduct M).mem p t := by
@@ -32,15 +30,13 @@ theorem denominator_strict (hM : FirstOrder.Theory.Models M nativeZF)
   exact (ZF.ordinalExponentiation_values_mem_iff hZF (KuratowskiZF.interpretation hM)
     (ord two ht) hone hot (ord k hk) (ord l hl) hp htp).mpr hkl
 
-theorem denominator_mono (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem denominator_mono (hM : FirstOrder.Theory.Models M nativeZF)
     {w one two offset n m p t : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (ht : (Project.FirstOrderSemantics.reduct M).mem two w)
     (hot : (Project.FirstOrderSemantics.reduct M).mem one two)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem offset w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
-    (hm : (Project.FirstOrderSemantics.reduct M).mem m w)
+    ⟪probeConeMembership [hx => ho, x => offset, D => w, hy => hn, y => n, hj => hm, j => m]⟫
     (hnm : NatLe n m)
     (hp : Denominator hM w two offset n p) (htp : Denominator hM w two offset m t) : NatLe p t := by
   rcases hnm with he | hnm
@@ -143,17 +139,11 @@ theorem exists_missing_family (hM : FirstOrder.Theory.Models M nativeZF)
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
     (hc : ConstructionCutWeights.Graph hM false w one two three Q cost) :
     ∃ family, MissingFamily cost x y family ∧ Subset family R := by
-  let schema : Project.UnarySchema 3 := { body := missedValue 1 2 3 0, freeClosed := missedValue_freeClosed _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 :=
-    { bound := Fin.cases cost (Fin.cases x (fun _ => y)), free := fun _ => w }
-  obtain ⟨family,hf⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env R
-  have he : ∀ c, Project.Formula.satisfies (env.push c) schema.body ↔
-      ∃ d, PureKuratowski.PairMember M d c cost ∧ NatLe d y ∧ ¬ NatLe d x :=
-    fun c => missedValue_semantics hM (env.push c) 1 2 3 0
-  refine ⟨family,fun c => ⟨fun h => (he c).mp ((hf c).mp h).2,?_⟩,fun c h => ((hf c).mp h).1⟩
-  intro h
-  obtain ⟨d,hdc,hdy,hdx⟩ := h
-  exact (hf c).mpr ⟨(hR c).mpr (cost_value_cut hM hw hd hQ ((hc d c).mp hdc).2),(he c).mpr ⟨d,hdc,hdy,hdx⟩⟩
+  bind_model_schema schema env read := missedValue [cost, x, y]
+    free_at w in_model M using hM (c) => ∃ d, PureKuratowski.PairMember M d c cost ∧ NatLe d y ∧ ¬ NatLe d x
+  apply ExactSeparation.bounded_subset (ModelTransfer.project_models_iff.mp hM) schema env R read
+  rintro c ⟨d,hdc,_,_⟩
+  exact (hR c).mpr (cost_value_cut hM hw hd hQ ((hc d c).mp hdc).2)
 
 theorem missing_upper_bound (hM : FirstOrder.Theory.Models M nativeZF)
     {w one two three Q cost x y cx family : M.Carrier .set}

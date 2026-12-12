@@ -9,11 +9,8 @@ open SyntaxRenameQuerySyntax (of_eq)
 theorem advanced_source {k m} {Γ : Context m} (P : Formula (k+3)) (ρ : Fin k → Fin m) (w n f x b q : Fin m)
     (hg : Derives Γ (goodQueries P ρ w n f)) (ha : Derives Γ (advanced P ρ n x b q)) :
     Derives Γ (advancedCode w x b f) := by
-  let K := (successor (Fin.last m) b.castSucc).conj
-    (queried P (fun i => (ρ i).castSucc) n.castSucc x.castSucc (Fin.last m) q.castSucc)
-  let Δ := Context.add K (Context.image Formula.raise Γ)
-  apply Derives.exE (p := K) ha
-  have hK : Derives Δ K := .hyp (Or.inl rfl)
+  obtain_object hK : K := (successor (Fin.last m) b.castSucc).conj
+    (queried P (fun i => (ρ i).castSucc) n.castSucc x.castSucc (Fin.last m) q.castSucc) from ha in Δ : Γ
   have hg1 := of_eq (goodQueries_rename P ρ w n f Fin.castSucc) (under hg K)
   have ht := query_source P (fun i => (ρ i).castSucc) w.castSucc n.castSucc f.castSucc x.castSucc (Fin.last m) q.castSucc hg1 (.conjR hK)
   apply Derives.exI (t := Fin.last m)
@@ -31,11 +28,8 @@ theorem check_child_member {k m} {Γ : Context m} (advance : Bool) (P : Formula 
     (n x b q : Fin m) (hc : Derives Γ (check advance P ρ n x b q)) : Derives Γ (.mem x n) := by
   cases advance
   · exact .conjL hc
-  · let K := (successor (Fin.last m) b.castSucc).conj
-      (queried P (fun i => (ρ i).castSucc) n.castSucc x.castSucc (Fin.last m) q.castSucc)
-    let Δ := Context.add K (Context.image Formula.raise Γ)
-    apply Derives.exE (p := K) hc
-    have hK : Derives Δ K := .hyp (Or.inl rfl)
+  · obtain_object hK : K := (successor (Fin.last m) b.castSucc).conj
+      (queried P (fun i => (ρ i).castSucc) n.castSucc x.castSucc (Fin.last m) q.castSucc) from hc in Δ : Γ
     exact .conjL (.conjR hK)
 
 end PPAC.Migration.Internal.ProjectCompilerSourceQueries

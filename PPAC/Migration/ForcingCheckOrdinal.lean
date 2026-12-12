@@ -29,12 +29,10 @@ def wellorderableFormula : Formula 1 :=
 def wellorderable {n : Nat} (a : Fin n) : Formula n :=
   wellorderableFormula.rename (args1 a)
 
-theorem transF_checkOrdinal (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
+model_theorem transF_checkOrdinal ⟪forcingAtomicLanguageAssignment⟫
     {P top alpha name p : M.Carrier .set}
     (hpre : PreorderOn L lp P)
-    (ht : (Project.FirstOrderSemantics.reduct M).mem top P)
-    (htop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel L lp q top)
+    ⟪forcingGreatestCondition⟫
     (halpha : Ordinal alpha) (hn : Checked top alpha name) :
     TransF L H lp P p name := by
   intro nu _ chi _ q hq _ hnu hchi
@@ -50,12 +48,10 @@ theorem transF_checkOrdinal (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨r2,hr2,hpre.2 r2 r1 r hr2 hr1 hr hr2r1 hr1r,gamma,
     ForcingRawRank.ordinal_transitive halpha beta hbeta gamma hgamma,ng,hng,hchiEq⟩
 
-theorem ordF_checkOrdinal (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
+model_theorem ordF_checkOrdinal ⟪forcingAtomicLanguageAssignment⟫
     {P top alpha name p : M.Carrier .set}
     (hpre : PreorderOn L lp P)
-    (ht : (Project.FirstOrderSemantics.reduct M).mem top P)
-    (htop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel L lp q top)
+    ⟪forcingGreatestCondition⟫
     (halpha : Ordinal alpha) (hn : Checked top alpha name) :
     OrdF L H lp P p name := by
   refine ⟨transF_checkOrdinal hM hpre ht htop halpha hn,?_⟩
@@ -74,9 +70,7 @@ theorem ordF_checkOrdinal (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- Internal name induction forces internal membership well-foundedness for
 every name, before checking transitivity or linearity. -/
-theorem forces_membershipWellFounded (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
-    {P p : M.Carrier .set} (hpre : PreorderOn L lp P)
+family_theorem forces_membershipWellFounded ⟪basicForcePreorder [R => L, params => lp]⟫
     (hchild : ∀ nu, Predicate H lp nu → ∀ chi c, PureKuratowski.PairMember M chi c nu → Predicate H lp chi)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
     (v : Fin n → M.Carrier .set) (a : Fin n) :
@@ -109,11 +103,9 @@ theorem forces_membershipWellFounded (hM : FirstOrder.Theory.Models M nativeZF) 
   exact hmin z hz t htc (hpre.2 t s r2 htc hs hr2 hts hsr2)
     hzy' (ForcingAtomicBasic.mem_mono hM hpre htc hts hzb')
 
-theorem forces_checkOrdinal (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
+family_theorem forces_checkOrdinal ⟪forcingLanguageAssignment [R => L, params => lp]⟫
     {P top alpha p : M.Carrier .set} (hpre : PreorderOn L lp P)
-    (ht : (Project.FirstOrderSemantics.reduct M).mem top P)
-    (htop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel L lp q top)
+    ⟪forcingGreatestCondition⟫
     (hchild : ∀ nu, Predicate H lp nu → ∀ chi c, PureKuratowski.PairMember M chi c nu → Predicate H lp chi)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
     (v : Fin n → M.Carrier .set) (a : Fin n)
@@ -216,9 +208,7 @@ theorem forces_checkOrdinal (hM : FirstOrder.Theory.Models M nativeZF) {k n : Na
     (transF_checkOrdinal hM hpre ht htop halpha hn),
     hlin,forces_membershipWellFounded hM hpre hchild hp v a⟩
 
-theorem forces_wellorderable (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
-    {P p : M.Carrier .set} (hpre : PreorderOn L lp P)
+family_theorem forces_wellorderable ⟪basicForcePreorder [R => L, params => lp]⟫
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
     (v : Fin n → M.Carrier .set) (a : Fin n) :
     Force L H lp v P p (wellorderable a) ↔
@@ -264,23 +254,17 @@ theorem forces_wellorderable (hM : FirstOrder.Theory.Models M nativeZF) {k n : N
   · intro h q hq hqp
     obtain ⟨r,hr,hrq,eta,heta,h1,h2⟩ := h q hq hqp
     refine ⟨r,hr,hrq,eta,heta,(hord eta r hr).mp h1,?_⟩
-    intro s hs hsr
-    obtain ⟨t,ht,hts,J,hJ,h3⟩ := h2 s hs hsr
-    exact ⟨t,ht,hts,J,hJ,(hinj eta J t ht).mp h3⟩
+    exact ForcingAtomicBasic.DenseBelow.map h2 (fun t ht ⟨J,hJ,h3⟩ => ⟨J,hJ,(hinj eta J t ht).mp h3⟩)
   · intro h q hq hqp
     obtain ⟨r,hr,hrq,eta,heta,h1,h2⟩ := h q hq hqp
     refine ⟨r,hr,hrq,eta,heta,(hord eta r hr).mpr h1,?_⟩
-    intro s hs hsr
-    obtain ⟨t,ht,hts,J,hJ,h3⟩ := h2 s hs hsr
-    exact ⟨t,ht,hts,J,hJ,(hinj eta J t ht).mpr h3⟩
+    exact ForcingAtomicBasic.DenseBelow.map h2 (fun t ht ⟨J,hJ,h3⟩ => ⟨J,hJ,(hinj eta J t ht).mpr h3⟩)
 
 /-- Injecting a set into a checked ordinal is enough for the genuine
 wellorderability formula. No ordinal preservation assumption is used. -/
-theorem wellorderable_of_check_injection (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
+model_theorem wellorderable_of_check_injection ⟪forcingAtomicLanguageAssignment⟫
     {P top Y J alpha nalpha p : M.Carrier .set} (hpre : PreorderOn L lp P)
-    (ht : (Project.FirstOrderSemantics.reduct M).mem top P)
-    (htop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel L lp q top)
+    ⟪forcingGreatestCondition⟫
     (hchild : ∀ nu, Predicate H lp nu → ∀ chi c, PureKuratowski.PairMember M chi c nu → Predicate H lp chi)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
     (halpha : Ordinal alpha) (hnalpha : Checked top alpha nalpha)
@@ -295,11 +279,9 @@ theorem wellorderable_of_check_injection (hM : FirstOrder.Theory.Models M native
   exact ⟨s,hs,hpre.1 s hs,J,hdomJ,
     ForcingFormula.mono hM hpre _ _ hp hs (hpre.2 s q p hs hq hp hsq hqp) hinj⟩
 
-theorem no_check_injection_of_not_wellorderable (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
+model_theorem no_check_injection_of_not_wellorderable ⟪forcingAtomicLanguageAssignment⟫
     {P top Y alpha nalpha p : M.Carrier .set} (hpre : PreorderOn L lp P)
-    (ht : (Project.FirstOrderSemantics.reduct M).mem top P)
-    (htop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel L lp q top)
+    ⟪forcingGreatestCondition⟫
     (hchild : ∀ nu, Predicate H lp nu → ∀ chi c, PureKuratowski.PairMember M chi c nu → Predicate H lp chi)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
     (hnot : Force L H lp (args1 Y) P p (wellorderable 0).neg)

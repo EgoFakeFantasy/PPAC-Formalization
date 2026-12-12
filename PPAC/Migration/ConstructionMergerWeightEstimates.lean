@@ -15,18 +15,16 @@ open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
 set_option maxRecDepth 8192
 
-def productBoundsAt {m : Nat} (w R op Id seed q : Fin m) : Project.Formula 1 m :=
+model_formula productBoundsAt {m : Nat} (w R op Id seed q : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (PureKuratowskiProject.code (.bound q.succ.succ) (.bound 1) (.bound seed.succ.succ))
   (.imp (ConstructionProbeGateCap.bounds seed.succ.succ 1) (.imp (ConstructionProbeHomEvaluationSyntax.eval
   w.succ.succ R.succ.succ R.succ.succ R.succ.succ op.succ.succ Id.succ.succ Id.succ.succ q.succ.succ 0) (.conj
   (.existsE (.mem (.bound 0) (.bound 1))) (.conj (Project.Formula.subset (.bound 0) (.bound seed.succ.succ))
   (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 3 1 0)) (Project.Formula.subset
   (.bound 2) (.bound 0))))))))))))
-
-theorem productBoundsAt_freeClosed {m : Nat} (w R op Id seed q : Fin m) :
-    (productBoundsAt w R op Id seed q).FreeClosed := by
-  simp -implicitDefEqProofs [productBoundsAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    PureKuratowskiProject.code,ConstructionProbeGateCap.bounds_freeClosed,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [productBoundsAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      PureKuratowskiProject.code,ConstructionProbeGateCap.bounds_freeClosed,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
 
 model_theorem productBoundsAt_semantics ⟪modelFormulaEnvironment⟫ (w R op Id seed q : Fin m) :
     Project.Formula.satisfies env (productBoundsAt w R op Id seed q) ↔
@@ -42,16 +40,14 @@ model_theorem productBoundsAt_semantics ⟪modelFormulaEnvironment⟫ (w R op Id
     KuratowskiZF.source_edge,ConstructionProbeGateCap.bounds_semantics hM,ConstructionProbeHomEvaluationSyntax.eval_semantics hM]
   rfl
 
-def sumContainsAt {m : Nat} (w R op Id seed q : Fin m) : Project.Formula 1 m :=
+model_formula sumContainsAt {m : Nat} (w R op Id seed q : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (PureKuratowskiProject.code (.bound q.succ.succ) (.bound 1) (.bound seed.succ.succ))
   (.imp (ConstructionProbeHomEvaluationSyntax.eval w.succ.succ R.succ.succ R.succ.succ R.succ.succ op.succ.succ
   Id.succ.succ Id.succ.succ q.succ.succ 0) (.forallE (.forallE (.imp (ProjectSyntax.encode id
   (Source.SetLanguage.edge 3 1 0)) (Project.Formula.subset (.bound 0) (.bound 2)))))))))
-
-theorem sumContainsAt_freeClosed {m : Nat} (w R op Id seed q : Fin m) :
-    (sumContainsAt w R op Id seed q).FreeClosed := by
-  simp -implicitDefEqProofs [sumContainsAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    PureKuratowskiProject.code,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [sumContainsAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      PureKuratowskiProject.code,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
 
 model_theorem sumContainsAt_semantics ⟪modelFormulaEnvironment⟫ (w R op Id seed q : Fin m) :
     Project.Formula.satisfies env (sumContainsAt w R op Id seed q) ↔
@@ -69,9 +65,7 @@ model_theorem product_eval_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero op Id one u top q f y : M.Carrier .set}
     ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u top)
+    ⟪ConstructionMergerFiniteWeights.finiteWeights⟫
     (htop : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p top)
     (hId : ForcingConditionGraphs.IdentityGraph R Id) (hOp : ConstructionCutProduct.Graph hM w Q R op)
     (hcode : PureKuratowski.Code M q f top) (hb : ConstructionProbeGateCap.Bounds top f)
@@ -99,9 +93,7 @@ model_theorem product_eval_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     intro s t q hCons ih
     apply (he q).mpr
     intro f y hcode hb hy
-    obtain ⟨v,hv,a,has,hprod⟩ := ConstructionProbeHomEvaluation.eval_cons_forward hM hw hCons hy
-    have hae := ((hId s a).mp has).2
-    subst a
+    obtain ⟨v,hv,hprod⟩ := ConstructionProbeHomEvaluation.eval_identity_cons hM hw hId hCons hy
     obtain ⟨n,m,pref,g,x,_,_,_,_,_,_,hs,ht,hq,happend⟩ := hCons
     have hfx := PureKuratowski.code_injective hq hcode
     have hbG : ConstructionProbeGateCap.Bounds top g := hfx.1.symm ▸ hb
@@ -145,9 +137,7 @@ model_theorem sum_eval_contains (hM : FirstOrder.Theory.Models M nativeZF)
     intro s t q hCons ih
     apply (he q).mpr
     intro f y hcode hy
-    obtain ⟨v,hv,a,has,hprod⟩ := ConstructionProbeHomEvaluation.eval_cons_forward hM hw hCons hy
-    have hae := ((hId s a).mp has).2
-    subst a
+    obtain ⟨v,hv,hprod⟩ := ConstructionProbeHomEvaluation.eval_identity_cons hM hw hId hCons hy
     obtain ⟨n,m,pref,g,x,_,_,_,_,_,_,hs,ht,hq,happend⟩ := hCons
     have hfx := PureKuratowski.code_injective hq hcode
     have hvb := (he t).mp ih pref v (hfx.2 ▸ ht) hv
@@ -166,9 +156,7 @@ model_theorem coordinate_product_bounds (hM : FirstOrder.Theory.Models M nativeZ
     {w Q n R zero op Id one u top CC z y : M.Carrier .set}
     ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u top)
+    ⟪ConstructionMergerFiniteWeights.finiteWeights⟫
     (htop : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p top)
     (hId : ForcingConditionGraphs.IdentityGraph R Id) (hOp : ConstructionCutProduct.Graph hM w Q R op)
     (hb : ∀ i z c, Product CC i z c → (∃ p, (Project.FirstOrderSemantics.reduct M).mem p c) ∧ Subset c top)
@@ -221,9 +209,7 @@ model_theorem copiesCost_estimates (hM : FirstOrder.Theory.Models M nativeZF)
     ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u top)
+    ⟪ConstructionMergerFiniteWeights.finiteWeights⟫
     (htop : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p top)
     (hId : ForcingConditionGraphs.IdentityGraph R Id) (hOp : ConstructionCutProduct.Graph hM w Q R op)
     (hJ : Representatives n L J) (hCC : MapsTo J R CC)
@@ -260,9 +246,7 @@ model_theorem copies_estimates (hM : FirstOrder.Theory.Models M nativeZF)
     ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u top)
+    ⟪ConstructionMergerFiniteWeights.finiteWeights⟫
     (hId : ForcingConditionGraphs.IdentityGraph R Id)
     (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
     (hMul : ConstructionCutProduct.Graph hM w Q R mulCut)

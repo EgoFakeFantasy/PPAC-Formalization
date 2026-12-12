@@ -1,3 +1,4 @@
+import PPAC.Migration.ProofTransport
 import PPAC.Migration.ForcingSeparation
 import PPAC.Migration.SchemaBodyReification
 import PPAC.Migration.ConstructibleSource
@@ -161,8 +162,7 @@ theorem with_quantified_filter {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   intro l₁ Γ₁ s inner hZ₂ move innerW atInner
   let ρ := s ∘ r
   change Derives Γ₁ (SyntaxLogicalSyntax.singleCode 10 (ρ w) (s body) inner) at atInner
-  have pass {F : Formula m} (hF : Derives Γ F) : Derives Γ₁ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry hF))
+  have pass : ProofTransport.Along Γ Γ₁ ρ := ProofTransport.compose r s @carry @move
   have hw₂ := of_eq (omega_rename _ ρ) (pass hw)
   have innerTyped := Derives.impE (.conjR (FormulaCodeKnownLogical.quantified_iff hZ₂ false (ρ w)
     (ρ A) (ρ z) (s body) inner (ρ B) hw₂ atInner (of_eq (successor_rename _ _ ρ) (pass hB))))
@@ -172,8 +172,7 @@ theorem with_quantified_filter {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   intro l₂ Γ₂ t filter hZ₃ next filterW atFilter
   let e := t ∘ ρ
   change Derives Γ₂ (SyntaxLogicalSyntax.singleCode 10 (e w) (t inner) filter) at atFilter
-  have lift {F : Formula m} (hF : Derives Γ F) : Derives Γ₂ (F.rename e) :=
-    of_eq (rename_comp F ρ t) (next (pass hF))
+  have lift : ProofTransport.Along Γ Γ₂ e := ProofTransport.compose ρ t @pass @next
   have hw₃ := of_eq (omega_rename _ e) (lift hw)
   have filterTyped := Derives.impE (.conjR (FormulaCodeKnownLogical.quantified_iff hZ₃ false (e w)
     (e a) (e z) (t inner) filter (e A) hw₃ atFilter (of_eq (successor_rename _ _ e) (lift hA))))
@@ -209,8 +208,7 @@ theorem with_collected_filter {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (of_eq (successor_rename _ _ r) (carry ha)) typed (out.rename r) ?_
   intro l₁ Γ₁ s scopes hZ₂ move proof
   let e := s ∘ r
-  have pass {F : Formula m} (hF : Derives Γ F) : Derives Γ₁ (F.rename e) :=
-    of_eq (rename_comp F r s) (move (carry hF))
+  have pass : ProofTransport.Along Γ Γ₁ e := ProofTransport.compose r s @carry @move
   exact of_eq (rename_comp out r s).symm
     (use e (s body) (s inner) (s filter) scopes hZ₂ pass
       (of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ s) (move atBody))
@@ -404,8 +402,7 @@ private theorem with_bound_images {m : Nat} {Γ : Context m} (hZ : ZFContext.Evi
     (IndexTermImageCodeExistence.exists_code hZ₁ true _ _ _ _ _ hw₁ hi) (out.rename s) ?_
   intro l₁ Γ₁ t T hZ₂ move image
   let ρ := t ∘ s
-  have pass {F : Formula m} (hF : Derives Γ F) : Derives Γ₁ (F.rename ρ) :=
-    of_eq (rename_comp F s t) (move (carry hF))
+  have pass : ProofTransport.Along Γ Γ₁ ρ := ProofTransport.compose s t @carry @move
   have encoded := of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ t) (move code)
   exact of_eq (rename_comp out s t).symm (use ρ (T 0) hZ₂ pass
     (IndexTermImageCodeTyping.term_list true _ _ _ _ _ _ image)
@@ -442,8 +439,7 @@ theorem with_relocated_matrix {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidenc
   refine with_bound_images hZ₁ (r w) (r b) (r B) (r z) (v 0) hw₁ hz₁ map (out.rename r) ?_
   intro l₁ Γ₁ s left hZ₂ move leftImage leftGraph
   let ρ := s ∘ r
-  have pass {F : Formula m} (hF : Derives Γ F) : Derives Γ₁ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry hF))
+  have pass : ProofTransport.Along Γ Γ₁ ρ := ProofTransport.compose r s @carry @move
   have hw₂ := of_eq (omega_rename _ ρ) (pass hw)
   refine of_eq (rename_comp out r s).symm ?_
   refine with_free_map hZ₂ (ρ w) (ρ a) (ρ f) (ρ B) (ρ selected) (ρ condition) hw₂
@@ -451,16 +447,14 @@ theorem with_relocated_matrix {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidenc
     (pass hc) (out.rename ρ) ?_
   intro l₂ Γ₂ t free hZ₃ step freeMap freeLaw
   let e := t ∘ ρ
-  have lift {F : Formula m} (hF : Derives Γ F) : Derives Γ₂ (F.rename e) :=
-    of_eq (rename_comp F ρ t) (step (pass hF))
+  have lift : ProofTransport.Along Γ Γ₂ e := ProofTransport.compose ρ t @pass @step
   have hw₃ := of_eq (omega_rename _ e) (lift hw)
   refine of_eq (rename_comp out ρ t).symm ?_
   refine with_bound_images hZ₃ (e w) (e f) (e B) (e z) free hw₃
     (of_eq (empty_rename _ e) (lift hz)) freeMap (out.rename e) ?_
   intro l₃ Γ₃ u right hZ₄ next rightImage rightGraph
   let τ := u ∘ e
-  have up {F : Formula m} (hF : Derives Γ F) : Derives Γ₃ (F.rename τ) :=
-    of_eq (rename_comp F e u) (next (lift hF))
+  have up : ProofTransport.Along Γ Γ₃ τ := ProofTransport.compose e u @lift @next
   have hw₄ := of_eq (omega_rename _ τ) (up hw)
   have leftImage₄ : Derives Γ₃ (SyntaxMixedImageCodeSyntax.termList (τ w) (τ b) (τ B) (τ z) (u (t left))) :=
     of_eq (by rw [rename_comp, SyntaxMixedImageCodeSyntax.termList_rename]; rfl) (next (step leftImage))
@@ -473,8 +467,7 @@ theorem with_relocated_matrix {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidenc
     hm (out.rename τ) ?_
   intro l₄ Γ₄ k result hZ₅ finish placed
   let μ := k ∘ τ
-  have done {F : Formula m} (hF : Derives Γ F) : Derives Γ₄ (F.rename μ) :=
-    of_eq (rename_comp F τ k) (finish (up hF))
+  have done : ProofTransport.Along Γ Γ₄ μ := ProofTransport.compose τ k @up @finish
   exact of_eq (rename_comp out τ k).symm
     (use μ (k (u (t (s (v 0))))) (k (u free)) (k (u (t left))) (k right) (result 0) hZ₅ done
       (of_eq (by simp only [SyntaxIdentityMapSyntax.graph_rename]; rfl)
@@ -555,8 +548,7 @@ theorem with_guard {k m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (of_eq (NaturalAdditionSyntax.sum_rename _ _ _ _ r) (carry hB)) (carry hc) (.conjR quote) (out.rename r) ?_
   intro l₁ Γ₁ s identity free left right guard hZ₂ move idGraph freeLaw leftAt rightAt sub typed
   let ρ := s ∘ r
-  have pass {F : Formula m} (hF : Derives Γ F) : Derives Γ₁ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry hF))
+  have pass : ProofTransport.Along Γ Γ₁ ρ := ProofTransport.compose r s @carry @move
   exact of_eq (rename_comp out r s).symm
     (use ρ (s (v 0)) identity free left right guard hZ₂ pass
       (of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (move (.conjL quote))) idGraph
@@ -640,8 +632,7 @@ theorem with_filter_scopes {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence �
   refine with_successors hZ₁ (r w) (n 0) hw₁ (.conjL num) (out.rename r) ?_
   intro l₁ Γ₁ s numeric hZ₂ move nums
   let ρ := s ∘ r
-  have pass {F : Formula m} (hF : Derives Γ F) : Derives Γ₁ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry hF))
+  have pass : ProofTransport.Along Γ Γ₁ ρ := ProofTransport.compose r s @carry @move
   have hw₂ := of_eq (omega_rename _ ρ) (pass hw)
   have he := ZFArithmetic.add_exists hZ₂ (ρ w) (ρ a) (s (n 0)) hw₂ (pass ha) (move (.conjL num))
   refine of_eq (rename_comp out r s).symm ?_
@@ -649,8 +640,7 @@ theorem with_filter_scopes {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence �
       (NaturalAdditionSyntax.sum (t (ρ w)) (t (ρ a)) (t (s (n 0))) (v 0))) he (out.rename ρ) ?_
   intro l₂ Γ₂ t count hZ₃ step added
   let e := t ∘ ρ
-  have lift {F : Formula m} (hF : Derives Γ F) : Derives Γ₂ (F.rename e) :=
-    of_eq (rename_comp F ρ t) (step (pass hF))
+  have lift : ProofTransport.Along Γ Γ₂ e := ProofTransport.compose ρ t @pass @step
   have hw₃ := of_eq (omega_rename _ e) (lift hw)
   refine of_eq (rename_comp out ρ t).symm ?_
   refine with_successors hZ₃ (e w) (count 0) hw₃ (.conjL added) (out.rename e) ?_
@@ -658,8 +648,7 @@ theorem with_filter_scopes {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence �
   let τ := u ∘ e
   let x := u (t (s (n 0)))
   let d : Fin 4 → Fin l₃ := (u ∘ t) ∘ numeric
-  have up {F : Formula m} (hF : Derives Γ F) : Derives Γ₃ (F.rename τ) :=
-    of_eq (rename_comp F e u) (next (lift hF))
+  have up : ProofTransport.Along Γ Γ₃ τ := ProofTransport.compose e u @lift @next
   have hw₄ := of_eq (omega_rename _ τ) (up hw)
   have ha₄ := up ha
   have xW : Derives Γ₃ (.mem x (τ w)) := next (step (move (.conjL num)))
@@ -698,11 +687,7 @@ theorem with_filter_scopes {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence �
 /-- The original object judgments tying a relocated formula to its actual
 index graphs, term lists and input code. -/
 structure Relocated {m : Nat} (Γ : Context m) (w z b a f B selected condition input : Fin m) where
-  identity : Fin m
-  free : Fin m
-  left : Fin m
-  right : Fin m
-  code : Fin m
+  (identity free left right code : Fin m)
   identityGraph : Derives Γ (SyntaxIdentityMapSyntax.graph b identity)
   freeLaw : Derives Γ (RelationGraphSyntax.edgeLaw freeMatrix (freeInputs w a selected condition) f free)
   leftAt : Derives Γ (IndexTermImageCodeSyntax.atGraph true w identity left b B z)
@@ -855,9 +840,7 @@ theorem projected_term_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let e := s ∘ r
   have pass {F : Formula m} (h : Derives Γ F) := of_eq (rename_comp F r s) (up (move h))
   have q := of_eq (SyntaxCodedMixedTermSyntax.substituted_rename _ _ _ _ _ _ _ _ _ e) (pass query)
-  have lists := Derives.conjL (SyntaxCodedMixedTermTyping.input_of_substituted _ _ _ _ _ _ _ _ _ q)
-  have atJ := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field zf₁ true (e w) (e T) (e S)
-    (e B) (e F) (e z) (e b) (e y) (e v) (j 0) (of_eq (omega_rename _ e) (pass hw)) lists (.conjL (.conjR result)))) q
+  have atJ := SyntaxCodedMixedTermFields.field_of_substituted zf₁ true (of_eq (omega_rename _ e) (pass hw)) (.conjL (.conjR result)) q
   exact of_eq ((rename_comp out r s).trans (StructuralListFieldSyntax.field_rename _ _ _ _ e)).symm
     (projected_field zf₁ (e w) (e a) (e B) (e z) (e b) (e index) (e T) (e direct) (e top) (e assigned)
       (e graph) (e i) (j 0) (e v) (of_eq (projectedColumn_rename _ _ _ _ _ _ _ _ _ _ _ e) (pass column))
@@ -866,10 +849,7 @@ theorem projected_term_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 /-- Two such columns, one for each kind of source variable, describe the
 direct assignment at a RowFilter matrix. -/
 structure Column {m} (Γ : Context m) (w a B z b index T : Fin m) where
-  direct : Fin m
-  top : Fin m
-  assigned : Fin m
-  graph : Fin m
+  (direct top assigned graph : Fin m)
   data : Derives Γ (projectedColumn w a B z b index T direct top assigned graph)
 
 def Column.map {m l} {Γ : Context m} {Δ : Context l} {w a B z b index T : Fin m}
@@ -893,13 +873,11 @@ theorem Column.field_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have atEdge := of_eq (GraphSyntax.edge_rename _ _ _ r) (move edge)
   have proj := projected_field zf _ _ _ _ _ _ _ _ _ _ _ _ _ _ data atEdge (.conjR actual)
   simp only [out, Formula.rename, StructuralListFieldSyntax.field_rename]
-  apply Derives.conjI
-  · apply Derives.impI
-    have eqv := StructuralListFieldValues.unique (ZFContext.add zf _) (r w) (r col.direct) (r i) (v 0) (r q)
+  apply Derives.conjImpI
+  · have eqv := StructuralListFieldValues.unique (ZFContext.add zf _) (r w) (r col.direct) (r i) (v 0) (r q)
       (add (of_eq (omega_rename _ r) (move hw)) _) (add (move hi) _) (add proj _) (.hyp (Or.inl rfl))
     exact StructuralListFieldSyntax.output_subst _ _ _ _ _ eqv (add (.conjR actual) _)
-  · apply Derives.impI
-    exact projected_field (ZFContext.add zf _) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (add data _) (add atEdge _) (.hyp (Or.inl rfl))
+  · exact projected_field (ZFContext.add zf _) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (add data _) (add atEdge _) (.hyp (Or.inl rfl))
 
 theorem relocation_index_map {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a B z index L : Fin m)
     (row : Derives Γ (IndexTermImageCodeSyntax.atGraph true w index L a B z)) :
@@ -978,12 +956,8 @@ private theorem term_outputs_at_fields {m} {Γ : Context m} (hZ : ZFContext.Evid
     have f₀ := of_eq (SyntaxCodedMixedTermSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r) (pass first)
     have f₁ := of_eq (SyntaxCodedMixedTermSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r) (pass second)
     have f₂ := of_eq (SyntaxCodedMixedTermSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r) (pass direct)
-    have lists {R U A F C D u t : Fin l} (s : Derives Δ (SyntaxCodedMixedTermSyntax.substituted
-        (r w) R U A F C D u t)) := Derives.conjL (SyntaxCodedMixedTermTyping.input_of_substituted _ _ _ _ _ _ _ _ _ s)
-    have at₀ := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field zf tag _ _ _ _ _ _ _ _ _ _ omega'
-      (lists f₀) (.conjR code))) f₀
-    have at₂ := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field zf tag _ _ _ _ _ _ _ _ _ _ omega'
-      (lists f₂) (.conjR code))) f₂
+    have at₀ := SyntaxCodedMixedTermFields.field_of_substituted zf tag omega' (.conjR code) f₀
+    have at₂ := SyntaxCodedMixedTermFields.field_of_substituted zf tag omega' (.conjR code) f₂
     have hi := SyntaxVariableDecode.index_natural tag (r w) (i 0) (r x) (.conjR code)
     exact StructuralListFieldValues.unique zf _ _ _ _ _ omega' hi (field r tag (i 0) zf pass at₀ f₁) (.conjR at₂)
   exact .disjE (.conjR typed) (variableCase true) (variableCase false)
@@ -1031,27 +1005,18 @@ theorem schema_term_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have value := Derives.impE (.conjL (IndexTermImageCodeFields.at_edge zf false (r w) (r I) (r R) (r f)
       (r A) (r f) (r freeGraph) i i (r y) (of_eq (IndexTermImageCodeSyntax.converted_rename _ _ _ _ _ _ _ r)
         (pass (.conjR env))) fMap edge)) at₀
-    have lists := Derives.conjL (SyntaxCodedMixedTermTyping.input_of_substituted _ _ _ _ _ _ _ _ _ query)
-    exact .conjR (.impE (.conjL (SyntaxCodedMixedTermFields.at_field zf false (r w) (r T) (r S) (r A)
-      (r f) (r z) (r b) (r y) (r v) i omega' lists value)) query)
+    exact .conjR (SyntaxCodedMixedTermFields.field_of_substituted zf false (R := r T) omega' value query)
   · exact projected_term_field zf _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ omega'
       (of_eq (IndexTermImageCodeSyntax.atGraph_rename _ _ _ _ _ _ _ r) (pass leftAt)) (bound.map r pass).data at₀ query
 
 /-- Object proof data for the exact Separation predicate at the actual
 forced matrix. The final certificate checks a ground ZF axiom. -/
 structure Filter {m : Nat} (Γ : Context m) (R : Formula 42) (w z a f j forced : Fin m) where
-  condition : Fin m
-  guardBound : Fin m
-  count : Fin m
-  outerScope : Fin m
-  innerScope : Fin m
-  matrixScope : Fin m
+  (condition guardBound count outerScope innerScope matrixScope : Fin m)
   rawGuard : Fin m
   guard : Relocated Γ w z guardBound a f matrixScope f condition rawGuard
   matrix : Relocated Γ w z a a f matrixScope j condition forced
-  conjunction : Fin m
-  quantified : Fin m
-  predicate : Fin m
+  (conjunction quantified predicate : Fin m)
   scopes : Fin 4 → Fin m
   guardQuotation : Derives Γ (PureQuotationSyntax.formula (guardQuote R) w rawGuard)
   atCondition : Derives Γ (SyntaxNumeralSyntax.numeral 1 condition)
@@ -1127,10 +1092,8 @@ theorem with_filter_from_matrix {m : Nat} {Γ : Context m} (hZ : ZFContext.Evide
   refine with_filter_scopes hZ₁ (r w) (r a) (r f) hw₁ (carry aW) hf₁ (out.rename r) ?_
   intro l₁ Γ₁ s length outer inner B hZ₂ move lenW outerSucc innerSucc matrixSucc width
   let ρ := s ∘ r
-  have pass {F : Formula m} (hF : Derives Γ F) : Derives Γ₁ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry hF))
-  have hw₂ := of_eq (omega_rename _ ρ) (pass hw)
-  have hz₂ := of_eq (empty_rename _ ρ) (pass hz)
+  have pass : ProofTransport.Along Γ Γ₁ ρ := ProofTransport.compose r s @carry @move
+  move_facts pass with [hw => hw₂ : omega_rename, hz => hz₂ : empty_rename]
   have BW := ZFArithmetic.add_range hZ₂ (ρ w) (ρ a) (ρ f) B hw₂ (pass aW) width
   have aLe := NaturalAdditionBounds.lower_bound (ZFContext.arithmetic hZ₂) (ρ w) (ρ a) (ρ f) B
     (ZFContext.recAdd hZ₂) (ZFContext.separation hZ₂ NaturalAdditionBounds.matrix) hw₂ (pass aW) (pass fW) width
@@ -1143,8 +1106,7 @@ theorem with_filter_from_matrix {m : Nat} {Γ : Context m} (hZ : ZFContext.Evide
     (out.rename ρ) ?_
   intro l₂ Γ₂ t rawGuard idg fg lg rg guard hZ₃ step quoted gid gfree gleft gright gsub gtyped
   let e := t ∘ ρ
-  have lift {F : Formula m} (hF : Derives Γ F) : Derives Γ₂ (F.rename e) :=
-    of_eq (rename_comp F ρ t) (step (pass hF))
+  have lift : ProofTransport.Along Γ Γ₂ e := ProofTransport.compose ρ t @pass @step
   have g : Relocated Γ₂ (e w) (e z) (t (s three)) (e a) (e f) (t B) (e f) (t (s one)) rawGuard :=
     ⟨idg, fg, lg, rg, guard, gid, of_eq
       (congrArg (fun ι => RelationGraphSyntax.edgeLaw freeMatrix ι (e f) fg)
@@ -1157,8 +1119,7 @@ theorem with_filter_from_matrix {m : Nat} {Γ : Context m} (hZ : ZFContext.Evide
     (of_eq (formulaCode_rename _ _ _ _ e) (lift typed)) (out.rename e) ?_
   intro l₃ Γ₃ u idm fm lm rm matrix hZ₄ next mid mfree mleft mright msub mtyped
   let τ := u ∘ e
-  have up {F : Formula m} (hF : Derives Γ F) : Derives Γ₃ (F.rename τ) :=
-    of_eq (rename_comp F e u) (next (lift hF))
+  have up : ProofTransport.Along Γ Γ₃ τ := ProofTransport.compose e u @lift @next
   have gd := g.map u next
   have md : Relocated Γ₃ (τ w) (τ z) (τ a) (τ a) (τ f) (u (t B)) (τ j) (u (t (s one))) (τ forced) :=
     ⟨idm, fm, lm, rm, matrix, mid, of_eq
@@ -1174,8 +1135,7 @@ theorem with_filter_from_matrix {m : Nat} {Γ : Context m} (hZ : ZFContext.Evide
     gd.typed md.typed (out.rename τ) ?_
   intro l₄ Γ₄ d body quantified predicate checked hZ₅ finish both exChild exCondition predicateType cert
   let μ := d ∘ τ
-  have done {F : Formula m} (hF : Derives Γ F) : Derives Γ₄ (F.rename μ) :=
-    of_eq (rename_comp F τ d) (finish (up hF))
+  have done : ProofTransport.Along Γ Γ₄ μ := ProofTransport.compose τ d @up @finish
   have liftNum {k : Nat} (n : Fin l) (h : Derives Δ (SyntaxNumeralSyntax.numeral k n)) :
       Derives Γ₄ (SyntaxNumeralSyntax.numeral k (d (u (t (s n))))) :=
     of_eq (by simp only [SyntaxNumeralSyntax.numeral_rename]) (finish (next (step (move h))))

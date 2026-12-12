@@ -11,8 +11,7 @@ theorem from_pair {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (ho : Derives Γ (OriginalFormulaApplicationSyntax.application w zero args q))
     (hp : Derives Γ (ArgumentPairProgramSyntax.returned w R S c d x y args)) :
     Derives Γ (MemberProgramSyntax.returned w R S c d s x y q) := by
-  obtain_objects 2, B := ArgumentPairProgramSyntax.body w R S c d x y args from hp in Δ : Γ
-  have hZ1 := HornBinderRules.zf_body 2 hZ B
+  with_zf hZ as hZ1 : obtain_objects 2, B := ArgumentPairProgramSyntax.body w R S c d x y args from hp in Δ : Γ
   have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename (old 2)) := HornBinderRules.under_body 2 h B
   move_facts lift with [hw => hw1, hs => hs1 : SyntaxAtomSyntax.zeroScalar_rename,
     hz => hz1 : SyntaxNumeralSyntax.numeral_rename, ho => ho1 : OriginalFormulaApplicationSyntax.application_rename]

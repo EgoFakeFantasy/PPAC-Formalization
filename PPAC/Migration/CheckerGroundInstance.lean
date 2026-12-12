@@ -9,12 +9,7 @@ open SyntaxRenameQuerySyntax (of_eq)
 /-- Slots for one ground parameter list and for the native predicate before
 the original schema compiler moves its bound variables. -/
 structure Input (m : Nat) where
-  w : Fin m
-  z : Fin m
-  b : Fin m
-  count : Fin m
-  predicate : Fin m
-  D : Fin m
+  (w z b count predicate D : Fin m)
   nil : Fin m
   scopes : Fin 4 → Fin m
 
@@ -30,8 +25,7 @@ def fields {m} (a : Input m) (x : Fin 6 → Fin m) : Formula m :=
   (SyntaxMixedFormulaJudgmentSyntax.substituted a.w a.D a.nil a.count a.z a.z a.b (x 4) (x 5)).conj
   (InternalProofConjunction.proved (OriginalAxiomCodeTest.test false) a.w a.z a.b (x 5))
 
-private theorem fields_rename {m l} (a : Input m) (x : Fin 6 → Fin m) (r : Fin m → Fin l) :
-    (fields a x).rename r = fields (a.map r) (r ∘ x) := by
+derive_rename private fields {m l} (a : Input m) (x : Fin 6 → Fin m) (r : Fin m → Fin l) reindex [a := a.map r, x := r ∘ x] by
   simp only [fields,Input.map,Formula.rename,ProjectCompilerCodeSyntax.compiled_rename,
     SchemaAxiomCompilation.compiledMatrix_rename,HornExprSyntax.graph_rename,
     SyntaxUnaryIterationSyntax.forallClosure_rename,

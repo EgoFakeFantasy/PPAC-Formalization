@@ -108,35 +108,9 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     simp only [schema,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
       Project.Term.eval_bound,KuratowskiZF.code_correct hM,value_semantics hM]
     rfl
-  obtain ⟨T,hT,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := J) (target := R) (by
-      intro p hpJ
-      obtain ⟨i,z,_,_,hcode⟩ := (hJ p).mp hpJ
-      obtain ⟨c,hc⟩ := value_total hC hp hG (default := default) (i := i) (z := z)
-      exact ⟨c,(he p c).mpr ⟨i,z,hcode,hc⟩⟩) (by
-      intro p _ c d hc hd
-      obtain ⟨i,z,hcode,hv⟩ := (he p c).mp hc
-      obtain ⟨i',z',hcode',hv'⟩ := (he p d).mp hd
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-      exact value_unique hC hp hEq hG hv hv') (by
-      intro p c _ hc
-      obtain ⟨i,z,_,hv⟩ := (he p c).mp hc
-      exact value_range hG hDefault hv)
-  have hMap : MapsTo J R T := (ForcingSupportSize.native_mapsTo hM J R T).mpr hT
-  refine ⟨T,hMap,?_⟩
-  intro i z c
-  constructor
-  · rintro ⟨p,hcode,hpc⟩
-    have hDom := (hJ p).mp (ForcingConditionGraphs.function_input hMap.1 hpc)
-    obtain ⟨i',z',hi,hz,hcode'⟩ := hDom
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-    obtain ⟨_,hDenote⟩ := (hgraph p c).mp hpc
-    obtain ⟨i',z',hcode',hv⟩ := (he p c).mp hDenote
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-    exact ⟨hi,hz,hv⟩
-  · rintro ⟨hi,hz,hv⟩
-    obtain ⟨p,hcode⟩ := KuratowskiZF.exists_code hM i z
-    exact ⟨p,hcode,(hgraph p c).mpr ⟨(hJ p).mpr ⟨i,z,hi,hz,hcode⟩,(he p c).mpr ⟨i,z,hcode,hv⟩⟩⟩
+  exact DefinableOperation.bounded_binary_graph hM schema env he hJ (fun i z _ _ => by
+    obtain ⟨c,hc⟩ := value_total hC hp hG (default := default) (i := i) (z := z)
+    exact ⟨c,value_range hG hDefault hc,hc⟩) (fun _ _ _ _ _ _ hc hd => value_unique hC hp hEq hG hc hd)
 
 theorem graph_copy_iff {n D mul P C L projection G default T i x z c : M.Carrier .set}
     (hC : Representatives n D C) (hp : MapsTo C L projection) (hEq : EqualityLaw n D mul P projection)

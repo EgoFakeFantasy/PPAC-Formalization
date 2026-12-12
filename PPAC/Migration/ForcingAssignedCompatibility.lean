@@ -42,8 +42,7 @@ theorem projection_at_arrow (hM : FirstOrder.Theory.Models M nativeZF)
     fun hz => ForcingOrbitQuotient.orbit_trans hM hm hJ hq (ForcingOrbitQuotient.orbit_symm hM hq hOrbit) hz⟩)
 
 /-- LocalName.restrict keeps the literal name; range and stabilizer use existing constructors. -/
-theorem entry_at_arrow (hM : FirstOrder.Theory.Models M nativeZF)
-    {v : Fin 7 → M.Carrier .set} {I G F bound mul q source target n tau : M.Carrier .set}
+model_theorem entry_at_arrow ⟪sevenPlaceModelAssignment⟫ {I G F bound mul q source target n tau : M.Carrier .set}
     (hArrow : ConstructionComponentCofinal.EncodedArrow (v 0) I mul q source target n)
     (hEntry : ForcingTailCodes.Entry v G F bound target tau) :
     ForcingTailCodes.Entry v G F bound source tau := by
@@ -60,42 +59,41 @@ theorem entry_at_arrow (hM : FirstOrder.Theory.Models M nativeZF)
     exact (hB z).mpr ⟨y,hy,hyz⟩
   exact ⟨r,i,U,B,K,hSource,hB,hK,hLocal.1,ForcingSupportedNames.supported_mono hFix hK hAB hLocal.2⟩
 
-model_theorem compatible_one ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond : Fin k) (families : Fin 16 → Fin k)
-    (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
-    (hResult : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env root) (env chain) (env K) (env zero) (env germGroup) (env quotient) (env projection) (env reps) (env nonidentity) (env detectorDomain) (env detector) (env detectorSites) (env high) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrier) (env patternOrder) (env selectorDomain) (env selector))
+model_hypotheses ForcingAssignedCompatibility.compatibleAssignments :=
+  (hFields : Fields env families (env a) (env root) (env chain) (env codes) (env order) (env ranks) (env selection) (env rankBound) (env labelSet) (env tab) (env r) (env germGroup) (env quotient) (env nonidentity) (env high) (env detector) (env patternOrder))
+  (he : (Project.FirstOrderSemantics.reduct M).mem (env f) (env (rho 3)))
+  (hde : ForcingPowerName.Subset (env d) (env f))
+  (hIndex : PureKuratowski.PairMember M (env vertex) (env a) (env pr))
+  (h : Assigned hM env rho I G F mul q bound labels E w top K B zero Q families (env d) (env vertex) (env label) (env tau))
+  (hArrows : ForcingEligibleMapFamily.Arrows (env (rho 0)) (env mul) (env diagrams) (env arrows))
+  (hMaps : MapsTo (env arrows) (env mapImage) (env maps))
+  (hMapFamily : ForcingLabelSystem.Maps (env objects) (env arrows) (env maps))
+  (hVertexFiber : VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) (env vertex) (env vertexLabels))
+  (hTargetObjects : PureKuratowski.PairMember M (env commonRoot) (env commonObjects) (env objects))
+  (hTarget : ForcingLabelVertices.LabelVertex (env (rho 0)) (env I) (env mul) (env q) (env objects) (env maps) (env commonRoot) (env commonIndex) (env label) (env targetOne))
+  (hOldCode : ConstructionComponentCarrier.Code (env vertex) (env oldRoot) (env oldIndex) (env oldIdeal))
+  (hOldVertex : ConstructionComponentVertices.Vertex (env (rho 0)) (env I) (env mul) (env q) (env oldRoot) (env oldIndex) (env oldIdeal))
+  (hExtension : ForcingDiagramOrder.Le (env (rho 0)) (env mul) (env commonRoot) (env oldRoot))
+  (hChainSecond : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env rootSecond) (env vertices) (env chainSecond))
+  (hRootSecond : ConstructionComponentCarrier.Code (env rootSecond) (env rSecond) (env rootIndexSecond) (env rootUSecond))
+  (hResultSecond : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env rootSecond) (env chainSecond) (env K) (env zero) (env germGroupSecond) (env quotientSecond) (env projectionSecond) (env repsSecond) (env nonidentitySecond) (env detectorDomainSecond) (env detectorSecond) (env detectorSitesSecond) (env highSecond) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrierSecond) (env patternOrderSecond) (env selectorDomainSecond) (env selectorSecond))
+  (hdeSecond : ForcingPowerName.Subset (env e) (env f))
+  (hIndexSecond : PureKuratowski.PairMember M (env vertexSecond) (env aSecond) (env pr))
+  (hFieldsSecond : Fields env families (env aSecond) (env rootSecond) (env chainSecond) (env codesSecond) (env orderSecond) (env ranksSecond) (env selectionSecond) (env rankBoundSecond) (env labelSetSecond) (env tabSecond) (env rSecond) (env germGroupSecond) (env quotientSecond) (env nonidentitySecond) (env highSecond) (env detectorSecond) (env patternOrderSecond))
+
+family_theorem compatible_one ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond : Fin k) (families : Fin 16 → Fin k)
+    ⟪ordinalSelectorResult⟫
     ⟪diagramActionAndFilter⟫
     ⟪omegaAndHartogsCardinal⟫
     ⟪smallDiagramAndOmega⟫
     ⟪mergersAndRows⟫
     ⟪boundedLabels⟫
     ⟪supportedChainSelector⟫
-    (hRanks : ForcingOrdinalRanks.Ranks (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation rho I G F mul q bound labels E root w chain codes order) id (rho 0) I (rho 2) w) env (env codes) (env order) (env (rho 6)) (env ranks))
-    (hTable : ForcingOrdinalTable.Table hM (env labelSet) (env rankBound) (env tab))
-    (hCode : ConstructionComponentCarrier.Code (env targetOne) (env commonRoot) (env commonIndex) (env commonIdeal))
-    (hSigmaName : ForcingNames.IsName (env (rho 6)) (env sigma))
+    ⟪assignedEqualityTables [vertex => targetOne, localRoot => commonRoot, index => commonIndex, U => commonIdeal]⟫
     ⟪orbitRepresentatives⟫
     (hFunctions : Functions env families (env Q))
     (hGerms : Germs (env (rho 0)) (env I) (env mul) (env q) (env (families 0)) (env (families 10)))
-    (hFields : Fields env families (env a) (env root) (env chain) (env codes) (env order) (env ranks) (env selection) (env rankBound) (env labelSet) (env tab) (env r) (env germGroup) (env quotient) (env nonidentity) (env high) (env detector) (env patternOrder))
-    (he : (Project.FirstOrderSemantics.reduct M).mem (env f) (env (rho 3)))
-    (hde : ForcingPowerName.Subset (env d) (env f))
-    (hIndex : PureKuratowski.PairMember M (env vertex) (env a) (env pr))
-    (h : Assigned hM env rho I G F mul q bound labels E w top K B zero Q families (env d) (env vertex) (env label) (env tau))
-    (hArrows : ForcingEligibleMapFamily.Arrows (env (rho 0)) (env mul) (env diagrams) (env arrows))
-    (hMaps : MapsTo (env arrows) (env mapImage) (env maps))
-    (hMapFamily : ForcingLabelSystem.Maps (env objects) (env arrows) (env maps))
-    (hVertexFiber : VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) (env vertex) (env vertexLabels))
-    (hTargetObjects : PureKuratowski.PairMember M (env commonRoot) (env commonObjects) (env objects))
-    (hTarget : ForcingLabelVertices.LabelVertex (env (rho 0)) (env I) (env mul) (env q) (env objects) (env maps) (env commonRoot) (env commonIndex) (env label) (env targetOne))
-    (hOldCode : ConstructionComponentCarrier.Code (env vertex) (env oldRoot) (env oldIndex) (env oldIdeal))
-    (hOldVertex : ConstructionComponentVertices.Vertex (env (rho 0)) (env I) (env mul) (env q) (env oldRoot) (env oldIndex) (env oldIdeal))
-    (hExtension : ForcingDiagramOrder.Le (env (rho 0)) (env mul) (env commonRoot) (env oldRoot))
-    (hChainSecond : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env rootSecond) (env vertices) (env chainSecond))
-    (hRootSecond : ConstructionComponentCarrier.Code (env rootSecond) (env rSecond) (env rootIndexSecond) (env rootUSecond))
-    (hResultSecond : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env rootSecond) (env chainSecond) (env K) (env zero) (env germGroupSecond) (env quotientSecond) (env projectionSecond) (env repsSecond) (env nonidentitySecond) (env detectorDomainSecond) (env detectorSecond) (env detectorSitesSecond) (env highSecond) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrierSecond) (env patternOrderSecond) (env selectorDomainSecond) (env selectorSecond))
-    (hdeSecond : ForcingPowerName.Subset (env e) (env f))
-    (hIndexSecond : PureKuratowski.PairMember M (env vertexSecond) (env aSecond) (env pr))
-    (hFieldsSecond : Fields env families (env aSecond) (env rootSecond) (env chainSecond) (env codesSecond) (env orderSecond) (env ranksSecond) (env selectionSecond) (env rankBoundSecond) (env labelSetSecond) (env tabSecond) (env rSecond) (env germGroupSecond) (env quotientSecond) (env nonidentitySecond) (env highSecond) (env detectorSecond) (env patternOrderSecond))
+    ⟪ForcingAssignedCompatibility.compatibleAssignments⟫
     (hSecond : Assigned hM env rho I G F mul q bound labels E w top K B zero Q families (env e) (env vertexSecond) (env label) (env sigma))
     (hRootFiberSecond : VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) (env rootSecond) (env labelSetSecond))
     (hVertexFiberSecond : VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) (env vertexSecond) (env vertexLabelsSecond))
@@ -121,42 +119,19 @@ model_theorem compatible_one ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment�
     hK hResult hm hJ hp hG hF hw hMu hI hSmallD hSmall hMergers hRow hLabelMap hTop hLabels hLabelBound hBound hq hRange hHq hE hChain hCarrier hGroup hRoot hFamily hType hDiagrams hObj hObjects hCommon hRootFiber hSelector hOrder hRanks hTable hCode hSigmaName hVertices hQuotient hProjection hReps hChains hFunctions hGerms hIndexFirst hFields hAssignedFirst hSecondAt
   exact hCompare.mpr rfl
 
-model_theorem compatible_inj ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal otherLabel sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond commonIdealSecond : Fin k) (families : Fin 16 → Fin k)
-    (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
-    (hResult : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env root) (env chain) (env K) (env zero) (env germGroup) (env quotient) (env projection) (env reps) (env nonidentity) (env detectorDomain) (env detector) (env detectorSites) (env high) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrier) (env patternOrder) (env selectorDomain) (env selector))
+family_theorem compatible_inj ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal otherLabel sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond commonIdealSecond : Fin k) (families : Fin 16 → Fin k)
+    ⟪ordinalSelectorResult⟫
     ⟪diagramActionAndFilter⟫
     ⟪omegaAndHartogsCardinal⟫
     ⟪smallDiagramAndOmega⟫
     ⟪mergersAndRows⟫
     ⟪boundedLabels⟫
     ⟪supportedChainSelector⟫
-    (hRanks : ForcingOrdinalRanks.Ranks (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation rho I G F mul q bound labels E root w chain codes order) id (rho 0) I (rho 2) w) env (env codes) (env order) (env (rho 6)) (env ranks))
-    (hTable : ForcingOrdinalTable.Table hM (env labelSet) (env rankBound) (env tab))
-    (hCode : ConstructionComponentCarrier.Code (env targetOne) (env commonRoot) (env commonIndex) (env commonIdeal))
-    (hSigmaName : ForcingNames.IsName (env (rho 6)) (env sigma))
+    ⟪assignedEqualityTables [vertex => targetOne, localRoot => commonRoot, index => commonIndex, U => commonIdeal]⟫
     ⟪orbitRepresentatives⟫
     (hFunctions : Functions env families (env Q))
     (hGerms : Germs (env (rho 0)) (env I) (env mul) (env q) (env (families 0)) (env (families 10)))
-    (hFields : Fields env families (env a) (env root) (env chain) (env codes) (env order) (env ranks) (env selection) (env rankBound) (env labelSet) (env tab) (env r) (env germGroup) (env quotient) (env nonidentity) (env high) (env detector) (env patternOrder))
-    (he : (Project.FirstOrderSemantics.reduct M).mem (env f) (env (rho 3)))
-    (hde : ForcingPowerName.Subset (env d) (env f))
-    (hIndex : PureKuratowski.PairMember M (env vertex) (env a) (env pr))
-    (h : Assigned hM env rho I G F mul q bound labels E w top K B zero Q families (env d) (env vertex) (env label) (env tau))
-    (hArrows : ForcingEligibleMapFamily.Arrows (env (rho 0)) (env mul) (env diagrams) (env arrows))
-    (hMaps : MapsTo (env arrows) (env mapImage) (env maps))
-    (hMapFamily : ForcingLabelSystem.Maps (env objects) (env arrows) (env maps))
-    (hVertexFiber : VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) (env vertex) (env vertexLabels))
-    (hTargetObjects : PureKuratowski.PairMember M (env commonRoot) (env commonObjects) (env objects))
-    (hTarget : ForcingLabelVertices.LabelVertex (env (rho 0)) (env I) (env mul) (env q) (env objects) (env maps) (env commonRoot) (env commonIndex) (env label) (env targetOne))
-    (hOldCode : ConstructionComponentCarrier.Code (env vertex) (env oldRoot) (env oldIndex) (env oldIdeal))
-    (hOldVertex : ConstructionComponentVertices.Vertex (env (rho 0)) (env I) (env mul) (env q) (env oldRoot) (env oldIndex) (env oldIdeal))
-    (hExtension : ForcingDiagramOrder.Le (env (rho 0)) (env mul) (env commonRoot) (env oldRoot))
-    (hChainSecond : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env rootSecond) (env vertices) (env chainSecond))
-    (hRootSecond : ConstructionComponentCarrier.Code (env rootSecond) (env rSecond) (env rootIndexSecond) (env rootUSecond))
-    (hResultSecond : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env rootSecond) (env chainSecond) (env K) (env zero) (env germGroupSecond) (env quotientSecond) (env projectionSecond) (env repsSecond) (env nonidentitySecond) (env detectorDomainSecond) (env detectorSecond) (env detectorSitesSecond) (env highSecond) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrierSecond) (env patternOrderSecond) (env selectorDomainSecond) (env selectorSecond))
-    (hdeSecond : ForcingPowerName.Subset (env e) (env f))
-    (hIndexSecond : PureKuratowski.PairMember M (env vertexSecond) (env aSecond) (env pr))
-    (hFieldsSecond : Fields env families (env aSecond) (env rootSecond) (env chainSecond) (env codesSecond) (env orderSecond) (env ranksSecond) (env selectionSecond) (env rankBoundSecond) (env labelSetSecond) (env tabSecond) (env rSecond) (env germGroupSecond) (env quotientSecond) (env nonidentitySecond) (env highSecond) (env detectorSecond) (env patternOrderSecond))
+    ⟪ForcingAssignedCompatibility.compatibleAssignments⟫
     (hSecond : Assigned hM env rho I G F mul q bound labels E w top K B zero Q families (env e) (env vertexSecond) (env otherLabel) (env sigma))
     (hRootFiberSecond : VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) (env rootSecond) (env labelSetSecond))
     (hVertexFiberSecond : VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) (env vertexSecond) (env vertexLabelsSecond))

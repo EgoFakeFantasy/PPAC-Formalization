@@ -2,6 +2,8 @@
 Reuse native ordinal addition and native definable function graphs. This is
 only the algebraic part of Base.object; its real height/cost margin is not
 assumed or claimed here. Every quantifier ranges over the internal model. -/
+import PPAC.Migration.DefinableBinaryOperation
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingDiagramPoset
 import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Algebra
@@ -52,37 +54,30 @@ theorem addition_unique (hM : FirstOrder.Theory.Models M nativeZF)
     (hw.members_areOrdinals hZF y hy)
   exact (hs a ha).trans (hs b hb).symm
 
-theorem exists_additionGraph (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) : ∃ mul, AdditionGraph hM w mul := by
+/-- Construct the internal addition graph together with its actual Cartesian domain and function certificate. -/
+model_theorem addition_with_graph ⟪modelOmega⟫ : ∃ mul pairs, AdditionGraph hM w mul ∧
+      (Project.FirstOrderSemantics.reduct M).IsCartesianProduct (KuratowskiZF.interpretation hM) pairs w w ∧
+      (Project.FirstOrderSemantics.reduct M).IsSetFunctionFromTo (KuratowskiZF.interpretation hM) mul pairs w := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let I := KuratowskiZF.interpretation hM
   obtain ⟨pairs,hpairs⟩ := ZF.exists_cartesianProduct hZF I w w
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 1 :=
     { bound := fun _ => w, free := fun _ => w }
-  obtain ⟨mul,_,he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I sumPair env
-    (source := pairs) (target := w) (by
-      intro p hp
-      obtain ⟨x,hx,y,hy,hp⟩ := (hpairs p).mp hp
+  let value (x y z : M.Carrier .set) := (Project.FirstOrderSemantics.reduct M).mem x w ∧
+    (Project.FirstOrderSemantics.reduct M).mem y w ∧ (Project.FirstOrderSemantics.reduct M).IsOrdinalAddition I z x y
+  obtain ⟨mul,hMap,hg⟩ := DefinableOperation.binary_graph hM sumPair env (R := value)
+    (fun p z => (sumPair_semantics hM env p z).trans ⟨fun ⟨x,hx,y,hy,c,h⟩ => ⟨x,y,c,hx,hy,h⟩,
+      fun ⟨x,y,c,hx,hy,h⟩ => ⟨x,hx,y,hy,c,h⟩⟩)
+    (fun p => (hpairs p).trans ⟨fun ⟨x,hx,y,hy,c⟩ => ⟨x,y,hx,hy,c⟩,
+      fun ⟨x,y,hx,hy,c⟩ => ⟨x,hx,y,hy,c⟩⟩) (fun x y hx hy => by
       obtain ⟨z,hz,_⟩ := ZF.ordinalAddition_existsUnique hZF I x (hw.members_areOrdinals hZF y hy)
-      exact ⟨z,(sumPair_semantics hM env p z).mpr ⟨x,hx,y,hy,hp,hz⟩⟩) (by
-      intro p _ a b ha hb
-      obtain ⟨x,hx,y,hy,hp,ha⟩ := (sumPair_semantics hM env p a).mp ha
-      obtain ⟨x',_,y',_,hp',hb⟩ := (sumPair_semantics hM env p b).mp hb
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-      exact addition_unique hM hw hy ha hb) (by
-      intro p z _ hz
-      obtain ⟨x,hx,y,hy,_,hz⟩ := (sumPair_semantics hM env p z).mp hz
-      exact ZF.ordinalAddition_mem_omega hZF I hw hx hy hz)
-  refine ⟨mul,fun x y z => ?_⟩
-  constructor
-  · rintro ⟨p,hp,hpz⟩
-    obtain ⟨x',hx,y',hy,hp',hz⟩ := (sumPair_semantics hM env p z).mp ((he p z).mp hpz).2
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-    exact ⟨hx,hy,hz⟩
-  · rintro ⟨hx,hy,hz⟩
-    obtain ⟨p,hp⟩ := KuratowskiZF.exists_code hM x y
-    exact ⟨p,hp,(he p z).mpr ⟨(hpairs p).mpr ⟨x,hx,y,hy,hp⟩,
-      (sumPair_semantics hM env p z).mpr ⟨x,hx,y,hy,hp,hz⟩⟩⟩
+      exact ⟨z,hx,hy,hz⟩) (fun _ _ _ _ ha hb => addition_unique hM hw ha.2.1 ha.2.2 hb.2.2)
+    (fun _ _ _ h => ⟨h.1,h.2.1,ZF.ordinalAddition_mem_omega hZF I hw h.1 h.2.1 h.2.2⟩)
+  exact ⟨mul,pairs,hg,hpairs,(ForcingSupportSize.native_mapsTo hM pairs w mul).mp hMap⟩
+
+model_theorem exists_additionGraph ⟪modelOmega⟫ : ∃ mul, AdditionGraph hM w mul := by
+  obtain ⟨mul,_,hg,_,_⟩ := addition_with_graph hM hw
+  exact ⟨mul,hg⟩
 
 theorem leftCancelMonoid (hM : FirstOrder.Theory.Models M nativeZF)
     {w mul zero : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
@@ -150,21 +145,13 @@ theorem conical (hM : FirstOrder.Theory.Models M nativeZF)
 def Divides (w mul x y : M.Carrier .set) : Prop :=
   ∃ z, (Project.FirstOrderSemantics.reduct M).mem z w ∧ Product mul x z y
 
-def divides {m : Nat} (w mul x y : Fin m) : Source.Formula m :=
-  .ex ((Source.Formula.mem (Fin.last m) w.castSucc).conj
-    (ForcingDiagramOrder.product mul.castSucc x.castSucc (Fin.last m) y.castSucc))
-
-theorem divides_semantics {m : Nat} (env : Fin m → M.Carrier .set) (w mul x y : Fin m) :
-    Source.Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (divides w mul x y) ↔
-      Divides (env w) (env mul) (env x) (env y) := by
-  simp only [divides,Divides,Source.Formula.Realize,ForcingDiagramOrder.product_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
+source_model divides {m} (w mul x y) ↔ Divides in_model M at_env env
+  using [ForcingDiagramOrder.product_semantics (M := M)]
 
 /-- Literal Base.le_iff: internal natural addition gives the usual ordinal order. -/
-theorem le_iff (hM : FirstOrder.Theory.Models M nativeZF) {w mul x y : M.Carrier .set}
+model_theorem le_iff (hM : FirstOrder.Theory.Models M nativeZF) {w mul x y : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hg : AdditionGraph hM w mul)
-    (hx : (Project.FirstOrderSemantics.reduct M).mem x w)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y w) :
+    ⟪twoOmegaMembers⟫ :
     Divides w mul x y ↔ x = y ∨ (Project.FirstOrderSemantics.reduct M).mem x y := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let I := KuratowskiZF.interpretation hM
@@ -220,8 +207,7 @@ def graph {m : Nat} (w mul : Fin m) : Project.Formula 1 m :=
       (.conj (.mem (.bound 1) (.bound w.succ.succ.succ))
         (Project.Formula.isOrdinalAddition PureKuratowskiProject.convention (.bound 0) (.bound 2) (.bound 1)))))))
 
-theorem exists_base (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
+model_theorem exists_base ⟪modelOmega⟫ :
     ∃ mul zero one, AdditionGraph hM w mul ∧
       (∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero) ∧
       (Project.FirstOrderSemantics.reduct M).SuccessorOf one zero ∧

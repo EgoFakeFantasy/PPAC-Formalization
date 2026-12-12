@@ -1,6 +1,6 @@
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingWeakenedImages
-import PPAC.Migration.ForcingRelationImages
 
 /-! Actual original slot replacement commutes with original free-head
 weakening. Use real old/new replacement records, the existing pushed-image
@@ -33,11 +33,7 @@ theorem field_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hf : Derives Γ (frame w a b c d D R S j P Pn Old New v)) (hi : Derives Γ (.mem i b))
     (hu : Derives Γ (field w Old i u))
     (ht : Derives Γ (SyntaxRenameTermSyntax.renamed w (v 2) (v 3) c d c D u t)) : Derives Γ (field w New i t) := by
-  have hBase := Derives.conjL hf
-  have hw := Derives.conjL (.conjL hBase)
-  have hOld := Derives.conjL (.conjR hf)
-  have hNew := Derives.conjL (.conjR (.conjR hf))
-  have hP := Derives.conjR (.conjR (.conjR hf))
+  read_conjunction hf as ⟨hBase @ ⟨⟨hw, _⟩, _⟩, hOld, hNew, hP⟩
   have hLeft := Derives.impE (.conjL (ForcingReflexiveImages.field_iff w b c d S j P Old i u hOld hi)) hu
   have hRight := ForcingReflexiveImages.field_iff w b c D (v 9) j Pn New i t hNew hi
   apply Derives.disjE hLeft
@@ -145,10 +141,7 @@ private theorem updated_map {m l} (v : Fin 10 → Fin m) (g h New : Fin m) (ρ :
 private theorem Candidate.record {m} {Γ : Context m} {w a b c d D R S j P Pn Old New : Fin m}
     {v : Fin 10 → Fin m} {p : Fin 6 → Fin m} (h : Candidate Γ w a b c d D R S j P Pn Old New v p) :
     Derives Γ (ForcingWeakenedImages.data w a b c d D R Old (updated v (p 1) (p 3) New)) := by
-  have hBase := Derives.conjL h.original
-  have hInput := Derives.conjL hBase
-  have hBaseImages := Derives.conjR (.conjR hBase)
-  have hOld := Derives.conjL (.conjR h.original)
+  read_conjunction h.original as ⟨hBase @ ⟨hInput, _, hBaseImages⟩, hOld, _⟩
   have hOldType := ForcingReflexiveImages.target_type w b c d S j P Old hOld
   have hInputNew : Derives Γ (ForcingWeakenedImages.input w a b c d D R Old) :=
     .conjI (.conjL hInput) (.conjI (.conjL (.conjR hInput)) (.conjI (.conjL (.conjR (.conjR hInput))) hOldType))
@@ -176,18 +169,12 @@ generated and eliminated internally. -/
 theorem produce {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a b c d D R S j P Pn Old New : Fin m) (v : Fin 10 → Fin m)
     (hf : Derives Γ (frame w a b c d D R S j P Pn Old New v)) : Derives Γ (result w a b c d D R Old New v) := by
-  have hBase := Derives.conjL hf
-  have hi := Derives.conjL hBase
-  have hOps := Derives.conjL (.conjR hBase)
-  have hOld := Derives.conjL (.conjR hf)
+  read_conjunction hf as ⟨hBase @ ⟨hi, hOps, _⟩, hOld, _⟩
   have hOldType := ForcingReflexiveImages.target_type w b c d S j P Old hOld
   have hm : Derives Γ (SyntaxIndexMapSyntax.maps w (v 2) (v 3) c d c D) :=
     .conjI (.conjR (.conjL (.conjR (.conjR hOps)))) (.conjR (.conjR (.conjR (.conjR hOps))))
-  let E := mapped_coords% ForcingReindexedImages.data [old 6] (w a b c d c D R Old) (old 6 (v 2)) (old 6 (v 3)) (slot 6)
-  let Δ := Context.add E (raisedContext 6 Γ)
-  apply HornBinderRules.eliminate_many 6 E _
-    (ForcingReindexedImages.produce hZ w a b c d c D R Old (v 2) (v 3) (.conjL hi) hm
-      (.conjI (.conjL (.conjR (.conjR hi))) hOldType))
+  obtain_objects 6, E := mapped_coords% ForcingReindexedImages.data [old 6] (w a b c d c D R Old) (old 6 (v 2)) (old 6 (v 3)) (slot 6) from (ForcingReindexedImages.produce hZ w a b c d c D R Old (v 2) (v 3) (.conjL hi) hm
+      (.conjI (.conjL (.conjR (.conjR hi))) hOldType)) in Δ : Γ
   have h6 : Candidate Δ (old 6 w) (old 6 a) (old 6 b) (old 6 c) (old 6 d) (old 6 D) (old 6 R) (old 6 S)
       (old 6 j) (old 6 P) (old 6 Pn) (old 6 Old) (old 6 New) (fun i => old 6 (v i)) (slot 6) :=
     ⟨HornBinderRules.zf_body 6 hZ E,

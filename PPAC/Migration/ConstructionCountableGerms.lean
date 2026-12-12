@@ -2,6 +2,7 @@
 Consume the existing saturation zero row, literal flattened bottom and entire
 cell-tower quotient. The initial carrier is the existing Base's internal omega;
 no bottom-countability oracle or replacement base is introduced. -/
+import YesMetaZFC.SetTheory.Card.Cofinality.Comparison
 import PPAC.Migration.ConstructionCountableQuotient
 
 namespace PPAC.Migration.ConstructionCountableGerms
@@ -86,24 +87,24 @@ model_theorem bottom_countable ⟪orderedModelWithDirectedChoice⟫
         exact function_unique ho.2.2.2.2.1.1 ho' himage ▸ hx
       · exact fun hx => ⟨image,himage,hx⟩
     exact hLeft.trans ((hb zero bottom hzK hBottom.1 x).trans hRight))
-  obtain ⟨id,hId⟩ := ZF.exists_identityBijection hZF P w
-  have hSmall := ExistingOrdinalImage.ordinal_image_bound_l P hZF
-    (ExistingCardinalBounds.omega_cardinal_l P hZF hw).1 ⟨id,hId.1⟩
-    ((ForcingSupportSize.native_mapsTo hM w image f).mp hMapImage)
-    (fun y hy => (hRange y).mp hy)
+  have hSmall := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF P (hw.isOrdinal hZF)
+    ((ForcingSupportSize.native_mapsTo hM w image f).mp hMapImage) (fun y hy => (hRange y).mp hy)
   exact ⟨base,hbase,eqImage ▸ (ForcingSupportSize.native_small hM image w).mpr hSmall⟩
+
+model_hypotheses ConstructionCountableGerms.countableGerms :=
+  (hctx : ConstructionSaturationIterationCases.Context hM w Q values top w mul unit mark H C zero one u K mu B)
+  (hrec : ConstructionSaturationIteration.Recursive hM w Q values top w mul unit mark H C zero one K mu B B history)
+  (hindex : ConstructionSaturationIndex.Data hM w mu kappa B)
+  (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
+  (hr : Row history kappa V GV e markV HV CV terminalLegs baseV kappa)
+  (hX : ConstructionComponentCarrier.Carrier V labels GV q vertices)
+  (hC : ConstructionComponentCofinal.Chain w V labels GV q zero root vertices chain)
 
 /-- Source countable_germs for the actual saturated terminal row. All cells,
 closures, indices, gates and the countable bottom are produced here. -/
 model_theorem construction ⟪orderedModelWithDirectedChoice⟫
     {w Q values top mul unit mark H C zero one u K mu B history P outerF kappa V GV e markV HV CV terminalLegs baseV labels q root vertices chain : M.Carrier .set}
-    (hctx : ConstructionSaturationIterationCases.Context hM w Q values top w mul unit mark H C zero one u K mu B)
-    (hrec : ConstructionSaturationIteration.Recursive hM w Q values top w mul unit mark H C zero one K mu B B history)
-    (hindex : ConstructionSaturationIndex.Data hM w mu kappa B)
-    (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
-    (hr : Row history kappa V GV e markV HV CV terminalLegs baseV kappa)
-    (hX : ConstructionComponentCarrier.Carrier V labels GV q vertices)
-    (hC : ConstructionComponentCofinal.Chain w V labels GV q zero root vertices chain)
+    ⟪ConstructionCountableGerms.countableGerms⟫
     (hq : Injection V labels q) :
     ∃ group quotient projection, ConstructionGermCosets.Result w V labels GV q root chain group quotient projection := by
   obtain ⟨traces,Indices,A,r,I,R,S,ODomains,OE,OImages,bottom,cells,ht,hd,hS,ho,hb,_,hT,_,hCells,hNew⟩ :=

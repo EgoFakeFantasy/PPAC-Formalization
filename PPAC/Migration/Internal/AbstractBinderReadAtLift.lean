@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.FormulaProofFamily
 import PPAC.Migration.Internal.AbstractUniformInductionRules
 import PPAC.Migration.Internal.OriginalBinderStepSyntax
 
@@ -5,6 +6,7 @@ import PPAC.Migration.Internal.OriginalBinderStepSyntax
 namespace PPAC.Migration.Internal.AbstractBinderReadAtLift
 open Source SourceAlgebra SourceLogic OmegaSyntax
 
+formula_proofs AbstractBinderReadAtLift.modeProgram {
 source_theorem read_at_lift_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool)
     (w n mode depth P a b c e R S h x X A C K H D : Fin m)
     ⟪abstractQuantifierHistory⟫ (hd : Derives Γ (successor D depth))
@@ -19,5 +21,6 @@ source_theorem read_at_lift_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have hOrd := NaturalOrderBasic.ordinal hZ w n hw (.conjL (FormulaCodeProperties.guards w n a b hn))
   have hRead := OriginalHistoryRead.read_iff_executed hZ w h n x K H A b C e X hw hOrd hx hg
   exact SyntaxTypeLocalTransfer.iff_trans hRun (.conjI (.conjR hRead) (.conjL hRead))
+}
 
 end PPAC.Migration.Internal.AbstractBinderReadAtLift

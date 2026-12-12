@@ -2,7 +2,6 @@ import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingRelationSource
 import PPAC.Migration.ForcingReflexiveImages
 import PPAC.Migration.Internal.TermImageQuotationFields
-import PPAC.Migration.Internal.OriginalQuotationVariableFields
 
 /-! Actual argument images for the SAME bare source relation R. These are
 TWO existing single-slot replacements, not a new table/graph constructor.
@@ -33,24 +32,6 @@ private theorem unchanged {m} {Γ : Context m} (w f c d S i L M x q : Fin m)
     let E := field w S x q
     exact Derives.impE (add (Derives.conjR he) E)
       (Derives.disjR (Derives.conjI (add hxi E) (.hyp (Or.inl rfl))))
-
-private structure Inputs {m} (Γ : Context m) (w f c d S L R : Fin m) : Prop where
-  zf : ZFContext.Evidence Γ
-  omega : Derives Γ (omega w)
-  table : Derives Γ (termList w f c d S)
-  left : Derives Γ (SyntaxTermSyntax.term w c d L)
-  right : Derives Γ (SyntaxTermSyntax.term w c d R)
-
-private theorem Inputs.in_body {m} {Γ : Context m} {w f c d S L R : Fin m}
-    (h : Inputs Γ w f c d S L R) (n : Nat) (E : Formula (m+n)) :
-    Inputs (Context.add E (raisedContext n Γ)) (old n w) (old n f) (old n c) (old n d)
-      (old n S) (old n L) (old n R) := {
-  zf := HornBinderRules.zf_body n h.zf E
-  omega := of_eq (omega_rename w (old n)) (HornBinderRules.under_body n h.omega E)
-  table := of_eq (termList_rename w f c d S (old n)) (HornBinderRules.under_body n h.table E)
-  left := of_eq (SyntaxTermSyntax.term_rename w c d L (old n)) (HornBinderRules.under_body n h.left E)
-  right := of_eq (SyntaxTermSyntax.term_rename w c d R (old n)) (HornBinderRules.under_body n h.right E)
-}
 
 /-- Read an ACTUAL native map field by its original source-variable index.
 The native term-image quotation and original list-field theorem are reused. -/
@@ -83,8 +64,7 @@ theorem mapped_variable_arity {n m} {Γ : Context m} {tb tf : PureSyntaxQuotatio
     (hx : Derives Γ (SyntaxVariableSyntax.code false w I x))
     (hq : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w B F z f A T x u)) :
     Derives Γ (PureQuotationSyntax.term (ρ j) w u) := by
-  have hAt := Derives.impE (Derives.conjL (SyntaxCodedMixedTermFields.at_field hZ false w B F z f A T x u I
-    hw (Derives.conjR he) hx)) hq
+  have hAt := SyntaxCodedMixedTermFields.field_of_substituted hZ false hw hx hq
   exact Derives.impE (Derives.conjL (mapped_field_arity hZ ρ j w z f A T B F I u hw he hi)) (Derives.conjR hAt)
 
 source_relation guardPath {m l} (w z f t c d B F V K B0 D x u v y : Fin m) via ρ :=

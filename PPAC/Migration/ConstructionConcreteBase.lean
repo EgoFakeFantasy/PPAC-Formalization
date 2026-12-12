@@ -7,70 +7,26 @@ import PPAC.Migration.ConstructionBaseUniformMargin
 
 namespace PPAC.Migration.ConstructionConcreteBase
 ppac_model M in_universe u
-open ConstructionBaseMonoid (AdditionGraph sumPair sumPair_semantics addition_unique)
+open ConstructionBaseMonoid (AdditionGraph)
 set_option maxRecDepth 8192
 
--- Exact existing producer body; only its returned function certificate is retained.
-theorem addition_with_graph (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) : ∃ mul pairs, AdditionGraph hM w mul ∧
+model_theorem addition_with_graph ⟪modelOmega⟫ : ∃ mul pairs, AdditionGraph hM w mul ∧
       (Project.FirstOrderSemantics.reduct M).IsCartesianProduct (KuratowskiZF.interpretation hM) pairs w w ∧
-      (Project.FirstOrderSemantics.reduct M).IsSetFunctionFromTo (KuratowskiZF.interpretation hM) mul pairs w := by
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  let I := KuratowskiZF.interpretation hM
-  obtain ⟨pairs,hpairs⟩ := ZF.exists_cartesianProduct hZF I w w
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 1 :=
-    { bound := fun _ => w, free := fun _ => w }
-  obtain ⟨mul,hNative,he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I sumPair env
-    (source := pairs) (target := w) (by
-      intro p hp
-      obtain ⟨x,hx,y,hy,hp⟩ := (hpairs p).mp hp
-      obtain ⟨z,hz,_⟩ := ZF.ordinalAddition_existsUnique hZF I x (hw.members_areOrdinals hZF y hy)
-      exact ⟨z,(sumPair_semantics hM env p z).mpr ⟨x,hx,y,hy,hp,hz⟩⟩) (by
-      intro p _ a b ha hb
-      obtain ⟨x,hx,y,hy,hp,ha⟩ := (sumPair_semantics hM env p a).mp ha
-      obtain ⟨x',_,y',_,hp',hb⟩ := (sumPair_semantics hM env p b).mp hb
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-      exact addition_unique hM hw hy ha hb) (by
-      intro p z _ hz
-      obtain ⟨x,hx,y,hy,_,hz⟩ := (sumPair_semantics hM env p z).mp hz
-      exact ZF.ordinalAddition_mem_omega hZF I hw hx hy hz)
-  refine ⟨mul,pairs,?_,hpairs,hNative⟩
-  intro x y z
-  constructor
-  · rintro ⟨p,hp,hpz⟩
-    obtain ⟨x',hx,y',hy,hp',hz⟩ := (sumPair_semantics hM env p z).mp ((he p z).mp hpz).2
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-    exact ⟨hx,hy,hz⟩
-  · rintro ⟨hx,hy,hz⟩
-    obtain ⟨p,hp⟩ := KuratowskiZF.exists_code hM x y
-    exact ⟨p,hp,(he p z).mpr ⟨(hpairs p).mpr ⟨x,hx,y,hy,hp⟩,
-      (sumPair_semantics hM env p z).mpr ⟨x,hx,y,hy,hp,hz⟩⟩⟩
-
+      (Project.FirstOrderSemantics.reduct M).IsSetFunctionFromTo (KuratowskiZF.interpretation hM) mul pairs w :=
+  ConstructionBaseMonoid.addition_with_graph hM hw
 
 def Base (hM : FirstOrder.Theory.Models M nativeZF)
     (w mul zero one two three Q R H C u top : M.Carrier .set) : Prop :=
   ConstructionBaseUniformMargin.Data hM w mul zero one two three Q R H C u top ∧
     ConstructionRoundFields.ObjectFields hM w Q R top w mul zero one H C
 
-theorem exists_base (hM : FirstOrder.Theory.Models M nativeZF)
-    {w : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
+model_theorem exists_base ⟪modelOmega⟫ :
     ∃ mul zero one two three Q R H C u top, Base hM w mul zero one two three Q R H C u top := by
-  obtain ⟨oldMul,zero,one,two,three,Q,R,H,C,u,top,hData⟩ := ConstructionBaseUniformMargin.exists_base hM hw
-  obtain ⟨_,hz,_,_,hne,_,hd,hQ,hR,hHG,hCG,hHM,hCM,hCoords,hPrincipal,hTopR,hHB,hCB,_,_,hMargin,_⟩ := hData
   obtain ⟨mul,pairs,hAdd,hPairs,hNative⟩ := addition_with_graph hM hw
-  have hZeroW : (Project.FirstOrderSemantics.reduct M).mem zero w := by
-    obtain ⟨z,hz',hzw⟩ := hw.1.1
-    have he := (ModelTransfer.extensionality hM).eq_of_same_members z zero
-      (fun x => iff_of_false (hz' x) (hz x))
-    exact he ▸ hzw
-  have hm := ConstructionBaseMonoid.leftCancelMonoid hM hw hAdd hz hZeroW
-  have hc := ConstructionBaseMonoid.conical hM hw hAdd hz
-  have hj := ConstructionBaseMonoid.joins hM hw hAdd
-  have hUniform := ConstructionBaseUniformMargin.base_uniform hM hw hd hQ hR hAdd hHG hCG hHM
-  have hBase : ConstructionBaseUniformMargin.Data hM w mul zero one two three Q R H C u top :=
-    ⟨hAdd,hz,hm,hc,hne,hj,hd,hQ,hR,hHG,hCG,hHM,hCM,hCoords,hPrincipal,hTopR,hHB,hCB,
-      ConstructionBaseUniformMargin.base_height_order hM hw hd hQ hAdd hHG hHM hHB,
-      ConstructionBasePointBound.base_point_bound hM hw hd hQ hAdd hHG hCG,hMargin,hUniform⟩
+  obtain ⟨zero,one,two,three,Q,R,H,C,u,top,hBase⟩ :=
+    ConstructionBaseUniformMargin.base_for_addition hM hw hAdd
+  have fields := hBase
+  obtain ⟨_,_,hm,hc,hne,hj,hd,hQ,hR,_,_,hHM,hCM,_,_,_,hHB,hCB,_,_,_,hUniform⟩ := fields
   have hRep : ConstructionProbeLetters.Representatives w w pairs := by
     intro p
     exact ⟨fun h => by obtain ⟨x,hx,y,hy,hp⟩ := (hPairs p).mp h; exact ⟨x,y,hx,hy,hp⟩,

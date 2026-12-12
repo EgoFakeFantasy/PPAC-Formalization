@@ -12,17 +12,12 @@ theorem from_nil {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l y : Fi
   have heq := StructuralListProjectionRecursion.iteration_zero false w n l y hz hy
   exact StructuralListTraceOrder.nil_output_subst w n y (eq_symm heq) hn
 
-theorem from_cons {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n l y : Fin m)
-    (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
-    (hc : Derives Γ (consCode w h t n)) (hl : Derives Γ (hasLength w n l))
+model_theorem from_cons {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n l y : Fin m)
+    (hw : Derives Γ (omega w)) ⟪naturalConsComponents⟫ (hl : Derives Γ (hasLength w n l))
     (hy : Derives Γ (iteration false w n l y)) (he : Derives Γ (ends w t)) : Derives Γ (nilCode w y) := by
   have hp := StructuralListLengthRules.cons_predecessor hZ w h t n l hw hh ht hc hl
-  let P := ((Formula.mem (Fin.last m) w.castSucc).conj (successor l.castSucc (Fin.last m))).conj
-    (hasLength w.castSucc t.castSucc (Fin.last m))
-  let Δ := Context.add P (Context.image Formula.raise Γ)
-  change Derives Γ (.ex P) at hp
-  apply Derives.exE (p := P) hp
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ P
+  with_zf hZ as hZ1 : obtain_object [change] P := ((Formula.mem (Fin.last m) w.castSucc).conj (successor l.castSucc (Fin.last m))).conj
+    (hasLength w.castSucc t.castSucc (Fin.last m)) from hp in Δ : Γ
   move_facts (under · P) with [hw => hw1, hc => hc1, hy => hy1 : iteration_rename, he => he1]
   have hP : Derives Δ P := .hyp (Or.inl rfl)
   have hst : Derives Δ (StructuralListProjectionSyntax.step false w.castSucc n.castSucc t.castSucc) :=

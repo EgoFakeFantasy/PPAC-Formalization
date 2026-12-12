@@ -2,7 +2,6 @@
 The actual condition and literal normalized label class move together, with
 unchanged root restriction and exclusion at every stronger Product condition.
 Consumer: classFiber_dense_lower / CodeCardinals.ordinalType_lower_count. -/
-import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingOutsideLocal
 import PPAC.Migration.ForcingRelationClassMove
 
@@ -84,15 +83,11 @@ model_theorem outside_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
 
 /-- A concrete labelClass value is already the normalized local name when its
 label and E are supported in the stated local set. -/
-model_theorem local_value (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
+family_theorem local_value (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w mu c top bit labels E j name bound J fixing : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
+    ⟪indexedFailurePresentation⟫ (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
     ⟪infiniteOmegaCardinal⟫
-    (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty top)
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c top bit labels)
-    (hBound : ForcingLabelBound.LabelBound (env (rho 6)) I K c top bit bound)
+    ⟪classProfileBounds [t => top, b => bit, nameBound => bound]⟫
     (hFix : ForcingLabelPermutations.Fixing (env G) J fixing)
     (hj : (Project.FirstOrderSemantics.reduct M).mem j J)
     (hEf : ForcingSupportedNames.Supported (fun i => env (rho i)) fixing E)
@@ -110,9 +105,7 @@ model_theorem local_value (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramA
 /-- Actual labelClass values force the full source isClass formula at every condition. -/
 model_theorem value_isClass (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w mu one c top bit labels E j name : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
+    ⟪indexedFailurePresentation⟫ (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
     ⟪infiniteOmegaCardinal⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty top)
@@ -142,16 +135,12 @@ model_theorem value_isClass (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagra
 
 /-- One actual copy over the common root. The target name and Cohen condition
 are constructed; only the source outside witness is an input. -/
-model_theorem copy (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
+family_theorem copy (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w mu one c top bit labels E j sigma bound J H A HA list s t pi d delta z : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
+    ⟪indexedFailurePresentation⟫ (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
     ⟪infiniteOmegaCardinal⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
-    (hc : ForcingConditionGraphs.FunctionOn K c) (htop : ForcingWithTopCarrier.Empty top)
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c top bit labels)
-    (hBound : ForcingLabelBound.LabelBound (env (rho 6)) I K c top bit bound)
+    ⟪classProfileBounds [ht => htop, t => top, b => bit, nameBound => bound]⟫
     (hE : ForcingHS.HS actionFormula (fun i => env (rho i)) (env G) (env (rho 6)) (env F) E)
     (hRoot : ForcingLabelPermutations.Fixing (env G) J H)
     (hEf : ForcingSupportedNames.Supported (fun i => env (rho i)) H E)
@@ -277,32 +266,35 @@ theorem family_freeClosed {k n : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
     (family R Hdom base rho G F w bound labels E J delta list indices targets output).FreeClosed := by
   simp -implicitDefEqProofs [family,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,copyRecord_freeClosed]
 
+model_hypotheses ForcingOutsideCopies.outsideCopies :=
+  (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
+  (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
+  (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
+  (hLarge : ¬ ForcingSupportSize.Small (env I) (env mu)) (hSmall : ForcingSupportSize.Small (env (rho 0)) (env mu))
+  (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
+  (hc : ForcingConditionGraphs.FunctionOn (env K) (env c)) (htop : ForcingWithTopCarrier.Empty (env top))
+  (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env c) (env top) (env bit) (env labels))
+  (hBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env c) (env top) (env bit) (env bound))
+  (hE : ForcingHS.HS actionFormula (fun i => env (rho i)) (env G) (env (rho 6)) (env F) (env E))
+  (hRootRange : ForcingSupportedNames.Range (env (rho 0)) (env p) (env J))
+  (hRoot : ForcingLabelPermutations.Fixing (env G) (env J) (env H))
+  (hEf : ForcingSupportedNames.Supported (fun i => env (rho i)) (env H) (env E))
+  (hList : ForcingOrdinalFixed.Fixed (fun i => env (rho i)) (env G) (env F) (env H) (env list))
+  (hs : Injection (env (rho 0)) (env I) (env s))
+  (hpos : (Project.FirstOrderSemantics.reduct M).mem (env pos) (env (rho 0)))
+  (hSub : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env s) (env pos) (env p))
+  (hd : Condition (env (rho 2)) (env w) (env d))
+  (hSupp : ForcingLocalRecordPullback.Supported (env (rho 0)) (env s) (env d))
+  (hRestr : Restricted (env J) (env d) (env delta)) (hz : Code (env z) (env d) (env s))
+  (hj : ImageAt (env s) (env (rho 0)) (env j))
+
 /-- Source choose, on all members of the actual internal index set. The
 codomain is the already available product of conditions and bounded names. -/
 model_theorem construct ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (G F mul I K B w mu one c top bit labels E j sigma bound J H list s p pos d delta z indices : Fin k) (targets : M.Carrier .set)
     (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hLarge : ¬ ForcingSupportSize.Small (env I) (env mu)) (hSmall : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hc : ForcingConditionGraphs.FunctionOn (env K) (env c)) (htop : ForcingWithTopCarrier.Empty (env top))
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env c) (env top) (env bit) (env labels))
-    (hBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env c) (env top) (env bit) (env bound))
-    (hE : ForcingHS.HS actionFormula (fun i => env (rho i)) (env G) (env (rho 6)) (env F) (env E))
-    (hRootRange : ForcingSupportedNames.Range (env (rho 0)) (env p) (env J))
-    (hRoot : ForcingLabelPermutations.Fixing (env G) (env J) (env H))
-    (hEf : ForcingSupportedNames.Supported (fun i => env (rho i)) (env H) (env E))
-    (hList : ForcingOrdinalFixed.Fixed (fun i => env (rho i)) (env G) (env F) (env H) (env list))
-    (hs : Injection (env (rho 0)) (env I) (env s))
-    (hpos : (Project.FirstOrderSemantics.reduct M).mem (env pos) (env (rho 0)))
-    (hSub : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env s) (env pos) (env p))
-    (hd : Condition (env (rho 2)) (env w) (env d))
-    (hSupp : ForcingLocalRecordPullback.Supported (env (rho 0)) (env s) (env d))
-    (hRestr : Restricted (env J) (env d) (env delta)) (hz : Code (env z) (env d) (env s))
-    (hj : ImageAt (env s) (env (rho 0)) (env j))
+    ⟪ForcingOutsideCopies.outsideCopies⟫
     (hSigma : Value (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun i => env (rho i))
       (env G) (env F) (env I) (env K) (env c) (env top) (env bit) (env labels) (env E) (env j) (env sigma))
     (hOut : Outside (orderFormula (rho 0) mul) env (env (rho 6)) (env z) (env sigma) (env list))
@@ -400,8 +392,7 @@ def Targets (D I mul r pos p indices multipliers output : M.Carrier .set) : Prop
 def targets {n : Nat} (D I mul r pos p indices multipliers output : Fin n) : Project.Formula 1 n :=
   project_from Targets {n} (D I mul r pos p indices multipliers output) atom_rules []
 
-theorem construct_targets_at (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (D I mul one r p pos product indices Y : Fin k)
+family_theorem construct_targets_at ⟪forcingModelAssignment [n => k]⟫ (D I mul one r p pos product indices Y : Fin k)
     (multipliers : M.Carrier .set)
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env D) (env mul) (env one))
     (hr : Injection (env D) (env I) (env r)) (hp : Injection (env D) (env I) (env p))
@@ -454,26 +445,7 @@ model_theorem source_family_at ⟪modelWithDirectedChoice⟫ ⟪diagramAssignmen
     (multipliers : M.Carrier .set)
     (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hLarge : ¬ ForcingSupportSize.Small (env I) (env mu)) (hSmall : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hc : ForcingConditionGraphs.FunctionOn (env K) (env c)) (htop : ForcingWithTopCarrier.Empty (env top))
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env c) (env top) (env bit) (env labels))
-    (hBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env c) (env top) (env bit) (env bound))
-    (hE : ForcingHS.HS actionFormula (fun i => env (rho i)) (env G) (env (rho 6)) (env F) (env E))
-    (hRootRange : ForcingSupportedNames.Range (env (rho 0)) (env p) (env J))
-    (hRoot : ForcingLabelPermutations.Fixing (env G) (env J) (env H))
-    (hEf : ForcingSupportedNames.Supported (fun i => env (rho i)) (env H) (env E))
-    (hList : ForcingOrdinalFixed.Fixed (fun i => env (rho i)) (env G) (env F) (env H) (env list))
-    (hs : Injection (env (rho 0)) (env I) (env s))
-    (hpos : (Project.FirstOrderSemantics.reduct M).mem (env pos) (env (rho 0)))
-    (hSub : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env s) (env pos) (env p))
-    (hd : Condition (env (rho 2)) (env w) (env d))
-    (hSupp : ForcingLocalRecordPullback.Supported (env (rho 0)) (env s) (env d))
-    (hRestr : Restricted (env J) (env d) (env delta)) (hz : Code (env z) (env d) (env s))
-    (hj : ImageAt (env s) (env (rho 0)) (env j))
+    ⟪ForcingOutsideCopies.outsideCopies⟫
     (hSigma : Value (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun i => env (rho i))
       (env G) (env F) (env I) (env K) (env c) (env top) (env bit) (env labels) (env E) (env j) (env sigma))
     (hOut : Outside (orderFormula (rho 0) mul) env (env (rho 6)) (env z) (env sigma) (env list))

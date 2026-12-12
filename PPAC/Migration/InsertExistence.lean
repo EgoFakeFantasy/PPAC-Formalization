@@ -26,8 +26,7 @@ theorem exists_insert {m} {Γ : Context m} (a x : Fin m)
         have huB : Derives Γb B := .hyp (Or.inl rfl)
         have hi := InsertLogic.from_union (Fin.last (m+2)) a.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc
           (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc hsB hpB huB
-        apply Derives.exI (Fin.last (m+2))
-        simpa only [Formula.instantiate, insert_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
+        supply_objects [(Fin.last (m+2))] by_matrix [insert_rename] using hi
       simpa only [Formula.raise, insertExists_rename] using resultB
     simpa only [Formula.raise, insertExists_rename] using resultP
   simpa only [Formula.raise, insertExists_rename] using resultS

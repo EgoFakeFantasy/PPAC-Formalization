@@ -9,54 +9,31 @@ attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSeman
 set_option maxRecDepth 16384
 variable {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : FirstOrder.Theory.Models M nativeZF)
 local notation "V" => Project.FirstOrderSemantics.reduct M
-private def cons {α : Type} {n} (x : α) (xs : Fin n → α) : Fin (n+1) → α := Fin.cases x xs
-local infixr:65 " ::: " => cons
-private theorem map_cons {α β : Type} (f : α → β) {n} (x : α) (xs : Fin n → α) :
-    (fun j => f ((x ::: xs) j)) = (f x ::: (fun j => f (xs j))) := by
-  funext j
-  exact Fin.cases rfl (fun _ => rfl) j
-private theorem map_nil {α β : Type} (f : α → β) : (fun j => f (Fin.elim0 j)) = (Fin.elim0 : Fin 0 → β) :=
-  funext (fun j => j.elim0)
+local infixr:65 " ::: " => HenkinAtoms.cons
 
 def Identity (w a R : (V).Domain) := Source.Formula.Realize (V).mem (w ::: a ::: R ::: Fin.elim0) (SyntaxIdentityMapSyntax.identityCode 0 1 2)
 
 theorem identity_at {m} (v : Fin m → (V).Domain) (w a R : Fin m) :
     Source.Formula.Realize (V).mem v (SyntaxIdentityMapSyntax.identityCode w a R) ↔ Identity (M := M) (v w) (v a) (v R) := by
-  let r : Fin 3 → Fin m := w ::: a ::: R ::: Fin.elim0
-  have e := SyntaxIdentityMapSyntax.identityCode_rename (0 : Fin 3) 1 2 r
-  change _ = SyntaxIdentityMapSyntax.identityCode w a R at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Identity,map_cons,map_nil]
+  read_tuple Identity ((V).mem, v) [w a R] using SyntaxIdentityMapSyntax.identityCode_rename
 
 def ShiftCode (w b B S : (V).Domain) := Source.Formula.Realize (V).mem (w ::: b ::: B ::: S ::: Fin.elim0) (SyntaxFreeShiftSyntax.shiftCode 0 1 2 3)
 
 theorem shiftcode_at {m} (v : Fin m → (V).Domain) (w b B S : Fin m) :
     Source.Formula.Realize (V).mem v (SyntaxFreeShiftSyntax.shiftCode w b B S) ↔ ShiftCode (M := M) (v w) (v b) (v B) (v S) := by
-  let r : Fin 4 → Fin m := w ::: b ::: B ::: S ::: Fin.elim0
-  have e := SyntaxFreeShiftSyntax.shiftCode_rename (0 : Fin 4) 1 2 3 r
-  change _ = SyntaxFreeShiftSyntax.shiftCode w b B S at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,ShiftCode,map_cons,map_nil]
+  read_tuple ShiftCode ((V).mem, v) [w b B S] using SyntaxFreeShiftSyntax.shiftCode_rename
 
 def Encoded (w g a b R : (V).Domain) := Source.Formula.Realize (V).mem (w ::: g ::: a ::: b ::: R ::: Fin.elim0) (SyntaxMapCodeSyntax.encoded 0 1 2 3 4)
 
 theorem encoded_at {m} (v : Fin m → (V).Domain) (w g a b R : Fin m) :
     Source.Formula.Realize (V).mem v (SyntaxMapCodeSyntax.encoded w g a b R) ↔ Encoded (M := M) (v w) (v g) (v a) (v b) (v R) := by
-  let r : Fin 5 → Fin m := w ::: g ::: a ::: b ::: R ::: Fin.elim0
-  have e := SyntaxMapCodeSyntax.encoded_rename (0 : Fin 5) 1 2 3 4 r
-  change _ = SyntaxMapCodeSyntax.encoded w g a b R at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Encoded,map_cons,map_nil]
+  read_tuple Encoded ((V).mem, v) [w g a b R] using SyntaxMapCodeSyntax.encoded_rename
 
 def Renamed (w g h a b c d x y : (V).Domain) := Source.Formula.Realize (V).mem (w ::: g ::: h ::: a ::: b ::: c ::: d ::: x ::: y ::: Fin.elim0) (SyntaxRenameTermSyntax.renamed 0 1 2 3 4 5 6 7 8)
 
 theorem renamed_at {m} (v : Fin m → (V).Domain) (w g h a b c d x y : Fin m) :
     Source.Formula.Realize (V).mem v (SyntaxRenameTermSyntax.renamed w g h a b c d x y) ↔ Renamed (M := M) (v w) (v g) (v h) (v a) (v b) (v c) (v d) (v x) (v y) := by
-  let r : Fin 9 → Fin m := w ::: g ::: h ::: a ::: b ::: c ::: d ::: x ::: y ::: Fin.elim0
-  have e := SyntaxRenameTermSyntax.renamed_rename (0 : Fin 9) 1 2 3 4 5 6 7 8 r
-  change _ = SyntaxRenameTermSyntax.renamed w g h a b c d x y at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Renamed,map_cons,map_nil]
+  read_tuple Renamed ((V).mem, v) [w g h a b c d x y] using SyntaxRenameTermSyntax.renamed_rename
 
 structure Frame (w a b B R S g h : (V).Domain) : Prop where
   idCode : Identity (M := M) w a R

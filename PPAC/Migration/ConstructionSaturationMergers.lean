@@ -34,15 +34,10 @@ theorem identity_rebase {n prescription S N mul oldIdentity identity roots : M.C
   exact ⟨oa,ob,q,(hId a oa).mpr ⟨hBounds.2.2.1,((hOld a oa).mp ha).2⟩,
     (hId b ob).mpr ⟨hBounds.2.2.2,((hOld b ob).mp hb).2⟩,hProdI,hProdJ,hJoin⟩
 
-theorem realizes_prescription (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem realizes_prescription (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C B history F Pairs zero one K mu kappa
       N mulN eN markN HN CN incoming base n prescription : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hB : (Project.FirstOrderSemantics.reduct M).IsOrdinal B)
-    (hV : Valid hM w Q R top D mul e mark H C B history)
-    (hCover : ConstructionSaturationCover.Covered w history F kappa)
-    (hF : ConstructionTowerTransitions.Matrix B history zero Pairs F)
-    (hk : (Project.FirstOrderSemantics.reduct M).mem kappa B)
+    ⟪saturationProbeInputs [P => Pairs]⟫
     (hSelected : ∀ i j, (Project.FirstOrderSemantics.reduct M).mem i B →
       (Project.FirstOrderSemantics.reduct M).mem j B →
       (Project.FirstOrderSemantics.reduct M).SuccessorOf j i →

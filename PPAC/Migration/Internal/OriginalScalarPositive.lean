@@ -8,17 +8,13 @@ open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Automation.ObjectHorn (Rule)
 open YesMetaZFC.Automation.ObjectSyntaxTransform (rules boundIdentity freeWeaken freeReplace)
 
-theorem head_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
-    (hi : ∀ i : Fin rule.arity, i ∈ rule.head.variables) (w r : Fin m) (env : Fin rule.arity → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat rule.arity w env))
-    (hh : Derives Γ (graph rule.head w env r)) : Derives Γ (HornExprBounds.environmentBound rule.arity r env) :=
+model_theorem head_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
+    (hi : ∀ i : Fin rule.arity, i ∈ rule.head.variables) (w r : Fin m) ⟪scalarRuleEnvironment⟫ : Derives Γ (HornExprBounds.environmentBound rule.arity r env) :=
   HornExprBounds.intro_environmentBound r env (fun i => HornExprBounds.variable_bound hZ _ i (hi i) w r env hw hn hh)
 
-theorem leaf_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
+model_theorem leaf_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
     (hm : rule ∈ rules) (hg : rule.guards = []) (hp : rule.premises = [])
-    (hi : ∀ i : Fin rule.arity, i ∈ rule.head.variables) (w r R : Fin m) (env : Fin rule.arity → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat rule.arity w env))
-    (hh : Derives Γ (graph rule.head w env r)) : Derives Γ (HornStepSyntax.originalStep w r R) := by
+    (hi : ∀ i : Fin rule.arity, i ∈ rule.head.variables) (w r R : Fin m) ⟪scalarRuleEnvironment⟫ : Derives Γ (HornStepSyntax.originalStep w r R) := by
   have hmatrix : Derives Γ (matrix rule w r R env) := by
     simp only [HornRuleSyntax.matrix, hg, hp, guards, premises]
     exact .conjI hh (.conjI truth_proved truth_proved)
@@ -36,11 +32,9 @@ theorem from_canonical {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : 
     (HornLookupTraceValue.subset _ _ hv) hn1 (HornLookupTraceClosed.closed (ZFContext.under hZ V) _ _ hw1 hv) hc
   exact of_eq (HornLookupConditionSyntax.condition_rename w r Fin.castSucc).symm ho
 
-theorem leaf_condition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
+model_theorem leaf_condition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
     (hm : rule ∈ rules) (hg : rule.guards = []) (hp : rule.premises = [])
-    (hi : ∀ i : Fin rule.arity, i ∈ rule.head.variables) (w r : Fin m) (env : Fin rule.arity → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat rule.arity w env))
-    (hh : Derives Γ (graph rule.head w env r)) : Derives Γ (HornLookupConditionSyntax.condition w r) := by
+    (hi : ∀ i : Fin rule.arity, i ∈ rule.head.variables) (w r : Fin m) ⟪scalarRuleEnvironment⟫ : Derives Γ (HornLookupConditionSyntax.condition w r) := by
   apply from_canonical hZ w r hw (HornExprRange.range hZ _ w r env hw hn hh)
   let V := HornLookupTraceValueSyntax.value w.castSucc (Fin.last m)
   move_facts (under · V) with [hw => hw1, hn => hn1 : environmentNat_rename, hh => hh1 : graph_rename]
@@ -58,8 +52,7 @@ theorem lookup_premise {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R : 
     Derives Γ (premise OriginalLookupExpr.premiseExpr w R env) := by
   have hex := HornLookupRowSyntax.exists_row hZ w (env 1) (env 2) (env 3) hw
     (environmentNat_at w env hn 1) (environmentNat_at w env hn 2) (environmentNat_at w env hn 3)
-  obtain_object B from hex in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object B from hex in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hv => hv1 : HornLookupTraceValueSyntax.value_rename, he => he1 : LookupTableExecutionSyntax.executed_rename]
   have hr := Derives.conjR (Derives.hyp (Γ := Δ) (Or.inl rfl))

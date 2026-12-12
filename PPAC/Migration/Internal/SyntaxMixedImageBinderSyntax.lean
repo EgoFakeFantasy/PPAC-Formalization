@@ -1,6 +1,5 @@
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxMixedImageLiftState
-import PPAC.Migration.Internal.SyntaxIdentityUnique
 
 /-! 完全内部化的混合binder关系；目标映射、零和bvar0码均为对象存在见证。 -/
 namespace PPAC.Migration.Internal.SyntaxMixedImageBinderSyntax
@@ -15,27 +14,18 @@ def body {m} (w r s a b c d A C k h : Fin m) : Formula (m+4) :=
   ready w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc
     (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
 
-def lifted {m} (w r s a b c d A C k h : Fin m) : Formula m := .ex (.ex (.ex (.ex (body w r s a b c d A C k h))))
+source_relation lifted {m j} (w r s a b c d A C k h : Fin m) via ρ := .ex (.ex (.ex (.ex (body w r s a b c d A C k h))))
+  naturality_by simp only [lifted, body, Formula.rename, ready_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def tail {m} (w r s a b c d A C k : Fin m) : Formula m := .ex (lifted w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc k.castSucc (Fin.last m))
+source_relation tail {m j} (w r s a b c d A C k : Fin m) via ρ :=
+  ⟪∃ x, lifted(w, r, s, a, b, c, d, A, C, k, x)⟫
 
-def existsPair {m} (w r s a b c d A C : Fin m) : Formula m := .ex (tail w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc (Fin.last m))
-
-derive_rename lifted {m j} (w r s a b c d A C k h) with ρ using
-  [body, Formula.rename, ready_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename tail {m j} (w r s a b c d A C k) with ρ using
-  [Formula.rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsPair {m j} (w r s a b c d A C) with ρ using
-  [Formula.rename, tail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsPair {m j} (w r s a b c d A C : Fin m) via ρ :=
+  ⟪∃ x, tail(w, r, s, a, b, c, d, A, C, x)⟫
 
 theorem intro_lifted {m} {Γ : Context m} (w r s a b c d A C k h R S z n : Fin m)
     (hr : Derives Γ (ready w r s a b c d A C k h R S z n)) : Derives Γ (lifted w r s a b c d A C k h) := by
-  apply Derives.exI R
-  apply Derives.exI S
-  apply Derives.exI z
-  apply Derives.exI n
+  supply_objects [R, S, z, n]
   exact of_eq (by simp only [body, Formula.instantiate, ready_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hr
 

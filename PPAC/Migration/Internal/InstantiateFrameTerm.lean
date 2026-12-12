@@ -1,7 +1,6 @@
+import PPAC.Migration.Internal.AbstractFrameTerm
 import PPAC.Migration.Internal.InstantiateOperationFrameSyntax
 import PPAC.Migration.Internal.InstantiateVariableRun
-import PPAC.Migration.Internal.OriginalTermScopeElimination
-import PPAC.Migration.Internal.TermTransformProgramCorrectness
 
 /-! mode2兼容frame条件下，全部内部合法纯项的原Run1与独立程序及混合项操作对应。 -/
 namespace PPAC.Migration.Internal.InstantiateFrameTerm
@@ -21,23 +20,6 @@ theorem at_variable {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : B
   have hp := TermTransformProgramVariable.at_variable hZ bound w R S n q i hw hv
   exact SyntaxTypeLocalTransfer.iff_trans hr (SyntaxTypeLocalTransfer.iff_trans hf (.conjI (.conjR hp) (.conjL hp)))
 
-theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q : Fin m)
-    (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
-    (ht : Derives Γ (SyntaxTermSyntax.term w a b n)) :
-    Derives Γ ((OriginalTransformRowSyntax.run 1 w mode depth P n q).iff
-      (TermTransformProgramSyntax.run TermTransformProgramSyntax.termProgram w R S n q)) := by
-  apply OriginalTermScopeElimination.eliminate w a b n _ ht
-  intro bound
-  let D := SyntaxTermSyntax.branchWitness bound w (SyntaxTermSyntax.limit bound a b) n
-  let Δ := Context.add D (Context.image Formula.raise Γ)
-  have hZ1 := ZFContext.under hZ D
-  move_facts (under · D) with [hw => hw1, hF => hf1 : frame_rename]
-  have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have hb : Derives Δ ((Formula.mem (Fin.last m) (SyntaxTermSyntax.limit bound a.castSucc b.castSucc)).conj
-      (SyntaxVariableSyntax.code bound w.castSucc (Fin.last m) n.castSucc)) :=
-    of_eq (by simp only [D, SyntaxTermSyntax.branchWitness, SyntaxTermSyntax.limit_map]) hD
-  have ho := raised_coords% (at_variable hZ1 bound) 1 (w mode depth P a b c e R S n q) (Fin.last m)
-    hw1 hf1 (.conjL hb) (.conjR hb)
-  exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, TermTransformProgramSyntax.run_rename]) ho
+use_formula_proofs AbstractFrameTerm.program_iff []
 
 end PPAC.Migration.Internal.InstantiateFrameTerm

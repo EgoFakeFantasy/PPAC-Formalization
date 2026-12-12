@@ -8,11 +8,9 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem separation {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m) (scopes : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hc : Derives Γ (chain n scopes)) : Derives Γ (existsGraph 0 w n scopes) := by
-  obtain_object hR : R := SchemaDoubleShiftSyntax.map w.castSucc n.castSucc (scopes 0).castSucc (scopes 1).castSucc (Fin.last m)
+  with_zf hZ as hZ1 : obtain_object hR : R := SchemaDoubleShiftSyntax.map w.castSucc n.castSucc (scopes 0).castSucc (scopes 1).castSucc (Fin.last m)
     from (SchemaDoubleShiftGraph.exists_map hZ w n (scopes 0) (scopes 1) hw hn (.conjL hc) (.conjL (.conjR hc))) in Γ1 : Γ
-  have hZ1 := ZFContext.under hZ R
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw R)
-  have hc1 : Derives Γ1 (chain n.castSucc (fun i => (scopes i).castSucc)) := of_eq (chain_rename n scopes Fin.castSucc) (under hc R)
+  move_facts (under · R) with [hw => hw1 : omega_rename, hc => hc1 : chain_rename]
   obtain_object H := SyntaxIndexLiftSyntax.lifted w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (scopes 1).castSucc.castSucc (scopes 0).castSucc.castSucc (scopes 2).castSucc.castSucc (Fin.last (m+1))
     from (SyntaxIndexLift.exists_lift hZ1 w.castSucc (Fin.last m) n.castSucc (scopes 1).castSucc (scopes 0).castSucc (scopes 2).castSucc hw1 (SchemaDoubleShiftGraph.index_map w.castSucc n.castSucc (scopes 0).castSucc (scopes 1).castSucc (Fin.last m) hR) (.conjL hc1) (.conjL (.conjR (.conjR hc1)))) in Γ2 : Γ1
   have hR2 : Derives Γ2 (SchemaDoubleShiftSyntax.map w.castSucc.castSucc n.castSucc.castSucc (scopes 0).castSucc.castSucc (scopes 1).castSucc.castSucc (Fin.last m).castSucc) := of_eq (by simp only [R, Formula.raise, SchemaDoubleShiftSyntax.map_rename]) (under hR H)
@@ -23,16 +21,13 @@ theorem separation {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin 
 
 theorem collection_premise {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m) (scopes : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hc : Derives Γ (chain n scopes)) : Derives Γ (existsGraph 1 w n scopes) := by
-  obtain_object hR : R := SyntaxFreeShiftSyntax.shiftMap w.castSucc n.castSucc (scopes 0).castSucc (Fin.last m)
+  with_zf hZ as hZ1 : obtain_object hR : R := SyntaxFreeShiftSyntax.shiftMap w.castSucc n.castSucc (scopes 0).castSucc (Fin.last m)
     from (SyntaxFreeShiftGraph.exists_map hZ w n (scopes 0) hw hn (.conjL hc)) in Γ1 : Γ
-  have hZ1 := ZFContext.under hZ R
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw R)
-  have hc1 : Derives Γ1 (chain n.castSucc (fun i => (scopes i).castSucc)) := of_eq (chain_rename n scopes Fin.castSucc) (under hc R)
-  obtain_object H := SyntaxIndexLiftSyntax.lifted w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (scopes 0).castSucc.castSucc (scopes 0).castSucc.castSucc (scopes 1).castSucc.castSucc (Fin.last (m+1))
+  move_facts (under · R) with [hw => hw1 : omega_rename, hc => hc1 : chain_rename]
+  with_zf hZ1 as hZ2 : obtain_object H := SyntaxIndexLiftSyntax.lifted w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (scopes 0).castSucc.castSucc (scopes 0).castSucc.castSucc (scopes 1).castSucc.castSucc (Fin.last (m+1))
     from (SyntaxIndexLift.exists_lift hZ1 w.castSucc (Fin.last m) n.castSucc (scopes 0).castSucc (scopes 0).castSucc (scopes 1).castSucc hw1 (.conjL (.conjR hR)) (.conjL hc1) (.conjL (.conjR hc1))) in Γ2 : Γ1
   have hR2 : Derives Γ2 (SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc n.castSucc.castSucc (scopes 0).castSucc.castSucc (Fin.last m).castSucc) := of_eq (by simp only [R, Formula.raise, SyntaxFreeShiftSyntax.shiftMap_rename]) (under hR H)
   have hH : Derives Γ2 H := .hyp (Or.inl rfl)
-  have hZ2 := ZFContext.under hZ1 H
   move_facts (under · H) with [hw1 => hw2, hc1 => hc2 : chain_rename]
   obtain_object G := SyntaxIndexLiftSyntax.lifted w.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc (scopes 0).castSucc.castSucc.castSucc (scopes 1).castSucc.castSucc.castSucc (scopes 1).castSucc.castSucc.castSucc (scopes 2).castSucc.castSucc.castSucc (Fin.last (m+2))
     from (SyntaxIndexLift.exists_lift hZ2 w.castSucc.castSucc (Fin.last (m+1)) (scopes 0).castSucc.castSucc (scopes 1).castSucc.castSucc (scopes 1).castSucc.castSucc (scopes 2).castSucc.castSucc hw2 (SyntaxIndexLift.target_map w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (scopes 0).castSucc.castSucc (scopes 0).castSucc.castSucc (scopes 1).castSucc.castSucc (Fin.last (m+1)) hH) (.conjL (.conjR hc2)) (.conjL (.conjR (.conjR hc2)))) in Γ3 : Γ2
@@ -45,16 +40,13 @@ theorem collection_premise {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
 
 theorem collection_image {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m) (scopes : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hc : Derives Γ (chain n scopes)) : Derives Γ (existsGraph 2 w n scopes) := by
-  obtain_object hR : R := SchemaDoubleShiftSyntax.map w.castSucc n.castSucc (scopes 0).castSucc (scopes 1).castSucc (Fin.last m)
+  with_zf hZ as hZ1 : obtain_object hR : R := SchemaDoubleShiftSyntax.map w.castSucc n.castSucc (scopes 0).castSucc (scopes 1).castSucc (Fin.last m)
     from (SchemaDoubleShiftGraph.exists_map hZ w n (scopes 0) (scopes 1) hw hn (.conjL hc) (.conjL (.conjR hc))) in Γ1 : Γ
-  have hZ1 := ZFContext.under hZ R
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw R)
-  have hc1 : Derives Γ1 (chain n.castSucc (fun i => (scopes i).castSucc)) := of_eq (chain_rename n scopes Fin.castSucc) (under hc R)
-  obtain_object H := SyntaxIndexLiftSyntax.lifted w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (scopes 1).castSucc.castSucc (scopes 0).castSucc.castSucc (scopes 2).castSucc.castSucc (Fin.last (m+1))
+  move_facts (under · R) with [hw => hw1 : omega_rename, hc => hc1 : chain_rename]
+  with_zf hZ1 as hZ2 : obtain_object H := SyntaxIndexLiftSyntax.lifted w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (scopes 1).castSucc.castSucc (scopes 0).castSucc.castSucc (scopes 2).castSucc.castSucc (Fin.last (m+1))
     from (SyntaxIndexLift.exists_lift hZ1 w.castSucc (Fin.last m) n.castSucc (scopes 1).castSucc (scopes 0).castSucc (scopes 2).castSucc hw1 (SchemaDoubleShiftGraph.index_map w.castSucc n.castSucc (scopes 0).castSucc (scopes 1).castSucc (Fin.last m) hR) (.conjL hc1) (.conjL (.conjR (.conjR hc1)))) in Γ2 : Γ1
   have hR2 : Derives Γ2 (SchemaDoubleShiftSyntax.map w.castSucc.castSucc n.castSucc.castSucc (scopes 0).castSucc.castSucc (scopes 1).castSucc.castSucc (Fin.last m).castSucc) := of_eq (by simp only [R, Formula.raise, SchemaDoubleShiftSyntax.map_rename]) (under hR H)
   have hH : Derives Γ2 H := .hyp (Or.inl rfl)
-  have hZ2 := ZFContext.under hZ1 H
   move_facts (under · H) with [hw1 => hw2, hc1 => hc2 : chain_rename]
   obtain_object G := SyntaxIndexLiftSyntax.lifted w.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc (scopes 0).castSucc.castSucc.castSucc (scopes 2).castSucc.castSucc.castSucc (scopes 1).castSucc.castSucc.castSucc (scopes 3).castSucc.castSucc.castSucc (Fin.last (m+2))
     from (SyntaxIndexLift.exists_lift hZ2 w.castSucc.castSucc (Fin.last (m+1)) (scopes 0).castSucc.castSucc (scopes 2).castSucc.castSucc (scopes 1).castSucc.castSucc (scopes 3).castSucc.castSucc hw2 (SyntaxIndexLift.target_map w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (scopes 1).castSucc.castSucc (scopes 0).castSucc.castSucc (scopes 2).castSucc.castSucc (Fin.last (m+1)) hH) (.conjL (.conjR hc2)) (.conjR (.conjR (.conjR hc2)))) in Γ3 : Γ2

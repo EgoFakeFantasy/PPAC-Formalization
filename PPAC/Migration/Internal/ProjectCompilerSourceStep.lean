@@ -11,8 +11,7 @@ theorem input_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
   have hr := Derives.impE (.conjL (ProjectCompilerRecursive.recursive_iff hZ w n b q hw)) hc
   have hn := Derives.conjL hr
   have hb := Derives.conjL (Derives.conjL (Derives.conjR hr))
-  obtain_object hB : B := ProjectCompilerRecursiveSyntax.body w n b q from (.conjR (.conjR hr)) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B := ProjectCompilerRecursiveSyntax.body w n b q from (.conjR (.conjR hr)) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hn1 : Derives Δ (.mem n.castSucc w.castSucc) := under hn B
   have hb1 : Derives Δ (.mem b.castSucc w.castSucc) := under hb B

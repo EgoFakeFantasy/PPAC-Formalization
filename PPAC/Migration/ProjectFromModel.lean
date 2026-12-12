@@ -1,4 +1,5 @@
 import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.SourceSyntax
 
 /-! Reconstruct a Project formula from a model predicate. Named definitions stay atomic;
 only the logical constructors and their binders are traversed. The caller may specify
@@ -13,11 +14,14 @@ syntax (name := modelCoord) "coord[" num "]" : term
 syntax (name := reifyModelFormula)
   "project_from " ident "{" ident "}" "(" ident+ ")" " atom_rules " "[" projectAtomRule,* "]" : term
 
+syntax "source_from " ident "{" ident "}" "(" ident+ ")" : term
+
 private inductive Coord where
   | parameter (stx : Term)
   | boundAt (depth : Nat)
 private structure ProjectScope where
   arity : Term
+  source : Bool := false
   depth : Nat := 0
   coords : Array (FVarId × Coord) := #[]
 
@@ -27,9 +31,15 @@ private def coordinate? (scope : ProjectScope) (arg : Expr) : TermElabM (Option 
     match c with
     | .parameter t =>
       let mut t := t
-      for _ in [:scope.depth] do t ← `(Fin.succ $t)
+      for _ in [:scope.depth] do
+        t ← if scope.source then `(Fin.castSucc $t) else `(Fin.succ $t)
       return some t
     | .boundAt level =>
+      if scope.source then
+        let offset : Term := ⟨Syntax.mkNumLit (toString (level - 1))⟩
+        let mut t ← `(Fin.last ($(scope.arity) + $offset))
+        for _ in [:scope.depth - level] do t ← `(Fin.castSucc $t)
+        return some t
       let i : Term := ⟨Syntax.mkNumLit (toString (scope.depth - level))⟩
       let d : Term := ⟨Syntax.mkNumLit (toString scope.depth)⟩
       return some (← `(($i : Fin ($(scope.arity) + $d))))
@@ -85,6 +95,34 @@ private def projectPrimitive? (name : Name) : TermElabM (Option Term) := do
     return some (← `(($code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))))
   | _ => return none
 
+private def sourceAtom (scope : ProjectScope) (args : Array Expr) (name : Name) : TermElabM Term := do
+  let special (n : Name) (order : Array Nat) : TermElabM Term := do
+    let xs ← order.mapM fun i => do
+      unless i < args.size do throwError "source atom has too few arguments"
+      let some x ← coordinate? scope args[args.size - 1 - i]! |
+        throwError "source atom expected a bound or free coordinate"
+      return x
+    let head := mkIdent n
+    `(($head $xs*))
+  match name with
+  | `YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureKuratowski.Code =>
+    special `PPAC.Migration.PairSyntax.ordered #[2, 1, 0]
+  | `PPAC.Migration.ForcingSupportSize.Injection =>
+    special `PPAC.Migration.Source.SetLanguage.injection #[0, 2, 1]
+  | `PPAC.Migration.ForcingSupportSize.MapsTo =>
+    special `PPAC.Migration.Source.SetLanguage.mapsTo #[0, 2, 1]
+  | `PPAC.Migration.ForcingConditionGraphs.FunctionOn =>
+    special `PPAC.Migration.Source.SetLanguage.functionOn #[0, 1]
+  | _ =>
+    match name.getString! with
+    | "mem" => special `PPAC.Migration.Source.Formula.mem #[1, 0]
+    | "Eq" => special `PPAC.Migration.Source.Formula.equal #[1, 0]
+    | "PairMember" => special `PPAC.Migration.Source.SetLanguage.edge #[0, 2, 1]
+    | _ =>
+      let candidate := name.getPrefix.str name.getString!.decapitalize
+      unless (← getEnv).contains candidate do throwError "no source relation for {name}"
+      applyCoordinates scope args (mkIdent candidate)
+
 private partial def compileModel (scope : ProjectScope) (rules : Array (Name × Syntax))
     (e : Expr) : TermElabM Term := do
   let e := e.consumeMData
@@ -101,16 +139,19 @@ private partial def compileModel (scope : ProjectScope) (rules : Array (Name × 
       rules (body.instantiate1 x)
   if e.isAppOfArity ``Exists 2 then
     let .lam name type body _ := args[1]!.consumeMData | throwError "expected an existential binder"
-    return ← `((.existsE $(← underBinder name type body)))
+    let matrix ← underBinder name type body
+    return ← if scope.source then `((.ex $matrix)) else `((.existsE $matrix))
   if let .forallE name type body _ := e then
     if ← isProp type then
       return ← withLocalDeclD name type fun h => do
         `((.imp $(← next type) $(← next (body.instantiate1 h))))
-    return ← `((.forallE $(← underBinder name type body)))
+    let matrix ← underBinder name type body
+    return ← if scope.source then `((.all $matrix)) else `((.forallE $matrix))
   let some name := atomHead? (← getEnv) e.getAppFn | throwError "unrecognized model atom {e}"
   for (key, template) in rules do
     if key == name || key == name.getString!.toName then
       return ⟨← fillAtom scope args template⟩
+  if scope.source then return ← sourceAtom scope args name
   if let some primitive ← projectPrimitive? name then return ⟨← fillAtom scope args primitive.raw⟩
   let cname := name.getString!
   let primitive? : Option Term ← match cname with
@@ -136,6 +177,20 @@ private partial def compileModel (scope : ProjectScope) (rules : Array (Name × 
     return ← `(($enc id $result))
   return result
 
+private def reifyModel (source : Bool) (name : Name) (value : Expr) (arity : Ident) (xs : Array Ident)
+    (rules : Array (Name × Syntax)) : TermElabM Term :=
+  lambdaTelescope value fun params body => do
+    let mut scope : ProjectScope := { arity := ⟨arity.raw⟩, source := source }
+    for x in xs do
+      let mut found := false
+      for p in params do
+        if (← p.fvarId!.getDecl).userName == x.getId then
+          scope := { scope with coords := scope.coords.push (p.fvarId!, .parameter ⟨x.raw⟩) }
+          found := true
+          break
+      unless found do throwErrorAt x "no such coordinate in {name}"
+    compileModel scope rules body
+
 elab_rules : term
   | `(project_from $pred:ident {$arity:ident} ($xs:ident*) atom_rules [$maps:projectAtomRule,*]) => do
     let name ← realizeGlobalConstNoOverloadWithInfo pred
@@ -143,19 +198,15 @@ elab_rules : term
     let rules ← maps.getElems.mapM fun item => do
       let `(projectAtomRule| $k:ident ↦ $out:term) := item | throwUnsupportedSyntax
       return (k.getId, out.raw)
-    let syntaxTree ← lambdaTelescope value fun params body => do
-      let mut scope : ProjectScope := { arity := ⟨arity.raw⟩ }
-      for x in xs do
-        let mut found := false
-        for p in params do
-          if (← p.fvarId!.getDecl).userName == x.getId then
-            scope := { scope with coords := scope.coords.push (p.fvarId!, .parameter ⟨x.raw⟩) }
-            found := true
-            break
-        unless found do throwErrorAt x "no such coordinate in {name}"
-      compileModel scope rules body
+    let syntaxTree ← reifyModel false name value arity xs rules
     let formula := mkIdent `YesMetaZFC.SetTheory.Definitional.Project.Formula
     elabTerm (← `(($syntaxTree : $formula 1 $arity))) none
+
+  | `(source_from $pred:ident {$arity:ident} ($xs:ident*)) => do
+    let name ← realizeGlobalConstNoOverloadWithInfo pred
+    let some value := (← getConstInfo name).value? | throwErrorAt pred "expected a predicate definition"
+    let syntaxTree ← reifyModel true name value arity xs #[]
+    elabTerm (← `(($syntaxTree : Source.Formula $arity))) none
 
 /-! Interpretation certificates consume exactly the closure and model lemmas named by each
 child. An explicit one-sided rule records a primitive which contributes only one certificate. -/
@@ -324,5 +375,30 @@ elab_rules : command
 macro "project_model " f:ident "{" arity:ident "}" "(" xs:ident+ ")" " ↔ " pred:term
     " using " "[" hs:projectHint,* "]" : command =>
   `(project_model $f {$arity} ($xs*) ↔ $pred atom_rules [] using [$hs,*])
+
+/-- A source biconditional realizes as two object implications. -/
+private theorem interpretedIff {P Q : Prop} : ((P → Q) ∧ (Q → P)) ↔ (P ↔ Q) :=
+  ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩
+
+/-- Reify the predicate with last-slot source binders and read that same matrix
+back through the given interpretation of its atomic relations. -/
+syntax "source_model " ident "{" ident "}" "(" ident+ ")" " ↔ " ident
+    &"in_model" ident &"at_env" ident " using " "[" term,* "]" : command
+
+macro_rules
+  | `(source_model $f:ident {$m:ident} ($xs:ident*) ↔ $pred:ident
+       in_model $model:ident at_env $env:ident using [$hs:term,*]) => do
+    let law := mkIdentFrom f (f.getId.appendAfter "_semantics")
+    let matrix ← `(command| def $f {$m : Nat} ($xs:ident* : Fin $m) : Source.Formula $m :=
+      source_from $pred {$m} ($xs*))
+    let structural : Array Term := #[⟨f.raw⟩, ⟨pred.raw⟩, ← `(Source.Formula.iff),
+      ← `(Source.Formula.Realize), ← `(Nat.add_zero), ← `(Fin.lastCases_last), ← `(Fin.lastCases_castSucc),
+      ← `(interpretedIff)]
+    let hints ← (structural ++ hs.getElems).mapM fun h => `(Parser.Tactic.simpLemma| $h:term)
+    let readTac := Lean.Elab.Tactic.setSimpParams (← `(tactic| simp only)) (hints.map (·.raw))
+    let readProof ← `(by $readTac:tactic <;> rfl)
+    let meaning ← `(command| source_readback $law:ident {$m : Nat} ($env : Fin $m → ($model).Carrier .set)
+        ($xs:ident* : Fin $m) $f:ident as_relation $pred:ident in_model $model:ident at_env $env:ident on [$xs:ident,*] := $readProof)
+    return mkNullNode #[matrix.raw, meaning.raw]
 
 end PPAC.Migration

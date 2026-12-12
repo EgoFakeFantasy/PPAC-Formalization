@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.FormulaProofFamily
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxTypeGraphValues
 
@@ -12,19 +13,16 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 source_relation stepHistory {m k} (w c n y : Fin m) via s := ⟪∃ x, graph(w, c, x, n) ∧ state(w, c, n, x, y)⟫
 
+formula_proofs SyntaxTypeHistory.from_data {
 theorem from_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c s f n y : Fin m)
     (hn : Derives Γ (ordinal n)) (hy : Derives Γ (data w c s f n y)) : Derives Γ (stepHistory w c n y) := by
   have hhist := Derives.impE (Derives.impE (OrdinalRecursionSyntax.equations_at matrix (two w c) f s n y
     (.conjR (.conjL (.conjR hy)))) (InsertLogic.new_member s n n (.conjL hy))) (.conjR (.conjR hy))
-  let H := (RestrictionSyntax.restrict (Fin.last m) f.castSucc n.castSucc).conj
-    (state w.castSucc c.castSucc n.castSucc (Fin.last m) y.castSucc)
-  let Δ := Context.add H (Context.image Formula.raise Γ)
   have h0 : two w c 0 = w := rfl
   have h1 : two w c 1 = c := rfl
-  have hh : Derives Γ (.ex H) := by
-    simpa only [H, OrdinalRecursionSyntax.history, matrix_operator, paramsUp, h0, h1] using hhist
-  apply Derives.exE (p := H) hh
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ H
+  with_zf hZ as hZ1 : obtain_object H := (RestrictionSyntax.restrict (Fin.last m) f.castSucc n.castSucc).conj
+    (state w.castSucc c.castSucc n.castSucc (Fin.last m) y.castSucc) from (show Derives Γ (.ex H) from by
+    simpa only [H, OrdinalRecursionSyntax.history, matrix_operator, paramsUp, h0, h1] using hhist) in Δ : Γ
   move_facts (under · H) with [hn => hn1 : ordinal_rename, hy => hy1 : data_rename]
   have hSOrd := OrdinalSuccessor.ordinal s.castSucc n.castSucc (ZFContext.arithmetic hZ1).base.foundation (.conjL hy1) hn1
   have hsub := OrdinalTransitivity.subset_of_member s.castSucc n.castSucc (.conjL hSOrd) (InsertLogic.new_member _ _ _ (.conjL hy1))
@@ -38,13 +36,15 @@ theorem from_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c s f n y
       Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
     exact .conjI hg (.conjR hH)
   simpa only [Formula.raise, stepHistory_rename] using hout
+}
 
+formula_proofs SyntaxTypeHistory.from_value {
 theorem from_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c n y : Fin m)
     (hn : Derives Γ (ordinal n)) (hy : Derives Γ (evaluation w c n y)) : Derives Γ (stepHistory w c n y) := by
-  let D := witnesses w c n y
-  let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_value w c n y _ hy
+  obtain_objects 2, D := witnesses w c n y in Δ : Γ
+    via (eliminate_value w c n y _ hy)
   have hn2 : Derives Δ (ordinal n.castSucc.castSucc) := by simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two hn D
   have hD : Derives Δ D := .hyp (Or.inl rfl)
   close_raised [stepHistory_rename] from from_data (ZFContext.under_two hZ D) _ _ _ _ _ _ hn2 hD
+}
 end PPAC.Migration.Internal.SyntaxTypeHistory

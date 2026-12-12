@@ -22,10 +22,7 @@ theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s 
   have h2 := SyntaxMixedFormulaRawFields.membership_iff hZ w r s a b c d n q z Z x y X Y hw hc hd
   exact SyntaxTypeLocalTransfer.iff_trans h1 h2
 
-theorem single_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
-    (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
-    (w r s a b c d n q x X : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (input w r s a b c d n))
+family_theorem single_iff ⟪mixedLogicalUniqueness [R => r, S => s, v => x, x => X]⟫ (hi : Derives Γ (input w r s a b c d n))
     (hc : Derives Γ (SyntaxLogicalSyntax.singleCode tag w x n))
     (hd : Derives Γ (SyntaxLogicalSyntax.singleCode tag w X q)) :
     Derives Γ ((substituted w r s a b c d n q).iff (SyntaxMixedFormulaRecursiveSyntax.check advance w x r s a b c d X)) := by
@@ -54,11 +51,9 @@ theorem nullary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : B
     (hw : Derives Γ (omega w)) (hi : Derives Γ (input w r s a b c d n))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 0 (SyntaxAtomSyntax.nullaryTag truth) w Fin.elim0 n)) :
     Derives Γ ((substituted w r s a b c d n q).iff (.equal q n)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact SyntaxMixedFormulaNullary.unique (ZFContext.add hZ _) truth w r s a b c d n q (add hw _) (add hc _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact SyntaxMixedFormulaJudgmentSubst.subst_q w r s a b c d n n q (eq_symm (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact SyntaxMixedFormulaNullary.unique (ZFContext.add hZ _) truth w r s a b c d n q (add hw _) (add hc _) (.hyp (Or.inl rfl))
+  · exact SyntaxMixedFormulaJudgmentSubst.subst_q w r s a b c d n n q (eq_symm (.hyp (Or.inl rfl)))
       (SyntaxMixedFormulaNullary.intro_self (ZFContext.add hZ _) truth w r s a b c d n (add hw _) (add hi _) (add hc _))
 
 theorem quantified_at_lift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool)

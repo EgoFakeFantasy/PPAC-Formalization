@@ -4,19 +4,13 @@ No generic filter, external quotient or function is substituted for the graph. -
 import PPAC.Migration.ForcingRelationGraphSupport
 
 namespace PPAC.Migration.ForcingRelationGraphForcing
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingAtomicRelations (Forces forces)
 open ForcingMapConditions (MapRel)
 open ForcingHS (HS)
 open ForcingOrderedPairName (OrderedPairName)
 open ForcingRelationGraphSupport (relation relation_semantics)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Holds {n : Nat} (Q : Formula (n+3)) (env : Fin n → M.Carrier .set)
     (p x y : M.Carrier .set) : Prop :=
@@ -156,15 +150,9 @@ theorem pair_mem_graph (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
         (hcongr r x y u v hx hy hu hv hxu hyv).mpr hQ⟩
     refine ⟨ForcingAtomicBasic.mem_of_dense hM hpre hp ?_,ForcingAtomicBasic.mem_of_dense hM hpre hp ?_,
       hregular p x y hp hx hy ?_⟩
-    · intro q hq hqp
-      obtain ⟨r,hr,hrq,hX,_,_⟩ := hd q hq hqp
-      exact ⟨r,hr,hrq,hX⟩
-    · intro q hq hqp
-      obtain ⟨r,hr,hrq,_,hY,_⟩ := hd q hq hqp
-      exact ⟨r,hr,hrq,hY⟩
-    · intro q hq hqp
-      obtain ⟨r,hr,hrq,_,_,hQ⟩ := hd q hq hqp
-      exact ⟨r,hr,hrq,hQ⟩
+    · exact ForcingAtomicBasic.DenseBelow.map hd (fun r hr ⟨hX,_,_⟩ => hX)
+    · exact ForcingAtomicBasic.DenseBelow.map hd (fun r hr ⟨_,hY,_⟩ => hY)
+    · exact ForcingAtomicBasic.DenseBelow.map hd (fun r hr ⟨_,_,hQ⟩ => hQ)
   · rintro ⟨hMX,hMY,hQ⟩ q hq hqp
     exact ⟨q,hq,hpre.1 q hq,x,y,a,hx,hy,ha,
       ForcingAtomicBasic.mem_mono hM hpre hq hqp hMX,ForcingAtomicBasic.mem_mono hM hpre hq hqp hMY,

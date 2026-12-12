@@ -5,17 +5,15 @@ namespace PPAC.Migration.Internal.StructuralListPositionStep
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax SequenceSyntax NaturalAdditionSyntax StructuralListProjectionSyntax StructuralListPositionSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem successor_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w l d f n r s k y : Fin m)
+family_theorem successor_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w l d f n r s k y : Fin m)
     (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f d w))
-    (hl : Derives Γ (StructuralListTraceSyntax.links w l f)) (hr : Derives Γ (.mem r w))
-    (hs : Derives Γ (successor s r)) (hi : Derives Γ (positions w l f n r))
+    (hl : Derives Γ (StructuralListTraceSyntax.links w l f)) ⟪naturalSuccessor [hn => hr, n => r]⟫ (hi : Derives Γ (positions w l f n r))
     (hk : Derives Γ (.mem k w)) (ha : Derives Γ (sum w s k l))
     (hy : Derives Γ (edge f k y)) : Derives Γ (iteration false w n s y) := by
   have hkl := StructuralListPositionArithmetic.old_index hZ w r s k l hw hr hk hs ha
   have hrow := StructuralListTraceSyntax.links_at w l f k hl hkl
-  let W := StructuralListTraceSyntax.rowWitness w f k
-  let Δ := Context.add W (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-  apply StructuralListTraceSyntax.eliminate_row w f k _ hrow
+  obtain_objects 3, W := StructuralListTraceSyntax.rowWitness w f k in Δ : Γ
+    via (StructuralListTraceSyntax.eliminate_row w f k _ hrow)
   have hZ3 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc) W
   have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise.raise := add (OrdinalRestriction.raise_three hq) W
   move_facts lift with [hw => hw3, hf => hf3 : sequence_rename, hs => hs3 : successor_rename,
@@ -30,10 +28,9 @@ theorem successor_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w l d
   have hstepY := StructuralListIterationTransport.step_output_subst false _ _ _ _ heq hstep
   close_raised [iteration_rename] from StructuralListPositionLogic.advance hZ3 false _ _ _ _ _ _ hw3 (lift hr) hs3 hprev hstepY
 
-theorem positions_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w l d f n r s : Fin m)
+family_theorem positions_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w l d f n r s : Fin m)
     (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f d w))
-    (hl : Derives Γ (StructuralListTraceSyntax.links w l f)) (hr : Derives Γ (.mem r w))
-    (hs : Derives Γ (successor s r)) (hi : Derives Γ (positions w l f n r)) : Derives Γ (positions w l f n s) := by
+    (hl : Derives Γ (StructuralListTraceSyntax.links w l f)) ⟪naturalSuccessor [hn => hr, n => r]⟫ (hi : Derives Γ (positions w l f n r)) : Derives Γ (positions w l f n s) := by
   assume_object [2] A in_context Δ with_fact hA
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ A
   have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise := OrderedPairElimination.under_two hq A

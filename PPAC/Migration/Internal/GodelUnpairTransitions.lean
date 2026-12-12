@@ -13,14 +13,11 @@ theorem zero_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m
   have hs := add_zero hZ w z z hw hzW hz
   exact .disjR (.conjI (NaturalOrderBasic.nonself hZ z) (intro_upper w z z z z z hq hs hs))
 
-theorem lower_inner {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b t p r : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w))
-    (ht : Derives Γ (successor t a)) (htb : Derives Γ (.mem t b))
+family_theorem lower_inner {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b t p r : Fin m)
+    ⟪omegaDepthSuccessor [hd => ha, d => a, hD => ht, D => t]⟫ (htb : Derives Γ (.mem t b))
     (hp : Derives Γ (lower w a b p)) (hr : Derives Γ (successor r p)) : Derives Γ (code w t b r) := by
-  let L := lowerWitness w a b p
-  let Δ := Context.add L (Context.image Formula.raise Γ)
-  apply eliminate_lower w a b p _ hp
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ L
+  with_zf hZ as hZ1 : obtain_objects 1, L := lowerWitness w a b p in Δ : Γ
+    via (eliminate_lower w a b p _ hp)
   move_facts (under · L) with [hw => hw1, ht => ht1 : successor_rename, hr => hr1 : successor_rename]
   have hL : Derives Δ L := .hyp (Or.inl rfl)
   have hqW := mul_range hZ1 _ _ _ _ hw1 (.conjL hL)
@@ -32,10 +29,8 @@ theorem lower_turn {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b z p 
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hz : Derives Γ (empty z))
     (hb : Derives Γ (successor b a)) (hp : Derives Γ (lower w a b p)) (hr : Derives Γ (successor r p)) :
     Derives Γ (code w b z r) := by
-  let L := lowerWitness w a b p
-  let Δ := Context.add L (Context.image Formula.raise Γ)
-  apply eliminate_lower w a b p _ hp
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ L
+  with_zf hZ as hZ1 : obtain_objects 1, L := lowerWitness w a b p in Δ : Γ
+    via (eliminate_lower w a b p _ hp)
   move_facts (under · L) with [hw => hw1, hb => hb1 : successor_rename, hr => hr1 : successor_rename,
     hz => hz1 : empty_rename]
   have hL : Derives Δ L := .hyp (Or.inl rfl)
@@ -47,14 +42,11 @@ theorem lower_turn {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b z p 
     .disjR (.conjI (empty_at z.castSucc b.castSucc hz1) (intro_upper _ _ _ _ _ _ (.conjL hL) hs hzSum))
   simpa only [Formula.raise, code_rename] using hout
 
-theorem upper_inner {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b t p r : Fin m)
-    (hw : Derives Γ (omega w)) (hb : Derives Γ (.mem b w))
-    (ht : Derives Γ (successor t b)) (hta : Derives Γ (below t a))
+family_theorem upper_inner {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b t p r : Fin m)
+    ⟪omegaDepthSuccessor [hd => hb, d => b, hD => ht, D => t]⟫ (hta : Derives Γ (below t a))
     (hp : Derives Γ (upper w a b p)) (hr : Derives Γ (successor r p)) : Derives Γ (code w a t r) := by
-  let U := upperWitness w a b p
-  let Δ := Context.add U (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_upper w a b p _ hp
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ U
+  with_zf hZ as hZ2 : obtain_objects 2, U := upperWitness w a b p in Δ : Γ
+    via (eliminate_upper w a b p _ hp)
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := OrderedPairElimination.under_two h U
   move_facts lift with [hw => hw2, ht => ht2 : successor_rename, hr => hr2 : successor_rename,
     hta => hta2 : below_rename]
@@ -72,10 +64,8 @@ theorem upper_turn {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a z s p 
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hz : Derives Γ (empty z))
     (hs : Derives Γ (successor s a)) (hp : Derives Γ (upper w a a p)) (hr : Derives Γ (successor r p)) :
     Derives Γ (code w z s r) := by
-  let U := upperWitness w a a p
-  let Δ := Context.add U (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_upper w a a p _ hp
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ U
+  with_zf hZ as hZ2 : obtain_objects 2, U := upperWitness w a a p in Δ : Γ
+    via (eliminate_upper w a a p _ hp)
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := OrderedPairElimination.under_two h U
   move_facts lift with [hw => hw2, hs => hs2 : successor_rename, hr => hr2 : successor_rename,
     hz => hz2 : empty_rename]

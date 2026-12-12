@@ -37,16 +37,9 @@ model_theorem countably_closed ⟪modelWithDirectedChoice⟫
   have hZFC := ConstructionDirectedCardinality.models_zfc hM hChoice
   let P := KuratowskiZF.interpretation hM
   have hNative := (ForcingSupportSize.native_mapsTo hM w X f).mp hf
-  obtain ⟨Y,hY⟩ := ZF.exists_range_of_setFunction hZF P hNative.1 hNative.2.1
+  obtain ⟨Y,hY,hFY,hOnto,_⟩ := SetFunctionRange.exists_factor hZF hNative
   obtain ⟨r,hUnion⟩ := KP.exists_union (ZF.modelsKP hZF) Y
-  have hFY : (Project.FirstOrderSemantics.reduct M).IsSetFunctionFromTo P f w Y :=
-    ⟨hNative.1,hNative.2.1,fun i hi => by
-      obtain ⟨p,_,hip⟩ := hNative.2.2 i hi
-      exact ⟨p,(hY p).mpr ⟨i,hip⟩,hip⟩⟩
-  have hYSmall := ZFC.surjection_bound_l P hZFC hFY (by
-    intro p hp
-    obtain ⟨i,hip⟩ := (hY p).mp hp
-    exact ⟨i,function_input hf.1 hip,hip⟩)
+  have hYSmall := ZFC.surjection_bound_l P hZFC hFY hOnto
   have hSmall := ZFC.countable_union_l P hZFC hw hYSmall hUnion (by
     intro p hp
     obtain ⟨i,hip⟩ := (hY p).mp hp

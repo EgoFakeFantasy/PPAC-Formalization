@@ -33,12 +33,10 @@ def Graph (hM : FirstOrder.Theory.Models M nativeZF)
     (Project.FirstOrderSemantics.reduct M).mem i Steps ∧
       Value hM w Q R top D mul e mark H C zero one Schedule history F J i raw
 
-def stepSet {m : Nat} (J Steps : Fin m) : Project.Formula 1 m :=
+model_formula stepSet {m : Nat} (J Steps : Fin m) : Project.Formula 1 m :=
   project_from StepSet {m} (J Steps) atom_rules []
-
-theorem stepSet_freeClosed {m : Nat} (J Steps : Fin m) :
-    (stepSet J Steps).FreeClosed := by
-  simp -implicitDefEqProofs [stepSet,Definitional.Formula.FreeClosed,Project.Formula.isSuccessor]
+  closed_by by
+    simp -implicitDefEqProofs [stepSet,Definitional.Formula.FreeClosed,Project.Formula.isSuccessor]
 
 theorem stepSet_semantics {m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Steps : Fin m) :
@@ -89,8 +87,7 @@ theorem exists_steps (hM : FirstOrder.Theory.Models M nativeZF) (J : M.Carrier .
     simp only [p,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
       Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_isSuccessor_iff,Project.Term.eval_bound]
     rfl
-  obtain ⟨Steps,hSteps⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) p env J
-  exact ⟨Steps,fun i => (hSteps i).trans (and_congr_right (fun _ => he i))⟩
+  exact ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) p env J he
 
 /-- Native Replacement/function construction collects every INTERNAL valid
 execution and its actual ninth field. The original selector supplies uniqueness. -/
@@ -127,10 +124,7 @@ model_theorem exists_execution ⟪constructibleOrderModel⟫
     obtain ⟨j,_,_,hX⟩ := (he i x).mp hx
     obtain ⟨j',_,_,hY⟩ := (he i y).mp hy
     exact selected_unique hM hOrder hSchedule hValid.1.1 hX hY
-  obtain ⟨Outputs,hOutputs⟩ := ZF.exists_functionalImageOn hZF schema env Steps ht hu
-  obtain ⟨Events,hEvents,hEG⟩ := ZF.exists_setFunctionFromTo_of_denote hZF
-    (KuratowskiZF.interpretation hM) schema env ht hu
-    (fun i raw hi hv => (hOutputs raw).mpr ⟨i,hi,hv⟩)
+  obtain ⟨Outputs,Events,_,hEvents,hEG,_⟩ := DefinableOperation.schema_image_graph hM schema env Steps ht hu
   have hE : MapsTo Steps Outputs Events := (ForcingSupportSize.native_mapsTo hM Steps Outputs Events).mpr hEvents
   have hGraph : Graph hM w Q R top D mul e mark H C zero one Schedule history F J Steps Events :=
     fun i raw => (hEG i raw).trans (and_congr_right (fun _ => he i raw))
@@ -150,9 +144,7 @@ model_theorem exists_execution ⟪constructibleOrderModel⟫
   have hru (i) (_ : (Project.FirstOrderSemantics.reduct M).mem i Steps) (x y)
       (hx : rp.denote renv i x) (hy : rp.denote renv i y) : x = y :=
     ConstructionTowerHistory.field_unique 8 hE.1 ((hr i x).mp hx) ((hr i y).mp hy)
-  obtain ⟨RootValues,hValues⟩ := ZF.exists_functionalImageOn hZF rp renv Steps hrt hru
-  obtain ⟨Roots,hRoots,hRG⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (KuratowskiZF.interpretation hM)
-    rp renv hrt hru (fun i root hi hv => (hValues root).mpr ⟨i,hi,hv⟩)
+  obtain ⟨RootValues,Roots,_,hRoots,hRG,_⟩ := DefinableOperation.schema_image_graph hM rp renv Steps hrt hru
   have hR : MapsTo Steps RootValues Roots := (ForcingSupportSize.native_mapsTo hM Steps RootValues Roots).mpr hRoots
   exact ⟨Steps,Outputs,Events,RootValues,Roots,hSteps,hE,hGraph,hR,hR.1,
     fun i root => (hRG i root).trans (and_congr_right (fun _ => hr i root))⟩

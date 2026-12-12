@@ -19,18 +19,16 @@ def At (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ForcingOrbitParameterRecord.Record hM (Fin.cases chain (Fin.cases root env))
       (fun j => up (rho j)) (up I) (up K) (up B) (up w) (up G) (up F) (up mul) (up q) (up bound) (up labels) (up E) (up zero) 1 0 (up names) (up high) (up objects) (up maps) output
 
-def atFormula {k n : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero names high objects maps reps chains : Fin k)
+model_formula atFormula {k n : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero names high objects maps reps chains : Fin k)
     (base : Fin k → Fin n) (a output : Fin n) : Project.Formula 1 n :=
   let up : Fin k → Fin (k+2) := fun j => j.succ.succ
   let localMap : Fin (k+2) → Fin (n+2) := Fin.cases 0 (Fin.cases 1 (fun j => (base j).succ.succ))
   .existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge (base reps).succ.succ a.succ.succ 1))
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge (base chains).succ.succ a.succ.succ 0))
       (ForcingOrbitParameterRecord.record (fun j => up (rho j)) (up I) (up K) (up B) (up w) (up G) (up F) (up mul) (up q) (up bound) (up labels) (up E) (up zero) 1 0 (up names) (up high) (up objects) (up maps) localMap output.succ.succ))))
-
-theorem atFormula_freeClosed {k n : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero names high objects maps reps chains : Fin k)
-    (base : Fin k → Fin n) (a output : Fin n) : (atFormula rho I K B w G F mul q bound labels E zero names high objects maps reps chains base a output).FreeClosed := by
-  simp -implicitDefEqProofs [atFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ForcingOrbitParameterRecord.record_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [atFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      ForcingOrbitParameterRecord.record_freeClosed]
 
 theorem atFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) n) (rho : Fin 7 → Fin k)
@@ -64,11 +62,7 @@ model_theorem construct ⟪orderedModelWithDirectedChoice⟫ ⟪diagramAssignmen
     (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
     (hDiagrams : ForcingDiagramCarrier.Carrier (env (rho 0)) (env I) (env diagrams))
     (hObj : ForcingSupportSize.MapsTo (env diagrams) (env objImage) (env objects))
-    (hctx : ConstructionSaturationIterationCases.Context hM (env w) (env Q) (env values) (env groundTop) (env w) (env seedMul) (env seedUnit) (env seedMark) (env seedH) (env seedC) (env zero) (env ordinalOne) (env u) (env seedK) (env mu) (env stageBound))
-    (hrec : ConstructionSaturationIteration.Recursive hM (env w) (env Q) (env values) (env groundTop) (env w) (env seedMul) (env seedUnit) (env seedMark) (env seedH) (env seedC) (env zero) (env ordinalOne) (env seedK) (env mu) (env stageBound) (env stageBound) (env history))
-    (hindex : ConstructionSaturationIndex.Data hM (env w) (env mu) (env K) (env stageBound))
-    (hf : ConstructionTowerTransitions.Matrix (env stageBound) (env history) (env zero) (env P) (env outerF))
-    (hHigh : (Project.FirstOrderSemantics.reduct M).SuccessorOf (env high) (env zero))
+    ⟪ForcingOrbitParameterRecord.highOrbit⟫
     (hBits : (Project.FirstOrderSemantics.reduct M).SuccessorOf (env B) (env high))
     (hCoords : ForcingCohenCoordinates.Cartesian (env I) (env K) (env (rho 1)))
     (hSpace : ForcingCohenCoordinates.Cartesian (env (rho 1)) (env B) (env (rho 2)))

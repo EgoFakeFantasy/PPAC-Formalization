@@ -210,8 +210,7 @@ model_theorem outside_HS_and_fixed (hM : FirstOrder.Theory.Models M nativeZF) (v
       hp hG hSub hFamily hperm hCollected hg hA⟩
 
 /-- Source mem_labelOutside, with all internal name candidates. -/
-theorem mem_outside (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (R : Formula (k+2)) (env : Fin k → M.Carrier .set)
+family_theorem mem_outside ⟪binaryRelationModelAssignment [n => k, params => env]⟫
     {W I K c top bit J name nu p : M.Carrier .set}
     (hn : Outside W I K c top bit J name)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p W)
@@ -246,9 +245,7 @@ private def FamilyMembership {k : Nat} (env : Fin k → M.Carrier .set) (rho : F
 candidate subsets have no external rank bound. -/
 private model_theorem exists_failure_family (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w A : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3))
-      (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hNormal : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedFailurePresentation⟫ (hNormal : ForcingNormalFilter.Normal I (env G) (env F))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) A) :
     ∃ family, HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) family ∧

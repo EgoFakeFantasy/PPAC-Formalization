@@ -1,9 +1,9 @@
 /- Pinned QuotientActions.labelTransport:291-302.
 The app at a diagram is the actual label permutation restricted to its range.
 Construct its entire internal function family and consume ReindexIso transport. -/
-import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingReindexSystem
 import PPAC.Migration.ForcingLabelSystem
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ForcingLabelTransport
 ppac_model M in_universe u
@@ -125,10 +125,8 @@ theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
     (hp : Permutation I pi) (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams)
     (hObj : MapsTo diagrams objImage objects) (hObjects : ForcingLabelSystem.Objects D diagrams objects) :
     ∃ image apps, MapsTo diagrams image apps ∧ Family I diagrams objects pi apps := by
-  let schema : Project.BinarySchema 3 := { body := row 2 3 4 1 0, freeClosed := row_freeClosed _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
-    bound := Fin.cases I (Fin.cases objects (fun _ => pi)), free := fun _ => diagrams }
-  have he r f : schema.denote env r f ↔ Row I objects pi r f := row_semantics hM ((env.push r).push f) 2 3 4 1 0
+  bind_model_schema schema env he := row [I, objects, pi]
+    free_at diagrams in_model M using hM (r f) => Row I objects pi r f
   have ht : ∀ r, (Project.FirstOrderSemantics.reduct M).mem r diagrams → ∃ f, schema.denote env r f := by
     intro r hr
     obtain ⟨f,hf⟩ := exists_row hM hp hDiagrams hObj hObjects hr

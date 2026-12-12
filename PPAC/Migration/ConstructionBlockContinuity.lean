@@ -26,8 +26,6 @@ theorem inner_exists_rep (hM : FirstOrder.Theory.Models M nativeZF)
     (hRow : Row history kappa N m v a W V incoming base kappa)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x N) :
     Representative history F kappa x := by
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  let rawM := Project.FirstOrderSemantics.reduct M
   have hCtxCopy := hCtx
   obtain ⟨_,_,_,_,_,_,_,hz,_,hB,_,_⟩ := hCtxCopy
   have hValid := ConstructionTowerIterationValidity.recursive_valid hM hCtx hRec (fun _ h => h)
@@ -38,42 +36,12 @@ theorem inner_exists_rep (hM : FirstOrder.Theory.Models M nativeZF)
     hCtx hPriorRec (hB.transitive kappa hk)
   have hCase := (ConstructionTowerIteration.valid_step hM hCtx
     ⟨hLimit.1,hk,hPrior⟩ hOp).1
+  obtain ⟨hnz,hns⟩ := ConstructionSaturationCover.limit_excludes_zero_successor hM hLimit hz
   rcases hCase with ⟨he,_⟩ | ⟨_,prev,request,hSucc,_⟩ | ⟨_,_,hValue⟩
-  · obtain ⟨q,hq⟩ := hLimit.2.1
-    exact False.elim (hz q (he ▸ hq))
-  · obtain ⟨larger,hl,hpl⟩ := hLimit.2.2 prev hSucc.predecessor_mem
-    rcases (hSucc larger).mp hl with hlp | he
-    · exact False.elim (KP.mem_irrefl_d (ZF.modelsKP hZF) prev
-        ((hLimit.1.mem hSucc.predecessor_mem).transitive larger hlp prev hpl))
-    · have eq := hZF.1.eq_of_same_members larger prev he
-      subst larger
-      exact False.elim (KP.mem_irrefl_d (ZF.modelsKP hZF) prev hpl)
-  · obtain ⟨Domains,Muls,Units,Marks,Heights,Costs,Incoming,Origins,Times,E,P0,F0,hCharts,_,_,
-      L,G,unitL,markL,HL,LC,Legs,baseL,next,identity,NewDomains,NewOut,hResult,_,hSelf,hPack⟩ := hValue
-    have eqN := (ConstructionRoundSelection.pack_injective hPack hTargetPack).1
-    subst N
-    obtain ⟨rep,projection,Bproduct,hRep,hProjectionMap,hCarrier,hProjection,hBproduct,hG,hGraph,
-      hUnit,hMark,hWeights,hObj,hCocone,hFull,hProfiles,hBase,hNatural,hBaseProfiles,hColimit,hCard,hUnique⟩ := hResult
-    obtain ⟨p,hp,hpx⟩ := ConstructionDirectedLimitCarrier.projection_onto hCarrier hProjection hx
-    obtain ⟨i,y,⟨hi,A,hAi,hy⟩,hCodeP⟩ := (hRep p).mp hp
-    obtain ⟨leg,hLeg,_⟩ := hCocone.1.1.2 i hi
-    have hyx : PureKuratowski.PairMember M y x leg :=
-      (hCocone.2.2 i A leg hi hAi hLeg y x).mpr ⟨hy,p,hCodeP,hpx⟩
-    obtain ⟨N0,m0,v0,a0,W0,V0,in0,b0,hSourceRow⟩ := hPrior.1.2 i hi
-    have hN0 := ConstructionTowerHistory.chart_of_row 0 hCharts.1 hi hSourceRow
-    have eqA := ForcingConditionGraphs.function_unique hCharts.1.1 hAi hN0
-    subst A
-    have hGlobalRow : Row history i N0 m0 v0 a0 W0 V0 in0 b0 i := by
-      obtain ⟨c,hc,hp⟩ := hSourceRow
-      exact ⟨c,((hRestrict.2 i c).mp hc).2,hp⟩
-    obtain ⟨_,_,_,_,_,hNewGraph,_⟩ := hSelf
-    have hNewLeg := (hNewGraph i leg).mpr (Or.inl hLeg)
-    have hFinalRow : Row history kappa L G unitL markL HL LC NewOut baseL kappa :=
-      ⟨code,hCode,hPack⟩
-    have hGlobalLeg : ForcingDiagramOrder.Product F i kappa leg :=
-      (ConstructionTowerTransitions.matrix_at hValid.1 hF (hB.transitive kappa hk i hi) hk
-        (Or.inl hi) (row_field 6 hFinalRow)).mpr hNewLeg
-    exact ⟨i,N0,m0,v0,a0,W0,V0,in0,b0,leg,y,hi,hGlobalRow,hGlobalLeg,hy,hyx⟩
+  · exact (hnz he).elim
+  · exact (hns prev hSucc).elim
+  · exact ConstructionSaturationCover.representative_of_limit_value hM hk (hB.transitive kappa hk)
+      hValid.1 hPrior.1 hF hRestrict hCode hTargetPack hValue hx
 
 /-- Internal limit continuity of the actual range family. -/
 def Continuous (J Images : M.Carrier .set) : Prop :=

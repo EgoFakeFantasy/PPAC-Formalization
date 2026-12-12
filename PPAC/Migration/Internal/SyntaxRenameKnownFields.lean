@@ -100,11 +100,9 @@ theorem nullary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : B
     Derives Γ ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q).iff (.equal n q)) := by
   have ht := Derives.impE (.conjR (FormulaCodeKnownAtomic.nullary_iff hZ truth w a b n hw hc)) (SyntaxRenameKnownSource.source_contexts w R S r s a b c d hr hs)
   have hi := SyntaxRenameKnownSource.input_of_code w R S r s a b c d n hr hs ht
-  apply Derives.conjI
-  · apply Derives.impI
-    exact eq_symm (SyntaxRenameNullary.unique (ZFContext.add hZ _) truth w R S a b c d n q (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    let E := Formula.equal n q
+  apply Derives.conjImpI
+  · exact eq_symm (SyntaxRenameNullary.unique (ZFContext.add hZ _) truth w R S a b c d n q (add hw _) (add hc _) (.hyp (Or.inl rfl)))
+  · let E := Formula.equal n q
     have hn := SyntaxRenameNullary.intro_self (ZFContext.add hZ E) truth w R S a b c d n (add hw E) (add hi E) (add hc E)
     exact SyntaxRenameJudgmentSubst.subst_q w R S a b c d n n q (.hyp (Or.inl rfl)) hn
 

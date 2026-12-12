@@ -15,17 +15,12 @@ open StructuralListFieldSyntax (field field_rename)
 set_option maxRecDepth 16384
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-private def mapsData {m} (w z T C U V n : Fin m) : Formula m :=
-  (SyntaxFreeShiftSyntax.shiftMap w z C U).conj ((SyntaxIdentityMapSyntax.identityMap w T V).conj (SyntaxMixedImageHead.head w C T z n))
-private theorem mapsData_rename {m l} (w z T C U V n : Fin m) (r : Fin m → Fin l) :
-    (mapsData w z T C U V n).rename r = mapsData (r w) (r z) (r T) (r C) (r U) (r V) (r n) := by
-  simp only [mapsData, Formula.rename, SyntaxFreeShiftSyntax.shiftMap_rename, SyntaxIdentityMapSyntax.identityMap_rename, SyntaxMixedImageHead.head_rename]
+source_relation private mapsData {m l} (w z T C U V n : Fin m) via r :=
+  ⟪SyntaxFreeShiftSyntax.shiftMap(w, z, C, U) ∧ (SyntaxIdentityMapSyntax.identityMap(w, T, V) ∧ SyntaxMixedImageHead.head(w, C, T, z, n))⟫
 private def mapsBody {m} (w z T C : Fin m) : Formula (m+3) :=
   mapsData (old 3 w) (old 3 z) (old 3 T) (old 3 C) (slot 3 0) (slot 3 1) (slot 3 2)
-private def maps {m} (w z T C : Fin m) : Formula m := existsMany 3 (mapsBody w z T C)
-private theorem maps_rename {m l} (w z T C : Fin m) (r : Fin m → Fin l) :
-    (maps w z T C).rename r = maps (r w) (r z) (r T) (r C) := by
-  simp only [maps, existsMany_rename, mapsBody, mapsData_rename, lift_old, lift_slot]
+source_relation private maps {m l} (w z T C : Fin m) via r := existsMany 3 (mapsBody w z T C)
+  naturality_by simp only [maps, existsMany_rename, mapsBody, mapsData_rename, lift_old, lift_slot]
 private theorem intro_maps {m} {Γ : Context m} (w z T C U V n : Fin m)
     (hu : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w z C U)) (hv : Derives Γ (SyntaxIdentityMapSyntax.identityMap w T V))
     (hn : Derives Γ (SyntaxMixedImageHead.head w C T z n)) : Derives Γ (maps w z T C) := by
@@ -134,9 +129,8 @@ theorem zero_code_from_lists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (SyntaxVariableSyntax.code true w z q) := by
   have hctx := Derives.conjL (Derives.conjR (Derives.conjL hLists))
   have hsucc := Derives.conjR (Derives.conjR (SyntaxCodedMixedBinderTyping.input_of_lifted w R S a f z T A C K H hl))
-  obtain_objects 3, hE : E := mapsBody w z T C
+  with_zf hZ as hZ3 : obtain_objects 3, hE : E := mapsBody w z T C
     from (maps_total hZ w z T C hw (Derives.conjL hctx) (Derives.conjR hctx) hsucc hz) in Δ : Γ
-  have hZ3 := HornBinderRules.zf_body 3 hZ E
   have hw3 := of_eq (omega_rename w (old 3)) (HornBinderRules.under_body 3 hw E)
   have hl3 := of_eq (SyntaxCodedMixedBinderSyntax.lifted_rename w R S a f z T A C K H (old 3)) (HornBinderRules.under_body 3 hl E)
   have hq3 : Derives Δ ((Formula.mem (old 3 z) (old 3 A)).conj (field (old 3 w) (old 3 K) (old 3 z) (old 3 q))) :=

@@ -6,9 +6,8 @@ open Source SourceAlgebra SourceLogic OmegaSyntax OriginalTreeQuotationSyntax Or
 open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.NatPacket (Tree)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem negation {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (body targetBody : Tree)
-    (w R S a b c d n q x X : Fin m) (hw : Derives Γ (omega w))
-    (hi : Derives Γ (SyntaxMixedFormulaOutputSyntax.input w R S a b c d n))
+model_theorem negation {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (body targetBody : Tree)
+    (w R S a b c d n q x X : Fin m) ⟪mixedFormulaQuotationInput⟫
     (hn : Derives Γ (tree (.node 4 [body]) w n)) (hq : Derives Γ (tree (.node 4 [targetBody]) w q))
     (hx : Derives Γ (tree body w x)) (hX : Derives Γ (tree targetBody w X))
     (hs : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w R S a b c d x X)) :
@@ -17,9 +16,8 @@ theorem negation {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (body targetB
   have hd := OriginalQuotationNodeFields.tree_to_constructor hZ 4 [targetBody] w q (fun _ => X) hw (.conjI hX (.eqRefl w)) hq
   exact .impE (.conjR (SyntaxMixedFormulaEndpoints.single_iff hZ 4 false (Or.inl ⟨rfl,rfl⟩) w R S a b c d n q x X hw hi hc hd)) hs
 
-theorem binary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (left right targetLeft targetRight : Tree)
-    (w R S a b c d n q x y X Y : Fin m) (hw : Derives Γ (omega w))
-    (hi : Derives Γ (SyntaxMixedFormulaOutputSyntax.input w R S a b c d n))
+model_theorem binary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (left right targetLeft targetRight : Tree)
+    (w R S a b c d n q x y X Y : Fin m) ⟪mixedFormulaQuotationInput⟫
     (hn : Derives Γ (tree (.node (SyntaxLogicalSyntax.binaryTag kind) [left,right]) w n))
     (hq : Derives Γ (tree (.node (SyntaxLogicalSyntax.binaryTag kind) [targetLeft,targetRight]) w q))
     (hx : Derives Γ (tree left w x)) (hy : Derives Γ (tree right w y))
@@ -33,9 +31,8 @@ theorem binary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) 
   have hd := OriginalQuotationNodeFields.tree_to_constructor hZ (SyntaxLogicalSyntax.binaryTag kind) [targetLeft,targetRight] w q (SyntaxAtomSyntax.two X Y) hw hF hq
   exact .impE (.conjR (SyntaxMixedFormulaEndpoints.binary_iff hZ kind w R S a b c d n q x y X Y hw hi hc hd)) (.conjI hsx hsy)
 
-theorem quantified {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool) (body targetBody : Tree)
-    (w R S a b c d n q x X A C K H : Fin m) (hw : Derives Γ (omega w))
-    (hi : Derives Γ (SyntaxMixedFormulaOutputSyntax.input w R S a b c d n))
+model_theorem quantified {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool) (body targetBody : Tree)
+    (w R S a b c d n q x X A C K H : Fin m) ⟪mixedFormulaQuotationInput⟫
     (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a b c d A C K H))
     (hn : Derives Γ (tree (.node (SyntaxLogicalSyntax.quantifierTag universal) [body]) w n))
     (hq : Derives Γ (tree (.node (SyntaxLogicalSyntax.quantifierTag universal) [targetBody]) w q))

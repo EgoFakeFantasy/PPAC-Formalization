@@ -2,7 +2,6 @@
 Request.map:43. Both original constructors, arbitrary internal paths and
 finite indices; reuse accepted node composition and exact prescription map. -/
 import PPAC.Migration.ConstructionMergerPrescriptionMapSyntax
-import PPAC.Migration.ConstructionProbeMappedPathSyntax
 
 namespace PPAC.Migration.ConstructionRequestMaps
 ppac_model M in_universe u

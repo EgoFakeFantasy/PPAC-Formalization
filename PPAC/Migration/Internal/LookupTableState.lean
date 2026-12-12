@@ -28,18 +28,8 @@ theorem contains_legal {m} {Γ : Context m} (w v i y : Fin m) (hc : Derives Γ (
   obtain_object hP : P from hc in Δ : Γ
   exact of_eq (legal_rename w i y Fin.castSucc).symm (.conjL (.conjR hP))
 
-theorem run_subst_index {m} {Γ : Context m} (w h n i y j : Fin m) (he : Derives Γ (.equal i j))
-    (hr : Derives Γ (run w h n i y)) : Derives Γ (run w h n j y) := by
-  let P := run w.castSucc h.castSucc n.castSucc (Fin.last m) y.castSucc
-  have e0 : P.instantiate i = run w h n i y := by simp only [P, Formula.instantiate, run_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate j = run w h n j y := by simp only [P, Formula.instantiate, run_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hr))
+object_subst_rule run_subst_index for run () [w h n i y] along i => j using he hr
 
-theorem run_subst_output {m} {Γ : Context m} (w h n i y z : Fin m) (he : Derives Γ (.equal y z))
-    (hr : Derives Γ (run w h n i y)) : Derives Γ (run w h n i z) := by
-  let P := run w.castSucc h.castSucc n.castSucc i.castSucc (Fin.last m)
-  have e0 : P.instantiate y = run w h n i y := by simp only [P, Formula.instantiate, run_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate z = run w h n i z := by simp only [P, Formula.instantiate, run_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hr))
+object_subst_rule run_subst_output for run () [w h n i y] along y => z using he hr
 
 end PPAC.Migration.Internal.LookupTableState

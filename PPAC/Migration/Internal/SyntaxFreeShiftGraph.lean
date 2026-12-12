@@ -9,11 +9,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem point_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 0 → Fin m) (x : Fin m) :
     Derives Γ (fiber matrix ρ x) := by
   have he := InsertExistence.exists_insert x x (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union
-  let Y := successor (Fin.last m) x.castSucc
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at he
-  apply Derives.exE he
-  have hY : Derives Ξ Y := .hyp (Or.inl rfl)
+  obtain_object [change] hY : Y := successor (Fin.last m) x.castSucc from he in Ξ : Γ
   have hu : Derives Ξ (unique matrix (paramsUp ρ) x.castSucc (Fin.last m)) := by
     simp only [unique, matrix_rel]
     assume_object [1] Z in_context Δ

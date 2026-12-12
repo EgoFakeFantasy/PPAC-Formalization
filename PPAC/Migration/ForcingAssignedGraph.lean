@@ -30,7 +30,7 @@ def Witness (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     Forces true (orderFormula (rho 0) mul) env (env (rho 6)) x labelName p ∧
     Forces true (orderFormula (rho 0) mul) env (env (rho 6)) y tau p
 
-def witness {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k) (families : Fin 16 → Fin k)
+model_formula witness {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k) (families : Fin 16 → Fin k)
     (base : Fin k → Fin m) (p x y : Fin m) : Project.Formula 1 m :=
   let up : Fin k → Fin (m+9) := fun i => (base i).succ.succ.succ.succ.succ.succ.succ.succ.succ
   let shift : Fin m → Fin (m+9) := fun i => i.succ.succ.succ.succ.succ.succ.succ.succ.succ
@@ -45,10 +45,8 @@ def witness {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E w to
     (.conj (ProjectSyntax.encode id (ForcingLabelNames.label (up (rho 6)) (up K) (up labelMap) (up top) 6 (up bit) 0))
     (.conj (ProjectSyntax.encode id (ForcingAtomicRelations.forces true (orderFormula (rho 0) mul) up (up (rho 6)) (shift x) 0 (shift p)))
     (ProjectSyntax.encode id (ForcingAtomicRelations.forces true (orderFormula (rho 0) mul) up (up (rho 6)) (shift y) 5 (shift p))))))))))))))))))))))
-
-theorem witness_freeClosed {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k) (families : Fin 16 → Fin k)
-    (base : Fin k → Fin m) (p x y : Fin m) : (witness rho I G F mul q bound labels E w top K B zero Q labelMap bit families base p x y).FreeClosed := by
-  simp -implicitDefEqProofs [witness,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionComponentCarrier.code_freeClosed,ConstructionComponentVertices.vertex_freeClosed,ForcingTailCodes.entry_freeClosed,ForcingAssigned.assigned_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [witness,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionComponentCarrier.code_freeClosed,ConstructionComponentVertices.vertex_freeClosed,ForcingTailCodes.entry_freeClosed,ForcingAssigned.assigned_freeClosed]
 
 theorem witness_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k) (families : Fin 16 → Fin k)
@@ -95,17 +93,15 @@ def Holds (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       MapRel (orderFormula (rho 0) mul) env r p →
       ∃ s, MapRel (orderFormula (rho 0) mul) env s r ∧ Witness hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families s x y
 
-def holds {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k) (families : Fin 16 → Fin k)
+model_formula holds {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k) (families : Fin 16 → Fin k)
     (base : Fin k → Fin m) (p x y : Fin m) : Project.Formula 1 m :=
   .conj (.mem (.bound p) (.bound (base (rho 6))))
     (.forallE (.imp (.mem (.bound 0) (.bound ((base (rho 6)).succ)))
       (.imp (ProjectSyntax.encode id (ReplacementPredicates.rel (orderFormula (rho 0) mul) (fun i => (base i).succ) 0 p.succ))
         (.existsE (.conj (ProjectSyntax.encode id (ReplacementPredicates.rel (orderFormula (rho 0) mul) (fun i => (base i).succ.succ) 0 1))
           (witness rho I G F mul q bound labels E w top K B zero Q labelMap bit families (fun i => (base i).succ.succ) 0 x.succ.succ y.succ.succ))))))
-
-theorem holds_freeClosed {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k) (families : Fin 16 → Fin k)
-    (base : Fin k → Fin m) (p x y : Fin m) : (holds rho I G F mul q bound labels E w top K B zero Q labelMap bit families base p x y).FreeClosed := by
-  simp -implicitDefEqProofs [holds,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,witness_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [holds,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,witness_freeClosed]
 
 theorem holds_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k) (families : Fin 16 → Fin k)
@@ -184,5 +180,20 @@ model_theorem holds_congr (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramA
     exact ⟨t,htr,witness_congr hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit one families hm hp
       (ForcingAtomicBasic.eq_mono hM hpre htW htp hxu) (ForcingAtomicBasic.eq_mono hM hpre htW htp hyv) ht⟩
   exact ⟨step hxu hyv,step (ForcingAtomicBasic.eq_symm hM hxu) (ForcingAtomicBasic.eq_symm hM hyv)⟩
+
+theorem label_in_extension {D mul diagrams objects maps v X oldRoot oldIndex oldIdeal commonRoot commonObjects label : M.Carrier .set}
+    (hObjects : ForcingLabelSystem.Objects D diagrams objects)
+    (hFiber : ForcingComponentFibers.VertexFiber D mul objects maps v X)
+    (hCode : ConstructionComponentCarrier.Code v oldRoot oldIndex oldIdeal)
+    (hTarget : PureKuratowski.PairMember M commonRoot commonObjects objects)
+    (hExtension : ForcingDiagramOrder.Le D mul commonRoot oldRoot)
+    (hj : (Project.FirstOrderSemantics.reduct M).mem label X) :
+    (Project.FirstOrderSemantics.reduct M).mem label commonObjects := by
+  obtain ⟨r,a,U,Or,hc,hr,hf⟩ := hFiber
+  have er := (ConstructionComponentCarrier.code_injective hc hCode).1
+  have hRange : ForcingSupportedNames.Range D oldRoot Or := er ▸ ((hObjects r Or).mp hr).2
+  obtain ⟨n,_,hSub⟩ := hExtension
+  obtain ⟨i,hi,_,hij⟩ := (ConstructionDiagramPlacements.sub_range hSub).mp ((hRange label).mp ((hf label).mp hj).1)
+  exact (((hObjects commonRoot commonObjects).mp hTarget).2 label).mpr ⟨i,hi,hij⟩
 
 end PPAC.Migration.ForcingAssignedGraph

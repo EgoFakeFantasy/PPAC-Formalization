@@ -3,9 +3,7 @@ inverse-bounded-app/composition is quoted as one source formula. -/
 import PPAC.Migration.ForcingLeastRelation
 
 namespace PPAC.Migration.ForcingIndexedImage
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args2 args3)
 open ForcingMapConditions (MapRel)
@@ -20,49 +18,21 @@ open ForcingCheckName (Checked)
 open ForcingRawRank (Ordinal)
 open ForcingHS (HS)
 open ForcingSupportedNames (Supported)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 200000
-universe u v
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
-
-private model_theorem app_congr ⟪applicationEnvironment⟫
-    {P p f g x x' y y' : M.Carrier .set} ⟪preorderPresentation⟫
-    (hf : Forces true R env P f g p) (hx : Forces true R env P x x' p) (hy : Forces true R env P y y' p)
-    (hh : Force R H env (args3 f x y) P p (Source.SetLanguage.edge 0 1 2)) :
-    Force R H env (args3 g x' y') P p (Source.SetLanguage.edge 0 1 2) := by
-  apply (ForcingFormula.tuple_congr hM hpre (Source.SetLanguage.edge 0 1 2) _ _ p hp ?_).mp hh
-  intro j
-  exact Fin.cases hf (Fin.cases hx (Fin.cases hy (fun i => Fin.elim0 i))) j
+universe v
 
 model_theorem injection_mapsTo ⟪applicationEnvironment⟫
     {P p f X Y : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 f X Y) P p (Source.SetLanguage.injection 0 1 2)) :
-    Force R H env (args3 f X Y) P p (Source.SetLanguage.mapsTo 0 1 2) := by
-  rw [Source.SetLanguage.injection,ForcingSound.rename hM hpre _ _ _ _ hp,ForcingFormula.force_conj] at hf
-  exact hf.1
+    Force R H env (args3 f X Y) P p (Source.SetLanguage.mapsTo 0 1 2) :=
+  ForcingMapCalculus.injection_mapsTo hM hpre hp hf
 
 model_theorem injection_one ⟪applicationEnvironment⟫
     {P p q f X Y x y z : M.Carrier .set} ⟪preorderPresentation⟫
-    (hf : Force R H env (args3 f X Y) P p (Source.SetLanguage.injection 0 1 2))
-    (hx : ForcingClassEvaluation.Predicate H env x) (hy : ForcingClassEvaluation.Predicate H env y)
-    (hz : ForcingClassEvaluation.Predicate H env z)
-    (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)
-    (hxX : Forces false R env P x X q) (hyX : Forces false R env P y X q)
-    (hxz : Force R H env (args3 f x z) P q (Source.SetLanguage.edge 0 1 2))
-    (hyz : Force R H env (args3 f y z) P q (Source.SetLanguage.edge 0 1 2)) :
-    Forces true R env P x y q := by
-  rw [Source.SetLanguage.injection,ForcingSound.rename hM hpre _ _ _ _ hp,ForcingFormula.force_conj] at hf
-  have hh := (ForcingFormula.force_all hM hpre hp _ _).mp hf.2 x hx
-  have hh := (ForcingFormula.force_all hM hpre hp _ _).mp hh y hy
-  have hh := (ForcingFormula.force_all hM hpre hp _ _).mp hh z hz
-  have hh := (ForcingFormula.force_imp hM hpre hp _ _ _).mp hh q hq hqp hxX
-  have hh := (ForcingFormula.force_imp hM hpre hq _ _ _).mp hh q hq (hpre.1 q hq) hyX
-  have hh := (ForcingFormula.force_imp hM hpre hq _ _ _).mp hh q hq (hpre.1 q hq)
-    ⟨(ForcingRelationClass.edge_formula hM hpre hq _ (0 : Fin 6) 3 5).mpr hxz,
-      (ForcingRelationClass.edge_formula hM hpre hq _ (0 : Fin 6) 4 5).mpr hyz⟩
-  exact hh
+    ⟪indexedInjectionFiber⟫ :
+    Forces true R env P x y q :=
+  ForcingMapCalculus.injection_one hM hpre hp hf hx hy hz hq hqp hxX hyX hxz hyz
 
 
 /-- Parameters f,J,X,Y,check(O), then check(i),y, with bound x. -/
@@ -152,19 +122,21 @@ model_theorem indexedImage_one (hM : FirstOrder.Theory.Models M nativeZF) ⟪dia
   have hc := ForcingCheckName.unique hM hci hcj
   cases hc
   apply ForcingAtomicBasic.eq_of_dense hM hpre hq
-  intro r hr hrq
-  obtain ⟨s,hs,hsr,x,hx,hxX,_hci,_hyY,hxci,hxy⟩ := hY r hr hrq
-  have hsq := hpre.2 s r q hs hr hq hsr hrq
-  obtain ⟨t,ht,hts,a,ha,haX,_hci,_hzY,haci,haz⟩ := hZ s hs hsq
-  have htq := hpre.2 t s q ht hs hq hts hsq
+  apply ForcingAtomicBasic.DenseBelow.compare hpre hq hY hZ
+  rintro s hs ⟨x,hx,hxX,_hci,_hyY,hxci,hxy⟩ t ht hts htq ⟨a,ha,haX,_hci,_hzY,haci,haz⟩
   have htp := hpre.2 t q (env p) ht hq hp htq hqp
   have hxa := injection_one hM hpre hp hJ hx ha (hCheck i ci hci) ht htp
     (ForcingAtomicBasic.mem_mono hM hpre ht hts hxX) haX
     (ForcingFormula.mono hM hpre _ _ hs ht hts hxci) haci
-  have hay := app_congr hM hpre ht (ForcingAtomicBasic.eq_refl hM hpre (env f) t ht)
+  have hay := ForcingMapCalculus.app_congr hM hpre ht (ForcingAtomicBasic.eq_refl hM hpre (env f) t ht)
     hxa (ForcingAtomicBasic.eq_refl hM hpre y t ht) (ForcingFormula.mono hM hpre _ _ hs ht hts hxy)
-  exact ⟨t,ht,hpre.2 t s r ht hs hr hts hsr,
-    ForcingKernelImage.mapsTo_unique_reuse hM hpre hp ht htp hf ha hy hz haX hay haz⟩
+  exact
+    ForcingKernelImage.mapsTo_unique_reuse hM hpre hp ht htp hf ha hy hz haX hay haz
+
+model_hypotheses indexedImageForce :=
+  (hp : (Project.FirstOrderSemantics.reduct M).mem (env p) (env (rho 6)))
+  (hf : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env f) (env X) (env Y))
+    (env (rho 6)) (env p) (Source.SetLanguage.surjection 0 1 2))
 
 /-- Pinned indexedImage_cover: use actual onto/total witnesses and then
 actual mem_check; no chosen family of preimages or ground indices. -/
@@ -174,9 +146,7 @@ model_theorem indexedImage_cover (hM : FirstOrder.Theory.Models M nativeZF) ⟪d
     (hTop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q (env (rho 6)) →
       MapRel (orderFormula (rho 0) mul) env q (env top))
     (hCheckedO : Checked (env top) (env O) (env checkedO))
-    (hp : (Project.FirstOrderSemantics.reduct M).mem (env p) (env (rho 6)))
-    (hf : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env f) (env X) (env Y))
-      (env (rho 6)) (env p) (Source.SetLanguage.surjection 0 1 2))
+    ⟪indexedImageForce⟫
     (hJ : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env J) (env X) (env checkedO))
       (env (rho 6)) (env p) (Source.SetLanguage.mapsTo 0 1 2)) :
     ForcingLeastRelation.Cover (orderFormula (rho 0) mul)
@@ -200,7 +170,7 @@ model_theorem indexedImage_cover (hM : FirstOrder.Theory.Models M nativeZF) ⟪d
   refine ⟨b,hb,hpre.1 b hb,x,hx,ForcingAtomicBasic.mem_mono hM hpre hb hbs hxX,
     ForcingInfinity.check_mem_of_mem hM hpre hCheckedO hci hi ht hTop hb,
     ForcingAtomicBasic.mem_mono hM hpre hb hbq hyY,?_,ForcingFormula.mono hM hpre _ _ hs hb hbs hxy⟩
-  exact app_congr hM hpre hb (ForcingAtomicBasic.eq_refl hM hpre (env J) b hb)
+  exact ForcingMapCalculus.app_congr hM hpre hb (ForcingAtomicBasic.eq_refl hM hpre (env J) b hb)
     (ForcingAtomicBasic.eq_refl hM hpre x b hb) (ForcingAtomicBasic.eq_mono hM hpre hb hba hEq)
       (ForcingFormula.mono hM hpre _ _ htW hb (hpre.2 b a t hb ha htW hba hat) hxj)
 
@@ -215,16 +185,12 @@ OneAt is an input: both are discharged above from the full source formulas. -/
 model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F S mul top f J X Y O checkedO p : Fin k)
     ⟪presentationActionAndFilter⟫
-    (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top))
+    ⟪ForcingMapCalculus.mapPresentation⟫
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hO : Ordinal (env O)) (hCheckedO : Checked (env top) (env O) (env checkedO))
     (hY : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
     (hParams : ∀ j, Supported (fun j => env (rho j)) (env S) (env (parameters f J X Y j)))
-    (hp : (Project.FirstOrderSemantics.reduct M).mem (env p) (env (rho 6)))
-    (hf : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env f) (env X) (env Y))
-      (env (rho 6)) (env p) (Source.SetLanguage.surjection 0 1 2))
+    ⟪indexedImageForce⟫
     (hJ : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env J) (env X) (env checkedO))
       (env (rho 6)) (env p) (Source.SetLanguage.injection 0 1 2)) :
     ForcingLeastRelation.Built env rho G F S mul top O Y checkedO p
@@ -235,16 +201,10 @@ model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAss
       MapRel (orderFormula (rho 0) mul) env q (env top) :=
     fun q _ => (orderFormula_semantics env (rho 0) mul q (env top)).mpr (Or.inl ht)
   have hCheck : ∀ i ci, Checked (env top) i ci → Predicate (domain rho G F) env ci := by
-    intro i ci hc
-    apply (domain_semantics env rho G F ci).mpr
-    apply ForcingHSCheck.check_hs hM actionFormula v7 (env G) (env (rho 6)) (env F) (env top) hF.1 htW ?_ i ci hc
-    intro pi hpi
-    obtain ⟨act,ha⟩ := ForcingProductFamily.exists_action hM hPres ((hG pi).mp hpi)
-    exact ⟨act,(mapRel_action v7 pi act).mpr ha,(ForcingProductFamily.action_permutation ha).1,
-      Or.inl ⟨htW,ForcingProductFamily.top_fixed hPres ht ha⟩⟩
-  have hFixCO : Supported v7 (env S) (env checkedO) := by
-    intro pi _hpi act hAct
-    exact ForcingLabelNames.checked_fixed hM v7 hPres ht ((mapRel_action v7 pi act).mp hAct) hCheckedO
+    exact fun i ci hc => (domain_semantics env rho G F ci).mpr
+      (ForcingLabelNames.checked_hs hM v7 hPres hG hF ht hc)
+  have hFixCO : Supported v7 (env S) (env checkedO) :=
+    ForcingOrdinalRoot.check_supported hM v7 hPres ht hCheckedO
   have hParams5 : ∀ j, Supported v7 (env S) (env (ForcingMapCalculus.five f J X Y checkedO j)) := by
     intro j
     exact Fin.cases (hParams 0) (Fin.cases (hParams 1) (Fin.cases (hParams 2)
@@ -261,17 +221,13 @@ model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAss
 
 /-- Pinned wellorderable_image: actual dense ordinal presentation, the source
 tuple stabilizer and the constructed least-index graph discharge all witnesses. -/
-model_theorem wellorderable_image (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
+family_theorem wellorderable_image (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F mul top f X Y p : Fin k)
     ⟪presentationActionAndFilter⟫
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hfHS : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env f))
-    (hXHS : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
-    (hYHS : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
-    (hp : (Project.FirstOrderSemantics.reduct M).mem (env p) (env (rho 6)))
-    (hf : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env f) (env X) (env Y))
-      (env (rho 6)) (env p) (Source.SetLanguage.surjection 0 1 2))
+    ⟪fixedCompletionNames [hA => hfHS, A => f, hX => hXHS, hX0 => hYHS, x0 => Y]⟫
+    ⟪indexedImageForce⟫
     (hWo : Force (orderFormula (rho 0) mul) (domain rho G F) env (Source.SetLanguage.args1 (env X))
       (env (rho 6)) (env p) (ForcingCheckOrdinal.wellorderable 0)) :
     Force (orderFormula (rho 0) mul) (domain rho G F) env (Source.SetLanguage.args1 (env Y))
@@ -284,13 +240,8 @@ model_theorem wellorderable_image (hM : FirstOrder.Theory.Models M nativeZF) ⟪
   have hTop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q W → MapRel R env q (env top) :=
     fun q _ => (orderFormula_semantics env (rho 0) mul q (env top)).mpr (Or.inl ht)
   have hCheck : ∀ i ci, Checked (env top) i ci → Predicate H env ci := by
-    intro i ci hc
-    apply (domain_semantics env rho G F ci).mpr
-    apply ForcingHSCheck.check_hs hM actionFormula v7 (env G) W (env F) (env top) hF.1 htW ?_ i ci hc
-    intro pi hpi
-    obtain ⟨act,ha⟩ := ForcingProductFamily.exists_action hM hPres ((hG pi).mp hpi)
-    exact ⟨act,(mapRel_action v7 pi act).mpr ha,(ForcingProductFamily.action_permutation ha).1,
-      Or.inl ⟨htW,ForcingProductFamily.top_fixed hPres ht ha⟩⟩
+    exact fun i ci hc => (domain_semantics env rho G F ci).mpr
+      (ForcingLabelNames.checked_hs hM v7 hPres hG hF ht hc)
   apply ForcingFormula.of_dense hM hpre (ForcingCheckOrdinal.wellorderable 0) (Source.SetLanguage.args1 (env Y)) hp
   intro q hq hqp
   obtain ⟨r,hr,hrq,beta,hBeta,checked,hChecked,J,hJHS,hJ⟩ :=
@@ -322,12 +273,8 @@ model_theorem wellorderable_image (hM : FirstOrder.Theory.Models M nativeZF) ⟪
   have hH : ∀ x, Predicate H env x ↔ Predicate H' ext x := by
     intro x
     simp only [H,H',rr,up,domain_semantics,ext,Fin.lastCases_castSucc]
-  have hpre' : ForcingAtomicBasic.PreorderOn R' ext W := by
-    constructor
-    · intro a ha
-      exact (hR a a).mp (hpre.1 a ha)
-    · intro a b c ha hb hc hab hbc
-      exact (hR a c).mp (hpre.2 a b c ha hb hc ((hR a b).mpr hab) ((hR b c).mpr hbc))
+  have hpre' : ForcingAtomicBasic.PreorderOn R' ext W :=
+    ForcingAtomicBasic.PreorderOn.transport hpre hR
   have hrp := hpre.2 r q (env p) hr hq hp hrq hqp
   have hfr := ForcingFormula.mono hM hpre (Source.SetLanguage.surjection 0 1 2) (args3 (env f) (env X) (env Y)) hp hr hrp hf
   have hfr' := (ForcingSeparation.force_congr hR hH (Source.SetLanguage.surjection 0 1 2)

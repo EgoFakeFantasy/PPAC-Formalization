@@ -69,13 +69,10 @@ theorem atomic_compiled {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind 
 theorem atomic_exists_typed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3) (w b z x y n : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hi : Derives Γ (ProjectAtomicSyntax.sourceAt kind w b x y n)) :
     Derives Γ (existsTyped w n b z) := by
-  let A := ((((Formula.mem (Fin.last m) w.castSucc).conj
+  obtain_object hA : A := ((((Formula.mem (Fin.last m) w.castSucc).conj
     (raised_coords% (ProjectAtomicSyntax.compiled kind) 1 (w b z x y n) (Fin.last m))).conj
       (FormulaCodeSyntax.formulaCode w.castSucc (Fin.last m) b.castSucc z.castSucc)).conj
-        (raised_coords% (ProjectAtomicSyntax.uniqueOutput kind) 1 (w b z x y n) (Fin.last m)))
-  let Δ := Context.add A (Context.image Formula.raise Γ)
-  apply Derives.exE (p := A) (ProjectAtomicExistence.exists_unique_typed hZ kind w b z x y n hw hz hi)
-  have hA : Derives Δ A := .hyp (Or.inl rfl)
+        (raised_coords% (ProjectAtomicSyntax.uniqueOutput kind) 1 (w b z x y n) (Fin.last m))) from (ProjectAtomicExistence.exists_unique_typed hZ kind w b z x y n hw hz hi) in Δ : Γ
   move_facts (under · A) with [hw => hw1, hz => hz1 : empty_rename]
   have hc := atomic_compiled (ZFContext.under hZ A) kind w.castSucc b.castSucc z.castSucc x.castSucc y.castSucc n.castSucc (Fin.last m) hw1 hz1 (.conjR (.conjL (.conjL hA)))
   have ho : Derives Δ (existsTyped w.castSucc n.castSucc b.castSucc z.castSucc) := by

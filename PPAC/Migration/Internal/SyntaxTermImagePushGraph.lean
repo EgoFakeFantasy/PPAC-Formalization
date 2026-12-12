@@ -13,11 +13,8 @@ theorem exists_push {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S c d
   have he := SyntaxTermImageGraph.exists_image hZ (matrix w R S c d C D f) (id : Fin m → Fin m) w a C D hw
     (.conjL hf) (SyntaxIndexMapSyntax.target_contexts _ _ _ _ _ _ _ hm) ht
     (SyntaxTermImagePushExistence.typed_outputs w R S c d C D f (id : Fin m → Fin m) a)
-  let G := (imageMap w.castSucc (Fin.last m) a.castSucc C.castSucc D.castSucc).conj
-    (raised_coords% graph 1 (w R S c d C D f a) (Fin.last m))
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  have he1 : Derives Γ (.ex G) := of_eq (by simp only [G, matrix_graph, paramsUp, id_eq]) he
-  apply Derives.exE (p := G) he1
+  obtain_object G := (imageMap w.castSucc (Fin.last m) a.castSucc C.castSucc D.castSucc).conj
+    (raised_coords% graph 1 (w R S c d C D f a) (Fin.last m)) from (show Derives Γ (.ex G) from of_eq (by simp only [G, matrix_graph, paramsUp, id_eq]) he) in Δ : Γ
   move_facts (under · G) with [hf => hf1 : imageMap_rename, hm => hm1 : SyntaxIndexMapSyntax.maps_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hp : Derives Δ (raised_coords% pushed 1 (w R S c d C D f a) (Fin.last m)) := .conjI hf1 (.conjI hm1 (.conjI (.conjL hG) (.conjR hG)))
@@ -51,15 +48,12 @@ theorem at_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S c d C 
     (hg : Derives Γ (pushed w R S c d C D f a g)) (ht : Derives Γ (edge f i t)) :
     Derives Γ ((edge g i q).iff (SyntaxRenameTermSyntax.renamed w R S c d C D t q)) := by
   have he := edge_iff hZ w R S c d C D f a g i q hg
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := edge g i q
+  apply Derives.conjImpI
+  · let E := edge g i q
     have hv : Derives (Context.add E Γ) (value w R S c d C D f i q) := .impE (add (.conjL he) E) (.hyp (Or.inl rfl))
-    let B := (edge f.castSucc i.castSucc (Fin.last m)).conj
-      (raised_coords% SyntaxRenameTermSyntax.renamed 1 (w R S c d C D) (Fin.last m) q.castSucc)
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) hv
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) B
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_objects 1, B := (edge f.castSucc i.castSucc (Fin.last m)).conj
+      (raised_coords% SyntaxRenameTermSyntax.renamed 1 (w R S c d C D) (Fin.last m) q.castSucc) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) hv)
     carry_facts Δ via (under · B) with [(add (.conjL hg) E) ⇒ hf1 := (imageMap_rename w f a c d Fin.castSucc),
       (add ht E) ⇒ ht1 := (edge_rename f i t Fin.castSucc)]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -67,8 +61,7 @@ theorem at_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S c d C 
       (SyntaxTermImageSyntax.image_function _ _ _ _ _ hf1) (.conjL hB) ht1
     have ho := SyntaxTermImagePushPoint.renamed_subst_input _ _ _ _ _ _ _ _ _ _ eq (.conjR hB)
     exact of_eq (SyntaxRenameTermSyntax.renamed_rename w R S c d C D t q Fin.castSucc).symm ho
-  · apply Derives.impI
-    let A := SyntaxRenameTermSyntax.renamed w R S c d C D t q
+  · let A := SyntaxRenameTermSyntax.renamed w R S c d C D t q
     exact .impE (add (.conjR he) A) (intro_value w R S c d C D f i q t (add ht A) (.hyp (Or.inl rfl)))
 
 end PPAC.Migration.Internal.SyntaxTermImagePushGraph

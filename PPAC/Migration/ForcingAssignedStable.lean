@@ -1,7 +1,6 @@
 /- Fixed OrbitAssignments assigned laws. Reuse orbit laws at the actual vertex projection. Consumers: AssignedGraphs and OrbitAssignments graph laws. -/
 import PPAC.Migration.ForcingAssigned
 import PPAC.Migration.ForcingOrbitStable
-import PPAC.Migration.ForcingOrbitAssignment
 import PPAC.Migration.ForcingGermCorrectedStable
 import PPAC.Migration.ForcingStableAt
 
@@ -19,15 +18,9 @@ open ForcingAssigned (Assigned assigned assigned_freeClosed assigned_semantics F
 
 model_theorem assigned_stable ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq zero root vertices chain names vertex d tau codes order ranks selection rankBound labelSet tab initialRoot label germGroup quotient nonidentity high detector patternOrder Q pr a : Fin k) (families : Fin 16 → Fin k)
     ⟪assignedDiagramAndLabels⟫
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
-    (hChain : Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
-    (hCarrier : ForcingTailCodes.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) (env codes))
-    (hEntry : Entry (fun j => env (rho j)) (env G) (env F) (env bound) (env vertex) (env tau))
-    (hGerm : ConstructionGermCosets.Carrier (env (rho 0)) (env I) (env mul) (env q) (env root) (env germGroup))
+    ⟪ForcingGermCorrectedStable.supportedGerm⟫
     ⟪orbitRepresentatives⟫
-    (hFunctions : Functions env families (env Q))
-    (hGerms : Germs (env (rho 0)) (env I) (env mul) (env q) (env (families 0)) (env (families 10)))
-    (hIndex : PureKuratowski.PairMember M (env vertex) (env a) (env pr))
+    ⟪ForcingAssigned.assignedIndex⟫
     (hFields : Fields env families (env a) (env root) (env chain) (env codes) (env order) (env ranks) (env selection) (env rankBound) (env labelSet) (env tab) (env initialRoot) (env germGroup) (env quotient) (env nonidentity) (env high) (env detector) (env patternOrder))
     (h : Assigned hM env rho I G F mul q bound labels E w top K B zero Q families (env d) (env vertex) (env label) (env tau)) :
     StableAt (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env

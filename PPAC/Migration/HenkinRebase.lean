@@ -204,13 +204,10 @@ theorem history {w a b p} (ow : ConstructibleParameters.omegaValue (V).mem w)
   obtain ⟨K,prod⟩ := ZF.exists_cartesianProduct zf I w w
   let env : Env V 2 := (⟨fun _ => w, fun _ => w⟩ : Env V 1).push a
   let φ : Project.UnarySchema 2 := ⟨row_m 2 1 0,row_closed ..⟩
-  obtain ⟨P,cut⟩ := ZF.separation_exists_d zf φ env K
-  have carrier (k) : (V).mem k P ↔ Row (M := M) w a k := by
-    have eqv := (cut k).trans (and_congr Iff.rfl (row_sat hM (env.push k) 2 1 0))
-    refine ⟨fun hk => (eqv.mp hk).2,fun r => eqv.mpr ⟨?_,r⟩⟩
-    obtain ⟨b',p',code,typed⟩ := r
+  obtain ⟨P,carrier⟩ := ExactSeparation.bounded zf φ env K (fun k => row_sat hM (env.push k) 2 1 0) (by
+    rintro k ⟨b',p',code,typed⟩
     have fields := natural_fields hM typed
-    exact (prod k).mpr ⟨b',fields.1,p',fields.2,code⟩
+    exact (prod k).mpr ⟨b',fields.1,p',fields.2,code⟩)
   let ψ : Project.BinarySchema 2 := ⟨next_m 3 2 1 0,next_closed ..⟩
   have read (s t) : ψ.denote env s t ↔ Next (M := M) w a s t := next_sat hM ((env.push s).push t) 3 2 1 0
   obtain ⟨F,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote zf I ψ env (source := P) (target := P) (by
@@ -367,9 +364,8 @@ private theorem agree {w a b p P H x Q K y} (ow : ConstructibleParameters.omegaV
     (.imp (Project.Formula.orderedPairMem pair (.bound 2) .newest (.bound 3)) (Project.Formula.extensionalEq (.bound 1) .newest)))),
     by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]⟩
   apply hw.induction (fun i => ∀ s t, (V).PairMember I i s H → (V).PairMember I i t K → s = t)
-  · obtain ⟨T,cut⟩ := ZF.separation_exists_d zf φ env w
-    refine ⟨T,fun i => (cut i).trans (and_congr Iff.rfl ?_)⟩
-    simp only [φ,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
+  · refine ExactSeparation.restrict zf φ env w (fun i => ?_)
+    simp only [Project.UnarySchema.denote,φ,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
       Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),
       Project.Formula.satisfies_extensionalEq_iff_eq zf.1]
     rfl
@@ -491,9 +487,8 @@ theorem rebase_constant {w a b p B q} (ow : ConstructibleParameters.omegaValue (
   let φ : Project.UnarySchema 2 := ⟨.forallE (.imp (Project.Formula.orderedPairMem pair (.bound 1) .newest (.bound 3))
     (.existsE (pair.code (.bound 1) .newest (.bound 3)))),by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]⟩
   have all := hw.induction (fun i => ∀ s, (V).PairMember I i s H → ∃ d, PureKuratowski.Code M s d p) (by
-    obtain ⟨T,cut⟩ := ZF.separation_exists_d zf φ env w
-    refine ⟨T,fun i => (cut i).trans (and_congr Iff.rfl ?_)⟩
-    simp only [φ,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
+    refine ExactSeparation.restrict zf φ env w (fun i => ?_)
+    simp only [Project.UnarySchema.denote,φ,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
       Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),(KuratowskiZF.interpretation hM).realizes]
     rfl) (by
     intro e empty s es
@@ -521,9 +516,8 @@ theorem compose {w a b p c q B Q} (ow : ConstructibleParameters.omegaValue (V).m
     (.existsE (.existsE (.conj (pair.code (.bound 2) (.bound 1) .newest) (rebase_m 8 7 6 5 1 0))))),by
     simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]⟩
   have all := hw.induction (fun i => ∀ s, (V).PairMember I i s H → ∃ d y, PureKuratowski.Code M s d y ∧ Rebased hM w a b p d y) (by
-    obtain ⟨T,cut⟩ := ZF.separation_exists_d zf φ env w
-    refine ⟨T,fun i => (cut i).trans (and_congr Iff.rfl ?_)⟩
-    simp only [φ,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
+    refine ExactSeparation.restrict zf φ env w (fun i => ?_)
+    simp only [Project.UnarySchema.denote,φ,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
       Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),
       (KuratowskiZF.interpretation hM).realizes,rebase_at hM]
     rfl) (by

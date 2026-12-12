@@ -13,32 +13,21 @@ source_relation state {m j} (w R S a b c d A C K H r s k h : Fin m) via ρ :=
 def body {m} (w R S a b c d A C K H : Fin m) : Formula (m+4) := state w.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc K.castSucc.castSucc.castSucc.castSucc H.castSucc.castSucc.castSucc.castSucc
   (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
 
-def lifted {m} (w R S a b c d A C K H : Fin m) : Formula m := .ex (.ex (.ex (.ex (body w R S a b c d A C K H))))
+source_relation lifted {m j} (w R S a b c d A C K H : Fin m) via ρ := .ex (.ex (.ex (.ex (body w R S a b c d A C K H))))
+  naturality_by simp only [lifted, body, Formula.rename, state_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 source_relation input {m j} (w R S a b c d A C : Fin m) via ρ :=
   ⟪SyntaxMixedImageCodeSyntax.termLists(w, a, b, c, d, R, S) ∧ successor(A, a) ∧ successor(C, c)⟫
 
-def tail {m} (w R S a b c d A C K : Fin m) : Formula m := .ex
-  (lifted w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc K.castSucc (Fin.last m))
+source_relation tail {m j} (w R S a b c d A C K : Fin m) via ρ :=
+  ⟪∃ x, lifted(w, R, S, a, b, c, d, A, C, K, x)⟫
 
-def existsPair {m} (w R S a b c d A C : Fin m) : Formula m := .ex
-  (tail w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc (Fin.last m))
-
-derive_rename lifted {m j} (w R S a b c d A C K H) with ρ using
-  [body, Formula.rename, state_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename tail {m j} (w R S a b c d A C K) with ρ using
-  [Formula.rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsPair {m j} (w R S a b c d A C) with ρ using
-  [Formula.rename, tail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsPair {m j} (w R S a b c d A C : Fin m) via ρ :=
+  ⟪∃ x, tail(w, R, S, a, b, c, d, A, C, x)⟫
 
 theorem intro_lifted {m} {Γ : Context m} (w R S a b c d A C K H r s k h : Fin m)
     (hb : Derives Γ (state w R S a b c d A C K H r s k h)) : Derives Γ (lifted w R S a b c d A C K H) := by
-  apply Derives.exI r
-  apply Derives.exI s
-  apply Derives.exI k
-  apply Derives.exI h
+  supply_objects [r, s, k, h]
   exact of_eq (by simp only [body, Formula.instantiate, state_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hb
 

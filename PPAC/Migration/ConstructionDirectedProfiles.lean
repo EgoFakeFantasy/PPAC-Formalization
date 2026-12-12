@@ -34,16 +34,12 @@ def PersistentProfile (J E Domains F Muls w i a b d p node : M.Carrier .set) : P
 
 /-- Source hi follows from hP at the identity transition; no extra profile
 assumption is added to the typed source data. -/
-theorem initial_profile
+family_theorem initial_profile
     (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
     (hCons : ConservativeTransitions J E Domains F Muls)
     {w i D mul e a b d p node : M.Carrier .set}
-    (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hD : PureKuratowski.PairMember M i D Domains) (hm : PureKuratowski.PairMember M i mul Muls)
-    (he : PureKuratowski.PairMember M i e Units)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a D)
-    (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hd : (Project.FirstOrderSemantics.reduct M).mem d D)
+    ⟪directedStageCarrier⟫
+    ⟪probeConeMembership [hx => ha, x => a, hy => hb, y => b, hj => hd, j => d]⟫
     (hp0 : (Project.FirstOrderSemantics.reduct M).mem p D) (hn : MapsTo w D node)
     (hPersist : PersistentProfile J E Domains F Muls w i a b d p node) :
     ProbeProfile w D mul a b d p node := by
@@ -133,9 +129,7 @@ model_theorem profile (hM : FirstOrder.Theory.Models M nativeZF)
     ⟪directedColimitProjection⟫ (hGraph : Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
     {w i D mul e f a b d p node mapped fa fb fd fp : M.Carrier .set}
-    (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hD : PureKuratowski.PairMember M i D Domains) (hm : PureKuratowski.PairMember M i mul Muls)
-    (he : PureKuratowski.PairMember M i e Units) (hf : MapsTo D L f)
+    ⟪directedStageCarrier⟫ (hf : MapsTo D L f)
     (hFG : ∀ v z, PureKuratowski.PairMember M v z f ↔ (Project.FirstOrderSemantics.reduct M).mem v D ∧ Product projection i v z)
     (hn : MapsTo w D node) (hMap : NodeMap node f mapped) (hMapped : MapsTo w L mapped)
     (hfa : PureKuratowski.PairMember M a fa f) (hfb : PureKuratowski.PairMember M b fb f)
@@ -194,9 +188,7 @@ def ProfileTransport (J E Domains F Muls i D L G f : M.Carrier .set) : Prop :=
 model_theorem profile_transport (hM : FirstOrder.Theory.Models M nativeZF)
     ⟪directedColimitProjection⟫ (hGraph : Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
-    {i D mul e f : M.Carrier .set} (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hD : PureKuratowski.PairMember M i D Domains) (hm : PureKuratowski.PairMember M i mul Muls)
-    (he : PureKuratowski.PairMember M i e Units) (hf : MapsTo D L f)
+    {i D mul e f : M.Carrier .set} ⟪directedStageCarrier⟫ (hf : MapsTo D L f)
     (hFG : ∀ v z, PureKuratowski.PairMember M v z f ↔ (Project.FirstOrderSemantics.reduct M).mem v D ∧ Product projection i v z) :
     ProfileTransport J E Domains F Muls i D L G f := by
   intro w a b d p node ha hb hd hp0 hn hPersist
@@ -208,11 +200,7 @@ model_theorem profile_transport (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨mapped,fa,fb,fd,fp,hMap,hfa,hfb,hfd,hfp,
     profile hM hFam hE hT hCons hC hp hL hP hEq hG hGraph hMon hImage hi hD hm he hf hFG hn hMap hMapped hfa hfb hfd hfp hPersist⟩
 
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
-    (J E Domains F Muls Units : M.Carrier .set)
-    (hne : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hFam : Family J Domains Muls Units) (hHom : HomLaws J E Domains F Muls Units)
+model_theorem exists_system ⟪directedTransitionFamily⟫ (hHom : HomLaws J E Domains F Muls Units)
     (hCons : ConservativeTransitions J E Domains F Muls) :
     ∃ C L projection B G unit, Representatives J Domains C ∧ MapsTo C L projection ∧ Carrier J E Domains F C L ∧
       Projection J E Domains F C projection ∧ EqualityLaw J E Domains F projection ∧

@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.FormulaProofFamily
 import PPAC.Migration.Internal.RawCodeGetBoundsSyntax
 
 /-! 原完整Separation与内部omega归纳证明get值界，覆盖全部内部自然索引。 -/
@@ -25,8 +26,7 @@ theorem correct_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i
   have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (lift hw)
   have hi2 : Derives Ξ (.mem i.castSucc.castSucc w.castSucc.castSucc) := lift hi
   move_facts lift with [hs => hs2 : successor_rename, hc => hc2 : correct_rename]
-  obtain_object hB : B from (RawCodeProjection.exists_step false w.castSucc.castSucc (Fin.last m).castSucc hw2) in Δ : Ξ
-  have hZ3 := ZFContext.under hZ2 B
+  with_zf hZ2 as hZ3 : obtain_object hB : B from (RawCodeProjection.exists_step false w.castSucc.castSucc (Fin.last m).castSucc hw2) in Δ : Ξ
   move_facts (under · B) with [hw2 => hw3, hs2 => hs3 : successor_rename, hc2 => hc3 : correct_rename]
   have hx3 : Derives Δ (.mem (Fin.last m).castSucc.castSucc w.castSucc.castSucc.castSucc) := under (.conjL hE) B
   have hy3 : Derives Δ (RawCodeGetSyntax.get w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc s.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc) :=
@@ -38,36 +38,32 @@ theorem correct_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i
   have ho := NaturalOrderBasic.transitive hZ3 _ _ _ _ hw3 hx3 hyb htb
   exact of_eq (below_rename (Fin.last (m+1)) (Fin.last m).castSucc Fin.castSucc).symm ho
 
-theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 1 → Fin m)
-    (hw : Derives Γ (omega (ρ 0))) : Derives Γ (OmegaInductionSyntax.base RawCodeGetBoundsSyntax.matrix ρ) := by
-  simp only [OmegaInductionSyntax.base, RawCodeGetBoundsSyntax.matrix_pred, paramsUp]
-  assume_object [1] B in_context Δ
-  have hw1 : Derives Δ (omega (ρ 0).castSucc) := of_eq (omega_rename (ρ 0) Fin.castSucc) (under hw B)
-  exact correct_zero (ZFContext.under hZ B) _ _ hw1 (.hyp (Or.inl rfl))
+formula_proofs OmegaGetIndex.induction {
+  theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 1 → Fin m)
+      (hw : Derives Γ (omega (ρ 0))) : Derives Γ (OmegaInductionSyntax.base RawCodeGetBoundsSyntax.matrix ρ) := by
+    simp only [OmegaInductionSyntax.base, RawCodeGetBoundsSyntax.matrix_pred, paramsUp]
+    refine OmegaInduction.zero_case fun carry zero => ?_
+    move_facts carry with [hw => hw1 : omega_rename]
+    exact correct_zero (ZFContext.under hZ _) _ _ hw1 zero
 
-theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 1 → Fin m)
-    (hw : Derives Γ (omega (ρ 0))) : Derives Γ (OmegaInductionSyntax.step RawCodeGetBoundsSyntax.matrix ρ (ρ 0)) := by
-  simp only [OmegaInductionSyntax.step, RawCodeGetBoundsSyntax.matrix_pred, paramsUp]
-  assume_object [2] M
-  assume_object C
-  assume_object S in_context Δ
-  have hZ2 := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) M) C) S
-  have hw2 : Derives Δ (omega (ρ 0).castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)) M) C) S
-  exact correct_successor hZ2 _ _ _ hw2 (.hyp (Or.inr (Or.inr (Or.inl rfl))))
-    (.hyp (Or.inl rfl)) (.hyp (Or.inr (Or.inl rfl)))
+  theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 1 → Fin m)
+      (hw : Derives Γ (omega (ρ 0))) : Derives Γ (OmegaInductionSyntax.step RawCodeGetBoundsSyntax.matrix ρ (ρ 0)) := by
+    simp only [OmegaInductionSyntax.step, RawCodeGetBoundsSyntax.matrix_pred, paramsUp]
+    apply ZFContext.successor_clause hZ
+    intro Δ frame carry member previous next
+    move_facts carry with [hw => hw2 : omega_rename]
+    exact correct_successor frame _ _ _ hw2 member
+      next previous
 
-theorem all_correct {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
-    Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (correct w.castSucc (Fin.last m)))) := by
-  have hh := OmegaInduction.induction_on_omega RawCodeGetBoundsSyntax.matrix (fun _ : Fin 1 => w) w
-    (ZFContext.separation hZ RawCodeGetBoundsSyntax.matrix) hw (base hZ (fun _ => w) hw) (step hZ (fun _ => w) hw)
-  simpa only [OmegaInductionSyntax.holds, RawCodeGetBoundsSyntax.matrix_pred, paramsUp] using hh
+  theorem all_correct {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
+      Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (correct w.castSucc (Fin.last m)))) := by
+    have hh := ZFArithmetic.induction hZ _ _ _ hw (base hZ (fun _ => w) hw) (step hZ (fun _ => w) hw)
+    simpa only [OmegaInductionSyntax.holds, RawCodeGetBoundsSyntax.matrix_pred, paramsUp] using hh
 
-theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) : Derives Γ (correct w i) := by
-  have ht : Derives Γ ((Formula.mem i w).imp (correct w i)) := by
-    simpa only [Formula.instantiate, Formula.rename, correct_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.allE i (all_correct hZ w hw)
-  exact .impE ht hi
+  theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i : Fin m)
+      (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) : Derives Γ (correct w i) := by
+    exact omega_instance% hi from (all_correct hZ w hw) with [correct_rename]
+}
 
 
 theorem bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m)

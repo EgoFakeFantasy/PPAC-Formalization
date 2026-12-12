@@ -38,8 +38,7 @@ theorem intro_entry {m} {Γ : Context m} (w n i p y : Fin m) (hf : Derives Γ (f
   exact .conjI hf hp
 
 theorem intro_existsEntry {m} {Γ : Context m} (w n i p : Fin m) (hp : Derives Γ (entry w n i p)) : Derives Γ (existsEntry w n i) := by
-  apply Derives.exI p
-  simpa only [Formula.instantiate, entry_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hp
+  supply_objects [p] by_matrix [entry_rename] using hp
 
 theorem intro_image {m} {Γ : Context m} (w n l p i : Fin m) (hi : Derives Γ (.mem i l))
     (hp : Derives Γ (entry w n i p)) : Derives Γ (image w n l p) := by

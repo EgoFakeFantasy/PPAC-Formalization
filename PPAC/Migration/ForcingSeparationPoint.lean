@@ -41,9 +41,6 @@ def row {m} (w z f j A B C equation forced : Fin m) (env : Fin 3 → Fin m) : Fo
   existsMany 7 (fields (old 7 w) (old 7 z) (old 7 f) (old 7 j) (old 7 A) (old 7 B) (old 7 C)
     (old 7 equation) (old 7 forced) (old 7 ∘ env) (slot 7))
 
-private abbrev root {m} (Γ : Context m) (w z b G X : Fin m) :=
-  Derives Γ (InternalProofBackground.implication (OriginalAxiomCodeTest.test false) w z b G X)
-
 open SyntaxMixedFormulaJudgmentSyntax (substituted substituted_rename)
 
 namespace FilterWitness
@@ -160,13 +157,6 @@ def lRecursionRemainder : PureSyntaxQuotation.Fm (List.replicate 6 .set) (List.r
 
 attribute [local irreducible] lRecursionRemainder
 
-private structure JensenClosureTests (m : Nat) where
-  step : Formula (m+10)
-
-private def JensenClosureTests.rename {m l : Nat} (tests : JensenClosureTests m) (r : Fin m → Fin l) :
-    JensenClosureTests l :=
-  ⟨tests.step.rename (HornBinderSyntax.lift 10 r)⟩
-
 source_relation nodes {m l} (w predicate : Fin m) (v : Fin 4 → Fin m) via r :=
   ⟪singleCode(10, w, v @ 0, predicate) ∧ singleCode(10, w, v @ 1, v @ 0) ∧ binaryCode(0, w, v @ 2, v @ 3, v @ 1)⟫
   using [singleCode_rename, binaryCode_rename, Function.comp_apply]
@@ -175,8 +165,7 @@ private def prefixBody {m} (z g one two : Fin m) : Formula m :=
   (successor one z).conj ((successor two one).conj
     ((GraphSyntax.edge g z z).conj ((GraphSyntax.edge g one one).conj (GraphSyntax.edge g two two))))
 
-private theorem prefix_body_rename {m l} (z g one two : Fin m) (r : Fin m → Fin l) :
-    (prefixBody z g one two).rename r = prefixBody (r z) (r g) (r one) (r two) := by
+derive_rename private prefixBody {m l} (z g one two : Fin m) (r : Fin m → Fin l) as_law prefix_body_rename by
   simp only [prefixBody, Formula.rename, successor_rename, GraphSyntax.edge_rename]
 
 def fixedPrefix {m} (z g : Fin m) : Formula m :=
@@ -234,9 +223,8 @@ private theorem tail_after_two_lifts {m} {Γ : Context m} (zf : ZFContext.Eviden
   let zf₁ := HornBinderRules.zf_body 6 zf E
   have send {F : Formula m} (h : Derives Γ F) := HornBinderRules.under_body 6 h E
   have data : Derives Δ E := .hyp (Or.inl rfl)
-  have wt := of_eq (omega_rename _ r) (send hw)
-  have first := of_eq (SyntaxIndexLiftSyntax.lifted_rename _ _ _ _ _ _ _ r) (send firstLift)
-  have second := of_eq (SyntaxIndexLiftSyntax.lifted_rename _ _ _ _ _ _ _ r) (send secondLift)
+  move_facts send with [hw => wt : omega_rename, firstLift => first : SyntaxIndexLiftSyntax.lifted_rename,
+    secondLift => second : SyntaxIndexLiftSyntax.lifted_rename]
   have sourceStep := of_eq (successor_rename _ _ r) (send (.conjL (.conjL site)))
   have firstStep := Derives.conjL (.conjR first)
   have secondStep := Derives.conjL (.conjR second)
@@ -245,10 +233,7 @@ private theorem tail_after_two_lifts {m} {Γ : Context m} (zf : ZFContext.Eviden
   have countNat := StructuralListTraceOrder.member_member zf₁ _ _ _ wt initialNat
     (InsertLogic.new_member (r (scopes 0)) (r count) (r count) sourceStep)
   have steps := Derives.conjL (.conjR data)
-  have step₁ := Derives.conjL steps
-  have step₂ := Derives.conjL (.conjR steps)
-  have step₃ := Derives.conjL (.conjR (.conjR steps))
-  have step₄ := Derives.conjR (.conjR (.conjR steps))
+  read_conjunction steps as ⟨step₁, step₂, step₃, step₄⟩
   have step₅ := Derives.conjR (.conjR data)
   have inside₂ := SyntaxIndexLiftOrder.predecessor_member zf₁ _ _ _ _ _ wt middleNat secondStep (.conjL data) step₃
   have inside₁ := SyntaxIndexLiftOrder.predecessor_member zf₁ _ _ _ _ _ wt initialNat firstStep inside₂ step₂
@@ -293,8 +278,7 @@ private theorem bound_layout_from_lifts {m} {Γ : Context m} (zf : ZFContext.Evi
   intro k Θ s u zf₂ lift checked
   let e := s ∘ r
   have pass {F : Formula m} (h : Derives Γ F) := of_eq (rename_comp F r s) (lift (move h))
-  have wt := of_eq (omega_rename _ e) (pass hw)
-  have zt := of_eq (empty_rename _ e) (pass hz)
+  move_facts pass with [hw => wt : omega_rename, hz => zt : empty_rename]
   have g₁ := of_eq (SyntaxIndexLiftSyntax.lifted_rename _ _ _ _ _ _ _ s) (lift (.conjL base))
   have g₂ := Derives.conjL checked
   have same := SyntaxMapCode.unique_graph zf₂ _ _ _ _ _ _ (.conjR checked)
@@ -312,8 +296,7 @@ private theorem bound_layout_from_lifts {m} {Γ : Context m} (zf : ZFContext.Evi
   let prefixGoal := fixedPrefix (e z) (e result)
   refine InternalProofTemplates.eliminate_successor zf₂ (e w) (e z) wt zeroIn prefixGoal ?_
   intro d Ξ t one zf₃ step atOne
-  have w₁ := of_eq (omega_rename _ t) (step wt)
-  have z₁ := of_eq (empty_rename _ t) (step zt)
+  move_facts step with [wt => w₁ : omega_rename, zt => z₁ : empty_rename]
   have oneIn := SyntaxNumerals.range zf₃ 1 _ _ w₁ (SyntaxNumeralSyntax.intro_succ 0 _ _ z₁ atOne)
   have oldZero := of_eq (GraphSyntax.edge_rename _ _ _ e) (pass zero)
   have firstOne := shifted_fixed_point zf₃ w₁
@@ -323,8 +306,7 @@ private theorem bound_layout_from_lifts {m} {Γ : Context m} (zf : ZFContext.Evi
   intro j Λ q two zf₄ up atTwo
   let f := q ∘ t
   have send {F : Formula k} (h : Derives Θ F) := of_eq (rename_comp F t q) (up (step h))
-  have w₂ := of_eq (omega_rename _ f) (send wt)
-  have finalMap := of_eq (SyntaxIndexLiftSyntax.lifted_rename _ _ _ _ _ _ _ f) (send g₂)
+  move_facts send with [wt => w₂ : omega_rename, g₂ => finalMap : SyntaxIndexLiftSyntax.lifted_rename]
   have atOne' := of_eq (successor_rename _ _ q) (up atOne)
   have lastOne := shifted_fixed_point zf₄ w₂ finalMap
     (of_eq (GraphSyntax.edge_rename _ _ _ f) (send firstZero)) atOne'
@@ -486,15 +468,11 @@ theorem ground_filter_witness_program {m} {Γ : Context m} (zf : ZFContext.Evide
       (.conjI boundCode (.conjI freeCode (.conjI guardRun (.conjI matrixRun (.conjI (.conjL layoutAtGraph) (.conjI sameMatrix (.conjR layoutAtGraph))))))))))
 
 structure FilterGeometry (m : Nat) where
-  width : Fin m
-  carrier : Fin m
-  count : Fin m
+  (width carrier count : Fin m)
   scopes : Fin 4 → Fin m
 
 structure FilterBackground {m} (Γ : Context m) (w z j b arity names args : Fin m) where
-  width : Fin m
-  carrier : Fin m
-  count : Fin m
+  (width carrier count : Fin m)
   scopes : Fin 4 → Fin m
   widthCode : Derives Γ (SyntaxNumeralSyntax.numeral 42 width)
   countNatural : Derives Γ (.mem count w)

@@ -11,11 +11,9 @@ theorem bound_identity_guard_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence �
     Derives Γ ((guards (boundIdentity 2 true).guards w env).iff (.mem (env 2) (env 0))) := by
   have hv (j : Fin 3) : Derives Γ (graph (.var j) w env (env j)) := .conjI (environmentNat_at w env hn j) (.eqRefl _)
   have hg := HornRuleValue.guard_at hZ (.var 2) (.var 0) w (env 2) (env 0) env hw hn (hv 2) (hv 0)
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjL hg) _) (.conjL (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .conjI (.impE (add (.conjR hg) _) (.hyp (Or.inl rfl))) truth_proved
+  apply Derives.conjImpI
+  · exact .impE (add (.conjL hg) _) (.conjL (.hyp (Or.inl rfl)))
+  · exact .conjI (.impE (add (.conjR hg) _) (.hyp (Or.inl rfl))) truth_proved
 
 theorem bound_predecessor_guard_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w s : Fin m) (env : Fin 3 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env)) (hs : Derives Γ (successor s (env 2))) :
@@ -23,11 +21,9 @@ theorem bound_predecessor_guard_iff {m} {Γ : Context m} (hZ : ZFContext.Evidenc
   have hv (j : Fin 3) : Derives Γ (graph (.var j) w env (env j)) := .conjI (environmentNat_at w env hn j) (.eqRefl _)
   have hg := HornRuleValue.guard_at hZ (.var 0) (.succ (.var 2)) w (env 0) s env hw hn (hv 0)
     (intro_succ (.var 2) w s (env 2) env (hv 2) hs)
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjL hg) _) (.conjL (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .conjI (.impE (add (.conjR hg) _) (.hyp (Or.inl rfl))) truth_proved
+  apply Derives.conjImpI
+  · exact .impE (add (.conjL hg) _) (.conjL (.hyp (Or.inl rfl)))
+  · exact .conjI (.impE (add (.conjR hg) _) (.hyp (Or.inl rfl))) truth_proved
 
 theorem bound_preserved {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : Fin m) (env : Fin 3 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))

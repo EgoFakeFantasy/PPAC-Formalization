@@ -12,15 +12,8 @@ local notation "V" => Project.FirstOrderSemantics.reduct M
 local notation "I" => KuratowskiZF.interpretation hM
 
 structure Frame (A : Type) where
-  w : A
-  z : A
-  one : A
-  stages : A
-  truths : A
-  names : A
-  parent : A
-  ground : A
-  member : A
+  (w z one stages truths names : A)
+  (parent ground member : A)
 
 def Frame.map {A B} (s : Frame A) (r : A → B) : Frame B :=
   ⟨r s.w,r s.z,r s.one,r s.stages,r s.truths,r s.names,r s.parent,r s.ground,r s.member⟩

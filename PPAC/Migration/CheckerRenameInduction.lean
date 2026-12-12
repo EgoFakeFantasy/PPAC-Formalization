@@ -19,10 +19,8 @@ theorem rename_at {m} (v : Fin m → (V).Domain) (w R S a z b n q : Fin m) :
     Source.Formula.Realize (V).mem v (SyntaxRenameJudgmentSyntax.renamed w R S a z b z n q) ↔
       Rename (M := M) (v w) (v R) (v S) (v a) (v z) (v b) (v n) (v q) := by
   let r : Fin 8 → Fin m := w ::: R ::: S ::: a ::: z ::: b ::: n ::: q ::: Fin.elim0
-  have eq := SyntaxRenameJudgmentSyntax.renamed_rename (0 : Fin 8) 1 2 3 4 5 4 6 7 r
-  change _ = SyntaxRenameJudgmentSyntax.renamed w R S a z b z n q at eq
-  rw [← eq,DefinableMinimaChoice.realize_rename]
-  simp only [r,Rename,map_cons,map_nil]
+  simpa only [r,Rename,map_cons,map_nil] using!
+    DefinableMinimaChoice.realize_coordinates (V).mem v r (SyntaxRenameJudgmentSyntax.renamed_rename (0 : Fin 8) 1 2 3 4 5 4 6 7 r)
 
 private def pairAt {m} (p x t : Fin m) := Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound p) (.bound x) (.bound t)
 
@@ -57,9 +55,8 @@ def Agrees (w z c A n : (V).Domain) := ∀ a b r s R S q t u,
 private theorem bad (w z c A : (V).Domain) : ∃ D, ∀ n, (V).mem n D ↔ (V).mem n w ∧ ¬ Agrees hM w z c A n := by
   classical
   let env : Env V 4 := ⟨A ::: c ::: z ::: w ::: Fin.elim0,fun _ => w⟩
-  obtain ⟨D,cut⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) failure env w
-  refine ⟨D,fun n => (cut n).trans (and_congr Iff.rfl ?_)⟩
-  simp only [failure,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_neg_iff,
+  refine ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) failure env w (fun n => ?_)
+  simp only [Project.UnarySchema.denote,failure,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_neg_iff,
     Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_iff_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
     encoded_at,rename_at,aligned_at hM,read_at]
   change (∃ a b r s R S q t u, Encoded (M := M) w r a b R ∧ Encoded (M := M) w s z z S ∧ Rename (M := M) w R S a z b n q ∧

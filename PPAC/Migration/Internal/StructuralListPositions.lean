@@ -18,9 +18,8 @@ theorem backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w l d f n r 
   have hb := GodelPairArithmetic.sum_right_bound hZ w r k l hw hr hk hs
   have hkd := NaturalAdditionBounds.into_successor k l d hb hd
   have hv := SequenceLogic.value_at f d w k hf hkd
-  obtain_object [change] V := (Formula.mem (Fin.last m) w.castSucc).conj (valueAt f.castSucc k.castSucc (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object [change] V := (Formula.mem (Fin.last m) w.castSucc).conj (valueAt f.castSucc k.castSucc (Fin.last m))
     from hv in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ V
   move_facts (under · V) with [hw => hw1, hf => hf1 : sequence_rename,
     hl => hl1 : StructuralListTraceSyntax.links_rename, hn => hn1 : edge_rename, hs => hs1 : sum_rename,
     hy => hy1 : iteration_rename]
@@ -33,11 +32,9 @@ theorem edge_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w l d f n r 
     (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f d w)) (hl : Derives Γ (StructuralListTraceSyntax.links w l f))
     (hd : Derives Γ (successor d l)) (hn : Derives Γ (edge f l n)) (hr : Derives Γ (.mem r w)) (hk : Derives Γ (.mem k w))
     (hs : Derives Γ (sum w r k l)) : Derives Γ ((edge f k y).iff (iteration false w n r y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact forward (ZFContext.add hZ _) _ _ _ _ _ _ _ _ (add hw _) (add hf _) (add hl _) (add hn _) (add hr _) (add hk _) (add hs _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact backward (ZFContext.add hZ _) _ _ _ _ _ _ _ _ (add hw _) (add hf _) (add hl _) (add hd _) (add hn _) (add hr _) (add hk _) (add hs _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact forward (ZFContext.add hZ _) _ _ _ _ _ _ _ _ (add hw _) (add hf _) (add hl _) (add hn _) (add hr _) (add hk _) (add hs _) (.hyp (Or.inl rfl))
+  · exact backward (ZFContext.add hZ _) _ _ _ _ _ _ _ _ (add hw _) (add hf _) (add hl _) (add hd _) (add hn _) (add hr _) (add hk _) (add hs _) (.hyp (Or.inl rfl))
 
 theorem from_trace {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e l d f n r k y : Fin m)
     (hw : Derives Γ (omega w)) (ht : Derives Γ (StructuralListTraceSyntax.trace w z e l d f n))

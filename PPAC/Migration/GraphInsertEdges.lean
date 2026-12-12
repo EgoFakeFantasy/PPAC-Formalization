@@ -40,11 +40,9 @@ theorem edge_iff {m} {Γ : Context m} (g f p x y a b : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
     (hi : Derives Γ (insert g f p)) (hp : Derives Γ (ordered p x y)) :
     Derives Γ ((edge g a b).iff ((edge f a b).disj ((Formula.equal a x).conj (.equal b y)))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact edge_cases g f p x y a b (add he _) (add hi _) (add hp _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    apply Derives.disjE (Derives.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact edge_cases g f p x y a b (add he _) (add hi _) (add hp _) (.hyp (Or.inl rfl))
+  · apply Derives.disjE (Derives.hyp (Or.inl rfl))
     · exact old_edge g f p a b (add (add hi _) _) (.hyp (Or.inl rfl))
     · let E := (Formula.equal a x).conj (.equal b y)
       have hE : Derives (Context.add E (Context.add ((edge f a b).disj E) Γ)) E := .hyp (Or.inl rfl)

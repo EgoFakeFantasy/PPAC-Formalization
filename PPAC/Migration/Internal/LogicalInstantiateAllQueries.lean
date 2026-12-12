@@ -5,9 +5,8 @@ namespace PPAC.Migration.Internal.LogicalInstantiateAllQueries
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax LogicalInstantiateSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem at_bound4_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z A : Fin m) (env : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) (hz : Derives Γ (empty z))
-    (hA : Derives Γ (successor A z)) : Derives Γ ((bundle4 w env).iff (atBound4 w z A env)) := by
+model_theorem at_bound4_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z A : Fin m) (env : Fin 4 → Fin m)
+    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) ⟪zeroAndSuccessor⟫ : Derives Γ ((bundle4 w env).iff (atBound4 w z A env)) := by
   have hF := LogicalInstantiateQueries.formula_iff hZ (0 : Fin 4) 1 w z A env hw hn hz hA
   have hT0 := LogicalInstantiateQueries.term_iff hZ (0 : Fin 4) 2 w z env hw hn hz
   apply Derives.conjI
@@ -25,32 +24,27 @@ theorem at_bound4_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z A :
 theorem bundle4_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m) (env : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) (hz : Derives Γ (empty z)) :
     Derives Γ ((bundle4 w env).iff (specification4 w z env)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := bundle4 w env
-    let B := successor (Fin.last m) z.castSucc
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (InsertExistence.exists_insert z z (ZFContext.arithmetic (ZFContext.add hZ E)).base.pairing (ZFContext.arithmetic (ZFContext.add hZ E)).base.union)
+  apply Derives.conjImpI
+  · let E := bundle4 w env
+    obtain_objects 1, B := successor (Fin.last m) z.castSucc in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (InsertExistence.exists_insert z z (ZFContext.arithmetic (ZFContext.add hZ E)).base.pairing (ZFContext.arithmetic (ZFContext.add hZ E)).base.union))
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hE : Derives Δ (bundle4 w.castSucc (fun i => (env i).castSucc)) := of_eq (bundle4_rename w env Fin.castSucc) (under (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl)) B)
     have hs := Derives.impE (Derives.conjL (at_bound4_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ hw1 hn1 hz1 hB)) hE
     exact of_eq (specification4_rename w z env Fin.castSucc).symm (intro_specification4 _ _ _ _ hB hs)
-  · apply Derives.impI
-    let E := specification4 w z env
-    let B := (successor (Fin.last m) z.castSucc).conj (atBound4 w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+  · let E := specification4 w z env
+    obtain_objects 1, B := (successor (Fin.last m) z.castSucc).conj (atBound4 w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have ho := Derives.impE (Derives.conjR (at_bound4_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ hw1 hn1 hz1 (Derives.conjL hB))) (Derives.conjR hB)
     exact of_eq (bundle4_rename w env Fin.castSucc).symm ho
 
-theorem at_bound6_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z A : Fin m) (env : Fin 6 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 6 w env)) (hz : Derives Γ (empty z))
-    (hA : Derives Γ (successor A z)) : Derives Γ ((bundle6 w env).iff (atBound6 w z A env)) := by
+model_theorem at_bound6_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z A : Fin m) (env : Fin 6 → Fin m)
+    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 6 w env)) ⟪zeroAndSuccessor⟫ : Derives Γ ((bundle6 w env).iff (atBound6 w z A env)) := by
   have hF := LogicalInstantiateQueries.formula_iff hZ (0 : Fin 6) 3 w z A env hw hn hz hA
   have hT0 := LogicalInstantiateQueries.term_iff hZ (0 : Fin 6) 1 w z env hw hn hz
   have hT1 := LogicalInstantiateQueries.term_iff hZ (0 : Fin 6) 2 w z env hw hn hz
@@ -73,23 +67,19 @@ theorem at_bound6_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z A :
 theorem bundle6_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m) (env : Fin 6 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 6 w env)) (hz : Derives Γ (empty z)) :
     Derives Γ ((bundle6 w env).iff (specification6 w z env)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := bundle6 w env
-    let B := successor (Fin.last m) z.castSucc
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (InsertExistence.exists_insert z z (ZFContext.arithmetic (ZFContext.add hZ E)).base.pairing (ZFContext.arithmetic (ZFContext.add hZ E)).base.union)
+  apply Derives.conjImpI
+  · let E := bundle6 w env
+    obtain_objects 1, B := successor (Fin.last m) z.castSucc in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (InsertExistence.exists_insert z z (ZFContext.arithmetic (ZFContext.add hZ E)).base.pairing (ZFContext.arithmetic (ZFContext.add hZ E)).base.union))
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hE : Derives Δ (bundle6 w.castSucc (fun i => (env i).castSucc)) := of_eq (bundle6_rename w env Fin.castSucc) (under (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl)) B)
     have hs := Derives.impE (Derives.conjL (at_bound6_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ hw1 hn1 hz1 hB)) hE
     exact of_eq (specification6_rename w z env Fin.castSucc).symm (intro_specification6 _ _ _ _ hB hs)
-  · apply Derives.impI
-    let E := specification6 w z env
-    let B := (successor (Fin.last m) z.castSucc).conj (atBound6 w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+  · let E := specification6 w z env
+    obtain_objects 1, B := (successor (Fin.last m) z.castSucc).conj (atBound6 w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)

@@ -94,12 +94,10 @@ def Interval (hM : FirstOrder.Theory.Models M nativeZF) (w Q floor target exit c
 
 /-- Exact source arithmetic, with the source's uniformly strict missed-cost
 bound expressed additively. K is the actual maximum and delta the actual /4. -/
-theorem exists_interval (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem exists_interval (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q floor target exit c one two three four tc : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (hd : Digits w one two three) (hf : (Project.FirstOrderSemantics.reduct M).SuccessorOf four three)
-    (hfw : (Project.FirstOrderSemantics.reduct M).mem four w)
-    (hFloor : Cut hM w Q floor) (hTarget : Cut hM w Q target) (hExit : Cut hM w Q exit) (hC : Cut hM w Q c)
+    (hd : Digits w one two three) ⟪mergerParameterBounds [hUnit => hFloor, unit => floor]⟫ (hTarget : Cut hM w Q target) (hExit : Cut hM w Q exit) (hC : Cut hM w Q c)
     (hFT : Subset floor target) (hTC : SumCut hM w Q target c tc) (hRoom : Strict tc exit) :
     ∃ offset delta bound, Recipe hM w Q four floor target exit c offset delta bound ∧
       Interval hM w Q floor target exit c offset delta bound := by
@@ -149,10 +147,9 @@ theorem exists_interval (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- The source's target-outside additive bound is cancelled against the
 actual target-floor gap, then bounded by the constructed maximum. -/
-theorem outside_target_bound (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem outside_target_bound (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q floor target exit c offset delta bound cost : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (hFloor : Cut hM w Q floor) (hCost : Cut hM w Q cost)
+    ⟪cutInOmegaCarrier [ha => hFloor, a => floor]⟫ (hCost : Cut hM w Q cost)
     (hInterval : Interval hM w Q floor target exit c offset delta bound)
     (hOutside : AddBound hM w floor cost target) : Subset cost bound := by
   obtain ⟨_,_,_,_,p,_,_,_,hP,hFloorP,hPK,_,_,_,_,_,_⟩ := hInterval

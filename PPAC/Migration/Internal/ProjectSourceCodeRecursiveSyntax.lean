@@ -47,11 +47,5 @@ theorem intro_single {m} {Γ : Context m} (tag : Nat) (advance : Bool) (w b f x 
   apply Derives.exI x
   simpa only [singleCaseBody, Formula.instantiate, singleFields_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hd
 
-theorem intro_binary {m} {Γ : Context m} (kind : Fin 4) (w b f x y n : Fin m)
-    (hc : Derives Γ (contexts w b f)) (hd : Derives Γ (binaryFields kind w b f x y n)) :
-    Derives Γ (binaryCase kind w b f n) := by
-  apply Derives.conjI hc
-  apply Derives.exI x
-  apply Derives.exI y
-  simpa only [binaryCaseBody, Formula.instantiate, binaryFields_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hd
+use_formula_proofs FormulaCodeRecursiveSyntax.intro_binary []
 end PPAC.Migration.Internal.ProjectSourceCodeRecursiveSyntax

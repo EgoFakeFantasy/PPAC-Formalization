@@ -79,12 +79,49 @@ model_theorem sumCompareAt_semantics ⟪modelFormulaEnvironment⟫ (w R add Id z
     KuratowskiZF.code_correct hM,ForcingSupportSize.mapsTo_semantics (M := M),ConstructionProbeHomEvaluationSyntax.eval_semantics hM]
   rfl
 
+model_hypotheses mergerAverageInputs :=
+  (hR : CutCarrier hM w Q R)
+  (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
+  (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
+
+/-- Peel the same last index from two equally long internal words. The prefix
+relation and the last-coordinate relation are inherited from the full graphs. -/
+theorem paired_cons (hM : FirstOrder.Theory.Models M nativeZF)
+    {w R zero n f g s t q r : M.Carrier .set} {rel : M.Carrier .set → M.Carrier .set → Prop}
+    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
+    (hf : MapsTo n R f) (hg : MapsTo n R g) (hq : PureKuratowski.Code M q f zero) (hr : PureKuratowski.Code M r g zero)
+    (hCons : ConstructionProbeRaw.Cons w R R s t q)
+    (hmono : ∀ j c d, PureKuratowski.PairMember M j c f → PureKuratowski.PairMember M j d g → rel c d) :
+    ∃ k pref gpref rpre last, (Project.FirstOrderSemantics.reduct M).mem k w ∧ MapsTo k R pref ∧ MapsTo k R gpref ∧
+      PureKuratowski.Code M t pref zero ∧ PureKuratowski.Code M rpre gpref zero ∧ ConstructionProbeRaw.Cons w R R last rpre r ∧
+      (Project.FirstOrderSemantics.reduct M).mem s R ∧
+      (∀ j c, PureKuratowski.PairMember M j c f ↔ PureKuratowski.PairMember M j c pref ∨ (j = k ∧ c = s)) ∧
+      (Project.FirstOrderSemantics.reduct M).IsFiniteSequenceLastDecomposition (KuratowskiZF.interpretation hM) w g n k gpref last ∧
+      (∀ j c d, PureKuratowski.PairMember M j c pref → PureKuratowski.PairMember M j d gpref → rel c d) ∧ rel s last := by
+  have hZF := ModelTransfer.project_models_iff.mp hM
+  obtain ⟨k,m,pref,full,x,hk,hm,hSucc,hpref,hfull,hx,hs,ht,hcode,happend⟩ := hCons
+  obtain ⟨ef,ex⟩ := PureKuratowski.code_injective hq hcode
+  subst full
+  subst x
+  have hlen := ForcingConditionGraphs.function_domain_unique hM hf.1 hfull.1
+  subst m
+  obtain ⟨j,gpref,last,hd⟩ := SetTheory.Structure.IsFiniteSequenceLastDecomposition.exists_of_nonempty hZF
+    (KuratowskiZF.interpretation hM) hw ⟨hn,ConstructionProbeRaw.native_sequence hM (hw.members_areOrdinals hZF n hn) hg⟩ ⟨k,hSucc.predecessor_mem⟩
+  have hj := SetTheory.Structure.SuccessorOf.predecessor_eq hZF.1 (hw.members_areOrdinals hZF k hk) hSucc hd.length_successor
+  subst j
+  have hgpref : MapsTo k R gpref := ConstructionProbeRaw.maps_of_sequence hM hd.prefix_sequence.2
+    (fun j c hjc => hg.2 j c ((hd.prefix_restriction.2 j c).mp hjc).2)
+  obtain ⟨rpre,hrpre⟩ := KuratowskiZF.exists_code hM gpref zero
+  have hConsR : ConstructionProbeRaw.Cons w R R last rpre r := ⟨k,n,gpref,g,zero,hk,hn,hSucc,hgpref,hg,hx,
+    hg.2 k last hd.last_value,hrpre,hr,ConstructionProbeRaw.decomposition_append hM hg hd⟩
+  exact ⟨k,pref,gpref,rpre,last,hk,hpref,hgpref,ht,hrpre,hConsR,hs,happend,hd,
+    fun j c d hc hd' => hmono j c d ((happend j c).mpr (Or.inl hc)) ((hd.prefix_restriction.2 j d).mp hd').2,
+    hmono k s last ((happend k s).mpr (Or.inr ⟨rfl,rfl⟩)) hd.last_value⟩
+
 model_theorem sum_eval_comparison (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add Id n f g q r y v : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hf : MapsTo n R f) (hg : MapsTo n R g)
+    (hQ : ConstructionFractionOrder.Carrier w Q) ⟪mergerAverageInputs⟫ (hf : MapsTo n R f) (hg : MapsTo n R g)
     (hq : PureKuratowski.Code M q f zero) (hr : PureKuratowski.Code M r g zero)
     (hy : Eval hM w R R R add Id Id q y) (hv : Eval hM w R R R add Id Id r v)
     (hmono : ∀ i a b, PureKuratowski.PairMember M i a f → PureKuratowski.PairMember M i b g → Subset a b) :
@@ -121,51 +158,27 @@ model_theorem sum_eval_comparison (hM : FirstOrder.Theory.Models M nativeZF)
     intro s t q hCons ih
     apply (he q).mpr
     intro n f g r y v hn hf hg hq hr hy hv hmono
-    obtain ⟨a,ha,c,hsc,hProd⟩ := ConstructionProbeHomEvaluation.eval_cons_forward hM hw hCons hy
-    have hscEq := ((hId s c).mp hsc).2
-    subst c
-    obtain ⟨k,m,pref,full,x,hk,hm,hSucc,hpref,hfull,hx,hs,ht,hcode,happend⟩ := hCons
-    have hfx := PureKuratowski.code_injective hcode hq
-    have hxzero : x = zero := hfx.2
-    have hlen : n = m := SetTheory.Structure.IsSequenceOfLength.length_eq hZF.1
-      (ConstructionProbeRaw.native_sequence hM (hw.members_areOrdinals hZF n hn) hf)
-      (hfx.1 ▸ ConstructionProbeRaw.native_sequence hM (hw.members_areOrdinals hZF m hm) hfull)
-    have hgm : MapsTo m R g := hlen ▸ hg
-    obtain ⟨j,gpref,d,hd⟩ := SetTheory.Structure.IsFiniteSequenceLastDecomposition.exists_of_nonempty hZF
-      (KuratowskiZF.interpretation hM) hw ⟨hm,ConstructionProbeRaw.native_sequence hM (hw.members_areOrdinals hZF m hm) hgm⟩ ⟨k,hSucc.predecessor_mem⟩
-    have hj := SetTheory.Structure.SuccessorOf.predecessor_eq hZF.1 (hw.members_areOrdinals hZF k hk) hSucc hd.length_successor
-    subst j
-    have hgpref : MapsTo k R gpref := ConstructionProbeRaw.maps_of_sequence hM hd.prefix_sequence.2
-      (fun i c hic => hgm.2 i c ((hd.prefix_restriction.2 i c).mp hic).2)
-    obtain ⟨rpre,hrpre⟩ := KuratowskiZF.exists_code hM gpref zero
-    have hConsR : ConstructionProbeRaw.Cons w R R d rpre r := ⟨k,m,gpref,g,zero,hk,hm,hSucc,hgpref,hgm,hxzero ▸ hx,
-      hgm.2 k d hd.last_value,hrpre,hr,ConstructionProbeRaw.decomposition_append hM hgm hd⟩
-    obtain ⟨b,hb,c,hdc,hProdR⟩ := ConstructionProbeHomEvaluation.eval_cons_forward hM hw hConsR hv
-    have hdcEq := ((hId d c).mp hdc).2
-    subst c
-    have hPrefMono : ∀ i c d, PureKuratowski.PairMember M i c pref → PureKuratowski.PairMember M i d gpref → Subset c d := by
-      intro i c d hic hid
-      exact hmono i c d (hfx.1 ▸ (happend i c).mpr (Or.inl hic)) ((hd.prefix_restriction.2 i d).mp hid).2
-    have hih := (he t).mp ih k pref gpref rpre a b hk hpref hgpref (hxzero ▸ ht) hrpre ha hb hPrefMono
-    have hLastMono := hmono k s d (hfx.1 ▸ (happend k s).mpr (Or.inr ⟨rfl,rfl⟩)) hd.last_value
-    have hStep := sum_step_comparison hM hw hQ ((hR s).mp hs) ((hR d).mp (hgm.2 k d hd.last_value))
+    obtain ⟨k,pref,gpref,rpre,d,hk,hpref,hgpref,ht,hrpre,hConsR,hs,happend,hd,hPrefMono,hLastMono⟩ :=
+      paired_cons hM hw hn hf hg hq hr hCons hmono
+    obtain ⟨a,ha,hProd⟩ := ConstructionProbeHomEvaluation.eval_identity_cons hM hw hId hCons hy
+    obtain ⟨b,hb,hProdR⟩ := ConstructionProbeHomEvaluation.eval_identity_cons hM hw hId hConsR hv
+    have hih := (he t).mp ih k pref gpref rpre a b hk hpref hgpref ht hrpre ha hb hPrefMono
+    have hStep := sum_step_comparison hM hw hQ ((hR s).mp hs) ((hR d).mp (hg.2 k d hd.last_value))
       ((hR a).mp (ConstructionProbeHomEvaluation.eval_range hM ha)) ((hR b).mp (ConstructionProbeHomEvaluation.eval_range hM hb))
       ((hAdd s a y).mp hProd).2.2 ((hAdd d b v).mp hProdR).2.2 hLastMono hih.1
     refine ⟨hStep.1,?_⟩
     rintro ⟨i,c,d',hic,hid,hstrict⟩
-    rcases (happend i c).mp (hfx.1.symm ▸ hic) with hp | ⟨rfl,rfl⟩
+    rcases (happend i c).mp hic with hp | ⟨rfl,rfl⟩
     · have hi := ForcingConditionGraphs.function_input hpref.1 hp
       exact hStep.2 (Or.inr (hih.2 ⟨i,c,d',hp,(hd.prefix_restriction.2 i d').mpr ⟨hi,hid⟩,hstrict⟩))
-    · have hdEq := ForcingConditionGraphs.function_unique hgm.1 hid hd.last_value
+    · have hdEq := ForcingConditionGraphs.function_unique hg.1 hid hd.last_value
       exact hStep.2 (Or.inl (hdEq ▸ hstrict)))
   exact (he q).mp (hall q (ConstructionProbeHomEvaluation.eval_raw hM hy)) n f g r y v hn hf hg hq hr hy hv hmono
 
 model_theorem coordinate_sum_comparison (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add Id n CH z t y v : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
+    (hQ : ConstructionFractionOrder.Carrier w Q) ⟪mergerAverageInputs⟫
     (hy : CoordinateEval hM w n R add Id zero CH z y) (hv : CoordinateEval hM w n R add Id zero CH t v)
     (hmono : ∀ i a b, Product CH i z a → Product CH i t b → Subset a b) :
     Subset y v ∧ ((∃ i a b, (Project.FirstOrderSemantics.reduct M).mem i n ∧
@@ -184,9 +197,7 @@ strictness; actual quotient representation supplies a strict coordinate. -/
 model_theorem copiesHeight_order (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add Id n CH z t a b D mul e P C L projection A Height Cost top J : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n)
+    (hQ : ConstructionFractionOrder.Carrier w Q) ⟪mergerAverageInputs⟫ (hnp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n)
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hc : ForcingDiagramPoset.Conical D mul e)
     (hC : Representatives n D C) (hL : ConstructionMergerCopies.Copies n D mul P C L)
     (hp : MapsTo C L projection) (hProj : ConstructionMergerCopies.Projection n D mul P C projection)
@@ -216,9 +227,7 @@ model_theorem copiesHeight_order (hM : FirstOrder.Theory.Models M nativeZF)
     (hCompare.2 ⟨i,c,d,hi,hzc,htd,hstrict⟩)
 
 /-- Positive internal naturals are at least the canonical internal one. -/
-theorem one_le_positive (hM : FirstOrder.Theory.Models M nativeZF)
-    {w one n : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
+family_theorem one_le_positive ⟪codeLinkOmega [n => one, l => n, hn => ho]⟫
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
     (hnp : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p n) : ConstructionFractionOrder.NatLe one n := by
@@ -249,9 +258,8 @@ theorem times_ge (hM : FirstOrder.Theory.Models M nativeZF)
       (KuratowskiZF.interpretation hM) hEmpty n (hw.members_areOrdinals (ModelTransfer.project_models_iff.mp hM) n hn) an hmul
     exact Or.inl ((ModelTransfer.extensionality hM).eq_of_same_members a an (fun p => iff_of_false (hEmpty p) (hProdEmpty p)))
 
-theorem division_subset (hM : FirstOrder.Theory.Models M nativeZF)
-    {w Q one n a c : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
+family_theorem division_subset (hM : FirstOrder.Theory.Models M nativeZF)
+    {w Q one n a c : M.Carrier .set} ⟪omegaAndIndex [hn => ho, n => one]⟫
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
     (hnp : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p n)

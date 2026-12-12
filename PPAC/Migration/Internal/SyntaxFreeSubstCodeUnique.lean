@@ -7,22 +7,13 @@ open StructuralListEncodeSyntax (encoding encoding_rename)
 open SyntaxMapCodeSyntax (encoded encoded_rename)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem subst_f {m} {Γ : Context m} (w f a c r g : Fin m)
-    (he : Derives Γ (.equal f g)) (hc : Derives Γ (conversion w f a c r)) : Derives Γ (conversion w g a c r) := by
-  let P := conversion w.castSucc (Fin.last m) a.castSucc c.castSucc r.castSucc
-  have e0 : P.instantiate f = conversion w f a c r := by
-    simp only [P, Formula.instantiate, conversion_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate g = conversion w g a c r := by
-    simp only [P, Formula.instantiate, conversion_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hc))
+object_subst_rule subst_f for conversion () [w f a c r] along f => g using he hc
 
 theorem map_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c L S T : Fin m)
     (hw : Derives Γ (omega w)) (h0 : Derives Γ (codeConversion w a c L S))
     (h1 : Derives Γ (codeConversion w a c L T)) : Derives Γ (.equal S T) := by
-  let A := codeBody w a c L S
-  let Δ := Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_code_conversion w a c L S _ h0
-  have hA : Derives Δ A := .hyp (Or.inl rfl)
+  obtain_objects 2, A := codeBody w a c L S in Δ : Γ
+    via (eliminate_code_conversion w a c L S _ h0) recording hA
   carry_facts Δ via (SyntaxRenameBinders.under_2 · A) with [h1 ⇒ h12 normalize [Formula.raise, codeConversion_rename]]
   let B := raised_coords% codeBody 2 (w a c L T)
   let Θ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Δ))

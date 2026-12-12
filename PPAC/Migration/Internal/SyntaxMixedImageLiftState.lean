@@ -47,22 +47,16 @@ theorem exists_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a 
     (hw : Derives Γ (omega w)) (hi : Derives Γ (SyntaxTermImageSyntax.maps w r s a b c d))
     (hA : Derives Γ (successor A a)) (hC : Derives Γ (successor C c)) :
     Derives Γ (existsState w r s a b c d A C) := by
-  let B := (SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc c.castSucc.castSucc C.castSucc.castSucc (Fin.last m).castSucc).conj
+  with_zf hZ as hZ2 : obtain_objects 2, B := (SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc c.castSucc.castSucc C.castSucc.castSucc (Fin.last m).castSucc).conj
     ((SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1))).conj
-      (SyntaxTermImagePushBoth.existsBoth w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) c.castSucc.castSucc d.castSucc.castSucc C.castSucc.castSucc d.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc))
-  let Ξ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  have he : Derives Γ (.ex (.ex B)) := SyntaxTermImageBoundShift.exists_shift hZ w r s a b c d C hw hi hC
-  apply SyntaxRenameBinders.eliminate_2 B _ he
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+      (SyntaxTermImagePushBoth.existsBoth w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) c.castSucc.castSucc d.castSucc.castSucc C.castSucc.castSucc d.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc)) in Ξ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ (show Derives Γ (.ex (.ex B)) from SyntaxTermImageBoundShift.exists_shift hZ w r s a b c d C hw hi hC))
   carry_facts Ξ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename],
     hi ⇒ hi2 normalize [Formula.raise, SyntaxTermImageSyntax.maps_rename],
     hA ⇒ hA2 normalize [Formula.raise, successor_rename], hC ⇒ hC2 normalize [Formula.raise, successor_rename]]
   have hcd := raised_coords% SyntaxTermImageSyntax.target_contexts 2 (w r s a b c d) hi2
-  let H := SyntaxMixedImageHead.head w.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
-  let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Ξ))
-  have hh : Derives Ξ (.ex (.ex H)) := raised_coords% (SyntaxMixedImageHead.exists_head hZ2) 2 (w c C d) hw2 (.conjL hcd) (.conjR hcd) hC2
-  apply SyntaxRenameBinders.eliminate_2 H _ hh
-  have hZ4 := SyntaxRenameBinders.zf_under_2 hZ2 H
+  with_zf hZ2 as hZ4 : obtain_objects 2, H := SyntaxMixedImageHead.head w.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) in Δ : Ξ
+    via (SyntaxRenameBinders.eliminate_2 H _ (show Derives Ξ (.ex (.ex H)) from raised_coords% (SyntaxMixedImageHead.exists_head hZ2) 2 (w c C d) hw2 (.conjL hcd) (.conjR hcd) hC2))
   have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw2 H)
   have hi4 : Derives Δ (raised_coords% SyntaxTermImageSyntax.maps 4 (w r s a b c d)) := of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.maps_rename]) (SyntaxRenameBinders.under_2 hi2 H)
   have hA4 : Derives Δ (successor A.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (SyntaxRenameBinders.under_2 hA2 H)

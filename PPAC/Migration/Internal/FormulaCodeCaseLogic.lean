@@ -12,6 +12,26 @@ theorem disj_imp {m} {Γ : Context m} {p q t : Formula m}
   · exact .impE (add (add hp _) _) (.hyp (Or.inl rfl))
   · exact .impE (add (add hq _) _) (.hyp (Or.inl rfl))
 
+/-- A right-nested case split with a genuine last constructor. -/
+theorem fold_imp {m} {Γ : Context m} {α : Type} (branch : α → Formula m)
+    («prefix» : List α) (last : α) (Q : Formula m) (h : ∀ a, Derives Γ ((branch a).imp Q)) :
+    Derives Γ ((«prefix».foldr (fun a tail => (branch a).disj tail) (branch last)).imp Q) := by
+  induction «prefix» with
+  | nil => exact h last
+  | cons a rest ih => exact disj_imp (h a) ih
+
+/-- The seven logical cases common to source typing, compilation and syntax transformation. -/
+theorem logical_imp {m} {Γ : Context m} (single : Nat → Bool → Formula m)
+    (binary : Fin 4 → Formula m) (Q : Formula m)
+    (hs : ∀ tag advance, ((tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨
+      (tag = 10 ∧ advance = true)) → Derives (Context.add (single tag advance) Γ) Q)
+    (hb : ∀ kind, Derives (Context.add (binary kind) Γ) Q) :
+    Derives Γ (((single 4 false).disj ((binary 0).disj ((binary 1).disj ((binary 2).disj
+      ((binary 3).disj ((single 9 true).disj (single 10 true))))))).imp Q) :=
+  disj_imp (.impI (hs 4 false (.inl ⟨rfl, rfl⟩))) (disj_imp (.impI (hb 0)) (disj_imp (.impI (hb 1))
+    (disj_imp (.impI (hb 2)) (disj_imp (.impI (hb 3)) (disj_imp (.impI (hs 9 true (.inr (.inl ⟨rfl, rfl⟩))))
+      (.impI (hs 10 true (.inr (.inr ⟨rfl, rfl⟩)))))))))
+
 theorem all_imp {m} {Γ : Context m} (w n b f : Fin m) (q : Formula m)
     (h0 : Derives Γ ((atomic w b f n).imp q))
     (h1 : Derives Γ ((singleCase 4 false w b f n).imp q))
@@ -33,9 +53,8 @@ theorem eliminate {m} {Γ : Context m} (w n b f : Fin m) (q : Formula m)
       (tag = 10 ∧ advance = true)) → Derives (Context.add (singleCase tag advance w b f n) Γ) q)
     (hb : ∀ kind : Fin 4, Derives (Context.add (binaryCase kind w b f n) Γ) q) :
     Derives Γ q :=
-  .impE (all_imp w n b f q (.impI ha) (.impI (hs 4 false (.inl ⟨rfl, rfl⟩)))
-    (.impI (hb 0)) (.impI (hb 1)) (.impI (hb 2)) (.impI (hb 3))
-    (.impI (hs 9 true (.inr (.inl ⟨rfl, rfl⟩)))) (.impI (hs 10 true (.inr (.inr ⟨rfl, rfl⟩))))) cases
+  .impE (disj_imp (.impI ha) (logical_imp (fun t a => singleCase t a w b f n)
+    (fun k => binaryCase k w b f n) q hs hb)) cases
 
 theorem atomic_conflict {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (arity label : Nat) (h0 : label ≠ 0) (h1 : label ≠ 1) (h2 : label ≠ 2) (h3 : label ≠ 3)

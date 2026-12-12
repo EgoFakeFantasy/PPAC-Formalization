@@ -45,8 +45,7 @@ def IndexedPermutes {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .se
       PureKuratowski.PairMember M j image f ∧ MapRel R env j q ∧
       Action P a child image ∧ PureKuratowski.PairMember M p q a
 
-theorem indexed_permutes_iff (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
+family_theorem indexed_permutes_iff ⟪binaryRelationModelAssignment [params => env]⟫ (v : Fin 7 → M.Carrier .set)
     (H J f : M.Carrier .set) :
     IndexedPermutes R env v H J f (v 6) ↔ Permutes R env v H J f (v 6) := by
   constructor
@@ -79,8 +78,7 @@ model_theorem mapped_subset ⟪modelRelation⟫ {env : Fin n → M.Carrier .set}
     ((ForcingConditionAction.relation_semantics (args2 P a) (0 : Fin 2) 1 p q).mp hq)
   exact (hn z).mpr ⟨image,q,hmove child p image q had hm hpq,hc⟩
 
-model_theorem fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
+family_theorem fixed ⟪binaryRelationModelAssignment [params => env]⟫ (v : Fin 7 → M.Carrier .set)
     {I K B w G F H J f name g a : M.Carrier .set}
     ⟪permutationPresentation⟫ (hH : ForcingConjugationGraph.Subgroup I G H)
     (hfamily : FamilyHS v G (v 6) F J f) (hperm : Permutes R env v H J f (v 6))
@@ -115,8 +113,7 @@ model_theorem fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
             (Or.inl ⟨ho,hop⟩),hc⟩
   exact heq ▸ hout
 
-model_theorem collect_HS (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
+family_theorem collect_HS ⟪binaryRelationModelAssignment [params => env]⟫ (v : Fin 7 → M.Carrier .set)
     {I K B w G F H J f name : M.Carrier .set}
     ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (hH : ForcingConjugationGraph.Subgroup I G H)

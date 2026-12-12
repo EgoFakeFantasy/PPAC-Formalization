@@ -5,56 +5,18 @@ namespace PPAC.Migration.Internal.ProjectCompilerGraphValues
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax OrdinalSyntax ProjectCompilerEvaluationSyntax ProjectCompilerRecursionSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem against_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c f d n y u s g : Fin m)
-    (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (graph w c f d))
-    (hy : Derives Γ (edge f n y)) (hu : Derives Γ (data w c s g n u)) : Derives Γ (.equal y u) := by
-  have hnO := OrdinalRestriction.member d n hd hn
-  have hsO := OrdinalSuccessor.ordinal s n (ZFContext.arithmetic hZ).base.foundation (.conjL hu) hnO
-  have hc := ProjectCompilerEvaluationUnique.graphs_agree hZ w c f g d s hd hsO hf (.conjL (.conjR hu))
-  exact .impE (.impE (GraphFamilySyntax.agrees_at f g n y u hc) hy) (.conjR (.conjR hu))
+use_formula_proofs SyntaxTypeGraphValues.against_data [
+  SyntaxTypeRecursionStep => ProjectCompilerRecursionStep]
 
-theorem against_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c f d n y u : Fin m)
-    (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (graph w c f d))
-    (hy : Derives Γ (edge f n y)) (hu : Derives Γ (evaluation w c n u)) : Derives Γ (.equal y u) := by
-  let D := witnesses w c n u
-  let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_value w c n u _ hu
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ D
-  have hd2 : Derives Δ (ordinal d.castSucc.castSucc) := by simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two hd D
-  have hn2 := OrderedPairElimination.under_two hn D
-  move_facts (OrderedPairElimination.under_two · D) with [hf => hf2 : graph_rename, hy => hy2 : edge_rename]
-  have hD : Derives Δ D := .hyp (Or.inl rfl)
-  exact against_data hZ2 _ _ _ _ _ _ _ _ _ hd2 hn2 hf2 hy2 hD
+use_formula_proofs SyntaxTypeGraphValues.against_value [
+  SyntaxTypeEvaluationUnique => ProjectCompilerEvaluationUnique, SyntaxTypeRecursionStep => ProjectCompilerRecursionStep]
 
-theorem value_of_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c f d n y : Fin m)
-    (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (graph w c f d))
-    (hy : Derives Γ (edge f n y)) : Derives Γ (evaluation w c n y) := by
-  have hv := ProjectCompilerEvaluationExistence.exists_value hZ w c n (OrdinalRestriction.member d n hd hn)
-  obtain_object [change] U := evaluation w.castSucc c.castSucc n.castSucc (Fin.last m) from hv in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ U
-  move_facts (under · U) with [hd => hd1 : ordinal_rename, hf => hf1 : graph_rename, hy => hy1 : edge_rename]
-  have hU : Derives Δ U := .hyp (Or.inl rfl)
-  have heq := against_value hZ1 _ _ _ _ _ _ _ hd1 (under hn U) hf1 hy1 hU
-  close_raised [evaluation_rename] from output_subst _ _ _ _ _ (eq_symm heq) hU
+use_formula_proofs SyntaxTypeGraphValues.value_of_edge [
+  SyntaxTypeEvaluationUnique => ProjectCompilerEvaluationUnique, SyntaxTypeRecursionStep => ProjectCompilerRecursionStep, SyntaxTypeRecursors => ProjectCompilerRecursors]
 
-theorem edge_of_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c f d n y s g : Fin m)
-    (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (graph w c f d))
-    (hy : Derives Γ (data w c s g n y)) : Derives Γ (edge f n y) := by
-  have hnO := OrdinalRestriction.member d n hd hn
-  have hsO := OrdinalSuccessor.ordinal s n (ZFContext.arithmetic hZ).base.foundation (.conjL hy) hnO
-  have hsub := OmegaElementary.successor_subset s n d (.conjL hy) hn (OrdinalTransitivity.subset_of_member d n (.conjL hd) hn)
-  have hc := ProjectCompilerEvaluationUnique.graphs_agree hZ w c g f s d hsO hd (.conjL (.conjR hy)) hf
-  exact GraphPointwise.transfer_edge g f s d n y (ZFContext.arithmetic hZ).base.extensionality
-    (.conjL (.conjL (.conjR hy))) (.conjL hf) hsub hc (.conjR (.conjR hy))
+use_formula_proofs SyntaxTypeGraphValues.edge_of_data [
+  SyntaxTypeRecursionStep => ProjectCompilerRecursionStep]
 
-theorem edge_of_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c f d n y : Fin m)
-    (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (graph w c f d))
-    (hy : Derives Γ (evaluation w c n y)) : Derives Γ (edge f n y) := by
-  let D := witnesses w c n y
-  let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_value w c n y _ hy
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ D
-  move_facts (OrderedPairElimination.under_two · D) with [hd => hd2 : ordinal_rename, hf => hf2 : graph_rename]
-  have hD : Derives Δ D := .hyp (Or.inl rfl)
-  close_raised [edge_rename] from edge_of_data hZ2 _ _ _ _ _ _ _ _ hd2 (OrderedPairElimination.under_two hn D) hf2 hD
+use_formula_proofs SyntaxTypeGraphValues.edge_of_value [
+  SyntaxTypeEvaluationUnique => ProjectCompilerEvaluationUnique, SyntaxTypeRecursionStep => ProjectCompilerRecursionStep]
 end PPAC.Migration.Internal.ProjectCompilerGraphValues

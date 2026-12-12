@@ -21,14 +21,8 @@ theorem irreflexive_subset {m} {Γ : Context m} (a b : Fin m)
 
 theorem chain_subset {m} {Γ : Context m} (a b : Fin m)
     (hs : Derives Γ (subset b a)) (ht : Derives Γ (membershipTransitive a)) : Derives Γ (membershipTransitive b) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))
-  have hs' : Derives Δ (subset b.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using raise_three hs
-  have ht' : Derives Δ (membershipTransitive a.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, membershipTransitive_rename] using raise_three ht
+  open_universals 3 in Δ : Γ
+  move_facts raise_three with [hs => hs' : subset_rename, ht => ht' : membershipTransitive_rename]
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI
@@ -52,9 +46,7 @@ theorem chain_subset {m} {Γ : Context m} (a b : Fin m)
 
 theorem comparable_subset {m} {Γ : Context m} (a b : Fin m)
     (hs : Derives Γ (subset b a)) (hc : Derives Γ (comparable a)) : Derives Γ (comparable b) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hs) ⇒ hs' normalize [Formula.raise, subset_rename],
     (Derives.rename Fin.castSucc hc) ⇒ hc' normalize [Formula.raise, comparable_rename]]
   apply Derives.impI

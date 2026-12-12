@@ -34,7 +34,7 @@ def AllCounts (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       (fun j => (rho j).succ.succ.succ.succ.succ) I.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ
       q.succ.succ.succ.succ.succ w.succ.succ.succ.succ.succ top.succ.succ.succ.succ.succ 2 1 0 d
 
-def allCounts {k : Nat} (rho : Fin 7 → Fin k) (I mul q w top Q d0 : Fin k)
+model_formula allCounts {k : Nat} (rho : Fin 7 → Fin k) (I mul q w top Q d0 : Fin k)
     (families : Fin 16 → Fin k) : Project.Formula 1 k :=
   let up : Fin k → Fin (k+5) := fun i => i.succ.succ.succ.succ.succ
   .forallE (.forallE (.forallE (.forallE (.forallE
@@ -45,10 +45,8 @@ def allCounts {k : Nat} (rho : Fin 7 → Fin k) (I mul q w top Q d0 : Fin k)
     (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up (families 9)) 3 1))
     (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up (families 7)) 3 0))
       (ForcingOrbitCounts.rootCounts (fun j => up (rho j)) (up I) (up mul) (up q) (up w) (up top) 2 1 0 4)))))))))))
-
-theorem allCounts_freeClosed {k : Nat} (rho : Fin 7 → Fin k) (I mul q w top Q d0 : Fin k)
-    (families : Fin 16 → Fin k) : (allCounts rho I mul q w top Q d0 families).FreeClosed := by
-  simp -implicitDefEqProofs [allCounts,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.subset,ForcingOrbitCounts.rootCounts_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [allCounts,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.subset,ForcingOrbitCounts.rootCounts_freeClosed]
 
 theorem allCounts_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) k) (rho : Fin 7 → Fin k)
@@ -60,8 +58,10 @@ theorem allCounts_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingCohenConditions.condition_semantics (M := M),KuratowskiZF.source_edge,ForcingOrbitCounts.rootCounts_semantics hM]
   rfl
 
-private model_theorem total_from_records ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero vertices names diagrams objImage objects maps Q pr arrows mapImage high records d0 : Fin k) (families : Fin 16 → Fin k)
-    (d vertex label vertexLabels : M.Carrier .set)
+/-- The same orbit record supplies the ranks and selected representative for both
+assignment directions. The label fiber is used only for the totality direction. -/
+model_theorem assignment_density_at_record ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero vertices names diagrams objImage objects maps Q pr arrows mapImage high records d0 : Fin k) (families : Fin 16 → Fin k)
+    (d vertex value vertexLabels : M.Carrier .set)
     (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
     ⟪diagramActionAndFilter⟫
     ⟪omegaAndHartogsCardinal⟫
@@ -74,21 +74,24 @@ private model_theorem total_from_records ⟪modelWithDirectedChoice⟫ ⟪diagra
     (hCounts : AllCounts hM env rho I mul q w top Q d0 families)
     (hd : ForcingCohenConditions.Condition (env (rho 2)) (env w) d)
     (hdd0 : ForcingPowerName.Subset (env d0) d)
-    (hv : (Project.FirstOrderSemantics.reduct M).mem vertex (env vertices))
-    (hVertexFiber : VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) vertex vertexLabels)
-    (hj : (Project.FirstOrderSemantics.reduct M).mem label vertexLabels) :
-    ∃ e tau, ForcingCohenConditions.Condition (env (rho 2)) (env w) e ∧ ForcingPowerName.Subset d e ∧
+    (hv : (Project.FirstOrderSemantics.reduct M).mem vertex (env vertices)) :
+    (VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) vertex vertexLabels →
+      (Project.FirstOrderSemantics.reduct M).mem value vertexLabels →
+      ∃ e tau, ForcingCohenConditions.Condition (env (rho 2)) (env w) e ∧ ForcingPowerName.Subset d e ∧
       ForcingTailCodes.Entry (fun j => env (rho j)) (env G) (env F) (env bound) vertex tau ∧
-      Assigned hM env rho I G F mul q bound labels E w top K B zero Q families e vertex label tau := by
-  obtain ⟨a,hClass⟩ := ForcingOrbitQuotient.exists_class hM (env (rho 0)) (env I) (env mul) (env q) (env vertices) vertex
-  have ha := (hQuotient a).mpr ⟨vertex,hv,hClass⟩
-  have hIndex := (hProjection vertex a).mpr ⟨hv,hClass⟩
-  obtain ⟨output,hOutput,_⟩ := hRecords.1.2 a ha
-  obtain ⟨root,chain,hRootEdge,hChainEdge,hRecord⟩ := hRecords.2 a output hOutput
+      Assigned hM env rho I G F mul q bound labels E w top K B zero Q families e vertex value tau) ∧
+    (ForcingPowerName.Candidates (fun j => env (rho j)) (env G) (env F) (env bound) (env names) →
+      ForcingStableAt.StableAt (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
+      (fun j => env (rho j)) (env G) (env F) (env mul) (env bound) (env labels) (env E) d vertex value →
+      ∃ e label, ForcingCohenConditions.Condition (env (rho 2)) (env w) e ∧ ForcingPowerName.Subset d e ∧
+      (Project.FirstOrderSemantics.reduct M).mem label (env I) ∧
+      Assigned hM env rho I G F mul q bound labels E w top K B zero Q families e vertex label value) := by
+  obtain ⟨a,output,ha,hIndex,hOutput,root,chain,hRootEdge,hChainEdge,hRecord⟩ :=
+    ForcingOrbitQuotient.projected_record hM hQuotient hProjection hRecords hv
   obtain ⟨r,rootIndex,rootU,labelSet,codes,order,group,support,fixing,ranks,selection,rankBound,tab,germGroup,quotient,projection,reps,nonidentity,detectorDomain,detector,detectorSites,patternCarrier,patternOrder,selectorDomain,selector,packA,packB,packC,hA,hB,hC,hRecordCode,hRoot,hRootFiber,hData,hResult⟩ := hRecord
   have hFields : Fields env families a root chain codes order ranks selection rankBound labelSet tab r germGroup quotient nonidentity (env high) detector patternOrder :=
     ForcingAssignedParameters.fields_of_record hRecords.1 hOutput hProjections hA hB hC hRecordCode
-  let other : Fin (k+32) → M.Carrier .set := Fin.cases a (Fin.cases root (Fin.cases chain (Fin.cases r (Fin.cases rootIndex (Fin.cases rootU (Fin.cases labelSet (Fin.cases codes (Fin.cases order (Fin.cases group (Fin.cases support (Fin.cases fixing (Fin.cases ranks (Fin.cases selection (Fin.cases rankBound (Fin.cases tab (Fin.cases germGroup (Fin.cases quotient (Fin.cases projection (Fin.cases reps (Fin.cases nonidentity (Fin.cases detectorDomain (Fin.cases detector (Fin.cases detectorSites (Fin.cases patternCarrier (Fin.cases patternOrder (Fin.cases selectorDomain (Fin.cases selector (Fin.cases vertexLabels (Fin.cases d (Fin.cases vertex (Fin.cases label (env))))))))))))))))))))))))))))))))
+  let other : Fin (k+32) → M.Carrier .set := Fin.cases a (Fin.cases root (Fin.cases chain (Fin.cases r (Fin.cases rootIndex (Fin.cases rootU (Fin.cases labelSet (Fin.cases codes (Fin.cases order (Fin.cases group (Fin.cases support (Fin.cases fixing (Fin.cases ranks (Fin.cases selection (Fin.cases rankBound (Fin.cases tab (Fin.cases germGroup (Fin.cases quotient (Fin.cases projection (Fin.cases reps (Fin.cases nonidentity (Fin.cases detectorDomain (Fin.cases detector (Fin.cases detectorSites (Fin.cases patternCarrier (Fin.cases patternOrder (Fin.cases selectorDomain (Fin.cases selector (Fin.cases vertexLabels (Fin.cases d (Fin.cases vertex (Fin.cases value (env))))))))))))))))))))))))))))))))
   let upother : Fin k → Fin (k+32) := fun i => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
   have heother (i : Fin k) : other (upother i) = env i := rfl
   obtain ⟨hCarrier,hOrder,hGroup,hRootA,hRootH,hIncl,_,_,_,_,hRanks,hSelection,hFamily,hType,hRank,hTable⟩ := hData
@@ -115,9 +118,16 @@ private model_theorem total_from_records ⟪modelWithDirectedChoice⟫ ⟪diagra
   let upCount : Fin k → Fin (k+5) := fun i => i.succ.succ.succ.succ.succ
   have hOtherCount : ForcingOrbitCounts.RootCounts hM other (fun j => upother (rho j)) (upother I) (upother mul) (upother q) (upother w) (upother top) 13 3 6 d :=
     (ForcingOrbitCounts.rootCounts_reindex hM countEnv other countMap heCount (fun j => upCount (rho j)) (upCount I) (upCount mul) (upCount q) (upCount w) (upCount top) 2 1 0 d).mpr hCount
-  obtain ⟨e,tau,he,hde,hEntry,hAssigned⟩ := ForcingAssignedDensity.assigned_total hM hChoice other (fun j => upother (rho j)) (upother w) (upother mu) (upother history) (upother kappa) (upother one) (upother mark) (upother H) (upother C) (upother incoming) (upother base) (upother I) (upother K) (upother B) (upother G) (upother F) (upother mul) (upother labelMap) (upother top) (upother bit) (upother labels) (upother bound) (upother E) (upother q) (upother A) (upother Hq) (upother zero) 1 (upother vertices) 2 (upother names) 30 7 8 12 13 9 3 4 5 10 11 14 6 15 31 29 16 17 18 19 20 21 22 23 (upother high) 24 25 26 27 (upother diagrams) (upother objImage) (upother objects) (upother arrows) (upother mapImage) (upother maps) 28 (upother Q) (upother pr) 0 (fun j => upother (families j))
-    hw hMu hI hSmallD hMergers hRow hm hJ hp hG hF hLabelMap hTop hLabels hLabelBound hq hRange hHq hE hVertices hCarrier hRoot hRootA hRootH hIncl hOrder hOtherRanks hOtherSelection hFamily hType hRank hTable hd hj hK hResult hDiagrams hObj hObjects hArrows hMaps hMapFamily (ForcingLabelSystem.system_of_families hObj hObjects hMapFamily) hCommon hRootFiber hOtherCount hQuotient hProjection hReps hIndex hChains hFields hVertexFiber
-  exact ⟨e,tau,he,hde,hEntry,(ForcingAssigned.assigned_reindex hM env other upother heother rho I G F mul q bound labels E w top K B zero Q families e vertex label tau).mp hAssigned⟩
+  constructor
+  · intro hVertexFiber hj
+    obtain ⟨e,tau,he,hde,hEntry,hAssigned⟩ := ForcingAssignedDensity.assigned_total hM hChoice other (fun j => upother (rho j)) (upother w) (upother mu) (upother history) (upother kappa) (upother one) (upother mark) (upother H) (upother C) (upother incoming) (upother base) (upother I) (upother K) (upother B) (upother G) (upother F) (upother mul) (upother labelMap) (upother top) (upother bit) (upother labels) (upother bound) (upother E) (upother q) (upother A) (upother Hq) (upother zero) 1 (upother vertices) 2 (upother names) 30 7 8 12 13 9 3 4 5 10 11 14 6 15 31 29 16 17 18 19 20 21 22 23 (upother high) 24 25 26 27 (upother diagrams) (upother objImage) (upother objects) (upother arrows) (upother mapImage) (upother maps) 28 (upother Q) (upother pr) 0 (fun j => upother (families j))
+      hw hMu hI hSmallD hMergers hRow hm hJ hp hG hF hLabelMap hTop hLabels hLabelBound hq hRange hHq hE hVertices hCarrier hRoot hRootA hRootH hIncl hOrder hOtherRanks hOtherSelection hFamily hType hRank hTable hd hj hK hResult hDiagrams hObj hObjects hArrows hMaps hMapFamily (ForcingLabelSystem.system_of_families hObj hObjects hMapFamily) hCommon hRootFiber hOtherCount hQuotient hProjection hReps hIndex hChains hFields hVertexFiber
+    exact ⟨e,tau,he,hde,hEntry,(ForcingAssigned.assigned_reindex hM env other upother heother rho I G F mul q bound labels E w top K B zero Q families e vertex value tau).mp hAssigned⟩
+  · intro hNames hStable
+    obtain ⟨e,label,he,hde,hLabel,hAssigned⟩ := ForcingAssignedDensity.assigned_onto hM hChoice other (fun j => upother (rho j)) (upother w) (upother mu) (upother history) (upother kappa) (upother one) (upother mark) (upother H) (upother C) (upother incoming) (upother base) (upother I) (upother K) (upother B) (upother G) (upother F) (upother mul) (upother labelMap) (upother top) (upother bit) (upother labels) (upother bound) (upother E) (upother q) (upother A) (upother Hq) (upother zero) 1 (upother vertices) 2 (upother names) 30 7 8 12 13 9 3 4 5 10 11 14 6 15 31 29 16 17 18 19 20 21 22 23 (upother high) 24 25 26 27 (upother diagrams) (upother objImage) (upother objects) (upother arrows) (upother mapImage) (upother maps) (upother Q) (upother pr) 0 (fun j => upother (families j))
+      hw hMu hI hSmallD hMergers hRow hm hJ hp hG hF hLabelMap hTop hLabels hLabelBound hq hRange hHq hE hNames hVertices hCarrier hRoot hRootA hRootH hIncl hOrder hOtherRanks hOtherSelection hFamily hType hRank hTable hd hK hResult hDiagrams hObj hObjects hArrows hMaps hMapFamily (ForcingLabelSystem.system_of_families hObj hObjects hMapFamily) hCommon hRootFiber hOtherCount hQuotient hProjection hReps hIndex hChains hFields
+      ((ForcingGermCorrectedStable.stable_reindex env other upother heother rho G F mul bound labels E d vertex value).mpr hStable)
+    exact ⟨e,label,he,hde,hLabel,(ForcingAssigned.assigned_reindex hM env other upother heother rho I G F mul q bound labels E w top K B zero Q families e vertex label value).mp hAssigned⟩
 
 model_theorem holds_total ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero vertices names diagrams objImage objects maps Q pr arrows mapImage high records d0 name z0 : Fin k) (families : Fin 16 → Fin k)
     {p x : M.Carrier .set}
@@ -172,8 +182,8 @@ model_theorem holds_total ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ 
   obtain ⟨vertex,vertexLabels,hLabelVertex,hVertexFiber,hLabelMem⟩ := ForcingLabelVertices.construct hM hm hDiagrams hObj hObjects hArrows hMaps hMapFamily hObjectsT hIndex hSubq hjT
   obtain ⟨ideal,hCode,hVertex,_⟩ := hLabelVertex
   have hv := (hVertices vertex).mpr ⟨t,index,ideal,hCode,hVertex⟩
-  obtain ⟨e,tau,he,hde,hEntry,hAssigned⟩ := total_from_records hM hChoice env rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero vertices names diagrams objImage objects maps Q pr arrows mapImage high records d0 families d vertex j vertexLabels
-    hK hm hJ hp hG hF hw hMu hI hSmallD hMergers hRow hLabelMap hTop hLabels hLabelBound hq hRange hHq hE hDiagrams hObj hObjects hCommon hVertices hQuotient hProjection hReps hChains hArrows hMaps hMapFamily hRecords hProjections hCounts hd hBase.1 hv hVertexFiber hLabelMem
+  obtain ⟨e,tau,he,hde,hEntry,hAssigned⟩ := (assignment_density_at_record hM hChoice env rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero vertices names diagrams objImage objects maps Q pr arrows mapImage high records d0 families d vertex j vertexLabels
+    hK hm hJ hp hG hF hw hMu hI hSmallD hMergers hRow hLabelMap hTop hLabels hLabelBound hq hRange hHq hE hDiagrams hObj hObjects hCommon hVertices hQuotient hProjection hReps hChains hArrows hMaps hMapFamily hRecords hProjections hCounts hd hBase.1 hv).1 hVertexFiber hLabelMem
   obtain ⟨z,hz⟩ := ForcingSupportingRoot.exists_code hM e t
   have hzW := ForcingSupportingRoot.code_mem hp he ht hz
   have hzc := (orderFormula_semantics env (rho 0) mul z c).mpr ((ForcingSupportingRoot.code_le hz hc).mpr ⟨hde,htr⟩)

@@ -8,35 +8,23 @@ open Source SourceAlgebra SourceLogic OmegaSyntax StructuralListTraceSyntax
 def lengthBody {m} (w n l : Fin m) : Formula (m+4) := trace w.castSucc.castSucc.castSucc.castSucc
   (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc l.castSucc.castSucc.castSucc.castSucc
   (Fin.last (m+2)).castSucc (Fin.last (m+3)) n.castSucc.castSucc.castSucc.castSucc
-def hasLength {m} (w n l : Fin m) : Formula m := .ex (.ex (.ex (.ex (lengthBody w n l))))
-def predecessorLength {m} (w t l : Fin m) : Formula m := .ex
-  (((Formula.mem (Fin.last m) w.castSucc).conj (successor l.castSucc (Fin.last m))).conj (hasLength w.castSucc t.castSucc (Fin.last m)))
-def property {m} (w n : Fin m) : Formula m := .all (.all
+source_relation hasLength {m k} (w n l : Fin m) via r := .ex (.ex (.ex (.ex (lengthBody w n l))))
+  naturality_by simp only [hasLength, lengthBody, Formula.rename, trace_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation predecessorLength {m k} (w t l : Fin m) via r :=
+  ⟪∃ x, ((x ∈ w ∧ successor(l, x)) ∧ hasLength(w, t, x))⟫
+source_relation property {m k} (w n : Fin m) via r := .all (.all
   ((hasLength w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc).imp
     ((hasLength w.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))).imp (.equal (Fin.last m).castSucc (Fin.last (m+1))))))
+  naturality_by simp only [property, Formula.rename, hasLength_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 def matrix : Formula 2 := property 0 1
-def existsLength {m} (w n : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (hasLength w.castSucc n.castSucc (Fin.last m)))
+source_relation existsLength {m k} (w n : Fin m) via r := ⟪∃ x, (x ∈ w ∧ hasLength(w, n, x))⟫
 
-theorem hasLength_rename {m k} (w n l : Fin m) (r : Fin m → Fin k) : (hasLength w n l).rename r = hasLength (r w) (r n) (r l) := by
-  simp only [hasLength, lengthBody, Formula.rename, trace_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem predecessorLength_rename {m k} (w t l : Fin m) (r : Fin m → Fin k) :
-    (predecessorLength w t l).rename r = predecessorLength (r w) (r t) (r l) := by
-  simp only [predecessorLength, Formula.rename, successor_rename, hasLength_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem property_rename {m k} (w n : Fin m) (r : Fin m → Fin k) : (property w n).rename r = property (r w) (r n) := by
-  simp only [property, Formula.rename, hasLength_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem existsLength_rename {m k} (w n : Fin m) (r : Fin m → Fin k) : (existsLength w n).rename r = existsLength (r w) (r n) := by
-  simp only [existsLength, Formula.rename, hasLength_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) x := by
   simp (disch := decide) only [MinimalPredicates.pred, matrix, property_rename,
     MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem intro_length {m} {Γ : Context m} (w n l z e d f : Fin m) (ht : Derives Γ (trace w z e l d f n)) : Derives Γ (hasLength w n l) := by
-  apply Derives.exI z
-  apply Derives.exI e
-  apply Derives.exI d
-  apply Derives.exI f
-  simpa only [Formula.instantiate, lengthBody, Formula.rename, trace_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ht
+  supply_objects [z, e, d, f] by_matrix [lengthBody, Formula.rename, trace_rename, Formula.liftRen] using ht
 
 theorem eliminate_length {m} {Γ : Context m} (w n l : Fin m) (r : Formula m) (hl : Derives Γ (hasLength w n l))
     (hc : Derives (Context.add (lengthBody w n l) (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))) r.raise.raise.raise.raise) : Derives Γ r := by
@@ -45,10 +33,7 @@ theorem eliminate_length {m} {Γ : Context m} (w n l : Fin m) (r : Formula m) (h
   apply Derives.exE (.hyp (Or.inl rfl))
   apply Derives.exE (.hyp (Or.inl rfl))
   apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro r (hr | ⟨s, ⟨t, ⟨u, hu, h1⟩, h2⟩, h3⟩)
-  · exact Or.inl hr
-  · exact Or.inr ⟨s, Or.inr ⟨t, Or.inr ⟨u, Or.inr hu, h1⟩, h2⟩, h3⟩
+  weaken_witnesses 3 using hc
 
 theorem under_four {m} {Γ : Context m} {r : Formula m} (hr : Derives Γ r) (b : Formula (m+4)) :
     Derives (Context.add b (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))) r.raise.raise.raise.raise :=

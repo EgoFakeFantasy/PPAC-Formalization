@@ -172,23 +172,16 @@ theorem binary2 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y : F
   exact FormulaCodeConstruct.actual_fiber hZ 2 (7) w (two x y) b f hw hi
     (binary2_law hZ w b f x y hw ht)
 
-def membershipFiber {m} (w b f x y : Fin m) : Formula m := .ex
+source_relation membershipFiber {m k} (w b f x y : Fin m) via r := .ex
   ((zeroScalar w.castSucc (Fin.last m)).conj
     (typedFiber 3 2 w.castSucc (three (Fin.last m) x.castSucc y.castSucc) b.castSucc f.castSucc))
-
-derive_rename membershipFiber {m k} (w b f x y) with r using
-  [Formula.rename, zeroScalar_rename, typedFiber_rename, three_map, Formula.liftRen, Fin.lastCases_last,
-   Fin.lastCases_castSucc]
+  naturality_by simp only [membershipFiber, Formula.rename, zeroScalar_rename, typedFiber_rename, three_map, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem membership {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y : Fin m)
     (hw : Derives Γ (omega w)) (hx : Derives Γ (term w b f x)) (hy : Derives Γ (term w b f y)) :
     Derives Γ (membershipFiber w b f x y) := by
   have he := SyntaxConstructors.exists_constructor hZ 0 0 w Fin.elim0 hw (.eqRefl w)
-  let S := (Formula.mem (Fin.last m) w.castSucc).conj (zeroScalar w.castSucc (Fin.last m))
-  let Δ := Context.add S (Context.image Formula.raise Γ)
-  have heS : Derives Γ (.ex S) := by simpa only [S, zeroScalar, existsConstructor, zero_map] using he
-  apply Derives.exE (p := S) heS
-  have hZ1 := ZFContext.under hZ S
+  with_zf hZ as hZ1 : obtain_object S := (Formula.mem (Fin.last m) w.castSucc).conj (zeroScalar w.castSucc (Fin.last m)) from (show Derives Γ (.ex S) from by simpa only [S, zeroScalar, existsConstructor, zero_map] using he) in Δ : Γ
   move_facts (under · S) with [hw => hw1, hx => hx1 : term_rename, hy => hy1 : term_rename]
   have hS : Derives Δ S := .hyp (Or.inl rfl)
   have hf := member hZ1 w.castSucc b.castSucc f.castSucc (Fin.last m) x.castSucc y.castSucc hw1

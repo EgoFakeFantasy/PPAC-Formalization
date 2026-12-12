@@ -3,6 +3,7 @@ The actual whole quotient count bounds the full image of all chosen coset
 representatives acting on all detector sequences. Consumer: good_dense. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermDetectors
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionGermDetectorSites
 ppac_model M in_universe u
@@ -48,19 +49,15 @@ theorem exists_sites (hM : FirstOrder.Theory.Models M nativeZF)
     ∃ S, Sites Q X reps det S ∧ Small S w ∧ (Project.FirstOrderSemantics.reduct M).MemberSubset S I := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let P := KuratowskiZF.interpretation hM
-  obtain ⟨id,hId⟩ := ZF.exists_identityBijection hZF P w
-  have hInf : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal P w w :=
-    ⟨ExistingCardinalBounds.omega_cardinal_l P hZF hw,id,hId.1⟩
+  have hInf := ExistingCardinalBounds.omega_infinite_l P hZF hw
   have hNSmall := ForcingSupportSize.small_subset hM (fun C hC => ((hN C).mp hC).1) hQSmall
   have hXS := ExistingCardinalBounds.infinite_product_l P hZF hw hInf
-    ((ForcingSupportSize.native_small hM N w).mp hNSmall) ⟨id,hId.1⟩ hX
+    ((ForcingSupportSize.native_small hM N w).mp hNSmall) hInf.2 hX
   obtain ⟨W,hW⟩ := ZF.exists_cartesianProduct hZF P Q X
   have hWS := ExistingCardinalBounds.infinite_product_l P hZF hw hInf
     ((ForcingSupportSize.native_small hM Q w).mp hQSmall) hXS hW
-  let schema : Project.BinarySchema 2 := { body := value 2 3 1 0, freeClosed := value_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {
-    bound := Fin.cases reps (fun _ => det), free := fun _ => I }
-  have he p y : schema.denote env p y ↔ Value reps det p y := value_semantics hM ((env.push p).push y) 2 3 1 0
+  bind_model_schema schema env he := value [reps, det]
+    free_at I in_model M using hM (p y) => Value reps det p y
   have ht : ∀ p, (Project.FirstOrderSemantics.reduct M).mem p W → ∃ y, schema.denote env p y := by
     intro p hp
     obtain ⟨C,hC,t,ht,hp⟩ := (hW p).mp hp
@@ -71,13 +68,8 @@ theorem exists_sites (hM : FirstOrder.Theory.Models M nativeZF)
   have hu : ∀ p, (Project.FirstOrderSemantics.reduct M).mem p W → ∀ y z,
       schema.denote env p y → schema.denote env p z → y = z :=
     fun p _ y z hy hz => value_unique hH hReps hDet.1 ((he p y).mp hy) ((he p z).mp hz)
-  obtain ⟨S,hS⟩ := ZF.exists_functionalImageOn hZF schema env W ht hu
-  obtain ⟨graph,hGraph,hEdge⟩ := ZF.exists_setFunctionFromTo_of_denote hZF P schema env ht hu
-    (fun p y hp hy => (hS y).mpr ⟨p,hp,hy⟩)
-  have hSmall := ExistingOrdinalImage.ordinal_image_bound_l P hZF hInf.1.1 hWS hGraph (by
-    intro y hy
-    obtain ⟨p,hp,hy⟩ := (hS y).mp hy
-    exact ⟨p,hp,(hEdge p y).mpr ⟨hp,hy⟩⟩)
+  obtain ⟨S,graph,hS,hGraph,hEdge,hOnto⟩ := DefinableOperation.schema_image_graph hM schema env W ht hu
+  have hSmall := ExistingOrdinalImage.ordinal_image_bound_l P hZF hInf.1.1 hWS hGraph hOnto
   have hSites : Sites Q X reps det S := by
     intro y
     constructor

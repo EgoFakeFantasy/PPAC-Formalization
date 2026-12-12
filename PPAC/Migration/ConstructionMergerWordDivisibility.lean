@@ -79,11 +79,10 @@ interpret_project_formula leading {m0} (D q x) ↔ Leading
   closed_with [PureKuratowskiProject.code]
   interpreted_with [KuratowskiZF.code_correct hM]
 
-def oldDivAt {m0 : Nat} (D zero mul W H q : Fin m0) : Project.Formula 1 m0 :=
+model_formula oldDivAt {m0 : Nat} (D zero mul W H q : Fin m0) : Project.Formula 1 m0 :=
   (.forallE (.forallE (.forallE (.imp (ConstructionProbeRaw.old zero.succ.succ.succ D.succ.succ.succ 2 1) (.imp (leading D.succ.succ.succ q.succ.succ.succ 0) (.iff (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W.succ.succ.succ H.succ.succ.succ 1 q.succ.succ.succ)) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ.succ.succ mul.succ.succ.succ 2 0))))))))
-
-theorem oldDivAt_freeClosed {m0 : Nat} (D zero mul W H q : Fin m0) : (oldDivAt D zero mul W H q).FreeClosed := by
-  simp -implicitDefEqProofs [oldDivAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeRaw.old_freeClosed,leading_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [oldDivAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeRaw.old_freeClosed,leading_freeClosed]
 
 theorem oldDivAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (D zero mul W H q : Fin m0) :

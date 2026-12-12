@@ -425,45 +425,23 @@ model_theorem raw_eq_simulation (hM : FirstOrder.Theory.Models M nativeZF)
     (hK : Hom W WN G GN unit unitN K) (hComm : ConstructionProbePushout.SquareComm O f K ON)
     (hRoots : ConstructionProbeMappedPath.NodeMap roots K rootsN) : H = K := by
   have hKSnoc := ConstructionMergerPushout.simulation_snoc hM hA hB hw hz hzw hf hK hComm hRoots
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := ⟨Fin.cases H (fun _ => K),fun _ => w⟩
-  let p : Project.UnarySchema 2 := {
-    body := ConstructionProbeHomExt.agreeAt 0 1 2
-    freeClosed := ConstructionProbeHomExt.agreeAt_freeClosed .. }
-  have he q : p.denote env q ↔ ConstructionProbeHomExt.AgreeAt q H K :=
-    ConstructionProbeHomExt.agreeAt_semantics hM (env.push q) 0 1 2
-  have hAll := ConstructionProbeEvaluationLaws.raw_induction hM env p hw hz hzw (by
-    intro a q hOld
-    apply (he q).mpr
-    intro y z hy hzv
+  apply ConstructionProbeHomExt.eq_of_agreement hM hH hK.1
+  refine ConstructionProbeHomExt.agreement_induction hM hw hz hzw (fun q => (hA.word q).mp) ?_ ?_
+  · intro a q hOld _ y z hy hzv
     obtain ⟨fa,hfa,_⟩ := hf.1.2 a hOld.1
     have hOldY := (old_iff hA hM hz hzw hf hH hGraph hOld hfa).mp hy
     have hOldZ := (hB.old_graph fa z).mp ((hComm a q fa z ((hA.old_graph a q).mpr hOld) hfa).mp hzv)
-    exact ConstructionProbeRaw.old_unique hM hOldY hOldZ) (by
-    intro c t q hCons ih
-    apply (he q).mpr
-    intro y z hy hzv
+    exact ConstructionProbeRaw.old_unique hM hOldY hOldZ
+  · intro c t q hCons ih _ y z hy hzv
     obtain ⟨gc,ft,hgc,hft,hConsN⟩ := (snoc_iff hA hM hw hf hg hH hGraph hCons).mp hy
     obtain ⟨kt,hkt,_⟩ := hK.1.1.2 t ((hA.word t).mpr (ConstructionProbeRaw.cons_raw hCons).1)
-    have het : ft = kt := (he t).mp ih ft kt hft hkt
+    have het : ft = kt := ih ((hA.word t).mpr (ConstructionProbeRaw.cons_raw hCons).1) ft kt hft hkt
     subst kt
     obtain ⟨i,a,_,ha,hic⟩ := ConstructionMergerCopies.representative hA.representatives hA.copies hA.projection_law
       (ConstructionProbeRawAction.cons_letter hCons)
     obtain ⟨fa,hfa,_⟩ := hf.1.2 a ha
     have hicN := (hRep i a fa c gc hic hfa).mp hgc
-    exact function_unique hK.1.1 (hKSnoc i a fa c gc t ft q y hic hfa hicN hCons hkt hConsN) hzv)
-  apply SetTheory.Structure.IsSetRelation.eq_of_pairMember_iff (ModelTransfer.extensionality hM)
-    ((ForcingSupportSize.native_mapsTo hM W WN H).mp hH).1.1
-    ((ForcingSupportSize.native_mapsTo hM W WN K).mp hK.1).1.1
-  intro q y
-  constructor
-  · intro hy
-    have hq := function_input hH.1 hy
-    obtain ⟨z,hzv,_⟩ := hK.1.1.2 q hq
-    exact ((he q).mp (hAll q ((hA.word q).mp hq)) y z hy hzv).symm ▸ hzv
-  · intro hy
-    have hq := function_input hK.1.1 hy
-    obtain ⟨z,hzv,_⟩ := hH.1.2 q hq
-    exact ((he q).mp (hAll q ((hA.word q).mp hq)) z y hzv hy) ▸ hzv
+    exact function_unique hK.1.1 (hKSnoc i a fa c gc t ft q y hic hfa hicN hCons hkt hConsN) hzv
 
 /-- Pinned mergerSimulation_conservative for the already constructed actual
 simulation, not a new abstract map with a different codomain or presentation. -/

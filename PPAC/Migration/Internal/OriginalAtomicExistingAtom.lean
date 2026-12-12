@@ -23,10 +23,9 @@ source_theorem weaken_equality_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence
   have hd := OriginalAtomicRunDispatch.run_iff_equality hZ false w mode depth parameter n q x y h0 h1 (.conjL h2) (.conjR h2) hn
   exact SyntaxTypeLocalTransfer.iff_trans hd (OriginalEqualityExistingAtom.weaken_case_iff hZ w mode depth parameter a b B I J R S n q x y h0 h1 h2 h3 h4 h5 h6 hn hT)
 
-theorem constant_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three truth : Bool)
+family_theorem constant_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three truth : Bool)
     (w mode depth parameter a b c d n q : Fin m)
-    (h0 : Derives Γ (omega w))
-    (h1 : Derives Γ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) mode))
+    ⟪originalModeNumeral [hw => h0, hm => h1]⟫
     (h2 : Derives Γ (OriginalTermTraceSyntax.metadata w depth parameter))
     (hn : Derives Γ (SyntaxAtomSyntax.nullary truth w a b n))
     (ht : Derives Γ (SyntaxTermSyntax.contexts w c d)) :

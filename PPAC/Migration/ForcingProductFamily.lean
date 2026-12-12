@@ -1,37 +1,23 @@
 /- Pinned ProductNames.actionHom on fixed, internally constructed carriers.
 One formula describes the entire label-to-condition action through the exact
 Cohen, diagram, product and WithTop graphs. No host-selected action function. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.SymmetricModelHypotheses
 import PPAC.Migration.ForcingWithTopAction
 import PPAC.Migration.ForcingConjugationGraph
 
 namespace PPAC.Migration.ForcingProductFamily
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Presentation (D I K B w C S X Y P W : M.Carrier .set) : Prop :=
   ForcingCohenCoordinates.Cartesian I K C ∧ ForcingCohenCoordinates.Cartesian C B S ∧
     ForcingCohenConditions.Carrier S w X ∧ ForcingDiagramCarrier.Carrier D I Y ∧
     ForcingCohenCoordinates.Cartesian X Y P ∧ ForcingWithTopCarrier.Carrier P W
 
-def presentation {m : Nat} (D I K B w C S X Y P W : Fin m) : Formula m :=
-  (ForcingCohenCoordinates.cartesian I K C).conj ((ForcingCohenCoordinates.cartesian C B S).conj
-    ((ForcingCohenConditions.carrier S w X).conj ((ForcingDiagramCarrier.carrier D I Y).conj
-      ((ForcingCohenCoordinates.cartesian X Y P).conj (ForcingWithTopCarrier.carrier P W)))))
-
-theorem presentation_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D I K B w C S X Y P W : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (presentation D I K B w C S X Y P W) ↔
-      Presentation (env D) (env I) (env K) (env B) (env w) (env C) (env S) (env X) (env Y) (env P) (env W) := by
-  simp only [presentation, Presentation, Formula.Realize, ForcingCohenCoordinates.cartesian_semantics (M := M),
-    ForcingCohenConditions.carrier_semantics (M := M), ForcingDiagramCarrier.carrier_semantics (M := M),
-    ForcingWithTopCarrier.carrier_semantics (M := M)]
+source_model presentation {m} (D I K B w C S X Y P W) ↔ Presentation in_model M at_env env
+  using [ForcingCohenCoordinates.cartesian_semantics (M := M), ForcingCohenConditions.carrier_semantics (M := M), ForcingDiagramCarrier.carrier_semantics (M := M), ForcingWithTopCarrier.carrier_semantics (M := M)]
 
 theorem exists_presentation (hM : FirstOrder.Theory.Models M nativeZF) (D I K B w : M.Carrier .set) :
     ∃ C S X Y P W, Presentation D I K B w C S X Y P W := by
@@ -51,34 +37,8 @@ def Action (D C S X Y P W pi a : M.Carrier .set) : Prop :=
     Permutation P r ∧ ForcingProductAction.Graph P ac ad r ∧
     Permutation W a ∧ ForcingWithTopAction.Graph W r a
 
-def action {m : Nat} (D C S X Y P W pi a : Fin m) : Formula m :=
-  let up : Fin m → Fin (m+5) := fun i => i.castSucc.castSucc.castSucc.castSucc.castSucc
-  let f := (Fin.last m).castSucc.castSucc.castSucc.castSucc
-  let g := (Fin.last (m+1)).castSucc.castSucc.castSucc
-  let ac := (Fin.last (m+2)).castSucc.castSucc
-  let ad := (Fin.last (m+3)).castSucc
-  let r := (Fin.last (m+4))
-  .ex (.ex (.ex (.ex (.ex ((permutation (up C) f).conj (
-    (ForcingCohenCoordinates.graph (up C) (up pi) f).conj (
-    (permutation (up S) g).conj (
-    (ForcingCohenCoordinates.graph (up S) f g).conj (
-    (permutation (up X) ac).conj (
-    (ForcingCohenOrderAction.actionGraph (up X) g ac).conj (
-    (permutation (up Y) ad).conj (
-    (ForcingDiagramCarrier.graph (up D) (up Y) (up pi) ad).conj (
-    (permutation (up P) r).conj (
-    (ForcingProductAction.graph (up P) ac ad r).conj (
-    (permutation (up W) (up a)).conj (
-    (ForcingWithTopAction.graph (up W) r (up a))))))))))))))))))
-
-theorem action_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D C S X Y P W pi a : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (action D C S X Y P W pi a) ↔
-      Action (env D) (env C) (env S) (env X) (env Y) (env P) (env W) (env pi) (env a) := by
-  simp only [action, Action, Formula.Realize, permutation_semantics (M := M),
-    ForcingCohenCoordinates.graph_semantics (M := M), ForcingCohenOrderAction.actionGraph_semantics (M := M),
-    ForcingDiagramCarrier.graph_semantics (M := M), ForcingProductAction.graph_semantics (M := M),
-    ForcingWithTopAction.graph_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
-  rfl
+source_model action {m} (D C S X Y P W pi a) ↔ Action in_model M at_env env
+  using [permutation_semantics (M := M), ForcingCohenCoordinates.graph_semantics (M := M), ForcingCohenOrderAction.actionGraph_semantics (M := M), ForcingDiagramCarrier.graph_semantics (M := M), ForcingProductAction.graph_semantics (M := M), ForcingWithTopAction.graph_semantics (M := M)]
 
 theorem exists_action (hM : FirstOrder.Theory.Models M nativeZF)
     {D I K B w C S X Y P W pi : M.Carrier .set}

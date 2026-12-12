@@ -21,9 +21,8 @@ def Restricts (a f V : M.Carrier .set) : Prop :=
   ∀ x y, PureKuratowski.PairMember M x y a ↔
     PureKuratowski.PairMember M x y f ∧ (Project.FirstOrderSemantics.reduct M).mem x V
 
-theorem edgeLaw_semantics {k : Nat} (env : Fin k → M.Carrier .set) (a f V : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (RestrictionSyntax.edgeLaw a f V) ↔
-      Restricts (env a) (env f) (env V) := by
+source_readback edgeLaw_semantics {k : Nat} (env : Fin k → M.Carrier .set) (a f V : Fin k)
+    RestrictionSyntax.edgeLaw as_relation Restricts in_model M at_env env on [a, f, V] := by
   simp only [RestrictionSyntax.edgeLaw,Restricts,← GraphSyntax.edge_original,Source.Formula.iff,Formula.Realize,
     KuratowskiZF.source_edge,Fin.lastCases_last,Fin.lastCases_castSucc]
   exact ⟨fun h x y => ⟨(h x y).1,(h x y).2⟩,fun h x y => ⟨(h x y).mp,(h x y).mpr⟩⟩

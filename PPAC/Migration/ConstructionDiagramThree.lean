@@ -131,10 +131,7 @@ theorem three_family (hM : FirstOrder.Theory.Models M nativeZF)
 model_theorem common_extension_three ⟪modelWithDirectedChoice⟫
     {w mu history kappa D mul e mark H C incoming base I r s t : M.Carrier .set}
     ⟪infiniteOmegaCardinal⟫
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
-    (hD : Small D mu)
-    (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
-    (hRow : ConstructionTowerHistory.Row history kappa D mul e mark H C incoming base kappa)
+    ⟪smallDiagramTowerRow⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hr : Injection D I r) (hs : Injection D I s) (ht : Injection D I t)
     (hrs : ExactOverlap D I mul r s) (hrt : ExactOverlap D I mul r t)

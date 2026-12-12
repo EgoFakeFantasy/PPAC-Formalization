@@ -10,8 +10,7 @@ theorem unique_formula {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evid
     (p : Formula (n+3)) (ρ : Fin n → Fin m) (a f : Fin m)
     (hdet : Derives Γ (deterministic p ρ)) (ha : Derives Γ (ordinal a))
     (hf : Derives Γ (recursor p ρ f a)) : Derives Γ (uniqueAt p ρ a f) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   have hA' := OrdinalRecursionContext.rename hA Fin.castSucc
   carry_facts Δ via (Derives.rename Fin.castSucc) with [hdet ⇒ hdet' : (deterministic p (paramsUp ρ)) by_simp [Formula.raise, deterministic_rename],
     ha ⇒ ha' normalize [Formula.raise, ordinal_rename],
@@ -41,8 +40,7 @@ theorem fiber_of_exists {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evi
 theorem all_unique {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence Γ)
     (p : Formula (n+3)) (ρ : Fin n → Fin m)
     (hdet : Derives Γ (deterministic p ρ)) (hx : Derives Γ (holds p ρ)) : Derives Γ (allUnique p ρ) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   have hA' := OrdinalRecursionContext.rename hA Fin.castSucc
   carry_facts Δ via (Derives.rename Fin.castSucc) with [hdet ⇒ hdet' : (deterministic p (paramsUp ρ)) by_simp [Formula.raise, deterministic_rename],
     hx ⇒ hx' : (holds p (paramsUp ρ)) by_simp [Formula.raise, holds_rename]]

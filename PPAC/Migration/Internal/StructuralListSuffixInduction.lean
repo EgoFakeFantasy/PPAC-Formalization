@@ -9,29 +9,24 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 3 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) : Derives Γ (OmegaInductionSyntax.base StructuralListSuffixSyntax.matrix ρ) := by
   simp only [OmegaInductionSyntax.base, StructuralListSuffixSyntax.matrix_pred, paramsUp]
-  assume_object [1] E in_context Δ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ E
-  have hw1 : Derives Δ (omega (ρ 0).castSucc) := by simpa only [Formula.raise, omega_rename] using under hw E
-  exact StructuralListSuffixBase.empty_property hZ1 _ _ _ _ hw1 (.hyp (Or.inl rfl))
+  refine OmegaInduction.zero_case fun carry zero => ?_
+  move_facts carry with [hw => hw1 : omega_rename]
+  exact StructuralListSuffixBase.empty_property (ZFContext.under hZ _) _ _ _ _ hw1 zero
 
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 3 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) (hf : Derives Γ (sequence (ρ 1) (ρ 2) (ρ 0))) :
     Derives Γ (OmegaInductionSyntax.step StructuralListSuffixSyntax.matrix ρ (ρ 0)) := by
   simp only [OmegaInductionSyntax.step, StructuralListSuffixSyntax.matrix_pred, paramsUp]
-  assume_object [2] M
-  assume_object I
-  assume_object S in_context Δ
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) M) I) S
-  have lift {a : Formula m} (ha : Derives Γ a) : Derives Δ a.raise.raise := add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc ha)) M) I) S
-  move_facts lift with [hw => hw2, hf => hf2 : sequence_rename]
-  exact StructuralListSuffixStep.property_successor hZ2 _ _ _ _ _ hw2 hf2
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inl rfl)) (.hyp (Or.inr (Or.inl rfl)))
+  apply ZFContext.successor_clause hZ
+  intro Δ frame carry member previous next
+  move_facts carry with [hw => hw2, hf => hf2 : sequence_rename]
+  exact StructuralListSuffixStep.property_successor frame _ _ _ _ _ hw2 hf2
+    member next previous
 
 theorem all_suffixes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 3 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) (hf : Derives Γ (sequence (ρ 1) (ρ 2) (ρ 0))) :
     Derives Γ (.all ((Formula.mem (Fin.last m) (ρ 0).castSucc).imp (property (ρ 0).castSucc (ρ 1).castSucc (ρ 2).castSucc (Fin.last m)))) := by
-  have h := OmegaInduction.induction_on_omega StructuralListSuffixSyntax.matrix ρ (ρ 0)
-    (ZFContext.separation hZ StructuralListSuffixSyntax.matrix) hw (base hZ ρ hw) (step hZ ρ hw hf)
+  have h := ZFArithmetic.induction hZ _ _ _ hw (base hZ ρ hw) (step hZ ρ hw hf)
   simpa only [OmegaInductionSyntax.holds, StructuralListSuffixSyntax.matrix_pred, paramsUp] using h
 
 theorem at_suffix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l r k : Fin m)
@@ -40,10 +35,7 @@ theorem at_suffix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l r k :
   have hall := all_suffixes hZ (NaturalAdditionTransport.params3 w f l)
     (by simpa only [NaturalAdditionTransport.params3_0] using hw)
     (by simpa only [NaturalAdditionTransport.params3_0, NaturalAdditionTransport.params3_1, NaturalAdditionTransport.params3_2] using hf)
-  have hp : Derives Γ ((Formula.mem r w).imp (property w f l r)) := by
-    simpa only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc,
-      NaturalAdditionTransport.params3_0, NaturalAdditionTransport.params3_1, NaturalAdditionTransport.params3_2, id_eq] using Derives.allE r hall
-  exact code_at w f l r k (.impE hp hr) hk hs
+  exact code_at w f l r k (omega_instance% hr from hall with [property_rename, NaturalAdditionTransport.params3_0, NaturalAdditionTransport.params3_1, NaturalAdditionTransport.params3_2]) hk hs
 
 theorem full_suffix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l z : Fin m)
     (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f l w)) (hl : Derives Γ (.mem l w))

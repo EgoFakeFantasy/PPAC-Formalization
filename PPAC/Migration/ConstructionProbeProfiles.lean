@@ -39,9 +39,7 @@ model_theorem generator_gate (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem generator_dvd_of_head (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen q : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫ (hUnit : Old zero D e unit)
     (hgen : Cons w D S s unit gen) (hgenW : (Project.FirstOrderSemantics.reduct M).mem gen W)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q W) (hhead : HeadSome w D S q s) : Divides W G gen q := by
   obtain ⟨tail,ht,hn,hcons⟩ := (head_some_cons_iff hM hw hz hzw hW hq).mp hhead
@@ -49,9 +47,7 @@ model_theorem generator_dvd_of_head (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem old_factor_of_other_block (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit x z s : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫ (hUnit : Old zero D e unit)
     (hGate : ExitGates w D S zero mul A W G)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x W) (hzW : (Project.FirstOrderSemantics.reduct M).mem z W)
     (hnot : ¬ HeadSome w D S x s) (hhead : HeadSome w D S z s) (hxz : Divides W G x z) :
@@ -73,9 +69,7 @@ model_theorem old_factor_of_other_block (hM : FirstOrder.Theory.Models M nativeZ
 
 model_theorem dvd_of_other_block (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G x y z s : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hGate : ExitGates w D S zero mul A W G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫ (hGate : ExitGates w D S zero mul A W G)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x W) (hy : (Project.FirstOrderSemantics.reduct M).mem y W)
     (hzW : (Project.FirstOrderSemantics.reduct M).mem z W) (hxs : HeadSome w D S x s)
     (hnot : ¬ HeadSome w D S y s) (hyz : Divides W G y z) (hzs : HeadSome w D S z s) : Divides W G y x := by
@@ -99,9 +93,7 @@ theorem initial_exit {w D zero mul A E e node a T projection K d s ad : M.Carrie
 
 model_theorem probe_old_profile (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen node F projection x ox : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hgen : Cons w D S s unit gen) (hgenW : (Project.FirstOrderSemantics.reduct M).mem gen W)
     (hCone : ConstructionProbeCones.ConeLaws w D mul e zero node F S projection A)
     (hzero : Product projection zero e s) (hOld : Old zero D x ox) :
@@ -111,9 +103,7 @@ model_theorem probe_old_profile (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem probe_not_dvd_a (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen a d ad oa : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hc : Conical D mul e) (hUnit : Old zero D e unit)
     (hgen : Cons w D S s unit gen) (hgenW : (Project.FirstOrderSemantics.reduct M).mem gen W)
     (hex : PureKuratowski.PairMember M s ad E) (ha : Old zero D a oa)
@@ -128,9 +118,7 @@ model_theorem probe_not_dvd_a (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem head_ne_initial_of_dvd_a (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen x oa : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hUnit : Old zero D e unit) (hgen : Cons w D S s unit gen)
     (hgenW : (Project.FirstOrderSemantics.reduct M).mem gen W)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x W)
@@ -147,9 +135,7 @@ def NodeBelow (w D zero W G node x : M.Carrier .set) : Prop := ∃ i n on,
 
 model_theorem probe_full_profile (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen node F projection a oa x : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hUnit : Old zero D e unit) (hgen : Cons w D S s unit gen)
     (hgenW : (Project.FirstOrderSemantics.reduct M).mem gen W)
     (hGate : ExitGates w D S zero mul A W G)
@@ -179,9 +165,7 @@ model_theorem probe_full_profile (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem probe_join_profile (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen a d ad oa oad x : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hc : Conical D mul e) (hbne : b ≠ e) (hUnit : Old zero D e unit)
     (hgen : Cons w D S s unit gen) (hgenW : (Project.FirstOrderSemantics.reduct M).mem gen W)
     (hex : PureKuratowski.PairMember M s ad E) (ha : Old zero D a oa) (hadOld : Old zero D ad oad)

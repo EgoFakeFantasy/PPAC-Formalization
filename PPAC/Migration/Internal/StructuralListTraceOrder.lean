@@ -19,20 +19,9 @@ theorem old_subset {m} {Γ : Context m} (l d : Fin m) (hd : Derives Γ (successo
 
 theorem edge_input_subst {m} {Γ : Context m} (f i j a : Fin m) (he : Derives Γ (.equal i j))
     (hi : Derives Γ (edge f i a)) : Derives Γ (edge f j a) := by
-  have h : Derives Γ ((edge f.castSucc (Fin.last m) a.castSucc).instantiate i) := by
-    simpa only [Formula.instantiate, edge_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
-  have ho := Derives.eqSubst (edge f.castSucc (Fin.last m) a.castSucc) he h
-  simpa only [Formula.instantiate, edge_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hi at_matrix (edge f.castSucc (Fin.last m) a.castSucc) via [edge_rename]
 
-theorem nil_output_subst {m} {Γ : Context m} (w n p : Fin m) (he : Derives Γ (.equal n p)) (hn : Derives Γ (nilCode w n)) : Derives Γ (nilCode w p) := by
-  have h : Derives Γ ((nilCode w.castSucc (Fin.last m)).instantiate n) := by
-    simpa only [Formula.instantiate, nilCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hn
-  have ho := Derives.eqSubst (nilCode w.castSucc (Fin.last m)) he h
-  simpa only [Formula.instantiate, nilCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+object_subst_rule nil_output_subst for nilCode () [w n] along n => p using he hn
 
-theorem step_output_subst {m} {Γ : Context m} (w a b c : Fin m) (he : Derives Γ (.equal b c)) (hb : Derives Γ (step w a b)) : Derives Γ (step w a c) := by
-  have h : Derives Γ ((step w.castSucc a.castSucc (Fin.last m)).instantiate b) := by
-    simpa only [Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hb
-  have ho := Derives.eqSubst (step w.castSucc a.castSucc (Fin.last m)) he h
-  simpa only [Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+object_subst_rule step_output_subst for step () [w a b] along b => c using he hb
 end PPAC.Migration.Internal.StructuralListTraceOrder

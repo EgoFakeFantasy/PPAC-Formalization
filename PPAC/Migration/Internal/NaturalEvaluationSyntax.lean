@@ -34,16 +34,14 @@ derive_rename uniqueValue {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w 
 
 theorem intro_evaluation {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a r y d f : Fin m)
     (ht : Derives Γ (trace p ρ w a r d f)) (hy : Derives Γ (edge f r y)) : Derives Γ (evaluation p ρ w a r y) := by
-  apply Derives.exI d
-  apply Derives.exI f
+  supply_objects [d, f]
   simp only [Formula.instantiate, witness, Formula.rename, trace_rename, edge_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI ht hy
 
 theorem intro_value {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a r y : Fin m)
     (hy : Derives Γ (evaluation p ρ w a r y)) : Derives Γ (existsValue p ρ w a r) := by
-  apply Derives.exI y
-  simpa only [Formula.instantiate, evaluation_rename, paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
+  supply_objects [y] by_matrix [evaluation_rename, paramsUp] using hy
 
 theorem eliminate_evaluation {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a r y : Fin m) (q : Formula m)
     (hy : Derives Γ (evaluation p ρ w a r y))
@@ -52,8 +50,5 @@ theorem eliminate_evaluation {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fi
   change Derives Γ (.ex (.ex (witness p ρ w a r y))) at hy
   apply Derives.exE hy
   apply Derives.exE (p := witness p ρ w a r y) (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro r (hr | ⟨s, hs, he⟩)
-  · exact Or.inl hr
-  · exact Or.inr ⟨s, Or.inr hs, he⟩
+  weaken_witnesses 1 using hc
 end PPAC.Migration.Internal.NaturalEvaluationSyntax

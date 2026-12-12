@@ -156,9 +156,7 @@ theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier
     free := fun _ => w }
   have he (q) : schema.denote env q ↔ Element w D mul e zero one q :=
     element_semantics hM (env.push q) 1 2 3 4 5 6 0
-  obtain ⟨Requests,hRequests⟩ := ZF.separation_exists_d hZF schema env Raw
-  exact ⟨Requests,fun q => ⟨fun hq => (he q).mp ((hRequests q).mp hq).2,
-    fun hq => (hRequests q).mpr ⟨hBound q hq,(he q).mpr hq⟩⟩⟩
+  exact ExactSeparation.bounded hZF schema env Raw he hBound
 
 model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e mark zero one : M.Carrier .set}

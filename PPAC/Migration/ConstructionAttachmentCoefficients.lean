@@ -19,14 +19,12 @@ open ForcingSupportedNames (Range)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
 
-def preimageMember {m : Nat} (W F S x : Fin m) : Project.Formula 1 m :=
+model_formula preimageMember {m : Nat} (W F S x : Fin m) : Project.Formula 1 m :=
   .conj (.mem (.bound x) (.bound W))
     (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ x.succ 0))
       (.mem (.bound 0) (.bound S.succ))))
-
-theorem preimageMember_freeClosed {m : Nat} (W F S x : Fin m) :
-    (preimageMember W F S x).FreeClosed := by
-  simp [preimageMember,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  closed_by by
+    simp [preimageMember,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
 model_theorem preimageMember_semantics ⟪modelFormulaEnvironment⟫ (W F S x : Fin m) :
     Project.Formula.satisfies env (preimageMember W F S x) ↔
@@ -52,12 +50,8 @@ theorem exists_comap (hM : FirstOrder.Theory.Models M nativeZF)
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
     bound := Fin.cases W (Fin.cases F (fun _ => S))
     free := fun _ => W }
-  obtain ⟨Q,hQ⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env W
-  have hq x : (Project.FirstOrderSemantics.reduct M).mem x Q ↔
-      (Project.FirstOrderSemantics.reduct M).mem x W ∧
-      ∀ y, PureKuratowski.PairMember M x y F → (Project.FirstOrderSemantics.reduct M).mem y S := by
-    have he := preimageMember_semantics hM (env.push x) 1 2 3 0
-    exact (hQ x).trans ⟨fun h => he.mp h.2,fun h => ⟨h.1,he.mpr h⟩⟩
+  obtain ⟨Q,hq⟩ := ExactSeparation.bounded (ModelTransfer.project_models_iff.mp hM) schema env W
+    (fun x => preimageMember_semantics hM (env.push x) 1 2 3 0) (fun _ h => h.1)
   refine ⟨Q,⟨fun x hx => ((hq x).mp hx).1,?_,?_⟩,hq⟩
   · refine (hq unit).mpr ⟨hWhole.2.1,?_⟩
     intro y hy
@@ -129,13 +123,9 @@ theorem exists_image (hM : FirstOrder.Theory.Models M nativeZF)
     (hF : Hom W V G H unit e F) (hFixed : OldFixed O F)
     (hCoefficients : ∀ x, (Project.FirstOrderSemantics.reduct M).mem x W → Coefficients w D I W G unit O P x) :
     ∃ R old generators, ImageResult w D I W V H e O P F R old generators := by
-  have hZF := ModelTransfer.project_models_iff.mp hM
   have hNative := (ForcingSupportSize.native_mapsTo hM W V F).mp hF.1
-  obtain ⟨R,hR⟩ := ZF.exists_range_of_setFunction hZF (KuratowskiZF.interpretation hM) hNative.1 hNative.2.1
-  have hRange : Range W F R := fun y => ⟨fun hy => by
-      obtain ⟨x,hxy⟩ := (hR y).mp hy
-      exact ⟨x,function_input hF.1.1 hxy,hxy⟩,
-    fun ⟨x,_,hxy⟩ => (hR y).mpr ⟨x,hxy⟩⟩
+  obtain ⟨R,hR,_,_,hRV⟩ := SetFunctionRange.exists_factor (ModelTransfer.project_models_iff.mp hM) hNative
+  have hRange : Range W F R := SetFunctionRange.read hNative hR
   obtain ⟨old,hOldMap,hOld⟩ := exists_node_map hM hO hF.1
   obtain ⟨generators,hGenMap,hGen⟩ := exists_node_map hM hP hF.1
   have hId : IdentityGraph D old := by
@@ -147,10 +137,7 @@ theorem exists_image (hM : FirstOrder.Theory.Models M nativeZF)
     · rintro ⟨ha,rfl⟩
       obtain ⟨x,hax,_⟩ := hO.1.2 a ha
       exact (hOld a a).mpr ⟨x,hax,hFixed a x hax⟩
-  refine ⟨R,old,generators,hRange,?_,?_,hOldMap,hId,hOld,hGenMap,hGen,?_⟩
-  · intro y hy
-    obtain ⟨x,_,hxy⟩ := (hRange y).mp hy
-    exact hF.1.2 x y hxy
+  refine ⟨R,old,generators,hRange,hRV,?_,hOldMap,hId,hOld,hGenMap,hGen,?_⟩
   · intro a ha
     obtain ⟨x,hax,hxa⟩ := (hOld a a).mp ((hId a a).mpr ⟨ha,rfl⟩)
     exact (hRange a).mpr ⟨x,hO.2 a x hax,hxa⟩

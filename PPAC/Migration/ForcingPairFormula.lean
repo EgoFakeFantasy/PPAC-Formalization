@@ -23,8 +23,7 @@ set_option maxRecDepth 16384
 universe u
 variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
-theorem forces_unorderedPair (hM : FirstOrder.Theory.Models M nativeZF) {n m : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul : Fin n)
+family_theorem forces_unorderedPair ⟪twoArityModelAssignment [k => n, n => m]⟫ (rho : Fin 7 → Fin n) (G F mul : Fin n)
     (v : Fin m → M.Carrier .set) (a x y : Fin m) {t b p : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t (env (rho 6)))
@@ -69,12 +68,9 @@ theorem forces_unorderedPair (hM : FirstOrder.Theory.Models M nativeZF) {n m : N
       exact (ForcingPairUnion.mem_pair hM hpair ht htop hq).mpr
         ((ForcingFormula.force_disj R H env _ W q _ _).mp hd)
 
-theorem forces_orderedPair (hM : FirstOrder.Theory.Models M nativeZF) {n m : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul : Fin n)
+family_theorem forces_orderedPair ⟪twoArityModelAssignment [k => n, n => m]⟫ (rho : Fin 7 → Fin n) (G F mul : Fin n)
     (v : Fin m → M.Carrier .set) (a x y : Fin m) {I K B w t b p : M.Carrier .set}
-    (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedGraphGroup [hPres => hpres]⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (ht : ForcingWithTopCarrier.Empty t)
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (ha : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (v a))
@@ -128,12 +124,9 @@ theorem forces_orderedPair (hM : FirstOrder.Theory.Models M nativeZF) {n m : Nat
     · exact (forces_unorderedPair hM env rho G F mul v2 (0 : Fin 5) 3 4 hpre htW htop ha hbHS hb hr).mpr
         (ForcingAtomicBasic.eq_mono hM hpre hr (hpre.2 r q p hr hq hp hrq hqp) he)
 
-theorem app_iff_mem_opair (hM : FirstOrder.Theory.Models M nativeZF) {n m : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul : Fin n)
+family_theorem app_iff_mem_opair ⟪twoArityModelAssignment [k => n, n => m]⟫ (rho : Fin 7 → Fin n) (G F mul : Fin n)
     (v : Fin m → M.Carrier .set) (f x y : Fin m) {I K B w t b p : M.Carrier .set}
-    (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedGraphGroup [hPres => hpres]⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (ht : ForcingWithTopCarrier.Empty t)
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hx : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (v x))

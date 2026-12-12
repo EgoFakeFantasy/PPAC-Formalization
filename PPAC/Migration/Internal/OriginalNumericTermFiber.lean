@@ -9,8 +9,7 @@ source_theorem replace_agreement {m} {Γ : Context m} (hZ : ZFContext.Evidence �
     ⟪termReplacementFrame⟫
     (h6 : Derives Γ (SyntaxTermSyntax.term w a b n))
     : Derives Γ (agreement w mode depth L R L n) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [h0 ⇒ g0 normalize [omega_rename] ,
     h1 ⇒ g1 normalize [SyntaxNumeralSyntax.numeral_rename] ,
     h2 ⇒ g2 normalize [OriginalTermTraceSyntax.metadata_rename] ,
@@ -32,8 +31,7 @@ source_theorem weaken_agreement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     ⟪termWeakeningFrame⟫
     (h7 : Derives Γ (SyntaxTermSyntax.term w a b n))
     : Derives Γ (agreement w mode depth parameter R S n) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [h0 ⇒ g0 normalize [omega_rename] ,
     h1 ⇒ g1 normalize [SyntaxNumeralSyntax.numeral_rename] ,
     h2 ⇒ g2 normalize [OriginalTermTraceSyntax.metadata_rename] ,

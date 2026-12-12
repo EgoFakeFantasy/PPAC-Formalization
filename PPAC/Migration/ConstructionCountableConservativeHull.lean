@@ -2,12 +2,13 @@
 Actual consumers: CellTowers.hull/factors/joins/countable/contains/dependencies_closed
 at 330-348 and ConcreteQuotients.factor_eq at 118. Reuse native internal omega
 closure, actual set functions and the original conservative-inclusion proof. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCountableHull
 import PPAC.Migration.ConstructionConservativeHull
 import PPAC.Migration.ConstructionProbeGateCap
-import PPAC.Migration.ConstructibleSource
 import PPAC.Migration.ConstructionDirectedCardinality
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionCountableConservativeHull
 ppac_model M in_universe u
@@ -86,15 +87,14 @@ theorem row_unique (hM : FirstOrder.Theory.Models M nativeZF)
     (hY : Row D mul e deps x y Y) (hZ : Row D mul e deps x y Z) : Y = Z :=
   (ModelTransfer.extensionality hM).eq_of_same_members Y Z (fun z => (hY z).trans (hZ z).symm)
 
-theorem row_exists (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem row_exists (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e P deps x y : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e)
     (hP : (Project.FirstOrderSemantics.reduct M).IsPowerSetOf P D) (hdeps : MapsTo D P deps)
     (hCount : ∀ x Y, PureKuratowski.PairMember M x Y deps →
       (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) Y w)
-    (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y D) :
+    ⟪twoOmegaMembers [w => D]⟫ :
     ∃ Y, Row D mul e deps x y Y ∧ (Project.FirstOrderSemantics.reduct M).mem Y P ∧
       (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) Y w := by
   have hZF := ModelTransfer.project_models_iff.mp hM
@@ -181,39 +181,24 @@ theorem exists_operation_graph (hM : FirstOrder.Theory.Models M nativeZF)
     ∃ F, MapsTo B P F ∧ OperationGraph D mul e deps B F ∧
       ∀ q Y, PureKuratowski.PairMember M q Y F →
         (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) Y w := by
-  let schema : Project.BinarySchema 4 := {
-    body := candidate 2 3 4 5 1 0
-    freeClosed := candidate_freeClosed _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 := {
-    bound := Fin.cases D (Fin.cases mul (Fin.cases e (fun _ => deps))), free := fun _ => D }
-  have he q Y : schema.denote env q Y ↔ Candidate D mul e deps q Y :=
-    candidate_semantics hM ((env.push q).push Y) 2 3 4 5 1 0
-  have hrow {q Y} (hq : (Project.FirstOrderSemantics.reduct M).mem q B)
-      (h : Candidate D mul e deps q Y) :
-      (Project.FirstOrderSemantics.reduct M).mem Y P ∧
+  bind_model_schema schema env he := candidate [D, mul, e, deps]
+    free_at D in_model M using hM (q Y) => Candidate D mul e deps q Y
+  have rows q (hq : (Project.FirstOrderSemantics.reduct M).mem q B) :
+      ∃ Y, (Project.FirstOrderSemantics.reduct M).mem Y P ∧ Candidate D mul e deps q Y ∧
         (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) Y w := by
-    obtain ⟨x,hx,y,hy,hqxy⟩ := (hB q).mp hq
-    obtain ⟨x',y',hqxy',hY⟩ := h
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hqxy hqxy'
-    obtain ⟨Z,hZ,hZP,hZc⟩ := row_exists hM hw hm hc hP hdeps hCount hx hy
-    exact (row_unique hM hY hZ).symm ▸ ⟨hZP,hZc⟩
-  obtain ⟨F,hF,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := B) (target := P) (by
-      intro q hq
-      obtain ⟨x,hx,y,hy,hqxy⟩ := (hB q).mp hq
-      obtain ⟨Y,hY,_,_⟩ := row_exists hM hw hm hc hP hdeps hCount hx hy
-      exact ⟨Y,(he q Y).mpr ⟨x,y,hqxy,hY⟩⟩) (by
-      intro q _ Y Z hY hZ
-      obtain ⟨x,y,hqxy,hY⟩ := (he q Y).mp hY
-      obtain ⟨x',y',hqxy',hZ⟩ := (he q Z).mp hZ
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hqxy hqxy'
-      exact row_unique hM hY hZ) (by
-      intro q Y hq hY
-      exact (hrow hq ((he q Y).mp hY)).1)
-  have hGraph' : OperationGraph D mul e deps B F :=
-    fun q Y => (hGraph q Y).trans (and_congr_right (fun _ => he q Y))
-  exact ⟨F,(ForcingSupportSize.native_mapsTo hM B P F).mpr hF,hGraph',fun q Y h =>
-    (hrow ((hGraph' q Y).mp h).1 ((hGraph' q Y).mp h).2).2⟩
+    obtain ⟨x,hx,y,hy,hCode⟩ := (hB q).mp hq
+    obtain ⟨Y,hY,hP,hSmall⟩ := row_exists hM hw hm hc hP hdeps hCount hx hy
+    exact ⟨Y,hP,⟨x,y,hCode,hY⟩,hSmall⟩
+  obtain ⟨F,hF,edges⟩ := ConstructionValueGraphs.of_typed (D := B) (B := P) hM schema env he
+    (fun q hq => (rows q hq).imp fun _ h => ⟨h.1,h.2.1⟩) (by
+      rintro q _ Y Z ⟨x,y,hxy,hY⟩ ⟨a,b,hab,hZ⟩
+      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hxy hab
+      exact row_unique hM hY hZ)
+  refine ⟨F,hF,edges,?_⟩
+  intro q Y hedge
+  obtain ⟨hq,_⟩ := (edges q Y).mp hedge
+  obtain ⟨Z,_,hZ,small⟩ := rows q hq
+  exact ForcingConditionGraphs.function_unique hF.1 ((edges q Z).mpr ⟨hq,hZ⟩) hedge ▸ small
 
 def Dependencies (w D deps : M.Carrier .set) : Prop :=
   ForcingConditionGraphs.FunctionOn D deps ∧ ∀ x Y, PureKuratowski.PairMember M x Y deps →

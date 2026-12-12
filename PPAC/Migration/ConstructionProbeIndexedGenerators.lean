@@ -1,7 +1,9 @@
 /- Pinned Path.probe and the generator factorization in Path.presentedHom_ext.
 All indices belong to the internal omega; reuse the actual letter projection. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeHomExtSyntax
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeIndexedGenerators
 ppac_model M in_universe u
@@ -35,37 +37,23 @@ theorem exists_probe_graph (hM : FirstOrder.Theory.Models M nativeZF)
     (hC : Representatives w D C) (hp : MapsTo C S projection)
     (heD : (Project.FirstOrderSemantics.reduct M).mem e D) (hK : MapsTo S W K) :
     ∃ P, MapsTo w W P ∧ ProbeGraph w projection e K P := by
-  let schema : Project.BinarySchema 3 := {
-    body := probe 2 3 4 1 0
-    freeClosed := probe_freeClosed _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
-    bound := Fin.cases projection (Fin.cases e (fun _ => K)), free := fun _ => w }
-  have he (i q : M.Carrier .set) : schema.denote env i q ↔ Probe projection e K i q :=
-    probe_semantics hM ((env.push i).push q) 2 3 4 1 0
-  obtain ⟨P,hP,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := w) (target := W) (by
+  bind_model_schema schema env he := probe [projection, e, K]
+    free_at w in_model M using hM (i q) => Probe projection e K i q
+  exact ConstructionValueGraphs.of_typed (D := w) (B := W) hM schema env he
+    (by
       intro i hi
       obtain ⟨s,hs,his⟩ := projected hM hC hp hi heD
       obtain ⟨q,hq,_⟩ := hK.1.2 s hs
-      exact ⟨q,(he i q).mpr ⟨s,his,hq⟩⟩) (by
-      intro i _ q r hq hr
-      obtain ⟨s,his,hq⟩ := (he i q).mp hq
-      obtain ⟨t,hit,hr⟩ := (he i r).mp hr
-      have hst := ConstructionProbeHomEvaluation.product_unique hM hp his hit
-      subst t
-      exact ForcingConditionGraphs.function_unique hK.1 hq hr) (by
-      intro i q _ hq
-      obtain ⟨s,_,hq⟩ := (he i q).mp hq
-      exact hK.2 s q hq)
-  exact ⟨P,(ForcingSupportSize.native_mapsTo hM w W P).mpr hP,
-    fun i q => (hgraph i q).trans (and_congr_right (fun _ => he i q))⟩
+      exact ⟨q,hK.2 s q hq,s,his,hq⟩)
+    (by
+      rintro i _ q r ⟨s,his,hq⟩ ⟨t,hit,hr⟩
+      obtain rfl := ConstructionProbeHomEvaluation.product_unique hM hp his hit
+      exact ForcingConditionGraphs.function_unique hK.1 hq hr)
 
 /-- The exact source factorization generator(letter i x) = old(x) * probe(i). -/
 model_theorem generator_factor (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit K C T projection P s gen : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hK : MapsTo S W K) (hGen : GeneratorGraph w D S unit K)
     (hC : Representatives w D C) (hLetters : Letters w D mul T C S)
     (hp : MapsTo C S projection) (hProjection : Projection w D mul T C projection)
@@ -87,9 +75,7 @@ model_theorem generator_factor (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Pinned Path.presentedHom_ext: agreement only on the indexed probes suffices. -/
 model_theorem presentedHom_ext (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit K C T projection P N J mulN F H : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪probeGeneratorPresentation⟫ (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hK : MapsTo S W K) (hGen : GeneratorGraph w D S unit K)
     (hC : Representatives w D C) (hLetters : Letters w D mul T C S)
     (hp : MapsTo C S projection) (hProjection : Projection w D mul T C projection)

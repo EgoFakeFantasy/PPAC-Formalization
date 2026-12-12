@@ -1,6 +1,5 @@
 import PPAC.Migration.Internal.LogicalStaticQueries
 import PPAC.Migration.Internal.HornExprExistence
-import PPAC.Migration.Internal.HornApplicationBounds
 
 /-! Normalize a nested logical axiom head in the original order of its existential codes. -/
 namespace PPAC.Migration.Internal.LogicalHeadNormalization
@@ -157,17 +156,15 @@ theorem head_iff (P : Program n 0 k) {Γ : Context m} (hZ : ZFContext.Evidence �
     (env : Fin n → Fin m) (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat n w env)) :
     Derives Γ ((graph (P.result Fin.elim0) w env row).iff (P.normalized w row env)) := by
   let H := graph (P.result Fin.elim0) w env row
-  apply Derives.conjI
-  · apply Derives.impI
-    have root : Derives (Context.add H Γ) H := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · have root : Derives (Context.add H Γ) H := .hyp (Or.inl rfl)
     apply HornExprExistence.with_values (ZFContext.add hZ H) k (P.parts Fin.elim0) w env (add hw H) (add hn H) _
     intro l Δ r ys hz homega henv move values
     have spec := P.atValues_spec hz (r w) (r row) (r ∘ env) Fin.elim0 Fin.elim0 ys homega henv
       (fun i => Fin.elim0 i)
     apply of_eq (P.normalized_rename w row env r).symm
     exact P.intro_normalized _ _ _ ys (spec.mpr ⟨of_eq (graph_rename _ _ _ _ r) (move root), values⟩)
-  · apply Derives.impI
-    let E := P.normalized w row env
+  · let E := P.normalized w row env
     let B := P.body w row env
     let Δ := Context.add B (raisedContext k (Context.add E Γ))
     apply HornBinderRules.eliminate_many k B _ (.hyp (Or.inl rfl))
@@ -178,6 +175,18 @@ theorem head_iff (P : Program n 0 k) {Γ : Context m} (hZ : ZFContext.Evidence �
     have spec := P.atValues_spec hz (old k w) (old k row) (old k ∘ env) Fin.elim0 Fin.elim0 (slot k)
       homega henv (fun i => Fin.elim0 i)
     exact of_eq (graph_rename _ _ _ _ (old k)).symm (spec.mp matrix).1
+
+/-- Normalize an expression inside the original existential query, preserving its test at the witness. -/
+theorem query_iff (P : Program n 0 k) {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m)
+    (env : Fin n → Fin m) (guard : Formula (m+1)) (hw : Derives Γ (omega w))
+    (hn : Derives Γ (environmentNat n w env)) :
+    Derives Γ ((Formula.ex ((graph (P.result Fin.elim0) w.castSucc (Fin.castSucc ∘ env) (Fin.last m)).conj guard)).iff
+      (.ex ((P.normalized w.castSucc (Fin.last m) (Fin.castSucc ∘ env)).conj guard))) := by
+  apply FormulaCodeCongruence.ex_congr
+  apply FormulaCodeCongruence.conj_congr _ (SyntaxTypeLocalTransfer.iff_refl guard)
+  exact P.head_iff (ZFContext.rename hZ Fin.castSucc) w.castSucc (Fin.last m) (Fin.castSucc ∘ env)
+    (of_eq (omega_rename w _) (Derives.rename Fin.castSucc hw))
+    (of_eq (environmentNat_rename n w env _) (Derives.rename Fin.castSucc hn))
 
 end Program
 

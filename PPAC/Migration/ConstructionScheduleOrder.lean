@@ -2,6 +2,7 @@
 place_not_isMax. Choose an INTERNAL order on the ACTUAL request product,
 then extend that SAME carrier by its already constructed WithTop codes.
 Reuse donor ordinal enumeration and native least-preimage/order-type kernels. -/
+import YesMetaZFC.SetTheory.Card.Cofinality.Comparison
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCompleteScheduleSyntax
 import PPAC.Migration.ExistingOrdinalEnumeration

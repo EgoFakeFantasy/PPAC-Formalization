@@ -5,6 +5,7 @@ source single-step prefix is the existing native sequence append. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCellDescent
 import PPAC.Migration.ConstructionConservativeHull
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionFiniteDescent
 ppac_model M in_universe u
@@ -182,18 +183,10 @@ model_theorem finite_descent (hM : FirstOrder.Theory.Models M nativeZF)
     (ha : (Project.FirstOrderSemantics.reduct M).IsOrdinal a) : At w zero D mul n A base stages a := by
   classical
   have hZF := ModelTransfer.project_models_iff.mp hM
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 8 := {
-    bound := Fin.cases w (Fin.cases zero (Fin.cases D (Fin.cases mul
-      (Fin.cases n (Fin.cases A (Fin.cases base (fun _ => stages)))))))
-    free := fun _ => zero }
-  let schema : Project.UnarySchema 8 := {
-    body := atStage 1 2 3 4 5 6 7 8 0
-    freeClosed := atStage_freeClosed _ _ _ _ _ _ _ _ _ }
-  have hMeaning (b : M.Carrier .set) : schema.denote env b ↔ At w zero D mul n A base stages b :=
-    atStage_semantics hM (env.push b) 1 2 3 4 5 6 7 8 0
+  bind_model_schema schema env hMeaning := atStage [w, zero, D, mul, n, A, base, stages]
+    free_at zero in_model M using hM (b) => At w zero D mul n A base stages b
   apply ha.induction (At w zero D mul n A base stages)
-  · obtain ⟨B,hB⟩ := ZF.separation_exists_d hZF schema.neg env a
-    refine ⟨B,fun b => (hB b).trans (and_congr_right (fun _ => ?_))⟩
+  · refine ExactSeparation.restrict hZF schema.neg env a (fun b => ?_)
     change Project.Formula.satisfies (env.push b) (.neg schema.body) ↔ _
     rw [Project.Formula.satisfies_neg_iff]
     exact not_congr (hMeaning b)

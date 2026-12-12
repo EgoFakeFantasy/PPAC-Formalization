@@ -14,11 +14,7 @@ theorem trace_nil_empty {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e
   · exact .hyp (Or.inl rfl)
   · let P := OmegaStructureSyntax.predecessor w l
     let Γp := Context.add P Γ
-    let Q := (Formula.mem (Fin.last m) w.castSucc).conj (successor l.castSucc (Fin.last m))
-    let Δ := Context.add Q (Context.image Formula.raise Γp)
-    have hq : Derives Γp (.ex Q) := .hyp (Or.inl rfl)
-    apply Derives.exE (p := Q) hq
-    have hZ1 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.add hZ P) Q
+    with_zf (ZFContext.add hZ P) as hZ1 : obtain_object Q := (Formula.mem (Fin.last m) w.castSucc).conj (successor l.castSucc (Fin.last m)) from (show Derives Γp (.ex Q) from .hyp (Or.inl rfl)) in Δ : Γp
     have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw P) Q
     have ht1 : Derives Δ (raised_coords% trace 1 (w z e l d f n)) := by simpa only [Formula.raise, trace_rename] using under (add ht P) Q
     have hn1 : Derives Δ (nilCode w.castSucc n.castSucc) := by simpa only [Formula.raise, nilCode_rename] using under (add hn P) Q
@@ -50,22 +46,17 @@ theorem trace_cons_predecessor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 
 theorem nil_empty {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (nilCode w n)) (hl : Derives Γ (hasLength w n l)) : Derives Γ (empty l) := by
-  let L := lengthBody w n l
-  let Δ := Context.add L (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
-  apply eliminate_length w n l _ hl
-  have hZ4 : ZFContext.Evidence Δ := zf_under_four hZ L
+  with_zf hZ as hZ4 : obtain_objects 4, L := lengthBody w n l in Δ : Γ
+    via (eliminate_length w n l _ hl)
   have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under_four hw L
   have hn4 : Derives Δ (nilCode w.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, nilCode_rename] using under_four hn L
   have hL : Derives Δ L := .hyp (Or.inl rfl)
   close_raised [empty_rename] from trace_nil_empty hZ4 _ _ _ _ _ _ _ hw4 hL hn4
 
-theorem cons_predecessor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n l : Fin m)
-    (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
-    (hc : Derives Γ (consCode w h t n)) (hl : Derives Γ (hasLength w n l)) : Derives Γ (predecessorLength w t l) := by
-  let L := lengthBody w n l
-  let Δ := Context.add L (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
-  apply eliminate_length w n l _ hl
-  have hZ4 : ZFContext.Evidence Δ := zf_under_four hZ L
+model_theorem cons_predecessor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n l : Fin m)
+    (hw : Derives Γ (omega w)) ⟪naturalConsComponents⟫ (hl : Derives Γ (hasLength w n l)) : Derives Γ (predecessorLength w t l) := by
+  with_zf hZ as hZ4 : obtain_objects 4, L := lengthBody w n l in Δ : Γ
+    via (eliminate_length w n l _ hl)
   have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under_four hw L
   have hc4 : Derives Δ (raised_coords% consCode 4 (w h t n)) := by
     simpa only [Formula.raise, consCode_rename] using under_four hc L

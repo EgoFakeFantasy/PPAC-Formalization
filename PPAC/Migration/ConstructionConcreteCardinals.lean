@@ -2,6 +2,7 @@
 Reuse existing ordinal enumeration/order type, native cardinal representatives,
 function-space transport, exponent laws and original internal regularity.
 All functions/cardinals remain sets in the same native model. -/
+import YesMetaZFC.SetTheory.Card.Cofinality.Comparison
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionIdealProbes
 import YesMetaZFC.SetTheory.Card.OrdinalCardinality
@@ -19,20 +20,8 @@ model_theorem cardinal_of_set ⟪modelWithDirectedChoice⟫ (S : M.Carrier .set)
   obtain ⟨α,F,hα,hF,hSurj⟩ := ExistingOrdinalEnumeration.ordinal_enum_l
     (ConstructionDirectedCardinality.models_zfc hM hChoice) I S
   obtain ⟨G,hG⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I hα hF hSurj
-  obtain ⟨A,hA⟩ := ZF.exists_range_of_setFunction hZF I hG.1.1 hG.1.2.1
-  have hGA : (Project.FirstOrderSemantics.reduct M).IsSetFunctionFromTo I G S A :=
-    ⟨hG.1.1,hG.1.2.1,fun x hx => by
-      obtain ⟨y,_,hxy⟩ := hG.1.2.2 x hx
-      exact ⟨y,(hA y).mpr ⟨x,hxy⟩,hxy⟩⟩
-  have hSA : (Project.FirstOrderSemantics.reduct M).Equinumerous I S A := by
-    refine ⟨G,⟨hGA,hG.2⟩,?_⟩
-    intro y hy
-    obtain ⟨x,hxy⟩ := (hA y).mp hy
-    exact ⟨x,hG.1.input_mem_of_pairMember hxy,hxy⟩
-  have hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset A α := by
-    intro y hy
-    obtain ⟨x,hxy⟩ := (hA y).mp hy
-    exact hG.1.output_mem_of_pairMember hxy
+  obtain ⟨A,_,hGA,hOnto,hSub⟩ := SetFunctionRange.exists_factor hZF hG.1
+  have hSA : (Project.FirstOrderSemantics.reduct M).Equinumerous I S A := ⟨G,⟨hGA,hG.2⟩,hOnto⟩
   obtain ⟨R,β,_,hWell,hType⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hα hSub
   obtain ⟨c,hc,_⟩ := ZF.ordinalCardinal_existsUnique hZF I (hType.isOrdinal hZF I hWell)
   exact ⟨c,hc.1,hc.2.trans hZF I (((hType.equinumerous hZF I hWell).symm hZF I).trans hZF I (hSA.symm hZF I))⟩
@@ -68,37 +57,11 @@ theorem countable_bound (hM : FirstOrder.Theory.Models M nativeZF)
     (Project.FirstOrderSemantics.reduct M).IsBoundedSubsetOfOrdinal range mu := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let I := KuratowskiZF.interpretation hM
-  have hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset range mu := by
-    intro x hx
-    obtain ⟨i,hix⟩ := (hRange x).mp hx
-    exact hFunction.output_mem_of_pairMember hix
-  rcases Structure.bounded_or_cofinalSubset hZF hReg.isLimitOrdinal hSub with hBounded | hCofinal
-  · exact hBounded
-  · apply False.elim
-    obtain ⟨relation,orderType,hRelation,hOrder,hType⟩ :=
-      ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hReg.isCardinal.1 hSub
-    have hOrdinal := hType.isOrdinal hZF I hOrder
-    obtain ⟨toRange,hToRange⟩ := (hType.equinumerous hZF I hOrder).symm hZF I
-    have hToRangeFun : (Project.FirstOrderSemantics.reduct M).IsSetFunctionFromTo I f w range :=
-      ⟨hFunction.1,hFunction.2.1,fun i hi => by
-        obtain ⟨x,_,hix⟩ := hFunction.2.2 i hi
-        exact ⟨x,(hRange x).mpr ⟨i,hix⟩,hix⟩⟩
-    obtain ⟨idW,hIdW⟩ := ZF.exists_identityBijection hZF I w
-    have hRangeSmall := ExistingOrdinalImage.ordinal_image_bound_l I hZF
-      (ExistingCardinalBounds.omega_cardinal_l I hZF hw).1 ⟨idW,hIdW.1⟩ hToRangeFun
-      (fun x hx => by
-        obtain ⟨i,hix⟩ := (hRange x).mp hx
-        exact ⟨i,hFunction.input_mem_of_pairMember hix,hix⟩)
-    obtain ⟨rangeToW,hRangeToW⟩ := hRangeSmall
-    obtain ⟨typeToW,hTypeToW⟩ := ZF.exists_compositionInjection hZF I hToRange.1 hRangeToW
-    have hMuW : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual I mu w := by
-      rcases hCofinal.cofinality_le_orderType hZF I hRelation hOrder hType hReg with he | hlt
-      · subst orderType
-        exact ⟨typeToW,hTypeToW⟩
-      · obtain ⟨inclusion,hInclusion⟩ := ZF.exists_inclusionInjection hZF I (hOrdinal.transitive mu hlt)
-        exact ZF.exists_compositionInjection hZF I hInclusion hTypeToW
-    exact hReg.isCardinal.2 w hwMu (ZF.equinumerous_of_cardinalLessOrEqual hZF I
-      (ZF.exists_inclusionInjection hZF I (hReg.isCardinal.1.transitive.memberSubset hwMu)) hMuW)
+  have hInf := ExistingCardinalBounds.omega_infinite_l I hZF hw
+  obtain ⟨hSub,hRangeSmall⟩ := ExistingOrdinalImage.range_bound I hZF hInf.1.1 hInf.2 hFunction hRange
+  refine ConstructionSaturationBoundedness.bounded_of_no_injection hM hReg ?_ hRangeSmall hSub
+  exact fun hMuW => hReg.isCardinal.2 w hwMu (ZF.equinumerous_of_cardinalLessOrEqual hZF I
+    (ZF.exists_inclusionInjection hZF I (hReg.isCardinal.1.transitive.memberSubset hwMu)) hMuW)
 
 /-- Pinned CardinalParameters.succ_power_aleph0: partition all internal
 omega-functions by an ordinal bound; existing small-family union supplies
@@ -156,15 +119,8 @@ model_theorem successor_countable_power ⟪modelWithDirectedChoice⟫
     (fun a _ T V hT hV => hZF.1.eq_of_same_members T V (fun f =>
       ((hSchema a T).mp hT f).trans ((hSchema a V).mp hV f).symm))
     (fun a T ha hT => (hP T).mpr (extend ha ((hSchema a T).mp hT)))
-  obtain ⟨A,hA⟩ := ZF.exists_range_of_setFunction hZF I hG.1 hG.2.1
-  have hGA : (Project.FirstOrderSemantics.reduct M).IsSetFunctionFromTo I G mu A :=
-    ⟨hG.1,hG.2.1,fun a ha => by
-      obtain ⟨T,_,haT⟩ := hG.2.2 a ha
-      exact ⟨T,(hA T).mpr ⟨a,haT⟩,haT⟩⟩
-  have hASmall := ExistingOrdinalImage.ordinal_image_bound_l I hZF hMuCard.1 ⟨idMu,hIdMu.1⟩ hGA
-    (fun T hT => by
-      obtain ⟨a,haT⟩ := (hA T).mp hT
-      exact ⟨a,hG.input_mem_of_pairMember haT,haT⟩)
+  obtain ⟨A,hA,hGA,hOnto,_⟩ := SetFunctionRange.exists_factor hZF hG
+  have hASmall := ExistingOrdinalImage.ordinal_image_bound_l I hZF hMuCard.1 ⟨idMu,hIdMu.1⟩ hGA hOnto
   obtain ⟨U,hU⟩ := KP.exists_union (ZF.modelsKP hZF) A
   obtain ⟨square,hSquare⟩ := ZF.exists_cartesianProduct hZF I mu mu
   have hUSmall := ExistingSmallUnion.union_bound_l I hZFC hASmall hU (by

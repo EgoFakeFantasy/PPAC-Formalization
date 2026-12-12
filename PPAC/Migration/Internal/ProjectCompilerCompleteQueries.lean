@@ -24,11 +24,8 @@ theorem source_check_output {m} {Γ : Context m} (advance : Bool) (w n x b f z :
     Derives Γ (someCheck advance w n x b) := by
   cases advance
   · exact ordinary_query w n x b hx (child_output w n x b f z hz hI hx hc)
-  · let K := (successor (Fin.last m) b.castSucc).conj
-      (ProjectSourceCodeSyntax.sourceCode w.castSucc x.castSucc (Fin.last m) f.castSucc)
-    let Ξ := Context.add K (Context.image Formula.raise Γ)
-    apply Derives.exE (p := K) hc
-    have hK : Derives Ξ K := .hyp (Or.inl rfl)
+  · obtain_object hK : K := (successor (Fin.last m) b.castSucc).conj
+      (ProjectSourceCodeSyntax.sourceCode w.castSucc x.castSucc (Fin.last m) f.castSucc) from hc in Ξ : Γ
     move_facts (under · K) with [hz => hz1 : empty_rename, hI => hI1 : allIH_rename]
     have hx1 : Derives Ξ (.mem x.castSucc n.castSucc) := under hx K
     have he := child_output w.castSucc n.castSucc x.castSucc (Fin.last m) f.castSucc z.castSucc hz1 hI1 hx1 (.conjR hK)

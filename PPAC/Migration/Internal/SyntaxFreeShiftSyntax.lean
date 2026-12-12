@@ -7,49 +7,31 @@ open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxIndexMapSyntax SyntaxMap
 
 def matrix : Formula 2 := successor 1 0
 
-def law {m} (b r : Fin m) : Formula m :=
+source_relation law {m k} (b r : Fin m) via ρ :=
   RelationGraphSyntax.edgeLaw matrix (Fin.elim0 : Fin 0 → Fin m) b r
+  naturality_by simp only [law, RelationGraphSyntax.edgeLaw_rename, SyntaxAtomSyntax.zero_map]
 
-def graph {m} (b r : Fin m) : Formula m :=
+source_relation graph {m k} (b r : Fin m) via ρ :=
   RelationGraphSyntax.functionGraph matrix (Fin.elim0 : Fin 0 → Fin m) b r
+  naturality_by simp only [graph, RelationGraphSyntax.functionGraph_rename, SyntaxAtomSyntax.zero_map]
 
-def shiftMap {m} (w b B r : Fin m) : Formula m :=
-  (successor B b).conj ((indexMap w r b B).conj (law b r))
+source_relation shiftMap {m k} (w b B r : Fin m) via ρ :=
+  ⟪successor(B, b) ∧ (indexMap(w, r, b, B) ∧ law(b, r))⟫
 
-def shiftCode {m} (w b B S : Fin m) : Formula m := .ex
-  ((encoded w.castSucc (Fin.last m) b.castSucc B.castSucc S.castSucc).conj
-    (shiftMap w.castSucc b.castSucc B.castSucc (Fin.last m)))
+source_relation shiftCode {m k} (w b B S : Fin m) via ρ :=
+  ⟪∃ x, (encoded(w, x, b, B, S) ∧ shiftMap(w, b, B, x))⟫
 
-def existsMap {m} (w b B : Fin m) : Formula m := .ex
-  (shiftMap w.castSucc b.castSucc B.castSucc (Fin.last m))
+source_relation existsMap {m k} (w b B : Fin m) via ρ := ⟪∃ x, shiftMap(w, b, B, x)⟫
 
-def existsCode {m} (w b B : Fin m) : Formula m := .ex
-  (shiftCode w.castSucc b.castSucc B.castSucc (Fin.last m))
+source_relation existsCode {m k} (w b B : Fin m) via ρ := ⟪∃ x, shiftCode(w, b, B, x)⟫
 
 theorem matrix_rel {m} (ρ : Fin 0 → Fin m) (i j : Fin m) :
     ReplacementPredicates.rel matrix ρ i j = successor j i := by
   simp (disch := decide) only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, successor_rename,
     MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
-derive_rename law {m k} (b r) with ρ using [RelationGraphSyntax.edgeLaw_rename, SyntaxAtomSyntax.zero_map]
-
-derive_rename graph {m k} (b r) with ρ using [RelationGraphSyntax.functionGraph_rename, SyntaxAtomSyntax.zero_map]
-
-derive_rename shiftMap {m k} (w b B r) with ρ using [Formula.rename, successor_rename, indexMap_rename, law_rename]
-
-derive_rename shiftCode {m k} (w b B S) with ρ using
-  [Formula.rename, encoded_rename, shiftMap_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsMap {m k} (w b B) with ρ using
-  [Formula.rename, shiftMap_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsCode {m k} (w b B) with ρ using
-  [Formula.rename, shiftCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem intro_code {m} {Γ : Context m} (w b B r S : Fin m)
     (he : Derives Γ (encoded w r b B S)) (hm : Derives Γ (shiftMap w b B r)) :
     Derives Γ (shiftCode w b B S) := by
-  apply Derives.exI r
-  simpa only [Formula.instantiate, Formula.rename, encoded_rename, shiftMap_rename,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI he hm
+  supply_objects [r] by_matrix [Formula.rename, encoded_rename, shiftMap_rename] using Derives.conjI he hm
 end PPAC.Migration.Internal.SyntaxFreeShiftSyntax

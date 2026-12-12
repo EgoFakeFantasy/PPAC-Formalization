@@ -1,6 +1,5 @@
 import PPAC.Migration.Internal.AbstractVariableSpecialization
 import PPAC.Migration.Internal.SyntaxTopCodedEnvironmentFields
-import PPAC.Migration.Internal.TermTransformProgramVariable
 
 /-! mode1零深度数值分支与实际AbstractFreeTop两张原自然码表逐点对齐。 -/
 namespace PPAC.Migration.Internal.AbstractTopVariablePoint

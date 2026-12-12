@@ -6,17 +6,11 @@ open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Automation.ObjectHorn (Expr)
 
-theorem code_output_subst {m} {Γ : Context m} (bound : Bool) (w idx y z : Fin m)
-    (he : Derives Γ (.equal y z)) (hc : Derives Γ (SyntaxVariableSyntax.code bound w idx y)) :
-    Derives Γ (SyntaxVariableSyntax.code bound w idx z) := by
-  let P := SyntaxVariableSyntax.code bound w.castSucc idx.castSucc (Fin.last m)
-  have h0 : P.instantiate y = SyntaxVariableSyntax.code bound w idx y := by simp only [P, Formula.instantiate, SyntaxVariableSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate z = SyntaxVariableSyntax.code bound w idx z := by simp only [P, Formula.instantiate, SyntaxVariableSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hc))
+object_subst_rule code_output_subst (bound : Bool) for SyntaxVariableSyntax.code (bound)
+    [w idx y] along y => z using he hc
 
-theorem graph_code {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (e : Expr n)
-    (w idx y : Fin m) (env : Fin n → Fin m) (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat n w env))
-    (hi : Derives Γ (graph e w env idx)) (hy : Derives Γ (graph (HornVariableExpr.expression bound e) w env y)) :
+family_theorem graph_code {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (e : Expr n)
+    (w idx y : Fin m) (env : Fin n → Fin m) ⟪naturalHornEvaluation [hy => hi, y => idx]⟫ (hy : Derives Γ (graph (HornVariableExpr.expression bound e) w env y)) :
     Derives Γ (SyntaxVariableSyntax.code bound w idx y) := by
   have he := SyntaxVariables.exists_code hZ bound w idx hw (HornExprRange.range hZ e w idx env hw hn hi)
   obtain_object hB : B from he in Δ : Γ

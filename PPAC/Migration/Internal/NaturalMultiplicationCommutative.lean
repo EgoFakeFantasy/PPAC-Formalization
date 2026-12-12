@@ -28,18 +28,15 @@ theorem zero_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n p : 
   have hp0 := NaturalMultiplicationLaws.zero_forward w a n p hn hp
   have hall := NaturalMultiplicationZero.all_left_zero (ZFContext.arithmetic hZ) w n (ZFContext.recAdd hZ) (ZFContext.recMul hZ)
     (ZFContext.separation hZ NaturalMultiplicationZero.matrix) hw hn
-  have hi : Derives Γ ((Formula.mem a w).imp (product w n a n)) := by
-    simpa only [Formula.instantiate, Formula.rename, product_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.allE a hall
   have heq := OmegaUniversal.empty_unique n p (ZFContext.arithmetic hZ).base.extensionality hn hp0
-  exact NaturalMultiplicationSyntax.output_subst w n a n p heq (.impE hi ha)
+  exact NaturalMultiplicationSyntax.output_subst w n a n p heq (omega_instance% ha from hall with [product_rename])
 
 theorem step_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n s p : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
     (hi : Derives Γ (property w a n)) (hs : Derives Γ (successor s n)) (hp : Derives Γ (product w a s p)) : Derives Γ (product w s a p) := by
   have ht := mul_exists hZ w a n hw ha hn
-  obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc n.castSucc (Fin.last m))
+  with_zf hZ as hZT : obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc n.castSucc (Fin.last m))
     from ht in Ξ : Γ
-  have hZT : ZFContext.Evidence Ξ := ZFContext.under hZ T
   move_facts (under · T) with [hw => hwT, hi => hiT : property_rename, hs => hsT : successor_rename,
     hp => hpT : product_rename]
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
@@ -49,18 +46,15 @@ theorem step_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n s p 
 
 theorem zero_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (empty n)) : Derives Γ (property w a n) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
-  have hw' : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc hw
-  have hn' : Derives Δ (empty n.castSucc) := by simpa only [Formula.raise, empty_rename] using Derives.rename Fin.castSucc hn
+  open_universals 1 in Δ : Γ
+  raise_facts 1 with [hw => hw' : omega_rename, hn => hn' : empty_rename]
   apply Derives.impI
   exact zero_point (ZFContext.add (ZFContext.rename hZ Fin.castSucc) _) _ _ _ _ (add hw' _) (add (Derives.rename Fin.castSucc ha) _) (add hn' _) (.hyp (Or.inl rfl))
 
 theorem step_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n s : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
     (hi : Derives Γ (property w a n)) (hs : Derives Γ (successor s n)) : Derives Γ (property w a s) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [hw ⇒ hw' normalize [Formula.raise, omega_rename],
     hi ⇒ hi' normalize [Formula.raise, property_rename], hs ⇒ hs' normalize [Formula.raise, successor_rename]]
   apply Derives.impI
@@ -69,31 +63,24 @@ theorem step_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n s
 theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a : Fin m) (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) :
     Derives Γ (OmegaInductionSyntax.base matrix (Source.SetLanguage.args2 w a)) := by
   simp only [OmegaInductionSyntax.base, matrix_pred, paramsUp, PairSyntax.args2_first, PairSyntax.args2_second]
-  apply Derives.allI
-  have hw' : Derives (Context.image Formula.raise Γ) (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc hw
-  apply Derives.impI
-  exact zero_property (ZFContext.add (ZFContext.rename hZ Fin.castSucc) _) _ _ _ (add hw' _) (add (Derives.rename Fin.castSucc ha) _) (.hyp (Or.inl rfl))
+  refine OmegaInduction.zero_case fun carry zero => ?_
+  move_facts carry with [hw => hw' : omega_rename]
+  exact zero_property (ZFContext.add (ZFContext.rename hZ Fin.castSucc) _) _ _ _ hw' (carry ha) zero
 
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a : Fin m) (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) :
     Derives Γ (OmegaInductionSyntax.step matrix (Source.SetLanguage.args2 w a) w) := by
   simp only [OmegaInductionSyntax.step, matrix_pred, paramsUp, PairSyntax.args2_first, PairSyntax.args2_second]
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hw' : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact step_property (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) _) _) _) _ _ _ _
-    (add (add (add hw' _) _) _) (add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc ha)) _) _) _)
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
+  apply ZFContext.successor_clause hZ
+  intro Δ frame carry member previous next
+  move_facts carry with [hw => hw' : omega_rename]
+  exact step_property frame _ _ _ _
+    hw' (carry ha)
+    member previous next
 
 theorem commute {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n p : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w)) (hp : Derives Γ (product w a n p)) : Derives Γ (product w n a p) := by
-  have hall := ZFArithmetic.induction hZ matrix (Source.SetLanguage.args2 w a) w hw (base hZ w a hw ha) (step hZ w a hw ha)
-  have hi : Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (property w.castSucc a.castSucc (Fin.last m)))) := by
-    simpa only [OmegaInductionSyntax.holds, matrix_pred, paramsUp, PairSyntax.args2_first, PairSyntax.args2_second] using hall
-  have hi' : Derives Γ ((Formula.mem n w).imp (property w a n)) := by
-    simpa only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.allE n hi
-  exact property_at w a n p (.impE hi' hn) hp
+  have point : Derives Γ (property w a n) := by
+    simpa only [matrix_pred, PairSyntax.args2_first, PairSyntax.args2_second] using
+      ZFArithmetic.induction_at hZ hw (base hZ w a hw ha) (step hZ w a hw ha) hn
+  exact property_at w a n p point hp
 end PPAC.Migration.Internal.NaturalMultiplicationCommutative

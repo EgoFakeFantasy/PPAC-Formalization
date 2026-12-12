@@ -5,7 +5,6 @@ closure or a fixed-carrier/omega specialization. Consumer: actual limit
 carrier/projection, of_map/of_injective and common-stage multiplication. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingDiagramOrder
-import PPAC.Migration.ForcingMapConditions
 
 namespace PPAC.Migration.ConstructionDirectedSystem
 ppac_model M in_universe u
@@ -109,7 +108,7 @@ def transition {m : Nat} (J Domains F i j x y : Fin m) : Project.Formula 1 m :=
 certify_project_model transition {m} (J Domains F i j x y) ↔ Transition
   using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product, atStage]
 
-def indexLaws {m : Nat} (J E : Fin m) : Project.Formula 1 m :=
+model_formula indexLaws {m : Nat} (J E : Fin m) : Project.Formula 1 m :=
   (.conj (.forallE (.imp (.mem (.bound (0 : Fin (m+1))) (.bound (J).succ)) (ProjectSyntax.encode id
   (Source.SetLanguage.edge (E).succ (0 : Fin (m+1)) (0 : Fin (m+1)))))) (.conj (.forallE (.forallE
   (.forallE (.imp (.mem (.bound (((0 : Fin (m+1))).succ).succ) (.bound (((J).succ).succ).succ)) (.imp
@@ -124,11 +123,10 @@ def indexLaws {m : Nat} (J E : Fin m) : Project.Formula 1 m :=
   (ProjectSyntax.encode id (Source.SetLanguage.edge (((E).succ).succ).succ (((0 : Fin (m+1))).succ).succ
   (0 : Fin (m+3)))) (ProjectSyntax.encode id (Source.SetLanguage.edge (((E).succ).succ).succ ((0 : Fin
   (m+2))).succ (0 : Fin (m+3)))))))))))))
+  closed_by by
+    simp -implicitDefEqProofs [indexLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
-theorem indexLaws_freeClosed {m : Nat} (J E : Fin m) : (indexLaws J E).FreeClosed := by
-  simp -implicitDefEqProofs [indexLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-def transitionLaws {m : Nat} (J E Domains F : Fin m) : Project.Formula 1 m :=
+model_formula transitionLaws {m : Nat} (J E Domains F : Fin m) : Project.Formula 1 m :=
   (.conj (.forallE (.forallE (.forallE (.imp (atStage (((J).succ).succ).succ (((Domains).succ).succ).succ (((0 :
   Fin (m+1))).succ).succ (0 : Fin (m+3))) (.imp (.mem (.bound ((0 : Fin (m+2))).succ) (.bound
   (((J).succ).succ).succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (((E).succ).succ).succ
@@ -162,9 +160,8 @@ def transitionLaws {m : Nat} (J E Domains F : Fin m) : Project.Formula 1 m :=
   ((((((Domains).succ).succ).succ).succ).succ).succ ((((((F).succ).succ).succ).succ).succ).succ ((((((0 :
   Fin (m+1))).succ).succ).succ).succ).succ ((((0 : Fin (m+3))).succ).succ).succ (((0 : Fin
   (m+4))).succ).succ (0 : Fin (m+6))))))))))))))))
-
-theorem transitionLaws_freeClosed {m : Nat} (J E Domains F : Fin m) : (transitionLaws J E Domains F).FreeClosed := by
-  simp -implicitDefEqProofs [transitionLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq,atStage_freeClosed,transition_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [transitionLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq,atStage_freeClosed,transition_freeClosed]
 
 def meets {m : Nat} (J E Domains F i x j y : Fin m) : Project.Formula 1 m :=
   (.conj (atStage J Domains i x) (.conj (atStage J Domains j y) (.existsE (.existsE (.conj (.mem (.bound ((0 : Fin

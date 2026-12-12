@@ -11,9 +11,8 @@ theorem row_restrict {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w p l f 
     (hres : Derives Γ (RestrictionSyntax.restrict g f l)) (hi : Derives Γ (.mem i p))
     (hr : Derives Γ (row w f i)) : Derives Γ (row w g i) := by
   have hiW := member_member hZ w i p hw hp hi
-  let R := rowWitness w f i
-  let Δ := Context.add R (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-  apply eliminate_row w f i _ hr
+  obtain_objects 3, R := rowWitness w f i in Δ : Γ
+    via (eliminate_row w f i _ hr)
   have hZ3 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc) R
   have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise.raise := GraphInsertElimination.under_three hq R
   move_facts lift with [hw => hw3, hs => hs3 : successor_rename, hres => hres3 : RestrictionSyntax.restrict_rename]
@@ -42,8 +41,7 @@ theorem exists_prefix_trace {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
   have hsub := old_subset l d (successor_at _ _ _ _ _ _ _ ht)
   have hg := SequencePrefix.exists_prefix f d l w (ZFContext.separation hZ RestrictionSyntax.matrix)
     (ZFContext.arithmetic hZ).base.extensionality (sequence_at _ _ _ _ _ _ _ ht) hsub
-  obtain_object [change] G := SequencePrefix.witness (Fin.last m) f.castSucc l.castSucc w.castSucc from hg in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ G
+  with_zf hZ as hZ1 : obtain_object [change] G := SequencePrefix.witness (Fin.last m) f.castSucc l.castSucc w.castSucc from hg in Δ : Γ
   move_facts (under · G) with [hw => hw1, hs => hs1 : successor_rename, ht => ht1 : trace_rename,
     ha => ha1 : edge_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)

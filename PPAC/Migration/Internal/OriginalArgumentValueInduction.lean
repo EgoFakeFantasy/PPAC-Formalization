@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.BoundedInductionRules
 import PPAC.Migration.Internal.OriginalArgumentValuePoint
 
 /-! 原Separation／Foundation在全部内部列表码上关闭成员归纳；不保留Earlier前提。 -/
@@ -16,48 +17,32 @@ theorem matrix_pred {m j} (w mode depth parameter a b c d : Fin m) (ρ : Fin m �
 source_theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
     (w mode depth parameter a b c d : Fin m)
     ⟪originalArgumentRecursionInputs⟫
-    (hc : Derives Γ (SyntaxTermSyntax.contexts w c d))
-    (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
+    ⟪typedArgumentPromise⟫
     : Derives Γ (BoundedInduction.progressive (matrix w mode depth parameter a b c d) id w) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, matrix_pred, paramsUp, id_eq]
-  assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
-  assume_object I in_context Δ
-  have hZ1 := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [omega_rename]) (add (add (Derives.rename Fin.castSucc hw) M) I)
-  have hm1 : Derives Δ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) mode.castSucc) := of_eq (by simp only [SyntaxNumeralSyntax.numeral_rename]) (add (add (Derives.rename Fin.castSucc hm) M) I)
-  have hd1 : Derives Δ (Formula.mem depth.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (add (add (Derives.rename Fin.castSucc hd) M) I)
-  have hp1 : Derives Δ (Formula.mem parameter.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (add (add (Derives.rename Fin.castSucc hp) M) I)
-  have hc1 : Derives Δ (SyntaxTermSyntax.contexts w.castSucc c.castSucc d.castSucc) := of_eq (by simp only [SyntaxTermSyntax.contexts_rename]) (add (add (Derives.rename Fin.castSucc hc) M) I)
-  have hpr1 : Derives Δ (raised_coords% OriginalNumericTermValueSyntax.promise 1 (w mode depth parameter a b c d)) := of_eq (by simp only [OriginalNumericTermValueSyntax.promise_rename]) (add (add (Derives.rename Fin.castSucc hpr) M) I)
-  exact raised_coords% (OriginalArgumentValuePoint.property_from_earlier hZ1 three) 1 (w mode depth parameter a b c d) (Fin.last m) hw1 hm1 hd1 hp1 hc1 hpr1 (.hyp (Or.inl rfl))
+  apply BoundedInductionRules.step hZ
+  intro Δ hZ1 carry member prior
+  move_facts carry with [hw => hw1, hm => hm1, hd => hd1, hp => hp1, hc => hc1, hpr => hpr1]
+  exact raised_coords% (OriginalArgumentValuePoint.property_from_earlier hZ1 three) 1 (w mode depth parameter a b c d) (Fin.last m) hw1 hm1 hd1 hp1 hc1 hpr1 prior
 
 source_theorem all_properties {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
     (w mode depth parameter a b c d : Fin m)
     ⟪originalArgumentRecursionInputs⟫
-    (hc : Derives Γ (SyntaxTermSyntax.contexts w c d))
-    (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
+    ⟪typedArgumentPromise⟫
     : Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (property w.castSucc mode.castSucc depth.castSucc parameter.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m)))) := by
-  have hh := BoundedInduction.induction_on_set (matrix w mode depth parameter a b c d) id w
-    (ZFContext.separation hZ (matrix w mode depth parameter a b c d).neg) (ZFContext.arithmetic hZ).base.foundation
-    (progressive hZ three w mode depth parameter a b c d hw hm hd hp hc hpr)
-  exact of_eq (by simp only [BoundedInduction.holds, matrix_pred, paramsUp, id_eq]) hh
+  simpa only [BoundedInduction.holds, matrix_pred, paramsUp, id_eq] using BoundedInductionRules.close hZ (progressive hZ three w mode depth parameter a b c d hw hm hd hp hc hpr)
 
 source_theorem at_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
     (w mode depth parameter a b c d n : Fin m)
     ⟪originalArgumentRecursionInputs⟫
-    (hc : Derives Γ (SyntaxTermSyntax.contexts w c d))
-    (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
+    ⟪typedArgumentPromise⟫
     (hn : Derives Γ (.mem n w)) : Derives Γ (property w mode depth parameter a b c d n) := by
-  have hh : Derives Γ ((Formula.mem n w).imp (property w mode depth parameter a b c d n)) := of_eq
-    (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (Derives.allE n (all_properties hZ three w mode depth parameter a b c d hw hm hd hp hc hpr))
-  exact .impE hh hn
+  simpa only [matrix_pred, id_eq] using BoundedInductionRules.member hZ (progressive hZ three w mode depth parameter a b c d hw hm hd hp hc hpr) hn
 
 source_theorem actual_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
     (w mode depth parameter a b c d n k : Fin m)
     ⟪originalArgumentRecursionInputs⟫
-    (hc : Derives Γ (SyntaxTermSyntax.contexts w c d))
-    (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
+    ⟪typedArgumentPromise⟫
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k a b n)) : Derives Γ (fiber w mode depth parameter k c d n) :=
   property_at w mode depth parameter a b c d n k
     (at_natural hZ three w mode depth parameter a b c d n hw hm hd hp hc hpr (.conjL (.conjL (.conjR (.conjR hL))))) hL

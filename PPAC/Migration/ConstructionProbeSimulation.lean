@@ -80,8 +80,7 @@ model_theorem exists_simulation (hM : FirstOrder.Theory.Models M nativeZF)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hGN : MultiplicationGraph hM w N SN zero mulN AN fb WN EN GN)
     (hUnit : Old zero D e unit) (hUnitN : Old zero N eN unitN)
-    (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
-    (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON)
+    ⟪conservativeComparison⟫
     (hK : MapsTo S W K) (hGen : GeneratorGraph w D S unit K) (hGenN : GeneratorGraph w N SN unitN KN)
     (hLetters : ConstructionProbeLettersMap.Graph S projection projectionN f g)
     (hP : ProbeGraph w projection e K P) (hPN : ProbeGraph w projectionN eN KN PN) :

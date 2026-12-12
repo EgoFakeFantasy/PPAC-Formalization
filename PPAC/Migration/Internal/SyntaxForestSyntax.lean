@@ -50,10 +50,7 @@ theorem eliminate_cons {m} {Γ : Context m} (k : Nat) (w : Fin m) (xs : Fin (k+1
 
 theorem cons_tail_subst {m} {Γ : Context m} (w h t u n : Fin m) (he : Derives Γ (.equal t u))
     (hc : Derives Γ (consCode w h t n)) : Derives Γ (consCode w h u n) := by
-  have hi : Derives Γ ((consCode w.castSucc h.castSucc (Fin.last m) n.castSucc).instantiate t) := by
-    simpa only [Formula.instantiate, consCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hc
-  have ho := Derives.eqSubst (consCode w.castSucc h.castSucc (Fin.last m) n.castSucc) he hi
-  simpa only [Formula.instantiate, consCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hc at_matrix (consCode w.castSucc h.castSucc (Fin.last m) n.castSucc) via [consCode_rename]
 theorem intro_exists {m} {Γ : Context m} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) (n : Fin m)
     (hn : Derives Γ (.mem n w)) (hf : Derives Γ (forest k w xs n)) : Derives Γ (existsForest k w xs) := by
   apply Derives.exI n

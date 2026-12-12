@@ -22,9 +22,8 @@ private theorem scope {w z f K} (hw : (V).IsOmega w) (zw : (V).mem z w)
     (.imp (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 1) .newest (.bound 4))
       (.mem .newest (.bound 2))))),by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]⟩
   apply hw.induction prop
-  · obtain ⟨S,cut⟩ := ZF.separation_exists_d zf test env w
-    refine ⟨S,fun i => (cut i).trans (and_congr Iff.rfl ?_)⟩
-    simp only [test,Project.Formula.satisfies_existsMem_iff,Project.Formula.satisfies_forallMem_iff,
+  · refine ExactSeparation.restrict zf test env w (fun i => ?_)
+    simp only [Project.UnarySchema.denote,test,Project.Formula.satisfies_existsMem_iff,Project.Formula.satisfies_forallMem_iff,
       Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_orderedPairMem_iff I,
       Project.Formula.satisfies_mem_iff]
     rfl
@@ -57,10 +56,8 @@ theorem terms_at {m} (v : Fin m → (V).Domain) (w z b n list : Fin m) :
     Source.Formula.Realize (V).mem v (SyntaxMixedImageCodeSyntax.termList w n z b list) ↔
       Terms (M := M) (v w) (v z) (v b) (v n) (v list) := by
   let r : Fin 5 → Fin m := w ::: z ::: b ::: n ::: list ::: Fin.elim0
-  have e := SyntaxMixedImageCodeSyntax.termList_rename (0 : Fin 5) 3 1 2 4 r
-  change _ = SyntaxMixedImageCodeSyntax.termList w n z b list at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Terms,map_cons,map_nil]
+  simpa only [r,Terms,map_cons,map_nil] using!
+    DefinableMinimaChoice.realize_coordinates (V).mem v r (SyntaxMixedImageCodeSyntax.termList_rename (0 : Fin 5) 3 1 2 4 r)
 
 set_option maxHeartbeats 900000 in
 private theorem encode {w z b n f K} (ow : ConstructibleParameters.omegaValue (V).mem w)

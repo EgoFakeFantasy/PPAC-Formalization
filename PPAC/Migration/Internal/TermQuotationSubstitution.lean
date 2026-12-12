@@ -33,12 +33,10 @@ theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free :
     · exact hb
     · exact ha
   have hd := SyntaxNumeralMembers.index_member hZ (selected isBound bs fs).length j (SyntaxTermSyntax.limit isBound a b) i hl hi
-  apply Derives.conjI
-  · apply Derives.impI
-    have hQ := Derives.impE (add (.conjL hm) _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · have hQ := Derives.impE (add (.conjL hm) _) (.hyp (Or.inl rfl))
     exact Derives.impE (add (.conjL hf) _) (.conjR hQ)
-  · apply Derives.impI
-    have hQ := Derives.impE (add (.conjR hf) _) (.hyp (Or.inl rfl))
+  · have hQ := Derives.impE (add (.conjR hf) _) (.hyp (Or.inl rfl))
     exact Derives.impE (add (.conjR hm) _) (.conjI (add hd _) hQ)
 
 theorem term_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx} (isBound : Bool)
@@ -48,8 +46,7 @@ theorem term_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free :
     (hn : Derives Γ (OriginalTreeQuotationSyntax.tree (.node (SyntaxVariableSyntax.tag isBound) [leaf j.val]) w n)) :
     Derives Γ ((SyntaxCodedMixedTermSyntax.substituted w R S a b c d n q).iff (PureQuotationSyntax.term ((selected isBound bs fs).get j) w q)) := by
   have hi := SyntaxNumerals.exists_numeral hZ j.val w hw
-  obtain_object hI : I from hi in Δ : Γ
-  have hZ1 := ZFContext.under hZ I
+  with_zf hZ as hZ1 : obtain_object hI : I from hi in Δ : Γ
   move_facts (under · I) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename,
     hb => hb1 : SyntaxNumeralSyntax.numeral_rename, he => he1 : environment_rename,
     hn => hn1 : OriginalTreeQuotationSyntax.tree_rename]

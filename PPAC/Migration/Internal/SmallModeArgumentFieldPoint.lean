@@ -11,6 +11,7 @@ theorem nil_fields {m} {Γ : Context m} (w mode depth parameter k n q : Fin m) (
   have hz3 : Derives Δ (empty (old 3 k)) := of_eq (empty_rename k (old 3)) (HornBinderRules.under_body 3 hz A)
   exact .botE (.impE (empty_at _ _ hz3) (.conjL (.hyp (Or.inl rfl))))
 
+formula_proofs OriginalArgumentFieldPoint.cons_from_earlier {
 theorem cons_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w mode depth parameter a b n k q h t H T : Fin m)
     (hw : Derives Γ (omega w))
@@ -24,8 +25,7 @@ theorem cons_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hTN := OriginalArgumentRunNaturality.output_natural hZ 2 _ _ _ _ _ _ hw (.conjR (.conjR hC))
   have htn := Derives.conjR (StructuralConsCore.components hZ w h t n hw hhN htN (.conjL (.conjL hC)))
   have hparts := TypedArgumentListElimination.cons_parts hZ w k a b h t n hw hL hhN htN (.conjL (.conjL hC))
-  obtain_object hB : B from hparts in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from hparts in Δ : Γ
   move_facts (under · B) with [hw => hw1, he => he1 : OriginalArgumentFieldSyntax.earlier_rename,
     hL => hL1 : SyntaxMixedImageCodeSyntax.termList_rename, hC => hC1 : OriginalArgumentCaseSyntax.consData_rename]
   have hhN1 : Derives Δ (Formula.mem h.castSucc w.castSucc) := under hhN B
@@ -37,6 +37,7 @@ theorem cons_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have htFields := property_at _ _ _ _ _ _ _ (Fin.last m) T.castSucc htProp (.conjR (.conjR hB)) (.conjR (.conjR hC1))
   have ho := OriginalArgumentConsFields.cons_fields hZ1 w.castSucc mode.castSucc depth.castSucc parameter.castSucc (Fin.last m) k.castSucc h.castSucc t.castSucc H.castSucc T.castSucc n.castSucc q.castSucc hw1 hhN1 htN1 hHN1 hTN1 (.conjL (.conjL hB)) (.conjR (.conjL hB)) (.conjL (.conjL hC1)) (.conjR (.conjL hC1)) (.conjL (.conjR hC1)) htFields
   exact of_eq (fields_rename w mode depth parameter k n q Fin.castSucc).symm ho
+}
 
 source_theorem at_source_run {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
     (w mode depth parameter a b n k q : Fin m)

@@ -5,9 +5,7 @@ no object choice function or global name-rank cutoff is introduced. -/
 import PPAC.Migration.ForcingReplacementOrbit
 
 namespace PPAC.Migration.ForcingReplacementWitness
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces)
 open ForcingAtomicBasic (PreorderOn)
@@ -18,11 +16,7 @@ open ForcingProductSymmetry (orderFormula)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingHS (HS)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def RelF {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (env : Fin k → M.Carrier .set)
     (v : Fin n → M.Carrier .set) (P p x y : M.Carrier .set) (phi : Formula (n+2)) : Prop :=
@@ -149,12 +143,9 @@ def LocalBound {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (env : Fin k 
 
 /-- Discharge the original replacementBound local-witness contract using
 native Collection and exactly the source whole-group orbit argument. -/
-theorem exists_bound (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul sigma : Fin k)
+family_theorem exists_bound ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul sigma : Fin k)
     {I K B w : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedGraphGroup [hPres => hp]⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (v : Fin n → Fin k) (phi : Formula (n+2)) :
     ∃ bound, HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) bound ∧
@@ -191,21 +182,15 @@ theorem bounded_local_witness {k n : Nat} {R : Formula (k+2)} {H : Formula (k+1)
 
 
 /-- Parameter extension does not change the source local-witness relation. -/
-theorem local_congr {k l n : Nat} {R : Formula (k+2)} {H : Formula (k+1)}
-    {S : Formula (l+2)} {J : Formula (l+1)}
-    {env : Fin k → M.Carrier .set} {ext : Fin l → M.Carrier .set}
-    (hR : ∀ x y, MapRel R env x y ↔ MapRel S ext x y)
-    (hH : ∀ x, Predicate H env x ↔ Predicate J ext x)
+family_theorem local_congr {k l n : Nat} {R : Formula (k+2)} {H : Formula (k+1)}
+    {S : Formula (l+2)} ⟪classCoverReindexing [other => ext]⟫
     (v : Fin n → M.Carrier .set) (P sigma i p eta : M.Carrier .set) (phi : Formula (n+2)) :
     Local R H env v P sigma i p eta phi ↔ Local S J ext v P sigma i p eta phi := by
   simp only [Local,RelF,← hH,← ForcingSeparation.force_congr hR hH phi]
 
-theorem exists_at_values (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+family_theorem exists_at_values ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul : Fin k)
     {I K B w : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedGraphGroup [hPres => hp]⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (sigma : M.Carrier .set) (v : Fin n → M.Carrier .set) (phi : Formula (n+2)) :
     ∃ bound, HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) bound ∧
@@ -233,10 +218,8 @@ theorem exists_at_values (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
   have hF' : ForcingNormalFilter.Normal I (ext (up G)) (ext (up F)) := by
     simpa only [ext,up,Fin.addCases_left] using hF
   have hpre' : PreorderOn S ext (ext (ra 6)) := by
-    have hh : PreorderOn S ext (env (rho 6)) := by
-      refine ⟨fun p hp => (hR p p).mp (hpre.1 p hp),?_⟩
-      intro p q r hp hq hr hpq hqr
-      exact (hR p r).mp (hpre.2 p q r hp hq hr ((hR p q).mpr hpq) ((hR q r).mpr hqr))
+    have hh : PreorderOn S ext (env (rho 6)) :=
+      ForcingAtomicBasic.PreorderOn.transport hpre hR
     simpa only [ext,ra,up,Fin.addCases_left] using hh
   obtain ⟨bound,hb,hw⟩ := exists_bound hM ext ra (up G) (up F) (up mul) ss hp' hG' hF' hpre' vv phi
   refine ⟨bound,?_,?_⟩

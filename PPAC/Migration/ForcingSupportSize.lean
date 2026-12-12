@@ -1,19 +1,15 @@
 /- Pinned SupportFilter.subgroupFilter: |J| <= mu is represented by an
 internal set injection. Reuses the original source injection formula and the
 native function constructors; no external cardinal or choice witness. -/
+import PPAC.Migration.ProjectFromModel
+import PPAC.Migration.SetFunctionRange
 import PPAC.Migration.ForcingConjugationGraph
 import YesMetaZFC.SetTheory.Card.Basic
 
 namespace PPAC.Migration.ForcingSupportSize
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def MapsTo (S T f : M.Carrier .set) : Prop :=
   FunctionOn S f ∧ ∀ x y, PureKuratowski.PairMember M x y f →
@@ -49,27 +45,8 @@ theorem injection_semantics {m : Nat} (env : Fin m → M.Carrier .set) (f S T : 
 
 theorem native_mapsTo (hM : FirstOrder.Theory.Models M nativeZF) (S T f : M.Carrier .set) :
     MapsTo S T f ↔ (Definitional.Project.FirstOrderSemantics.reduct M).IsSetFunctionFromTo
-      (KuratowskiZF.interpretation hM) f S T := by
-  constructor
-  · intro h
-    refine ⟨⟨?_,fun x y z hy hz => function_unique h.1 hy hz⟩,?_,?_⟩
-    · intro z hz
-      obtain ⟨x,y,_,hc⟩ := h.1.1 z hz
-      exact ⟨x,y,hc⟩
-    · intro x
-      exact ⟨fun hx => by obtain ⟨y,hy,_⟩ := h.1.2 x hx; exact ⟨y,hy⟩,
-        fun ⟨y,hy⟩ => function_input h.1 hy⟩
-    · intro x hx
-      obtain ⟨y,hy,_⟩ := h.1.2 x hx
-      exact ⟨y,h.2 x y hy,hy⟩
-  · intro h
-    refine ⟨⟨?_,?_⟩,fun _ _ he => h.output_mem_of_pairMember he⟩
-    · intro z hz
-      obtain ⟨x,y,hc⟩ := h.1.1 z hz
-      exact ⟨x,y,h.input_mem_of_pairMember ⟨z,hc,hz⟩,hc⟩
-    · intro x hx
-      obtain ⟨y,_,hy⟩ := h.2.2 x hx
-      exact ⟨y,hy,fun z hz => h.1.2 x z y hz hy⟩
+      (KuratowskiZF.interpretation hM) f S T :=
+  native_function_with_range hM S T f
 
 theorem native_injection (hM : FirstOrder.Theory.Models M nativeZF) (S T f : M.Carrier .set) :
     Injection S T f ↔ (Definitional.Project.FirstOrderSemantics.reduct M).IsSetInjectionFromTo
@@ -78,22 +55,15 @@ theorem native_injection (hM : FirstOrder.Theory.Models M nativeZF) (S T f : M.C
 
 def Small (S mu : M.Carrier .set) : Prop := ∃ f, Injection S mu f
 
-def small {m : Nat} (S mu : Fin m) : Formula m :=
-  .ex (Source.SetLanguage.injection (Fin.last m) S.castSucc mu.castSucc)
-
-theorem small_semantics {m : Nat} (env : Fin m → M.Carrier .set) (S mu : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (small S mu) ↔ Small (env S) (env mu) := by
-  simp only [small,Small,Formula.Realize,injection_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
+source_model small {m} (S mu) ↔ Small in_model M at_env env using [injection_semantics (M := M)]
 
 theorem native_small (hM : FirstOrder.Theory.Models M nativeZF) (S mu : M.Carrier .set) :
     Small S mu ↔ (Definitional.Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual
       (KuratowskiZF.interpretation hM) S mu :=
   exists_congr (native_injection hM S mu)
 
-theorem small_subset (hM : FirstOrder.Theory.Models M nativeZF) {A B mu : M.Carrier .set}
-    (hAB : ∀ x, (Definitional.Project.FirstOrderSemantics.reduct M).mem x A →
-      (Definitional.Project.FirstOrderSemantics.reduct M).mem x B) (hB : Small B mu) : Small A mu := by
+family_theorem small_subset (hM : FirstOrder.Theory.Models M nativeZF) {A B mu : M.Carrier .set}
+    ⟪labelSetInAmbient [hJI => hAB, J => A, I => B]⟫ (hB : Small B mu) : Small A mu := by
   obtain ⟨f,hf⟩ := (native_small hM B mu).mp hB
   obtain ⟨g,hg⟩ := SetTheory.ZF.exists_inclusionInjection (ModelTransfer.project_models_iff.mp hM)
     (KuratowskiZF.interpretation hM) hAB

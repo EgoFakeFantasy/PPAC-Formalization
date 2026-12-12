@@ -34,8 +34,7 @@ derive_rename layerExists {m k} (a) with r using
 
 theorem intro_layer {m} {Γ : Context m} (s f a y : Fin m)
     (hs : Derives Γ (OmegaSyntax.successor s a)) (hf : Derives Γ (graph f s)) (hy : Derives Γ (edge f a y)) : Derives Γ (layer a y) := by
-  apply Derives.exI s
-  apply Derives.exI f
+  supply_objects [s, f]
   simp only [Formula.instantiate, data_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI hs (.conjI hf hy)
@@ -49,8 +48,5 @@ theorem eliminate_layer {m} {Γ : Context m} (a y : Fin m) (q : Formula m)
   change Derives Γ (.ex (.ex (witnesses a y))) at hy
   apply Derives.exE hy
   apply Derives.exE (p := witnesses a y) (Derives.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro p (hp | ⟨t, ht, heq⟩)
-  · exact Or.inl hp
-  · exact Or.inr ⟨t, Or.inr ht, heq⟩
+  weaken_witnesses 1 using hc
 end PPAC.Migration.HierarchyLayerSyntax

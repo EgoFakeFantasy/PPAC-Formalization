@@ -2,8 +2,10 @@
 Construct ACTUAL full Request x K + top index carrier, actual schedule and
 all designated positions. This file asserts carrier/graph/placement facts;
 source well-order/ordinal indexing and size bounds are separate obligations. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRequestCarrier
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionCompleteSchedule
 ppac_model M in_universe u
@@ -44,17 +46,9 @@ theorem exists_places (hM : FirstOrder.Theory.Models M nativeZF) {A I : M.Carrie
     simp only [Project.BinarySchema.denote,schema,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
       ForcingWithTopCarrier.single_semantics (M := M)]
     rfl
-  obtain ⟨Place,hPlace,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := A) (target := I) (by
-      intro p hp
-      obtain ⟨i,_,hi⟩ := ForcingWithTopCarrier.exists_embedding hM hI hp
-      exact ⟨i,(he p i).mpr hi⟩) (by
-      intro p _ i j hi hj
-      exact ForcingWithTopCarrier.single_unique hM ((he p i).mp hi) ((he p j).mp hj)) (by
-      intro p i hp hi
-      exact (hI i).mpr (Or.inr ⟨p,hp,(he p i).mp hi⟩))
-  have hMaps := (ForcingSupportSize.native_mapsTo hM A I Place).mpr hPlace
-  have hP : Places A Place := fun p i => (hGraph p i).trans (and_congr_right fun _ => he p i)
+  obtain ⟨Place,hMaps,hP⟩ := ConstructionValueGraphs.of_typed (D := A) (B := I) hM schema env he
+    (fun _ hp => ForcingWithTopCarrier.exists_embedding hM hI hp)
+    (fun _ _ _ _ => ForcingWithTopCarrier.single_unique hM)
   exact ⟨Place,⟨hMaps,fun p q i hp hq => ForcingWithTopCarrier.single_injective ((hP p i).mp hp).2 ((hP q i).mp hq).2⟩,hP⟩
 
 
@@ -100,10 +94,8 @@ theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨I,hI⟩ := ForcingWithTopCarrier.exists_carrier hM A
   obtain ⟨top,hTop⟩ := ForcingWithTopCarrier.exists_empty hM
   have hTopI := (hI top).mpr (Or.inl hTop)
-  let schema : Project.BinarySchema 2 := { body := value 2 3 1 0, freeClosed := value_freeClosed _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {
-    bound := Fin.cases A (fun _ => base), free := fun _ => base }
-  have he (i q) : schema.denote env i q ↔ Value A base i q := value_semantics hM ((env.push i).push q) 2 3 1 0
+  bind_model_schema schema env he := value [A, base]
+    free_at base in_model M using hM (i q) => Value A base i q
   obtain ⟨Schedule,hSch,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
     (KuratowskiZF.interpretation hM) schema env (source := I) (target := Requests) (by
       intro i hi

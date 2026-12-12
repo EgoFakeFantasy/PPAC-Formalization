@@ -16,13 +16,11 @@ theorem intro_terminal {m} {Γ : Context m} (w f p n a : Fin m) (ha : Derives Γ
 theorem terminal_link {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e l d f n p : Fin m)
     (hs : Derives Γ (successor l p)) (ht : Derives Γ (trace w z e l d f n)) : Derives Γ (terminal w f p n) := by
   have hr := StructuralListTraceSyntax.links_at _ _ _ _ (links_at_trace _ _ _ _ _ _ _ ht) (InsertLogic.new_member _ _ _ hs)
-  let R := rowWitness w f p
-  let Δ := Context.add R (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-  apply eliminate_row w f p _ hr
+  obtain_objects 3, R := rowWitness w f p in Δ : Γ
+    via (eliminate_row w f p _ hr)
   have hZ3 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc) R
-  have hs3 : Derives Δ (successor l.castSucc.castSucc.castSucc p.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using GraphInsertElimination.under_three hs R
-  have ht3 : Derives Δ (raised_coords% trace 3 (w z e l d f n)) := by
-    simpa only [Formula.raise, trace_rename] using GraphInsertElimination.under_three ht R
+  move_facts (GraphInsertElimination.under_three · R) with [hs => hs3 : successor_rename,
+    ht => ht3 : trace_rename]
   have hR : Derives Δ R := .hyp (Or.inl rfl)
   have hjl := OmegaUniversal.successor_unique _ _ _ (ZFContext.arithmetic hZ3).base.extensionality (.conjL hR) hs3
   have hedge := edge_input_subst _ _ _ _ hjl (.conjL (.conjR (.conjR hR)))
@@ -33,9 +31,8 @@ theorem terminal_link {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e l
 
 theorem step_nil_disjoint {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (nilCode w n)) (hs : Derives Γ (step w a n)) : Derives Γ .bot := by
-  obtain_object [change] H := (Formula.mem (Fin.last m) w.castSucc).conj (consCode w.castSucc (Fin.last m) a.castSucc n.castSucc)
+  with_zf hZ as hZ1 : obtain_object [change] H := (Formula.mem (Fin.last m) w.castSucc).conj (consCode w.castSucc (Fin.last m) a.castSucc n.castSucc)
     from hs in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ H
   move_facts (under · H) with [hw => hw1, hn => hn1]
   have hH : Derives Δ H := .hyp (Or.inl rfl)
   exact StructuralConsUnique.disjoint hZ1 _ _ _ _ hw1 hn1 (.conjR hH)
@@ -44,9 +41,8 @@ theorem no_nil_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z 
     (hw : Derives Γ (omega w)) (hs : Derives Γ (successor l p)) (ht : Derives Γ (trace w z e l d f n))
     (hn : Derives Γ (nilCode w n)) : Derives Γ .bot := by
   have ha := terminal_link hZ _ _ _ _ _ _ _ _ hs ht
-  obtain_object [change] A := (edge f.castSucc p.castSucc (Fin.last m)).conj (step w.castSucc (Fin.last m) n.castSucc)
+  with_zf hZ as hZ1 : obtain_object [change] A := (edge f.castSucc p.castSucc (Fin.last m)).conj (step w.castSucc (Fin.last m) n.castSucc)
     from ha in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ A
   move_facts (under · A) with [hw => hw1, hn => hn1]
   have hA : Derives Δ A := .hyp (Or.inl rfl)
   exact step_nil_disjoint hZ1 _ _ _ hw1 hn1 (.conjR hA)
@@ -60,11 +56,7 @@ theorem known_tail_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e
     from ha in Ξ : Γ
   have hf1 : Derives Ξ (raised_coords% trace 1 (w z e l d f n)) := by simpa only [Formula.raise, trace_rename] using under hf A
   have haW := Derives.impE (SequenceSyntax.bounded_at _ _ _ _ (.conjR (sequence_at _ _ _ _ _ _ _ hf1))) (.conjL hA)
-  let H := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (consCode w.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc)
-  let Δ := Context.add H (Context.image Formula.raise Ξ)
-  have hhead : Derives Ξ (.ex H) := .conjR hA
-  apply Derives.exE (p := H) hhead
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ A) H
+  with_zf (ZFContext.under hZ A) as hZ2 : obtain_object H := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (consCode w.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc) from (show Derives Ξ (.ex H) from .conjR hA) in Δ : Ξ
   have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise := under (under hq A) H
   move_facts lift with [hw => hw2, hc => hc2]
   have hedge2 : Derives Δ (edge f.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc) := by simpa only [Formula.raise, edge_rename] using under (Derives.conjL hA) H

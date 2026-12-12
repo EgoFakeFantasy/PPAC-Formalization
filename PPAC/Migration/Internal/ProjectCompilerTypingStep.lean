@@ -11,8 +11,7 @@ theorem output_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     (hc : Derives Γ (ProjectCompilerCodeSyntax.compiled w n b q)) : Derives Γ (formulaCode w q b z) := by
   have hr := Derives.impE (.conjL (ProjectCompilerRecursive.recursive_iff hZ w n b q hw)) hc
   have hb := Derives.conjL (Derives.conjL (Derives.conjR hr))
-  obtain_object hB : B := ProjectCompilerRecursiveSyntax.body w n b q from (.conjR (.conjR hr)) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B := ProjectCompilerRecursiveSyntax.body w n b q from (.conjR (.conjR hr)) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hz => hz1 : empty_rename, hI => hI1 : allIH_rename]
   have hb1 : Derives Δ (.mem b.castSucc w.castSucc) := under hb B
   have hg := ProjectCompilerTypingQueries.from_induction w.castSucc n.castSucc (Fin.last m) (.conjL hB) hI1
@@ -23,6 +22,7 @@ theorem output_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
   have hout := FormulaCodeTransport.code_free w.castSucc q.castSucc b.castSucc (Fin.last m) z.castSucc he ht
   exact of_eq (formulaCode_rename w q b z Fin.castSucc).symm hout
 
+formula_proofs ProjectCompilerTypingStep.from_induction {
 theorem from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hI : Derives Γ (allIH w n)) : Derives Γ (correct w n) := by
   assume_object [3] E : empty (slot 3 2 : Fin (m+3))
@@ -32,5 +32,6 @@ theorem from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : 
   have hI3 := of_eq (allIH_rename w n (old 3)) (add (HornBinderRules.under_body 3 hI E) C)
   exact output_from_induction (ZFContext.add (HornBinderRules.zf_body 3 hZ E) C)
     (old 3 w) (old 3 n) (slot 3 0) (slot 3 1) (slot 3 2) hw3 hz hI3 hc
+}
 
 end PPAC.Migration.Internal.ProjectCompilerTypingStep

@@ -25,10 +25,8 @@ private theorem slot_weaken {ctx s t D} (σ : Slots D ctx) (u : Tm ctx [] t) :
 include hM
 
 private theorem inside {i n : Nat} {j a : (V).Domain} (lt : i < n)
-    (ij : Num (M := M) i j) (na : Num (M := M) n a) : (V).mem j a := by
-  let v := j ::: a ::: Fin.elim0
-  exact SourceInterpretation.read v (SyntaxNumerals.less (SourceInterpretation.zf hM v) i n lt 0 1
-    (.hyp ((num_at v i 0).mpr ij)) (.hyp ((num_at v n 1).mpr na)))
+    (ij : Num (M := M) i j) (na : Num (M := M) n a) : (V).mem j a :=
+  HenkinAssignment.numeral_lt hM lt ij na
 
 private theorem read_free {w R S a f b j x y t} (ow : ConstructibleParameters.omegaValue (V).mem w)
     (jf : (V).mem j f) (vx : VariableCode (M := M) false w j x)
@@ -160,15 +158,10 @@ theorem basis_shape {bs fs ctx w F R S a f b n q} (p : Fm bs fs) (basis : Henkin
     exact .imp (basis_shape l basis.1 br fr σ cs ts ow qf na nf fixed fields names boundSlot freeSlot qx mx)
       (basis_shape r basis.2 br fr σ cs ts ow qf na nf fixed fields names boundSlot freeSlot qy my) head typed
   | existsE s body =>
-    let v := w ::: a ::: Fin.elim0
-    have aw := SourceInterpretation.read v (SyntaxNumerals.range (SourceInterpretation.zf hM v) bs.length 0 1
-      (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp ((num_at v _ 1).mpr na)))
+    have aw := HenkinAssignment.numeral_mem_omega hM ow na
     have omega := ForcingSeparationTrace.source_omega hM (fun _ : Fin 1 => w) 0 ow
     obtain ⟨A,sa,Aw⟩ := omega.1.2 a aw
-    let u := a ::: A ::: Fin.elim0
-    have nA := (num_at u (bs.length+1) 1).mp (SourceInterpretation.read u
-      (SyntaxNumeralSyntax.intro_succ (Γ := SourceInterpretation.valuation (V).mem u) bs.length 1 0
-        (.hyp ((num_at u _ 0).mpr na)) (.hyp ((HenkinRebase.succ_at hM u 1 0).mpr sa))))
+    have nA := HenkinAssignment.numeral_successor hM na sa
     obtain ⟨x,qx,_⟩ := HenkinInstantiation.quotation hM body ow nA nf
     let e := w ::: x ::: n ::: Fin.elim0
     have hd := OriginalQuotationNodeFields.tree_to_constructor (SourceInterpretation.zf hM e) 10 [formulaTree body]

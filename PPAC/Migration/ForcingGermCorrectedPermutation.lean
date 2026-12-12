@@ -11,7 +11,7 @@ open ForcingConditionGraphs (Permutation InverseGraph CompositionGraph function_
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
 
-model_theorem corrected_permute (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices projection reps detectorDomain detectorSites patternCarrier selectorDomain selector s sAct sAc d e vertex movedVertex label movedLabel tau movedTau : Fin k)
+family_theorem corrected_permute (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices projection reps detectorDomain detectorSites patternCarrier selectorDomain selector s sAct sAc d e vertex movedVertex label movedLabel tau movedTau : Fin k)
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
@@ -22,9 +22,7 @@ model_theorem corrected_permute (hM : FirstOrder.Theory.Models M nativeZF) ⟪di
     (hResult : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env root) (env chain) (env K) (env zero) (env germGroup) (env quotient) (env projection) (env reps) (env nonidentity) (env detectorDomain) (env detector) (env detectorSites) (env high) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrier) (env patternOrder) (env selectorDomain) (env selector))
     (hsGerm : (Project.FirstOrderSemantics.reduct M).mem (env s) (env germGroup))
     (hsAct : ForcingProductFamily.Action (env (rho 0)) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)) (env s) (env sAct))
-    (hsCohen : ForcingLocalTransport.CohenPart (env (rho 1)) (env (rho 2)) (env (rho 3)) (env s) (env sAc))
-    (hsD : PureKuratowski.PairMember M (env d) (env e) (env sAc))
-    (hsVertex : ForcingComponentMove.Move (env (rho 0)) (env I) (env mul) (env q) (env s) (env vertex) (env movedVertex))
+    ⟪linkCovariance [hc => hsCohen, pi => s, ac => sAc, hdd => hsD, movedD => e, hMove => hsVertex]⟫
     (hsLabel : PureKuratowski.PairMember M (env label) (env movedLabel) (env s))
     (hsTau : ForcingStabilizer.Action (env (rho 6)) (env sAct) (env tau) (env movedTau))
     (h : Corrected hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder (env d) (env vertex) (env label) (env tau)) :
@@ -39,18 +37,7 @@ model_theorem corrected_permute (hM : FirstOrder.Theory.Models M nativeZF) ⟪di
   have hProductGerm := (hGerm.1 product).mpr hProductStab
   obtain ⟨productInv,hProductInv,hProductInverse⟩ := ForcingConditionGraphs.exists_inverse hM hProduct
   have hProductInvStab := ConstructionGermSeparation.stabilizes_inverse hM hq hProductStab hProductInv hProductInverse
-  have hCancel : CompositionGraph (env I) productInv (env s) inv := by
-    intro x z
-    constructor
-    · intro hxz
-      have hx := function_input hInv.1.1 hxz
-      obtain ⟨y,hxy,_⟩ := hsStab.1.1.1.2 x hx
-      have hzx := (hInverse z x).mpr hxz
-      exact ⟨hx,y,hxy,(hProductInverse z y).mp ((hProductGraph z y).mpr ⟨function_input hPi.1.1 hzx,x,hzx,hxy⟩)⟩
-    · rintro ⟨_,y,hxy,hyz⟩
-      obtain ⟨_,t,hzt,hty⟩ := (hProductGraph z y).mp ((hProductInverse z y).mpr hyz)
-      have htx := hsStab.1.2.1 t x y hty hxy
-      exact (hInverse z x).mp (htx ▸ hzt)
+  have hCancel := ForcingConditionGraphs.cancel_product_inverse hsStab.1 hPi hInv hInverse hProductGraph hProductInverse
   obtain ⟨newClass,hNewClass⟩ := ConstructionGermCosets.exists_class hM (env w) (env (rho 0)) (env chain) (env germGroup) product
   obtain ⟨quotAct,hQuotAct⟩ := ConstructionGermLeftAction.construction hM hw hm hJ hq hChain hGerm.1 hGerm.2.2.1 hsGerm
   have hClassEdge := (hQuotAct.2 cls newClass).mpr ⟨ConstructionGermSelected.selected_mem hSelected,pi,product,hpi,hProductGerm,hClass,hNewClass,hProductGraph⟩

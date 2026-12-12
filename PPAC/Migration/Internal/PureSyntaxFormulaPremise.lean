@@ -17,13 +17,11 @@ theorem construct {m a} {Γ : Context m} (bound : Expr a) (free child : Fin a) (
   intro i
   exact Fin.cases hb (fun j => Fin.cases (hv free) (fun k => Fin.cases (hv child) (fun z => Fin.elim0 z) k) j) i
 
-theorem checked {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Expr a) (free child : Fin a)
-    (w B R : Fin m) (env : Fin a → Fin m) (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat a w env))
-    (hb : Derives Γ (graph bound w env B)) (hs : Derives Γ (RestrictionSyntax.subset R w))
+family_theorem checked {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Expr a) (free child : Fin a)
+    (w B R : Fin m) (env : Fin a → Fin m) ⟪naturalHornEvaluation [n => a, hy => hb, e => bound, y => B]⟫ (hs : Derives Γ (RestrictionSyntax.subset R w))
     (hc : Derives Γ (PureSyntaxTrace.closed w R)) (hp : Derives Γ (HornRuleSyntax.premise (head bound free child) w R env)) :
     Derives Γ (PureSyntaxTrace.formula w B (env free) (env child)) := by
-  obtain_object hA : A from hp in Δ : Γ
-  have hZ1 := ZFContext.under hZ A
+  with_zf hZ as hZ1 : obtain_object hA : A from hp in Δ : Γ
   move_facts (under · A) with [hw => hw1, hn => hn1 : environmentNat_rename, hb => hb1 : graph_rename,
     hs => hs1 : RestrictionSyntax.subset_rename, hc => hc1 : PureSyntaxTrace.closed_rename]
   have hv (i : Fin a) : Derives Δ (graph (.var i) w.castSucc (fun j => (env j).castSucc) (env i).castSucc) := .conjI (environmentNat_at _ _ hn1 i) (.eqRefl _)

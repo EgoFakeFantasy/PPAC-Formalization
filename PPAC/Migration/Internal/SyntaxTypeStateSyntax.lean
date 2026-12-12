@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.FormulaProofFamily
 import PPAC.Migration.Internal.SyntaxFormulaLocal
 
 /-! 完整局部判据在实际上下文载体上的Separation；不含统一真值谓词或宿主选择。 -/
@@ -40,6 +41,7 @@ theorem intro_row {m} {Γ : Context m} (w n h p b f : Fin m) (hp : Derives Γ (o
   simp only [rowBody, Formula.instantiate, Formula.rename, ordered_rename, localType_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI hp hl
 
+formula_proofs SyntaxTypeStateSyntax.eliminate_row {
 theorem eliminate_row {m} {Γ : Context m} (w n h p : Fin m) (q : Formula m) (hr : Derives Γ (row w n h p))
     (hc : Derives (Context.add (rowBody w n h p) (Context.image Formula.raise (Context.image Formula.raise Γ))) q.raise.raise) : Derives Γ q := by
   apply Derives.exE hr
@@ -48,4 +50,5 @@ theorem eliminate_row {m} {Γ : Context m} (w n h p : Fin m) (q : Formula m) (hr
   rintro q (hq | ⟨s, hs, he⟩)
   · exact Or.inl hq
   · exact Or.inr ⟨s, Or.inr hs, he⟩
+}
 end PPAC.Migration.Internal.SyntaxTypeStateSyntax

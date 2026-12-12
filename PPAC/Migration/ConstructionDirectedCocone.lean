@@ -4,6 +4,7 @@ Naturality and all original weighted/pointed/conservative leg fields follow
 for this SAME actual internal family. No object Choice premise. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedLiftSyntax
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionDirectedCocone
 ppac_model M in_universe u
@@ -61,13 +62,8 @@ theorem exists_cocone (hM : FirstOrder.Theory.Models M nativeZF)
     (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
     (hEq : EqualityLaw J E Domains F projection) :
     ∃ K, Cocone J E Domains F L projection K := by
-  let schema : Project.BinarySchema 3 := {
-    body := stageMap 2 3 4 1 0
-    freeClosed := stageMap_freeClosed _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
-    bound := Fin.cases Domains (Fin.cases L (fun _ => projection)), free := fun _ => J }
-  have he (i f) : schema.denote env i f ↔ StageMap Domains L projection i f :=
-    stageMap_semantics hM ((env.push i).push f) 2 3 4 1 0
+  bind_model_schema schema env he := stageMap [Domains, L, projection]
+    free_at J in_model M using hM (i f) => StageMap Domains L projection i f
   have ht : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i J → ∃ f, schema.denote env i f := by
     intro i hi
     obtain ⟨D,hD,_⟩ := hFn.2 i hi
@@ -76,10 +72,7 @@ theorem exists_cocone (hM : FirstOrder.Theory.Models M nativeZF)
   have hu : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i J → ∀ f g,
       schema.denote env i f → schema.denote env i g → f = g :=
     fun _ _ _ _ hf hg => stage_map_unique hM hFn ((he _ _).mp hf) ((he _ _).mp hg)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨A,hA⟩ := ZF.exists_functionalImageOn hZF schema env J ht hu
-  obtain ⟨K,hK,hKG⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (KuratowskiZF.interpretation hM)
-    schema env ht hu (fun i f hi hf => (hA f).mpr ⟨i,hi,hf⟩)
+  obtain ⟨A,K,_,hK,hKG,_⟩ := DefinableOperation.schema_image_graph hM schema env J ht hu
   have hk := (ForcingSupportSize.native_mapsTo hM J A K).mpr hK
   have hStage : ∀ i D ki, (Project.FirstOrderSemantics.reduct M).mem i J →
       PureKuratowski.PairMember M i D Domains → PureKuratowski.PairMember M i ki K →

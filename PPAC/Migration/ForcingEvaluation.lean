@@ -6,14 +6,8 @@ nativeZF formula schema. No external WellFounded or standard omega is used. -/
 import PPAC.Migration.ForcingNames
 
 namespace PPAC.Migration.ForcingEvaluation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
+ppac_model M in_universe u qualified_project source_formulas
 set_option maxRecDepth 4096
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def childrenCovered {m : Nat} (g sigma : Fin m) : Formula m :=
   .all (.all ((Source.SetLanguage.edge sigma.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp

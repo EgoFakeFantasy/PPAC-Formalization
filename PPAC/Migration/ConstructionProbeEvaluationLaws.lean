@@ -1,6 +1,7 @@
 /- Pinned Raw.eval_oldAct/eval_injective and Word.eval_letterAct.
 The source Raw induction is interpreted by the existing definable omega induction. -/
 import PPAC.Migration.ConstructionProbeEvaluationSyntax
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeEvaluationLaws
 ppac_model M in_universe u
@@ -54,8 +55,7 @@ model_theorem raw_induction ⟪modelFormulaEnvironment⟫ (p : Project.UnarySche
       PureKuratowski.Code M q f x → p.denote env q
   have hAll : ∀ n, (Project.FirstOrderSemantics.reduct M).mem n w → property n := by
     apply hw.induction property
-    · obtain ⟨B,hB⟩ := ZF.separation_exists_d hZF (lengthSchema p) ((env.push D).push S) w
-      exact ⟨B,fun n => (hB n).trans (and_congr_right (fun _ => lengthSchema_semantics hM env p D S n))⟩
+    · exact ExactSeparation.restrict hZF (lengthSchema p) ((env.push D).push S) w (fun n => lengthSchema_semantics hM env p D S n)
     · intro z hz' f x q hf hx hq
       have he : z = zero := (ModelTransfer.extensionality hM).eq_of_same_members z zero
         (fun i => ⟨fun hi => (hz' i hi).elim,fun hi => (hz i hi).elim⟩)
@@ -125,17 +125,8 @@ model_theorem eval_injective (hM : FirstOrder.Theory.Models M nativeZF)
     ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hinput : Eval hM w D S zero mul A b W E q input y)
     (hother : Eval hM w D S zero mul A b W E q other y) : input = other := by
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 9 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases S (Fin.cases zero (Fin.cases mul
-      (Fin.cases A (Fin.cases b (Fin.cases W (fun _ => E))))))))
-    free := fun _ => w }
-  let p : Project.UnarySchema 9 := {
-    body := injective 1 2 3 4 5 6 7 8 9 0
-    freeClosed := injective_freeClosed _ _ _ _ _ _ _ _ _ _ }
-  have he (q : M.Carrier .set) : p.denote env q ↔
-      ∀ input other y, Eval hM w D S zero mul A b W E q input y →
-        Eval hM w D S zero mul A b W E q other y → input = other :=
-    injective_semantics hM (env.push q) 1 2 3 4 5 6 7 8 9 0
+  bind_model_schema p env he := injective [w, D, S, zero, mul, A, b, W, E]
+    free_at w in_model M using hM (q) => ∀ input other y, Eval hM w D S zero mul A b W E q input y → Eval hM w D S zero mul A b W E q other y → input = other
   have hAll := raw_induction hM env p hw hz hzw (by
     intro x q hOld
     apply (he q).mpr

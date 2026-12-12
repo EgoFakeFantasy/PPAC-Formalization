@@ -1,7 +1,6 @@
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingGuardCode
 import PPAC.Migration.ForcingFormulaAtoms
-import PPAC.Migration.Internal.SyntaxForestFieldValues
 import PPAC.Migration.Internal.SyntaxVariableImagePoint
 
 /-! The ACTUAL member guard compiler has exactly the original condition term
@@ -20,8 +19,7 @@ private theorem identity_converted_field {m} {Γ : Context m} (hZ : ZFContext.Ev
     (hS : Derives Γ (IndexTermImageCodeSyntax.converted false w I S f a f))
     (hi : Derives Γ (Formula.mem i f)) (hY : Derives Γ (StructuralListFieldSyntax.field w S i Y)) :
     Derives Γ (SyntaxVariableSyntax.code false w i Y) := by
-  obtain_objects 2, hE : E := IndexTermImageCodeSyntax.body false w I S f a f from hS in Δ : Γ
-  have hZ2 := HornBinderRules.zf_body 2 hZ E
+  with_zf hZ as hZ2 : obtain_objects 2, hE : E := IndexTermImageCodeSyntax.body false w I S f a f from hS in Δ : Γ
   have hI2 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w f I (old 2)) (HornBinderRules.under_body 2 hI E)
   have hY2 := of_eq (StructuralListFieldSyntax.field_rename w S i Y (old 2)) (HornBinderRules.under_body 2 hY E)
   have hi2 := HornBinderRules.under_body 2 hi E
@@ -38,11 +36,8 @@ theorem identity_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a f 
     (hS : Derives Γ (ForcingAtomicCode.identityImages w a f S))
     (hi : Derives Γ (Formula.mem i f)) (hY : Derives Γ (StructuralListFieldSyntax.field w S i Y)) :
     Derives Γ (SyntaxVariableSyntax.code false w i Y) := by
-  let B := (SyntaxIdentityMapSyntax.identityCode w.castSucc f.castSucc (Fin.last m)).conj
-    (IndexTermImageCodeSyntax.converted false w.castSucc (Fin.last m) S.castSucc f.castSucc a.castSucc f.castSucc)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hS
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := (SyntaxIdentityMapSyntax.identityCode w.castSucc f.castSucc (Fin.last m)).conj
+    (IndexTermImageCodeSyntax.converted false w.castSucc (Fin.last m) S.castSucc f.castSucc a.castSucc f.castSucc) from hS in Δ : Γ
   have hY1 := of_eq (StructuralListFieldSyntax.field_rename w S i Y Fin.castSucc) (under hY B)
   have hout := identity_converted_field (ZFContext.under hZ B) w.castSucc a.castSucc f.castSucc (Fin.last m) S.castSucc i.castSucc Y.castSucc
     (.conjL hB) (.conjR hB) (under hi B) hY1

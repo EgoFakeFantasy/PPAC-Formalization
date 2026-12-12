@@ -2,6 +2,7 @@
 Actual internal Cohen graphs, labels/support, restriction and moved-copy union.
 Reuse native Separation/functions, the existing ordinal image bound and
 the existing TWO coordinate lifts; no Choice or new graph backend. -/
+import PPAC.Migration.SmallCardinalBounds
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingCohenOrderAction
 import PPAC.Migration.ConstructionPlacementTriple
@@ -144,8 +145,7 @@ theorem exists_support (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨z,hz,(hEdges z i).mpr ⟨hz,(hProjection z i).mpr hl⟩⟩
   exact ⟨H,hSupport,fun i hi => ((hHMem i).mp hi).1,
     (ForcingSupportSize.native_small hM H w).mpr
-      (ExistingOrdinalImage.ordinal_image_bound_l pair hZF
-        (ExistingCardinalBounds.omega_cardinal_l pair hZF hw).1
+      (ExistingOrdinalImage.ordinal_image_bound_l pair hZF (hw.isOrdinal hZF)
         ((ForcingSupportSize.native_small hM p w).mp hp.2.2) hF hSurj)⟩
 
 theorem restricted_entry {A p q i k b : M.Carrier .set} (h : Restricted A p q) :
@@ -297,13 +297,8 @@ theorem exists_union (hM : FirstOrder.Theory.Models M nativeZF)
   have hZF := ModelTransfer.project_models_iff.mp hM
   let pair := KuratowskiZF.interpretation hM
   obtain ⟨r,hUnion⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) p q
-  obtain ⟨id,hId⟩ := ZF.exists_identityBijection hZF pair w
-  have hwInfinite : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal pair w w :=
-    ⟨ExistingCardinalBounds.omega_cardinal_l pair hZF hw,⟨id,hId.1⟩⟩
-  have hSmall : Small r w := (ForcingSupportSize.native_small hM r w).mpr
-    (ExistingCardinalBounds.infinite_union_two_l pair hZF hw hwInfinite
-      ((ForcingSupportSize.native_small hM p w).mp hp.2.2)
-      ((ForcingSupportSize.native_small hM q w).mp hq.2.2) hUnion)
+  have hwInfinite := ExistingCardinalBounds.omega_infinite_l pair hZF hw
+  have hSmall : Small r w := SmallCardinalBounds.union hM hw hwInfinite hp.2.2 hq.2.2 hUnion
   refine ⟨r,⟨fun z hz => ((hUnion z).mp hz).elim (hp.1 z) (hq.1 z),?_,hSmall⟩,hUnion,
     fun z hz => (hUnion z).mpr (Or.inl hz),fun z hz => (hUnion z).mpr (Or.inr hz)⟩
   intro a b c hab hac
@@ -376,15 +371,14 @@ certify_project_model moved {m} (pi p q) ↔ Moved
   using [object_iff, entry, closure_rule (Project.Formula.orderedPairMem_freeClosed),
     interpretation_rule (Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM))]
 
-def movementResult {m : Nat} (C S w pi p f g q : Fin m) : Project.Formula 1 m :=
+model_formula movementResult {m : Nat} (C S w pi p f g q : Fin m) : Project.Formula 1 m :=
   (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation C f)) (.conj (ProjectSyntax.encode id
     (ForcingCohenCoordinates.graph C pi f)) (.conj (ProjectSyntax.encode id
     (ForcingConditionGraphs.permutation S g)) (.conj (ProjectSyntax.encode id (ForcingCohenCoordinates.graph
     S f g)) (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition S w q)) (.conj
     (ProjectSyntax.encode id (ForcingStabilizerTransport.image g p q)) (moved pi p q)))))))
-
-theorem movementResult_freeClosed {m : Nat} (C S w pi p f g q : Fin m) : (movementResult C S w pi p f g q).FreeClosed := by
-  simp -implicitDefEqProofs [movementResult,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,moved_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [movementResult,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,moved_freeClosed]
 
 model_theorem movementResult_semantics ⟪modelFormulaEnvironment⟫ (C S w pi p f g q : Fin m) :
     Project.Formula.satisfies env (movementResult C S w pi p f g q) ↔

@@ -2,21 +2,16 @@
 The index family is an internal set graph f over J; R tests index/condition.
 The exact range is separated from an existing coordinate bound times P.
 No external Small/choice function or new collection principle is assumed. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.SymmetricModelHypotheses
 import PPAC.Migration.ForcingCohenCoordinates
 import PPAC.Migration.ForcingNameConjugacy
 
 namespace PPAC.Migration.ForcingCollectedName
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
 open ReplacementPredicates (paramsUp rel)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def admissible {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m)
     (J f P child p : Fin m) : Formula m :=
@@ -30,10 +25,9 @@ def Admissible {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set)
     (Definitional.Project.FirstOrderSemantics.reduct M).mem i J ∧
     PureKuratowski.PairMember M i child f ∧ MapRel R env i p
 
-theorem admissible_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (J f P child p : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (admissible R rho J f P child p) ↔
-      Admissible R (fun i => v (rho i)) (v J) (v f) (v P) (v child) (v p) := by
+source_readback admissible_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
+    (rho : Fin n → Fin m) (J f P child p : Fin m)
+    admissible as_relation Admissible in_model M at_env v on [R, rho, J, f, P, child, p] := by
   simp only [admissible,Admissible,Formula.Realize,KuratowskiZF.source_edge,
     ForcingMapConditions.rel_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
 
@@ -45,10 +39,9 @@ def entry {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (J f P z : Fin
 def Entry {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (J f P z : M.Carrier .set) : Prop :=
   ∃ child p, Admissible R env J f P child p ∧ PureKuratowski.Code M z child p
 
-theorem entry_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (J f P z : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (entry R rho J f P z) ↔
-      Entry R (fun i => v (rho i)) (v J) (v f) (v P) (v z) := by
+source_readback entry_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
+    (rho : Fin n → Fin m) (J f P z : Fin m)
+    entry as_relation Entry in_model M at_env v on [R, rho, J, f, P, z] := by
   simp only [entry,Entry,Formula.Realize,admissible_semantics (M := M),KuratowskiZF.source_code,
     paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
@@ -60,16 +53,14 @@ def collected {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (J f P nam
 def Collected {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (J f P name : M.Carrier .set) : Prop :=
   ∀ z, (Definitional.Project.FirstOrderSemantics.reduct M).mem z name ↔ Entry R env J f P z
 
-theorem collected_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (J f P name : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (collected R rho J f P name) ↔
-      Collected R (fun i => v (rho i)) (v J) (v f) (v P) (v name) := by
+source_readback collected_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
+    (rho : Fin n → Fin m) (J f P name : Fin m)
+    collected as_relation Collected in_model M at_env v on [R, rho, J, f, P, name] := by
   simp only [collected,Collected,Source.Formula.iff,Formula.Realize,entry_semantics (M := M),
     paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   exact ⟨fun h z => ⟨(h z).1,(h z).2⟩,fun h z => ⟨(h z).mp,(h z).mpr⟩⟩
 
-theorem exists_collected (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (J f P : M.Carrier .set) :
+family_theorem exists_collected ⟪binaryRelationModelAssignment [params => env]⟫ (J f P : M.Carrier .set) :
     ∃ name, Collected R env J f P name := by
   obtain ⟨bound,hbound⟩ := ForcingMapConditions.coordinate_bound hM f
   obtain ⟨product,hproduct⟩ := ForcingCohenCoordinates.exists_cartesian hM bound P

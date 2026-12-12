@@ -6,10 +6,8 @@ open Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem local_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c h n b q : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w))
-    (hc : Derives Γ (ProjectCompilerCodeSyntax.carrier w a c))
-    (hg : Derives Γ (ProjectCompilerRecursionSyntax.graph w c h n)) :
+model_theorem local_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c h n b q : Fin m)
+    ⟪compilerCarrierAndGraph⟫ :
     Derives Γ ((ProjectCompilerLocalSyntax.localStep w b q h n).iff (ProjectCompilerRecursiveSyntax.criterion w n b q)) := by
   have he := ProjectCompilerQueryBridge.all_queries hZ w a c h n hw hn hc hg
   apply ProjectSourceCodeCongruence.conj_congr (ProjectSourceTypeLocalTransfer.iff_refl _)

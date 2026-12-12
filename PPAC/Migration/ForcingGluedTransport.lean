@@ -136,18 +136,21 @@ theorem exists_rootMap (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨C,hb.1.2 x C hxC,(hRoot C E).mpr ⟨x,y,hxC,hxy,hyE⟩⟩
 
 
-theorem glued_natural (hM : FirstOrder.Theory.Models M nativeZF)
+model_hypotheses ForcingGluedTransport.gluedTransport :=
+  (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
+  (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
+  (hp : Permutation I pi) (hFix : CompositionGraph D pi q q)
+  (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams) (hObj : MapsTo diagrams objImage objects)
+  (hTargets : MapsTo diagrams targetImage targets)
+  (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S) (hMaps : MapsTo S mapImage maps)
+  (hTargetMaps : MapsTo S targetMapImage targetMaps)
+  (hSys : ForcingEligibleSystem.System D objects maps) (hTSys : ForcingEligibleSystem.System D targets targetMaps)
+  (hAppMap : MapsTo diagrams appImage apps) (hApps : ForcingReindexSystem.Apps D pi objects targets apps)
+
+model_theorem glued_natural (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e q pi diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps
       appImage apps v V X XT fRoot Q Z pr prT bRoot cRoot phi w W Y YT f bw cw x y C E : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
-    (hp : Permutation I pi) (hFix : CompositionGraph D pi q q)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams) (hObj : MapsTo diagrams objImage objects)
-    (hTargets : MapsTo diagrams targetImage targets)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S) (hMaps : MapsTo S mapImage maps)
-    (hTargetMaps : MapsTo S targetMapImage targetMaps)
-    (hSys : ForcingEligibleSystem.System D objects maps) (hTSys : ForcingEligibleSystem.System D targets targetMaps)
-    (hAppMap : MapsTo diagrams appImage apps) (hApps : ForcingReindexSystem.Apps D pi objects targets apps)
+    ⟪ForcingGluedTransport.gluedTransport⟫
     (hPres : ForcingReindexSystem.PreservesAvailability D mul pi objects maps targets targetMaps apps)
     (hNatural : ForcingReindexSystem.Natural D pi maps targetMaps apps)
     (hv : Move D I mul q pi v V) (hX : VertexFiber D mul objects maps v X)
@@ -241,17 +244,9 @@ def Transport (D I mul q pi objects maps targets targetMaps apps v : M.Carrier .
       ∃ C, (Project.FirstOrderSemantics.reduct M).mem C Q ∧ PureKuratowski.PairMember M C E phi) ∧
     Naturality D I mul q pi objects maps targets targetMaps apps v Q Z pr prT phi
 
-theorem exists_transport (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_transport (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e q pi diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps v : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
-    (hp : Permutation I pi) (hFix : CompositionGraph D pi q q)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams) (hObj : MapsTo diagrams objImage objects)
-    (hTargets : MapsTo diagrams targetImage targets)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S) (hMaps : MapsTo S mapImage maps)
-    (hTargetMaps : MapsTo S targetMapImage targetMaps)
-    (hSys : ForcingEligibleSystem.System D objects maps) (hTSys : ForcingEligibleSystem.System D targets targetMaps)
-    (hAppMap : MapsTo diagrams appImage apps) (hApps : ForcingReindexSystem.Apps D pi objects targets apps)
+    ⟪ForcingGluedTransport.gluedTransport⟫
     (hNatural : ForcingReindexSystem.Natural D pi maps targetMaps apps) (hv : EncodedVertex D I mul q v) :
     Transport D I mul q pi objects maps targets targetMaps apps v := by
   have hPres : ForcingReindexSystem.PreservesAvailability D mul pi objects maps targets targetMaps apps :=

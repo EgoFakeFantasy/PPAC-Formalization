@@ -6,9 +6,7 @@ import PPAC.Migration.ForcingHSCheck
 import PPAC.Migration.ForcingProductParameters
 
 namespace PPAC.Migration.ForcingInfinity
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces)
 open ForcingAtomicBasic (PreorderOn)
@@ -17,11 +15,7 @@ open ForcingCheckName (Checked)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
 open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingPairUnion (domain domain_semantics)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 model_theorem mem_check ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t x name nu p : M.Carrier .set}
     (hn : Checked t x name) (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
@@ -102,11 +96,7 @@ model_theorem check_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 →
   exact ⟨a,ha,(hf.2 g a hg ha).1,
     Or.inl ⟨htW,ForcingProductFamily.top_fixed hp ht ((mapRel_action v g a).mp ha)⟩⟩
 
-model_theorem forces_infinity (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul : Fin n)
-    {I K B w p : M.Carrier .set}
-    (hpresentation : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+family_theorem forces_infinity ⟪forcingModelAssignment⟫ (rho : Fin 7 → Fin n) ⟪indexedGraphPresentation [f => G, d => F, e => mul, m => n, hpres => hpresentation]⟫
     ⟪actionAndFilter⟫
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6))) :
     Force (orderFormula (rho 0) mul) (domain rho G F) env Fin.elim0 (env (rho 6)) p Source.SetLanguage.infinity := by

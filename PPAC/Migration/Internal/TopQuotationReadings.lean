@@ -6,11 +6,10 @@ open Source SourceAlgebra SourceLogic OmegaSyntax NativeSubstitutionSyntax TermI
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem instantiate_bound_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+model_theorem instantiate_bound_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (replacement : PureSyntaxQuotation.Tm bound free)
     (w a b A t R S : Fin m)
-    (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bound.length a))
+    ⟪omegaBoundQuotation⟫
     (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w a b A t R S))
     (ht : Derives Γ (PureQuotationSyntax.term replacement w t)) :
     Derives Γ (readings (NativeSubstitutionImages.images (YesMetaZFC.SetTheory.SetSort.set :: bound) (NativeTopQuotationIndices.instantiateBound replacement)) w R) := by
@@ -33,10 +32,9 @@ theorem instantiate_bound_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence
   have hread := TermQuotationBinderFields.drop_member _ _ _ hm ho
   simpa only [NativeTopQuotationIndices.get_at] using hread
 
-theorem instantiate_free_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+family_theorem instantiate_free_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (w a b A t R S : Fin m)
-    (hw : Derives Γ (omega w))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    ⟪omegaBoundQuotation [ha => hb, bound => free, a => b]⟫
     (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w a b A t R S)) :
     Derives Γ (readings (NativeSubstitutionImages.images free (@NativeTopQuotationIndices.identityFree bound free)) w S) := by
   apply intro_rows
@@ -54,10 +52,9 @@ theorem instantiate_free_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence 
   have hread := TermQuotationBinderFields.drop_member _ _ _ hm ho
   simpa only [NativeTopQuotationIndices.get_at] using hread
 
-theorem abstract_bound_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+model_theorem abstract_bound_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (w a b A B R S : Fin m)
-    (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bound.length a))
+    ⟪omegaBoundQuotation⟫
     (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.abstractCoded w a b A B R S)) :
     Derives Γ (readings (NativeSubstitutionImages.images bound (@NativeTopQuotationIndices.abstractBound bound free)) w R) := by
   apply intro_rows
@@ -75,10 +72,9 @@ theorem abstract_bound_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have hread := TermQuotationBinderFields.drop_member _ _ _ hm ho
   simpa only [NativeTopQuotationIndices.get_at] using hread
 
-theorem abstract_free_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+family_theorem abstract_free_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (w a b A B R S : Fin m)
-    (hw : Derives Γ (omega w))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    ⟪omegaBoundQuotation [ha => hb, bound => free, a => b]⟫
     (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.abstractCoded w a b A B R S)) :
     Derives Γ (readings (NativeSubstitutionImages.images (YesMetaZFC.SetTheory.SetSort.set :: free) (@NativeTopQuotationIndices.abstractFree bound free)) w S) := by
   have hInput := SyntaxTopCodedEnvironmentTyping.abstract_input w a b A B R S he

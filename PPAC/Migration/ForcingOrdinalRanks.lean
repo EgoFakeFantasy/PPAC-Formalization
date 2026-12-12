@@ -1,6 +1,7 @@
 /- Pinned OrdinalCodes.selectedRankFixed/selectedRankFixed_eq and selectionType.
 The recursion is on INTERNAL ordinals, then reindexed along the existing
 internal wellorder collapse. No host WellFounded assumption is used. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingCollectedName
 import PPAC.Migration.ConstructionTowerIteration
 import YesMetaZFC.SetTheory.Ord.OrderType
@@ -17,16 +18,14 @@ def Step {n : Nat} (R : Source.Formula (n+2)) (env : Fin n → M.Carrier .set)
     (P history output : M.Carrier .set) : Prop :=
   ∃ J, FunctionOn J history ∧ Collected R env J history P output
 
-def step {n m : Nat} (R : Source.Formula (n+2)) (rho : Fin n → Fin m)
+model_formula step {n m : Nat} (R : Source.Formula (n+2)) (rho : Fin n → Fin m)
     (P history output : Fin m) : Project.Formula 1 m :=
   .existsE (.conj
     (ProjectSyntax.encode id (Source.SetLanguage.functionOn history.succ 0))
     (ProjectSyntax.encode id (ForcingCollectedName.collected R (fun i => (rho i).succ)
       0 history.succ P.succ output.succ)))
-
-theorem step_freeClosed {n m : Nat} (R : Source.Formula (n+2)) (rho : Fin n → Fin m)
-    (P history output : Fin m) : (step R rho P history output).FreeClosed := by
-  simp -implicitDefEqProofs [step,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [step,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
 theorem step_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n m : Nat}
     (R : Source.Formula (n+2)) (rho : Fin n → Fin m)
@@ -198,16 +197,8 @@ theorem ranks_exists (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
 def NameAt (P history a : M.Carrier .set) : Prop :=
   ∀ value, PureKuratowski.PairMember M a value history → ForcingNames.IsName P value
 
-def nameAt {m : Nat} (P history a : Fin m) : Source.Formula m :=
-  .all ((Source.SetLanguage.edge history.castSucc a.castSucc (Fin.last m)).imp
-    (ForcingNames.isName P.castSucc (Fin.last m)))
-
-theorem nameAt_semantics {m : Nat} (env : Fin m → M.Carrier .set) (P history a : Fin m) :
-    Source.Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (nameAt P history a) ↔
-      NameAt (env P) (env history) (env a) := by
-  simp only [nameAt,NameAt,Source.Formula.Realize,KuratowskiZF.source_edge,
-    ForcingNames.isName_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
+source_model nameAt {m} (P history a) ↔ NameAt in_model M at_env env
+  using [KuratowskiZF.source_edge, ForcingNames.isName_semantics (M := M)]
 
 def Names (P X history : M.Carrier .set) : Prop :=
   ∀ a, (Project.FirstOrderSemantics.reduct M).mem a X → NameAt P history a
@@ -267,11 +258,9 @@ def predEntry {n m : Nat} (R : Source.Formula (n+2)) (rho : Fin n → Fin m)
     a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).conj
       (PairSyntax.ordered z.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))))
 
-theorem predEntry_semantics {n m : Nat} (R : Source.Formula (n+2)) (rho : Fin n → Fin m)
-    (env : Fin m → M.Carrier .set) (X order ranks P a z : Fin m) :
-    Source.Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env
-      (predEntry R rho X order ranks P a z) ↔
-    PredEntry R (fun i => env (rho i)) (env X) (env order) (env ranks) (env P) (env a) (env z) := by
+source_readback predEntry_semantics {n m : Nat} (R : Source.Formula (n+2)) (rho : Fin n → Fin m)
+    (env : Fin m → M.Carrier .set) (X order ranks P a z : Fin m)
+    predEntry as_relation PredEntry in_model M at_env env on [R, rho, X, order, ranks, P, a, z] := by
   simp only [predEntry,predAdmissible,PredEntry,Source.Formula.Realize,
     KuratowskiZF.source_edge,KuratowskiZF.source_code,
     ForcingMapConditions.rel_semantics (M := M),ReplacementPredicates.paramsUp,
@@ -289,11 +278,9 @@ def ranks {n m : Nat} (R : Source.Formula (n+2)) (rho : Fin n → Fin m)
               order.castSucc.castSucc.castSucc history.castSucc.castSucc.castSucc
               P.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2)))))))))
 
-theorem ranks_semantics {n m : Nat} (R : Source.Formula (n+2)) (rho : Fin n → Fin m)
-    (env : Fin m → M.Carrier .set) (X order P history : Fin m) :
-    Source.Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env
-      (ranks R rho X order P history) ↔
-    Ranks R (fun i => env (rho i)) (env X) (env order) (env P) (env history) := by
+source_readback ranks_semantics {n m : Nat} (R : Source.Formula (n+2)) (rho : Fin n → Fin m)
+    (env : Fin m → M.Carrier .set) (X order P history : Fin m)
+    ranks as_relation Ranks in_model M at_env env on [R, rho, X, order, P, history] := by
   simp only [ranks,Ranks,Source.Formula.Realize,Source.Formula.iff,
     ForcingConditionGraphs.functionOn_semantics (M := M),KuratowskiZF.source_edge,
     predEntry_semantics (M := M),ReplacementPredicates.paramsUp,

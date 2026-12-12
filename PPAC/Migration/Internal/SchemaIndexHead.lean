@@ -12,10 +12,8 @@ theorem matrix_one_fixed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (imag
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hc : Derives Γ (chain n scopes))
     (hm : Derives Γ (SchemaIndexSyntax.matrix (if image then 2 else 1) w n scopes g env))
     (hp : Derives Γ (SyntaxNumeralSyntax.numeral 1 p)) : Derives Γ (edge g p p) := by
-  let Z := (empty (Fin.last m)).conj (successor p.castSucc (Fin.last m))
-  let Δ := Context.add Z (Context.image Formula.raise Γ)
-  apply SyntaxNumeralSyntax.eliminate_succ 0 p _ hp
-  have hZ1 := ZFContext.under hZ Z
+  with_zf hZ as hZ1 : obtain_objects 1, Z := (empty (Fin.last m)).conj (successor p.castSucc (Fin.last m)) in Δ : Γ
+    via (SyntaxNumeralSyntax.eliminate_succ 0 p _ hp)
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw Z)
   have hn1 : Derives Δ (.mem n.castSucc w.castSucc) := under hn Z
   move_facts (under · Z) with [hc => hc1 : chain_rename, hm => hm1 : matrix_rename]

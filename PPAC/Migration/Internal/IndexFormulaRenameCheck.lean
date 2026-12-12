@@ -19,10 +19,8 @@ theorem check_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (advance
     Derives Γ (SyntaxMixedFormulaRecursiveSyntax.check advance w x R S a b c d q) := by
   cases advance
   · exact transfer_child w I J R S a b c d n x q hi hx he hc
-  · let B := SyntaxRenameRecursiveSyntax.advancedBody w x I J a b c d q
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-    apply IndexFormulaRenameBinders.eliminate_three B _ hc
-    have hZ3 := IndexFormulaRenameBinders.zf_under_three hZ B
+  · with_zf hZ as hZ3 : obtain_objects 3, B := SyntaxRenameRecursiveSyntax.advancedBody w x I J a b c d q in Δ : Γ
+      via (IndexFormulaRenameBinders.eliminate_three B _ hc)
     have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (IndexFormulaRenameBinders.under_three hw B)
     have he3 : Derives Δ (raised_coords% IndexTermImageCodeSyntax.environment 3 (w I J R S a b c d)) := of_eq (by simp only [Formula.raise, IndexTermImageCodeSyntax.environment_rename]) (IndexFormulaRenameBinders.under_three he B)
     have hi3 : Derives Δ (earlier w.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (IndexFormulaRenameBinders.under_three hi B)
@@ -31,10 +29,8 @@ theorem check_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (advance
     have hSucc := raised_coords% SyntaxMapLiftParameters.successors 3 (w a c I) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) (.conjL hB)
     have hLists := raised_coords% IndexTermImageCodeTyping.environment_lists 3 (w I J R S a b c d) he3
     have hPair := raised_coords% (SyntaxCodedMixedBinderExistence.exists_pair hZ3) 3 (w R S a b c d) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc hw3 (.conjI hLists hSucc)
-    let E := raised_coords% SyntaxCodedMixedBinderSyntax.lifted 5 (w R S a b c d) (Fin.last m).castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc (Fin.last (m+4))
-    let Ξ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Δ))
-    apply SyntaxRenameBinders.eliminate_2 E _ hPair
-    have hZ5 := SyntaxRenameBinders.zf_under_2 hZ3 E
+    with_zf hZ3 as hZ5 : obtain_objects 2, E := raised_coords% SyntaxCodedMixedBinderSyntax.lifted 5 (w R S a b c d) (Fin.last m).castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc (Fin.last (m+4)) in Ξ : Δ
+      via (SyntaxRenameBinders.eliminate_2 E _ hPair)
     have hw5 : Derives Ξ (omega w.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw3 E)
     have he5 : Derives Ξ (raised_coords% IndexTermImageCodeSyntax.environment 5 (w I J R S a b c d)) := of_eq (by simp only [Formula.raise, IndexTermImageCodeSyntax.environment_rename]) (SyntaxRenameBinders.under_2 he3 E)
     have hi5 : Derives Ξ (earlier w.castSucc.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (SyntaxRenameBinders.under_2 hi3 E)

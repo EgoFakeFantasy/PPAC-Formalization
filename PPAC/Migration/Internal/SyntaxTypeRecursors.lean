@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.FormulaProofFamily
 import PPAC.Migration.Internal.OrdinalEvaluation
 import PPAC.Migration.Internal.SyntaxTypeRecursionStep
 
@@ -6,6 +7,7 @@ namespace PPAC.Migration.Internal.SyntaxTypeRecursors
 open Source SourceAlgebra SourceLogic SyntaxAtomSyntax SyntaxTypeRecursionSyntax SyntaxContextCarrierSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
+formula_proofs SyntaxTypeRecursors.typed_recursors {
 theorem all_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c : Fin m) : Derives Γ (recursors w c) :=
   OrdinalEvaluation.all_unique matrix (two w c) hZ
     (SyntaxTypeRecursionStep.total hZ (two w c)) (SyntaxTypeRecursionStep.deterministic hZ (two w c))
@@ -19,5 +21,6 @@ theorem exists_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c d : 
   have up : ReplacementPredicates.paramsUp (two w c) = two w.castSucc c.castSucc := SyntaxAtomSyntax.two_map w c Fin.castSucc
   simpa only [OrdinalRecursionSyntax.recursorExists, up, graphExists, graph] using
     OrdinalEvaluation.exists_graph matrix (two w c) d (at_ordinal hZ w c d hd)
+}
 
 end PPAC.Migration.Internal.SyntaxTypeRecursors

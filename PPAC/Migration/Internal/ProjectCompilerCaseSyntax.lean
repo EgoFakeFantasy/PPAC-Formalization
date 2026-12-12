@@ -17,8 +17,9 @@ def advanced {k m} (P : Formula (k+3)) (ρ : Fin k → Fin m) (n x b q : Fin m) 
 def check {k m} (advance : Bool) (P : Formula (k+3)) (ρ : Fin k → Fin m) (n x b q : Fin m) : Formula m :=
   if advance then advanced P ρ n x b q else queried P ρ n x b q
 
-def constant {m} (truth : Bool) (w n q : Fin m) : Formula m :=
+source_relation constant {m l} (truth : Bool) (w n q : Fin m) via σ :=
   (SyntaxNodeSyntax.constructor 0 (SyntaxAtomSyntax.nullaryTag truth) w Fin.elim0 n).conj (.equal q n)
+  naturality_by simp only [constant, Formula.rename, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.zero_map]
 
 def atomicBody {m} (kind : Fin 3) (w b z n q : Fin m) : Formula (m+2) :=
   ProjectAtomicSyntax.compiled kind (old 2 w) (old 2 b) (old 2 z) (slot 2 0) (slot 2 1) (old 2 n) (old 2 q)
@@ -77,9 +78,6 @@ derive_rename advanced {k m l} (P : Formula (k+3)) (ρ : Fin k → Fin m) (n x b
 
 derive_rename check {k m l} (advance : Bool) (P : Formula (k+3)) (ρ : Fin k → Fin m) (n x b q : Fin m) (σ : Fin m → Fin l) by
   cases advance <;> simp only [check, Bool.false_eq_true, ↓reduceIte, advanced_rename, queried_rename]
-
-derive_rename constant {m l} (truth : Bool) (w n q : Fin m) (σ : Fin m → Fin l) by
-  simp only [constant, Formula.rename, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.zero_map]
 
 theorem atomicBody_lift {m l} (kind : Fin 3) (w b z n q : Fin m) (σ : Fin m → Fin l) :
     (atomicBody kind w b z n q).rename (lift 2 σ) = atomicBody kind (σ w) (σ b) (σ z) (σ n) (σ q) := by

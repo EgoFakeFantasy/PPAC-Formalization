@@ -18,22 +18,11 @@ def AllHead (w body root : (V).Domain) :=
 
 theorem all_at {m} (v : Fin m → (V).Domain) (w b n : Fin m) :
     Source.Formula.Realize (V).mem v (SyntaxLogicalSyntax.singleCode 9 w b n) ↔ AllHead (M := M) (v w) (v b) (v n) := by
-  let r : Fin 3 → Fin m := w ::: b ::: n ::: Fin.elim0
-  have eqn := SyntaxLogicalSyntax.singleCode_rename 9 (0 : Fin 3) 1 2 r
-  change _ = SyntaxLogicalSyntax.singleCode 9 w b n at eqn
-  rw [← eqn,DefinableMinimaChoice.realize_rename]
-  simp only [r,AllHead,map_cons,map_nil]
+  read_tuple AllHead ((V).mem, v) [w b n] using (SyntaxLogicalSyntax.singleCode_rename 9)
 
 structure Template (A : Type) where
-  width : A
-  leftSlot : A
-  rightSlot : A
-  newest : A
-  leftTerm : A
-  rightTerm : A
-  leftAtom : A
-  rightAtom : A
-  body : A
+  (width leftSlot rightSlot newest leftTerm rightTerm : A)
+  (leftAtom rightAtom body : A)
 
 structure Layout (w b free root : (V).Domain) (s : Template (V).Domain) : Prop where
   sum : HenkinIndex.Sum (M := M) w free b s.width

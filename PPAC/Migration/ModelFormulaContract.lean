@@ -64,3 +64,58 @@ elab_rules : command
       closed_by $closedProof:term semantics_by $semProof:term))
 
 end PPAC.Migration
+
+/-! Declarations for a Project matrix and its closure proof, and for the
+interpretation of a source relation on a model assignment. All resulting
+theorems keep the ordinary formula and predicate heads. -/
+namespace PPAC.Migration.ModelFormulaDeclarations
+open Lean Parser.Term
+
+macro "model_formula " f:ident bs:bracketedBinder* " : " ty:term " := " body:term
+    " closed_by " proof:term : command => do
+  let mut args : Array Term := #[]
+  for b in bs do
+    match b with
+    | `(bracketedBinderF| {$xs:ident* $[: $_]?}) => pure ()
+    | `(bracketedBinderF| ($xs:ident* : $_)) =>
+      for x in xs do args := args.push x
+    | _ => Macro.throwErrorAt b "expected named parameters of the matrix"
+  let closed := mkIdentFrom f (f.getId.appendAfter "_freeClosed")
+  let matrix ← `(command| def $f $bs* : $ty := $body)
+  let law ← `(command| theorem $closed $bs* : ($f $args*).FreeClosed := $proof)
+  return ⟨mkNullNode #[matrix.raw, law.raw]⟩
+
+/-- Scalar slots are interpreted by the given environment. A vector of slots
+is interpreted pointwise; a formula or operation parameter is unchanged. -/
+macro "source_readback " thm:ident bs:bracketedBinder* f:ident &"as_relation" pred:ident
+    &"in_model" model:ident &"at_env" env:ident &"on" "[" xs:ident,* "]" " := " proof:term : command => do
+  let mut dim : Option Name := none
+  for b in bs do
+    match b with
+    | `(bracketedBinderF| ($ns:ident* : Fin $m:ident → $_)) =>
+      if ns.any (fun n => n.getId == env.getId) then dim := some m.getId
+    | _ => pure ()
+  let some arity := dim | Macro.throwErrorAt env "expected an assignment on Fin m"
+  let mut values : Array Term := #[]
+  for x in xs.getElems do
+    let mut value : Term := x
+    for b in bs do
+      match b with
+      | `(bracketedBinderF| ($ns:ident* : $ty:term)) =>
+        if ns.any (fun n => n.getId == x.getId) then
+          match ty with
+          | `(term| Fin $m:ident) =>
+            if m.getId == arity then value ← `(term| $env $x)
+          | `(term| Fin $_:term → Fin $m:ident) =>
+            if m.getId == arity then value ← `(term| fun i => $env ($x i))
+          | _ => pure ()
+      | _ => pure ()
+    values := values.push value
+  let args := xs.getElems
+  let realizes := mkIdent `PPAC.Migration.Source.Formula.Realize
+  let reduct := mkIdent `YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics.reduct
+  `(theorem $thm $bs* :
+      $realizes ($reduct $model).mem
+        $env ($f $args*) ↔ $pred $values* := $proof)
+
+end PPAC.Migration.ModelFormulaDeclarations

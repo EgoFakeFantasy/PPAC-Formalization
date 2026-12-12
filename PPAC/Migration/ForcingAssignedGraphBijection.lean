@@ -25,8 +25,7 @@ open ForcingAssignedGraphTotal (AllCounts allCounts allCounts_freeClosed allCoun
 set_option maxRecDepth 65536
 set_option maxHeartbeats 1200000
 
-private theorem witness_reindex (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
-    (env : Fin k → M.Carrier .set) (other : Fin m → M.Carrier .set) (up : Fin k → Fin m)
+private family_theorem witness_reindex ⟪twoArityModelAssignment [n => m]⟫ (other : Fin m → M.Carrier .set) (up : Fin k → Fin m)
     (he : ∀ i, other (up i) = env i) (rho : Fin 7 → Fin k)
     (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k) (families : Fin 16 → Fin k)
     (p x y : M.Carrier .set) :
@@ -39,8 +38,7 @@ private theorem witness_reindex (hM : FirstOrder.Theory.Models M nativeZF) {k m 
     ForcingAssigned.assigned_reindex hM env other up he,
     ForcingEquivariantMix.forces_order_congr hOrder]
 
-private theorem holds_reindex (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
-    (env : Fin k → M.Carrier .set) (other : Fin m → M.Carrier .set) (up : Fin k → Fin m)
+private family_theorem holds_reindex ⟪twoArityModelAssignment [n => m]⟫ (other : Fin m → M.Carrier .set) (up : Fin k → Fin m)
     (he : ∀ i, other (up i) = env i) (rho : Fin 7 → Fin k)
     (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k) (families : Fin 16 → Fin k)
     (p x y : M.Carrier .set) :
@@ -136,6 +134,18 @@ model_theorem exists_assignmentGraph (hM : FirstOrder.Theory.Models M nativeZF) 
     env rho I K B w G F Hq mul top labels name
     hp hG hNormal hGroup hTop hLabelsHS hNameHS hfixX hfixY hMoves hHF
 
+model_hypotheses ForcingAssignedGraphBijection.graphCardinality :=
+  (hMark : (Project.FirstOrderSemantics.reduct M).mem (env mark) (env (rho 0)))
+  (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
+  (hd0 : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d0))
+  (hz0 : ForcingSupportingRoot.Code (env z0) (env d0) (env q))
+  (hEHS : ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env E))
+  (hName : ForcingQuotientName.Quotient env rho G F mul I K labelMap top bit labels E (env name))
+  (hUncountable : ¬ ForcingSupportSize.Small (env K) (env w))
+  (hCoding : Injection (env K) (env groundValues) (env labelMap))
+  (hLo : (Project.FirstOrderSemantics.reduct M).mem (env lo) (env B))
+  (hBit : (Project.FirstOrderSemantics.reduct M).mem (env bit) (env B))
+
 /-- Pinned AssignedGraphs.assignmentGraph_bijection:253-269. -/
 model_theorem assignmentGraph_bijection ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero vertices names diagrams objImage objects maps Q pr arrows mapImage high records d0 name z0 Qcuts Rcuts realTop groundValues lo : Fin k)
@@ -155,16 +165,7 @@ model_theorem assignmentGraph_bijection ⟪modelWithDirectedChoice⟫ ⟪diagram
     (hR : ConstructionRealCuts.CutCarrier hM (env w) (env Qcuts) (env Rcuts))
     (hTopCut : ConstructionRealCuts.Cut hM (env w) (env Qcuts) (env realTop))
     (hObjFields : ConstructionRoundFields.ObjectFields hM (env w) (env Qcuts) (env Rcuts) (env realTop) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C))
-    (hMark : (Project.FirstOrderSemantics.reduct M).mem (env mark) (env (rho 0)))
-    (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
-    (hd0 : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d0))
-    (hz0 : ForcingSupportingRoot.Code (env z0) (env d0) (env q))
-    (hEHS : ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env E))
-    (hName : ForcingQuotientName.Quotient env rho G F mul I K labelMap top bit labels E (env name))
-    (hUncountable : ¬ ForcingSupportSize.Small (env K) (env w))
-    (hCoding : Injection (env K) (env groundValues) (env labelMap))
-    (hLo : (Project.FirstOrderSemantics.reduct M).mem (env lo) (env B))
-    (hBit : (Project.FirstOrderSemantics.reduct M).mem (env bit) (env B))
+    ⟪ForcingAssignedGraphBijection.graphCardinality⟫
     (hBits : env lo ≠ env bit)
     (hGraph : ForcingRelationGraph.Graph (orderFormula (rho 0) mul)
       (ForcingAssignedRelation.relation rho I G F mul q bound labels E w top K B zero Q labelMap bit families)

@@ -19,9 +19,7 @@ model_theorem exists_heightCost (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W one u unit H C HD CD e mul A T G Pair unitW : M.Carrier .set}
     ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u unit)
+    ⟪fractionalWordCost⟫
     (hW : ConstructionProbeRaw.Carrier w D S W)
     (hH : MapsTo D R H) (hC : MapsTo D R C)
     (hHB : ConstructionCutWeights.RangeBound unit H) (hCB : ConstructionProbeGateCap.Bounds unit C)

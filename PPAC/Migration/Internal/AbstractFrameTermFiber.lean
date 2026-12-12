@@ -6,6 +6,7 @@ namespace PPAC.Migration.Internal.AbstractFrameTermFiber
 open Source SourceAlgebra SourceLogic OmegaSyntax AbstractOperationFrameSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
+formula_proofs AbstractFrameTermFiber.agreement {
 theorem agreement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n : Fin m)
     (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
     (ht : Derives Γ (SyntaxTermSyntax.term w a b n)) :
@@ -15,7 +16,9 @@ theorem agreement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode dept
   have hf1 := of_eq (frame_rename w mode depth P a b c e R S Fin.castSucc) (Derives.rename Fin.castSucc hF)
   have ht1 := of_eq (SyntaxTermSyntax.term_rename w a b n Fin.castSucc) (Derives.rename Fin.castSucc ht)
   exact AbstractFrameTerm.program_iff (ZFContext.rename hZ Fin.castSucc) w.castSucc mode.castSucc depth.castSucc P.castSucc a.castSucc b.castSucc c.castSucc e.castSucc R.castSucc S.castSucc n.castSucc (Fin.last m) hw1 hf1 ht1
+}
 
+formula_proofs AbstractFrameTermFiber.fiber {
 theorem fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n : Fin m)
     (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
     (ht : Derives Γ (SyntaxTermSyntax.term w a b n)) :
@@ -23,7 +26,9 @@ theorem fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P 
   have ha := agreement hZ w mode depth P a b c e R S n hw hF ht
   have hf := TermTransformProgramValue.actual_fiber hZ w R S a b c e n hw (.conjI (term_lists w mode depth P a b c e R S hF) ht)
   exact OriginalNumericTermValueTransfer.fiber_of_program w mode depth P R S a b c e n ha hf
+}
 
+formula_proofs AbstractFrameTermFiber.promise {
 theorem promise {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S : Fin m)
     (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S)) :
     Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth P a b c e) := by
@@ -31,5 +36,6 @@ theorem promise {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth 
   move_facts (under · E) with [hw => hw1, hF => hf1 : frame_rename]
   exact fiber (ZFContext.under hZ E) w.castSucc mode.castSucc depth.castSucc P.castSucc a.castSucc b.castSucc c.castSucc e.castSucc R.castSucc S.castSucc (Fin.last m)
     hw1 hf1 (.hyp (Or.inl rfl))
+}
 
 end PPAC.Migration.Internal.AbstractFrameTermFiber

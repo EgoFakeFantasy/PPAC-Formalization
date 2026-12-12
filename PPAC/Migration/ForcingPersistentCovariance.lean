@@ -34,9 +34,7 @@ model_theorem eqF_transport_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪di
   have hac := ForcingLocalTransport.part_permutation hc
   have hd := ForcingConditionGraphs.function_input hac.1.1 hdd
   have hd' := hac.1.2 d d' hdd
-  have ho : ForcingCohenOrderAction.OrderPreserving ac := by
-    obtain ⟨f,t,_,_,ht,_,_,hGraph⟩ := hc
-    exact ForcingCohenOrderAction.graph_order hp.2.2.1 ht hGraph
+  have ho := ForcingLocalTransport.part_order hp.2.2.1 hc
   obtain ⟨g,hg⟩ := ForcingPrincipalFilter.exists_principal hM (env (rho 3)) d
   obtain ⟨g',hg'⟩ := ForcingPrincipalFilter.exists_principal hM (env (rho 3)) d'
   have hImage := ForcingPrincipalFilter.principal_move hac ho hdd hg hg'

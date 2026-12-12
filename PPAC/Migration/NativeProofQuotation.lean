@@ -103,13 +103,8 @@ private theorem original_free_list {m} {Γ : Context m} (hZ : ZFContext.Evidence
     (SyntaxFreeSubstSyntax.intro_list (r w) (r a) (r b) (r L) g (.conjR h)
       (.conjI context (.conjI (SyntaxTermImageSyntax.image_sequence _ _ _ _ _ hMap) hValue)))
 
-private def substitutionExecuted {m} (w z a b N F : Fin m) : Formula m := .ex
-  (FreeSubstProgramSyntax.executed w.castSucc z.castSucc a.castSucc b.castSucc (Fin.last m) N.castSucc F.castSucc)
-
-private theorem substitutionExecuted_rename {m l} (w z a b N F : Fin m) (r : Fin m → Fin l) :
-    (substitutionExecuted w z a b N F).rename r = substitutionExecuted (r w) (r z) (r a) (r b) (r N) (r F) := by
-  simp only [substitutionExecuted, Formula.rename, FreeSubstProgramSyntax.executed_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation private substitutionExecuted {m l} (w z a b N F : Fin m) via r :=
+  ⟪∃ x, FreeSubstProgramSyntax.executed(w, z, a, b, x, N, F)⟫
 
 private theorem execution_from_mixed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z a b R L N F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
@@ -153,11 +148,10 @@ private theorem execution_from_mixed {m} {Γ : Context m} (hZ : ZFContext.Eviden
       (of_eq (SyntaxFreeSubstSyntax.termList_rename w a b L ρ) (carry hList))
       (of_eq (SyntaxIdentityMapSyntax.identityCode_rename (r w) (r z) (xs 0) s) (move hI)) hR hRun)
 
-private theorem substitute_from_quotations {m} {Γ : Context m} {free target : PureSyntaxQuotation.Ctx}
+private family_theorem substitute_from_quotations {m} {Γ : Context m} {free target : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (φ : PureSyntaxQuotation.Fm [] free)
     (τ : NativeSubstitutionSyntax.Mapping free [] target)
-    (w z a b N F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral free.length a))
+    (w z a b N F : Fin m) ⟪omegaZeroAndFreeArity [hb => ha, b => a]⟫
     (hb : Derives Γ (SyntaxNumeralSyntax.numeral target.length b))
     (hN : Derives Γ (PureQuotationSyntax.formula φ w N))
     (hF : Derives Γ (PureQuotationSyntax.formula (φ.substituteFree τ) w F)) :
@@ -206,11 +200,10 @@ private theorem replay_mp {free : PureSyntaxQuotation.Ctx} (left right : PureSyn
       hc (hl hZ1 (r w) (r z) (r b) (xs 0) hw1 hz1 hb1 (hqs 0))
       (hi hZ1 (r w) (r z) (r b) (xs 1) hw1 hz1 hb1 (hqs 1)))
 
-private theorem replay_substituted {m} {Γ : Context m} {free target : PureSyntaxQuotation.Ctx}
+private family_theorem replay_substituted {m} {Γ : Context m} {free target : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (φ : PureSyntaxQuotation.Fm [] free)
     (τ : NativeSubstitutionSyntax.Mapping free [] target)
-    (w z a b N F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral free.length a))
+    (w z a b N F : Fin m) ⟪omegaZeroAndFreeArity [hb => ha, b => a]⟫
     (hb : Derives Γ (SyntaxNumeralSyntax.numeral target.length b))
     (hN : Derives Γ (PureQuotationSyntax.formula φ w N))
     (hF : Derives Γ (PureQuotationSyntax.formula (φ.substituteFree τ) w F))
@@ -248,18 +241,11 @@ private theorem replay_substitution {free target : PureSyntaxQuotation.Ctx} (φ 
     (replay_substituted hZ2 φ τ (ρ w) (ρ z) (s (xs 0)) (ρ b) (code 0) (ρ F)
       hw2 hz2 ha2 hb2 (hqs 0) hF2 (hφ hZ2 (ρ w) (ρ z) (s (xs 0)) (code 0) hw2 hz2 ha2 (hqs 0)))
 
-private theorem proved_at_equal {m} {Γ : Context m} (w z b F G : Fin m)
-    (he : Derives Γ (.equal F G)) (hp : Derives Γ (proved test w z b F)) :
-    Derives Γ (proved test w z b G) := by
-  let P := proved test w.castSucc z.castSucc b.castSucc (Fin.last m)
-  exact of_eq (by simp only [P, Formula.instantiate, proved_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (Derives.eqSubst P he (of_eq (by simp only [P, Formula.instantiate, proved_rename, Fin.lastCases_last,
-      Fin.lastCases_castSucc, id_eq]) hp))
+object_subst_rule private proved_at_equal for proved (test) [w z b F] along F => G using he hp
 
-private theorem generalize_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
+private model_theorem generalize_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (φ : PureSyntaxQuotation.Fm [] (.set :: free)) (hZ : ZFContext.Evidence Γ) (w z b F : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    ⟪omegaZeroAndFreeArity⟫
     (hF : Derives Γ (PureQuotationSyntax.formula (φ.forallFreeTop .set) w F))
     (child : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (B N : Fin l),
       ZFContext.Evidence Δ → (∀ {p : Formula m}, Derives Γ p → Derives Δ (p.rename r)) →
@@ -308,10 +294,9 @@ private theorem replay_forall {free : PureSyntaxQuotation.Ctx} (φ : PureSyntaxQ
   exact generalize_quotation φ hZ w z b F hw hz hb hF (fun r B N hZ1 _ hω h0 hB hN =>
     hφ hZ1 (r w) (r z) B N hω h0 hB hN)
 
-private theorem weaken_at_codes {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
+private model_theorem weaken_at_codes {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (φ : PureSyntaxQuotation.Fm [] free)
-    (w z b B F N I J : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    (w z b B F N I J : Fin m) ⟪omegaZeroAndFreeArity⟫
     (hB : Derives Γ (successor B b))
     (hF : Derives Γ (PureQuotationSyntax.formula φ w F))
     (hN : Derives Γ (PureQuotationSyntax.formula (φ.weakenFree SetSort.set) w N))
@@ -356,10 +341,9 @@ private theorem weaken_at_codes {m} {Γ : Context m} {free : PureSyntaxQuotation
     (WeakenFreeProgramCorrectness.forward hZ2 (ρ w) (ρ z) (ρ b) (ρ B) (ρ F) (ρ N) hw2
       (SyntaxWeakenFreeSyntax.intro_weakened (ρ w) (ρ z) (ρ b) (ρ B) (ρ F) (ρ N) (ρ I) (ρ J) hI2 hJ2 rename))
 
-private theorem weaken_from_quotations {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
+private model_theorem weaken_from_quotations {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (φ : PureSyntaxQuotation.Fm [] free)
-    (w z b B F N : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    (w z b B F N : Fin m) ⟪omegaZeroAndFreeArity⟫
     (hB : Derives Γ (successor B b))
     (hF : Derives Γ (PureQuotationSyntax.formula φ w F))
     (hN : Derives Γ (PureQuotationSyntax.formula (φ.weakenFree SetSort.set) w N)) :
@@ -520,10 +504,9 @@ private theorem from_hilbert {free : PureSyntaxQuotation.Ctx} {φ : PureSyntaxQu
   | free_substitution τ _ hφ => exact replay_substitution _ τ hφ
 
 /-- Replay a fixed open native proof at its actual quotation and scope. -/
-theorem from_open_derives {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx} {φ : PureSyntaxQuotation.Fm [] free}
+model_theorem from_open_derives {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx} {φ : PureSyntaxQuotation.Fm [] free}
     (hZ : ZFContext.Evidence Γ) (hφ : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] φ)
-    (w z b F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    (w z b F : Fin m) ⟪omegaZeroAndFreeArity⟫
     (hF : Derives Γ (PureQuotationSyntax.formula φ w F)) :
     Derives Γ (proved test w z b F) := by
   obtain ⟨proof⟩ := hφ
@@ -544,10 +527,9 @@ theorem from_source_closure {n} (M : Formula n) (P : Fin n)
 
 /-- Replay a fixed open native proof at an actual mixed-substitution output.
 The exact image tables and the output remain internal objects. -/
-theorem instantiate_derives {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx} {φ : PureSyntaxQuotation.Fm [] free}
+family_theorem instantiate_derives {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx} {φ : PureSyntaxQuotation.Fm [] free}
     (hZ : ZFContext.Evidence Γ) (hφ : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] φ)
-    (w z a b B L N F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral free.length a))
+    (w z a b B L N F : Fin m) ⟪omegaZeroAndFreeArity [hb => ha, b => a]⟫
     (hN : Derives Γ (PureQuotationSyntax.formula φ w N))
     (hF : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b N F)) :
     Derives Γ (proved (OriginalAxiomCodeTest.test false) w z b F) := by

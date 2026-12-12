@@ -1,6 +1,5 @@
 /- Pinned ProbeWords.Raw.oldAct/headDiv: pure Project formulas, the actual
 internal action graph, and its source laws in the native ZF derivation kernel. -/
-import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeRawAction
 
 namespace PPAC.Migration.ConstructionProbeRawActionSyntax

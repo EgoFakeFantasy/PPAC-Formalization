@@ -1,3 +1,4 @@
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.Internal.LogicalInstantiateNodeSyntax
 
 /-! 三个原逻辑模式的完整节点双条件；实际查询、全部赋值界及嵌套数值头均对象证明。 -/
@@ -10,13 +11,11 @@ theorem matrix4_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal
     Derives Γ ((boundedMatrix4 universal w row env).iff (specificationMatrix4 universal w z row env)) := by
   apply Derives.conjI
   · assume_object E : boundedMatrix4 universal w row env with_fact hE
-    have hn := Derives.conjL hE
-    have hm := Derives.conjR (.conjR hE)
+    read_conjunction hE as ⟨hn, _, hm⟩
     have hs := Derives.impE (.conjL (LogicalInstantiateAllQueries.bundle4_iff (ZFContext.add hZ E) w z env (add hw E) hn (add hz E))) (.conjR hm)
     exact .conjI hn (.conjI (.conjL hm) hs)
   · assume_object E : specificationMatrix4 universal w z row env with_fact hE
-    have hn := Derives.conjL hE
-    have hh := Derives.conjL (.conjR hE)
+    read_conjunction hE as ⟨hn, hh, _⟩
     have hb := Derives.impE (.conjR (LogicalInstantiateAllQueries.bundle4_iff (ZFContext.add hZ E) w z env (add hw E) hn (add hz E))) (.conjR (.conjR hE))
     have hbound := head4_bounds (ZFContext.add hZ E) universal w row env (add hw E) hn hh
     exact .conjI hn (.conjI hbound (.conjI hh hb))
@@ -56,13 +55,11 @@ theorem matrix6_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z row :
     Derives Γ ((boundedMatrix6 w row env).iff (specificationMatrix6 w z row env)) := by
   apply Derives.conjI
   · assume_object E : boundedMatrix6 w row env with_fact hE
-    have hn := Derives.conjL hE
-    have hm := Derives.conjR (.conjR hE)
+    read_conjunction hE as ⟨hn, _, hm⟩
     have hs := Derives.impE (.conjL (LogicalInstantiateAllQueries.bundle6_iff (ZFContext.add hZ E) w z env (add hw E) hn (add hz E))) (.conjR hm)
     exact .conjI hn (.conjI (.conjL hm) hs)
   · assume_object E : specificationMatrix6 w z row env with_fact hE
-    have hn := Derives.conjL hE
-    have hh := Derives.conjL (.conjR hE)
+    read_conjunction hE as ⟨hn, hh, _⟩
     have hb := Derives.impE (.conjR (LogicalInstantiateAllQueries.bundle6_iff (ZFContext.add hZ E) w z env (add hw E) hn (add hz E))) (.conjR (.conjR hE))
     have hbound := head6_bounds (ZFContext.add hZ E) w row env (add hw E) hn hh
     exact .conjI hn (.conjI hbound (.conjI hh hb))

@@ -4,51 +4,33 @@ import PPAC.Migration.Internal.SyntaxRenameTermIdentity
 namespace PPAC.Migration.Internal.RelationGraphSyntax
 open Source SourceAlgebra SourceLogic PairSyntax GraphSyntax ReplacementPredicates
 
-def entry {n m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (x p : Fin m) : Formula m := .ex
+source_relation entry {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (x p : Fin m) via r := .ex
   ((rel P (paramsUp ρ) x.castSucc (Fin.last m)).conj (ordered p.castSucc x.castSucc (Fin.last m)))
+  naturality_by simp only [entry, Formula.rename, rel_rename, ordered_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 def entryMatrix {n} (P : Formula (n+2)) : Formula (n+2) :=
   entry P (fun i => i.castSucc.castSucc) (Fin.last n).castSucc (Fin.last (n+1))
 
-def pairImage {n m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d p : Fin m) : Formula m := .ex
+source_relation pairImage {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d p : Fin m) via r := .ex
   ((Formula.mem (Fin.last m) d.castSucc).conj (entry P (paramsUp ρ) (Fin.last m) p.castSucc))
+  naturality_by simp only [pairImage, Formula.rename, entry_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def pairGraph {n m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) : Formula m := .all
+source_relation pairGraph {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) via r := .all
   ((Formula.mem (Fin.last m) g.castSucc).iff (pairImage P (paramsUp ρ) d.castSucc (Fin.last m)))
+  naturality_by simp only [pairGraph, Formula.iff, Formula.rename, pairImage_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def edgeLaw {n m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) : Formula m := .all (.all
+source_relation edgeLaw {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) via r := .all (.all
   ((edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
     ((Formula.mem (Fin.last m).castSucc d.castSucc.castSucc).conj
       (rel P (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1))))))
+  naturality_by simp only [edgeLaw, Formula.iff, Formula.rename, edge_rename, rel_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def functionGraph {n m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) : Formula m :=
-  (functionOn g d).conj (edgeLaw P ρ d g)
+source_relation functionGraph {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) via r :=
+  ⟪functionOn(g, d) ∧ edgeLaw(P, ρ, d, g)⟫
 
-def existsGraph {n m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d : Fin m) : Formula m := .ex
+source_relation existsGraph {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d : Fin m) via r := .ex
   (functionGraph P (paramsUp ρ) d.castSucc (Fin.last m))
-
-derive_rename entry {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (x p : Fin m) (r : Fin m → Fin k) by
-  simp only [entry, Formula.rename, rel_rename, ordered_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename pairImage {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d p : Fin m) (r : Fin m → Fin k) by
-  simp only [pairImage, Formula.rename, entry_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename pairGraph {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) (r : Fin m → Fin k) by
-  simp only [pairGraph, Formula.iff, Formula.rename, pairImage_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename edgeLaw {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) (r : Fin m → Fin k) by
-  simp only [edgeLaw, Formula.iff, Formula.rename, edge_rename, rel_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename functionGraph {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) (r : Fin m → Fin k) by
-  simp only [functionGraph, Formula.rename, functionOn_rename, edgeLaw_rename]
-
-derive_rename existsGraph {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d : Fin m) (r : Fin m → Fin k) by
-  simp only [existsGraph, Formula.rename, functionGraph_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+  naturality_by simp only [existsGraph, Formula.rename, functionGraph_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem entryMatrix_rel {n m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (x p : Fin m) :
     rel (entryMatrix P) ρ x p = entry P ρ x p := by
@@ -87,10 +69,7 @@ theorem relation_unique {n m} {Γ : Context m} (P : Formula (n+2)) (ρ : Fin n �
     (ht : Derives Γ (total P ρ d)) (hx : Derives Γ (.mem x d))
     (hy : Derives Γ (rel P ρ x y)) (hz : Derives Γ (rel P ρ x z)) : Derives Γ (.equal y z) := by
   have hf := Derives.impE (specialize_total P ρ d x ht) hx
-  let U := (rel P (paramsUp ρ) x.castSucc (Fin.last m)).conj (unique P (paramsUp ρ) x.castSucc (Fin.last m))
-  let Δ := Context.add U (Context.image Formula.raise Γ)
-  change Derives Γ (.ex U) at hf
-  apply Derives.exE hf
+  obtain_object [change] U := (rel P (paramsUp ρ) x.castSucc (Fin.last m)).conj (unique P (paramsUp ρ) x.castSucc (Fin.last m)) from hf in Δ : Γ
   have hy1 : Derives Δ (rel P (paramsUp ρ) x.castSucc y.castSucc) := by simpa only [Formula.raise, rel_rename, paramsUp] using under hy U
   have hz1 : Derives Δ (rel P (paramsUp ρ) x.castSucc z.castSucc) := by simpa only [Formula.raise, rel_rename, paramsUp] using under hz U
   have hU : Derives Δ U := .hyp (Or.inl rfl)

@@ -1,6 +1,8 @@
 /- Pinned Algebra/ConservativeExtensions copiesMap/injective/act/factors/
 common_below. Consumer: Word.transport_conservative / mergerSimulation_conservative.
 Reuse the existing exact Value/Graph formulas and native graph constructor. -/
+import PPAC.Migration.ModelRelationSchema
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ConstructionMergerPushout
 
 namespace PPAC.Migration.ConstructionMergerCopiesMap
@@ -90,25 +92,16 @@ theorem value_unique (hf : MapsTo D N f) (hPres : PreservesProducts mul mulN f) 
 theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     (hf : MapsTo D N f) (hPres : PreservesProducts mul mulN f) (hMap : Mapped P f PN) :
     ∃ g, MapsTo L LN g ∧ Graph L projection projectionN f g := by
-  let schema : Project.BinarySchema 3 := { body := value 2 3 4 1 0,freeClosed := value_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
-    bound := Fin.cases projection (Fin.cases projectionN (fun _ => f)),free := fun _ => L }
-  have he c d : schema.denote env c d ↔ Value projection projectionN f c d :=
-    value_semantics hM (env.push c |>.push d) 2 3 4 1 0
-  obtain ⟨g,hg,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := L) (target := LN) (by
+  bind_model_schema schema env he := value [projection, projectionN, f]
+    free_at L in_model M using hM (c d) => Value projection projectionN f c d
+  exact ConstructionValueGraphs.of_typed (D := L) (B := LN) hM schema env he
+    (by
       intro c hc
       obtain ⟨i,x,hi,hx,hic⟩ := representative hA.representatives hA.copies hA.projection_law hc
       obtain ⟨fx,hfx,_⟩ := hf.1.2 x hx
-      obtain ⟨d,_,hid⟩ := projected hM hB.representatives hB.projection_map hi (hf.2 x fx hfx)
-      exact ⟨d,(he c d).mpr ⟨i,x,fx,hic,hfx,hid⟩⟩) (by
-      intro c _ d d' hd hd'
-      exact value_unique hA hB hf hPres hMap ((he c d).mp hd) ((he c d').mp hd')) (by
-      intro c d _ hd
-      obtain ⟨_,_,_,_,_,hid⟩ := (he c d).mp hd
-      exact projected_range hB.projection_map hid)
-  exact ⟨g,(ForcingSupportSize.native_mapsTo hM L LN g).mpr hg,
-    fun c d => (hGraph c d).trans (and_congr_right fun _ => he c d)⟩
+      obtain ⟨d,hd,hid⟩ := projected hM hB.representatives hB.projection_map hi (hf.2 x fx hfx)
+      exact ⟨d,hd,i,x,fx,hic,hfx,hid⟩)
+    (fun _ _ _ _ => value_unique hA hB hf hPres hMap)
 
 theorem map_copy (hM : FirstOrder.Theory.Models M nativeZF)
     (hf : MapsTo D N f) (hPres : PreservesProducts mul mulN f) (hMap : Mapped P f PN)

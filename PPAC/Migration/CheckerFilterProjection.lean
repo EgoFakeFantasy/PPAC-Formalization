@@ -19,11 +19,7 @@ def Edge (graph i j : (V).Domain) := Formula.Realize (V).mem (graph ::: i ::: j 
 
 theorem edge_at {m} (v : Fin m → (V).Domain) (g i j : Fin m) :
     Formula.Realize (V).mem v (GraphSyntax.edge g i j) ↔ Edge (M := M) (v g) (v i) (v j) := by
-  let r : Fin 3 → Fin m := g ::: i ::: j ::: Fin.elim0
-  have eq := GraphSyntax.edge_rename (0 : Fin 3) 1 2 r
-  change _ = GraphSyntax.edge g i j at eq
-  rw [← eq,DefinableMinimaChoice.realize_rename]
-  simp only [r,Edge,map_cons,map_nil]
+  read_tuple Edge ((V).mem, v) [g i j] using GraphSyntax.edge_rename
 
 /-- Every edge of the actual numerical index map preserves the term field. -/
 def Reads (w a A graph wide narrow : (V).Domain) :=

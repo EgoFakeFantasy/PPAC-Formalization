@@ -1,19 +1,12 @@
 import PPAC.Migration.Internal.OriginalTermTraceVariable
-import PPAC.Migration.Internal.TermTransformProgramCorrectness
 import PPAC.Migration.Internal.IndexTermImageCodeFields
-import PPAC.Migration.Internal.SyntaxFreeShiftFiber
 
 /-! 实际恒等／位移项像列表字段对应原变量值；完整内部图和码由原对象存在块对齐。 -/
 namespace PPAC.Migration.Internal.OriginalTermImageFields
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem edge_output_subst {m} {Γ : Context m} (r i j k : Fin m) (he : Derives Γ (.equal j k))
-    (hh : Derives Γ (edge r i j)) : Derives Γ (edge r i k) := by
-  let P := edge r.castSucc i.castSucc (Fin.last m)
-  have h0 : P.instantiate j = edge r i j := by simp only [P, Formula.instantiate, edge_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate k = edge r i k := by simp only [P, Formula.instantiate, edge_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hh))
+object_subst_rule edge_output_subst for edge () [r i j] along j => k using he hh
 
 theorem diagonal_edge {m} {Γ : Context m} (w r a i : Fin m)
     (hm : Derives Γ (SyntaxIndexMapSyntax.indexMap w r a a)) (hd : Derives Γ (SyntaxRenameTermIdentity.diagonal r))
@@ -33,10 +26,8 @@ theorem identity_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c 
     (hI : Derives Γ (SyntaxIdentityMapSyntax.identityCode w a I))
     (hR : Derives Γ (IndexTermImageCodeSyntax.converted true w I R a a c)) (hi : Derives Γ (.mem i a)) :
     Derives Γ ((StructuralListFieldSyntax.field w R i q).iff (SyntaxVariableSyntax.code true w i q)) := by
-  let C := IndexTermImageCodeSyntax.body true w I R a a c
-  let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 C _ hR
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ C
+  with_zf hZ as hZ2 : obtain_objects 2, C := IndexTermImageCodeSyntax.body true w I R a a c in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 C _ hR)
   carry_facts Δ via (SyntaxRenameBinders.under_2 · C) with [hI ⇒ hI2 normalize [Formula.raise, SyntaxIdentityMapSyntax.identityCode_rename] ,
     hR ⇒ hR2 normalize [Formula.raise, IndexTermImageCodeSyntax.converted_rename]]
   have hi2 : Derives Δ (.mem i.castSucc.castSucc a.castSucc.castSucc) := SyntaxRenameBinders.under_2 hi C
@@ -51,10 +42,8 @@ theorem shift_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b B J
     (hJ : Derives Γ (SyntaxFreeShiftSyntax.shiftCode w b B J))
     (hS : Derives Γ (IndexTermImageCodeSyntax.converted false w J S b a B)) (hi : Derives Γ (.mem i b)) :
     Derives Γ ((StructuralListFieldSyntax.field w S i q).iff (FreeWeakenValueSyntax.shifted w i q)) := by
-  let C := IndexTermImageCodeSyntax.body false w J S b a B
-  let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 C _ hS
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ C
+  with_zf hZ as hZ2 : obtain_objects 2, C := IndexTermImageCodeSyntax.body false w J S b a B in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 C _ hS)
   carry_facts Δ via (SyntaxRenameBinders.under_2 · C) with [hJ ⇒ hJ2 normalize [Formula.raise, SyntaxFreeShiftSyntax.shiftCode_rename] ,
     hS ⇒ hS2 normalize [Formula.raise, IndexTermImageCodeSyntax.converted_rename]]
   have hi2 : Derives Δ (.mem i.castSucc.castSucc b.castSucc.castSucc) := SyntaxRenameBinders.under_2 hi C
@@ -62,15 +51,12 @@ theorem shift_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b B J
   have hm := SyntaxFreeShiftCode.at_graph hZ2 _ _ _ _ (Fin.last m).castSucc hJ2 (.conjL hC)
   have hg := SyntaxFreeShiftGraph.to_graph _ _ _ _ hm
   have he := InsertExistence.exists_insert i.castSucc.castSucc i.castSucc.castSucc (ZFContext.arithmetic hZ2).base.pairing (ZFContext.arithmetic hZ2).base.union
-  obtain_object hT : T from he in Ξ : Δ
-  have hZ3 := ZFContext.under hZ2 T
+  with_zf hZ2 as hZ3 : obtain_object hT : T from he in Ξ : Δ
   have hi3 : Derives Ξ (.mem i.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc) := under hi2 T
-  have hS3 : Derives Ξ (raised_coords% (IndexTermImageCodeSyntax.converted false) 3 (w J S b a B)) := of_eq
-    (IndexTermImageCodeSyntax.converted_rename _ _ _ _ _ _ _ Fin.castSucc) (under hS2 T)
+  move_facts (under · T) with [hS2 => hS3 : IndexTermImageCodeSyntax.converted_rename]
   have henc : Derives Ξ (SyntaxMapCodeSyntax.encoded w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc b.castSucc.castSucc.castSucc B.castSucc.castSucc.castSucc J.castSucc.castSucc.castSucc) := of_eq
     (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ Fin.castSucc) (under (.conjL hC) T)
-  have hg3 : Derives Ξ (SyntaxFreeShiftSyntax.graph b.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc) := of_eq
-    (SyntaxFreeShiftSyntax.graph_rename _ _ Fin.castSucc) (under hg T)
+  move_facts (under · T) with [hg => hg3 : SyntaxFreeShiftSyntax.graph_rename]
   have hedge := Derives.impE (.conjR (SyntaxFreeShiftGraph.edge_iff _ _ _ _ hg3)) (.conjI hi3 hT)
   have hf := raised_coords% (IndexTermImageCodeFields.at_edge hZ3 false) 3 (w J S b a B) (Fin.last m).castSucc.castSucc i.castSucc.castSucc.castSucc (Fin.last (m+2)) q.castSucc.castSucc.castSucc hS3 henc hedge
   have hcode := TermQuotationBinderFields.drop_member _ _ _ hi3 hf

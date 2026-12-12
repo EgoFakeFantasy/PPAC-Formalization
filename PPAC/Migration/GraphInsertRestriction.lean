@@ -5,23 +5,13 @@ import PPAC.Migration.RestrictionHistory
 namespace PPAC.Migration.GraphInsertRestriction
 open Source SourceAlgebra SourceLogic PairSyntax GraphSyntax GraphLogic RestrictionSyntax InsertSyntax
 
-theorem entry_subst_code {m} {Γ : Context m} (d q p : Fin m)
-    (he : Derives Γ (.equal q p)) (hq : Derives Γ (entryOn d q)) : Derives Γ (entryOn d p) := by
-  have hi : Derives Γ ((entryOn d.castSucc (Fin.last m)).instantiate q) := by
-    simpa only [Formula.instantiate, entryOn_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hq
-  have hr := Derives.eqSubst (entryOn d.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, entryOn_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hr
+object_subst_rule entry_subst_code for entryOn () [d q] along q => p using he hq
 
-theorem old_restriction {m} {Γ : Context m} (g f d p x y : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (functionOn f d)) (hn : Derives Γ (Formula.mem x d).neg)
+model_theorem old_restriction {m} {Γ : Context m} (g f d p x y : Fin m)
+    ⟪extensionalFunctionGraph⟫ (hn : Derives Γ (Formula.mem x d).neg)
     (hi : Derives Γ (insert g f p)) (hp : Derives Γ (ordered p x y)) : Derives Γ (restrict f g d) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
-  have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc he
-  have hf' : Derives Δ (functionOn f.castSucc d.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using Derives.rename Fin.castSucc hf
+  open_universals 1 in Δ : Γ
+  raise_facts 1 with [he => he' : closed_rename, hf => hf' : functionOn_rename]
   have hn' : Derives Δ (Formula.mem x.castSucc d.castSucc).neg := Derives.rename Fin.castSucc hn
   carry_facts Δ via (Derives.rename Fin.castSucc) with [hi ⇒ hi' normalize [Formula.raise, insert_rename],
     hp ⇒ hp' normalize [Formula.raise, ordered_rename]]

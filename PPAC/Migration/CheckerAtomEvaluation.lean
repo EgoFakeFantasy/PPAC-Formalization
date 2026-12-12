@@ -96,10 +96,7 @@ theorem at_positions {w b free root a c Q B t lim x y i j X Y} (eq : Bool)
     (ix : (V).PairMember I i X t) (jy : (V).PairMember I j Y t) :
     SetTheory.Internal.Satisfies_d I w c a t ↔ (if eq then X = Y else (V).PairMember I X Y B) := by
   obtain ⟨L,u,v,i',j',n,F,k,op,sl,hd',px',py',code,row,ins⟩ := run
-  let e : Fin 5 → (V).Domain := w ::: free ::: b ::: lim ::: L ::: Fin.elim0
-  have same : lim = L := SourceInterpretation.read e (ZFArithmetic.add_unique (SourceInterpretation.zf hM e)
-    0 1 2 3 4 (.hyp ((ConstructibleParameters.omega_at _ e 0).mpr ow)) (.hyp bw)
-    (.hyp ((HenkinIndex.sum_at e 0 1 2 3).mpr sum)) (.hyp ((HenkinIndex.sum_at e 0 1 2 4).mpr sl)))
+  have same : lim = L := HenkinIndex.sum_unique hM ow bw sum sl
   obtain rfl := same
   obtain ⟨rfl,rfl⟩ := fields hM ow eq hd hd'
   obtain rfl := position_unique hM ow px px'

@@ -10,21 +10,20 @@ theorem input_of_renamed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r 
   have hl := SyntaxRenameJudgment.legal w r s a b c d n q hr
   exact .conjI (SyntaxRenameRecursive.source_type hZ w r s a b c d n q hw hr) (.conjI (.conjL hl) (.conjL (.conjR hl)))
 
-theorem output_natural {m} {Γ : Context m} (w r s a b c d n q : Fin m)
-    (hr : Derives Γ (renamed w r s a b c d n q)) : Derives Γ (.mem q w) :=
-  .conjL (FormulaCodeProperties.guards w q c d (SyntaxRenameJudgment.target_type w r s a b c d n q hr))
+formula_proofs Output.output_natural {
+  theorem output_natural {m} {Γ : Context m} (w r s a b c d n q : Fin m)
+      (hr : Derives Γ (renamed w r s a b c d n q)) : Derives Γ (.mem q w) :=
+    .conjL (FormulaCodeProperties.guards w q c d (SyntaxRenameJudgment.target_type w r s a b c d n q hr))
 
-theorem input_natural {m} {Γ : Context m} (w r s a b c d n : Fin m)
-    (hi : Derives Γ (input w r s a b c d n)) : Derives Γ (.mem n w) :=
-  .conjL (FormulaCodeProperties.guards w n a b (.conjL hi))
+  theorem input_natural {m} {Γ : Context m} (w r s a b c d n : Fin m)
+      (hi : Derives Γ (input w r s a b c d n)) : Derives Γ (.mem n w) :=
+    .conjL (FormulaCodeProperties.guards w n a b (.conjL hi))
 
-theorem exists_of_fiber {m} {Γ : Context m} (w r s a b c d n : Fin m)
-    (hf : Derives Γ (fiber w r s a b c d n)) : Derives Γ (existsOutput w r s a b c d n) := by
-  let B := (raised_coords% renamed 1 (w r s a b c d n) (Fin.last m)).conj
-    (raised_coords% uniqueOutput 1 (w r s a b c d n) (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hf
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ho := intro_exists _ _ _ _ _ _ _ _ (Fin.last m) (.conjL hB)
-  exact of_eq (existsOutput_rename w r s a b c d n Fin.castSucc).symm ho
+  theorem exists_of_fiber {m} {Γ : Context m} (w r s a b c d n : Fin m)
+      (hf : Derives Γ (fiber w r s a b c d n)) : Derives Γ (existsOutput w r s a b c d n) := by
+    obtain_object hB : B := (raised_coords% renamed 1 (w r s a b c d n) (Fin.last m)).conj
+      (raised_coords% uniqueOutput 1 (w r s a b c d n) (Fin.last m)) from hf in Δ : Γ
+    have ho := intro_exists _ _ _ _ _ _ _ _ (Fin.last m) (.conjL hB)
+    exact of_eq (existsOutput_rename w r s a b c d n Fin.castSucc).symm ho
+}
 end PPAC.Migration.Internal.SyntaxRenameOutput

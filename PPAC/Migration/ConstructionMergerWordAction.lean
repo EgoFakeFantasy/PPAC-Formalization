@@ -1,3 +1,4 @@
+import PPAC.Migration.DefinableBinaryOperation
 /- Pinned MergerWords.Word.act:105 / act_one:109 / act_mul:112 /
 act_injective:179. Reuse the actual internal Raw carrier and constructors.
 Raw.Cons appends the final internal letter, exactly source snoc; no reversal.
@@ -6,7 +7,7 @@ Consumer: the original Word.product fold and product_left_cancel. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerAction
 import PPAC.Migration.ConstructionProbeHomEvaluation
-import PPAC.Migration.ConstructionProbeEvaluationLaws
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionMergerWordAction
 ppac_model M in_universe u
@@ -50,10 +51,9 @@ model_theorem act_total (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨out,hOut⟩ := ConstructionProbeRaw.exists_cons hM hw hsm (ConstructionProbeRaw.cons_raw hCons).1
     exact ⟨out,hmD,Or.inr ⟨s,t,sm,hCons,hProd,hOut⟩⟩
 
-theorem act_unique (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem act_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A e K q m out out' : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
+    ⟪omegaAndEmptySet⟫
     (hm : LeftCancelMonoid D mul e) (hA : MapsTo K L A)
     (h : Act w D L zero mul A q m out) (h' : Act w D L zero mul A q m out') : out = out' := by
   rcases h.2 with ⟨x,xm,hOld,hProd,hOut⟩ | ⟨s,t,sm,hCons,hProd,hOut⟩ <;>
@@ -82,10 +82,9 @@ model_theorem act_one (hM : FirstOrder.Theory.Models M nativeZF)
       exact hs
     exact Or.inr ⟨s,t,s,hCons,hFree.1 s hs,hCons⟩
 
-theorem act_mul (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem act_mul (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A e q x y xy u out : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
+    ⟪omegaAndEmptySet⟫
     (hm : LeftCancelMonoid D mul e) (hFree : RightFreeAction mul e L A)
     (hxy : Product mul x y xy) (h : Act w D L zero mul A q x u)
     (h' : Act w D L zero mul A u y out) : Act w D L zero mul A q xy out := by
@@ -100,10 +99,9 @@ theorem act_mul (hM : FirstOrder.Theory.Models M nativeZF)
   · obtain ⟨rfl,rfl⟩ := ConstructionProbeRaw.cons_injective hM hw hMid hMid'
     exact Or.inr ⟨s,t,sy,hCons,hFree.2.1 s x y xy sx sy hxy hProd hProd',hOut⟩
 
-theorem factor_injective (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem factor_injective (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A e q x y out : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
+    ⟪omegaAndEmptySet⟫
     (hm : LeftCancelMonoid D mul e) (hFree : RightFreeAction mul e L A)
     (h : Act w D L zero mul A q x out) (h' : Act w D L zero mul A q y out) : x = y := by
   rcases h.2 with ⟨a,ax,hOld,hProd,hOut⟩ | ⟨s,t,sx,hCons,hProd,hOut⟩ <;>
@@ -148,38 +146,13 @@ model_theorem exists_word_action (hM : FirstOrder.Theory.Models M nativeZF)
     ∃ I T, Representatives W D I ∧ MapsTo I W T ∧ ActionTable w D L zero mul A T ∧
       RightFreeAction mul e W T := by
   obtain ⟨I,hI⟩ := exists_representatives hM W D
-  let schema : Project.BinarySchema 6 := { body := actPair 2 3 4 5 6 7 1 0, freeClosed := actPair_freeClosed _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 6 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases L (Fin.cases zero (Fin.cases mul (fun _ => A))))), free := fun _ => w }
-  have he : ∀ p out, schema.denote env p out ↔ ∃ q m, PureKuratowski.Code M p q m ∧ Act w D L zero mul A q m out :=
-    fun p out => actPair_semantics hM ((env.push p).push out) 2 3 4 5 6 7 1 0
-  obtain ⟨T,hT,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := I) (target := W) (by
-      intro p hpI
-      obtain ⟨q,m,hq,hmD,hcode⟩ := (hI p).mp hpI
-      obtain ⟨out,hAct⟩ := act_total hM hw hz hzw hm hK hA ((hW q).mp hq) hmD
-      exact ⟨out,(he p out).mpr ⟨q,m,hcode,hAct⟩⟩) (by
-      intro p _ out out' ho ho'
-      obtain ⟨q,m,hcode,ha⟩ := (he p out).mp ho
-      obtain ⟨q',m',hcode',ha'⟩ := (he p out').mp ho'
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-      exact act_unique hM hw hz hm hA ha ha') (by
-      intro p out _ ho
-      obtain ⟨q,m,_,ha⟩ := (he p out).mp ho
-      exact (hW out).mpr (act_raw hM hz hzw ha).2)
-  have hTable : ActionTable w D L zero mul A T := by
-    intro q m out
-    constructor
-    · rintro ⟨p,hcode,hpo⟩
-      obtain ⟨_,hval⟩ := (hgraph p out).mp hpo
-      obtain ⟨q',m',hcode',ha⟩ := (he p out).mp hval
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-      exact ha
-    · intro ha
-      obtain ⟨p,hcode⟩ := KuratowskiZF.exists_code hM q m
-      exact ⟨p,hcode,(hgraph p out).mpr ⟨(hI p).mpr ⟨q,m,(hW q).mpr (act_raw hM hz hzw ha).1,ha.1,hcode⟩,
-        (he p out).mpr ⟨q,m,hcode,ha⟩⟩⟩
-  refine ⟨I,T,hI,(ForcingSupportSize.native_mapsTo hM I W T).mpr hT,hTable,?_,?_,?_⟩
+  bind_model_schema schema env he := actPair [w, D, L, zero, mul, A]
+    free_at w in_model M using hM (p out) => ∃ q m, PureKuratowski.Code M p q m ∧ Act w D L zero mul A q m out
+  obtain ⟨T,hT,hTable⟩ := DefinableOperation.binary_graph hM schema env he hI
+    (fun q _ hq => act_total hM hw hz hzw hm hK hA ((hW q).mp hq))
+    (fun _ _ _ _ => act_unique hM hw hz hm hA)
+    (fun q _ out ha => ⟨(hW q).mpr (act_raw hM hz hzw ha).1,ha.1,(hW out).mpr (act_raw hM hz hzw ha).2⟩)
+  refine ⟨I,T,hI,hT,hTable,?_,?_,?_⟩
   · exact fun q hq => (hTable q e q).mpr (act_one hM hw hz hzw hm hFree ((hW q).mp hq))
   · exact fun q x y xy u out hxy hxu hyout => (hTable q xy out).mpr
       (act_mul hM hw hz hm hFree hxy ((hTable q x u).mp hxu) ((hTable u y out).mp hyout))

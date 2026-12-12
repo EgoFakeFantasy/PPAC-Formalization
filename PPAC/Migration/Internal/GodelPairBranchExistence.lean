@@ -10,17 +10,13 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem lower_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) : Derives Γ (existsLower w a b) := by
   have hq := mul_exists hZ w b b hw hb hb
-  obtain_object [change] Q := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc b.castSucc b.castSucc (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object [change] Q := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc b.castSucc b.castSucc (Fin.last m))
     from hq in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ Q
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Q
   have hQ : Derives Ξ Q := .hyp (Or.inl rfl)
   have hp := add_exists hZ1 w.castSucc (Fin.last m) a.castSucc hw1 (.conjL hQ) (under ha Q)
-  let P := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (sum w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc (Fin.last (m+1)))
-  let Δ := Context.add P (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex P) at hp
-  apply Derives.exE (p := P) hp
+  obtain_object [change] P := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (sum w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc (Fin.last (m+1))) from hp in Δ : Ξ
   have hQ2 : Derives Δ Q.raise := under hQ P
   have hSquare : Derives Δ (product w.castSucc.castSucc b.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc) := by
     simpa only [Q, Formula.raise, Formula.rename, product_rename] using Derives.conjR hQ2
@@ -31,26 +27,18 @@ theorem lower_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : 
 theorem upper_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) : Derives Γ (existsUpper w a b) := by
   have hq := mul_exists hZ w a a hw ha ha
-  obtain_object [change] Q := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc a.castSucc (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object [change] Q := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc a.castSucc (Fin.last m))
     from hq in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ Q
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Q
   have hQ : Derives Ξ Q := .hyp (Or.inl rfl)
   have ht := add_exists hZ1 w.castSucc (Fin.last m) a.castSucc hw1 (.conjL hQ) (under ha Q)
-  let T := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (sum w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc (Fin.last (m+1)))
-  let Ψ := Context.add T (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex T) at ht
-  apply Derives.exE (p := T) ht
-  have hZ2 : ZFContext.Evidence Ψ := ZFContext.under hZ1 T
+  with_zf hZ1 as hZ2 : obtain_object [change] T := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (sum w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc (Fin.last (m+1))) from ht in Ψ : Ξ
   have hw2 : Derives Ψ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 T
   have hT : Derives Ψ T := .hyp (Or.inl rfl)
   have hp := add_exists hZ2 w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc hw2 (.conjL hT) (under (under hb Q) T)
-  let P := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
-    (sum w.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc b.castSucc.castSucc.castSucc (Fin.last (m+2)))
-  let Δ := Context.add P (Context.image Formula.raise Ψ)
-  change Derives Ψ (.ex P) at hp
-  apply Derives.exE (p := P) hp
+  obtain_object [change] P := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
+    (sum w.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc b.castSucc.castSucc.castSucc (Fin.last (m+2))) from hp in Δ : Ψ
   have hQ3 : Derives Δ Q.raise.raise := under (under hQ T) P
   have hT3 : Derives Δ T.raise := under hT P
   have hSquare : Derives Δ (product w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc) := by

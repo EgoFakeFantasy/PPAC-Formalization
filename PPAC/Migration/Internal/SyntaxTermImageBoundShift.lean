@@ -33,8 +33,7 @@ theorem exists_shift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a 
   have hcd := SyntaxTermImageSyntax.target_contexts w r s a b c d hi
   obtain_object R from (SyntaxFreeShiftGraph.exists_map hZ w c C hw (.conjL hcd) hC) in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw R)
-  obtain_object hS : S from (SyntaxIdentityGraph.exists_map (ZFContext.under hZ R) w.castSucc d.castSucc (under (.conjR hcd) R)) in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ R) S
+  with_zf (ZFContext.under hZ R) as hZ2 : obtain_object hS : S from (SyntaxIdentityGraph.exists_map (ZFContext.under hZ R) w.castSucc d.castSucc (under (.conjR hcd) R)) in Δ : Ξ
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 S)
   have hi2 : Derives Δ (raised_coords% SyntaxTermImageSyntax.maps 2 (w r s a b c d)) := of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.maps_rename]) (under (under hi R) S)
   have hR : Derives Ξ R := .hyp (Or.inl rfl)

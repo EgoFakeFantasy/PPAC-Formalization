@@ -12,9 +12,8 @@ open SyntaxRenameQuerySyntax (of_eq)
 def mapped {m} (w mode depth parameter k c d n q : Fin m) : Formula m :=
   (SyntaxMixedImageCodeSyntax.termList w k c d q).conj (fields w mode depth parameter k n q)
 
-theorem run_from_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4) (w mode depth parameter a b c d n k q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral modeIndex mode))
+model_theorem run_from_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4) (w mode depth parameter a b c d n k q : Fin m)
+    ⟪smallModeNumeral⟫
     (hd : Derives Γ (Formula.mem depth w))
     (hparam : Derives Γ (Formula.mem parameter w))
     (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
@@ -23,8 +22,7 @@ theorem run_from_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIn
     (hQ : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k c d q))
     (hF : Derives Γ (fields w mode depth parameter k n q))
     : Derives Γ (OriginalTransformRowSyntax.run 2 w mode depth parameter n q) := by
-  obtain_object hV : V from hf in Δ : Γ
-  have hZ1 := ZFContext.under hZ V
+  with_zf hZ as hZ1 : obtain_object hV : V from hf in Δ : Γ
   move_facts (under · V) with [hw => hw1, hm => hm1 : SyntaxNumeralSyntax.numeral_rename]
   have hd1 : Derives Δ (Formula.mem depth.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (under hd V)
   have hparam1 : Derives Δ (Formula.mem parameter.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (under hparam V)
@@ -36,13 +34,11 @@ theorem run_from_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIn
   have ho := OriginalRunValueSubstitution.run_output 2 w.castSucc mode.castSucc depth.castSucc parameter.castSucc n.castSucc (Fin.last m) q.castSucc (eq_symm he) (.conjL hV)
   exact of_eq (OriginalTransformRowSyntax.run_rename 2 w mode depth parameter n q Fin.castSucc).symm ho
 
-theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4) (w mode depth parameter a b c d n k q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral modeIndex mode))
+model_theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4) (w mode depth parameter a b c d n k q : Fin m)
+    ⟪smallModeNumeral⟫
     (hd : Derives Γ (Formula.mem depth w))
     (hparam : Derives Γ (Formula.mem parameter w))
-    (hc : Derives Γ (SyntaxTermSyntax.contexts w c d))
-    (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
+    ⟪typedArgumentPromise⟫
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k a b n))
     : Derives Γ ((OriginalTransformRowSyntax.run 2 w mode depth parameter n q).iff (mapped w mode depth parameter k c d n q)) := by
   have hf := SmallModeArgumentValueInduction.actual_fiber hZ modeIndex hSmall w mode depth parameter a b c d n k hw hm hd hparam hc hpr hL

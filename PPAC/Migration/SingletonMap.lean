@@ -13,11 +13,7 @@ source_relation existsMap {m k} (x y : Fin m) via r := ⟪∃ x1 x2 x3, witness(
 theorem intro_map {m} {Γ : Context m} (d f p x y : Fin m)
     (hw : Derives Γ (witness f d p x y)) : Derives Γ (existsMap x y) := by
   unfold existsMap
-  apply Derives.exI d
-  apply Derives.exI f
-  apply Derives.exI p
-  simpa only [Formula.instantiate, Formula.rename, witness_rename, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hw
+  supply_objects [d, f, p] by_matrix [Formula.rename, witness_rename, Formula.liftRen] using hw
 
 theorem exists_map {m} {Γ : Context m} (x y : Fin m)
     (hpair : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
@@ -41,8 +37,7 @@ theorem exists_map {m} {Γ : Context m} (x y : Fin m)
         carry_facts Γf via (under · F) with [hpD ⇒ hpF normalize [Formula.raise, ordered_rename],
           hdD ⇒ hdF normalize [Formula.raise, D, pair_rename]]
         have hfF : Derives Γf F := .hyp (Or.inl rfl)
-        have hextF : Derives Γf (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-          simpa only [Formula.raise, closed_rename] using under hextD F
+        move_facts (under · F) with [hextD => hextF : closed_rename]
         have hfunc := SingletonGraphLogic.function_on_singleton (Fin.last (m+2)) (Fin.last m).castSucc.castSucc
           (Fin.last (m+1)).castSucc x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc hextF hfF hpF hdF
         exact intro_map (Fin.last (m+1)).castSucc (Fin.last (m+2)) (Fin.last m).castSucc.castSucc

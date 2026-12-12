@@ -1,7 +1,5 @@
 import PPAC.Migration.InternalQuotientTruth
 import PPAC.Migration.ForcingSeparationTrace
-import PPAC.Migration.InternalConsistency
-import PPAC.Migration.ProjectCompilerQuotation
 import PPAC.Migration.Internal.OriginalQuotationNodeFields
 
 namespace PPAC.Migration.CheckerModel

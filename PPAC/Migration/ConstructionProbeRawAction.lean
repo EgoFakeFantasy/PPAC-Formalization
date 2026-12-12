@@ -80,11 +80,14 @@ model_theorem oldAct_total (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨r,hr⟩ := exists_cons hM hw hv (cons_raw hst).1
     exact ⟨r,hb,Or.inr ⟨s,t,v,hst,hsv,hr⟩⟩
 
-theorem oldAct_unique (hM : FirstOrder.Theory.Models M nativeZF)
+model_hypotheses mappedProbeMonoid :=
+  (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
+  (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
+  (hm : LeftCancelMonoid D mul e)
+
+model_theorem oldAct_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A e I b q r r' : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hm : LeftCancelMonoid D mul e) (hA : MapsTo I S A)
+    ⟪mappedProbeMonoid⟫ (hA : MapsTo I S A)
     (hr : OldAct w D S zero mul A b q r) (hr' : OldAct w D S zero mul A b q r') : r = r' := by
   rcases hr with ⟨hb,⟨x,y,hq,hxy,hyr⟩ | ⟨s,t,v,hq,hsv,hvr⟩⟩
   · obtain ⟨_,y',hxy',hyr'⟩ := (oldAct_old_iff hz hq).mp hr'
@@ -109,11 +112,9 @@ model_theorem oldAct_one (hM : FirstOrder.Theory.Models M nativeZF)
   · exact Or.inl ⟨x,x,hx,((hm.1.2 x hx.1 x).1).mpr rfl,hx⟩
   · exact Or.inr ⟨s,t,s,hs,ha.1 s (cons_letter hs),hs⟩
 
-theorem oldAct_mul (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem oldAct_mul (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A e b a ba q r v : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hm : LeftCancelMonoid D mul e) (ha : ActionLaws mul e S A)
+    ⟪mappedProbeMonoid⟫ (ha : ActionLaws mul e S A)
     (hba : Product mul b a ba) (har : OldAct w D S zero mul A a q r)
     (hbv : OldAct w D S zero mul A b r v) : OldAct w D S zero mul A ba q v := by
   have hb := hbv.1
@@ -125,11 +126,9 @@ theorem oldAct_mul (hM : FirstOrder.Theory.Models M nativeZF)
   · obtain ⟨_,z',hbzz',hz'v⟩ := (oldAct_cons_iff hM hw hz hzrt).mp hbv
     exact Or.inr ⟨s,t,z',hs,ha.2.1 b a ba s z z' hba hasz hbzz',hz'v⟩
 
-theorem oldAct_injective (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem oldAct_injective (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A e b q r v : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hm : LeftCancelMonoid D mul e) (ha : ActionLaws mul e S A)
+    ⟪mappedProbeMonoid⟫ (ha : ActionLaws mul e S A)
     (hq : OldAct w D S zero mul A b q v) (hr : OldAct w D S zero mul A b r v) : q = r := by
   have hb := hq.1
   rcases hq.2 with ⟨x,y,hx,hbxy,hy⟩ | ⟨s,t,z,hs,hbsz,hzv⟩

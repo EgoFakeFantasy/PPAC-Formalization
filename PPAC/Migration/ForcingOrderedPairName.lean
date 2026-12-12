@@ -1,18 +1,13 @@
 /- Fixed OrbitNames.Name.opair and Name.smul_opair, consumed by
 TailGraphs.productEntry and BinaryRelation.graph, then AssignedGraphs.assignmentGraph.
 Compose the existing literal PairName, HS closure and condition-map recursion. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingProductHSPair
 
 namespace PPAC.Migration.ForcingOrderedPairName
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingPairName (PairName)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def orderedPairName {n : Nat} (t sigma tau output : Fin n) : Formula n :=
   .ex (.ex ((ForcingPairName.pairName t.castSucc.castSucc sigma.castSucc.castSucc
@@ -25,10 +20,9 @@ def orderedPairName {n : Nat} (t sigma tau output : Fin n) : Formula n :=
 def OrderedPairName (t sigma tau output : M.Carrier .set) : Prop :=
   ∃ a b, PairName t sigma sigma a ∧ PairName t sigma tau b ∧ PairName t a b output
 
-theorem orderedPairName_semantics {n : Nat} (v : Fin n → M.Carrier .set)
-    (t sigma tau output : Fin n) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v
-      (orderedPairName t sigma tau output) ↔ OrderedPairName (v t) (v sigma) (v tau) (v output) := by
+source_readback orderedPairName_semantics {n : Nat} (v : Fin n → M.Carrier .set)
+    (t sigma tau output : Fin n)
+    orderedPairName as_relation OrderedPairName in_model M at_env v on [t, sigma, tau, output] := by
   simp only [orderedPairName,OrderedPairName,Formula.Realize,
     ForcingPairName.pairName_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
@@ -64,8 +58,7 @@ theorem orderedPair_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 →
     (ForcingProductHSPair.pair_hs hM v hp hG hF ht hs hs ha)
     (ForcingProductHSPair.pair_hs hM v hp hG hF ht hs hu hb) hn
 
-theorem map_orderedPairName (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {f : Formula (n+2)} {params : Fin n → M.Carrier .set}
+model_theorem map_orderedPairName ⟪binaryMapModelAssignment⟫
     (hf : ForcingMapConditions.IsFunction f params)
     {t sigma tau name q x y output : M.Carrier .set} (h : OrderedPairName t sigma tau name)
     (ht : ForcingMapConditions.MapRel f params t q)

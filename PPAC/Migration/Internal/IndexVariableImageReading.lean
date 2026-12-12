@@ -25,9 +25,7 @@ theorem mapped_from_reads {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isB
     have hE : Derives Δ E := .hyp (Or.inl rfl)
     have hDomain := GraphProperties.domain_of_edge f.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (ZFContext.arithmetic hZ2).base.extensionality (SyntaxTermImageSyntax.image_function _ _ _ _ _ hf2) hE
     have hx := GraphProperties.output_exists r.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (.conjL (.conjR (.conjR hi2))) hDomain
-    let J := edge r.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2))
-    let Ξ := Context.add J (Context.image Formula.raise Δ)
-    apply Derives.exE hx
+    obtain_object J := edge r.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2)) from hx in Ξ : Δ
     move_facts (under · J) with [hr2 => hr3 : reads_rename, hf2 => hf3 : SyntaxTermImageSyntax.imageMap_rename]
     have hE3 : Derives Ξ (edge f.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc) := of_eq (by simp only [E, Formula.raise, edge_rename]) (under hE J)
     have hJ : Derives Ξ J := .hyp (Or.inl rfl)
@@ -38,9 +36,7 @@ theorem mapped_from_reads {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isB
     exact of_eq (by simp only [Formula.raise, Formula.rename, SyntaxVariableImageSyntax.value_rename]) (.conjI (under hDomain J) hValue)
   · assume_object B : (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj (raised_coords% (SyntaxVariableImageSyntax.value isBound) 2 (w r c d) (Fin.last m).castSucc (Fin.last (m+1)))
       in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ)) with_fact hB
-    let V := raised_coords% (SyntaxVariableImageSyntax.body isBound) 2 (w r c d) (Fin.last m).castSucc (Fin.last (m+1))
-    let Ξ := Context.add V (Context.image Formula.raise Δ)
-    apply Derives.exE (.conjR hB)
+    obtain_object V := raised_coords% (SyntaxVariableImageSyntax.body isBound) 2 (w r c d) (Fin.last m).castSucc (Fin.last (m+1)) from (.conjR hB) in Ξ : Δ
     have hr3 : Derives Ξ (reads isBound w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, reads_rename]) (under (SyntaxRenameBinders.under_2 hr B) V)
     have hV : Derives Ξ V := .hyp (Or.inl rfl)
     have hp := Derives.impE (at_indices isBound w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2)) (Fin.last (m+1)).castSucc hr3) (.conjL hV)

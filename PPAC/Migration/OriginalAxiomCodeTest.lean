@@ -122,9 +122,8 @@ theorem intro_row {m} {Γ : Context m} (target : Bool) (w row c f : Fin m)
 theorem row_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (target : Bool) (w row c f : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (SyntaxNodeSyntax.constructor 2 0 w (SetLanguage.args2 c f) row)) :
     Derives Γ ((rowTest target w row).iff (table target w c f)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := rowTest target w row
+  apply Derives.conjImpI
+  · let E := rowTest target w row
     let B := rowBody target w row
     let Δ := Context.add B (raisedContext 2 (Context.add E Γ))
     have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
@@ -140,31 +139,23 @@ theorem row_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (target : Bool)
       (SetLanguage.args2 (slot 2 0) (slot 2 1)) (SetLanguage.args2 (old 2 c) (old 2 f)) 1 hw2 (.conjL hB) hr2
     exact of_eq (table_rename target w c f (old 2)).symm
       (table_inputs target (old 2 w) (slot 2 0) (slot 2 1) (old 2 c) (old 2 f) e0 e1 (.conjR hB))
-  · apply Derives.impI
-    exact intro_row target w row c f (add hr _) (.hyp (Or.inl rfl))
+  · exact intro_row target w row c f (add hr _) (.hyp (Or.inl rfl))
 
 theorem row_omega_subst {m} {Γ : Context m} (target : Bool) (w v row : Fin m)
     (he : Derives Γ (.equal w v)) (hr : Derives Γ (rowTest target w row)) : Derives Γ (rowTest target v row) := by
-  let P := rowTest target (Fin.last m) row.castSucc
-  have h0 : P.instantiate w = rowTest target w row := by simp only [P, Formula.instantiate, rowTest_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate v = rowTest target v row := by simp only [P, Formula.instantiate, rowTest_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hr))
+  subst_object he in hr at_matrix (rowTest target (Fin.last m) row.castSucc) via [rowTest_rename]
 
 theorem test_iff_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (target : Bool) (w row : Fin m)
     (hw : Derives Γ (omega w)) : Derives Γ ((AxiomTestSyntax.holds (test target) row).iff (rowTest target w row)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := AxiomTestSyntax.holds (test target) row
-    let B := (omega (Fin.last m)).conj (rowTest target (Fin.last m) row.castSucc)
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
+  apply Derives.conjImpI
+  · let E := AxiomTestSyntax.holds (test target) row
     have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    apply Derives.exE (p := B) (of_eq (test_at target row) hE)
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
+    obtain_objects 1, B := (omega (Fin.last m)).conj (rowTest target (Fin.last m) row.castSucc) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (of_eq (test_at target row) hE)) recording hB
     have hw1 := of_eq (omega_rename w Fin.castSucc) (under (add hw E) B)
     have he := OmegaAlgebra.unique (Fin.last m) w.castSucc (ZFContext.arithmetic (ZFContext.under (ZFContext.add hZ E) B)).base.extensionality (.conjL hB) hw1
     exact of_eq (by simp only [Formula.raise, rowTest_rename]) (row_omega_subst target (Fin.last m) w.castSucc row.castSucc he (.conjR hB))
-  · apply Derives.impI
-    apply of_eq (test_at target row).symm
+  · apply of_eq (test_at target row).symm
     apply Derives.exI w
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, omega_rename, rowTest_rename,
       Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI (add hw _) (.hyp (Or.inl rfl)))
@@ -174,8 +165,7 @@ source_relation closedCode {m l} (w f : Fin m) via r :=
 
 theorem schemaBranch_typed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (collection : Bool) (w c f : Fin m)
     (hw : Derives Γ (omega w)) (h : Derives Γ (schemaBranch collection w c f)) : Derives Γ (closedCode w f) := by
-  obtain_objects 8, hB : B := schemaBody collection w c f from h in Δ : Γ
-  have hZ8 := HornBinderRules.zf_body 8 hZ B
+  with_zf hZ as hZ8 : obtain_objects 8, hB : B := schemaBody collection w c f from h in Δ : Γ
   have hw8 := of_eq (omega_rename w (old 8)) (HornBinderRules.under_body 8 hw B)
   have ht := SchemaShellTyping.result_type hZ8 collection (old 8 w) (slot 8 0) (slot 8 2) (slot 8 1) (old 8 f)
     (fun i => slot 8 (Fin.natAdd 3 i).castSucc) hw8 (.conjL hB) (.conjL (.conjR hB))

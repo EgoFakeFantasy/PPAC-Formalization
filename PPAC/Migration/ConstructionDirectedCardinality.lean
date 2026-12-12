@@ -60,22 +60,17 @@ def Bound (hM : FirstOrder.Theory.Models M nativeZF) (J Domains L : M.Carrier .s
     (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu →
     Small J mu → StageSmall J Domains mu → Small L mu
 
-theorem carrier_bound (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem carrier_bound (hM : FirstOrder.Theory.Models M nativeZF)
     (hChoice : Choice (M := M)) {w mu J Domains C : M.Carrier .set}
-    (hFn : FunctionOn J Domains) (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hJ : Small J mu) (hSmall : StageSmall J Domains mu) (hC : Representatives J Domains C) : Small C mu := by
+    (hFn : FunctionOn J Domains) ⟪wordCardinalBound [hD => hJ, D => J]⟫ (hSmall : StageSmall J Domains mu) (hC : Representatives J Domains C) : Small C mu := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let I := KuratowskiZF.interpretation hM
   obtain ⟨T,hT⟩ := ForcingMapConditions.coordinate_bound hM Domains
   have hMapsT : MapsTo J T Domains := ⟨hFn,fun x y hxy => (hT x y hxy).2⟩
   have hDomNative := (ForcingSupportSize.native_mapsTo hM J T Domains).mp hMapsT
-  obtain ⟨A,hA⟩ := ZF.exists_range_of_setFunction hZF I hDomNative.1 hDomNative.2.1
-  have hMapsA : MapsTo J A Domains := ⟨hFn,fun x y hxy => (hA y).mpr ⟨x,hxy⟩⟩
-  have hASmall := ConstructionProbeCardinality.indexed_quotient_bound hM hmu.1.1 hJ hMapsA (by
-    intro D hDA
-    obtain ⟨i,hiD⟩ := (hA D).mp hDA
-    exact ⟨i,ForcingConditionGraphs.function_input hFn hiD,hiD⟩)
+  obtain ⟨A,hA,hToA,hOnto,_⟩ := SetFunctionRange.exists_factor hZF hDomNative
+  have hASmall := ConstructionProbeCardinality.indexed_quotient_bound hM hmu.1.1 hJ
+    ((ForcingSupportSize.native_mapsTo hM J A Domains).mpr hToA) hOnto
   obtain ⟨U,hU⟩ := KP.exists_union (ZF.modelsKP hZF) A
   obtain ⟨Square,hSquare⟩ := ZF.exists_cartesianProduct hZF I mu mu
   obtain ⟨fU,hfU⟩ := ExistingSmallUnion.union_bound_l I (models_zfc hM hChoice)

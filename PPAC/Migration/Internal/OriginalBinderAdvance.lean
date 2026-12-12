@@ -18,12 +18,11 @@ source_theorem forward_at_depth {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   obtain_object hB : B from (OriginalBinderStepSyntax.successor_exists w a hw (.conjL (.conjL hInput))) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hLists => hLists1 : SyntaxMixedImageCodeSyntax.termLists_rename]
   have hPair := SyntaxCodedMixedBinderExistence.exists_pair (ZFContext.under hZ B) w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc a.castSucc c.castSucc (Fin.last m) (Fin.last m) hw1 (.conjI hLists1 (.conjI (.conjR hB) (.conjR hB)))
-  obtain_objects 2, C := SyntaxCodedMixedBinderSyntax.lifted (old 2 w.castSucc) (old 2 R.castSucc) (old 2 S.castSucc) (old 2 a.castSucc) (old 2 b.castSucc) (old 2 a.castSucc) (old 2 c.castSucc) (old 2 (Fin.last m)) (old 2 (Fin.last m)) (slot 2 0) (slot 2 1)
+  with_zf (ZFContext.under hZ B) as hZ2 : obtain_objects 2, C := SyntaxCodedMixedBinderSyntax.lifted (old 2 w.castSucc) (old 2 R.castSucc) (old 2 S.castSucc) (old 2 a.castSucc) (old 2 b.castSucc) (old 2 a.castSucc) (old 2 c.castSucc) (old 2 (Fin.last m)) (old 2 (Fin.last m)) (slot 2 0) (slot 2 1)
     from hPair in Ξ : Δ
   let ρ : Fin m → Fin ((m+1)+2) := fun i => old 2 i.castSucc
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Ξ (p.rename ρ) :=
     of_eq (by simp only [Formula.raise, rename_comp]; rfl) (HornBinderRules.under_body 2 (under hp B) C)
-  have hZ2 : ZFContext.Evidence Ξ := HornBinderRules.zf_body 2 (ZFContext.under hZ B) C
   move_facts lift with [hw => hw2, hi => hi2 : OriginalUniformInductionSyntax.allFramesIH_rename,
     hf => hf2 : OriginalOperationFrameSyntax.frame_rename, hn => hn2,
     hc => hc2 : SyntaxLogicalSyntax.singleCode_rename, hg => hg2 : FormulaTransformRecursionSyntax.graph_rename,
@@ -44,11 +43,10 @@ source_theorem to_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three 
   have hw1 : Derives Ξ (omega (old 4 w)) := of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw C)
   have hf1 : Derives Ξ (mapped_coords% (OriginalOperationFrameSyntax.frame three) [old 4] (w mode depth P a b c I J R S)) := of_eq (OriginalOperationFrameSyntax.frame_rename three w mode depth P a b c I J R S (old 4)) (HornBinderRules.under_body 4 hf C)
   have hmeta := mapped_coords% (OriginalOperationFrameSyntax.metadata three) [old 4] (w mode depth P a b c I J R S) hf1
-  obtain_object hB : B from (OriginalBinderStepSyntax.successor_exists (old 4 w) (old 4 depth) hw1 (.conjL hmeta)) in Δ : Ξ
+  with_zf (HornBinderRules.zf_body 4 hZ C) as hZ2 : obtain_object hB : B from (OriginalBinderStepSyntax.successor_exists (old 4 w) (old 4 depth) hw1 (.conjL hmeta)) in Δ : Ξ
   let ρ : Fin m → Fin ((m+4)+1) := fun i => (old 4 i).castSucc
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ (p.rename ρ) :=
     of_eq (by simp only [Formula.raise, rename_comp]; rfl) (under (HornBinderRules.under_body 4 hp C) B)
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (HornBinderRules.zf_body 4 hZ C) B
   move_facts lift with [hw => hw2, hi => hi2 : OriginalUniformInductionSyntax.allFramesIH_rename,
     hf => hf2 : OriginalOperationFrameSyntax.frame_rename, hn => hn2,
     hc => hc2 : SyntaxLogicalSyntax.singleCode_rename, hg => hg2 : FormulaTransformRecursionSyntax.graph_rename]

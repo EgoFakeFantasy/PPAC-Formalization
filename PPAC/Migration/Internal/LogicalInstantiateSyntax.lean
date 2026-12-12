@@ -23,8 +23,9 @@ def leftTransform6 : Expr 6 := (ObjectLogicalAxiom.rule25.queries[3]).2
 
 def rightTransform6 : Expr 6 := (ObjectLogicalAxiom.rule25.queries[4]).2
 
-def bundle4 {m} (w : Fin m) (env : Fin 4 → Fin m) : Formula m :=
+source_relation bundle4 {m l} (w : Fin m) (env : Fin 4 → Fin m) via ρ :=
   (PureSyntaxExprQuery.query formula4 w env).conj ((PureSyntaxExprQuery.query term4 w env).conj (OriginalTransformExprQuery.query transform4 w env))
+  naturality_by simp only [bundle4, Formula.rename, PureSyntaxExprQuery.query_rename, OriginalTransformExprQuery.query_rename]
 
 source_relation atBound4 {m l} (w z A : Fin m) (env : Fin 4 → Fin m) via ρ :=
   ⟪FormulaCodeSyntax.formulaCode(w, env @ 1, A, env @ 0) ∧ SyntaxTermSyntax.term(w, z, env @ 0, env @ 2)
@@ -32,9 +33,6 @@ source_relation atBound4 {m l} (w z A : Fin m) (env : Fin 4 → Fin m) via ρ :=
 
 source_relation specification4 {m l} (w z : Fin m) (env : Fin 4 → Fin m) via ρ :=
   ⟪∃ x, successor(x, z) ∧ atBound4(w, z, x, env)⟫
-
-derive_rename bundle4 {m l} (w : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [bundle4, Formula.rename, PureSyntaxExprQuery.query_rename, OriginalTransformExprQuery.query_rename]
 
 theorem intro_specification4 {m} {Γ : Context m} (w z A : Fin m) (env : Fin 4 → Fin m)
     (hA : Derives Γ (successor A z)) (hs : Derives Γ (atBound4 w z A env)) : Derives Γ (specification4 w z env) := by

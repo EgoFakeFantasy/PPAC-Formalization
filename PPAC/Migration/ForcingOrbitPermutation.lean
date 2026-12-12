@@ -11,16 +11,14 @@ open ForcingOrbitAssignment (OrbitAssignment orbitAssignment)
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
 
-model_theorem orbitAssignment_permute (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
+family_theorem orbitAssignment_permute (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder s sAct sAc d e vertex movedVertex label movedLabel tau movedTau : Fin k)
     (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
     (hs : Permutation (env I) (env s))
     (hsFix : CompositionGraph (env (rho 0)) (env s) (env q) (env q))
     (hsAct : ForcingProductFamily.Action (env (rho 0)) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)) (env s) (env sAct))
-    (hsCohen : ForcingLocalTransport.CohenPart (env (rho 1)) (env (rho 2)) (env (rho 3)) (env s) (env sAc))
-    (hsD : PureKuratowski.PairMember M (env d) (env e) (env sAc))
-    (hsVertex : ForcingComponentMove.Move (env (rho 0)) (env I) (env mul) (env q) (env s) (env vertex) (env movedVertex))
+    ⟪linkCovariance [hc => hsCohen, pi => s, ac => sAc, hdd => hsD, movedD => e, hMove => hsVertex]⟫
     (hsLabel : PureKuratowski.PairMember M (env label) (env movedLabel) (env s))
     (hsTau : ForcingStabilizer.Action (env (rho 6)) (env sAct) (env tau) (env movedTau))
     (h : OrbitAssignment hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder (env d) (env vertex) (env label) (env tau)) :
@@ -30,18 +28,7 @@ model_theorem orbitAssignment_permute (hM : FirstOrder.Theory.Models M nativeZF)
   have hProductFix := ConstructionGermSeparation.compose_diagrams hq hProductGraph hFix hsFix
   obtain ⟨productInv,hProductInv,hProductInverse⟩ := ForcingConditionGraphs.exists_inverse hM hProduct
   have hProductInvFix := ForcingDiagramCarrier.reverse hProduct hq hProductInverse hProductFix
-  have hCancel : CompositionGraph (env I) productInv (env s) inv := by
-    intro x z
-    constructor
-    · intro hxz
-      have hx := function_input hInv.1.1 hxz
-      obtain ⟨y,hxy,_⟩ := hs.1.1.2 x hx
-      have hzx := (hInverse z x).mpr hxz
-      exact ⟨hx,y,hxy,(hProductInverse z y).mp ((hProductGraph z y).mpr ⟨function_input hPi.1.1 hzx,x,hzx,hxy⟩)⟩
-    · rintro ⟨_,y,hxy,hyz⟩
-      obtain ⟨_,t,hzt,hty⟩ := (hProductGraph z y).mp ((hProductInverse z y).mpr hyz)
-      have htx := hs.2.1 t x y hty hxy
-      exact (hInverse z x).mp (htx ▸ hzt)
+  have hCancel := ForcingConditionGraphs.cancel_product_inverse hs hPi hInv hInverse hProductGraph hProductInverse
   obtain ⟨newAct,hNewAct⟩ := ForcingProductFamily.exists_action hM hp hProductInv
   obtain ⟨newAc,hNewCohen⟩ := ForcingLocalTransport.part_of_action hNewAct
   have hCancelCohen := ForcingAssignmentCosets.cohen_composition hM hp hs hCancel hNewCohen hsCohen hCohen

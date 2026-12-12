@@ -10,13 +10,10 @@ theorem branch_source_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isB
     (hw : Derives Γ (omega w)) (hm : Derives Γ (indexMap w r a c))
     (hn : Derives Γ (code isBound w i n)) (he : Derives Γ (edge r i j)) :
     Derives Γ ((branch isBound w r a n q).iff (code isBound w j q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let R := branch isBound w r a n q
-    let B := branchBody isBound w r a n q
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.add R Γ)))
-    apply eliminate_branch isBound w r a n q _ (.hyp (Or.inl rfl))
-    have hZ2 := SyntaxRenameBinders.zf_under_2 (ZFContext.add hZ R) B
+  apply Derives.conjImpI
+  · let R := branch isBound w r a n q
+    with_zf (ZFContext.add hZ R) as hZ2 : obtain_objects 2, B := branchBody isBound w r a n q in Δ : (Context.add R Γ)
+      via (eliminate_branch isBound w r a n q _ (.hyp (Or.inl rfl)))
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 (add hw R) B)
     have hm2 : Derives Δ (raised_coords% indexMap 2 (w r a c)) := of_eq (by simp only [Formula.raise, indexMap_rename]) (SyntaxRenameBinders.under_2 (add hm R) B)
     have hn2 : Derives Δ (code isBound w.castSucc.castSucc i.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, code_rename]) (SyntaxRenameBinders.under_2 (add hn R) B)
@@ -27,8 +24,7 @@ theorem branch_source_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isB
     have hTarget := GraphProperties.single_valued r.castSucc.castSucc a.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1)) j.castSucc.castSucc (ZFContext.arithmetic hZ2).base.extensionality (.conjL (.conjR hm2)) hEdge he2
     have ho := code_index_subst isBound w.castSucc.castSucc (Fin.last (m+1)) j.castSucc.castSucc q.castSucc.castSucc hTarget (.conjR (.conjR (.conjR hB)))
     exact of_eq (by simp only [Formula.raise, code_rename]) ho
-  · apply Derives.impI
-    let C := code isBound w j q
+  · let C := code isBound w j q
     exact intro_branch isBound w r a n q i j (edge_source (ZFContext.add hZ C) w r a c i j (add hm C) (add he C)) (add he C) (add hn C) (.hyp (Or.inl rfl))
 
 theorem source_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound : Bool) (w r s a b c d n q i j : Fin m)
@@ -51,19 +47,12 @@ theorem source_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound : 
     have hb := Derives.impE (.conjR (branch_source_iff (ZFContext.add hZ C) isBound w (selectMap isBound r s) (SyntaxTermSyntax.limit isBound a b) (SyntaxTermSyntax.limit isBound c d) n q i j (add hw C) (add hMap C) (add hn C) (add he C))) (.hyp (Or.inl rfl))
     exact intro_renamed isBound w r s a b c d n q (add hm C) hb
 
-theorem variable_output_subst {m} {Γ : Context m} (isBound : Bool) (w i n q : Fin m)
-    (he : Derives Γ (.equal n q)) (hn : Derives Γ (code isBound w i n)) : Derives Γ (code isBound w i q) := by
-  let F := code isBound w.castSucc i.castSucc (Fin.last m)
-  have h0 : F.instantiate n = code isBound w i n := by simp only [F, Formula.instantiate, code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : F.instantiate q = code isBound w i q := by simp only [F, Formula.instantiate, code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst F he (of_eq h0.symm hn))
+object_subst_rule variable_output_subst (isBound : Bool) for code (isBound) [w i n] along n => q using he hn
 
 theorem equality_iff_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound : Bool) (w i n q : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (code isBound w i n)) : Derives Γ ((Formula.equal q n).iff (code isBound w i q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact variable_output_subst isBound w i n q (eq_symm (.hyp (Or.inl rfl))) (add hn _)
-  · apply Derives.impI
-    exact eq_symm (SyntaxVariables.unique (ZFContext.add hZ _) isBound w i n q (add hw _) (add hn _) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact variable_output_subst isBound w i n q (eq_symm (.hyp (Or.inl rfl))) (add hn _)
+  · exact eq_symm (SyntaxVariables.unique (ZFContext.add hZ _) isBound w i n q (add hw _) (add hn _) (.hyp (Or.inl rfl)))
 
 end PPAC.Migration.Internal.IndexVariableTermReading

@@ -45,8 +45,7 @@ private def historyEntry {m : Nat} (node : Fin 6 → Fin m) (prog : Fin 4 → Fi
   .ex ((donorHistoryChecked donorCheckedEntry (Fin.last m)).conj
     (donorHistoryHas (Fin.last m) (Fin.castSucc ∘ node) (Fin.castSucc ∘ prog)))
 
-private theorem entry_rename {m l} (node : Fin 6 → Fin m) (prog : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (historyEntry node prog).rename r = historyEntry (r ∘ node) (r ∘ prog) := by
+derive_rename private historyEntry {m l} (node : Fin 6 → Fin m) (prog : Fin 4 → Fin m) (r : Fin m → Fin l) as_law entry_rename reindex [node := r ∘ node, prog := r ∘ prog] by
   simp only [historyEntry,Formula.rename,donorHistoryChecked_rename,donorHistoryHas_rename,Formula.liftRen,
     Function.comp_def,Fin.lastCases_last,Fin.lastCases_castSucc]
 
@@ -122,10 +121,8 @@ theorem with_read {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (bit : Bool)
 private theorem read_subst {m} {Γ : Context m} (bit : Bool) (w z b free x y c t : Fin m)
     (eqn : Derives Γ (.equal x y)) (given : Derives Γ (reads bit w z b free x c t)) :
     Derives Γ (reads bit w z b free y c t) := by
-  let pred := reads bit w.castSucc z.castSucc b.castSucc free.castSucc (Fin.last m) c.castSucc t.castSucc
-  have atValue (v : Fin m) : pred.instantiate v = reads bit w z b free v c t := by
-    simp only [pred,Formula.instantiate,reads_rename,Fin.lastCases_castSucc,Fin.lastCases_last,id_eq]
-  exact of_eq (atValue y) (.eqSubst pred eqn (of_eq (atValue x).symm given))
+  subst_object eqn in given at_matrix
+    (reads bit w.castSucc z.castSucc b.castSucc free.castSucc (Fin.last m) c.castSucc t.castSucc) via [reads_rename]
 
 def coherent {m : Nat} (w z b free x c t : Fin m) : Formula m :=
   (reads true w z b free x c t).imp (reads false w z b free x c t).neg
@@ -155,8 +152,7 @@ theorem negate_iff {m} {Γ : Context m} (bit : Bool) {p q : Formula m} (law : De
   · exact .impI (.impE (add value q) (.impE (add (.conjR law) q) (.hyp (Or.inl rfl))))
   · exact .impE (.conjL law) value
 
-private theorem binary_rename {m l} (kind : Fin 4) (p q : Formula m) (r : Fin m → Fin l) :
-    (assignmentBinary kind p q).rename r = assignmentBinary kind (p.rename r) (q.rename r) := by
+derive_rename private assignmentBinary {m l} (kind : Fin 4) (p q : Formula m) (r : Fin m → Fin l) as_law binary_rename reindex [p := p.rename r, q := q.rename r] by
   refine Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0)))) kind
 
 /-- Coherence at the two actual numeric child codes determines the truth of any

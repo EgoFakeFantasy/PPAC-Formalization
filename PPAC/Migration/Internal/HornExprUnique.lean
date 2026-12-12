@@ -9,31 +9,24 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem pair_left_subst {m} {Γ : Context m} (w a c b p : Fin m) (he : Derives Γ (.equal a c))
     (hp : Derives Γ (GodelPairSyntax.code w a b p)) : Derives Γ (GodelPairSyntax.code w c b p) := by
-  let P := GodelPairSyntax.code w.castSucc (Fin.last m) b.castSucc p.castSucc
-  have h0 : P.instantiate a = GodelPairSyntax.code w a b p := by simp only [P, Formula.instantiate, GodelPairSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate c = GodelPairSyntax.code w c b p := by simp only [P, Formula.instantiate, GodelPairSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hp))
+  subst_object he in hp at_matrix
+    (GodelPairSyntax.code w.castSucc (Fin.last m) b.castSucc p.castSucc) via [GodelPairSyntax.code_rename]
 
 theorem pair_right_subst {m} {Γ : Context m} (w a b c p : Fin m) (he : Derives Γ (.equal b c))
     (hp : Derives Γ (GodelPairSyntax.code w a b p)) : Derives Γ (GodelPairSyntax.code w a c p) := by
-  let P := GodelPairSyntax.code w.castSucc a.castSucc (Fin.last m) p.castSucc
-  have h0 : P.instantiate b = GodelPairSyntax.code w a b p := by simp only [P, Formula.instantiate, GodelPairSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate c = GodelPairSyntax.code w a c p := by simp only [P, Formula.instantiate, GodelPairSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hp))
+  subst_object he in hp at_matrix
+    (GodelPairSyntax.code w.castSucc a.castSucc (Fin.last m) p.castSucc) via [GodelPairSyntax.code_rename]
 
-theorem unique {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e : Expr n) (w y z : Fin m) (env : Fin n → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat n w env))
-    (hy : Derives Γ (graph e w env y)) (hz : Derives Γ (graph e w env z)) : Derives Γ (.equal y z) := by
+model_theorem unique {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e : Expr n) (w y z : Fin m) (env : Fin n → Fin m)
+    ⟪naturalHornEvaluation⟫ (hz : Derives Γ (graph e w env z)) : Derives Γ (.equal y z) := by
   induction e generalizing m with
   | literal k => exact SyntaxNumerals.unique hZ k y z hy hz
   | var _ => exact eq_trans (.conjR hy) (eq_symm (.conjR hz))
   | succ e ih =>
-    obtain_object C := (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (successor y.castSucc (Fin.last m))
+    with_zf hZ as hZ1 : obtain_object C := (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (successor y.castSucc (Fin.last m))
       from hy in Δ : Γ
-    have hZ1 := ZFContext.under hZ C
     move_facts (under · C) with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : graph_rename]
-    obtain_object hD : D from hz1 in Ξ : Δ
-    have hZ2 := ZFContext.under hZ1 D
+    with_zf hZ1 as hZ2 : obtain_object hD : D from hz1 in Ξ : Δ
     move_facts (under · D) with [hw1 => hw2, hn1 => hn2 : environmentNat_rename]
     have hC : Derives Δ C := .hyp (Or.inl rfl)
     have hC2 : Derives Ξ ((graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last m).castSucc).conj (successor y.castSucc.castSucc (Fin.last m).castSucc)) := of_eq
@@ -42,22 +35,18 @@ theorem unique {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e : Expr n) 
     exact OmegaUniversal.successor_unique _ _ _ (ZFContext.arithmetic hZ2).base.extensionality
       (GodelUnpairArithmetic.successor_base_subst _ _ _ he (.conjR hC2)) (.conjR hD)
   | pair e f ihe ihf =>
-    let C := (graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last m).castSucc).conj
+    with_zf hZ as hZ2 : obtain_objects 2, C := (graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last m).castSucc).conj
       ((graph f w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last (m+1))).conj
-        (GodelPairSyntax.code w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) y.castSucc.castSucc))
-    let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
-    apply SyntaxRenameBinders.eliminate_2 C _ hy
-    have hZ2 := SyntaxRenameBinders.zf_under_2 hZ C
+        (GodelPairSyntax.code w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) y.castSucc.castSucc)) in Δ : Γ
+      via (SyntaxRenameBinders.eliminate_2 C _ hy)
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw C)
     have hn2 : Derives Δ (environmentNat n w.castSucc.castSucc (fun i => (env i).castSucc.castSucc)) := of_eq (by simp only [Formula.raise, environmentNat_rename]) (SyntaxRenameBinders.under_2 hn C)
     have hz2 : Derives Δ (graph (.pair e f) w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) z.castSucc.castSucc) := of_eq
       (by simp only [Formula.raise, graph_rename]) (SyntaxRenameBinders.under_2 hz C)
-    let D := (graph e w.castSucc.castSucc.castSucc.castSucc (fun i => (env i).castSucc.castSucc.castSucc.castSucc) (Fin.last (m+2)).castSucc).conj
+    with_zf hZ2 as hZ4 : obtain_objects 2, D := (graph e w.castSucc.castSucc.castSucc.castSucc (fun i => (env i).castSucc.castSucc.castSucc.castSucc) (Fin.last (m+2)).castSucc).conj
       ((graph f w.castSucc.castSucc.castSucc.castSucc (fun i => (env i).castSucc.castSucc.castSucc.castSucc) (Fin.last (m+3))).conj
-        (GodelPairSyntax.code w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) z.castSucc.castSucc.castSucc.castSucc))
-    let Ξ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Δ))
-    apply SyntaxRenameBinders.eliminate_2 D _ hz2
-    have hZ4 := SyntaxRenameBinders.zf_under_2 hZ2 D
+        (GodelPairSyntax.code w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) z.castSucc.castSucc.castSucc.castSucc)) in Ξ : Δ
+      via (SyntaxRenameBinders.eliminate_2 D _ hz2)
     have hw4 : Derives Ξ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw2 D)
     have hn4 : Derives Ξ (environmentNat n w.castSucc.castSucc.castSucc.castSucc (fun i => (env i).castSucc.castSucc.castSucc.castSucc)) := of_eq
       (by simp only [Formula.raise, environmentNat_rename]) (SyntaxRenameBinders.under_2 hn2 D)

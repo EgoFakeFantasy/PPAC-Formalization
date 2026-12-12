@@ -35,11 +35,8 @@ private theorem quantified_type {bound free} (universal : Bool) (body : Tree)
     TypesQuotedTree (.node (SyntaxLogicalSyntax.quantifierTag universal) [body]) bound free := by
   intro m Γ hZ w b f n hw hb hf hn
   let t := Tree.node (SyntaxLogicalSyntax.quantifierTag universal) [body]
-  let K := successor (Fin.last m) b.castSucc
-  let Δ := Context.add K (Context.image Formula.raise Γ)
   have arith := (ZFContext.arithmetic hZ).base
-  apply Derives.exE (p := K) (InsertExistence.exists_insert b b arith.pairing arith.union)
-  have hK : Derives Δ K := .hyp (Or.inl rfl)
+  obtain_object hK : K := successor (Fin.last m) b.castSucc from (InsertExistence.exists_insert b b arith.pairing arith.union) in Δ : Γ
   move_facts (under · K) with [hw => hw₁, hf => hf₁ : SyntaxNumeralSyntax.numeral_rename,
     hb => hb₁ : SyntaxNumeralSyntax.numeral_rename]
   have next := SyntaxNumeralSyntax.intro_succ bound (Fin.last m) b.castSucc hb₁ hK

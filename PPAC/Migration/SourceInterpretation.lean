@@ -79,4 +79,15 @@ theorem zf {n} (v : Fin n → (V).Domain) : ZFContext.Evidence (valuation (V).me
 theorem read {n} (v : Fin n → (V).Domain) {q : Source.Formula n}
     (d : Source.Derives (valuation (V).mem v) q) : Source.Formula.Realize (V).mem v q := sound _ d v (fun _ h => h)
 
+/-- Read the three membership facts in the guards of a typed source formula. -/
+theorem read_formula_guards {m} (v : Fin m → (V).Domain) {w n b f : Fin m}
+    (ht : Source.Derives (valuation (V).mem v) (FormulaCodeSyntax.formulaCode w n b f)) :
+    (V).mem (v n) (v w) ∧ (V).mem (v b) (v w) ∧ (V).mem (v f) (v w) :=
+  read v (FormulaCodeProperties.guards w n b f ht)
+
+theorem typed_guards {w b f n} (ht : HenkinRebase.Typed (M := M) w b f n) :
+    (V).mem n w ∧ (V).mem b w ∧ (V).mem f w := by
+  let v : Fin 4 → (V).Domain := Fin.cases w (Fin.cases b (Fin.cases f (Fin.cases n Fin.elim0)))
+  exact read_formula_guards v (w := 0) (n := 3) (b := 1) (f := 2) (.hyp ((HenkinRebase.typed_at v 0 1 2 3).mpr ht))
+
 end PPAC.Migration.SourceInterpretation

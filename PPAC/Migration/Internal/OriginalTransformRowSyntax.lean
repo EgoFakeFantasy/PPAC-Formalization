@@ -6,18 +6,12 @@ namespace PPAC.Migration.Internal.OriginalTransformRowSyntax
 open Source SourceAlgebra SourceLogic
 open SyntaxRenameQuerySyntax (of_eq)
 
-def row {m} (kind : Nat) (w mode depth parameter input output r : Fin m) : Formula m :=
+source_relation row {m k} (kind : Nat) (w mode depth parameter input output r : Fin m) via ρ :=
   SyntaxNodeSyntax.constructor 5 kind w (HornRowFields.five mode depth parameter input output) r
+  naturality_by simp only [row, SyntaxNodeSyntax.constructor_rename, FreeWeakenResultSyntax.five_map]
 
-def run {m} (kind : Nat) (w mode depth parameter input output : Fin m) : Formula m := .ex
-  ((row kind w.castSucc mode.castSucc depth.castSucc parameter.castSucc input.castSucc output.castSucc (Fin.last m)).conj
-    (HornLookupConditionSyntax.condition w.castSucc (Fin.last m)))
-
-derive_rename row {m k} (kind : Nat) (w mode depth parameter input output r : Fin m) (ρ : Fin m → Fin k) by
-  simp only [row, SyntaxNodeSyntax.constructor_rename, FreeWeakenResultSyntax.five_map]
-
-derive_rename run {m k} (kind : Nat) (w mode depth parameter input output : Fin m) (ρ : Fin m → Fin k) by
-  simp only [run, Formula.rename, row_rename, HornLookupConditionSyntax.condition_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation run {m k} (kind : Nat) (w mode depth parameter input output : Fin m) via ρ :=
+  ⟪∃ x, (row(kind, w, mode, depth, parameter, input, output, x) ∧ HornLookupConditionSyntax.condition(w, x))⟫
 
 theorem intro_run {m} {Γ : Context m} (kind : Nat) (w mode depth parameter input output r : Fin m)
     (hr : Derives Γ (row kind w mode depth parameter input output r))

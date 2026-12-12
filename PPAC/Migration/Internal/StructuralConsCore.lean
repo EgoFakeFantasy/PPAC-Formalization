@@ -7,10 +7,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem specialize {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e h t n : Fin m)
     (hz : Derives Γ (empty z)) (he : Derives Γ (successor e z)) (hn : Derives Γ (consCode w h t n)) : Derives Γ (consAt w e h t n) := by
-  let C := consUnits w h t n
-  let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_cons w h t n _ hn
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ C
+  with_zf hZ as hZ2 : obtain_objects 2, C := consUnits w h t n in Δ : Γ
+    via (eliminate_cons w h t n _ hn)
   move_facts (OrderedPairElimination.under_two · C) with [hz => hz2 : empty_rename, he => he2 : successor_rename]
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   have hef := StructuralListUnits.unique hZ2 _ _ _ _ (.conjL hC) (.conjL (.conjR hC)) hz2 he2
@@ -18,28 +16,22 @@ theorem specialize {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e h t 
 
 theorem range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (consCode w h t n)) : Derives Γ (.mem n w) := by
-  let C := consUnits w h t n
-  let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_cons w h t n _ hn
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ C
+  with_zf hZ as hZ2 : obtain_objects 2, C := consUnits w h t n in Δ : Γ
+    via (eliminate_cons w h t n _ hn)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw C
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   exact StructuralConsAt.range hZ2 _ _ _ _ _ hw2 (.conjR (.conjR hC))
 
 theorem positive {m} {Γ : Context m} (w h t n : Fin m) (hn : Derives Γ (consCode w h t n)) : Derives Γ (empty n).neg := by
-  let C := consUnits w h t n
-  let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_cons w h t n _ hn
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
+  obtain_objects 2, C := consUnits w h t n in Δ : Γ
+    via (eliminate_cons w h t n _ hn) recording hC
   close_raised [Formula.neg, Formula.rename, empty_rename] from StructuralConsAt.positive _ _ _ _ _ (.conjR (.conjR hC))
 
 theorem components {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n : Fin m)
     (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w)) (hn : Derives Γ (consCode w h t n)) :
     Derives Γ ((Formula.mem h n).conj (.mem t n)) := by
-  let C := consUnits w h t n
-  let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_cons w h t n _ hn
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ C
+  with_zf hZ as hZ2 : obtain_objects 2, C := consUnits w h t n in Δ : Γ
+    via (eliminate_cons w h t n _ hn)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw C
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   have heW := StructuralListUnits.member hZ2 _ _ _ hw2 (.conjL hC) (.conjL (.conjR hC))
@@ -56,9 +48,8 @@ theorem exists_with_units {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z
     Derives Γ (existsCons w h t) := by
   have heW := StructuralListUnits.member hZ w z e hw hz he
   have hq := GodelPairCore.exists_code hZ w h t hw hh ht
-  obtain_object [change] Q := (Formula.mem (Fin.last m) w.castSucc).conj (GodelPairSyntax.code w.castSucc h.castSucc t.castSucc (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object [change] Q := (Formula.mem (Fin.last m) w.castSucc).conj (GodelPairSyntax.code w.castSucc h.castSucc t.castSucc (Fin.last m))
     from hq in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ Q
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Q
   have hQ : Derives Ξ Q := .hyp (Or.inl rfl)
   have hn := StructuralNodeExistence.exists_raw hZ1 w.castSucc e.castSucc (Fin.last m) hw1 (under heW Q) (.conjL hQ)

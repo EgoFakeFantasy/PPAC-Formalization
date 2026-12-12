@@ -1,21 +1,17 @@
 /- Pinned SupportFilter.conjugate_fix/conjugate_mem use the actual map
 s |-> r * s * r^-1 on Equiv.Perm I. Construct its internal set graph using
 YesMetaZFC's completed definable-function constructor, not an assumed map. -/
+import PPAC.Migration.ProjectFromModel
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingLabelConjugacy
 
 namespace PPAC.Migration.ForcingConjugationGraph
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
 open ForcingNameConjugacy (Conjugate conjugate)
 open ForcingLabelPermutations (Carrier carrier Fixing fixing)
 open ForcingStabilizerTransport (Image image)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Reuse the donor relation-extensionality theorem, with the existing graph bridge. -/
 theorem endomap_ext (hM : FirstOrder.Theory.Models M nativeZF) {I s t : M.Carrier .set}
@@ -88,19 +84,8 @@ def Graph (I G r i c : M.Carrier .set) : Prop :=
     (Definitional.Project.FirstOrderSemantics.reduct M).mem s G ∧
     (Definitional.Project.FirstOrderSemantics.reduct M).mem t G ∧ Conjugate I r i s t
 
-def graph {m : Nat} (I G r i c : Fin m) : Formula m :=
-  .all (.all ((Source.SetLanguage.edge c.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    ((Formula.mem (Fin.last m).castSucc G.castSucc.castSucc).conj
-      ((Formula.mem (Fin.last (m+1)) G.castSucc.castSucc).conj
-        (conjugate I.castSucc.castSucc r.castSucc.castSucc i.castSucc.castSucc
-          (Fin.last m).castSucc (Fin.last (m+1)))))))
-
-theorem graph_semantics {m : Nat} (env : Fin m → M.Carrier .set) (I G r i c : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (graph I G r i c) ↔
-      Graph (env I) (env G) (env r) (env i) (env c) := by
-  simp only [graph,Graph,Source.Formula.iff,Formula.Realize,KuratowskiZF.source_edge,
-    ForcingNameConjugacy.conjugate_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h s t => ⟨(h s t).1,(h s t).2⟩,fun h s t => ⟨(h s t).mp,(h s t).mpr⟩⟩
+source_model graph {m} (I G r i c) ↔ Graph in_model M at_env env
+  using [KuratowskiZF.source_edge, ForcingNameConjugacy.conjugate_semantics (M := M)]
 
 /-- The completed donor constructor produces the graph; the inverse law proves surjectivity. -/
 theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) {I G r i : M.Carrier .set}
@@ -144,11 +129,10 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) {I G r i : M.Car
     exact ⟨s,(hG s).mpr hs,(hgraph s t).mpr ⟨(hG s).mpr hs,ht,hback⟩⟩
 
 /-- Full set-image conclusion of the source conjugate_fix, on the constructed carrier. -/
-theorem fixing_image {I G r i c J K S T : M.Carrier .set}
+model_theorem fixing_image {I G r i c J K S T : M.Carrier .set}
     (hG : Carrier I G) (hr : Permutation I r) (hi : Endomap I i) (hri : InverseGraph r i)
     (hc : Permutation G c) (hcg : Graph I G r i c) (hJK : Image r J K)
-    (hJI : ∀ x, (Definitional.Project.FirstOrderSemantics.reduct M).mem x J →
-      (Definitional.Project.FirstOrderSemantics.reduct M).mem x I)
+    ⟪labelSetInAmbient⟫
     (hS : Fixing G J S) (hT : Fixing G K T) : Image c S T := by
   intro t
   constructor
@@ -219,16 +203,14 @@ def Subgroup (I G K : M.Carrier .set) : Prop :=
 def subgroup {m : Nat} (I G K : Fin m) : Formula m :=
   (Source.SetLanguage.subset K G).conj (ForcingLabelPermutations.closed I K)
 
-theorem subgroup_semantics {m : Nat} (env : Fin m → M.Carrier .set) (I G K : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (subgroup I G K) ↔
-      Subgroup (env I) (env G) (env K) := by
+source_readback subgroup_semantics {m : Nat} (env : Fin m → M.Carrier .set) (I G K : Fin m)
+    subgroup as_relation Subgroup in_model M at_env env on [I, G, K] := by
   simp only [subgroup,Subgroup,Formula.Realize,ForcingLabelPermutations.subset_semantics (M := M),
     ForcingLabelPermutations.closed_semantics (M := M)]
 
-theorem fixing_subgroup (hM : FirstOrder.Theory.Models M nativeZF) {I G J K : M.Carrier .set}
+model_theorem fixing_subgroup (hM : FirstOrder.Theory.Models M nativeZF) {I G J K : M.Carrier .set}
     (hG : Carrier I G) (hK : Fixing G J K)
-    (hJI : ∀ x, (Definitional.Project.FirstOrderSemantics.reduct M).mem x J →
-      (Definitional.Project.FirstOrderSemantics.reduct M).mem x I) : Subgroup I G K :=
+    ⟪labelSetInAmbient⟫ : Subgroup I G K :=
   ⟨fun x hx => ((hK x).mp hx).1,ForcingLabelPermutations.fixing_closed hM hG hK hJI⟩
 
 /-- Conjugation maps subgroups to subgroups, without strengthening filter upward closure. -/

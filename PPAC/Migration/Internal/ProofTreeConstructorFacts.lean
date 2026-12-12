@@ -7,9 +7,8 @@ open SyntaxRenameQuerySyntax (of_eq)
 
 theorem range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : Nat) (w n : Fin m) (xs : Fin k → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (SyntaxNodeSyntax.constructor k tag w xs n)) : Derives Γ (.mem n w) := by
-  let B := SyntaxNodeSyntax.constructorBody k tag w xs n
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply SyntaxNodeSyntax.eliminate_constructor k tag w xs n _ hn
+  obtain_objects 1, B := SyntaxNodeSyntax.constructorBody k tag w xs n in Δ : Γ
+    via (SyntaxNodeSyntax.eliminate_constructor k tag w xs n _ hn)
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact SyntaxNodes.range (ZFContext.under hZ B) k w.castSucc (Fin.last m) (fun i => (xs i).castSucc) n.castSucc hw1 (.conjR hB)
@@ -18,8 +17,7 @@ theorem field_equal {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : N
     (xs ys : Fin k → Fin m) (i : Fin k) (hw : Derives Γ (omega w))
     (hx : Derives Γ (SyntaxNodeSyntax.constructor k tag w xs n)) (hy : Derives Γ (SyntaxNodeSyntax.constructor k tag w ys n)) :
     Derives Γ (.equal (xs i) (ys i)) := by
-  obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ i.val w hw) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ i.val w hw) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hx => hx1 : SyntaxNodeSyntax.constructor_rename,
     hy => hy1 : SyntaxNodeSyntax.constructor_rename]
   have hfx := RawCodeFieldAtConstructor.constructor_at hZ1 k tag w.castSucc (fun j => (xs j).castSucc) n.castSucc i (Fin.last m) (xs i).castSucc hw1 hx1 (.conjR hB)

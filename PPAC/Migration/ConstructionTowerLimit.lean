@@ -284,37 +284,29 @@ model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     ⟨K,hKC,hLegs,hMarkLegs,hWeighted,hUniversal⟩,hCard,hUnique⟩
 
 
-def originLegs {m : Nat} (w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C : Fin m) : Project.Formula 1 m :=
+model_formula originLegs {m : Nat} (w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C : Fin m) : Project.Formula 1 m :=
   project_from OriginLegs {m} (w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C) atom_rules [MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields)]
-
-theorem originLegs_freeClosed {m : Nat} (w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C : Fin m) :
-    (originLegs w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C).FreeClosed := by
-  simp -implicitDefEqProofs [originLegs,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRoundStepSyntax.mapFields_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [originLegs,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRoundStepSyntax.mapFields_freeClosed]
 
 
-def originProfiles {m : Nat} (w J Domains Muls Origins D mul : Fin m) : Project.Formula 1 m :=
+model_formula originProfiles {m : Nat} (w J Domains Muls Origins D mul : Fin m) : Project.Formula 1 m :=
   project_from OriginProfiles {m} (w J Domains Muls Origins D mul) atom_rules [Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles)]
-
-theorem originProfiles_freeClosed {m : Nat} (w J Domains Muls Origins D mul : Fin m) :
-    (originProfiles w J Domains Muls Origins D mul).FreeClosed := by
-  simp -implicitDefEqProofs [originProfiles,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRoundStepSyntax.profiles_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [originProfiles,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRoundStepSyntax.profiles_freeClosed]
 
 
-def originNatural {m : Nat} (J E F Origins : Fin m) : Project.Formula 1 m :=
+model_formula originNatural {m : Nat} (J E F Origins : Fin m) : Project.Formula 1 m :=
   project_from OriginNatural {m} (J E F Origins) atom_rules [
     NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap)]
-
-theorem originNatural_freeClosed {m : Nat} (J E F Origins : Fin m) :
-    (originNatural J E F Origins).FreeClosed := by
-  simp -implicitDefEqProofs [originNatural,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [originNatural,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
 
 
-def profileTransitions {m : Nat} (w J E Domains F Muls : Fin m) : Project.Formula 1 m :=
+model_formula profileTransitions {m : Nat} (w J E Domains F Muls : Fin m) : Project.Formula 1 m :=
   project_from ProfileTransitions {m} (w J E Domains F Muls) atom_rules [Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles)]
-
-theorem profileTransitions_freeClosed {m : Nat} (w J E Domains F Muls : Fin m) :
-    (profileTransitions w J E Domains F Muls).FreeClosed := by
-  simp -implicitDefEqProofs [profileTransitions,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRoundStepSyntax.profiles_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [profileTransitions,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRoundStepSyntax.profiles_freeClosed]
 
 
 def result {m : Nat} (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C L G unit markL HL LC K base : Fin m) : Project.Formula 1 m :=

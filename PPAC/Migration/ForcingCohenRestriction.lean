@@ -74,8 +74,7 @@ theorem exists_restriction (hM : FirstOrder.Theory.Models M nativeZF) (Y p : M.C
     ∃ q, Restricted Y p q := by
   let ρ : Env (Project.FirstOrderSemantics.reduct M) 1 := ⟨fun _ => Y,fun _ => Y⟩
   let φ : Project.UnarySchema 1 := {body := someIn (1 : Fin 2) 0, freeClosed := someIn_freeClosed _ _}
-  obtain ⟨q,hq⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) φ ρ p
-  refine ⟨q,fun z => (hq z).trans (and_congr Iff.rfl ?_)⟩
+  refine ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) φ ρ p (fun z => ?_)
   exact someIn_semantics hM (ρ.push z) 1 0
 
 /-- Exact source hcode, retaining ALL internal omega indices. -/

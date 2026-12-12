@@ -9,9 +9,8 @@ open SyntaxRenameQuerySyntax (of_eq)
 theorem data_app_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w zero args n : Fin m)
     (hz : Derives Γ (SyntaxNumeralSyntax.numeral 0 zero)) :
     Derives Γ ((PureSyntaxMembershipInput.data w args n).iff (OriginalFormulaApplicationSyntax.application w zero args n)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := PureSyntaxMembershipInput.data w args n
+  apply Derives.conjImpI
+  · let E := PureSyntaxMembershipInput.data w args n
     let B := PureSyntaxMembershipInput.body w args n
     let Δ := Context.add B (raisedContext 3 (Context.add E Γ))
     apply HornBinderRules.eliminate_many 3 B _ (.hyp (Or.inl rfl))
@@ -21,8 +20,7 @@ theorem data_app_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w zero a
     have hs := OriginalFormulaMemberApplication.scalar_at_zero hZ3 (old 3 w) (old 3 zero) (slot 3 0) hz3 (.conjL hB)
     have ho := OriginalFormulaApplicationSyntax.intro_application (old 3 w) (old 3 zero) (old 3 args) (old 3 n) (slot 3 0) (slot 3 1) (slot 3 2) hs (.conjL (.conjR hB)) (.conjL (.conjR (.conjR hB))) (.conjR (.conjR (.conjR hB)))
     exact of_eq (OriginalFormulaApplicationSyntax.application_rename w zero args n (old 3)).symm ho
-  · apply Derives.impI
-    let E := OriginalFormulaApplicationSyntax.application w zero args n
+  · let E := OriginalFormulaApplicationSyntax.application w zero args n
     let B := OriginalFormulaApplicationSyntax.body w zero args n
     let Δ := Context.add B (raisedContext 3 (Context.add E Γ))
     apply HornBinderRules.eliminate_many 3 B _ (.hyp (Or.inl rfl))
@@ -36,9 +34,8 @@ theorem at_forest_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w s x y
     (hw : Derives Γ (omega w)) (hs : Derives Γ (SyntaxAtomSyntax.zeroScalar w s))
     (hf : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) args)) :
     Derives Γ ((PureSyntaxMembershipInput.data w args n).iff (SyntaxAtomSyntax.memberCode w s x y n)) := by
-  obtain_object hZ0 : Z := (Formula.mem (Fin.last m) w.castSucc).conj (Source.SetLanguage.empty (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object hZ0 : Z := (Formula.mem (Fin.last m) w.castSucc).conj (Source.SetLanguage.empty (Fin.last m))
     from (.conjL (.conjL hw)) in Δ : Γ
-  have hZ1 := ZFContext.under hZ Z
   move_facts (under · Z) with [hw => hw1, hs => hs1 : SyntaxAtomSyntax.zeroScalar_rename]
   carry_facts Δ via (under · Z) with [hf ⇒ hf1 normalize [Formula.raise, SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map]]
   have ho := SyntaxTypeLocalTransfer.iff_trans (data_app_iff hZ1 w.castSucc (Fin.last m) args.castSucc n.castSucc (.conjR hZ0))
@@ -50,8 +47,7 @@ theorem from_typed_forest {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b
     (ht : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w b f (SyntaxAtomSyntax.two x y)))
     (hf : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) args)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w n b f) := by
-  obtain_object hZ0 : Z from (SyntaxConstructors.exists_constructor hZ 0 0 w Fin.elim0 hw (.eqRefl w)) in Δ : Γ
-  have hZ1 := ZFContext.under hZ Z
+  with_zf hZ as hZ1 : obtain_object hZ0 : Z from (SyntaxConstructors.exists_constructor hZ 0 0 w Fin.elim0 hw (.eqRefl w)) in Δ : Γ
   move_facts (under · Z) with [hw => hw1, hd => hd1 : PureSyntaxMembershipInput.data_rename]
   carry_facts Δ via (under · Z) with [ht ⇒ ht1 normalize [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map] ,
     hf ⇒ hf1 normalize [Formula.raise, SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map]]
@@ -64,8 +60,7 @@ theorem from_typed_forest {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b
 theorem from_pair_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f args n : Fin m)
     (hw : Derives Γ (omega w)) (hd : Derives Γ (PureSyntaxMembershipInput.data w args n))
     (hp : Derives Γ (ArgumentPairOutput.output w b f args)) : Derives Γ (FormulaCodeSyntax.formulaCode w n b f) := by
-  obtain_objects 2, B := ArgumentPairOutput.body w b f args from hp in Δ : Γ
-  have hZ2 := HornBinderRules.zf_body 2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := ArgumentPairOutput.body w b f args from hp in Δ : Γ
   move_facts (HornBinderRules.under_body 2 · B) with [hw => hw2, hd => hd2 : PureSyntaxMembershipInput.data_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := from_typed_forest hZ2 (old 2 w) (old 2 b) (old 2 f) (old 2 args) (old 2 n) (slot 2 0) (slot 2 1) hw2 hd2 (.conjL hB) (.conjR hB)

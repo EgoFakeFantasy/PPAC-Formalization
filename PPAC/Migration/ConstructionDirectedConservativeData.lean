@@ -58,13 +58,11 @@ theorem injective_transitions {J E Domains F Muls Units : M.Carrier .set}
   have hfy := transition_edge hT hf.1 hxz.1.1 hxz.2.1.1 hD1 hD2 hF hij hyD hyz
   exact hf.1.2 x y z hfx hfy
 
-def conservativeTransitions {m : Nat} (J E Domains F Muls : Fin m) : Project.Formula 1 m :=
+model_formula conservativeTransitions {m : Nat} (J E Domains F Muls : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (6 : Fin (m+7))) (.bound J.succ.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (5 : Fin (m+7))) (.bound J.succ.succ.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge E.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+7)) (5 : Fin (m+7)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+7)) (4 : Fin (m+7)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ.succ.succ.succ.succ.succ (5 : Fin (m+7)) (3 : Fin (m+7)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Muls.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+7)) (2 : Fin (m+7)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Muls.succ.succ.succ.succ.succ.succ.succ (5 : Fin (m+7)) (1 : Fin (m+7)))) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product F.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+7)) (5 : Fin (m+7)) (0 : Fin (m+7)))) (ConstructionProbeConservativeSyntax.conservative (4 : Fin (m+7)) (3 : Fin (m+7)) (2 : Fin (m+7)) (1 : Fin (m+7)) (0 : Fin (m+7))))))))))))))))))
-
-theorem conservativeTransitions_freeClosed {m : Nat} (J E Domains F Muls : Fin m) :
-    (conservativeTransitions J E Domains F Muls).FreeClosed := by
-  simp -implicitDefEqProofs [conservativeTransitions,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionProbeConservativeSyntax.conservative_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [conservativeTransitions,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      ConstructionProbeConservativeSyntax.conservative_freeClosed]
 
 /-- Original all-stage conditional-join assumption, independent of Conical. -/
 def JoinsFamily (J Domains Muls Units : M.Carrier .set) : Prop :=
@@ -72,12 +70,10 @@ def JoinsFamily (J Domains Muls Units : M.Carrier .set) : Prop :=
     PureKuratowski.PairMember M i D Domains → PureKuratowski.PairMember M i mul Muls →
     PureKuratowski.PairMember M i e Units → ConstructionProbeSharedIntersections.ConditionalJoins D mul
 
-def joinsFamily {m : Nat} (J Domains Muls Units : Fin m) : Project.Formula 1 m :=
+model_formula joinsFamily {m : Nat} (J Domains Muls Units : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (3 : Fin (m+4))) (.bound J.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ.succ.succ (3 : Fin (m+4)) (2 : Fin (m+4)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Muls.succ.succ.succ.succ (3 : Fin (m+4)) (1 : Fin (m+4)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Units.succ.succ.succ.succ (3 : Fin (m+4)) (0 : Fin (m+4)))) (ConstructionProbeSharedIntersections.conditionalJoins (2 : Fin (m+4)) (1 : Fin (m+4)))))))))))
-
-theorem joinsFamily_freeClosed {m : Nat} (J Domains Muls Units : Fin m) :
-    (joinsFamily J Domains Muls Units).FreeClosed := by
-  simp -implicitDefEqProofs [joinsFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionProbeSharedIntersections.conditionalJoins_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [joinsFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed]
 
 end PPAC.Migration.ConstructionDirectedConservativeData

@@ -85,15 +85,11 @@ theorem presented_laws (hM : FirstOrder.Theory.Models M nativeZF)
     exact ((hUnit.2 y (hp.2 i y hy) y).1).mpr rfl
 
 /-- The source indexed universal property, with actual existence and graph uniqueness. -/
-model_theorem existsUnique_presentedHom (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem existsUnique_presentedHom (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit K C factor projection P N J mulN eN f p node a terminal target d : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪probeGeneratorPresentation⟫ (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hK : MapsTo S W K) (hGen : GeneratorGraph w D S unit K)
-    (hC : Representatives w D C) (hLetters : Letters w D mul factor C S)
-    (hProj : MapsTo C S projection) (hProjection : Projection w D mul factor C projection)
-    (hEq : EqualityLaw w D mul factor projection) (hAction : ActionTable D mul projection A)
+    ⟪probeActionProjection [hL => hLetters, F => factor, L => S, hp => hProj, hE => hEq]⟫ (hAction : ActionTable D mul projection A)
     (hPath : Path w D mul e zero a node) (hFactor : FactorTable w D mul node factor)
     (hP : MapsTo w W P) (hProbe : ProbeGraph w projection e K P)
     (hJ : Representatives N N J) (hMul : MapsTo J N mulN) (hf : MapsTo D N f) (hp : MapsTo w N p)
@@ -133,9 +129,7 @@ def ProbeRelations (zero D mul b d terminal factor P G : M.Carrier .set) : Prop 
 
 model_theorem probe_relations (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit K C factor projection P node a terminal target d : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪probeGeneratorPresentation⟫ (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hK : MapsTo S W K) (hGen : GeneratorGraph w D S unit K)
     (hC : Representatives w D C) (hProj : MapsTo C S projection)
     (hEq : EqualityLaw w D mul factor projection) (hAction : ActionTable D mul projection A)

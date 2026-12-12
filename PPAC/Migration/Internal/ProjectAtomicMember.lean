@@ -10,11 +10,8 @@ theorem target_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y
     (hw : Derives Γ (omega w)) (hx : Derives Γ (SyntaxTermSyntax.term w b f x))
     (hy : Derives Γ (SyntaxTermSyntax.term w b f y)) (hr : Derives Γ (memberResult w x y q)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w q b f) := by
-  let S := (SyntaxAtomSyntax.zeroScalar w.castSucc (Fin.last m)).conj
-    (SyntaxAtomSyntax.memberCode w.castSucc (Fin.last m) x.castSucc y.castSucc q.castSucc)
-  let Δ := Context.add S (Context.image Formula.raise Γ)
-  apply Derives.exE (p := S) hr
-  have hS : Derives Δ S := .hyp (Or.inl rfl)
+  obtain_object hS : S := (SyntaxAtomSyntax.zeroScalar w.castSucc (Fin.last m)).conj
+    (SyntaxAtomSyntax.memberCode w.castSucc (Fin.last m) x.castSucc y.castSucc q.castSucc) from hr in Δ : Γ
   move_facts (under · S) with [hw => hw1, hx => hx1 : SyntaxTermSyntax.term_rename,
     hy => hy1 : SyntaxTermSyntax.term_rename]
   have hi := FormulaCodeKnownAtomic.member_iff (ZFContext.under hZ S) w.castSucc b.castSucc f.castSucc (Fin.last m) x.castSucc y.castSucc q.castSucc hw1 (.conjR hS)
@@ -23,18 +20,11 @@ theorem target_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x y q r : Fin m)
     (hw : Derives Γ (omega w)) (hq : Derives Γ (memberResult w x y q)) (hr : Derives Γ (memberResult w x y r)) :
     Derives Γ (.equal q r) := by
-  let S := (SyntaxAtomSyntax.zeroScalar w.castSucc (Fin.last m)).conj
-    (SyntaxAtomSyntax.memberCode w.castSucc (Fin.last m) x.castSucc y.castSucc q.castSucc)
-  let Δ := Context.add S (Context.image Formula.raise Γ)
-  apply Derives.exE (p := S) hq
-  have hS : Derives Δ S := .hyp (Or.inl rfl)
+  obtain_object hS : S := (SyntaxAtomSyntax.zeroScalar w.castSucc (Fin.last m)).conj
+    (SyntaxAtomSyntax.memberCode w.castSucc (Fin.last m) x.castSucc y.castSucc q.castSucc) from hq in Δ : Γ
   have hr1 := of_eq (memberResult_rename w x y r Fin.castSucc) (under hr S)
-  let T := (SyntaxAtomSyntax.zeroScalar w.castSucc.castSucc (Fin.last (m+1))).conj
-    (SyntaxAtomSyntax.memberCode w.castSucc.castSucc (Fin.last (m+1)) x.castSucc.castSucc y.castSucc.castSucc r.castSucc.castSucc)
-  let Ξ := Context.add T (Context.image Formula.raise Δ)
-  apply Derives.exE (p := T) hr1
-  have hT : Derives Ξ T := .hyp (Or.inl rfl)
-  have hZ2 := ZFContext.under (ZFContext.under hZ S) T
+  with_zf (ZFContext.under hZ S) as hZ2 : obtain_object hT : T := (SyntaxAtomSyntax.zeroScalar w.castSucc.castSucc (Fin.last (m+1))).conj
+    (SyntaxAtomSyntax.memberCode w.castSucc.castSucc (Fin.last (m+1)) x.castSucc.castSucc y.castSucc.castSucc r.castSucc.castSucc) from hr1 in Ξ : Δ
   carry_facts Ξ via (under · T) with [(under hw S) ⇒ hw2 normalize [Formula.raise, omega_rename] ,
     hS ⇒ hS2 normalize [S, Formula.raise, Formula.rename, SyntaxAtomSyntax.zeroScalar_rename, SyntaxAtomSyntax.memberCode_rename]]
   have hs := SyntaxConstructors.unique hZ2 0 0 w.castSucc.castSucc Fin.elim0 (Fin.last m).castSucc (Fin.last (m+1)) hw2 (.conjL hS2) (.conjL hT)
@@ -52,11 +42,8 @@ theorem exists_result {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw S)
   have hi : Derives Δ (SyntaxForestSyntax.inputs 3 w.castSucc (SyntaxAtomSyntax.three (Fin.last m) x.castSucc y.castSucc)) :=
     .conjI (.conjL hS) (.conjI (under hxW S) (.conjI (under hyW S) (.eqRefl w.castSucc)))
-  let Q := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (SyntaxAtomSyntax.memberCode w.castSucc.castSucc (Fin.last m).castSucc x.castSucc.castSucc y.castSucc.castSucc (Fin.last (m+1)))
-  let Ξ := Context.add Q (Context.image Formula.raise Δ)
-  apply Derives.exE (p := Q) (SyntaxConstructors.exists_constructor (ZFContext.under hZ S) 3 2 w.castSucc (SyntaxAtomSyntax.three (Fin.last m) x.castSucc y.castSucc) hw1 hi)
-  have hQ : Derives Ξ Q := .hyp (Or.inl rfl)
+  obtain_object hQ : Q := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (SyntaxAtomSyntax.memberCode w.castSucc.castSucc (Fin.last m).castSucc x.castSucc.castSucc y.castSucc.castSucc (Fin.last (m+1))) from (SyntaxConstructors.exists_constructor (ZFContext.under hZ S) 3 2 w.castSucc (SyntaxAtomSyntax.three (Fin.last m) x.castSucc y.castSucc) hw1 hi) in Ξ : Δ
   carry_facts Ξ via (under · Q) with [(Derives.conjR hS) ⇒ hs2 := (SyntaxAtomSyntax.zeroScalar_rename w.castSucc (Fin.last m) Fin.castSucc)]
   have hr : Derives Ξ (memberResult w.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc (Fin.last (m+1))) := by
     apply Derives.exI (Fin.last m).castSucc

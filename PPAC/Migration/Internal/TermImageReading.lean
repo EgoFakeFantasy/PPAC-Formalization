@@ -6,9 +6,8 @@ open Source SourceAlgebra SourceLogic OmegaSyntax TermImageReadingSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem agree_from_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
-    (values : List (PureSyntaxQuotation.Tm bound free)) (w a L V : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral values.length a)) (hr : Derives Γ (readings values w L))
+family_theorem agree_from_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+    (values : List (PureSyntaxQuotation.Tm bound free)) (w a L V : Fin m) ⟪omegaBoundQuotation [bound => values]⟫ (hr : Derives Γ (readings values w L))
     (hV : Derives Γ (TermImageQuotationSyntax.images values w V)) : Derives Γ (StructuralListCodeSyntax.agree w a L V) := by
   assume_object [2] M in_context Δ
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ M
@@ -36,13 +35,11 @@ theorem output_subst {m} {Γ : Context m} {bound free : PureSyntaxQuotation.Ctx}
   have ho := Derives.eqSubst P he hi
   exact of_eq (by simp only [P, Formula.instantiate, TermImageQuotationSyntax.images_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) ho
 
-theorem images_of_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
-    (values : List (PureSyntaxQuotation.Tm bound free)) (w a L : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral values.length a)) (hl : Derives Γ (StructuralListLengthSyntax.hasLength w L a))
+family_theorem images_of_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+    (values : List (PureSyntaxQuotation.Tm bound free)) (w a L : Fin m) ⟪omegaBoundQuotation [bound => values]⟫ (hl : Derives Γ (StructuralListLengthSyntax.hasLength w L a))
     (hr : Derives Γ (readings values w L)) : Derives Γ (TermImageQuotationSyntax.images values w L) := by
   have he := TermImageQuotationFields.exists_images hZ values w hw
-  obtain_object hP : P from he in Δ : Γ
-  have hZ1 := ZFContext.under hZ P
+  with_zf hZ as hZ1 : obtain_object hP : P from he in Δ : Γ
   move_facts (under · P) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename, hl => hl1, hr => hr1]
   have hvLen := TermImageQuotationFields.length_at hZ1 values w.castSucc (Fin.last m) a.castSucc hw1 (.conjR hP) ha1
   have hg := agree_from_readings hZ1 values w.castSucc a.castSucc L.castSucc (Fin.last m) hw1 ha1 hr1 (.conjR hP)

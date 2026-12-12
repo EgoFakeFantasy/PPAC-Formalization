@@ -10,10 +10,8 @@ theorem same_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c d L J
     (hw : Derives Γ (omega w)) (hc : Derives Γ (.mem c w))
     (hl : Derives Γ (SyntaxFreeSubstSyntax.codeConversion w a d L J)) :
     Derives Γ (IndexTermImageCodeSyntax.converted false w J L a c d) := by
-  let B := SyntaxFreeSubstSyntax.codeBody w a d L J
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxFreeSubstSyntax.eliminate_code_conversion w a d L J _ hl
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := SyntaxFreeSubstSyntax.codeBody w a d L J in Δ : Γ
+    via (SyntaxFreeSubstSyntax.eliminate_code_conversion w a d L J _ hl)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have hc2 : Derives Δ (.mem c.castSucc.castSucc w.castSucc.castSucc) := SyntaxRenameBinders.under_2 hc B
   have hB : Derives Δ B := .hyp (Or.inl rfl)

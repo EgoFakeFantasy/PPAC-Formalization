@@ -40,9 +40,7 @@ theorem same_den_sum (hM : FirstOrder.Theory.Models M nativeZF) {w q r t s a b d
   have hh := scaled_equiv hM hw ht hs ht.2.1 hnd hden
   exact ⟨hh.2,hh.1⟩
 
-theorem natural_remainder (hM : FirstOrder.Theory.Models M nativeZF) {w a b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a w) (hb : (Project.FirstOrderSemantics.reduct M).mem b w)
+family_theorem natural_remainder ⟪codeLinkOmega [n => a, l => b, hn => ha]⟫ (hb : (Project.FirstOrderSemantics.reduct M).mem b w)
     (hab : NatLe a b) : ∃ g, (Project.FirstOrderSemantics.reduct M).mem g w ∧ Add hM a g b := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let I := KuratowskiZF.interpretation hM

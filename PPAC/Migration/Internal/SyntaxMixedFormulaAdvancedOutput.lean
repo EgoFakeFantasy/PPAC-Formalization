@@ -31,10 +31,7 @@ theorem intro_advanced {m} {Γ : Context m} (w x r s a b c d q A C K H : Fin m)
     (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A C K H))
     (hq : Derives Γ (substituted w K H A b C d x q)) :
     Derives Γ (advanced w x r s a b c d q) := by
-  apply Derives.exI A
-  apply Derives.exI C
-  apply Derives.exI K
-  apply Derives.exI H
+  supply_objects [A, C, K, H]
   simp only [advancedBody, Formula.instantiate, Formula.rename, SyntaxCodedMixedBinderSyntax.lifted_rename,
     substituted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI hl hq
@@ -48,13 +45,10 @@ theorem eliminate_advanced {m} {Γ : Context m} (w x r s a b c d q : Fin m) (P :
 theorem at_lift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x r s a b c d q A C K H : Fin m)
     (hw : Derives Γ (omega w)) (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A C K H)) :
     Derives Γ ((advanced w x r s a b c d q).iff (substituted w K H A b C d x q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let T := advanced w x r s a b c d q
-    let B := advancedBody w x r s a b c d q
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.add T Γ)))))
-    apply eliminate_advanced w x r s a b c d q _ (.hyp (Or.inl rfl))
-    have hZ4 := SyntaxRenameBinders.zf_under_4 (ZFContext.add hZ T) B
+  apply Derives.conjImpI
+  · let T := advanced w x r s a b c d q
+    with_zf (ZFContext.add hZ T) as hZ4 : obtain_objects 4, B := advancedBody w x r s a b c d q in Δ : (Context.add T Γ)
+      via (eliminate_advanced w x r s a b c d q _ (.hyp (Or.inl rfl)))
     have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_4 (add hw T) B)
     have hl4 : Derives Δ (raised_coords% SyntaxCodedMixedBinderSyntax.lifted 4 (w r s a b c d A C K H)) :=
       of_eq (by simp only [Formula.raise, SyntaxCodedMixedBinderSyntax.lifted_rename]) (SyntaxRenameBinders.under_4 (add hl T) B)
@@ -69,7 +63,6 @@ theorem at_lift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x r s a b c
       (Fin.last m).castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc (.conjL eq) hs
     have hc := raised_coords% subst_target_size 4 (w x K H A b) (Fin.last (m+1)).castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc (.conjL (.conjR eq)) ha
     exact of_eq (by simp only [Formula.raise, substituted_rename]) hc
-  · apply Derives.impI
-    exact intro_advanced w x r s a b c d q A C K H (add hl _) (.hyp (Or.inl rfl))
+  · exact intro_advanced w x r s a b c d q A C K H (add hl _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.SyntaxMixedFormulaAdvancedOutput

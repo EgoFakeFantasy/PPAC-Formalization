@@ -3,7 +3,6 @@ import PPAC.Migration.ForcingCodeUnique
 import PPAC.Migration.ForcingMixedBinary
 import PPAC.Migration.ForcingMixedUnary
 import PPAC.Migration.SchemaClosureTyping
-import PPAC.Migration.Internal.SyntaxVariableTableFields
 import PPAC.Migration.Internal.SyntaxMixedImageCodePairs
 import PPAC.Migration.Internal.SyntaxMixedFormulaOutputInduction
 import PPAC.Migration.Internal.NativeFormulaQuotationConstruct
@@ -23,14 +22,12 @@ open FormulaCodeSyntax (formulaCode formulaCode_rename)
 set_option maxRecDepth 16384
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-private def reifyData {m} (w z b n t : Fin m) (v : Fin 4 → Fin m) : Formula m :=
+source_relation private reifyData {m l} (w z b n t : Fin m) (v : Fin 4 → Fin m) via r :=
   (SyntaxVariableTableSyntax.identity false w b z (v 0)).conj
     ((SyntaxVariableTableSyntax.identity true w b z (v 1)).conj
       ((SyntaxMixedImageCodeSyntax.encodings w (v 0) (v 1) z b b z (v 2) (v 3)).conj
         (SyntaxMixedFormulaJudgmentSyntax.substituted w (v 2) (v 3) z b b z n t)))
-private theorem reifyData_rename {m l} (w z b n t : Fin m) (v : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (reifyData w z b n t v).rename r = reifyData (r w) (r z) (r b) (r n) (r t) (fun i => r (v i)) := by
-  simp only [reifyData, Formula.rename, SyntaxVariableTableSyntax.identity_rename, SyntaxMixedImageCodeSyntax.encodings_rename,
+  naturality_by simp only [reifyData, Formula.rename, SyntaxVariableTableSyntax.identity_rename, SyntaxMixedImageCodeSyntax.encodings_rename,
     SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
 private def reifyBody {m} (w z b n t : Fin m) : Formula (m+4) :=
   reifyData (old 4 w) (old 4 z) (old 4 b) (old 4 n) (old 4 t) (slot 4)
@@ -61,11 +58,8 @@ private theorem from_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence �
     (hr : Derives Γ (SyntaxVariableTableSyntax.identity false w b z r))
     (hs : Derives Γ (SyntaxVariableTableSyntax.identity true w b z s))
     (he : Derives Γ (SyntaxMixedImageCodeSyntax.encodings w r s z b b z L S)) : Derives Γ (existsReified w z b n) := by
-  let T := raised_coords% SyntaxMixedFormulaJudgmentSyntax.substituted 1 (w L S z b b z n) (Fin.last m)
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) (SyntaxMixedFormulaOutputInduction.actual_exists hZ w L S z b b z n hw
-    (.conjI hc (SyntaxMixedImageCodePairs.term_lists w r s z b b z L S he)))
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := raised_coords% SyntaxMixedFormulaJudgmentSyntax.substituted 1 (w L S z b b z n) (Fin.last m) from (SyntaxMixedFormulaOutputInduction.actual_exists hZ w L S z b b z n hw
+    (.conjI hc (SyntaxMixedImageCodePairs.term_lists w r s z b b z L S he))) in Δ : Γ
   move_facts (under · T) with [hc => hc1, hr => hr1 : SyntaxVariableTableSyntax.identity_rename,
     hs => hs1 : SyntaxVariableTableSyntax.identity_rename, he => he1 : SyntaxMixedImageCodeSyntax.encodings_rename]
   let v : Fin 4 → Fin (m+1) := Fin.cases r.castSucc (Fin.cases s.castSucc (SyntaxAtomSyntax.two L.castSucc S.castSucc))
@@ -79,11 +73,8 @@ private theorem from_tables {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
     (hw : Derives Γ (omega w)) (hc : Derives Γ (formulaCode w n z b))
     (hr : Derives Γ (SyntaxVariableTableSyntax.identity false w b z r))
     (hs : Derives Γ (SyntaxVariableTableSyntax.identity true w b z s)) : Derives Γ (existsReified w z b n) := by
-  let T := mapped_coords% SyntaxMixedImageCodeSyntax.encodings [old 2] (w r s z b b z) (slot 2 0) (slot 2 1)
-  let Δ := Context.add T (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 T _ (SyntaxMixedImageCodePairs.exists_codes hZ w r s z b b z hw
-    (.conjI (SyntaxVariableTableUnique.identity_type false w b z r hr) (SyntaxVariableTableUnique.identity_type true w b z s hs)))
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_objects 2, hT : T := mapped_coords% SyntaxMixedImageCodeSyntax.encodings [old 2] (w r s z b b z) (slot 2 0) (slot 2 1) from (SyntaxMixedImageCodePairs.exists_codes hZ w r s z b b z hw
+    (.conjI (SyntaxVariableTableUnique.identity_type false w b z r hr) (SyntaxVariableTableUnique.identity_type true w b z s hs))) in Δ : Γ
   apply of_eq (existsReified_rename w z b n (old 2)).symm
   exact from_environment (HornBinderRules.zf_body 2 hZ T) (old 2 w) (old 2 z) (old 2 b) (old 2 n) (old 2 r) (old 2 s) (slot 2 0) (slot 2 1)
     (of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw T))
@@ -174,11 +165,8 @@ private theorem reified_in_environment {m} {Γ : Context m} (hZ : ZFContext.Evid
     (hs : Derives Γ (SyntaxVariableTableSyntax.identity true w b z s))
     (he : Derives Γ (SyntaxMixedImageCodeSyntax.encodings w r s z b b z L S))
     (ht : Derives Γ (reified w z b n t)) : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w L S z b b z n t) := by
-  let E := raised_coords% SyntaxMixedFormulaJudgmentSyntax.substituted 1 (w L S z b b z n) (Fin.last m)
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) (SyntaxMixedFormulaOutputInduction.actual_exists hZ w L S z b b z n hw
-    (.conjI (.conjL ht) (SyntaxMixedImageCodePairs.term_lists w r s z b b z L S he)))
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := raised_coords% SyntaxMixedFormulaJudgmentSyntax.substituted 1 (w L S z b b z n) (Fin.last m) from (SyntaxMixedFormulaOutputInduction.actual_exists hZ w L S z b b z n hw
+    (.conjI (.conjL ht) (SyntaxMixedImageCodePairs.term_lists w r s z b b z L S he))) in Δ : Γ
   move_facts (under · E) with [hw => hw1, hr => hr1 : SyntaxVariableTableSyntax.identity_rename,
     hs => hs1 : SyntaxVariableTableSyntax.identity_rename, he => he1 : SyntaxMixedImageCodeSyntax.encodings_rename]
   have hc1 := of_eq (formulaCode_rename w n z b Fin.castSucc) (under (.conjL ht) E)
@@ -196,8 +184,7 @@ theorem reified_binary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind :
     (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w x y n))
     (hn : Derives Γ (reified w z b n Q)) (hx : Derives Γ (reified w z b x X)) (hy : Derives Γ (reified w z b y Y)) :
     Derives Γ (SyntaxLogicalSyntax.binaryCode kind w X Y Q) := by
-  obtain_objects 4, hE : E := reifyBody w z b n Q from (.conjR hn) in Δ : Γ
-  have hZ4 := HornBinderRules.zf_body 4 hZ E
+  with_zf hZ as hZ4 : obtain_objects 4, hE : E := reifyBody w z b n Q from (.conjR hn) in Δ : Γ
   have hw4 := of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw E)
   have he : Derives Δ (SyntaxMixedImageCodeSyntax.encodings (old 4 w) (slot 4 0) (slot 4 1) (old 4 z) (old 4 b) (old 4 b) (old 4 z) (slot 4 2) (slot 4 3)) := .conjL (.conjR (.conjR hE))
   move_facts (HornBinderRules.under_body 4 · E) with [hx => hx4 : reified_rename, hy => hy4 : reified_rename]
@@ -230,8 +217,7 @@ theorem reified_negation {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z 
     (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxLogicalSyntax.singleCode 4 w x n))
     (hn : Derives Γ (reified w z b n Q)) (hx : Derives Γ (reified w z b x X)) :
     Derives Γ (SyntaxLogicalSyntax.singleCode 4 w X Q) := by
-  obtain_objects 4, hE : E := reifyBody w z b n Q from (.conjR hn) in Δ : Γ
-  have hZ4 := HornBinderRules.zf_body 4 hZ E
+  with_zf hZ as hZ4 : obtain_objects 4, hE : E := reifyBody w z b n Q from (.conjR hn) in Δ : Γ
   have hw4 := of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw E)
   have he : Derives Δ (SyntaxMixedImageCodeSyntax.encodings (old 4 w) (slot 4 0) (slot 4 1) (old 4 z) (old 4 b) (old 4 b) (old 4 z) (slot 4 2) (slot 4 3)) := .conjL (.conjR (.conjR hE))
   have hx4 := of_eq (reified_rename w z b x X (old 4)) (HornBinderRules.under_body 4 hx E)

@@ -12,36 +12,13 @@ def outside (rule : Rule) : Prop :=
   ∃ tag p, tag ≠ 3 ∧ rule.head = Expr.succ (.pair (.literal tag) p)
 
 theorem classified (rule : Rule) (hr : rule ∈ rules) : outside rule ∨ rule ∈ selected := by
+  suffices h : OriginalScalarClasses.OtherTag rule.head 3 ∨ rule ∈ selected from
+    h.imp (OriginalScalarClasses.outside_of_tag (r := rule) (k := 3)) id
   simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact Or.inl ⟨0, OriginalScalarClasses.payload (lookupHead).head, by decide, rfl⟩
-  · exact Or.inl ⟨0, OriginalScalarClasses.payload (lookupTail).head, by decide, rfl⟩
-  · exact Or.inl ⟨1, OriginalScalarClasses.payload (boundIdentity 0).head, by decide, rfl⟩
-  · exact Or.inl ⟨1, OriginalScalarClasses.payload (boundIdentity 3).head, by decide, rfl⟩
-  · exact Or.inl ⟨1, OriginalScalarClasses.payload (boundIdentity 1 true).head, by decide, rfl⟩
-  · exact Or.inl ⟨1, OriginalScalarClasses.payload (boundAbstract).head, by decide, rfl⟩
-  · exact Or.inl ⟨1, OriginalScalarClasses.payload (boundIdentity 2 true).head, by decide, rfl⟩
-  · exact Or.inl ⟨1, OriginalScalarClasses.payload (boundPoint).head, by decide, rfl⟩
-  · exact Or.inl ⟨1, OriginalScalarClasses.payload (boundPredecessor).head, by decide, rfl⟩
-  · exact Or.inl ⟨1, OriginalScalarClasses.payload (freeWeaken).head, by decide, rfl⟩
-  · exact Or.inl ⟨1, OriginalScalarClasses.payload (freeAbstractHead).head, by decide, rfl⟩
-  · exact Or.inl ⟨1, OriginalScalarClasses.payload (freeAbstractTail).head, by decide, rfl⟩
-  · exact Or.inl ⟨1, OriginalScalarClasses.payload (freeIdentity).head, by decide, rfl⟩
-  · exact Or.inl ⟨1, OriginalScalarClasses.payload (freeReplace).head, by decide, rfl⟩
-  · exact Or.inl ⟨1, OriginalScalarClasses.payload (application 1).head, by decide, rfl⟩
-  · exact Or.inl ⟨2, OriginalScalarClasses.payload (nilArguments).head, by decide, rfl⟩
-  · exact Or.inl ⟨2, OriginalScalarClasses.payload (consArguments).head, by decide, rfl⟩
-  · exact Or.inr (by simp [selected])
-  · exact Or.inr (by simp [selected])
-  · exact Or.inr (by simp [selected])
-  · exact Or.inr (by simp [selected])
-  · exact Or.inr (by simp [selected])
-  · exact Or.inr (by simp [selected])
-  · exact Or.inr (by simp [selected])
-  · exact Or.inr (by simp [selected])
-  · exact Or.inr (by simp [selected])
-  · exact Or.inr (by simp [selected])
-  · exact Or.inr (by simp [selected])
+  all_goals first
+    | exact Or.inl ⟨by decide, rfl⟩
+    | exact Or.inr (by simp [selected])
 
 theorem selected_mem (rule : Rule) (hr : rule ∈ selected) : rule ∈ rules := by
   simp only [selected, List.mem_cons, List.not_mem_nil, or_false] at hr

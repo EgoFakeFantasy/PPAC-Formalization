@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.BoundedInductionRules
 import PPAC.Migration.ForcingCodeRecursion
 import PPAC.Migration.BoundedInduction
 
@@ -24,24 +25,17 @@ theorem existsCompiled_renameFor {k m l} (φ : ForcingAtomCode.Templates k) (R :
     (existsCompiledFor φ R H w z f j a n).rename r = existsCompiledFor φ R H (r w) (r z) (r f) (r j) (r a) (r n) := by
   simp only [existsCompiledFor, Formula.rename, ForcingCodeRecursion.compiled_renameFor, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-private def property {k m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n : Fin m) : Formula m := .all
-  ((formulaCode w.castSucc n.castSucc (Fin.last m) z.castSucc).imp
-    (existsCompiledFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) n.castSucc))
-private theorem property_rename {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n : Fin m) (r : Fin m → Fin l) :
-    (property φ R H w z f j n).rename r = property φ R H (r w) (r z) (r f) (r j) (r n) := by
-  simp only [property, Formula.rename, formulaCode_rename, existsCompiled_renameFor, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation private property {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n : Fin m) via r :=
+  ⟪∀ x, (formulaCode(w, n, x, z) → existsCompiledFor(φ, R, H, w, z, f, j, x, n))⟫
+  using [formulaCode_rename, existsCompiled_renameFor]
 private theorem property_at {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n a : Fin m)
     (hp : Derives Γ (property φ R H w z f j n)) (hc : Derives Γ (formulaCode w n a z)) : Derives Γ (existsCompiledFor φ R H w z f j a n) := by
   have hi : Derives Γ ((formulaCode w n a z).imp (existsCompiledFor φ R H w z f j a n)) :=
     of_eq (by simp only [Formula.instantiate, Formula.rename, formulaCode_rename, existsCompiled_renameFor, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.allE a hp)
   exact .impE hi hc
 
-private def curried {k m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp
-    (property φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m))))
-private theorem curried_rename {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n : Fin m) (r : Fin m → Fin l) :
-    (curried φ R H w z f j n).rename r = curried φ R H (r w) (r z) (r f) (r j) (r n) := by
-  simp only [curried, Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation private curried {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n : Fin m) via r :=
+  ⟪∀ x, (x ∈ w → (x ∈ n → property(φ, R, H, w, z, f, j, x)))⟫
 private theorem curried_at {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n x : Fin m)
     (hp : Derives Γ (curried φ R H w z f j n)) (hx : Derives Γ (.mem x w)) (hn : Derives Γ (.mem x n)) :
     Derives Γ (property φ R H w z f j x) := by
@@ -60,11 +54,8 @@ private theorem available_from_induction {k m} {Γ : Context m} (φ : ForcingAto
   have hx := Derives.conjL (FormulaCodeProperties.guards w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) z.castSucc.castSucc (.conjR hT))
   have hp := raised_coords% (curried_at φ R H) 2 (w z f j n) (Fin.last m).castSucc hi2 hx (.conjL hT)
   have he := raised_coords% (property_at φ R H) 2 (w z f j) (Fin.last m).castSucc (Fin.last (m+1)) hp (.conjR hT)
-  let U := raised_coords% (ForcingCodeRecursion.compiledFor φ R H) 3 (w z f j)
-    (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2))
-  let Ξ := Context.add U (Context.image Formula.raise Δ)
-  apply Derives.exE (p := U) he
-  have hU : Derives Ξ U := .hyp (Or.inl rfl)
+  obtain_object hU : U := raised_coords% (ForcingCodeRecursion.compiledFor φ R H) 3 (w z f j)
+    (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2)) from he in Ξ : Δ
   have hn3 := of_eq (OrdinalSyntax.ordinal_rename n.castSucc.castSucc Fin.castSucc) (under hn2 U)
   have hg3 := of_eq (raised_coords% (ForcingCodeRecursion.graph_renameFor φ R H) 2 (w z f j g n) Fin.castSucc) (under hg2 U)
   have hx3 := under (.conjL hT) U
@@ -166,7 +157,7 @@ private theorem property_from_below {k m} {Γ : Context m} (φ : ForcingAtomCode
     (hn : Derives Γ (.mem n w)) (hi : Derives Γ (curried φ R H w z f j n)) : Derives Γ (property φ R H w z f j n) := by
   have hno := NaturalOrderBasic.ordinal hZ w n hw hn
   obtain_object hG : G from (ForcingCodeRecursion.exists_graphFor φ hZ R H w z f j n hno) in Δ : Γ
-  obtain_object hV : V := raised_coords% (ForcingCodeRecursion.valueFor φ R H) 2 (w z f j n) (Fin.last m).castSucc (Fin.last (m+1))
+  with_zf (ZFContext.under hZ G) as hZ2 : obtain_object hV : V := raised_coords% (ForcingCodeRecursion.valueFor φ R H) 2 (w z f j n) (Fin.last m).castSucc (Fin.last (m+1))
     from (ForcingCodeRecursion.exists_valueFor φ (ZFContext.under hZ G) R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc (Fin.last m)) in Ξ : Δ
   have hG2 := of_eq (ForcingCodeRecursion.graph_renameFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) n.castSucc Fin.castSucc) (under hG V)
   have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw G) V)
@@ -175,7 +166,6 @@ private theorem property_from_below {k m} {Γ : Context m} (φ : ForcingAtomCode
   have hj2 : Derives Ξ (SyntaxNumeralSyntax.numeral (k+1) j.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under (under hj G) V)
   have hno2 : Derives Ξ (OrdinalSyntax.ordinal n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, OrdinalSyntax.ordinal_rename]) (under (under hno G) V)
   have hi2 : Derives Ξ (raised_coords% (curried φ R H) 2 (w z f j n)) := of_eq (by simp only [Formula.raise, curried_rename]) (under (under hi G) V)
-  have hZ2 := ZFContext.under (ZFContext.under hZ G) V
   have ha := raised_coords% (available_from_induction φ hZ2 R H) 2 (w z f j n) (Fin.last m).castSucc hno2 hG2 hi2
   have hI : Inputs φ R H Ξ w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (Fin.last (m+1)) := ⟨hw2,hz2,hf2,hj2,hG2,hV,ha⟩
   have hp : Derives Ξ (raised_coords% (property φ R H) 2 (w z f j n)) := by
@@ -198,37 +188,35 @@ private theorem progressive {k m} {Γ : Context m} (φ : ForcingAtomCode.Templat
     (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j)) :
     Derives Γ (BoundedInduction.progressive (propertyMatrix φ R H) (params w z f j) w) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, matrix_pred, paramsUp]
-  assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
-  assume_object I in_context Δ
-  have hZ1 := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (add (add (Derives.rename Fin.castSucc hw) M) I)
-  have hz1 : Derives Δ (empty z.castSucc) := of_eq (empty_rename z Fin.castSucc) (add (add (Derives.rename Fin.castSucc hz) M) I)
-  have hf1 : Derives Δ (SyntaxNumeralSyntax.numeral (k+2) f.castSucc) := of_eq (SyntaxNumeralSyntax.numeral_rename (k+2) f Fin.castSucc) (add (add (Derives.rename Fin.castSucc hf) M) I)
-  have hj1 : Derives Δ (SyntaxNumeralSyntax.numeral (k+1) j.castSucc) := of_eq (SyntaxNumeralSyntax.numeral_rename (k+1) j Fin.castSucc) (add (add (Derives.rename Fin.castSucc hj) M) I)
-  exact property_from_below φ hZ1 R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) hw1 hz1 hf1 hj1 (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
+  apply BoundedInductionRules.step hZ
+  intro Δ hZ1 carry member prior
+  move_facts carry with [hw => hw1 : omega_rename, hz => hz1 : empty_rename, hf => hf1 : SyntaxNumeralSyntax.numeral_rename,
+    hj => hj1 : SyntaxNumeralSyntax.numeral_rename]
+  exact property_from_below φ hZ1 R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) hw1 hz1 hf1 hj1 member prior
 
 private theorem all_properties {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j)) :
     Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (property φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m)))) := by
-  have he := BoundedInduction.induction_on_set (propertyMatrix φ R H) (params w z f j) w
-    (ZFContext.separation hZ (propertyMatrix φ R H).neg) (ZFContext.arithmetic hZ).base.foundation
-    (progressive φ hZ R H w z f j hw hz hf hj)
-  exact of_eq (by simp only [BoundedInduction.holds, matrix_pred, paramsUp]; rfl) he
+  exact of_eq (by simp only [BoundedInduction.holds, matrix_pred, paramsUp]; rfl)
+    (BoundedInductionRules.close hZ (progressive φ hZ R H w z f j hw hz hf hj))
+
+model_hypotheses totalForcingCodeFrame :=
+  (hZ : ZFContext.Evidence Γ)
+  (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a n : Fin m)
+  (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+  (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
+  (hc : Derives Γ (formulaCode w n a z))
 
 /-- Every internally legal source code has an actual recursive output. No
 history availability or supplied output is an input to this theorem. -/
-theorem totalFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a n : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
-    (hc : Derives Γ (formulaCode w n a z)) : Derives Γ (existsCompiledFor φ R H w z f j a n) := by
+model_theorem totalFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) ⟪totalForcingCodeFrame⟫ : Derives Γ (existsCompiledFor φ R H w z f j a n) := by
   have hn := Derives.conjL (FormulaCodeProperties.guards w n a z hc)
-  have hp : Derives Γ ((Formula.mem n w).imp (property φ R H w z f j n)) :=
-    of_eq (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-      (Derives.allE n (all_properties φ hZ R H w z f j hw hz hf hj))
-  exact property_at φ R H w z f j n a (.impE hp hn) hc
+  have hp : Derives Γ (property φ R H w z f j n) := by
+    simpa only [matrix_pred, params] using!
+      BoundedInductionRules.member hZ (progressive φ hZ R H w z f j hw hz hf hj) hn
+  exact property_at φ R H w z f j n a hp hc
 
 def typedOutputFor {k m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a n : Fin m) : Formula m := .ex
   ((ForcingCodeRecursion.compiledFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc n.castSucc (Fin.last m)).conj
@@ -237,11 +225,7 @@ theorem typedOutput_renameFor {k m l} (φ : ForcingAtomCode.Templates k) (R : So
     (typedOutputFor φ R H w z f j a n).rename r = typedOutputFor φ R H (r w) (r z) (r f) (r j) (r a) (r n) := by
   simp only [typedOutputFor, Formula.rename, ForcingCodeRecursion.compiled_renameFor, formulaCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem typed_totalFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a n : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
-    (hc : Derives Γ (formulaCode w n a z)) : Derives Γ (typedOutputFor φ R H w z f j a n) := by
+model_theorem typed_totalFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) ⟪totalForcingCodeFrame⟫ : Derives Γ (typedOutputFor φ R H w z f j a n) := by
   obtain_object hT : T from (totalFor φ hZ R H w z f j a n hw hz hf hj hc) in Δ : Γ
   have ht := raised_coords% (ForcingCodeRecursion.target_typeFor φ R H) 1 (w z f j a n) (Fin.last m) hT
   have ho : Derives Δ (raised_coords% (typedOutputFor φ R H) 1 (w z f j a n)) := by
@@ -257,11 +241,7 @@ theorem existsCompiled_rename {k m l} (R : Source.Formula (k+2)) (H : Source.For
     (existsCompiled R H w z f j a n).rename r = existsCompiled R H (r w) (r z) (r f) (r j) (r a) (r n) :=
   existsCompiled_renameFor (ForcingAtomCode.originalTemplates R) R H w z f j a n r
 
-theorem total {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a n : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
-    (hc : Derives Γ (formulaCode w n a z)) : Derives Γ (existsCompiled R H w z f j a n) :=
+model_theorem total {k m} {Γ : Context m} ⟪totalForcingCodeFrame⟫ : Derives Γ (existsCompiled R H w z f j a n) :=
   totalFor (ForcingAtomCode.originalTemplates R) hZ R H w z f j a n hw hz hf hj hc
 
 abbrev typedOutput {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a n : Fin m) : Formula m :=
@@ -271,11 +251,7 @@ theorem typedOutput_rename {k m l} (R : Source.Formula (k+2)) (H : Source.Formul
     (typedOutput R H w z f j a n).rename r = typedOutput R H (r w) (r z) (r f) (r j) (r a) (r n) :=
   typedOutput_renameFor (ForcingAtomCode.originalTemplates R) R H w z f j a n r
 
-theorem typed_total {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a n : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
-    (hc : Derives Γ (formulaCode w n a z)) : Derives Γ (typedOutput R H w z f j a n) :=
+model_theorem typed_total {k m} {Γ : Context m} ⟪totalForcingCodeFrame⟫ : Derives Γ (typedOutput R H w z f j a n) :=
   typed_totalFor (ForcingAtomCode.originalTemplates R) hZ R H w z f j a n hw hz hf hj hc
 
 end PPAC.Migration.ForcingCodeTotal

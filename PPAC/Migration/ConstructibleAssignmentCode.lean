@@ -81,9 +81,8 @@ theorem index_exists {w L R seed} (ow : (V).IsOmega w) (hs : (V).mem seed L)
   have cuts : ∀ i, (V).mem i w → valid i := by
     apply ow.induction valid
     · let v : Env V 4 := (((⟨fun _ => W.val,fun _ => seed⟩ : Env V 1).push L).push R).push e
-      obtain ⟨S,spec⟩ := ZF.separation_exists_d zf initial v w
-      refine ⟨S,fun n => (spec n).trans (and_congr Iff.rfl ?_)⟩
-      simp only [initial,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,edge_at hM,
+      refine ExactSeparation.restrict zf initial v w (fun n => ?_)
+      simp only [Project.UnarySchema.denote,initial,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,edge_at hM,
         Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forallMem_iff,Project.Formula.satisfies_iff_iff,
         Project.Formula.satisfies_existsMem_iff]
       rfl
@@ -182,9 +181,8 @@ theorem ordered_table {w L R seed e f n} (ow : (V).IsOmega w) (hs : (V).mem seed
   have partials : ∀ k, (V).mem k w → before k := by
     apply ow.induction before
     · let env : Env V 6 := (((((⟨fun _ => space.val,fun _ => seed⟩ : Env V 1).push L).push R).push e).push f).push n
-      obtain ⟨C,law⟩ := ZF.separation_exists_d zf partialTable env w
-      refine ⟨C,fun k => (law k).trans (and_congr Iff.rfl ?_)⟩
-      simp only [partialTable,Project.Formula.satisfies_existsMem_iff,Project.Formula.satisfies_conj_iff,edge_at hM,
+      refine ExactSeparation.restrict zf partialTable env w (fun k => ?_)
+      simp only [Project.UnarySchema.denote,partialTable,Project.Formula.satisfies_existsMem_iff,Project.Formula.satisfies_conj_iff,edge_at hM,
         Project.Formula.satisfies_forallMem_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,
         Project.Formula.satisfies_forall_iff,groundEdge_at hM]
       constructor

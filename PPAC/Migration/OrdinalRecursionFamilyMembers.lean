@@ -14,17 +14,10 @@ theorem eliminate {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin
     (hc : Derives (Context.add (witnesses p ρ a g)
       (Context.image Formula.raise (Context.image Formula.raise Γ))) q.raise.raise) : Derives Γ q := by
   have hx := Derives.impE (.conjL (range_at p ρ c a g hr)) hg
-  let A := (Formula.mem (Fin.last m) a.castSucc).conj
-    (OrdinalRecursionSuccessorSyntax.successorGraph p (paramsUp ρ) (Fin.last m) g.castSucc)
-  let Γb := Context.add A (Context.image Formula.raise Γ)
-  change Derives Γ (.ex A) at hx
-  apply Derives.exE (p := A) hx
-  have hA : Derives Γb A := .hyp (Or.inl rfl)
-  let B := (OmegaSyntax.successor (Fin.last (m+1)) (Fin.last m).castSucc).conj
-    (recursor p (paramsUp (paramsUp ρ)) g.castSucc.castSucc (Fin.last (m+1)))
-  let Γs := Context.add B (Context.image Formula.raise Γb)
-  have hs : Derives Γb (.ex B) := .conjR hA
-  apply Derives.exE (p := B) hs
+  obtain_object [change] hA : A := (Formula.mem (Fin.last m) a.castSucc).conj
+    (OrdinalRecursionSuccessorSyntax.successorGraph p (paramsUp ρ) (Fin.last m) g.castSucc) from hx in Γb : Γ
+  obtain_object B := (OmegaSyntax.successor (Fin.last (m+1)) (Fin.last m).castSucc).conj
+    (recursor p (paramsUp (paramsUp ρ)) g.castSucc.castSucc (Fin.last (m+1))) from (show Derives Γb (.ex B) from .conjR hA) in Γs : Γb
   have hmem : Derives Γs (.mem (Fin.last m).castSucc a.castSucc.castSucc) := under (.conjL hA) B
   have hB : Derives Γs B := .hyp (Or.inl rfl)
   have hw : Derives Γs (witnesses p ρ a g) := .conjI hmem hB

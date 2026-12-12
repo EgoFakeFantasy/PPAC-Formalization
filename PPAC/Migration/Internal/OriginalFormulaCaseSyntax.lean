@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.FiniteDisjunction
 import PPAC.Migration.Internal.OriginalFormulaApplicationNaturality
 
 /-! 原十一公式的内部存在分支；仅子组件和量词后继深度由对象量词绑定。 -/
@@ -66,3 +67,47 @@ theorem intro_binder {m} {Γ : Context m} (tag : Nat) (w mode depth parameter n 
   exact of_eq (by simp only [binderBody, Formula.instantiate, Formula.rename, successor_rename, unaryCase_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI hs hu)
 
 end PPAC.Migration.Internal.OriginalFormulaCaseSyntax
+
+namespace PPAC.Migration.Internal.OriginalAtomicRunDispatch
+open Source OriginalFormulaCaseSyntax
+
+/-- The ordering used by the original formula transformation trace. -/
+def outcomeAt {m} (w mode depth parameter n q : Fin m) (i : Fin 11) : Formula m :=
+  match i.val with
+  | 0 => OriginalFormulaLocalData.constant 0 w n q
+  | 1 => OriginalFormulaLocalData.constant 1 w n q
+  | 2 => applicationCase w mode depth parameter n q
+  | 3 => binaryCase 3 1 w mode depth parameter n q
+  | 4 => unaryCase 4 w mode depth parameter n q
+  | 5 => binaryCase 5 3 w mode depth parameter n q
+  | 6 => binaryCase 6 3 w mode depth parameter n q
+  | 7 => binaryCase 7 3 w mode depth parameter n q
+  | 8 => binaryCase 8 3 w mode depth parameter n q
+  | 9 => binderCase 9 w mode depth parameter n q
+  | _ => binderCase 10 w mode depth parameter n q
+
+end PPAC.Migration.Internal.OriginalAtomicRunDispatch
+
+namespace PPAC.Migration.Internal.OriginalFormulaTraceEquation
+open Source SourceAlgebra SourceLogic OmegaSyntax OriginalFormulaCaseSyntax
+open SyntaxRenameQuerySyntax (of_eq)
+
+def outcomes {m} (w mode depth parameter input output : Fin m) : Formula m :=
+  (OriginalFormulaLocalData.constant 0 w input output).disj ((OriginalFormulaLocalData.constant 1 w input output).disj ((applicationCase w mode depth parameter input output).disj ((binaryCase 3 1 w mode depth parameter input output).disj ((unaryCase 4 w mode depth parameter input output).disj ((binaryCase 5 3 w mode depth parameter input output).disj ((binaryCase 6 3 w mode depth parameter input output).disj ((binaryCase 7 3 w mode depth parameter input output).disj ((binaryCase 8 3 w mode depth parameter input output).disj ((binderCase 9 w mode depth parameter input output).disj ((binderCase 10 w mode depth parameter input output).disj (Formula.bot)))))))))))
+
+/-- Eliminate the original eleven disjuncts in one source context. -/
+theorem eliminate_outcomes {m} {Γ : Context m} (w mode depth parameter n q : Fin m)
+    (goal : Formula m) (he : Derives Γ (outcomes w mode depth parameter n q))
+    (branch : ∀ tag : Fin 11, Derives (Context.add
+      (OriginalAtomicRunDispatch.outcomeAt w mode depth parameter n q tag) Γ) goal) : Derives Γ goal := by
+  let cases := OriginalAtomicRunDispatch.outcomeAt w mode depth parameter n q
+  apply ProofTreeRootSyntax.disjoin_elim (List.ofFn cases) goal he
+  intro p hp
+  obtain ⟨tag, rfl⟩ := List.mem_ofFn.mp hp
+  exact .impI (branch tag)
+
+theorem outcomes_rename {m j} (w mode depth parameter input output : Fin m) (ρ : Fin m → Fin j) :
+    (outcomes w mode depth parameter input output).rename ρ = outcomes (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ input) (ρ output) := by
+  simp only [outcomes, Formula.rename, OriginalFormulaLocalData.constant_rename, applicationCase_rename, binaryCase_rename, unaryCase_rename, binderCase_rename]
+
+end PPAC.Migration.Internal.OriginalFormulaTraceEquation

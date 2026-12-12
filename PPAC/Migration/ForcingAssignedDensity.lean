@@ -22,12 +22,9 @@ model_theorem assigned_total ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment�
     (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
     (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
     ⟪rankedRootCodes⟫
-    (hRank : ForcingRawRank.Rank (env selection) (env rankBound))
-    (hTable : ForcingOrdinalTable.Table hM (env labelSet) (env rankBound) (env tab))
-    (hd : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d))
+    ⟪assignedDensityTables⟫
     (hj : (Project.FirstOrderSemantics.reduct M).mem (env label) (env vertexLabels))
-    (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
-    (hResult : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env root) (env chain) (env K) (env zero) (env germGroup) (env quotient) (env projection) (env reps) (env nonidentity) (env detectorDomain) (env detector) (env detectorSites) (env high) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrier) (env patternOrder) (env selectorDomain) (env selector))
+    ⟪ordinalSelectorResult⟫
     ⟪diagramFibers⟫
     (hCount : RootCounts hM env rho I mul q w top selection r labelSet (env d))
     (hQuotient : ForcingOrbitQuotient.Classes (env (rho 0)) (env I) (env mul) (env q) (env vertices) (env orbitQuotient))
@@ -56,11 +53,8 @@ model_theorem assigned_onto ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment�
     (hNames : ForcingPowerName.Candidates (fun j => env (rho j)) (env G) (env F) (env bound) (env names))
     (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
     ⟪rankedRootCodes⟫
-    (hRank : ForcingRawRank.Rank (env selection) (env rankBound))
-    (hTable : ForcingOrdinalTable.Table hM (env labelSet) (env rankBound) (env tab))
-    (hd : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d))
-    (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
-    (hResult : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env root) (env chain) (env K) (env zero) (env germGroup) (env quotient) (env projection) (env reps) (env nonidentity) (env detectorDomain) (env detector) (env detectorSites) (env high) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrier) (env patternOrder) (env selectorDomain) (env selector))
+    ⟪assignedDensityTables⟫
+    ⟪ordinalSelectorResult⟫
     ⟪diagramFibers⟫
     (hCount : RootCounts hM env rho I mul q w top selection r labelSet (env d))
     (hQuotient : ForcingOrbitQuotient.Classes (env (rho 0)) (env I) (env mul) (env q) (env vertices) (env orbitQuotient))

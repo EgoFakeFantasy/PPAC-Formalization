@@ -7,11 +7,8 @@ open SyntaxRenameQuerySyntax (of_eq)
 
 theorem of_typed {m} {Γ : Context m} (w n b z : Fin m) (he : Derives Γ (ProjectCompilerBase.existsTyped w n b z)) :
     Derives Γ (existsOutput w n b) := by
-  let B := (ProjectCompilerCodeSyntax.compiled w.castSucc n.castSucc b.castSucc (Fin.last m)).conj
-    (FormulaCodeSyntax.formulaCode w.castSucc (Fin.last m) b.castSucc z.castSucc)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) he
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := (ProjectCompilerCodeSyntax.compiled w.castSucc n.castSucc b.castSucc (Fin.last m)).conj
+    (FormulaCodeSyntax.formulaCode w.castSucc (Fin.last m) b.castSucc z.castSucc) from he in Δ : Γ
   exact of_eq (existsOutput_rename w n b Fin.castSucc).symm
     (intro_output w.castSucc n.castSucc b.castSucc (Fin.last m) (.conjL hB))
 
@@ -32,26 +29,15 @@ theorem binary_atom_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ki
 theorem all_atoms {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n b f z : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hc : Derives Γ (ProjectSourceAtomSyntax.atomic w b f n)) :
     Derives Γ (existsOutput w n b) := by
-  have h0 : Derives Γ ((SyntaxAtomSyntax.nullary false w b f n).imp (existsOutput w n b)) := by
-    apply Derives.impI
-    exact nullary_output (ZFContext.add hZ _) false w n b f (add hw _) (.hyp (Or.inl rfl))
-  have h1 : Derives Γ ((SyntaxAtomSyntax.nullary true w b f n).imp (existsOutput w n b)) := by
-    apply Derives.impI
-    exact nullary_output (ZFContext.add hZ _) true w n b f (add hw _) (.hyp (Or.inl rfl))
-  have hb0 : Derives Γ ((ProjectSourceAtomSyntax.binaryAtom 0 w b n).imp (existsOutput w n b)) := by
-    apply Derives.impI
-    exact binary_atom_output (ZFContext.add hZ _) 0 w n b z (add hw _) (add hz _) (.hyp (Or.inl rfl))
-  have hb1 : Derives Γ ((ProjectSourceAtomSyntax.binaryAtom 1 w b n).imp (existsOutput w n b)) := by
-    apply Derives.impI
-    exact binary_atom_output (ZFContext.add hZ _) 1 w n b z (add hw _) (add hz _) (.hyp (Or.inl rfl))
-  have hb2 : Derives Γ ((ProjectSourceAtomSyntax.binaryAtom 2 w b n).imp (existsOutput w n b)) := by
-    apply Derives.impI
-    exact binary_atom_output (ZFContext.add hZ _) 2 w n b z (add hw _) (add hz _) (.hyp (Or.inl rfl))
-  have hall := FormulaCodeCaseLogic.disj_imp hb0 (FormulaCodeCaseLogic.disj_imp hb1 hb2)
+  have hconst (t : Bool) : Derives Γ ((SyntaxAtomSyntax.nullary t w b f n).imp (existsOutput w n b)) :=
+    .impI (nullary_output (ZFContext.add hZ _) t w n b f (add hw _) (.hyp (Or.inl rfl)))
+  have hatom (i : Fin 3) : Derives Γ ((ProjectSourceAtomSyntax.binaryAtom i w b n).imp (existsOutput w n b)) :=
+    .impI (binary_atom_output (ZFContext.add hZ _) i w n b z (add hw _) (add hz _) (.hyp (Or.inl rfl)))
+  have hall := FormulaCodeCaseLogic.disj_imp (hatom 0) (FormulaCodeCaseLogic.disj_imp (hatom 1) (hatom 2))
   have hright : Derives Γ (((SyntaxTermSyntax.contexts w b f).conj
       ((ProjectSourceAtomSyntax.binaryAtom 0 w b n).disj ((ProjectSourceAtomSyntax.binaryAtom 1 w b n).disj (ProjectSourceAtomSyntax.binaryAtom 2 w b n)))).imp (existsOutput w n b)) := by
     apply Derives.impI
     exact .impE (add hall _) (.conjR (.hyp (Or.inl rfl)))
-  exact .impE (FormulaCodeCaseLogic.disj_imp (FormulaCodeCaseLogic.disj_imp h0 h1) hright) hc
+  exact .impE (FormulaCodeCaseLogic.disj_imp (FormulaCodeCaseLogic.disj_imp (hconst false) (hconst true)) hright) hc
 
 end PPAC.Migration.Internal.ProjectCompilerCompleteAtoms

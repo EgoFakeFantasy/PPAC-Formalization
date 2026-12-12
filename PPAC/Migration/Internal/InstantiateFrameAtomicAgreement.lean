@@ -1,53 +1,18 @@
+import PPAC.Migration.Internal.AbstractFrameAtomicAgreement
 import PPAC.Migration.Internal.InstantiateFrameArguments
-import PPAC.Migration.Internal.AtomicTermAgreementSyntax
-import PPAC.Migration.Internal.MemberPairAgreementSyntax
-import PPAC.Migration.Internal.ArgumentPairProgramFields
 
 /-! 任意深度真实frame实际推出原子项及二元参数程序的一致性，所有见证在对象量词内取得。 -/
 namespace PPAC.Migration.Internal.InstantiateFrameAtomicAgreement
 open Source SourceAlgebra SourceLogic OmegaSyntax InstantiateOperationFrameSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem terms {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S : Fin m)
-    (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S)) :
-    Derives Γ (AtomicTermAgreementSyntax.agreement w mode depth P R S a b c e) := by
-  assume_object [2] A in_context Δ with_fact hA
-  have hZ2 := ZFContext.under_two hZ A
-  move_facts (OrderedPairElimination.under_two · A) with [hw => hw2, hF => hf2 : frame_rename]
-  have ho := raised_coords% (InstantiateFrameTerm.program_iff hZ2) 2 (w mode depth P a b c e R S) (Fin.last m).castSucc (Fin.last (m+1)) hw2 hf2 hA
-  have hm := raised_coords% term_lists 2 (w mode depth P a b c e R S) hf2
-  have hc := raised_coords% AtomicTermAgreementSyntax.checked_iff_run 2 (w R S a b c e) (Fin.last m).castSucc (Fin.last (m+1)) hm hA
-  exact SyntaxTypeLocalTransfer.iff_trans ho (.conjI (.conjR hc) (.conjL hc))
+use_formula_proofs AbstractFrameAtomicAgreement.terms [AbstractFrameTerm => InstantiateFrameTerm]
 
-theorem pair_at_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q x y len : Fin m)
-    (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
-    (hN : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) n))
-    (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y)))
-    (hLen : Derives Γ (SyntaxNumeralSyntax.numeral 2 len)) :
-    Derives Γ ((OriginalTransformRowSyntax.run 2 w mode depth P n q).iff (ArgumentPairProgramSyntax.returned w R S c e x y q)) := by
-  have hList := ArgumentForestTyping.list_of_forest hZ 2 w len a b n (SyntaxAtomSyntax.two x y) hw hLen (.conjL (.conjL hT)) hN hT
-  have ho := InstantiateFrameArguments.run_iff hZ w mode depth P a b c e R S n q len hw hF hList
-  exact SyntaxTypeLocalTransfer.iff_trans ho (ArgumentPairProgramFields.mapped_iff hZ w R S len c e n q x y hw hLen hN)
+use_formula_proofs AbstractFrameAtomicAgreement.pair_at_length [
+  AbstractFrameArguments => InstantiateFrameArguments]
 
-theorem pair_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q x y : Fin m)
-    (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
-    (hN : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) n))
-    (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
-    Derives Γ ((OriginalTransformRowSyntax.run 2 w mode depth P n q).iff (ArgumentPairProgramSyntax.returned w R S c e x y q)) := by
-  obtain_object hE : E from (SyntaxNumerals.exists_numeral hZ 2 w hw) in Δ : Γ
-  move_facts (under · E) with [hw => hw1, hF => hf1 : frame_rename]
-  have hn1 : Derives Δ (SyntaxForestSyntax.forest 2 w.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc) n.castSucc) := of_eq (by simp only [SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map]) (under hN E)
-  have ht1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 w.castSucc a.castSucc b.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc)) := of_eq (by simp only [ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (under hT E)
-  have ho := pair_at_length (ZFContext.under hZ E) w.castSucc mode.castSucc depth.castSucc P.castSucc a.castSucc b.castSucc c.castSucc e.castSucc R.castSucc S.castSucc n.castSucc q.castSucc x.castSucc y.castSucc (Fin.last m) hw1 hf1 hn1 ht1 (.conjR hE)
-  exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, ArgumentPairProgramSyntax.returned_rename]) ho
+use_formula_proofs AbstractFrameAtomicAgreement.pair_iff []
 
-theorem pair_agreement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S x y : Fin m)
-    (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
-    (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
-    Derives Γ (MemberPairAgreementSyntax.agreement w mode depth P R S c e x y) := by
-  assume_object [2] A in_context Δ
-  move_facts (OrderedPairElimination.under_two · A) with [hw => hw2, hF => hf2 : frame_rename]
-  have ht2 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (SyntaxAtomSyntax.two x.castSucc.castSucc y.castSucc.castSucc)) := of_eq (by simp only [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (OrderedPairElimination.under_two hT A)
-  exact pair_iff (ZFContext.under_two hZ A) w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc P.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc e.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) x.castSucc.castSucc y.castSucc.castSucc hw2 hf2 (.hyp (Or.inl rfl)) ht2
+use_formula_proofs AbstractFrameAtomicAgreement.pair_agreement []
 
 end PPAC.Migration.Internal.InstantiateFrameAtomicAgreement

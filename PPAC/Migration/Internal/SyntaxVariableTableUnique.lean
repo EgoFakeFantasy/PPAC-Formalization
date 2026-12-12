@@ -16,8 +16,7 @@ theorem identity_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound
     (hf : Derives Γ (identity bound w c d f)) (hg : Derives Γ (identity bound w c d g)) : Derives Γ (.equal f g) := by
   obtain_object B := identityBody bound w c d f from hf in Ξ : Γ
   have hg1 : Derives Ξ (identity bound w.castSucc c.castSucc d.castSucc g.castSucc) := of_eq (identity_rename bound w c d g Fin.castSucc) (under hg B)
-  obtain_object hC : C from hg1 in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ B) C
+  with_zf (ZFContext.under hZ B) as hZ2 : obtain_object hC : C from hg1 in Δ : Ξ
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have hb2 : Derives Δ ((SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc (limit bound c.castSucc.castSucc d.castSucc.castSucc) (Fin.last m).castSucc).conj
       (SyntaxVariableImageSyntax.mapped bound w.castSucc.castSucc (Fin.last m).castSucc (limit bound c.castSucc.castSucc d.castSucc.castSucc) c.castSucc.castSucc d.castSucc.castSucc f.castSucc.castSucc)) :=
@@ -36,8 +35,7 @@ theorem shifted_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound 
     (hf : Derives Γ (shifted bound w a c d f)) (hg : Derives Γ (shifted bound w a c d g)) : Derives Γ (.equal f g) := by
   obtain_object B := shiftedBody bound w a c d f from hf in Ξ : Γ
   have hg1 : Derives Ξ (shifted bound w.castSucc a.castSucc c.castSucc d.castSucc g.castSucc) := of_eq (shifted_rename bound w a c d g Fin.castSucc) (under hg B)
-  obtain_object hC : C from hg1 in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ B) C
+  with_zf (ZFContext.under hZ B) as hZ2 : obtain_object hC : C from hg1 in Δ : Ξ
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have hb2 : Derives Δ ((SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc a.castSucc.castSucc (limit bound c.castSucc.castSucc d.castSucc.castSucc) (Fin.last m).castSucc).conj
       (SyntaxVariableImageSyntax.mapped bound w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc f.castSucc.castSucc)) :=

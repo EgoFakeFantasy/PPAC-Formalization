@@ -22,8 +22,7 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r t a c e i 
     (hj : Derives Γ (value r t i j)) (hl : Derives Γ (value r t i l)) : Derives Γ (.equal j l) := by
   obtain_object B from hj in Ξ : Γ
   have hl1 : Derives Ξ (value r.castSucc t.castSucc i.castSucc l.castSucc) := of_eq (value_rename r t i l Fin.castSucc) (under hl B)
-  obtain_object hC : C from hl1 in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ B) C
+  with_zf (ZFContext.under hZ B) as hZ2 : obtain_object hC : C from hl1 in Δ : Ξ
   have hr2 : Derives Δ (raised_coords% indexMap 2 (w r a c)) := of_eq (by simp only [Formula.raise, indexMap_rename]) (under (under hr B) C)
   have ht2 : Derives Δ (raised_coords% indexMap 2 (w t c e)) := of_eq (by simp only [Formula.raise, indexMap_rename]) (under (under ht B) C)
   have hB : Derives Ξ B := .hyp (Or.inl rfl)

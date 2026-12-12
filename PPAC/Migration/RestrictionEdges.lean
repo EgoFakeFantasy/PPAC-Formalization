@@ -41,23 +41,16 @@ theorem restricted_edge {m} {Γ : Context m} (g f b x y : Fin m)
 theorem edge_iff {m} {Γ : Context m} (g f b x y : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0)) (hr : Derives Γ (restrict g f b)) :
     Derives Γ ((edge g x y).iff ((edge f x y).conj (.mem x b))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .conjI (old_edge g f b x y (add hr _) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .conjI (old_edge g f b x y (add hr _) (.hyp (Or.inl rfl)))
       (input_in_subset g f b x y (add he _) (add hr _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact restricted_edge g f b x y (add hr _) (.conjL (.hyp (Or.inl rfl))) (.conjR (.hyp (Or.inl rfl)))
+  · exact restricted_edge g f b x y (add hr _) (.conjL (.hyp (Or.inl rfl))) (.conjR (.hyp (Or.inl rfl)))
 
 theorem all_edges {m} {Γ : Context m} (g f b : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0)) (hr : Derives Γ (restrict g f b)) :
     Derives Γ (edgeLaw g f b) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc he)
-  have hr' : Derives Δ (restrict g.castSucc.castSucc f.castSucc.castSucc b.castSucc.castSucc) := by
-    simpa only [Formula.raise, restrict_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hr)
+  open_universals 2 in Δ : Γ
+  raise_facts 2 with [he => he' : closed_rename, hr => hr' : restrict_rename]
   exact edge_iff g.castSucc.castSucc f.castSucc.castSucc b.castSucc.castSucc
     (Fin.last m).castSucc (Fin.last (m+1)) he' hr'
 end PPAC.Migration.RestrictionEdges

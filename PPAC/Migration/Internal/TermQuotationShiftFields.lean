@@ -17,10 +17,8 @@ theorem branch_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBoun
     (hh : Derives Γ (SyntaxRenameTermSyntax.branch isBound w (SyntaxIndexMapSyntax.selectMap isBound U V) (SyntaxTermSyntax.limit isBound c d) n q)) :
     Derives Γ (OriginalTreeQuotationSyntax.tree (.node (SyntaxVariableSyntax.tag isBound) [leaf (shiftIndex isBound k)]) w q) := by
   have hc := OriginalQuotationVariableFields.variable_of_tree hZ isBound k w i n hw hi hn
-  let B := SyntaxRenameTermSyntax.branchBody isBound w (SyntaxIndexMapSyntax.selectMap isBound U V) (SyntaxTermSyntax.limit isBound c d) n q
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameTermSyntax.eliminate_branch isBound w (SyntaxIndexMapSyntax.selectMap isBound U V) (SyntaxTermSyntax.limit isBound c d) n q _ hh
-  have hZ2 := ZFContext.under_two hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := SyntaxRenameTermSyntax.branchBody isBound w (SyntaxIndexMapSyntax.selectMap isBound U V) (SyntaxTermSyntax.limit isBound c d) n q in Δ : Γ
+    via (SyntaxRenameTermSyntax.eliminate_branch isBound w (SyntaxIndexMapSyntax.selectMap isBound U V) (SyntaxTermSyntax.limit isBound c d) n q _ hh)
   move_facts (OrderedPairElimination.under_two · B) with [hw => hw2, hc => hc2 : SyntaxVariableSyntax.code_rename,
     hi => hi2 : SyntaxNumeralSyntax.numeral_rename, hU => hU2 : SyntaxFreeShiftSyntax.shiftMap_rename,
     hV => hV2 : SyntaxIdentityMapSyntax.identityMap_rename]

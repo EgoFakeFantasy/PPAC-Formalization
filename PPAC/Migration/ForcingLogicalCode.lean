@@ -14,16 +14,10 @@ open SyntaxRenameQuerySyntax (of_eq)
 open FormulaCodeSyntax (formulaCode formulaCode_rename)
 set_option maxRecDepth 16384
 
-private def andCode {m} (w a f N M Q : Fin m) : Formula m :=
+source_relation private andCode {m l} (w a f N M Q : Fin m) via r :=
   FormulaCodeConstructSyntax.typedAt 2 5 w (SyntaxAtomSyntax.two N M) Q a f
-private theorem andCode_rename {m l} (w a f N M Q : Fin m) (r : Fin m → Fin l) :
-    (andCode w a f N M Q).rename r = andCode (r w) (r a) (r f) (r N) (r M) (r Q) := by
-  simp only [andCode, FormulaCodeConstructSyntax.typedAt_rename, SyntaxAtomSyntax.two_map]
-private def existsAnd {m} (w a f N M : Fin m) : Formula m := .ex
-  (andCode w.castSucc a.castSucc f.castSucc N.castSucc M.castSucc (Fin.last m))
-private theorem existsAnd_rename {m l} (w a f N M : Fin m) (r : Fin m → Fin l) :
-    (existsAnd w a f N M).rename r = existsAnd (r w) (r a) (r f) (r N) (r M) := by
-  simp only [existsAnd, Formula.rename, andCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+  naturality_by simp only [andCode, FormulaCodeConstructSyntax.typedAt_rename, SyntaxAtomSyntax.two_map]
+source_relation private existsAnd {m l} (w a f N M : Fin m) via r := ⟪∃ x, andCode(w, a, f, N, M, x)⟫
 private theorem and_total {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a f N M : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (formulaCode w N a f)) (hm : Derives Γ (formulaCode w M a f)) :
     Derives Γ (existsAnd w a f N M) := by
@@ -76,22 +70,14 @@ private theorem underAllInputs {n m} {Γ : Context m} {w a A B C f j N : Fin m}
     of_eq (SyntaxNumeralSyntax.numeral_rename (n+1) j Fin.castSucc) (under h.hj T),
     of_eq (formulaCode_rename w N A f Fin.castSucc) (under h.hn T)⟩
 
-private def impData {n m} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (v : Fin 2 → Fin m) : Formula m :=
-  (ForcingNegCode.compiled R w a A f j M (v 0)).conj ((andCode w a f N (v 0) (v 1)).conj (ForcingNegCode.compiled R w a A f j (v 1) Q))
-private theorem impData_rename {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (v : Fin 2 → Fin m) (r : Fin m → Fin l) :
-    (impData R w a A f j N M Q v).rename r = impData R (r w) (r a) (r A) (r f) (r j) (r N) (r M) (r Q) (fun i => r (v i)) := by
-  simp only [impData, Formula.rename, ForcingNegCode.compiled_rename, andCode_rename]
+source_relation private impData {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (v : Fin 2 → Fin m) via r :=
+  ⟪ForcingNegCode.compiled(R, w, a, A, f, j, M, v @ 0) ∧ (andCode(w, a, f, N, v @ 0, v @ 1) ∧ ForcingNegCode.compiled(R, w, a, A, f, j, v @ 1, Q))⟫
 private def impBody {n m} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) : Formula (m+2) :=
   impData R (old 2 w) (old 2 a) (old 2 A) (old 2 f) (old 2 j) (old 2 N) (old 2 M) (old 2 Q) (slot 2)
-private def impCode {n m} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) : Formula m := existsMany 2 (impBody R w a A f j N M Q)
-private theorem impCode_rename {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (r : Fin m → Fin l) :
-    (impCode R w a A f j N M Q).rename r = impCode R (r w) (r a) (r A) (r f) (r j) (r N) (r M) (r Q) := by
-  simp only [impCode, existsMany_rename, impBody, impData_rename, lift_old, lift_slot]
-private def existsImp {n m} (R : Source.Formula (n+2)) (w a A f j N M : Fin m) : Formula m := .ex
-  (impCode R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc (Fin.last m))
-private theorem existsImp_rename {n m l} (R : Source.Formula (n+2)) (w a A f j N M : Fin m) (r : Fin m → Fin l) :
-    (existsImp R w a A f j N M).rename r = existsImp R (r w) (r a) (r A) (r f) (r j) (r N) (r M) := by
-  simp only [existsImp, Formula.rename, impCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation private impCode {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) via r := existsMany 2 (impBody R w a A f j N M Q)
+  naturality_by simp only [impCode, existsMany_rename, impBody, impData_rename, lift_old, lift_slot]
+source_relation private existsImp {n m l} (R : Source.Formula (n+2)) (w a A f j N M : Fin m) via r :=
+  ⟪∃ x, impCode(R, w, a, A, f, j, N, M, x)⟫
 
 private theorem imp_stage2 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (w a A f j N M u0 u1 : Fin m) (h : BinaryInputs n Γ w a A f j N M)
@@ -131,22 +117,14 @@ private theorem imp_type {n m} {Γ : Context m} (R : Source.Formula (n+2)) (w a 
   obtain_objects 2, hT : T := impBody R w a A f j N M Q from h in Δ : Γ
   exact of_eq (formulaCode_rename w Q a f (old 2)).symm (ForcingNegCode.compiled_type R (old 2 w) (old 2 a) (old 2 A) (old 2 f) (old 2 j) (slot 2 1) (old 2 Q) (.conjR (.conjR hT)))
 
-private def orData {n m} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (v : Fin 3 → Fin m) : Formula m :=
-  (ForcingNegCode.compiled R w a A f j N (v 0)).conj ((ForcingNegCode.compiled R w a A f j M (v 1)).conj ((andCode w a f (v 0) (v 1) (v 2)).conj (ForcingNegCode.compiled R w a A f j (v 2) Q)))
-private theorem orData_rename {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (v : Fin 3 → Fin m) (r : Fin m → Fin l) :
-    (orData R w a A f j N M Q v).rename r = orData R (r w) (r a) (r A) (r f) (r j) (r N) (r M) (r Q) (fun i => r (v i)) := by
-  simp only [orData, Formula.rename, ForcingNegCode.compiled_rename, andCode_rename]
+source_relation private orData {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (v : Fin 3 → Fin m) via r :=
+  ⟪ForcingNegCode.compiled(R, w, a, A, f, j, N, v @ 0) ∧ (ForcingNegCode.compiled(R, w, a, A, f, j, M, v @ 1) ∧ (andCode(w, a, f, v @ 0, v @ 1, v @ 2) ∧ ForcingNegCode.compiled(R, w, a, A, f, j, v @ 2, Q)))⟫
 private def orBody {n m} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) : Formula (m+3) :=
   orData R (old 3 w) (old 3 a) (old 3 A) (old 3 f) (old 3 j) (old 3 N) (old 3 M) (old 3 Q) (slot 3)
-private def orCode {n m} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) : Formula m := existsMany 3 (orBody R w a A f j N M Q)
-private theorem orCode_rename {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (r : Fin m → Fin l) :
-    (orCode R w a A f j N M Q).rename r = orCode R (r w) (r a) (r A) (r f) (r j) (r N) (r M) (r Q) := by
-  simp only [orCode, existsMany_rename, orBody, orData_rename, lift_old, lift_slot]
-private def existsOr {n m} (R : Source.Formula (n+2)) (w a A f j N M : Fin m) : Formula m := .ex
-  (orCode R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc (Fin.last m))
-private theorem existsOr_rename {n m l} (R : Source.Formula (n+2)) (w a A f j N M : Fin m) (r : Fin m → Fin l) :
-    (existsOr R w a A f j N M).rename r = existsOr R (r w) (r a) (r A) (r f) (r j) (r N) (r M) := by
-  simp only [existsOr, Formula.rename, orCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation private orCode {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) via r := existsMany 3 (orBody R w a A f j N M Q)
+  naturality_by simp only [orCode, existsMany_rename, orBody, orData_rename, lift_old, lift_slot]
+source_relation private existsOr {n m l} (R : Source.Formula (n+2)) (w a A f j N M : Fin m) via r :=
+  ⟪∃ x, orCode(R, w, a, A, f, j, N, M, x)⟫
 
 private theorem or_stage3 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (w a A f j N M u0 u1 u2 : Fin m) (h : BinaryInputs n Γ w a A f j N M)
@@ -199,22 +177,14 @@ private theorem or_type {n m} {Γ : Context m} (R : Source.Formula (n+2)) (w a A
   obtain_objects 3, hT : T := orBody R w a A f j N M Q from h in Δ : Γ
   exact of_eq (formulaCode_rename w Q a f (old 3)).symm (ForcingNegCode.compiled_type R (old 3 w) (old 3 a) (old 3 A) (old 3 f) (old 3 j) (slot 3 2) (old 3 Q) (.conjR (.conjR (.conjR hT))))
 
-private def iffData {n m} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (v : Fin 2 → Fin m) : Formula m :=
-  (impCode R w a A f j N M (v 0)).conj ((impCode R w a A f j M N (v 1)).conj (andCode w a f (v 0) (v 1) Q))
-private theorem iffData_rename {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (v : Fin 2 → Fin m) (r : Fin m → Fin l) :
-    (iffData R w a A f j N M Q v).rename r = iffData R (r w) (r a) (r A) (r f) (r j) (r N) (r M) (r Q) (fun i => r (v i)) := by
-  simp only [iffData, Formula.rename, impCode_rename, andCode_rename]
+source_relation private iffData {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (v : Fin 2 → Fin m) via r :=
+  ⟪impCode(R, w, a, A, f, j, N, M, v @ 0) ∧ (impCode(R, w, a, A, f, j, M, N, v @ 1) ∧ andCode(w, a, f, v @ 0, v @ 1, Q))⟫
 private def iffBody {n m} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) : Formula (m+2) :=
   iffData R (old 2 w) (old 2 a) (old 2 A) (old 2 f) (old 2 j) (old 2 N) (old 2 M) (old 2 Q) (slot 2)
-private def iffCode {n m} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) : Formula m := existsMany 2 (iffBody R w a A f j N M Q)
-private theorem iffCode_rename {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (r : Fin m → Fin l) :
-    (iffCode R w a A f j N M Q).rename r = iffCode R (r w) (r a) (r A) (r f) (r j) (r N) (r M) (r Q) := by
-  simp only [iffCode, existsMany_rename, iffBody, iffData_rename, lift_old, lift_slot]
-private def existsIff {n m} (R : Source.Formula (n+2)) (w a A f j N M : Fin m) : Formula m := .ex
-  (iffCode R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc M.castSucc (Fin.last m))
-private theorem existsIff_rename {n m l} (R : Source.Formula (n+2)) (w a A f j N M : Fin m) (r : Fin m → Fin l) :
-    (existsIff R w a A f j N M).rename r = existsIff R (r w) (r a) (r A) (r f) (r j) (r N) (r M) := by
-  simp only [existsIff, Formula.rename, iffCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation private iffCode {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) via r := existsMany 2 (iffBody R w a A f j N M Q)
+  naturality_by simp only [iffCode, existsMany_rename, iffBody, iffData_rename, lift_old, lift_slot]
+source_relation private existsIff {n m l} (R : Source.Formula (n+2)) (w a A f j N M : Fin m) via r :=
+  ⟪∃ x, iffCode(R, w, a, A, f, j, N, M, x)⟫
 
 private theorem iff_stage2 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (w a A f j N M u0 u1 : Fin m) (h : BinaryInputs n Γ w a A f j N M)
@@ -254,22 +224,14 @@ private theorem iff_type {n m} {Γ : Context m} (R : Source.Formula (n+2)) (w a 
   obtain_objects 2, hT : T := iffBody R w a A f j N M Q from h in Δ : Γ
   exact of_eq (formulaCode_rename w Q a f (old 2)).symm (and_type (old 2 w) (old 2 a) (old 2 f) (slot 2 0) (slot 2 1) (old 2 Q) (.conjR (.conjR hT)))
 
-private def allData {n m} (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N Q : Fin m) (v : Fin 2 → Fin m) : Formula m :=
-  (ForcingNegCode.compiled R w A B f j N (v 0)).conj ((ForcingExistCode.compiled R H w a A B C f j (v 0) (v 1)).conj (ForcingNegCode.compiled R w a A f j (v 1) Q))
-private theorem allData_rename {n m l} (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N Q : Fin m) (v : Fin 2 → Fin m) (r : Fin m → Fin l) :
-    (allData R H w a A B C f j N Q v).rename r = allData R H (r w) (r a) (r A) (r B) (r C) (r f) (r j) (r N) (r Q) (fun i => r (v i)) := by
-  simp only [allData, Formula.rename, ForcingNegCode.compiled_rename, ForcingExistCode.compiled_rename]
+source_relation private allData {n m l} (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N Q : Fin m) (v : Fin 2 → Fin m) via r :=
+  ⟪ForcingNegCode.compiled(R, w, A, B, f, j, N, v @ 0) ∧ (ForcingExistCode.compiled(R, H, w, a, A, B, C, f, j, v @ 0, v @ 1) ∧ ForcingNegCode.compiled(R, w, a, A, f, j, v @ 1, Q))⟫
 private def allBody {n m} (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N Q : Fin m) : Formula (m+2) :=
   allData R H (old 2 w) (old 2 a) (old 2 A) (old 2 B) (old 2 C) (old 2 f) (old 2 j) (old 2 N) (old 2 Q) (slot 2)
-private def allCode {n m} (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N Q : Fin m) : Formula m := existsMany 2 (allBody R H w a A B C f j N Q)
-private theorem allCode_rename {n m l} (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N Q : Fin m) (r : Fin m → Fin l) :
-    (allCode R H w a A B C f j N Q).rename r = allCode R H (r w) (r a) (r A) (r B) (r C) (r f) (r j) (r N) (r Q) := by
-  simp only [allCode, existsMany_rename, allBody, allData_rename, lift_old, lift_slot]
-private def existsAll {n m} (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N : Fin m) : Formula m := .ex
-  (allCode R H w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc (Fin.last m))
-private theorem existsAll_rename {n m l} (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N : Fin m) (r : Fin m → Fin l) :
-    (existsAll R H w a A B C f j N).rename r = existsAll R H (r w) (r a) (r A) (r B) (r C) (r f) (r j) (r N) := by
-  simp only [existsAll, Formula.rename, allCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation private allCode {n m l} (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N Q : Fin m) via r := existsMany 2 (allBody R H w a A B C f j N Q)
+  naturality_by simp only [allCode, existsMany_rename, allBody, allData_rename, lift_old, lift_slot]
+source_relation private existsAll {n m l} (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N : Fin m) via r :=
+  ⟪∃ x, allCode(R, H, w, a, A, B, C, f, j, N, x)⟫
 
 private theorem all_stage2 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N u0 u1 : Fin m) (h : AllInputs n Γ w a A B C f j N)

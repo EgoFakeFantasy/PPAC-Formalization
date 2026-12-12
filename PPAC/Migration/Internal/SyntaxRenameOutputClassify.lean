@@ -14,9 +14,7 @@ theorem input_of_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s
 
 theorem fiber_iff_input {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c d n : Fin m)
     (hw : Derives Γ (omega w)) : Derives Γ ((fiber w r s a b c d n).iff (input w r s a b c d n)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact input_of_exists (ZFContext.add hZ _) w r s a b c d n (add hw _) (SyntaxRenameOutput.exists_of_fiber _ _ _ _ _ _ _ _ (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact SyntaxRenameOutputInduction.actual_fiber (ZFContext.add hZ _) w r s a b c d n (add hw _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact input_of_exists (ZFContext.add hZ _) w r s a b c d n (add hw _) (SyntaxRenameOutput.exists_of_fiber _ _ _ _ _ _ _ _ (.hyp (Or.inl rfl)))
+  · exact SyntaxRenameOutputInduction.actual_fiber (ZFContext.add hZ _) w r s a b c d n (add hw _) (.hyp (Or.inl rfl))
 end PPAC.Migration.Internal.SyntaxRenameOutputClassify

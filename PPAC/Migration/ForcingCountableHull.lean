@@ -40,9 +40,8 @@ theorem leastTree_exists (hZF : M.Models ZF) {mu C Y J E x : M.Domain}
     (hs : M.IsSetSurjectiveOnto I E C Y) (hx : M.mem x Y) : ∃ c, LeastTree I J E x c := by
   let ρ : Env M 3 := ((⟨fun _ => J, fun _ => J⟩ : Env M 1).push E).push x
   let φ : UnarySchema 3 := {body := ord_image_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest}
-  obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ mu
-  have hd n : M.mem n D ↔ M.mem n mu ∧ Ord_image_d I J E x n :=
-    (hD n).trans (and_congr_right fun _ => ord_image_sat_l I _ _ _ _ _)
+  obtain ⟨D,hd⟩ := ExactSeparation.restrict (Q := Ord_image_d I J E x) hZF φ ρ mu
+    (fun n => ord_image_sat_l I _ _ _ _ _)
   obtain ⟨c, hc, hcx⟩ := hs x hx
   obtain ⟨n, hn, hcn⟩ := hJ.1.2.2 c hc
   obtain ⟨m, hm, hmin⟩ := hmu.wellOrder.least D (fun j hj => ((hd j).mp hj).1)
@@ -103,23 +102,12 @@ def hull {n} (w A X op base mu Y : Term n) : Formula 1 n := .conj (Formula.subse
 derive_free_closed hull
 
 /-- The source range construction, with its leaf and node witnesses actually supplied. -/
-theorem range_closed (hZF : M.Models ZF) {w S A z R C X op base mu E : M.Domain}
-    (hw : M.IsOmega w) (hS : ExistingFiniteSequenceBounds.Fseq_space_d I w w S)
-    (hz : ∀ p, ¬ M.mem p z) (hzw : M.mem z w) (hR : Edges I w S R)
-    (hC : Carrier I w S A z R C) (hleaf : ∃ c, M.mem c C ∧ LeafCode I z c)
+model_theorem range_closed (hZF : M.Models ZF) {w S A z R C X op base mu E : M.Domain}
+    ⟪countableHullClosure⟫ (hleaf : ∃ c, M.mem c C ∧ LeafCode I z c)
     (hmu : M.IsOrdinal mu) (hbound : M.CardinalLessOrEqual I C mu)
     (ho : ForcingCountableTreeAlgebra.Operation I w A X op) (hE : Roots I w X op base z C E) :
     ∃ Y, Hull I w A X op base mu Y := by
-  obtain ⟨Y, hY⟩ := ZF.exists_range_of_setFunction hZF I hE.1.1 hE.1.2.1
-  have hYX : M.MemberSubset Y X := fun x hx =>
-    ((hY x).mp hx).elim fun c hc => hE.1.output_mem_of_pairMember hc
-  have hEY : M.IsSetFunctionFromTo I E C Y := ⟨hE.1.1, hE.1.2.1, fun c hc => by
-    obtain ⟨x, _, hx⟩ := hE.1.2.2 c hc
-    exact ⟨x, (hY x).mpr ⟨c, hx⟩, hx⟩⟩
-  have hsurj : M.IsSetSurjectiveOnto I E C Y := by
-    intro x hx
-    obtain ⟨c, hc⟩ := (hY x).mp hx
-    exact ⟨c, hE.1.input_mem_of_pairMember hc, hc⟩
+  obtain ⟨Y, hY, hEY, hsurj, hYX⟩ := SetFunctionRange.exists_factor hZF hE.1
   have hYbound := ExistingOrdinalImage.ordinal_image_bound_l I hZF hmu hbound hEY hsurj
   obtain ⟨J, hJ⟩ := hbound
   obtain ⟨K, hK, hsection⟩ := subtree_section I hZF hmu hJ hEY hsurj

@@ -16,10 +16,8 @@ theorem instantiate_at_codes_exists {m} {Γ : Context m} (hZ : ZFContext.Evidenc
 
 theorem instantiate_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A t n : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (instantiateInput w a b A t n)) : Derives Γ (instantiateExists w a b A t n) := by
-  let E := raised_coords% SyntaxTopCodedEnvironmentSyntax.instantiateCoded 2 (w a b A t) (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 E _ (SyntaxTopCodedEnvironmentExistence.instantiate_exists hZ w a b A t hw (.conjL hi))
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ E
+  with_zf hZ as hZ2 : obtain_objects 2, E := raised_coords% SyntaxTopCodedEnvironmentSyntax.instantiateCoded 2 (w a b A t) (Fin.last m).castSucc (Fin.last (m+1)) in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 E _ (SyntaxTopCodedEnvironmentExistence.instantiate_exists hZ w a b A t hw (.conjL hi)))
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw E)
   have hn2 : Derives Δ (raised_coords% FormulaCodeSyntax.formulaCode 2 (w n A b)) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) (SyntaxRenameBinders.under_2 (.conjR hi) E)
   have hE : Derives Δ E := .hyp (Or.inl rfl)
@@ -37,10 +35,8 @@ theorem abstract_at_codes_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence �
 
 theorem abstract_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B n : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (abstractInput w a b A B n)) : Derives Γ (abstractExists w a b A B n) := by
-  let E := raised_coords% SyntaxTopCodedEnvironmentSyntax.abstractCoded 2 (w a b A B) (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 E _ (SyntaxTopCodedEnvironmentExistence.abstract_exists hZ w a b A B hw (.conjL hi))
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ E
+  with_zf hZ as hZ2 : obtain_objects 2, E := raised_coords% SyntaxTopCodedEnvironmentSyntax.abstractCoded 2 (w a b A B) (Fin.last m).castSucc (Fin.last (m+1)) in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 E _ (SyntaxTopCodedEnvironmentExistence.abstract_exists hZ w a b A B hw (.conjL hi)))
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw E)
   have hn2 : Derives Δ (raised_coords% FormulaCodeSyntax.formulaCode 2 (w n a B)) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) (SyntaxRenameBinders.under_2 (.conjR hi) E)
   have hE : Derives Δ E := .hyp (Or.inl rfl)

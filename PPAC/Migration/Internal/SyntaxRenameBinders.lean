@@ -16,10 +16,7 @@ theorem eliminate_2 {m} {Γ : Context m} (B : Formula (m+2)) (P : Formula m)
     (hc : Derives (Context.add B (Context.image Formula.raise (Context.image Formula.raise (Γ)))) P.raise.raise) : Derives Γ P := by
   apply Derives.exE he
   apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro p (hp | ⟨s1, hs, h1⟩)
-  · exact Or.inl hp
-  · exact Or.inr ⟨s1, Or.inr hs, h1⟩
+  weaken_witnesses 1 using hc
 
 theorem under_4 {m} {Γ : Context m} {P : Formula m} (hp : Derives Γ P) (B : Formula (m+4)) :
     Derives (Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Γ)))))) P.raise.raise.raise.raise :=
@@ -35,10 +32,7 @@ theorem eliminate_4 {m} {Γ : Context m} (B : Formula (m+4)) (P : Formula m)
   apply Derives.exE (.hyp (Or.inl rfl))
   apply Derives.exE (.hyp (Or.inl rfl))
   apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro p (hp | ⟨s1, ⟨s2, ⟨s3, hs, h3⟩, h2⟩, h1⟩)
-  · exact Or.inl hp
-  · exact Or.inr ⟨s1, Or.inr ⟨s2, Or.inr ⟨s3, Or.inr hs, h3⟩, h2⟩, h1⟩
+  weaken_witnesses 3 using hc
 
 theorem under_5 {m} {Γ : Context m} {P : Formula m} (hp : Derives Γ P) (B : Formula (m+5)) :
     Derives (Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Γ))))))) P.raise.raise.raise.raise.raise :=
@@ -55,10 +49,7 @@ theorem eliminate_5 {m} {Γ : Context m} (B : Formula (m+5)) (P : Formula m)
   apply Derives.exE (.hyp (Or.inl rfl))
   apply Derives.exE (.hyp (Or.inl rfl))
   apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro p (hp | ⟨s1, ⟨s2, ⟨s3, ⟨s4, hs, h4⟩, h3⟩, h2⟩, h1⟩)
-  · exact Or.inl hp
-  · exact Or.inr ⟨s1, Or.inr ⟨s2, Or.inr ⟨s3, Or.inr ⟨s4, Or.inr hs, h4⟩, h3⟩, h2⟩, h1⟩
+  weaken_witnesses 4 using hc
 
 theorem under_6 {m} {Γ : Context m} {P : Formula m} (hp : Derives Γ P) (B : Formula (m+6)) :
     Derives (Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Γ)))))))) P.raise.raise.raise.raise.raise.raise :=

@@ -17,22 +17,14 @@ def Read (bit : Bool) (w z b free n c t : (V).Domain) :=
 
 theorem read_at {m} (v : Fin m → (V).Domain) (bit : Bool) (w z b free n c t : Fin m) :
     Source.Formula.Realize (V).mem v (reads bit w z b free n c t) ↔ Read (M := M) bit (v w) (v z) (v b) (v free) (v n) (v c) (v t) := by
-  let r : Fin 7 → Fin m := w ::: z ::: b ::: free ::: n ::: c ::: t ::: Fin.elim0
-  have e := reads_rename bit (0 : Fin 7) 1 2 3 4 5 6 r
-  change _ = reads bit w z b free n c t at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Read,map_cons,map_nil]
+  read_tuple Read ((V).mem, v) [w z b free n c t] using (reads_rename bit)
 
 /-- An actual registered program in a valuation containing the source rows.
 The indices merely locate its witnesses; their values are ambient sets. -/
 structure Entry where
   {m : Nat}
   v : Fin m → (V).Domain
-  w : Fin m
-  z : Fin m
-  b : Fin m
-  free : Fin m
-  H : Fin m
+  (w z b free H : Fin m)
   prog : HistoryProgram (SourceInterpretation.valuation (V).mem v) H w z b free
   checked : Source.Formula.Realize (V).mem v (donorHistoryChecked donorCheckedEntry H)
 

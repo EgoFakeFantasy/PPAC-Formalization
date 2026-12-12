@@ -22,12 +22,8 @@ theorem at_natural {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fi
   have hY : Derives Γy Y := .hyp (Or.inl rfl)
   have hu : Derives Γy (.all ((evaluation p (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc r.castSucc.castSucc (Fin.last (m+1))).imp
       (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) := by
-    apply Derives.allI
-    let Δ := Context.image Formula.raise Γy
-    have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-      simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc heY
-    have hw' : Derives Δ (omega w.castSucc.castSucc) := by
-      simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc hwY
+    open_universals 1 in Δ : Γy
+    raise_facts 1 with [heY => he' : closed_rename, hwY => hw' : omega_rename]
     have hr' : Derives Δ (.mem r.castSucc.castSucc w.castSucc.castSucc) := Derives.rename Fin.castSucc hrY
     have hord' : Derives Δ (.all ((Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).imp (ordinal (Fin.last (m+2))))) := by
       simpa only [Formula.raise, Formula.rename, ordinal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc] using Derives.rename Fin.castSucc hordY

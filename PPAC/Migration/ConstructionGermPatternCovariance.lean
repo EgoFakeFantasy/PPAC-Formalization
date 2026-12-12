@@ -22,15 +22,18 @@ theorem rawPattern_moved {w N X I alpha B A E det pi g product R U pr P : M.Carr
   refine ⟨hP.1,fun delta e => (hP.2 delta e).trans (and_congr Iff.rfl ?_)⟩
   exact exists_congr (fun s => and_congr (ConstructionGermRowCovariance.sequence_moved hDet hpi hg hComp hMove) Iff.rfl)
 
-theorem pattern_moved_edge (hM : FirstOrder.Theory.Models M nativeZF)
+model_hypotheses germCovariancePresentation :=
+  (hm : ForcingDiagramPoset.LeftCancelMonoid D mul unit)
+  (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul) (hq : Injection D I q)
+  (hH : Carrier D I mul q root H) (hG : Classes w D chain H G) (hDet : MapsTo X I det)
+  (hpi : (Project.FirstOrderSemantics.reduct M).mem pi H) (hMove : Moved pi R U)
+  (hAct : Action w D I chain H G pi act)
+  (hF : Pattern w D chain H G N alpha B A E T det R pr F)
+  (hQ : Pattern w D chain H G N alpha B A E T det U pr Q)
+
+model_theorem pattern_moved_edge (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul unit q root chain H G N X alpha B A E T det pi R U pr F Q act C V P : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul unit)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul) (hq : Injection D I q)
-    (hH : Carrier D I mul q root H) (hG : Classes w D chain H G) (hDet : MapsTo X I det)
-    (hpi : (Project.FirstOrderSemantics.reduct M).mem pi H) (hMove : Moved pi R U)
-    (hAct : Action w D I chain H G pi act)
-    (hF : Pattern w D chain H G N alpha B A E T det R pr F)
-    (hQ : Pattern w D chain H G N alpha B A E T det U pr Q)
+    ⟪germCovariancePresentation⟫
     (hCV : PureKuratowski.PairMember M C V act) (hCP : PureKuratowski.PairMember M C P F) :
     PureKuratowski.PairMember M V P Q := by
   obtain ⟨hCG,g,hg,hClass,hRaw⟩ := (hF.2 C P).mp hCP
@@ -45,15 +48,9 @@ theorem pattern_moved_edge (hM : FirstOrder.Theory.Models M nativeZF)
   exact ConstructionGermPattern.pattern_mk hG hQ pg V P hpgH hV'
     (rawPattern_moved hDet hp.1 hg'.1.1 hComp hMove hRaw)
 
-theorem pattern_covariance (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem pattern_covariance (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul unit q root chain H G N X alpha B A E T det pi R U pr F Q act : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul unit)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul) (hq : Injection D I q)
-    (hH : Carrier D I mul q root H) (hG : Classes w D chain H G) (hDet : MapsTo X I det)
-    (hpi : (Project.FirstOrderSemantics.reduct M).mem pi H) (hMove : Moved pi R U)
-    (hAct : Action w D I chain H G pi act)
-    (hF : Pattern w D chain H G N alpha B A E T det R pr F)
-    (hQ : Pattern w D chain H G N alpha B A E T det U pr Q) : CompositionGraph G Q act F := by
+    ⟪germCovariancePresentation⟫ : CompositionGraph G Q act F := by
   intro C P
   constructor
   · intro hCP
@@ -87,23 +84,20 @@ theorem injection_iff {G T F Q act : M.Carrier .set}
     subst W
     exact function_unique hAct.1.1 hVC hWE
 
-theorem distinguishes_moveRows_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem distinguishes_moveRows_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul unit q root chain H G N X alpha B A E T det pi R U pr F Q act : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul unit)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul) (hq : Injection D I q)
-    (hH : Carrier D I mul q root H) (hG : Classes w D chain H G) (hDet : MapsTo X I det)
-    (hpi : (Project.FirstOrderSemantics.reduct M).mem pi H) (hMove : Moved pi R U)
-    (hAct : Action w D I chain H G pi act)
-    (hF : Pattern w D chain H G N alpha B A E T det R pr F)
-    (hQ : Pattern w D chain H G N alpha B A E T det U pr Q) : Injection G T Q ↔ Injection G T F :=
+    ⟪germCovariancePresentation⟫ : Injection G T Q ↔ Injection G T F :=
   injection_iff hF.1 hQ.1 hAct.1 (pattern_covariance hM hm hJ hq hH hG hDet hpi hMove hAct hF hQ)
 
-theorem good_permute (hM : FirstOrder.Theory.Models M nativeZF)
+model_hypotheses ConstructionGermPatternCovariance.patternTransport :=
+  (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
+  (hm : ForcingDiagramPoset.LeftCancelMonoid D mul unit)
+  (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul) (hq : Injection D I q)
+  (hChain : ConstructionComponentCofinal.Chain w D I mul q zero root vertices chain)
+
+model_theorem good_permute (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul unit q zero root vertices chain H G N X reps K C B lo hi det pi p r : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul unit)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul) (hq : Injection D I q)
-    (hChain : ConstructionComponentCofinal.Chain w D I mul q zero root vertices chain)
+    ⟪ConstructionGermPatternCovariance.patternTransport⟫
     (hH : Carrier D I mul q root H) (hG : Classes w D chain H G)
     (hDet : ConstructionGermDetectors.Detectors D I chain X reps det)
     (hX : ForcingCohenCoordinates.Cartesian N w X) (hC : ForcingCohenCoordinates.Cartesian I K C)

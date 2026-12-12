@@ -147,12 +147,9 @@ theorem least_extension (hM : FirstOrder.Theory.Models M nativeZF)
   exact (hK.wellOrder.linear.irrefl alpha hAlpha.1
     (hK.wellOrder.linear.trans alpha hAlpha.1 beta hBeta.1 alpha hAlpha.1 hab hba)).elim
 
-theorem distinguishes_moved_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem distinguishes_moved_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul unit q zero root vertices chain H G N X reps K C B alpha det pi R U : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul unit)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul) (hq : Injection D I q)
-    (hChain : ConstructionComponentCofinal.Chain w D I mul q zero root vertices chain)
+    ⟪ConstructionGermPatternCovariance.patternTransport⟫
     (hH : Carrier D I mul q root H) (hG : Classes w D chain H G)
     (hDet : ConstructionGermDetectors.Detectors D I chain X reps det)
     (hX : Cartesian N w X) (hC : Cartesian I K C) (hR : MapsTo C B R) (hU : MapsTo C B U)
@@ -170,12 +167,9 @@ theorem distinguishes_moved_iff (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨A,S,E,pr,T,Q,hA,hS,hpr,hE,hProj,hExact,hT,hQ,
       (ConstructionGermPatternCovariance.distinguishes_moveRows_iff hM hm hJ hq hH hG hDet.1 hpi hMove hAct hF hQ).mpr hInjF⟩
 
-theorem least_covariance (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem least_covariance (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul unit q zero root vertices chain H G N X reps K C B det pi R U alpha beta : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul unit)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul) (hq : Injection D I q)
-    (hChain : ConstructionComponentCofinal.Chain w D I mul q zero root vertices chain)
+    ⟪ConstructionGermPatternCovariance.patternTransport⟫
     (hH : Carrier D I mul q root H) (hG : Classes w D chain H G)
     (hDet : ConstructionGermDetectors.Detectors D I chain X reps det)
     (hX : Cartesian N w X) (hC : Cartesian I K C) (hR : MapsTo C B R) (hU : MapsTo C B U)

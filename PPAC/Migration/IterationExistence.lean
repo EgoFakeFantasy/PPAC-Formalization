@@ -14,22 +14,15 @@ theorem existence_pred {m} (ρ : Fin 2 → Fin m) (x : Fin m) :
 
 theorem subst_length {m} {Γ : Context m} (n x z a : Fin m)
     (he : Derives Γ (.equal n x)) (hn : Derives Γ (existsTrack n z a)) : Derives Γ (existsTrack x z a) := by
-  have hi : Derives Γ ((existsTrack (Fin.last m) z.castSucc a.castSucc).instantiate n) := by
-    simpa only [Formula.instantiate, existsTrack_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hn
-  have h := Derives.eqSubst (existsTrack (Fin.last m) z.castSucc a.castSucc) he hi
-  simpa only [Formula.instantiate, existsTrack_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
+  subst_object he in hn at_matrix (existsTrack (Fin.last m) z.castSucc a.castSucc) via [existsTrack_rename]
 
 theorem subst_domain {m} {Γ : Context m} (f d s z a : Fin m)
     (he : Derives Γ (.equal d s)) (hf : Derives Γ (track f d z a)) : Derives Γ (track f s z a) := by
-  have hi : Derives Γ ((track f.castSucc (Fin.last m) z.castSucc a.castSucc).instantiate d) := by
-    simpa only [Formula.instantiate, track_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hf
-  have h := Derives.eqSubst (track f.castSucc (Fin.last m) z.castSucc a.castSucc) he hi
-  simpa only [Formula.instantiate, track_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
+  subst_object he in hf at_matrix (track f.castSucc (Fin.last m) z.castSucc a.castSucc) via [track_rename]
 
-theorem at_zero {m} {Γ : Context m} (x z a : Fin m)
+model_theorem at_zero {m} {Γ : Context m} (x z a : Fin m)
     (hp : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hz : Derives Γ (empty z)) (hx : Derives Γ (empty x)) : Derives Γ (existsTrack x z a) :=
+    ⟪extensionalityAndEmptySet⟫ (hx : Derives Γ (empty x)) : Derives Γ (existsTrack x z a) :=
   subst_length z x z a (OmegaUniversal.empty_unique z x he hz hx) (IterationBaseExistence.exists_base z a hp he hz)
 
 theorem eliminate_track {m} {Γ : Context m} (n z a : Fin m) (q : Formula m)
@@ -38,15 +31,10 @@ theorem eliminate_track {m} {Γ : Context m} (n z a : Fin m) (q : Formula m)
       (Context.image Formula.raise (Context.image Formula.raise Γ))) q.raise.raise) : Derives Γ q := by
   apply Derives.exE h
   apply Derives.exE (Derives.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro r (hr | ⟨t, ht, het⟩)
-  · exact Or.inl hr
-  · exact Or.inr ⟨t, Or.inr ht, het⟩
+  weaken_witnesses 1 using hc
 
-theorem step_from_exists {m} {Γ : Context m} (n s z a w : Fin m)
-    (hp : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
-    (hu : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
+model_theorem step_from_exists {m} {Γ : Context m} (n s z a w : Fin m)
+    ⟪iterationAxioms⟫
     (hfound : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
     (hsep : Derives Γ ((Source.SetLanguage.separation transitiveMatrix).rename Fin.elim0))
     (hw : Derives Γ (omega w)) (hx : Derives Γ (.mem n w)) (hs : Derives Γ (successor s n))
@@ -55,17 +43,15 @@ theorem step_from_exists {m} {Γ : Context m} (n s z a w : Fin m)
   have hts := OmegaElementary.successor_transitive s n hs htn
   have hnon := ObjectIrreflexivity.no_self_member n hfound hp
   have hnos := ObjectIrreflexivity.no_self_member s hfound hp
-  let B := witness (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc
-  let Γb := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_track n z a _ hold
+  obtain_objects 2, B := witness (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc in Γb : Γ
+    via (eliminate_track n z a _ hold)
   move_facts (OrderedPairElimination.under_two · B) with [hp => hpB : closed_rename, hu => huB : closed_rename,
     he => heB : closed_rename, htn => htnB : transitive_rename, hts => htsB : transitive_rename]
   have hnonB : Derives Γb ((Formula.mem n.castSucc.castSucc n.castSucc.castSucc).neg) := by
     simpa only [Formula.raise, Formula.neg, Formula.rename] using OrderedPairElimination.under_two hnon B
   have hnosB : Derives Γb ((Formula.mem s.castSucc.castSucc s.castSucc.castSucc).neg) := by
     simpa only [Formula.raise, Formula.neg, Formula.rename] using OrderedPairElimination.under_two hnos B
-  have hsB : Derives Γb (successor s.castSucc.castSucc n.castSucc.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using OrderedPairElimination.under_two hs B
+  move_facts (OrderedPairElimination.under_two · B) with [hs => hsB : successor_rename]
   have hB : Derives Γb B := .hyp (Or.inl rfl)
   have hds := OmegaUniversal.successor_unique (Fin.last m).castSucc s.castSucc.castSucc n.castSucc.castSucc heB (.conjL hB) hsB
   have htrack := subst_domain (Fin.last (m+1)) (Fin.last m).castSucc s.castSucc.castSucc
@@ -80,20 +66,12 @@ theorem induction_base {m} {Γ : Context m} (z a : Fin m)
     Derives Γ (OmegaInductionSyntax.base existenceMatrix (Source.SetLanguage.args2 z a)) := by
   simp only [OmegaInductionSyntax.base, existence_pred, ReplacementPredicates.paramsUp]
   change Derives Γ (.all ((empty (Fin.last m)).imp (existsTrack (Fin.last m) z.castSucc a.castSucc)))
-  apply Derives.allI
-  have hp' : Derives (Context.image Formula.raise Γ) (Source.SetLanguage.pairing.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hp
-  have he' : Derives (Context.image Formula.raise Γ) (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc he
-  have hz' : Derives (Context.image Formula.raise Γ) (empty z.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using Derives.rename Fin.castSucc hz
-  apply Derives.impI
-  exact at_zero (Fin.last m) z.castSucc a.castSucc (add hp' _) (add he' _) (add hz' _) (.hyp (Or.inl rfl))
+  refine OmegaInduction.zero_case fun carry zero => ?_
+  move_facts carry with [hp => hp' : closed_rename, he => he' : closed_rename, hz => hz' : empty_rename]
+  exact at_zero (Fin.last m) z.castSucc a.castSucc hp' he' hz' zero
 
-theorem induction_step {m} {Γ : Context m} (z a w : Fin m)
-    (hp : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
-    (hu : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
+model_theorem induction_step {m} {Γ : Context m} (z a w : Fin m)
+    ⟪iterationAxioms⟫
     (hfound : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
     (hsep : Derives Γ ((Source.SetLanguage.separation transitiveMatrix).rename Fin.elim0))
     (hw : Derives Γ (omega w)) :
@@ -103,21 +81,9 @@ theorem induction_step {m} {Γ : Context m} (z a w : Fin m)
     ((existsTrack (Fin.last m).castSucc z.castSucc.castSucc a.castSucc.castSucc).imp
       ((successor (Fin.last (m+1)) (Fin.last m).castSucc).imp
         (existsTrack (Fin.last (m+1)) z.castSucc.castSucc a.castSucc.castSucc))))))
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hp' : Derives Δ (Source.SetLanguage.pairing.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hp)
-  have hu' : Derives Δ (Source.SetLanguage.union.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hu)
-  have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc he)
-  have hfound' : Derives Δ (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hfound)
-  have hsep' : Derives Δ ((Source.SetLanguage.separation transitiveMatrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hsep)
-  have hw' : Derives Δ (omega w.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)
+  open_universals 2 in Δ : Γ
+  raise_facts 2 with [hp => hp' : closed_rename, hu => hu' : closed_rename, he => he' : closed_rename,
+    hfound => hfound' : closed_rename, hsep => hsep' : closed_rename, hw => hw' : omega_rename]
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI
@@ -126,10 +92,8 @@ theorem induction_step {m} {Γ : Context m} (z a w : Fin m)
     (add (add (add hfound' _) _) _) (add (add (add hsep' _) _) _) (add (add (add hw' _) _) _)
     (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inl rfl)) (.hyp (Or.inr (Or.inl rfl)))
 
-theorem all_exists {m} {Γ : Context m} (z a w : Fin m)
-    (hp : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
-    (hu : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
+model_theorem all_exists {m} {Γ : Context m} (z a w : Fin m)
+    ⟪iterationAxioms⟫
     (hfound : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
     (hsep : Derives Γ ((Source.SetLanguage.separation transitiveMatrix).rename Fin.elim0))
     (hexsep : Derives Γ ((Source.SetLanguage.separation existenceMatrix).rename Fin.elim0))

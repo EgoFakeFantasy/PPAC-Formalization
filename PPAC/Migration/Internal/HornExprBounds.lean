@@ -33,19 +33,16 @@ theorem variable_bound {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e : 
     subst i
     exact .disjL (eq_symm (.conjR hy))
   | succ e ih =>
-    obtain_object hB : B from hy in Δ : Γ
-    have hZ1 := ZFContext.under hZ B
+    with_zf hZ as hZ1 : obtain_object hB : B from hy in Δ : Γ
     move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hx := HornExprRange.range hZ1 e _ _ _ hw1 hn1 (.conjL hB)
     have hY := OmegaStructureAlgebra.successor_member _ _ _ (ZFContext.arithmetic hZ1).base.extensionality hw1 hx (.conjR hB)
     exact .disjR (NaturalArithmeticBounds.below_mem_trans hZ1 _ _ _ _ hw1 hY (ih hZ1 hi _ _ _ hw1 hn1 (.conjL hB)) (InsertLogic.new_member _ _ _ (.conjR hB)))
   | pair e f ihe ihf =>
-    let B := (graph e w.castSucc.castSucc (fun j => (env j).castSucc.castSucc) (Fin.last m).castSucc).conj
+    with_zf hZ as hZ2 : obtain_objects 2, B := (graph e w.castSucc.castSucc (fun j => (env j).castSucc.castSucc) (Fin.last m).castSucc).conj
       ((graph f w.castSucc.castSucc (fun j => (env j).castSucc.castSucc) (Fin.last (m+1))).conj
-        (GodelPairSyntax.code w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) y.castSucc.castSucc))
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-    apply SyntaxRenameBinders.eliminate_2 B _ hy
-    have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+        (GodelPairSyntax.code w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) y.castSucc.castSucc)) in Δ : Γ
+      via (SyntaxRenameBinders.eliminate_2 B _ hy)
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
     have hn2 : Derives Δ (environmentNat n w.castSucc.castSucc (fun j => (env j).castSucc.castSucc)) := of_eq (by simp only [Formula.raise, environmentNat_rename]) (SyntaxRenameBinders.under_2 hn B)
     have hB : Derives Δ B := .hyp (Or.inl rfl)

@@ -37,20 +37,15 @@ theorem quantified_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (all_ 
   have hX := Derives.conjR (Derives.impE (Derives.conjL (FormulaCodeKnownLogical.quantified_iff hZ all_ w a f x n A hw hs hA)) hType)
   have hDirect := SyntaxMixedFormulaOutputInduction.actual_exists hZ w D S A f z T x hw
     (Derives.conjI hX (Derives.conjI hD (Derives.conjR he)))
-  obtain_object hE : E from hDirect in Δ : Γ
-  have hZ1 := ZFContext.under hZ E
+  with_zf hZ as hZ1 : obtain_object hE : E from hDirect in Δ : Γ
   move_facts (under · E) with [hw => hw1, hz => hz1 : empty_rename,
     he => he1 : SyntaxMixedImageCodeSyntax.termLists_rename, hA => hA1 : successor_rename,
     hC => hC1 : successor_rename, hc => hc1, hs => hs1 : SyntaxLogicalSyntax.singleCode_rename,
     ht => ht1 : SyntaxLogicalSyntax.singleCode_rename, hn => hn1 : substituted_rename, hi => hi1]
   have hLift := raised_coords% (SyntaxCodedMixedBinderExistence.exists_pair hZ1) 1 (w R S a f z T A C)
     hw1 (Derives.conjI he1 (Derives.conjI hA1 hC1))
-  let B := SyntaxCodedMixedBinderSyntax.lifted (old 2 w.castSucc) (old 2 R.castSucc) (old 2 S.castSucc) (old 2 a.castSucc) (old 2 f.castSucc)
-    (old 2 z.castSucc) (old 2 T.castSucc) (old 2 A.castSucc) (old 2 C.castSucc) (slot 2 0) (slot 2 1)
-  let Ξ := Context.add B (raisedContext 2 Δ)
-  apply HornBinderRules.eliminate_many 2 B _ hLift
-  have hB : Derives Ξ B := .hyp (Or.inl rfl)
-  have hZ3 := HornBinderRules.zf_body 2 hZ1 B
+  with_zf hZ1 as hZ3 : obtain_objects 2, hB : B := SyntaxCodedMixedBinderSyntax.lifted (old 2 w.castSucc) (old 2 R.castSucc) (old 2 S.castSucc) (old 2 a.castSucc) (old 2 f.castSucc)
+    (old 2 z.castSucc) (old 2 T.castSucc) (old 2 A.castSucc) (old 2 C.castSucc) (slot 2 0) (slot 2 1) from hLift in Ξ : Δ
   move_facts (HornBinderRules.under_body 2 · B) with [hw1 => hw3, hz1 => hz3 : empty_rename,
     he1 => he3 : SyntaxMixedImageCodeSyntax.termLists_rename, hc1 => hc3,
     hs1 => hs3 : SyntaxLogicalSyntax.singleCode_rename, ht1 => ht3 : SyntaxLogicalSyntax.singleCode_rename,
@@ -89,28 +84,6 @@ theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   quantified_step hZ true w z a f T A C R S P D n x Q F q hw hz he hA hc hs ht hn hi
 
 
-private structure Inputs {m} (Γ : Context m) (w z f T C : Fin m) (a n q : Fin 4 → Fin m) (F P : Fin 3 → Fin m) : Prop where
-  zf : ZFContext.Evidence Γ
-  omega : Derives Γ (omega w)
-  zero : Derives Γ (empty z)
-  scopes : ∀ i : Fin 3, Derives Γ (successor (a i.succ) (a i.castSucc))
-  sourceFields : ∀ i : Fin 3, Derives Γ (SyntaxLogicalSyntax.singleCode 9 w (n i.succ) (n i.castSucc))
-  targetFields : ∀ i : Fin 3, Derives Γ (SyntaxLogicalSyntax.singleCode 9 w (F i) (q i.castSucc))
-  instances : ∀ i : Fin 3, Derives Γ (SyntaxTopFormulaSyntax.instantiated w z T C (P i) (F i) (q i.succ))
-
-private theorem Inputs.under {m} {Γ : Context m} {w z f T C : Fin m} {a n q : Fin 4 → Fin m} {F P : Fin 3 → Fin m}
-    (h : Inputs Γ w z f T C a n q F P) (E : Formula (m+1)) :
-    Inputs (Context.add E (Context.image Formula.raise Γ)) w.castSucc z.castSucc f.castSucc T.castSucc C.castSucc
-      (fun i => (a i).castSucc) (fun i => (n i).castSucc) (fun i => (q i).castSucc) (fun i => (F i).castSucc) (fun i => (P i).castSucc) := {
-  zf := ZFContext.under h.zf E
-  omega := of_eq (omega_rename w Fin.castSucc) (SourceLogic.under h.omega E)
-  zero := of_eq (empty_rename z Fin.castSucc) (SourceLogic.under h.zero E)
-  scopes := fun i => of_eq (successor_rename (a i.succ) (a i.castSucc) Fin.castSucc) (SourceLogic.under (h.scopes i) E)
-  sourceFields := fun i => of_eq (SyntaxLogicalSyntax.singleCode_rename 9 w (n i.succ) (n i.castSucc) Fin.castSucc) (SourceLogic.under (h.sourceFields i) E)
-  targetFields := fun i => of_eq (SyntaxLogicalSyntax.singleCode_rename 9 w (F i) (q i.castSucc) Fin.castSucc) (SourceLogic.under (h.targetFields i) E)
-  instances := fun i => of_eq (SyntaxTopFormulaSyntax.instantiated_rename w z T C (P i) (F i) (q i.succ) Fin.castSucc) (SourceLogic.under (h.instances i) E)
-}
-
 /-- Exact original cons, its derived type, and direct opening to the SAME
 actual native output at this original preorder binder. -/
 def oneData {m} (i : Fin 3) (w z f T R S D : Fin m) (a n q : Fin 4 → Fin m) (P : Fin 3 → Fin m) : Formula m :=
@@ -128,9 +101,5 @@ def data {m} (w z f T R S : Fin m) (a n q : Fin 4 → Fin m) (P D : Fin 3 → Fi
 
 derive_rename data {m l} (w z f T R S : Fin m) (a n q : Fin 4 → Fin m) (P D : Fin 3 → Fin m) (ρ : Fin m → Fin l) by
   simp only [data, Formula.rename, oneData_rename]
-
-private def link {m} (w z T C P Q : Fin m) (rest : Formula (m+2)) : Formula m := existsMany 2
-  ((SyntaxLogicalSyntax.singleCode 9 (old 2 w) (slot 2 0) (old 2 Q)).conj
-    ((SyntaxTopFormulaSyntax.instantiated (old 2 w) (old 2 z) (old 2 T) (old 2 C) (old 2 P) (slot 2 0) (slot 2 1)).conj rest))
 
 end PPAC.Migration.ForcingPreorderPrefix

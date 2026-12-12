@@ -44,15 +44,7 @@ theorem successor_below {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w))
     (hs : Derives Γ (successor s a)) (hab : Derives Γ (.mem a b)) : Derives Γ (below s b) := by
   have hsW := OmegaStructureAlgebra.successor_member w s a (ZFContext.arithmetic hZ).base.extensionality hw ha hs
-  apply Derives.disjE (NaturalOrderBasic.compare hZ w s b hw hsW hb)
-  · exact .disjL (.hyp (Or.inl rfl))
-  · apply Derives.disjE (.hyp (Or.inl rfl))
-    · exact .disjR (.hyp (Or.inl rfl))
-    · let C := (Formula.mem s b).disj (.mem b s)
-      let Δ := Context.add (Formula.mem b s) (Context.add C Γ)
-      have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add hZ C) _
-      have hba := NaturalOrderBasic.member_successor b a s (add (add hs C) _) (Derives.hyp (Γ := Δ) (Or.inl rfl))
-      exact .botE (NaturalOrderBasic.below_not_reverse hZ2 w b a (add (add hw C) _) (add (add hb C) _) hba (add (add hab C) _))
+  exact NaturalOrderBasic.successor_below_of_member hZ w a b s hw hsW hb hs hab
 
 theorem square_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a s q t u v : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hs : Derives Γ (successor s a))

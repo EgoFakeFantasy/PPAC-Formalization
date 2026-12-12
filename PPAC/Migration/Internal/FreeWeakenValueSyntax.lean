@@ -14,18 +14,11 @@ theorem intro_shifted {m} {Γ : Context m} (w idx y s : Fin m) (hs : Derives Γ 
   apply Derives.exI s
   exact of_eq (by simp only [Formula.instantiate, Formula.rename, successor_rename, SyntaxVariableSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI hs hc)
 
-theorem successor_input_subst {m} {Γ : Context m} (s i j : Fin m) (he : Derives Γ (.equal i j))
-    (hs : Derives Γ (successor s i)) : Derives Γ (successor s j) := by
-  let P := successor s.castSucc (Fin.last m)
-  have h0 : P.instantiate i = successor s i := by simp only [P, Formula.instantiate, successor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate j = successor s j := by simp only [P, Formula.instantiate, successor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hs))
+object_subst_rule successor_input_subst for successor () [s i] along i => j using he hs
 
 theorem code_index_subst {m} {Γ : Context m} (w i j y : Fin m) (he : Derives Γ (.equal i j))
     (hc : Derives Γ (SyntaxVariableSyntax.code false w i y)) : Derives Γ (SyntaxVariableSyntax.code false w j y) := by
-  let P := SyntaxVariableSyntax.code false w.castSucc (Fin.last m) y.castSucc
-  have h0 : P.instantiate i = SyntaxVariableSyntax.code false w i y := by simp only [P, Formula.instantiate, SyntaxVariableSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate j = SyntaxVariableSyntax.code false w j y := by simp only [P, Formula.instantiate, SyntaxVariableSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hc))
+  subst_object he in hc at_matrix
+    (SyntaxVariableSyntax.code false w.castSucc (Fin.last m) y.castSucc) via [SyntaxVariableSyntax.code_rename]
 
 end PPAC.Migration.Internal.FreeWeakenValueSyntax

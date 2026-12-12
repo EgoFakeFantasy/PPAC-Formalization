@@ -1,6 +1,7 @@
 /- Pinned LocalQuotients.labelSet_subsetBound:247 and
 normalized_subset_labelSet:270. Consume the actual labelSet and the existing
 PowerName bound/atomic forcing equations; no rank or support restriction. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingLabelSet
 
 namespace PPAC.Migration.ForcingLabelBound
@@ -17,35 +18,14 @@ def Entry (W I K c t b z : M.Carrier .set) : Prop :=
   ∃ child j p, (Project.FirstOrderSemantics.reduct M).mem j I ∧ Label W K c t j b child ∧
     (Project.FirstOrderSemantics.reduct M).mem p W ∧ PureKuratowski.Code M z child p
 
-def entry {k : Nat} (W I K c t b z : Fin k) : Formula k :=
-  .ex (.ex (.ex ((Formula.mem (Fin.last (k+1)).castSucc I.castSucc.castSucc.castSucc).conj
-    ((ForcingLabelNames.label W.castSucc.castSucc.castSucc K.castSucc.castSucc.castSucc
-      c.castSucc.castSucc.castSucc t.castSucc.castSucc.castSucc (Fin.last (k+1)).castSucc
-      b.castSucc.castSucc.castSucc (Fin.last k).castSucc.castSucc).conj
-        ((Formula.mem (Fin.last (k+2)) W.castSucc.castSucc.castSucc).conj
-          (PairSyntax.ordered z.castSucc.castSucc.castSucc (Fin.last k).castSucc.castSucc (Fin.last (k+2))))))))
-
-theorem entry_semantics {k : Nat} (env : Fin k → M.Carrier .set) (W I K c t b z : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (entry W I K c t b z) ↔
-      Entry (env W) (env I) (env K) (env c) (env t) (env b) (env z) := by
-  simp only [entry,Entry,Formula.Realize,ForcingLabelNames.label_semantics (M := M),KuratowskiZF.source_code,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
+source_model entry {k} (W I K c t b z) ↔ Entry in_model M at_env env
+  using [ForcingLabelNames.label_semantics (M := M), KuratowskiZF.source_code]
 
 /-- Exact raw collect of every label with every condition, without a rank cutoff. -/
 def LabelBound (W I K c t b B : M.Carrier .set) : Prop :=
   ∀ z, (Project.FirstOrderSemantics.reduct M).mem z B ↔ Entry W I K c t b z
 
-def labelBound {k : Nat} (W I K c t b B : Fin k) : Formula k :=
-  .all ((Formula.mem (Fin.last k) B.castSucc).iff
-    (entry W.castSucc I.castSucc K.castSucc c.castSucc t.castSucc b.castSucc (Fin.last k)))
-
-theorem labelBound_semantics {k : Nat} (env : Fin k → M.Carrier .set) (W I K c t b B : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (labelBound W I K c t b B) ↔
-      LabelBound (env W) (env I) (env K) (env c) (env t) (env b) (env B) := by
-  simp only [labelBound,LabelBound,Source.Formula.iff,Formula.Realize,entry_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h z => ⟨(h z).1,(h z).2⟩,fun h z => ⟨(h z).mp,(h z).mpr⟩⟩
+source_model labelBound {k} (W I K c t b B) ↔ LabelBound in_model M at_env env using [entry_semantics (M := M)]
 
 theorem bound_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {W I K c t b sigma B : M.Carrier .set} (hs : LabelSet W I K c t b sigma) :

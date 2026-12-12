@@ -11,11 +11,8 @@ theorem exists_map {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bo
   have ht := SyntaxVariableImageExistence.total_matrix hZ bound w r c d (id : Fin m → Fin m) a hw hi
   have he := SyntaxTermImageGraph.exists_image hZ (matrix bound w r c d) (id : Fin m → Fin m) w a c d hw
     (.conjL (.conjL (.conjR hi))) (.conjL hi) ht (SyntaxVariableImageExistence.typed_outputs bound w r c d (id : Fin m → Fin m) a)
-  let G := (imageMap w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc).conj
-    (graph bound w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m))
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  have he1 : Derives Γ (.ex G) := of_eq (by simp only [G, matrix_graph, paramsUp, id_eq]) he
-  apply Derives.exE (p := G) he1
+  obtain_object G := (imageMap w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc).conj
+    (graph bound w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m)) from (show Derives Γ (.ex G) from of_eq (by simp only [G, matrix_graph, paramsUp, id_eq]) he) in Δ : Γ
   have hi1 : Derives Δ (input bound w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc) := of_eq (input_rename bound w r a c d Fin.castSucc) (under hi G)
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hp : Derives Δ (mapped bound w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m)) := .conjI hi1 (.conjI (.conjL hG) (.conjR hG))

@@ -29,10 +29,8 @@ theorem at_maps {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w I J R S a b
     (hL : Derives Γ (SyntaxMapCodeSyntax.encoded w l A C L))
     (hn : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a b c d A C K H)) :
     Derives Γ (environment w L J K H A b C d) := by
-  let B := realization w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ (IndexTermImageEnvironment.realization_exists hZ w I J R S a b c d r s he hr hs)
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := realization w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ (IndexTermImageEnvironment.realization_exists hZ w I J R S a b c d r s he hr hs))
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have hs2 : Derives Δ (raised_coords% SyntaxMapCodeSyntax.encoded 2 (w s b d J)) := of_eq (by simp only [Formula.raise, SyntaxMapCodeSyntax.encoded_rename]) (SyntaxRenameBinders.under_2 hs B)
   have hl2 : Derives Δ (raised_coords% SyntaxIndexLiftSyntax.lifted 2 (w r a c A C l)) := of_eq (by simp only [Formula.raise, SyntaxIndexLiftSyntax.lifted_rename]) (SyntaxRenameBinders.under_2 hl B)
@@ -40,10 +38,8 @@ theorem at_maps {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w I J R S a b
   have hn2 : Derives Δ (raised_coords% SyntaxCodedMixedBinderSyntax.lifted 2 (w R S a b c d A C K H)) := of_eq (by simp only [Formula.raise, SyntaxCodedMixedBinderSyntax.lifted_rename]) (SyntaxRenameBinders.under_2 hn B)
   have hx := raised_coords% (SyntaxMixedImageCodePairs.exists_graphs hZ2) 2 (w A b C d K H) hw2
     (raised_coords% SyntaxCodedMixedBinderTyping.output_lists 2 (w R S a b c d A C K H) hn2)
-  let E := raised_coords% SyntaxMixedImageCodePairs.graphBody 2 (w A b C d K H)
-  let Ξ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Δ))
-  apply SyntaxRenameBinders.eliminate_2 E _ hx
-  have hZ4 := SyntaxRenameBinders.zf_under_2 hZ2 E
+  with_zf hZ2 as hZ4 : obtain_objects 2, E := raised_coords% SyntaxMixedImageCodePairs.graphBody 2 (w A b C d K H) in Ξ : Δ
+    via (SyntaxRenameBinders.eliminate_2 E _ hx)
   have hw4 : Derives Ξ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw2 E)
   have hs4 : Derives Ξ (raised_coords% SyntaxMapCodeSyntax.encoded 4 (w s b d J)) := of_eq (by simp only [Formula.raise, SyntaxMapCodeSyntax.encoded_rename]) (SyntaxRenameBinders.under_2 hs2 E)
   have hl4 : Derives Ξ (raised_coords% SyntaxIndexLiftSyntax.lifted 4 (w r a c A C l)) := of_eq (by simp only [Formula.raise, SyntaxIndexLiftSyntax.lifted_rename]) (SyntaxRenameBinders.under_2 hl2 E)
@@ -61,18 +57,13 @@ theorem coded_lift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w I J R S 
     (hl : Derives Γ (SyntaxMapLiftSyntax.codedLift w a c I A C L))
     (hn : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a b c d A C K H)) :
     Derives Γ (environment w L J K H A b C d) := by
-  let B := SyntaxMapLiftSyntax.body w a c I A C L
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ hl
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := SyntaxMapLiftSyntax.body w a c I A C L in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ hl)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have he2 : Derives Δ (raised_coords% environment 2 (w I J R S a b c d)) := of_eq (by simp only [Formula.raise, environment_rename]) (SyntaxRenameBinders.under_2 he B)
   have hn2 : Derives Δ (raised_coords% SyntaxCodedMixedBinderSyntax.lifted 2 (w R S a b c d A C K H)) := of_eq (by simp only [Formula.raise, SyntaxCodedMixedBinderSyntax.lifted_rename]) (SyntaxRenameBinders.under_2 hn B)
   have hCodes := raised_coords% IndexTermImageEnvironment.source_codes 2 (w I J R S a b c d) he2
-  let F := SyntaxMapCodeSyntax.encoded w.castSucc.castSucc.castSucc (Fin.last (m+2)) b.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc J.castSucc.castSucc.castSucc
-  let Ξ := Context.add F (Context.image Formula.raise Δ)
-  apply Derives.exE (.conjR hCodes)
-  have hZ3 := ZFContext.under hZ2 F
+  with_zf hZ2 as hZ3 : obtain_object F := SyntaxMapCodeSyntax.encoded w.castSucc.castSucc.castSucc (Fin.last (m+2)) b.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc J.castSucc.castSucc.castSucc from (.conjR hCodes) in Ξ : Δ
   move_facts (under · F) with [hw2 => hw3, he2 => he3 : environment_rename,
     hn2 => hn3 : SyntaxCodedMixedBinderSyntax.lifted_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)

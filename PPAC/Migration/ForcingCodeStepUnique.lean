@@ -26,9 +26,12 @@ private theorem negative_reject {k m} {Γ : Context m} (hZ : ZFContext.Evidence 
     (of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw T))
     (of_eq (SyntaxNodeSyntax.constructor_rename arity label w xs n (old 2)) (HornBinderRules.under_body 2 hc T)) (.conjL (.conjL hT))
 
-private theorem negative_atomic_reject {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (SyntaxAtomSyntax.atomic w a z n))
+model_hypotheses atomicRejectionBackground :=
+  (hZ : ZFContext.Evidence Γ)
+  (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m)
+  (hw : Derives Γ (omega w))
+
+private model_theorem negative_atomic_reject {k m} {Γ : Context m} ⟪atomicRejectionBackground⟫ (ha : Derives Γ (SyntaxAtomSyntax.atomic w a z n))
     (hb : Derives Γ (ForcingCodeStep.negative R H w z f j a A B C h n Q)) : Derives Γ .bot := by
   obtain_objects 2, hT : T := negativeBody R H w z f j a A B C h n Q from hb in Δ : Γ
   exact FormulaCodeCaseLogic.atomic_conflict (HornBinderRules.zf_body 2 hZ T) 1 4
@@ -51,9 +54,7 @@ private theorem universal_reject {k m} {Γ : Context m} (hZ : ZFContext.Evidence
     (of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw T))
     (of_eq (SyntaxNodeSyntax.constructor_rename arity label w xs n (old 2)) (HornBinderRules.under_body 2 hc T)) (.conjL (.conjL hT))
 
-private theorem universal_atomic_reject {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (SyntaxAtomSyntax.atomic w a z n))
+private model_theorem universal_atomic_reject {k m} {Γ : Context m} ⟪atomicRejectionBackground⟫ (ha : Derives Γ (SyntaxAtomSyntax.atomic w a z n))
     (hb : Derives Γ (ForcingCodeStep.universal R H w z f j a A B C h n Q)) : Derives Γ .bot := by
   obtain_objects 2, hT : T := universalBody R H w z f j a A B C h n Q from hb in Δ : Γ
   exact FormulaCodeCaseLogic.atomic_conflict (HornBinderRules.zf_body 2 hZ T) 1 9
@@ -76,9 +77,7 @@ private theorem existential_reject {k m} {Γ : Context m} (hZ : ZFContext.Eviden
     (of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw T))
     (of_eq (SyntaxNodeSyntax.constructor_rename arity label w xs n (old 2)) (HornBinderRules.under_body 2 hc T)) (.conjL (.conjL hT))
 
-private theorem existential_atomic_reject {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (SyntaxAtomSyntax.atomic w a z n))
+private model_theorem existential_atomic_reject {k m} {Γ : Context m} ⟪atomicRejectionBackground⟫ (ha : Derives Γ (SyntaxAtomSyntax.atomic w a z n))
     (hb : Derives Γ (ForcingCodeStep.existential R H w z f j a A B C h n Q)) : Derives Γ .bot := by
   obtain_objects 2, hT : T := existentialBody R H w z f j a A B C h n Q from hb in Δ : Γ
   exact FormulaCodeCaseLogic.atomic_conflict (HornBinderRules.zf_body 2 hZ T) 1 10
@@ -112,9 +111,7 @@ private theorem binary_atomic_reject {k m} {Γ : Context m} (hZ : ZFContext.Evid
     (old 4 w) (old 4 a) (old 4 z) (old 4 n) (SyntaxAtomSyntax.two (slot 4 0) (slot 4 1))
     (of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw T)) (.conjL (.conjL hT))
     (of_eq (SyntaxAtomSyntax.atomic_rename w a z n (old 4)) (HornBinderRules.under_body 4 ha T))
-theorem select_atomicFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxAtomSyntax.atomic w a z n))
+model_theorem select_atomicFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) ⟪atomicRejectionBackground⟫ (hc : Derives Γ (SyntaxAtomSyntax.atomic w a z n))
     (hs : Derives Γ (ForcingCodeStep.casesFor φ R H w z f j a A B C h n Q)) : Derives Γ ((SyntaxAtomSyntax.atomic w a z n).conj (ForcingAtomCode.compiledFor φ w a z n Q)) := by
   have h_atomic : Derives Γ (((SyntaxAtomSyntax.atomic w a z n).conj (ForcingAtomCode.compiledFor φ w a z n Q)).imp ((SyntaxAtomSyntax.atomic w a z n).conj (ForcingAtomCode.compiledFor φ w a z n Q))) := by
     apply Derives.impI
@@ -194,45 +191,36 @@ private theorem select_connective {k m} {Γ : Context m} (φ : ForcingAtomCode.T
     (FormulaCodeCaseLogic.disj_imp b2 (FormulaCodeCaseLogic.disj_imp b3
     (FormulaCodeCaseLogic.disj_imp all ex))))))) hs
 
-theorem select_negativeFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x : Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 1 4 w (fun _ => x) n))
+model_hypotheses codeStepBackground :=
+  (hZ : ZFContext.Evidence Γ)
+  (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x : Fin m)
+  (hw : Derives Γ (omega w))
+
+model_theorem select_negativeFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) ⟪codeStepBackground⟫ (hc : Derives Γ (SyntaxNodeSyntax.constructor 1 4 w (fun _ => x) n))
     (hs : Derives Γ (ForcingCodeStep.casesFor φ R H w z f j a A B C h n Q)) : Derives Γ (ForcingCodeStep.negative R H w z f j a A B C h n Q) :=
   select_connective φ hZ 0 1 R H w z f j a A B C h n Q (fun _ => x) hw hc hs
 
-theorem select_universalFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x : Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 1 9 w (fun _ => x) n))
+model_theorem select_universalFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) ⟪codeStepBackground⟫ (hc : Derives Γ (SyntaxNodeSyntax.constructor 1 9 w (fun _ => x) n))
     (hs : Derives Γ (ForcingCodeStep.casesFor φ R H w z f j a A B C h n Q)) : Derives Γ (ForcingCodeStep.universal R H w z f j a A B C h n Q) :=
   select_connective φ hZ 5 1 R H w z f j a A B C h n Q (fun _ => x) hw hc hs
 
-theorem select_existentialFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x : Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 1 10 w (fun _ => x) n))
+model_theorem select_existentialFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) ⟪codeStepBackground⟫ (hc : Derives Γ (SyntaxNodeSyntax.constructor 1 10 w (fun _ => x) n))
     (hs : Derives Γ (ForcingCodeStep.casesFor φ R H w z f j a A B C h n Q)) : Derives Γ (ForcingCodeStep.existential R H w z f j a A B C h n Q) :=
   select_connective φ hZ 6 1 R H w z f j a A B C h n Q (fun _ => x) hw hc hs
 
-theorem select_atomic {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxAtomSyntax.atomic w a z n))
+model_theorem select_atomic {k m} {Γ : Context m} ⟪atomicRejectionBackground⟫ (hc : Derives Γ (SyntaxAtomSyntax.atomic w a z n))
     (hs : Derives Γ (ForcingCodeStep.cases R H w z f j a A B C h n Q)) : Derives Γ ((SyntaxAtomSyntax.atomic w a z n).conj (ForcingAtomCode.compiled R w a z n Q)) :=
   select_atomicFor (ForcingAtomCode.originalTemplates R) hZ R H w z f j a A B C h n Q hw hc hs
 
-theorem select_negative {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x : Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 1 4 w (fun _ => x) n))
+model_theorem select_negative {k m} {Γ : Context m} ⟪codeStepBackground⟫ (hc : Derives Γ (SyntaxNodeSyntax.constructor 1 4 w (fun _ => x) n))
     (hs : Derives Γ (ForcingCodeStep.cases R H w z f j a A B C h n Q)) : Derives Γ (ForcingCodeStep.negative R H w z f j a A B C h n Q) :=
   select_negativeFor (ForcingAtomCode.originalTemplates R) hZ R H w z f j a A B C h n Q x hw hc hs
 
-theorem select_universal {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x : Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 1 9 w (fun _ => x) n))
+model_theorem select_universal {k m} {Γ : Context m} ⟪codeStepBackground⟫ (hc : Derives Γ (SyntaxNodeSyntax.constructor 1 9 w (fun _ => x) n))
     (hs : Derives Γ (ForcingCodeStep.cases R H w z f j a A B C h n Q)) : Derives Γ (ForcingCodeStep.universal R H w z f j a A B C h n Q) :=
   select_universalFor (ForcingAtomCode.originalTemplates R) hZ R H w z f j a A B C h n Q x hw hc hs
 
-theorem select_existential {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x : Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 1 10 w (fun _ => x) n))
+model_theorem select_existential {k m} {Γ : Context m} ⟪codeStepBackground⟫ (hc : Derives Γ (SyntaxNodeSyntax.constructor 1 10 w (fun _ => x) n))
     (hs : Derives Γ (ForcingCodeStep.cases R H w z f j a A B C h n Q)) : Derives Γ (ForcingCodeStep.existential R H w z f j a A B C h n Q) :=
   select_existentialFor (ForcingAtomCode.originalTemplates R) hZ R H w z f j a A B C h n Q x hw hc hs
 /-- Expose the already proved exact branch selectors to the actual compiler

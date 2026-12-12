@@ -26,14 +26,12 @@ private def equalMatrix {k m} (φ : Templates k) (w a z n q : Fin m) (v : Fin 2 
   (SyntaxAtomSyntax.equalAt w a z (v 0) (v 1) n).conj
     (ForcingAtomicCode.compiledFor (φ true) w a (v 0) (v 1) q)
 
-private theorem memberMatrix_rename {k m l} (φ : Templates k) (w a z n q : Fin m)
-    (v : Fin 3 → Fin m) (r : Fin m → Fin l) :
-    (memberMatrix φ w a z n q v).rename r = memberMatrix φ (r w) (r a) (r z) (r n) (r q) (fun i => r (v i)) := by
+derive_rename private memberMatrix {k m l} (φ : Templates k) (w a z n q : Fin m)
+    (v : Fin 3 → Fin m) (r : Fin m → Fin l) by
   simp only [memberMatrix, Formula.rename, SyntaxAtomSyntax.memberAt_rename, ForcingAtomicCode.compiledFor_rename]
 
-private theorem equalMatrix_rename {k m l} (φ : Templates k) (w a z n q : Fin m)
-    (v : Fin 2 → Fin m) (r : Fin m → Fin l) :
-    (equalMatrix φ w a z n q v).rename r = equalMatrix φ (r w) (r a) (r z) (r n) (r q) (fun i => r (v i)) := by
+derive_rename private equalMatrix {k m l} (φ : Templates k) (w a z n q : Fin m)
+    (v : Fin 2 → Fin m) (r : Fin m → Fin l) by
   simp only [equalMatrix, Formula.rename, SyntaxAtomSyntax.equalAt_rename, ForcingAtomicCode.compiledFor_rename]
 
 private def memberBody {k m} (φ : Templates k) (w a z n q : Fin m) : Formula (m+3) :=
@@ -42,12 +40,8 @@ private def memberBody {k m} (φ : Templates k) (w a z n q : Fin m) : Formula (m
 private def equalBody {k m} (φ : Templates k) (w a z n q : Fin m) : Formula (m+2) :=
   equalMatrix φ (old 2 w) (old 2 a) (old 2 z) (old 2 n) (old 2 q) (slot 2)
 
-private def constant {m} (w a z n q : Fin m) : Formula m :=
-  ((SyntaxAtomSyntax.nullary false w a z n).disj (SyntaxAtomSyntax.nullary true w a z n)).conj (.equal q n)
-
-private theorem constant_rename {m l} (w a z n q : Fin m) (r : Fin m → Fin l) :
-    (constant w a z n q).rename r = constant (r w) (r a) (r z) (r n) (r q) := by
-  simp only [constant, Formula.rename, SyntaxAtomSyntax.nullary_rename]
+source_relation private constant {m l} (w a z n q : Fin m) via r :=
+  ⟪(SyntaxAtomSyntax.nullary(false, w, a, z, n) ∨ SyntaxAtomSyntax.nullary(true, w, a, z, n)) ∧ q = n⟫
 
 /-- All parsed term fields and all atomic compiler executions are object witnesses. -/
 def compiledFor {k m} (φ : Templates k) (w a z n q : Fin m) : Formula m :=
@@ -61,8 +55,7 @@ derive_rename compiledFor {k m l} (φ : Templates k) (w a z n q : Fin m) (r : Fi
 def existsCompiledFor {k m} (φ : Templates k) (w a z n : Fin m) : Formula m := .ex
   (compiledFor φ w.castSucc a.castSucc z.castSucc n.castSucc (Fin.last m))
 
-private theorem existsCompiledFor_rename {k m l} (φ : Templates k) (w a z n : Fin m) (r : Fin m → Fin l) :
-    (existsCompiledFor φ w a z n).rename r = existsCompiledFor φ (r w) (r a) (r z) (r n) := by
+derive_rename private existsCompiledFor {k m l} (φ : Templates k) (w a z n : Fin m) (r : Fin m → Fin l) by
   simp only [existsCompiledFor, Formula.rename, compiledFor_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc]
 
@@ -163,17 +156,14 @@ theorem total {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : Formula (
     (hn : Derives Γ (SyntaxAtomSyntax.atomic w a z n)) : Derives Γ (existsCompiled R w a z n) :=
   totalFor hZ (originalTemplates R) w a z n hw hz hn
 
-private theorem typed_rename {m l} (k : Nat) (w a q : Fin m) (r : Fin m → Fin l) :
-    (ForcingAtomicCode.typed k w a q).rename r = ForcingAtomicCode.typed k (r w) (r a) (r q) := by
+derive_rename private ForcingAtomicCode.typed {m l} (k : Nat) (w a q : Fin m) (r : Fin m → Fin l) as_law typed_rename by
   simp only [ForcingAtomicCode.typed, Formula.rename, SyntaxNumeralSyntax.numeral_rename,
     FormulaCodeSyntax.formulaCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 private theorem typed_output_subst {m} {Γ : Context m} (k : Nat) (w a n q : Fin m)
     (he : Derives Γ (.equal n q)) (hn : Derives Γ (ForcingAtomicCode.typed k w a n)) :
     Derives Γ (ForcingAtomicCode.typed k w a q) := by
-  let F := ForcingAtomicCode.typed k w.castSucc a.castSucc (Fin.last m)
-  exact of_eq (by simp only [F, Formula.instantiate, typed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (.eqSubst F he (of_eq (by simp only [F, Formula.instantiate, typed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hn))
+  subst_object he in hn at_matrix (ForcingAtomicCode.typed k w.castSucc a.castSucc (Fin.last m)) via [typed_rename]
 
 private theorem nullary_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool)
     (w a z n f : Fin m) (hw : Derives Γ (omega w)) (hf : Derives Γ (.mem f w))

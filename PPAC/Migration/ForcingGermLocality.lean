@@ -3,7 +3,6 @@ Consume the existing Links producers with the SAME existential code and names;
 keep all stronger internal conditions and the exact availability ideal. -/
 import PPAC.Migration.ForcingGermPreliminary
 import PPAC.Migration.ForcingLinkedStability
-import PPAC.Migration.ForcingCodeLinkClosure
 
 namespace PPAC.Migration.ForcingGermLocality
 ppac_model M in_universe u

@@ -5,6 +5,7 @@ detector function graphs. Consumer: concrete component_selector_dense. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCountableGerms
 import PPAC.Migration.ExistingSmallUnion
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionGermDetectors
 ppac_model M in_universe u
@@ -98,8 +99,7 @@ theorem exists_nonidentity (hM : FirstOrder.Theory.Models M nativeZF) (w D chain
       Project.Formula.satisfies_neg_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
       KuratowskiZF.source_edge,ForcingTailCovariance.tailFixes_semantics hM]
     rfl
-  obtain ⟨N,hN⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env Q
-  exact ⟨N,fun C => (hN C).trans (and_congr_right fun _ => he C)⟩
+  exact ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) schema env Q he
 
 theorem detector_exists (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q zero root vertices chain H Q reps N X p : M.Carrier .set}
@@ -134,11 +134,8 @@ model_theorem exists_detectors ⟪modelWithDirectedChoice⟫
     (hReps : Representatives H Q reps) (hN : Nonidentity w D chain Q reps N)
     (hX : (Project.FirstOrderSemantics.reduct M).IsCartesianProduct (KuratowskiZF.interpretation hM) X N w) :
     ∃ det, Detectors D I chain X reps det := by
-  let schema : Project.BinarySchema 3 := { body := detects 2 3 4 1 0, freeClosed := detects_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
-    bound := Fin.cases D (Fin.cases chain (fun _ => reps)), free := fun _ => D }
-  have he p x : schema.denote env p x ↔ Detects D chain reps p x :=
-    detects_semantics hM ((env.push p).push x) 2 3 4 1 0
+  bind_model_schema schema env he := detects [D, chain, reps]
+    free_at D in_model M using hM (p x) => Detects D chain reps p x
   obtain ⟨det,hd,hedge⟩ := ExistingSmallUnion.uniformize_formula_l (KuratowskiZF.interpretation hM)
     (ConstructionDirectedCardinality.models_zfc hM hChoice) schema env (X := X) (Y := I) (by
       intro p hp

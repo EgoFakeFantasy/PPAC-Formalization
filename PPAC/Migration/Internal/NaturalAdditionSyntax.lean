@@ -21,12 +21,7 @@ derive_rename existsSum {m k} (w a n) with r using
 derive_rename fiber {m k} (w a n) with r using
   [Formula.rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem output_subst {m} {Γ : Context m} (w a n y z : Fin m)
-    (he : Derives Γ (.equal y z)) (hy : Derives Γ (sum w a n y)) : Derives Γ (sum w a n z) := by
-  have hi : Derives Γ ((sum w.castSucc a.castSucc n.castSucc (Fin.last m)).instantiate y) := by
-    simpa only [Formula.instantiate, sum_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
-  have hout := Derives.eqSubst (sum w.castSucc a.castSucc n.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, sum_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hout
+object_subst_rule output_subst for sum () [w a n y] along y => z using he hy
 
 theorem intro_exists {m} {Γ : Context m} (w a n y : Fin m) (hw : Derives Γ (.mem y w))
     (hy : Derives Γ (sum w a n y)) : Derives Γ (existsSum w a n) := by

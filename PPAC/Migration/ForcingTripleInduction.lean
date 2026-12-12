@@ -6,15 +6,9 @@ ForcingAtomicLaws.atomic_laws. -/
 import PPAC.Migration.ForcingPairInduction
 
 namespace PPAC.Migration.ForcingTripleInduction
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingNameRecursion (Step)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 4096
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def symmetric {n : Nat} (p : Formula (n+3)) : Formula (n+3) :=
   let rho : Fin n → Fin (n+3) := fun i => i.castSucc.castSucc.castSucc

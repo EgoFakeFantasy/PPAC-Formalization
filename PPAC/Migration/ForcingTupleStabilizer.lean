@@ -6,18 +6,12 @@ import PPAC.Migration.ForcingNormalFilter
 import PPAC.Migration.ForcingSound
 
 namespace PPAC.Migration.ForcingTupleStabilizer
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
 open ForcingStabilizer (Fixed Action)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem finite_conjunction {n m : Nat} (env : Fin m → M.Carrier .set) (fs : Fin n → Formula m) :
     Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env

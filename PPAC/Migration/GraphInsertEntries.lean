@@ -1,3 +1,4 @@
+import PPAC.Migration.ContextFrames
 import PPAC.Migration.GraphInsertEdges
 
 /-! 图扩展保持原functionOn的无杂项/精确定义域成员条件。 -/
@@ -17,8 +18,7 @@ theorem entry_insert_domain {m} {Γ : Context m} (e d x q : Fin m)
 theorem entries_insert {m} {Γ : Context m} (g e f d p x y : Fin m)
     (hf : Derives Γ (entriesOn f d)) (hg : Derives Γ (insert g f p))
     (hd : Derives Γ (insert e d x)) (hp : Derives Γ (ordered p x y)) : Derives Γ (entriesOn g e) := by
-  apply Derives.allI
-  let Γ' := Context.image Formula.raise Γ
+  open_universals 1 in Γ' : Γ
   carry_facts Γ' via (Derives.rename Fin.castSucc) with [hf ⇒ hf' normalize [Formula.raise, entriesOn_rename],
     hg ⇒ hg' normalize [Formula.raise, insert_rename], hd ⇒ hd' normalize [Formula.raise, insert_rename],
     hp ⇒ hp' normalize [Formula.raise, ordered_rename]]

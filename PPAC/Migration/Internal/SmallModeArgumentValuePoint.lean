@@ -1,4 +1,3 @@
-import PPAC.Migration.Internal.SmallModeArgumentsRun
 import PPAC.Migration.Internal.SmallModeArgumentHeadTailFiber
 
 /-! 从真实较小尾码的归纳性质和实际头Promise取得父列表唯一输出。 -/
@@ -34,8 +33,7 @@ source_theorem cons_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence �
 source_theorem at_source_list {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
     (w mode depth parameter a b c d n k : Fin m)
     ⟪smallModeArgumentRecursionInputs⟫
-    (hc : Derives Γ (SyntaxTermSyntax.contexts w c d))
-    (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
+    ⟪typedArgumentPromise⟫
     (he : Derives Γ (OriginalArgumentValueSyntax.earlier w mode depth parameter a b c d n))
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k a b n))
     : Derives Γ (fiber w mode depth parameter k c d n) := by
@@ -62,8 +60,7 @@ source_theorem at_source_list {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
 source_theorem property_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
     (w mode depth parameter a b c d n : Fin m)
     ⟪smallModeArgumentRecursionInputs⟫
-    (hc : Derives Γ (SyntaxTermSyntax.contexts w c d))
-    (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
+    ⟪typedArgumentPromise⟫
     (he : Derives Γ (OriginalArgumentValueSyntax.earlier w mode depth parameter a b c d n))
     : Derives Γ (property w mode depth parameter a b c d n) := by
   assume_object [1] B in_context Δ

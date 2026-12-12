@@ -7,10 +7,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem successor_output_subst {m} {Γ : Context m} (x z y : Fin m) (he : Derives Γ (.equal x z))
     (hx : Derives Γ (successor x y)) : Derives Γ (successor z y) := by
-  have hi : Derives Γ ((successor (Fin.last m) y.castSucc).instantiate x) := by
-    simpa only [Formula.instantiate, successor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hx
-  have ho := Derives.eqSubst (successor (Fin.last m) y.castSucc) he hi
-  simpa only [Formula.instantiate, successor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hx at_matrix (successor (Fin.last m) y.castSucc) via [successor_rename]
 
 theorem shift_forward {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a b n y z : Fin m)
     (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))

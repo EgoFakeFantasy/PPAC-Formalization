@@ -1,4 +1,3 @@
-import PPAC.Migration.HenkinQuotientTruth
 import PPAC.Migration.HenkinMixedHeads
 import PPAC.Migration.InternalProofClassical
 
@@ -214,9 +213,7 @@ theorem counterexample {w z F H P T X E R b a x n} (d : Data hM w z F H P T X E 
     (all_ : HenkinExistential.Quantified (M := M) true w x n) (absent : ¬ (V).PairMember I b n T) :
     ∃ c B t U y, (V).mem c X ∧ Reached hM H B ∧ NameTerm (M := M) w c B t ∧ HenkinRebase.Rebased hM w a b x B U ∧
       Inst (M := M) w z B a t U y ∧ ¬ (V).PairMember I B y T := by
-  let l : Fin 4 → (V).Domain := w ::: a ::: b ::: x ::: Fin.elim0
-  have aw := SourceInterpretation.read l (Source.Derives.conjL (Source.Derives.conjR (FormulaCodeProperties.guards
-    (Γ := SourceInterpretation.valuation (V).mem l) 0 3 1 2 (.hyp ((HenkinRebase.typed_at l 0 1 2 3).mpr tx)))))
+  have aw := (SourceInterpretation.typed_guards tx).2.1
   have bw := (HenkinRebase.natural_fields hM tx).1
   have fa := HenkinAtomicTruth.falsum_typed hM d.omega aw bw qf
   have fz := HenkinAtomicTruth.falsum_typed hM d.omega d.zero_mem bw qf

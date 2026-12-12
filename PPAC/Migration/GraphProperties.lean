@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceDerivationHypotheses
 import PPAC.Migration.GraphLogic
 
 /-! 完整原functionOn推出精确边定义域及单值性，适用于任意集合图。 -/
@@ -16,9 +17,8 @@ theorem entry_input {m} {Γ : Context m} (d p x y : Fin m)
     (.eqRefl p.castSucc.castSucc)
   close_raised [Formula.rename] from mem_subst (eq_symm (.conjL hc)) (.conjL hB)
 
-theorem domain_of_edge {m} {Γ : Context m} (f d x y : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (functionOn f d)) (hxy : Derives Γ (edge f x y)) : Derives Γ (.mem x d) := by
+model_theorem domain_of_edge {m} {Γ : Context m} (f d x y : Fin m)
+    ⟪extensionalFunctionGraph⟫ (hxy : Derives Γ (edge f x y)) : Derives Γ (.mem x d) := by
   let P := (Formula.mem (Fin.last m) f.castSucc).conj (ordered (Fin.last m) x.castSucc y.castSucc)
   let Γp := Context.add P (Context.image Formula.raise Γ)
   apply edge_elim f x y _ hxy
@@ -27,9 +27,8 @@ theorem domain_of_edge {m} {Γ : Context m} (f d x y : Fin m)
   exact entry_input d.castSucc (Fin.last m) x.castSucc y.castSucc heP (.conjR hP)
     (.impE (entries_at f.castSucc d.castSucc (Fin.last m) (.conjL hfP)) (.conjL hP))
 
-theorem single_valued {m} {Γ : Context m} (f d x y z : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (functionOn f d)) (hy : Derives Γ (edge f x y)) (hz : Derives Γ (edge f x z)) :
+model_theorem single_valued {m} {Γ : Context m} (f d x y z : Fin m)
+    ⟪extensionalFunctionGraph⟫ (hy : Derives Γ (edge f x y)) (hz : Derives Γ (edge f x z)) :
     Derives Γ (.equal y z) := by
   have hx := domain_of_edge f d x y he hf hy
   have hv := Derives.impE (total_at f d x (.conjR hf)) hx
@@ -46,7 +45,6 @@ theorem output_exists {m} {Γ : Context m} (f d x : Fin m)
   obtain_object [change] V := valueAt f.castSucc x.castSucc (Fin.last m) from hv in Γv : Γ
   have he : Derives Γv (edge f.castSucc x.castSucc (Fin.last m)) := .conjL (.hyp (Or.inl rfl))
   have hr : Derives Γv (hasEdge f.castSucc x.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, edge_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using he
+    supply_objects [(Fin.last m)] by_matrix [edge_rename] using he
   simpa only [Formula.raise, hasEdge_rename] using hr
 end PPAC.Migration.GraphProperties

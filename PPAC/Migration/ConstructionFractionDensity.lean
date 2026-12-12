@@ -58,28 +58,22 @@ theorem lt_iff_products (hM : FirstOrder.Theory.Models M nativeZF) {w q r a b c 
   · intro hlt
     exact ⟨Or.inr hlt,fun h => nat_not_reverse hM hw (mul_range hM hw hq.1 hr.2.1 hu) h hlt⟩
 
-theorem add_exists (hM : FirstOrder.Theory.Models M nativeZF) {w a b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a w) (hb : (Project.FirstOrderSemantics.reduct M).mem b w) :
+family_theorem add_exists ⟪codeLinkOmega [n => a, l => b, hn => ha]⟫ (hb : (Project.FirstOrderSemantics.reduct M).mem b w) :
     ∃ s, (Project.FirstOrderSemantics.reduct M).mem s w ∧ Add hM a b s := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   obtain ⟨s,hs,_⟩ := ZF.ordinalAddition_existsUnique hZF (KuratowskiZF.interpretation hM) a
     (hw.members_areOrdinals hZF b hb)
   exact ⟨s,ZF.ordinalAddition_mem_omega hZF (KuratowskiZF.interpretation hM) hw ha hb hs,hs⟩
 
-theorem add_comm (hM : FirstOrder.Theory.Models M nativeZF) {w a b s : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a w) (hb : (Project.FirstOrderSemantics.reduct M).mem b w)
+family_theorem add_comm ⟪fractionalFactorCarrier [p => s]⟫ (hb : (Project.FirstOrderSemantics.reduct M).mem b w)
     (hs : Add hM a b s) : Add hM b a s := by
   obtain ⟨t,_,ht⟩ := add_exists hM hw hb ha
   have he := SetTheory.Structure.natural_add_comm (ModelTransfer.project_models_iff.mp hM)
     (KuratowskiZF.interpretation hM) hw ha hb hs ht
   exact he.symm ▸ ht
 
-theorem mul_add (hM : FirstOrder.Theory.Models M nativeZF) {w a b c bc ab ac p : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a w) (hb : (Project.FirstOrderSemantics.reduct M).mem b w)
-    (hc : (Project.FirstOrderSemantics.reduct M).mem c w)
+family_theorem mul_add (hM : FirstOrder.Theory.Models M nativeZF) {w a b c bc ab ac p : M.Carrier .set}
+    ⟪omegaAndIndex [hn => ha, n => a]⟫ ⟪twoOmegaMembers [hx => hb, x => b, hy => hc, y => c]⟫
     (hbc : Add hM b c bc) (hp : Mul hM a bc p) (hab : Mul hM a b ab) (hac : Mul hM a c ac) : Add hM ab ac p := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   have ord := hw.members_areOrdinals hZF

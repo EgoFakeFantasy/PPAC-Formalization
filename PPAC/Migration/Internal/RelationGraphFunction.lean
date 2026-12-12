@@ -21,10 +21,7 @@ theorem value_exists {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Fo
     (d g x : Fin m) (ht : Derives Γ (total P ρ d)) (hg : Derives Γ (pairGraph P ρ d g))
     (hx : Derives Γ (.mem x d)) : Derives Γ (valueExists g x) := by
   have he := ReplacementFromCollection.fiber_value P ρ x (.impE (specialize_total P ρ d x ht) hx)
-  let Y := rel P (paramsUp ρ) x.castSucc (Fin.last m)
-  let Δ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at he
-  apply Derives.exE he
+  obtain_object [change] Y := rel P (paramsUp ρ) x.castSucc (Fin.last m) from he in Δ : Γ
   have ht1 : Derives Δ (total P (paramsUp ρ) d.castSucc) := by simpa only [Formula.raise, total_rename, paramsUp] using under ht Y
   have hg1 : Derives Δ (pairGraph P (paramsUp ρ) d.castSucc g.castSucc) := by simpa only [Formula.raise, pairGraph_rename, paramsUp] using under hg Y
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
@@ -47,15 +44,11 @@ theorem complete {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Formul
 theorem exists_graph {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Formula (n+2)) (ρ : Fin n → Fin m)
     (d : Fin m) (ht : Derives Γ (total P ρ d)) : Derives Γ (existsGraph P ρ d) := by
   have he := RelationGraphPairs.exists_pair_graph hZ P ρ d ht
-  let G := pairGraph P (paramsUp ρ) d.castSucc (Fin.last m)
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  change Derives Γ (.ex G) at he
-  apply Derives.exE he
+  obtain_object [change] G := pairGraph P (paramsUp ρ) d.castSucc (Fin.last m) from he in Δ : Γ
   have ht1 : Derives Δ (total P (paramsUp ρ) d.castSucc) := by simpa only [Formula.raise, total_rename, paramsUp] using under ht G
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hc := complete (ZFContext.under hZ G) P _ _ _ ht1 hG
   have ho : Derives Δ (existsGraph P (paramsUp ρ) d.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, functionGraph_rename, paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hc
+    supply_objects [(Fin.last m)] by_matrix [functionGraph_rename, paramsUp] using hc
   simpa only [Formula.raise, existsGraph_rename, paramsUp] using ho
 end PPAC.Migration.Internal.RelationGraphFunction

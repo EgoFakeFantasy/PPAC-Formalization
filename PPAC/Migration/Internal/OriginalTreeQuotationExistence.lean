@@ -13,14 +13,12 @@ theorem tree_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input : T
   cases input with
   | node tag children =>
     have hp := forest_exists hZ children w hw
-    obtain_object P := (Formula.mem (Fin.last m) w.castSucc).conj (forest children w.castSucc (Fin.last m)) from hp in Δ : Γ
-    have hZ1 := ZFContext.under hZ P
+    with_zf hZ as hZ1 : obtain_object P := (Formula.mem (Fin.last m) w.castSucc).conj (forest children w.castSucc (Fin.last m)) from hp in Δ : Γ
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw P)
     have hP : Derives Δ P := .hyp (Or.inl rfl)
     have ht := SyntaxNumerals.exists_numeral hZ1 tag w.castSucc hw1
-    obtain_object T := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (SyntaxNumeralSyntax.numeral tag (Fin.last (m+1)))
+    with_zf hZ1 as hZ2 : obtain_object T := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (SyntaxNumeralSyntax.numeral tag (Fin.last (m+1)))
       from ht in Ξ : Δ
-    have hZ2 := ZFContext.under hZ1 T
     have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 T)
     have hP2 : Derives Ξ ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj (forest children w.castSucc.castSucc (Fin.last m).castSucc)) :=
       of_eq (by simp only [P, Formula.raise, Formula.rename, forest_rename]) (under hP T)
@@ -44,14 +42,12 @@ theorem forest_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input :
   | nil => simpa only [forestExists, forest, SyntaxForestSyntax.existsForest, SyntaxForestSyntax.forest] using SyntaxForests.exists_forest hZ 0 w Fin.elim0 hw (Derives.eqRefl w)
   | cons head tail =>
     have hh := tree_exists hZ head w hw
-    obtain_object H := (Formula.mem (Fin.last m) w.castSucc).conj (tree head w.castSucc (Fin.last m)) from hh in Δ : Γ
-    have hZ1 := ZFContext.under hZ H
+    with_zf hZ as hZ1 : obtain_object H := (Formula.mem (Fin.last m) w.castSucc).conj (tree head w.castSucc (Fin.last m)) from hh in Δ : Γ
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw H)
     have hH : Derives Δ H := .hyp (Or.inl rfl)
     have ht := forest_exists hZ1 tail w.castSucc hw1
-    obtain_object T := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (forest tail w.castSucc.castSucc (Fin.last (m+1)))
+    with_zf hZ1 as hZ2 : obtain_object T := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (forest tail w.castSucc.castSucc (Fin.last (m+1)))
       from ht in Ξ : Δ
-    have hZ2 := ZFContext.under hZ1 T
     have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 T)
     have hH2 : Derives Ξ ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj (tree head w.castSucc.castSucc (Fin.last m).castSucc)) :=
       of_eq (by simp only [H, Formula.raise, Formula.rename, tree_rename]) (under hH T)

@@ -5,18 +5,21 @@ namespace PPAC.Migration.Internal.OriginalArgumentConsFields
 open Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax OriginalArgumentFieldSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth parameter ell k h t H T n q i x y : Fin m)
-    (hw : Derives Γ (omega w))
-    (hh : Derives Γ (Formula.mem h w))
-    (ht : Derives Γ (Formula.mem t w))
-    (hH : Derives Γ (Formula.mem H w))
-    (hT : Derives Γ (Formula.mem T w))
-    (hell : Derives Γ (Formula.mem ell w))
-    (hs : Derives Γ (successor k ell))
-    (hci : Derives Γ (StructuralListSyntax.consCode w h t n))
-    (hco : Derives Γ (StructuralListSyntax.consCode w H T q))
-    (hhead : Derives Γ (OriginalTransformRowSyntax.run 1 w mode depth parameter h H))
-    (htail : Derives Γ (OriginalArgumentFieldSyntax.fields w mode depth parameter ell t T))
+model_hypotheses argumentConsFields :=
+  (hw : Derives Γ (omega w))
+  (hh : Derives Γ (Formula.mem h w))
+  (ht : Derives Γ (Formula.mem t w))
+  (hH : Derives Γ (Formula.mem H w))
+  (hT : Derives Γ (Formula.mem T w))
+  (hell : Derives Γ (Formula.mem ell w))
+  (hs : Derives Γ (successor k ell))
+  (hci : Derives Γ (StructuralListSyntax.consCode w h t n))
+  (hco : Derives Γ (StructuralListSyntax.consCode w H T q))
+  (hhead : Derives Γ (OriginalTransformRowSyntax.run 1 w mode depth parameter h H))
+  (htail : Derives Γ (OriginalArgumentFieldSyntax.fields w mode depth parameter ell t T))
+
+model_theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth parameter ell k h t H T n q i x y : Fin m)
+    ⟪argumentConsFields⟫
     (hi : Derives Γ (Formula.mem i k))
     (hx : Derives Γ (StructuralListFieldSyntax.field w n i x))
     (hy : Derives Γ (StructuralListFieldSyntax.field w q i y))
@@ -32,10 +35,8 @@ theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth
     exact OriginalRunValueSubstitution.run_output 1 w mode depth parameter x H y (eq_symm hY)
       (OriginalRunValueSubstitution.run_input 1 w mode depth parameter h H x (eq_symm hX) (add hhead E))
   · let E := OmegaStructureSyntax.predecessor w i
-    let B := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) B
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_objects 1, B := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [omega_rename]) (under (add hw E) B)
     have hh1 : Derives Δ (Formula.mem h.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (under (add hh E) B)
     have ht1 : Derives Δ (Formula.mem t.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (under (add ht E) B)
@@ -56,18 +57,8 @@ theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth
     have ho := raised_coords% fields_at 1 (w mode depth parameter ell t T) (Fin.last m) x.castSucc y.castSucc htail1 hj hfx hfy
     exact of_eq (OriginalTransformRowSyntax.run_rename 1 w mode depth parameter x y Fin.castSucc).symm ho
 
-theorem cons_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth parameter ell k h t H T n q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hh : Derives Γ (Formula.mem h w))
-    (ht : Derives Γ (Formula.mem t w))
-    (hH : Derives Γ (Formula.mem H w))
-    (hT : Derives Γ (Formula.mem T w))
-    (hell : Derives Γ (Formula.mem ell w))
-    (hs : Derives Γ (successor k ell))
-    (hci : Derives Γ (StructuralListSyntax.consCode w h t n))
-    (hco : Derives Γ (StructuralListSyntax.consCode w H T q))
-    (hhead : Derives Γ (OriginalTransformRowSyntax.run 1 w mode depth parameter h H))
-    (htail : Derives Γ (OriginalArgumentFieldSyntax.fields w mode depth parameter ell t T))
+model_theorem cons_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth parameter ell k h t H T n q : Fin m)
+    ⟪argumentConsFields⟫
     : Derives Γ (fields w mode depth parameter k n q) := by
   assume_object [3] A in_context Δ with_fact hA
   have hZ3 := HornBinderRules.zf_body 3 hZ A

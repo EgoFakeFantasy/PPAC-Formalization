@@ -29,12 +29,7 @@ def SeparationAt (w z b n Q B c E T : (V).Domain) (g : GroundData (V).Domain) :=
 
 private structure CutFrame (α : Type) where
   ground : GroundData α
-  w : α
-  z : α
-  carrier : α
-  relation : α
-  model : α
-  names : α
+  (w z carrier relation model names : α)
   classes : α
 
 private def CutFrame.map {α β} (s : CutFrame α) (r : α → β) : CutFrame β :=
@@ -97,9 +92,8 @@ private theorem counterexamples {w z Q B c E T} (g : GroundData (V).Domain) :
   have coords : s.map env.bound = (⟨g,w,z,Q,B,c,E,T⟩ : CutFrame _) := by
     simp only [CutFrame.map,s,env,slot,GroundData.map,Fin.addCases_left,Fin.addCases_right]
     rfl
-  obtain ⟨bad,eqn⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) (badCode s) env w
-  refine ⟨bad,fun n => (eqn n).trans (and_congr Iff.rfl ?_)⟩
-  simp only [badCode,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
+  refine ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) (badCode s) env w (fun n => ?_)
+  simp only [Project.UnarySchema.denote,badCode,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
     GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),HenkinRebase.typed_at,
     Project.Formula.satisfies_neg_iff,separationAtCode_sat hM]
   change (∃ b, HenkinRebase.Typed (M := M) (s.map env.bound).w b (s.map env.bound).z n ∧

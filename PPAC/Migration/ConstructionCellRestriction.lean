@@ -44,10 +44,9 @@ def Attachment (hM : FirstOrder.Theory.Models M nativeZF)
     Hom D W mul G e unit O ∧ Conservative D W mul G O ∧
     Hom W T G GT unit e F ∧ Hom T W GT G e unit inv ∧ InverseGraph F inv ∧ OldFixed O F ∧ Range W F T
 
-theorem intersection_closed {V GV e A B C : M.Carrier .set}
+family_theorem intersection_closed {V GV e A B C : M.Carrier .set}
     (ha : Closure V GV e A) (hb : Closure V GV e B)
-    (hc : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z C ↔
-      (Project.FirstOrderSemantics.reduct M).mem z A ∧ (Project.FirstOrderSemantics.reduct M).mem z B) : Closure V GV e C := by
+    ⟪cutMembershipSpecification [hCut => hc, cut => C, retained => A, D => B]⟫ : Closure V GV e C := by
   refine ⟨fun z hz => ha.1 z ((hc z).mp hz).1,(hc e).mpr ⟨ha.2.1,hb.2.1⟩,?_,?_,?_⟩
   · intro x y z hx hy hp
     exact (hc z).mpr ⟨ha.2.2.1 x y z ((hc x).mp hx).1 ((hc y).mp hy).1 hp,
@@ -123,17 +122,15 @@ def Restricted (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Complete the typed conservative square and the literal Attachment after
 the existing work theorem. Every inclusion uses its original identity graph. -/
-theorem finish (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem finish (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero V GV e D T retained cut next mul pairs cutMul inc GT GNext old inclusion
       W G unit F W0 G0 unit0 O0 H embedding pairsT invF pairsNext invEmbedding : M.Carrier .set}
     (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
     (hD : Closure V GV e D) (hT : Closure V GV e T) (hRet : Closure V GV e retained)
     (hProduct : ProductGraph D GV mul) (hTypedD : ConstructionStepCell.TypedProduct D mul)
     (hDT : Subset D T)
-    (hCut : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z cut ↔
-      (Project.FirstOrderSemantics.reduct M).mem z retained ∧ (Project.FirstOrderSemantics.reduct M).mem z D)
-    (hNext : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z next ↔
-      (Project.FirstOrderSemantics.reduct M).mem z retained ∧ (Project.FirstOrderSemantics.reduct M).mem z T)
+    ⟪cutMembershipSpecification⟫
+    ⟪cutMembershipSpecification [hCut => hNext, cut => next, D => T]⟫
     (hBase : ConstructionSelectedCellRestriction.Base D mul e cut pairs cutMul inc)
     (hOldMap : MapsTo D V old) (hOldId : IdentityGraph D old)
     (hCell : Cell hM w zero cut cutMul e W0 G0 unit0 O0) (hm0 : LeftCancelMonoid W0 G0 unit0)
@@ -187,15 +184,14 @@ theorem generator_map {I W WN P PN H : M.Carrier .set}
 /-- Both alternatives of the SAME fixed cell. No caller supplies an
 attachment, simulation, inverse or pushout; all are outputs of the retained
 source producers. The successor stage retains its source subobject field. -/
-model_theorem restrict_cell (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem restrict_cell (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e D T retained cut next cell : M.Carrier .set}
     ⟪omegaWithZero⟫
     (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
     (hT : Closure V GV e T) (hRet : Closure V GV e retained)
     (hData : ConstructionStepCell.Data hM w zero one V GV e D T cell)
     (hSelected : ConstructionSelectedCellWords.Retained w zero V GV e D T cell retained cut)
-    (hNext : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z next ↔
-      (Project.FirstOrderSemantics.reduct M).mem z retained ∧ (Project.FirstOrderSemantics.reduct M).mem z T) :
+    ⟪cutMembershipSpecification [hCut => hNext, cut => next, D => T]⟫ :
     ∃ mul pairs cutMul inc GT GNext old inclusion,
       Restricted hM w zero V GV e D T retained cut next mul pairs cutMul inc GT GNext old inclusion := by
   have hRetSub : ConstructionCellGeneration.Submonoid V GV e retained := ⟨hRet.1,hRet.2.1,hRet.2.2.1⟩
@@ -300,14 +296,11 @@ theorem trace_stages (hM : FirstOrder.Theory.Models M nativeZF)
   exact ConstructionBlockStages.range_closed hObj.1 hObj.2.2.1 hV.1 hV.2.1
     ⟨hMap.1.1.1,hMap.2.2.1,hMap.2.1⟩ hMap.1 hRange
 
-theorem realized_stages (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem realized_stages (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one K mu B history P outerF kappa
       V GV unitV markV HV CV terminalLegs baseV i code next N W fromBase after
       J Domains E F L Out Images : M.Carrier .set}
-    (hv : Valid hM w Q R top D mul e mark H C B history)
-    (hs : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : Matrix B history zero P outerF)
-    (hr : Row history kappa V GV unitV markV HV CV terminalLegs baseV kappa)
+    ⟪successorHistoryRow⟫
     (ht : ConstructionBlockTraces.At hM w Q R top zero one K mu history outerF i code)
     (hd : Realized history outerF kappa V zero i code next N W fromBase after J Domains E F L Out Images) :
     Stages V GV unitV Images := by
@@ -331,13 +324,10 @@ theorem realized_stages (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Every range of the actual flattened tower is a conservative subobject.
 This consumes the SAME saved trace, outer Matrix and terminal row. -/
-theorem actual_stages (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem actual_stages (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one K mu B history P outerF kappa
       V GV unitV markV HV CV terminalLegs baseV traces I S : M.Carrier .set}
-    (hv : Valid hM w Q R top D mul e mark H C B history)
-    (hs : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : Matrix B history zero P outerF)
-    (hr : Row history kappa V GV unitV markV HV CV terminalLegs baseV kappa)
+    ⟪successorHistoryRow⟫
     (ht : ConstructionBlockTraces.Family hM w Q R top zero one K mu history outerF kappa traces)
     (hg : ConstructionFlatStages.Graph history outerF kappa V zero traces I S) : Stages V GV unitV S := by
   have hV := (hv.2.1 kappa hs.predecessor_mem V GV unitV markV HV CV terminalLegs baseV hr).1

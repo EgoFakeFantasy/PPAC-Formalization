@@ -15,30 +15,22 @@ def body {m} (w a b B n q : Fin m) : Formula (m+2) :=
         a.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc B.castSucc.castSucc
         n.castSucc.castSucc q.castSucc.castSucc))
 
-def weakened {m} (w a b B n q : Fin m) : Formula m := .ex (.ex (body w a b B n q))
+source_relation weakened {m k} (w a b B n q : Fin m) via ρ := .ex (.ex (body w a b B n q))
+  naturality_by simp only [weakened, body, Formula.rename, identityCode_rename, shiftCode_rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 source_relation input {m k} (w a b B n : Fin m) via ρ :=
   ⟪FormulaCodeSyntax.formulaCode(w, n, a, b) ∧ successor(B, b)⟫
 
-def existsOutput {m} (w a b B n : Fin m) : Formula m := .ex
-  (weakened w.castSucc a.castSucc b.castSucc B.castSucc n.castSucc (Fin.last m))
+source_relation existsOutput {m k} (w a b B n : Fin m) via ρ := ⟪∃ x, weakened(w, a, b, B, n, x)⟫
 
 def uniqueOutput {m} (w a b B n q : Fin m) : Formula m := .all
   ((weakened w.castSucc a.castSucc b.castSucc B.castSucc n.castSucc (Fin.last m)).imp
     (.equal (Fin.last m) q.castSucc))
 
-theorem weakened_rename {m k} (w a b B n q : Fin m) (ρ : Fin m → Fin k) :
-    (weakened w a b B n q).rename ρ = weakened (ρ w) (ρ a) (ρ b) (ρ B) (ρ n) (ρ q) := by
-  simp only [weakened, body, Formula.rename, identityCode_rename, shiftCode_rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsOutput {m k} (w a b B n) with ρ using
-  [Formula.rename, weakened_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem intro_weakened {m} {Γ : Context m} (w a b B n q R S : Fin m)
     (hr : Derives Γ (identityCode w a R)) (hs : Derives Γ (shiftCode w b B S))
     (hq : Derives Γ (renamed w R S a b a B n q)) : Derives Γ (weakened w a b B n q) := by
-  apply Derives.exI R
-  apply Derives.exI S
+  supply_objects [R, S]
   simp only [body, Formula.instantiate, Formula.rename, identityCode_rename, shiftCode_rename, renamed_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI hr (.conjI hs hq)
@@ -49,10 +41,7 @@ theorem eliminate_weakened {m} {Γ : Context m} (w a b B n q : Fin m) (P : Formu
       P.raise.raise) : Derives Γ P := by
   apply Derives.exE hw
   apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro p (hp | ⟨v, hv, he⟩)
-  · exact Or.inl hp
-  · exact Or.inr ⟨v, Or.inr hv, he⟩
+  weaken_witnesses 1 using hc
 
 theorem intro_exists {m} {Γ : Context m} (w a b B n q : Fin m)
     (hq : Derives Γ (weakened w a b B n q)) : Derives Γ (existsOutput w a b B n) := by
@@ -60,23 +49,7 @@ theorem intro_exists {m} {Γ : Context m} (w a b B n q : Fin m)
   exact of_eq (by simp only [Formula.instantiate, weakened_rename,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hq
 
-theorem subst_q {m} {Γ : Context m} (w a b B n q v : Fin m)
-    (he : Derives Γ (.equal q v)) (hq : Derives Γ (weakened w a b B n q)) :
-    Derives Γ (weakened w a b B n v) := by
-  let P := weakened w.castSucc a.castSucc b.castSucc B.castSucc n.castSucc (Fin.last m)
-  have e0 : P.instantiate q = weakened w a b B n q := by
-    simp only [P, Formula.instantiate, weakened_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate v = weakened w a b B n v := by
-    simp only [P, Formula.instantiate, weakened_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hq))
+object_subst_rule subst_q for weakened () [w a b B n q] along q => v using he hq
 
-theorem renamed_subst_s {m} {Γ : Context m} (w r s a b c d n q s1 : Fin m)
-    (he : Derives Γ (.equal s s1)) (hr : Derives Γ (renamed w r s a b c d n q)) :
-    Derives Γ (renamed w r s1 a b c d n q) := by
-  let P := renamed w.castSucc r.castSucc (Fin.last m) a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc q.castSucc
-  have e0 : P.instantiate s = renamed w r s a b c d n q := by
-    simp only [P, Formula.instantiate, renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate s1 = renamed w r s1 a b c d n q := by
-    simp only [P, Formula.instantiate, renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hr))
+object_subst_rule renamed_subst_s for renamed () [w r s a b c d n q] along s => s1 using he hr
 end PPAC.Migration.Internal.SyntaxWeakenFreeSyntax

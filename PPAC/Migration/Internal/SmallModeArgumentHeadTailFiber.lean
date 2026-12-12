@@ -1,4 +1,3 @@
-import PPAC.Migration.Internal.SmallModeArgumentsRun
 import PPAC.Migration.Internal.SmallModeArgumentValueConstruct
 
 /-! 实际头Promise与实际尾Fiber经原存在量词消去组装为父列表Fiber。 -/
@@ -18,8 +17,7 @@ source_theorem cons_from_fibers {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have hfH := OriginalNumericTermValueSyntax.promise_at w mode depth parameter a b c d h hpromise hh
   obtain_object Q from hfH in Δ : Γ
   have ht1 : Derives Δ (raised_coords% fiber 1 (w mode depth parameter ell c d t)) := of_eq (fiber_rename w mode depth parameter ell c d t Fin.castSucc) (under ht Q)
-  obtain_object V from ht1 in Ξ : Δ
-  have hZ2 := ZFContext.under (ZFContext.under hZ Q) V
+  with_zf (ZFContext.under hZ Q) as hZ2 : obtain_object V from ht1 in Ξ : Δ
   have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw Q) V)
   have hm2 : Derives Ξ (SyntaxNumeralSyntax.numeral modeIndex mode.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under (under hm Q) V)
   have hd2 : Derives Ξ (Formula.mem depth.castSucc.castSucc w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, Formula.rename]) (under (under hd Q) V)

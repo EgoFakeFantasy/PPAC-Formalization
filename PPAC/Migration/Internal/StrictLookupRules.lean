@@ -9,53 +9,38 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem zero_selected {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n z y : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) :
     Derives Γ ((returned w n z y).iff (selected true w n y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let R := returned w n z y
-    let T := body w n z y
-    let Δ := Context.add T (Context.image Formula.raise (Context.add R Γ))
-    apply Derives.exE (p := T) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · let R := returned w n z y
+    obtain_objects 1, T := body w n z y in Δ : (Context.add R Γ)
+      via (Derives.exE (p := T) (.hyp (Or.inl rfl)))
     have hz1 : Derives Δ (empty z.castSucc) := of_eq (empty_rename z Fin.castSucc) (under (add hz R) T)
     have hT : Derives Δ T := .hyp (Or.inl rfl)
     have heq := StructuralListProjectionRecursion.iteration_zero false w.castSucc n.castSucc z.castSucc (Fin.last m) hz1 (.conjL hT)
     exact of_eq (selected_rename true w n y Fin.castSucc).symm
       (selected_input_subst true w.castSucc (Fin.last m) n.castSucc y.castSucc heq (.conjR hT))
-  · apply Derives.impI
-    exact intro_returned w n z y n (add (StructuralListPositionLogic.zero_value hZ false w n z hw hz) _) (.hyp (Or.inl rfl))
+  · exact intro_returned w n z y n (add (StructuralListPositionLogic.zero_value hZ false w n z hw hz) _) (.hyp (Or.inl rfl))
 
-theorem successor_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n r s y : Fin m)
-    (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
-    (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
-    (hc : Derives Γ (consCode w h t n)) (hy : Derives Γ (returned w n s y)) : Derives Γ (returned w t r y) := by
-  obtain_object [change] T := (iteration false w.castSucc n.castSucc s.castSucc (Fin.last m)).conj (selected true w.castSucc (Fin.last m) y.castSucc)
+model_theorem successor_forward ⟪strictLookupBounds⟫ (hy : Derives Γ (returned w n s y)) : Derives Γ (returned w t r y) := by
+  with_zf hZ as hZ1 : obtain_object [change] T := (iteration false w.castSucc n.castSucc s.castSucc (Fin.last m)).conj (selected true w.castSucc (Fin.last m) y.castSucc)
     from hy in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ T
   move_facts (under · T) with [hw => hw1, hs => hs1 : successor_rename, hc => hc1]
   have hst : Derives Δ (step false w.castSucc n.castSucc t.castSucc) := .disjL (StructuralListProjection.selected_cons false _ _ _ _ (under hh T) (under ht T) hc1)
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have htail := StructuralListShift.shift_forward hZ1 false _ _ _ _ _ _ hw1 (under hr T) hs1 hst (.conjL hT)
   close_raised [returned_rename] from intro_returned _ _ _ _ _ htail (.conjR hT)
 
-theorem successor_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n r s y : Fin m)
-    (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
-    (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
-    (hc : Derives Γ (consCode w h t n)) (hy : Derives Γ (returned w t r y)) : Derives Γ (returned w n s y) := by
-  obtain_object [change] T := (iteration false w.castSucc t.castSucc r.castSucc (Fin.last m)).conj (selected true w.castSucc (Fin.last m) y.castSucc)
+model_theorem successor_backward ⟪strictLookupBounds⟫ (hy : Derives Γ (returned w t r y)) : Derives Γ (returned w n s y) := by
+  with_zf hZ as hZ1 : obtain_object [change] T := (iteration false w.castSucc t.castSucc r.castSucc (Fin.last m)).conj (selected true w.castSucc (Fin.last m) y.castSucc)
     from hy in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ T
   move_facts (under · T) with [hw => hw1, hs => hs1 : successor_rename, hc => hc1]
   have hst : Derives Δ (step false w.castSucc n.castSucc t.castSucc) := .disjL (StructuralListProjection.selected_cons false _ _ _ _ (under hh T) (under ht T) hc1)
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have htail := StructuralListShift.shift_backward hZ1 false _ _ _ _ _ _ hw1 (under hr T) hs1 hst (.conjL hT)
   close_raised [returned_rename] from intro_returned _ _ _ _ _ htail (.conjR hT)
 
-theorem successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n r s y : Fin m)
-    (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
-    (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r)) (hc : Derives Γ (consCode w h t n)) :
+model_theorem successor_iff ⟪strictLookupBounds⟫ :
     Derives Γ ((returned w n s y).iff (returned w t r y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact successor_forward (ZFContext.add hZ _) _ _ _ _ _ _ _ (add hw _) (add hh _) (add ht _) (add hr _) (add hs _) (add hc _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact successor_backward (ZFContext.add hZ _) _ _ _ _ _ _ _ (add hw _) (add hh _) (add ht _) (add hr _) (add hs _) (add hc _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact successor_forward (ZFContext.add hZ _) _ _ _ _ _ _ _ (add hw _) (add hh _) (add ht _) (add hr _) (add hs _) (add hc _) (.hyp (Or.inl rfl))
+  · exact successor_backward (ZFContext.add hZ _) _ _ _ _ _ _ _ (add hw _) (add hh _) (add ht _) (add hr _) (add hs _) (add hc _) (.hyp (Or.inl rfl))
 end PPAC.Migration.Internal.StrictLookupRules

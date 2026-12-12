@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.FormulaProofFamily
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxRenameJudgment
 
@@ -38,21 +39,23 @@ derive_rename singleData {m k} (tag : Nat) (advance : Bool) (w r s a b c d n q x
 derive_rename single {m k} (tag : Nat) (advance : Bool) (w r s a b c d n q : Fin m) (ρ : Fin m → Fin k) by
   simp only [single, singleBody, Formula.rename, singleData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem intro_single {m} {Γ : Context m} (tag : Nat) (advance : Bool) (w r s a b c d n q x X : Fin m)
-    (hd : Derives Γ (singleData tag advance w r s a b c d n q x X)) : Derives Γ (single tag advance w r s a b c d n q) := by
-  apply Derives.exI x
-  apply Derives.exI X
-  simpa only [singleBody, Formula.instantiate, Formula.rename, singleData_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hd
+formula_proofs RecursiveSyntax.intro_single {
+  theorem intro_single {m} {Γ : Context m} (tag : Nat) (advance : Bool) (w r s a b c d n q x X : Fin m)
+      (hd : Derives Γ (singleData tag advance w r s a b c d n q x X)) : Derives Γ (single tag advance w r s a b c d n q) := by
+    apply Derives.exI x
+    apply Derives.exI X
+    simpa only [singleBody, Formula.instantiate, Formula.rename, singleData_rename,
+      Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hd
 
-source_relation binaryData {m k} (kind : Fin 4) (w r s a b c d n q x y X Y : Fin m) via ρ :=
-  ⟪binaryCode(kind, w, x, y, n) ∧ x ∈ n ∧ y ∈ n ∧ binaryCode(kind, w, X, Y, q)
-    ∧ renamed(w, r, s, a, b, c, d, x, X) ∧ renamed(w, r, s, a, b, c, d, y, Y)⟫
+  source_relation binaryData {m k} (kind : Fin 4) (w r s a b c d n q x y X Y : Fin m) via ρ :=
+    ⟪binaryCode(kind, w, x, y, n) ∧ x ∈ n ∧ y ∈ n ∧ binaryCode(kind, w, X, Y, q)
+      ∧ renamed(w, r, s, a, b, c, d, x, X) ∧ renamed(w, r, s, a, b, c, d, y, Y)⟫
 
-def binaryBody {m} (kind : Fin 4) (w r s a b c d n q : Fin m) : Formula (m+4) :=
-  binaryData kind w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
+  def binaryBody {m} (kind : Fin 4) (w r s a b c d n q : Fin m) : Formula (m+4) :=
+    binaryData kind w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
 
-def binary {m} (kind : Fin 4) (w r s a b c d n q : Fin m) : Formula m := .ex (.ex (.ex (.ex (binaryBody kind w r s a b c d n q))))
+  def binary {m} (kind : Fin 4) (w r s a b c d n q : Fin m) : Formula m := .ex (.ex (.ex (.ex (binaryBody kind w r s a b c d n q))))
+}
 
 derive_rename binary {m k} (kind : Fin 4) (w r s a b c d n q : Fin m) (ρ : Fin m → Fin k) by
   simp only [binary, binaryBody, Formula.rename, binaryData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]

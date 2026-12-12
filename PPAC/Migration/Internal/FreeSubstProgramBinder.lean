@@ -7,25 +7,14 @@ open Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem environment_subst_free {m} {Γ : Context m} (w I J R S a b c d T : Fin m)
-    (he : Derives Γ (.equal S T)) (hh : Derives Γ (IndexTermImageCodeSyntax.environment w I J R S a b c d)) :
-    Derives Γ (IndexTermImageCodeSyntax.environment w I J R T a b c d) := by
-  let P := IndexTermImageCodeSyntax.environment w.castSucc I.castSucc J.castSucc R.castSucc (Fin.last m) a.castSucc b.castSucc c.castSucc d.castSucc
-  have e0 : P.instantiate S = IndexTermImageCodeSyntax.environment w I J R S a b c d := by
-    simp only [P, Formula.instantiate, IndexTermImageCodeSyntax.environment_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate T = IndexTermImageCodeSyntax.environment w I J R T a b c d := by
-    simp only [P, Formula.instantiate, IndexTermImageCodeSyntax.environment_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hh))
+object_subst_rule environment_subst_free for IndexTermImageCodeSyntax.environment ()
+    [w I J R S a b c d] along S => T using he hh
 
 theorem environment_subst_bound {m} {Γ : Context m} (w I J R S a b c d C : Fin m)
     (he : Derives Γ (.equal c C)) (hh : Derives Γ (IndexTermImageCodeSyntax.environment w I J R S a b c d)) :
     Derives Γ (IndexTermImageCodeSyntax.environment w I J R S a b C d) := by
-  let P := raised_coords% IndexTermImageCodeSyntax.environment 1 (w I J R S a b) (Fin.last m) d.castSucc
-  have e0 : P.instantiate c = IndexTermImageCodeSyntax.environment w I J R S a b c d := by
-    simp only [P, Formula.instantiate, IndexTermImageCodeSyntax.environment_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate C = IndexTermImageCodeSyntax.environment w I J R S a b C d := by
-    simp only [P, Formula.instantiate, IndexTermImageCodeSyntax.environment_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hh))
+  subst_object he in hh at_matrix
+    (raised_coords% IndexTermImageCodeSyntax.environment 1 (w I J R S a b) (Fin.last m) d.castSucc) via [IndexTermImageCodeSyntax.environment_rename]
 
 theorem execution_subst_free {m} {Γ : Context m} (w R S a b c d n q T : Fin m)
     (he : Derives Γ (.equal S T)) (hh : Derives Γ (FormulaTransformExecutionSyntax.executed w R S a b c d n q)) :

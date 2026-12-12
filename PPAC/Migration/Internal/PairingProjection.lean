@@ -22,9 +22,8 @@ theorem selected_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (raw h
     (hw : Derives Γ (omega w)) (hy : Derives Γ (selected raw head w x y)) (hz : Derives Γ (selected raw head w x z)) : Derives Γ (.equal y z) := by
   obtain_object [change] A := body raw head w.castSucc x.castSucc y.castSucc (Fin.last m) from hy in Ξ : Γ
   have hz1 : Derives Ξ (selected raw head w.castSucc x.castSucc z.castSucc) := by simpa only [Formula.raise, selected_rename] using under hz A
-  obtain_object [change] B := body raw head w.castSucc.castSucc x.castSucc.castSucc z.castSucc.castSucc (Fin.last (m+1))
+  with_zf (ZFContext.under hZ A) as hZ2 : obtain_object [change] B := body raw head w.castSucc.castSucc x.castSucc.castSucc z.castSucc.castSucc (Fin.last (m+1))
     from hz1 in Δ : Ξ
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ A) B
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw A) B
   have hA : Derives Ξ A := .hyp (Or.inl rfl)
   carry_facts Δ via (under · B) with [hA ⇒ hA2 normalize [A, Formula.raise, body_rename]]
@@ -34,11 +33,7 @@ theorem exists_step {m} {Γ : Context m} (raw head : Bool) (w x : Fin m) (hw : D
   apply SourcePropositional.by_cases (hasSelected raw head w x) (hasStep raw head w x)
   · let C := hasSelected raw head w x
     let Γc := Context.add C Γ
-    let Y := selected raw head w.castSucc x.castSucc (Fin.last m)
-    let Δ := Context.add Y (Context.image Formula.raise Γc)
-    have hy : Derives Γc (.ex Y) := .hyp (Or.inl rfl)
-    apply Derives.exE (p := Y) hy
-    have hY : Derives Δ Y := .hyp (Or.inl rfl)
+    obtain_object hY : Y := selected raw head w.castSucc x.castSucc (Fin.last m) from (show Derives Γc (.ex Y) from .hyp (Or.inl rfl)) in Δ : Γc
     have hout := intro_value raw head w.castSucc x.castSucc (Fin.last m) (Derives.disjL (q := (hasSelected raw head w.castSucc x.castSucc).neg.conj (empty (Fin.last m))) hY)
     simpa only [Formula.raise, hasStep_rename] using hout
   · let C := (hasSelected raw head w x).neg

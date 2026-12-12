@@ -20,11 +20,8 @@ theorem value_member {m} {Γ : Context m} (a h b w z : Fin m)
 theorem image_member {m} {Γ : Context m} (a h w z : Fin m)
     (hi : Derives Γ (PowerValueSyntax.image a h w)) (hz : Derives Γ (.mem z w)) :
     Derives Γ (graphMember a h z) := by
-  let B := (Formula.mem (Fin.last m) a.castSucc).conj
-    (PowerValueSyntax.value h.castSucc (Fin.last m) w.castSucc)
-  let Ξ := Context.add B (Context.image Formula.raise Γ)
-  change Derives Γ (.ex B) at hi
-  apply Derives.exE (p := B) hi
+  obtain_object [change] B := (Formula.mem (Fin.last m) a.castSucc).conj
+    (PowerValueSyntax.value h.castSucc (Fin.last m) w.castSucc) from hi in Ξ : Γ
   have hzB : Derives Ξ (.mem z.castSucc w.castSucc) := under hz B
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   simpa only [Formula.raise, graphMember_rename] using value_member a.castSucc h.castSucc (Fin.last m)
@@ -66,9 +63,8 @@ theorem range_union_back {m} {Γ : Context m} (c a h y z : Fin m)
     (hp : Derives Γ (Source.SetLanguage.powerSet.rename Fin.elim0))
     (hr : Derives Γ (PowerValueSyntax.range c a h)) (hu : Derives Γ (unionOf y c))
     (hz : Derives Γ (graphMember a h z)) : Derives Γ (.mem z y) := by
-  let W := graphMemberWitnesses a h z
-  let Ξ := Context.add W (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_graphMember a h z _ hz
+  obtain_objects 2, W := graphMemberWitnesses a h z in Ξ : Γ
+    via (eliminate_graphMember a h z _ hz)
   move_facts (OrderedPairElimination.under_two · W) with [hp => hpW : closed_rename,
     hr => hrW : PowerValueSyntax.range_rename, hu => huW : unionOf_rename]
   have hW : Derives Ξ W := .hyp (Or.inl rfl)

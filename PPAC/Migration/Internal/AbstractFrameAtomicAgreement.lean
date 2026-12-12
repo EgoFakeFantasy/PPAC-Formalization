@@ -8,6 +8,7 @@ namespace PPAC.Migration.Internal.AbstractFrameAtomicAgreement
 open Source SourceAlgebra SourceLogic OmegaSyntax AbstractOperationFrameSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
+formula_proofs AbstractFrameAtomicAgreement.terms {
 theorem terms {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S : Fin m)
     (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S)) :
     Derives Γ (AtomicTermAgreementSyntax.agreement w mode depth P R S a b c e) := by
@@ -18,7 +19,9 @@ theorem terms {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P 
   have hm := raised_coords% term_lists 2 (w mode depth P a b c e R S) hf2
   have hc := raised_coords% AtomicTermAgreementSyntax.checked_iff_run 2 (w R S a b c e) (Fin.last m).castSucc (Fin.last (m+1)) hm hA
   exact SyntaxTypeLocalTransfer.iff_trans ho (.conjI (.conjR hc) (.conjL hc))
+}
 
+formula_proofs AbstractFrameAtomicAgreement.pair_at_length {
 theorem pair_at_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q x y len : Fin m)
     (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
     (hN : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) n))
@@ -28,7 +31,9 @@ theorem pair_at_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode
   have hList := ArgumentForestTyping.list_of_forest hZ 2 w len a b n (SyntaxAtomSyntax.two x y) hw hLen (.conjL (.conjL hT)) hN hT
   have ho := AbstractFrameArguments.run_iff hZ w mode depth P a b c e R S n q len hw hF hList
   exact SyntaxTypeLocalTransfer.iff_trans ho (ArgumentPairProgramFields.mapped_iff hZ w R S len c e n q x y hw hLen hN)
+}
 
+formula_proofs AbstractFrameAtomicAgreement.pair_iff {
 theorem pair_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q x y : Fin m)
     (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
     (hN : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) n))
@@ -40,7 +45,9 @@ theorem pair_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth
   have ht1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 w.castSucc a.castSucc b.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc)) := of_eq (by simp only [ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (under hT E)
   have ho := pair_at_length (ZFContext.under hZ E) w.castSucc mode.castSucc depth.castSucc P.castSucc a.castSucc b.castSucc c.castSucc e.castSucc R.castSucc S.castSucc n.castSucc q.castSucc x.castSucc y.castSucc (Fin.last m) hw1 hf1 hn1 ht1 (.conjR hE)
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, ArgumentPairProgramSyntax.returned_rename]) ho
+}
 
+formula_proofs AbstractFrameAtomicAgreement.pair_agreement {
 theorem pair_agreement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S x y : Fin m)
     (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
     (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
@@ -49,5 +56,6 @@ theorem pair_agreement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode
   move_facts (OrderedPairElimination.under_two · A) with [hw => hw2, hF => hf2 : frame_rename]
   have ht2 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (SyntaxAtomSyntax.two x.castSucc.castSucc y.castSucc.castSucc)) := of_eq (by simp only [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (OrderedPairElimination.under_two hT A)
   exact pair_iff (ZFContext.under_two hZ A) w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc P.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc e.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) x.castSucc.castSucc y.castSucc.castSucc hw2 hf2 (.hyp (Or.inl rfl)) ht2
+}
 
 end PPAC.Migration.Internal.AbstractFrameAtomicAgreement

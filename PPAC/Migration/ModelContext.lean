@@ -7,14 +7,18 @@ This command supplies its usual names and local reduction settings. -/
 namespace PPAC.Migration.ModelContext
 open Lean Elab Command
 
-syntax "ppac_model " ident " in_universe " ident (" qualified_project")? : command
+syntax "ppac_model " ident " in_universe " ident (" qualified_project")? (" source_formulas")? : command
 
 elab_rules : command
-  | `(ppac_model $M:ident in_universe $u:ident $[qualified_project%$qualified]?) => do
+  | `(ppac_model $M:ident in_universe $u:ident $[qualified_project%$qualified]? $[source_formulas%$source]?) => do
     let spaces := [`YesMetaZFC, `YesMetaZFC.Logic, `YesMetaZFC.Logic.FirstOrder,
       `YesMetaZFC.SetTheory, `YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC]
     let spaces := if qualified.isSome then spaces else spaces ++ [`YesMetaZFC.SetTheory.Definitional]
     for space in spaces do
+      if source.isSome && space == `YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC then
+        let src := mkIdent `PPAC.Migration.Source
+        let formula := mkIdent `Formula
+        elabCommand (← `(open $src:ident ($formula:ident)))
       let name := mkIdent space
       elabCommand (← `(open $name:ident))
     elabCommand (← `(attribute [local implicit_reducible] YesMetaZFC.SetTheory.signature

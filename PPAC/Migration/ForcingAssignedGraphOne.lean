@@ -2,9 +2,7 @@
 orbit records, construct the common label vertex, and reuse the existing
 OrbitAssignments.assigned_compatible_one:597-610 adapter. Actual dense graph
 witnesses and label separation close single-valuedness in the SAME internal L. -/
-import PPAC.Migration.ForcingAssignedCompatibility
-import PPAC.Migration.ForcingAssignedParameters
-import PPAC.Migration.ForcingAssignedGraph
+import PPAC.Migration.ForcingAssignedRecordCompatibility
 import PPAC.Migration.ForcingLabelSeparation
 
 namespace PPAC.Migration.ForcingAssignedGraphOne
@@ -17,130 +15,6 @@ open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingAtomicRelations (Forces)
 set_option maxRecDepth 65536
 set_option maxHeartbeats 800000
-
-private theorem label_in_extension {D mul diagrams objects maps v X oldRoot oldIndex oldIdeal commonRoot commonObjects label : M.Carrier .set}
-    (hObjects : ForcingLabelSystem.Objects D diagrams objects)
-    (hFiber : VertexFiber D mul objects maps v X)
-    (hCode : ConstructionComponentCarrier.Code v oldRoot oldIndex oldIdeal)
-    (hTarget : PureKuratowski.PairMember M commonRoot commonObjects objects)
-    (hExtension : ForcingDiagramOrder.Le D mul commonRoot oldRoot)
-    (hj : (Project.FirstOrderSemantics.reduct M).mem label X) :
-    (Project.FirstOrderSemantics.reduct M).mem label commonObjects := by
-  obtain ⟨r,a,U,Or,hc,hr,hf⟩ := hFiber
-  have er := (ConstructionComponentCarrier.code_injective hc hCode).1
-  have hRange : ForcingSupportedNames.Range D oldRoot Or := er ▸ ((hObjects r Or).mp hr).2
-  obtain ⟨n,_,hSub⟩ := hExtension
-  obtain ⟨i,hi,_,hij⟩ := (ConstructionDiagramPlacements.sub_range hSub).mp ((hRange label).mp ((hf label).mp hj).1)
-  exact (((hObjects commonRoot commonObjects).mp hTarget).2 label).mpr ⟨i,hi,hij⟩
-
-private model_theorem compatible_one_from_records ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero vertices names diagrams objImage objects maps Q pr arrows mapImage high records : Fin k) (families : Fin 16 → Fin k)
-    (d vertex label tau e vertexSecond sigma f commonRoot oldRoot oldIndex oldIdeal oldRootSecond oldIndexSecond oldIdealSecond : M.Carrier .set)
-    (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
-    ⟪diagramActionAndFilter⟫
-    ⟪omegaAndHartogsCardinal⟫
-    ⟪smallDiagramAndOmega⟫
-    ⟪mergersAndRows⟫
-    ⟪boundedLabels⟫
-    (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
-    ⟪supportedRange⟫
-    (hDiagrams : ForcingDiagramCarrier.Carrier (env (rho 0)) (env I) (env diagrams))
-    (hObj : MapsTo (env diagrams) (env objImage) (env objects))
-    (hObjects : ForcingLabelSystem.Objects (env (rho 0)) (env diagrams) (env objects))
-    (hCommon : ForcingConcreteLabels.CommonFibers (env (rho 0)) (env I) (env mul) (env objects) (env maps))
-    ⟪orbitRepresentatives⟫
-    (he : (Project.FirstOrderSemantics.reduct M).mem f (env (rho 3)))
-    (hde : ForcingPowerName.Subset d f)
-    (h : Assigned hM env rho I G F mul q bound labels E w top K B zero Q families d vertex label tau)
-    (hArrows : ForcingEligibleMapFamily.Arrows (env (rho 0)) (env mul) (env diagrams) (env arrows))
-    (hMaps : MapsTo (env arrows) (env mapImage) (env maps))
-    (hMapFamily : ForcingLabelSystem.Maps (env objects) (env arrows) (env maps))
-    (hOldCode : ConstructionComponentCarrier.Code vertex oldRoot oldIndex oldIdeal)
-    (hOldVertex : ConstructionComponentVertices.Vertex (env (rho 0)) (env I) (env mul) (env q) oldRoot oldIndex oldIdeal)
-    (hExtension : ForcingDiagramOrder.Le (env (rho 0)) (env mul) commonRoot oldRoot)
-    (hdeSecond : ForcingPowerName.Subset e f)
-    (hSecond : Assigned hM env rho I G F mul q bound labels E w top K B zero Q families e vertexSecond label sigma)
-    (hOldCodeSecond : ConstructionComponentCarrier.Code vertexSecond oldRootSecond oldIndexSecond oldIdealSecond)
-    (hOldVertexSecond : ConstructionComponentVertices.Vertex (env (rho 0)) (env I) (env mul) (env q) oldRootSecond oldIndexSecond oldIdealSecond)
-    (hExtensionSecond : ForcingDiagramOrder.Le (env (rho 0)) (env mul) commonRoot oldRootSecond)
-    (hRecords : ForcingOrbitParameterFamily.Family hM env rho I K B w G F mul q bound labels E zero names high objects maps (families 0) (families 1) Q (env records))
-    (hProjections : ForcingAssignedParameters.Projections (env high) (env Q) (env records) (env (families 0)) (env (families 1)) (env (families 2)) (env (families 3)) (env (families 4)) (env (families 5)) (env (families 6)) (env (families 7)) (env (families 8)) (env (families 9)) (env (families 10)) (env (families 11)) (env (families 12)) (env (families 13)) (env (families 14)) (env (families 15)))
-    (hStrong : ForcingSupportSize.Injection (env (rho 0)) (env I) commonRoot)
-    (hEntrySecond : ForcingTailCodes.Entry (fun j => env (rho j)) (env G) (env F) (env bound) vertexSecond sigma) :
-    ForcingPrincipalFilter.EqF (ForcingProductSymmetry.orderFormula (rho 0) mul) env (env (rho 6)) f commonRoot tau sigma := by
-  have hFunctions : Functions env families (env Q) := ForcingAssignedParameters.functions hProjections
-  have hGerms := ForcingAssignedParameters.germs hM env rho I K B w G F mul q bound labels E zero names high objects maps (families 0) (families 1) Q hRecords hProjections
-  have hNormal := ForcingNormalFilter.is_normal hM hw hMu hG hF
-  obtain ⟨hHS,hFixed⟩ := ForcingLabelSet.HS_and_fixed hM (fun j => env (rho j)) hp hG hNormal hF hw hSmall hLabelMap hTop hLabels
-  have hBound := ForcingLocalNameTransport.bound_supported hM hp hG hHS hFixed ((ForcingLabelBound.bound_iff hM hLabels).mpr hLabelBound)
-  have hv := (hVertices vertex).mpr ⟨_,_,_,hOldCode,hOldVertex⟩
-  obtain ⟨a,hClass⟩ := ForcingOrbitQuotient.exists_class hM (env (rho 0)) (env I) (env mul) (env q) (env vertices) vertex
-  have ha := (hQuotient a).mpr ⟨vertex,hv,hClass⟩
-  have hIndex := (hProjection vertex a).mpr ⟨hv,hClass⟩
-  obtain ⟨output,hOutput,_⟩ := hRecords.1.2 a ha
-  obtain ⟨root,chain,hRootEdge,hChainEdge,hRecord⟩ := hRecords.2 a output hOutput
-  obtain ⟨r,rootIndex,rootU,labelSet,codes,order,group,support,fixing,ranks,selection,rankBound,tab,germGroup,quotient,projection,reps,nonidentity,detectorDomain,detector,detectorSites,patternCarrier,patternOrder,selectorDomain,selector,packA,packB,packC,hA,hB,hC,hRecordCode,hRoot,hRootFiber,hData,hResult⟩ := hRecord
-  have hFields : Fields env families a root chain codes order ranks selection rankBound labelSet tab r germGroup quotient nonidentity (env high) detector patternOrder :=
-    ForcingAssignedParameters.fields_of_record hRecords.1 hOutput hProjections hA hB hC hRecordCode
-  obtain ⟨root0,hRoot0,hChain⟩ := hChains.2 a chain hChainEdge
-  have eroot := ForcingConditionGraphs.function_unique hFunctions.1 hRoot0 hRootEdge
-  subst root0
-  obtain ⟨vertexLabels,hVertexFiber⟩ := ForcingComponentFibers.exists_vertexFiber hM hDiagrams hObj ⟨_,_,_,hOldCode,hOldVertex⟩
-  have hvSecond := (hVertices vertexSecond).mpr ⟨_,_,_,hOldCodeSecond,hOldVertexSecond⟩
-  obtain ⟨aSecond,hClassSecond⟩ := ForcingOrbitQuotient.exists_class hM (env (rho 0)) (env I) (env mul) (env q) (env vertices) vertexSecond
-  have haSecond := (hQuotient aSecond).mpr ⟨vertexSecond,hvSecond,hClassSecond⟩
-  have hIndexSecond := (hProjection vertexSecond aSecond).mpr ⟨hvSecond,hClassSecond⟩
-  obtain ⟨outputSecond,hOutputSecond,_⟩ := hRecords.1.2 aSecond haSecond
-  obtain ⟨rootSecond,chainSecond,hRootEdgeSecond,hChainEdgeSecond,hRecordSecond⟩ := hRecords.2 aSecond outputSecond hOutputSecond
-  obtain ⟨rSecond,rootIndexSecond,rootUSecond,labelSetSecond,codesSecond,orderSecond,groupSecond,supportSecond,fixingSecond,ranksSecond,selectionSecond,rankBoundSecond,tabSecond,germGroupSecond,quotientSecond,projectionSecond,repsSecond,nonidentitySecond,detectorDomainSecond,detectorSecond,detectorSitesSecond,patternCarrierSecond,patternOrderSecond,selectorDomainSecond,selectorSecond,packASecond,packBSecond,packCSecond,hASecond,hBSecond,hCSecond,hRecordCodeSecond,hRootSecond,hRootFiberSecond,hDataSecond,hResultSecond⟩ := hRecordSecond
-  have hFieldsSecond : Fields env families aSecond rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond (env high) detectorSecond patternOrderSecond :=
-    ForcingAssignedParameters.fields_of_record hRecords.1 hOutputSecond hProjections hASecond hBSecond hCSecond hRecordCodeSecond
-  obtain ⟨root0Second,hRoot0Second,hChainSecond⟩ := hChains.2 aSecond chainSecond hChainEdgeSecond
-  have erootSecond := ForcingConditionGraphs.function_unique hFunctions.1 hRoot0Second hRootEdgeSecond
-  subst root0Second
-  obtain ⟨vertexLabelsSecond,hVertexFiberSecond⟩ := ForcingComponentFibers.exists_vertexFiber hM hDiagrams hObj ⟨_,_,_,hOldCodeSecond,hOldVertexSecond⟩
-  obtain ⟨commonObjects,hTargetObjects,_⟩ := hObj.1.2 commonRoot ((hDiagrams commonRoot).mpr hStrong)
-  obtain ⟨commonIndex,hCommonIndex,hCommonSub⟩ := ForcingDiagramPoset.le_trans hm hExtension ⟨oldIndex,hOldVertex.2.2.2.1,hOldVertex.2.1⟩
-  let labelEnv : Fin (k+75) → M.Carrier .set := Fin.cases a (Fin.cases root (Fin.cases chain (Fin.cases r (Fin.cases rootIndex (Fin.cases rootU (Fin.cases labelSet (Fin.cases codes (Fin.cases order (Fin.cases group (Fin.cases support (Fin.cases fixing (Fin.cases ranks (Fin.cases selection (Fin.cases rankBound (Fin.cases tab (Fin.cases germGroup (Fin.cases quotient (Fin.cases projection (Fin.cases reps (Fin.cases nonidentity (Fin.cases detectorDomain (Fin.cases detector (Fin.cases detectorSites (Fin.cases patternCarrier (Fin.cases patternOrder (Fin.cases selectorDomain (Fin.cases selector (Fin.cases vertexLabels (Fin.cases aSecond (Fin.cases rootSecond (Fin.cases chainSecond (Fin.cases rSecond (Fin.cases rootIndexSecond (Fin.cases rootUSecond (Fin.cases labelSetSecond (Fin.cases codesSecond (Fin.cases orderSecond (Fin.cases groupSecond (Fin.cases supportSecond (Fin.cases fixingSecond (Fin.cases ranksSecond (Fin.cases selectionSecond (Fin.cases rankBoundSecond (Fin.cases tabSecond (Fin.cases germGroupSecond (Fin.cases quotientSecond (Fin.cases projectionSecond (Fin.cases repsSecond (Fin.cases nonidentitySecond (Fin.cases detectorDomainSecond (Fin.cases detectorSecond (Fin.cases detectorSitesSecond (Fin.cases patternCarrierSecond (Fin.cases patternOrderSecond (Fin.cases selectorDomainSecond (Fin.cases selectorSecond (Fin.cases vertexLabelsSecond (Fin.cases commonObjects (Fin.cases commonIndex (Fin.cases d (Fin.cases vertex (Fin.cases label (Fin.cases tau (Fin.cases e (Fin.cases vertexSecond (Fin.cases sigma (Fin.cases f (Fin.cases commonRoot (Fin.cases oldRoot (Fin.cases oldIndex (Fin.cases oldIdeal (Fin.cases oldRootSecond (Fin.cases oldIndexSecond (Fin.cases oldIdealSecond (env)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-  let uplabelEnv : Fin k → Fin (k+75) := fun i => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  have helabelEnv (i : Fin k) : labelEnv (uplabelEnv i) = env i := rfl
-  have hAssignedLabel := (ForcingAssigned.assigned_reindex hM env labelEnv uplabelEnv helabelEnv rho I G F mul q bound labels E w top K B zero Q families d vertex label tau).mpr h
-  have hLabel := ForcingAssignedLaws.assigned_label hM labelEnv (fun j => uplabelEnv (rho j)) (uplabelEnv I) (uplabelEnv G) (uplabelEnv F) (uplabelEnv mul) (uplabelEnv q) (uplabelEnv bound) (uplabelEnv labels) (uplabelEnv E) 1 (uplabelEnv w) 2 7 8 12 13 (uplabelEnv top) 14 6 15 3 (uplabelEnv K) (uplabelEnv B) (uplabelEnv zero) 16 17 20 (uplabelEnv high) 22 25 (uplabelEnv one) (uplabelEnv vertices) (uplabelEnv diagrams) (uplabelEnv objImage) (uplabelEnv objects) (uplabelEnv arrows) (uplabelEnv mapImage) (uplabelEnv maps) 28 60 61 62 63 (uplabelEnv Q) (uplabelEnv pr) 0 (fun j => uplabelEnv (families j))
-    hm hJ hw hChain hResult.1.1 hDiagrams hObj hObjects hArrows hMaps hMapFamily (ForcingLabelSystem.system_of_families hObj hObjects hMapFamily) hCommon hRootFiber hVertexFiber hq hVertices hQuotient hProjection hReps hChains hFunctions hGerms hIndex hFields hAssignedLabel
-  have hCommonLabel := label_in_extension hObjects hVertexFiber hOldCode hTargetObjects hExtension hLabel
-  obtain ⟨targetOne,targetLabels,hTarget,_,_⟩ := ForcingLabelVertices.construct hM hm hDiagrams hObj hObjects hArrows hMaps hMapFamily hTargetObjects hCommonIndex hCommonSub hCommonLabel
-  have hTargetCopy := hTarget
-  obtain ⟨commonIdeal,hCode,_,_⟩ := hTargetCopy
-  have hTarget' : ForcingLabelVertices.LabelVertex (env (rho 0)) (env I) (env mul) (env q) (env objects) (env maps) commonRoot commonIndex label targetOne := hTarget
-  let other : Fin (k+77) → M.Carrier .set := Fin.cases a (Fin.cases root (Fin.cases chain (Fin.cases r (Fin.cases rootIndex (Fin.cases rootU (Fin.cases labelSet (Fin.cases codes (Fin.cases order (Fin.cases group (Fin.cases support (Fin.cases fixing (Fin.cases ranks (Fin.cases selection (Fin.cases rankBound (Fin.cases tab (Fin.cases germGroup (Fin.cases quotient (Fin.cases projection (Fin.cases reps (Fin.cases nonidentity (Fin.cases detectorDomain (Fin.cases detector (Fin.cases detectorSites (Fin.cases patternCarrier (Fin.cases patternOrder (Fin.cases selectorDomain (Fin.cases selector (Fin.cases vertexLabels (Fin.cases aSecond (Fin.cases rootSecond (Fin.cases chainSecond (Fin.cases rSecond (Fin.cases rootIndexSecond (Fin.cases rootUSecond (Fin.cases labelSetSecond (Fin.cases codesSecond (Fin.cases orderSecond (Fin.cases groupSecond (Fin.cases supportSecond (Fin.cases fixingSecond (Fin.cases ranksSecond (Fin.cases selectionSecond (Fin.cases rankBoundSecond (Fin.cases tabSecond (Fin.cases germGroupSecond (Fin.cases quotientSecond (Fin.cases projectionSecond (Fin.cases repsSecond (Fin.cases nonidentitySecond (Fin.cases detectorDomainSecond (Fin.cases detectorSecond (Fin.cases detectorSitesSecond (Fin.cases patternCarrierSecond (Fin.cases patternOrderSecond (Fin.cases selectorDomainSecond (Fin.cases selectorSecond (Fin.cases vertexLabelsSecond (Fin.cases commonObjects (Fin.cases commonIndex (Fin.cases targetOne (Fin.cases commonIdeal (Fin.cases d (Fin.cases vertex (Fin.cases label (Fin.cases tau (Fin.cases e (Fin.cases vertexSecond (Fin.cases sigma (Fin.cases f (Fin.cases commonRoot (Fin.cases oldRoot (Fin.cases oldIndex (Fin.cases oldIdeal (Fin.cases oldRootSecond (Fin.cases oldIndexSecond (Fin.cases oldIdealSecond (env)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-  let upother : Fin k → Fin (k+77) := fun i => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  have heother (i : Fin k) : other (upother i) = env i := rfl
-  have hAssigned := (ForcingAssigned.assigned_reindex hM env other upother heother rho I G F mul q bound labels E w top K B zero Q families d vertex label tau).mpr h
-  have hAssignedSecond := (ForcingAssigned.assigned_reindex hM env other upother heother rho I G F mul q bound labels E w top K B zero Q families e vertexSecond label sigma).mpr hSecond
-  obtain ⟨hCarrier,hOrder,hGroup,_,_,_,_,_,_,_,hRanks,_,hFamily,hType,_,hTable⟩ := hData
-  let rankEnv : Fin (k+8) → M.Carrier .set := Fin.cases order (Fin.cases codes (Fin.cases labelSet (Fin.cases rootU (Fin.cases rootIndex (Fin.cases r (Fin.cases chain (Fin.cases root (env))))))))
-  let rankMap : Fin (k+8) → Fin (k+77) := Fin.cases (8) (Fin.cases (7) (Fin.cases (6) (Fin.cases (5) (Fin.cases (4) (Fin.cases (3) (Fin.cases (2) (Fin.cases (1) (upother))))))))
-  have heRank (i : Fin (k+8)) : other (rankMap i) = rankEnv i := by
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl ((fun _ => rfl))))))))) i
-  let upRank : Fin k → Fin (k+8) := fun i : Fin k => i.succ.succ.succ.succ.succ.succ.succ.succ
-  change ForcingOrdinalRanks.Ranks (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation (fun j => upRank (rho j)) (upRank I) (upRank G) (upRank F) (upRank mul) (upRank q) (upRank bound) (upRank labels) (upRank E) 7 (upRank w) 6 1 0) id (upRank (rho 0)) (upRank I) (upRank (rho 2)) (upRank w)) rankEnv codes order (env (rho 6)) ranks at hRanks
-  have hSelected (a d : M.Carrier .set) :
-      ForcingCodeSelection.IsSelected other (fun j => upother (rho j)) (upother I) (upother G) (upother F) (upother mul) (upother q) (upother bound) (upother labels) (upother E) 1 (upother w) 2 7 8 a d ↔
-      ForcingCodeSelection.IsSelected rankEnv (fun j => upRank (rho j)) (upRank I) (upRank G) (upRank F) (upRank mul) (upRank q) (upRank bound) (upRank labels) (upRank E) 7 (upRank w) 6 1 0 a d :=
-    ForcingCodeRanks.selected_reindex rankEnv other rankMap heRank (fun j => upRank (rho j)) (upRank I) (upRank G) (upRank F) (upRank mul) (upRank q) (upRank bound) (upRank labels) (upRank E) 7 (upRank w) 6 1 0 a d
-  have hOtherRanks : ForcingOrdinalRanks.Ranks (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation (fun j => upother (rho j)) (upother I) (upother G) (upother F) (upother mul) (upother q) (upother bound) (upother labels) (upother E) 1 (upother w) 2 7 8) id (upother (rho 0)) (upother I) (upother (rho 2)) (upother w)) other codes order (env (rho 6)) ranks := by
-    simpa only [ForcingOrdinalRanks.Ranks,ForcingOrdinalRanks.PredEntry,ForcingCohenSelection.mapRel_lift,ForcingCohenSelection.Lift,ForcingCodeSelection.mapRel_relation hM,id_eq,hSelected,heother,rankEnv,upRank,Fin.cases_succ] using hRanks
-  have hSelector : ConstructionGermConditionSelector.Selector (env w) (env (rho 0)) chain germGroup quotient nonidentity (env K) (env (rho 1)) (env B) (env zero) (env high) detector patternOrder (env (rho 2)) selectorDomain selector := hResult.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hSigmaName : ForcingNames.IsName (env (rho 6)) sigma := by
-    obtain ⟨_,_,_,_,_,_,_,_,hLocal⟩ := hEntrySecond
-    exact ForcingHS.isName hLocal.1.1
-  have hOut := ForcingAssignedCompatibility.compatible_one hM hChoice other (fun j => upother (rho j)) (upother I) (upother K) (upother B) (upother w) (upother G) (upother F) (upother mul) (upother one) (upother mu) (upother history) (upother kappa) (upother mark) (upother H) (upother C) (upother incoming) (upother base) (upother q) (upother A) (upother Hq) (upother labelMap) (upother top) (upother bit) (upother labels) (upother E) (upother bound) (upother zero) 1 (upother vertices) 2 (upother names) 7 8 9 3 4 5 12 13 14 6 15 69 60 65 64 (upother diagrams) (upother objImage) (upother objects) (upother maps) 16 17 20 (upother high) 22 25 26 27 70 59 61 68 18 19 21 23 24 (upother Q) (upother pr) 0 62 63 (upother arrows) (upother mapImage) 28 58 71 72 73 30 31 36 37 41 42 43 35 44 32 45 46 49 (upother high) 51 54 33 34 47 48 50 52 53 55 56 66 67 29 57 60 74 75 76 (fun j => upother (families j))
-    hK hResult hm hJ hp hG hF hw hMu hI hSmallD hSmall hMergers hRow hLabelMap hTop hLabels hLabelBound hBound hq hRange hHq hE hChain hCarrier hGroup hRoot hFamily hType hDiagrams hObj hObjects hCommon hRootFiber hSelector hOrder hOtherRanks hTable hCode hSigmaName hVertices hQuotient hProjection hReps hChains hFunctions hGerms hFields he hde hIndex hAssigned hArrows hMaps hMapFamily hVertexFiber hTargetObjects hTarget' hOldCode hOldVertex hExtension hChainSecond hRootSecond hResultSecond hdeSecond hIndexSecond hFieldsSecond hAssignedSecond hRootFiberSecond hVertexFiberSecond hTarget' hOldCodeSecond hOldVertexSecond hExtensionSecond
-  change ForcingPrincipalFilter.EqF (orderFormula (upother (rho 0)) (upother mul)) other (env (rho 6)) f commonRoot tau sigma at hOut
-  have hOrderRel (x y : M.Carrier .set) :
-      ForcingMapConditions.MapRel (ForcingProductSymmetry.orderFormula (upother (rho 0)) (upother mul)) other x y ↔
-      ForcingMapConditions.MapRel (ForcingProductSymmetry.orderFormula (rho 0) mul) env x y := by
-    simp only [ForcingProductSymmetry.orderFormula_semantics,heother]
-  simpa only [ForcingPrincipalFilter.EqF,ForcingEquivariantMix.forces_order_congr hOrderRel,heother] using hOut
 
 /-- Pinned AssignedGraphs.graphRelation_one:109. Both dense witnesses and the
 common genuine condition are produced here; compatibility is instantiated from
@@ -185,8 +59,8 @@ model_theorem holds_one ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (I
     exact ForcingLabelSeparation.label_not_equal hM env rho mul hp hm hw hUncountable hCoding hTop hLo hBit hBits hq hj hj2 hne hn1 hn2
       (ForcingAtomicLaws.eq_trans hM hpre (ForcingAtomicBasic.eq_symm hM (ForcingAtomicBasic.eq_mono hM hpre hcW hcs hxj)) (ForcingAtomicBasic.eq_mono hM hpre hcW hct' hxj2))
   subst j2
-  have hCompat := compatible_one_from_records hM hChoice env rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero vertices names diagrams objImage objects maps Q pr arrows mapImage high records families d v j tau e v2 sigma f commonRoot r1 i1 U1 r2 i2 U2
-    hK hm hJ hp hG hF hw hMu hI hSmallD hSmall hMergers hRow hLabelMap hTop hLabels hLabelBound hq hRange hHq hE hDiagrams hObj hObjects hCommon hVertices hQuotient hProjection hReps hChains ((hp.2.2.1 f).mpr hf) hb1.1 ha hArrows hMaps hMapFamily hcv hv hb1.2 hb2.1 hb hcv2 hv2 hb2.2 hRecords hProjections hRoot hEntry2
+  have hCompat := (ForcingAssignedRecordCompatibility.compatible_from_records hM hChoice env rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero vertices names diagrams objImage objects maps Q pr arrows mapImage high records families d v j tau e v2 sigma f commonRoot r1 i1 U1 r2 i2 U2 j
+    hK hm hJ hp hG hF hw hMu hI hSmallD hSmall hMergers hRow hLabelMap hTop hLabels hLabelBound hq hRange hHq hE hDiagrams hObj hObjects hCommon hVertices hQuotient hProjection hReps hChains ((hp.2.2.1 f).mpr hf) hb1.1 ha hArrows hMaps hMapFamily hcv hv hb1.2 hb2.1 hb hcv2 hv2 hb2.2 hRecords hProjections hRoot hEntry2).1 rfl
   obtain ⟨c',hc',hEq⟩ := hCompat
   have hcc : c' = c := by
     obtain ⟨a,ha,hca⟩ := hc'

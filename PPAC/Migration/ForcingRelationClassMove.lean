@@ -24,12 +24,9 @@ set_option maxHeartbeats 3000000
 
 /-- Source separate_move, using the existing name-edge equation and full
 forcing symmetry. No new collected-name or recursion implementation. -/
-theorem separated_move (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+family_theorem separated_move ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul : Fin k)
     {I K B w pi a sigma sigma' name name' : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedGraphGroup [hPres => hp]⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (hpi : ForcingConditionGraphs.Permutation I pi)
     (ha : MapRel actionFormula (fun j => env (rho j)) pi a)
     (hs : ForcingNames.IsName (env (rho 6)) sigma)
@@ -87,9 +84,7 @@ theorem separated_move (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
 
 model_theorem relationClass_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w pi a A A' E E' x x' name name' : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedFailurePresentation⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (hpi : ForcingConditionGraphs.Permutation I pi)
     (ha : MapRel actionFormula (fun j => env (rho j)) pi a)
     (hA : ForcingNames.IsName (env (rho 6)) A) (hn' : ForcingNames.IsName (env (rho 6)) name')
@@ -106,16 +101,8 @@ model_theorem class_unique ⟪applicationEnvironment⟫
     {P A E x name name' : M.Carrier .set}
     (hn : ForcingNames.IsName P name) (hn' : ForcingNames.IsName P name')
     (hc : Class R H env P A E x name) (hc' : Class R H env P A E x name') : name = name' := by
-  have hsub {a b : M.Carrier .set} (ha : ForcingNames.IsName P a)
-      (he : ∀ child p, PureKuratowski.PairMember M child p a → PureKuratowski.PairMember M child p b) :
-      ForcingPowerName.Subset a b := by
-    intro z hz
-    obtain ⟨child,p,hcode,_,_⟩ := ForcingNames.edges ha z hz
-    obtain ⟨z',hcode',hz'⟩ := he child p ⟨z,hcode,hz⟩
-    exact (KuratowskiZF.code_unique hM hcode hcode').symm ▸ hz'
-  exact (ModelTransfer.extensionality hM).eq_of_same_members name name' (fun z =>
-    ⟨hsub hn (fun child p he => (hc' child p).mpr ((hc child p).mp he)) z,
-      hsub hn' (fun child p he => (hc child p).mpr ((hc' child p).mp he)) z⟩)
+  exact ForcingNames.eq_of_edges hM hn hn' (fun child p =>
+    (hc child p).trans (hc' child p).symm)
 
 /-- The concrete family j ↦ relationClass(labelSet,E,label j), with exact
 name constructors. Membership in I retains the source index type. -/
@@ -166,9 +153,7 @@ model_theorem value_unique ⟪applicationEnvironment⟫
 
 model_theorem value_exists (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w mu c t b labels E i : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
+    ⟪indexedFailurePresentation⟫ (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
     ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c t b labels)
@@ -187,9 +172,7 @@ model_theorem value_exists (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
 /-- Source labelClass_move, for the exact concrete family and moved E. -/
 model_theorem labelClass_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w mu c t b labels E E' pi a i j name name' : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
+    ⟪indexedFailurePresentation⟫ (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
     ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c t b labels)
@@ -210,12 +193,15 @@ model_theorem labelClass_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diag
   exact relationClass_move hM env rho G F mul hp hG hNormal hpi ha (ForcingHS.isName hA)
     (ForcingHS.isName hHS') (hAf pi ((hG pi).mpr hpi) a ha) hEE hxx hclass hclass'
 
+model_hypotheses quotientNameAction :=
+  (hp : Presentation (env (rho 0)) (env I) (env K) B w (env (rho 1)) (env (rho 2))
+    (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+  (hG : ForcingLabelPermutations.Carrier (env I) (env G))
+  (hF : ForcingSupportFilter.Filter (env I) (env G) mu (env F))
+
 model_theorem covariance (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul I K c t b labels E : Fin k)
     {B w mu J fixing : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) (env I) (env K) B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingSupportFilter.Filter (env I) (env G) mu (env F))
+    ⟪quotientNameAction⟫
     ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn (env K) (env c)) (ht : ForcingWithTopCarrier.Empty (env t))
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env c) (env t) (env b) (env labels))

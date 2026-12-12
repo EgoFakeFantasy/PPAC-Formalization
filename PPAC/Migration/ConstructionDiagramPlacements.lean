@@ -93,16 +93,7 @@ theorem between_diagrams (hM : FirstOrder.Theory.Models M nativeZF)
   let pair := KuratowskiZF.interpretation hM
   have hS := (ForcingSupportSize.native_injection hM D I s).mp hs
   have hT := (ForcingSupportSize.native_injection hM D I t).mp ht
-  obtain ⟨S,hRange⟩ := ZF.exists_range_of_setFunction hZF pair hS.1.1 hS.1.2.1
-  have hBij : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo pair s D S := by
-    refine ⟨⟨⟨hS.1.1,hS.1.2.1,?_⟩,hS.2⟩,?_⟩
-    · intro x hx
-      obtain ⟨y,_,hxy⟩ := hS.1.2.2 x hx
-      exact ⟨y,(hRange y).mpr ⟨x,hxy⟩,hxy⟩
-    · intro y hy
-      obtain ⟨x,hxy⟩ := (hRange y).mp hy
-      exact ⟨x,hS.1.input_mem_of_pairMember hxy,hxy⟩
-  obtain ⟨inverse,hInverse,hInvEdges⟩ := ZF.exists_inverseBijectionWithPairs hZF pair hBij
+  obtain ⟨S,inverse,hRange,hSub,_,hInverse,hInvEdges⟩ := SetFunctionRange.exists_inverse hZF hS
   obtain ⟨toMu,hToMu⟩ := (ForcingSupportSize.native_small hM D mu).mp hSmall
   have hSize : Small S mu := (ForcingSupportSize.native_small hM S mu).mpr
     (ZF.exists_compositionInjection hZF pair hInverse.1 hToMu)
@@ -115,10 +106,6 @@ theorem between_diagrams (hM : FirstOrder.Theory.Models M nativeZF)
     have hxu := hT.2 x u v hxv huv
     subst u
     exact hInverse.1.2 y z x hyx hzu
-  have hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset S I := by
-    intro y hy
-    obtain ⟨x,hxy⟩ := (hRange y).mp hy
-    exact hS.1.output_mem_of_pairMember hxy
   refine ⟨S,f,hSub,hSize,hInj,?_⟩
   intro x y z hxy hxz
   exact (he y z).mpr ⟨(hRange y).mpr ⟨x,hxy⟩,x,(hInvEdges y x).mpr hxy,hxz⟩

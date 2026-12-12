@@ -22,11 +22,7 @@ def TreeCode (t : Original.Tree) (w n : (V).Domain) := Source.Formula.Realize (V
 
 theorem tree_at {m} (v : Fin m → (V).Domain) (t : Original.Tree) (w n : Fin m) :
     Source.Formula.Realize (V).mem v (OriginalTreeQuotationSyntax.tree t w n) ↔ TreeCode (M := M) t (v w) (v n) := by
-  let r : Fin 2 → Fin m := w ::: n ::: Fin.elim0
-  have e := OriginalTreeQuotationSyntax.tree_rename t (0 : Fin 2) 1 r
-  change _ = OriginalTreeQuotationSyntax.tree t w n at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,TreeCode,map_cons,map_nil]
+  read_tuple TreeCode ((V).mem, v) [w n] using (OriginalTreeQuotationSyntax.tree_rename t)
 
 include hM
 theorem tree_exists (t : Original.Tree) {w} (ow : ConstructibleParameters.omegaValue (V).mem w) :
@@ -48,8 +44,7 @@ private theorem reads_term {ctx s w a b x} (t : Tm ctx [] s) (ow : Constructible
     let v : Fin 4 → (V).Domain := w ::: a ::: x ::: j ::: Fin.elim0
     let Γ := SourceInterpretation.valuation (V).mem v
     have ix : Source.Derives Γ (SyntaxNumeralSyntax.numeral i.index 3) := .hyp ((num_at v _ 3).mpr nj)
-    have ja := SourceInterpretation.read v (SyntaxNumerals.less (SourceInterpretation.zf hM v) _ _ i.index_lt_length 3 1
-      ix (.hyp ((num_at v _ 1).mpr na)))
+    have ja := HenkinAssignment.numeral_lt hM i.index_lt_length nj na
     have vx := OriginalQuotationVariableFields.variable_of_tree (SourceInterpretation.zf hM v) true i.index 0 3 2
       (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) ix
       (.hyp ((tree_at v (termTree (.bvar (free := []) i)) 0 2).mpr qx))
@@ -132,13 +127,9 @@ theorem from_quote {ctx w F a b n} (p : Fm ctx []) (basis : HenkinFormulaBasis.I
       ((HenkinBinary.head_at e 2 0 1 2 3).mp (SourceInterpretation.read e hd)) tn
   | existsE s body =>
     have hw := ForcingSeparationTrace.source_omega hM (fun _ : Fin 1 => w) 0 ow
-    have aw := SourceInterpretation.read v (SyntaxNumerals.range (SourceInterpretation.zf hM v) ctx.length 0 1
-      (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp ((num_at v _ 1).mpr na)))
+    have aw := HenkinAssignment.numeral_mem_omega hM ow na
     obtain ⟨A,su,Aw⟩ := hw.1.2 a aw
-    let u : Fin 2 → (V).Domain := a ::: A ::: Fin.elim0
-    have nA := (num_at u (ctx.length+1) 1).mp (SourceInterpretation.read u
-      (SyntaxNumeralSyntax.intro_succ (Γ := SourceInterpretation.valuation (V).mem u) ctx.length 1 0
-        (.hyp ((num_at u _ 0).mpr na)) (.hyp ((HenkinRebase.succ_at hM u 1 0).mpr su))))
+    have nA := HenkinAssignment.numeral_successor hM na su
     obtain ⟨x,qx,_⟩ := HenkinInstantiation.quotation hM body ow nA nb
     let e : Fin 3 → (V).Domain := w ::: x ::: n ::: Fin.elim0
     have hd := OriginalQuotationNodeFields.tree_to_constructor (SourceInterpretation.zf hM e) 10 [formulaTree body]

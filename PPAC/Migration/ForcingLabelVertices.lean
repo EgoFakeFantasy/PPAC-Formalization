@@ -26,14 +26,10 @@ theorem labelVertex_unique (hM : FirstOrder.Theory.Models M nativeZF)
   have e := (ModelTransfer.extensionality hM).eq_of_same_members U V (fun n => (hU n).trans (hV n).symm)
   exact ConstructionComponentCarrier.code_unique hM (e ▸ hv) hw
 
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem construct (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul one q diagrams objImage objects S mapImage maps r Or a label : M.Carrier .set}
     (hm : LeftCancelMonoid D mul one)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams)
-    (hObj : MapsTo diagrams objImage objects)
-    (hObjects : ForcingLabelSystem.Objects D diagrams objects)
-    (hArrows : ForcingEligibleMapFamily.Arrows D mul diagrams S)
-    (hMaps : MapsTo S mapImage maps) (hMapFamily : ForcingLabelSystem.Maps objects S maps)
+    ⟪diagramLabelMove [hS => hArrows]⟫ (hMapFamily : ForcingLabelSystem.Maps objects S maps)
     (hr : PureKuratowski.PairMember M r Or objects)
     (ha : (Project.FirstOrderSemantics.reduct M).mem a D)
     (hRoot : Sub D mul r a q)
@@ -48,14 +44,10 @@ theorem construct (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨v,X,⟨U,hCode,⟨hrI,hRoot,hIdeal⟩,hU⟩,⟨r,a,U,Or,hCode,hr,hX⟩,(hX label).mpr ⟨hj,hU⟩⟩
 
 /-- Actual label-system contraction. The ideal equality is the existing availability_sub. -/
-theorem arrow_at (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem arrow_at (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul one q diagrams objImage objects S mapImage maps r Or a label s Os b U V : M.Carrier .set}
     (hm : LeftCancelMonoid D mul one)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams)
-    (hObj : MapsTo diagrams objImage objects)
-    (hObjects : ForcingLabelSystem.Objects D diagrams objects)
-    (hArrows : ForcingEligibleMapFamily.Arrows D mul diagrams S)
-    (hMaps : MapsTo S mapImage maps) (hMapFamily : ForcingLabelSystem.Maps objects S maps)
+    ⟪diagramLabelMove [hS => hArrows]⟫ (hMapFamily : ForcingLabelSystem.Maps objects S maps)
     (hr : PureKuratowski.PairMember M r Or objects) (hs : PureKuratowski.PairMember M s Os objects)
     (hv : Vertex D I mul q r a U) (hw : Vertex D I mul q s b V)
     (hU : Carrier D mul objects maps r label a U) (hV : Carrier D mul objects maps s label b V)
@@ -75,14 +67,10 @@ theorem arrow_at (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨n,hnU,hSub,ForcingSystemFibers.availability_sub hM hm hDiagrams hObj hArrows hMaps hSys
     hr hs hn hw.2.2.2.1 hna hSub hz hf hLabelEdge hU hV⟩
 
-theorem labelVertex_arrow (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem labelVertex_arrow (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul one q diagrams objImage objects S mapImage maps r Or a label v old s b V X : M.Carrier .set}
     (hm : LeftCancelMonoid D mul one)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams)
-    (hObj : MapsTo diagrams objImage objects)
-    (hObjects : ForcingLabelSystem.Objects D diagrams objects)
-    (hArrows : ForcingEligibleMapFamily.Arrows D mul diagrams S)
-    (hMaps : MapsTo S mapImage maps) (hMapFamily : ForcingLabelSystem.Maps objects S maps)
+    ⟪diagramLabelMove [hS => hArrows]⟫ (hMapFamily : ForcingLabelSystem.Maps objects S maps)
     (hr : PureKuratowski.PairMember M r Or objects)
     (hv : LabelVertex D I mul q objects maps r a label v)
     (hOldCode : Code old s b V) (hOldVertex : Vertex D I mul q s b V)

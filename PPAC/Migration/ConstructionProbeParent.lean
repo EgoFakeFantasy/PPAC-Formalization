@@ -2,9 +2,7 @@
 Path/alphabet/floor/interval implementation data by existing native producers.
 The only path input is the source request's actual Path, not new construction laws. -/
 import PPAC.Migration.ConstructionOperationSource
-import PPAC.Migration.ConstructionProbeOldCostSupremum
 import PPAC.Migration.ConstructionPersistentProfiles
-import PPAC.Migration.ConstructionProbeWordCardinality
 
 namespace PPAC.Migration.ConstructionProbeParent
 ppac_model M in_universe u
@@ -60,16 +58,13 @@ theorem point_bound (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Execute the original ProbeData request using only its parent weighted
 monoid, distinguished nonunit and actual Path. All letter/floor/interval data
 and the complete successor/inclusion/request package are CONSTRUCTED. -/
-model_theorem exists_probe_with_source (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem exists_probe_with_source (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul b zero H C one u unit e node mark a : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : Principal hM w Q u unit)
+    (hQ : Carrier w Q) ⟪principalUnitCut [hUnit => hunit, top => unit]⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hCon : ForcingDiagramPoset.Conical D mul e)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hne : b ≠ e)
-    (hH : MapsTo D R H) (hHB : ConstructionCutWeights.RangeBound unit H)
-    (hC : MapsTo D R C) (hCB : ConstructionProbeGateCap.Bounds unit C)
+    (hH : MapsTo D R H) ⟪mergerHeightCostBounds [top => unit, Height => H, hCost => hC, Cost => C]⟫
     (hUniform : UniformMargins hM w Q D mul H C)
     (hJoins : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
     (hmark : (Project.FirstOrderSemantics.reduct M).mem mark D) (hmarkNe : mark ≠ e)
@@ -145,16 +140,13 @@ model_theorem exists_probe_with_source (hM : FirstOrder.Theory.Models M nativeZF
     hm hCon hAlpha hb hne hH hHB hC hCB hOff hV hB hF hFloor hCost hIntervals hUniform hJoins hCone hmark hmarkNe
     hPath hRep hProjectionMap hTerminal hTargetLaws hExit hLetters hProjection
 
-model_theorem exists_probe (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem exists_probe (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul b zero H C one u unit e node mark a : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : Principal hM w Q u unit)
+    (hQ : Carrier w Q) ⟪principalUnitCut [hUnit => hunit, top => unit]⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hCon : ForcingDiagramPoset.Conical D mul e)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hne : b ≠ e)
-    (hH : MapsTo D R H) (hHB : ConstructionCutWeights.RangeBound unit H)
-    (hC : MapsTo D R C) (hCB : ConstructionProbeGateCap.Bounds unit C)
+    (hH : MapsTo D R H) ⟪mergerHeightCostBounds [top => unit, Height => H, hCost => hC, Cost => C]⟫
     (hUniform : UniformMargins hM w Q D mul H C)
     (hJoins : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
     (hmark : (Project.FirstOrderSemantics.reduct M).mem mark D) (hmarkNe : mark ≠ e)

@@ -1,9 +1,11 @@
 /- Fixed OrbitAssignments.OrbitRel/ComponentOrbit/orbit:136-182.
 Reuse the actual native separation, functional image and graph constructors
 already used by ForcingComponentGluing. No host quotient is the object quotient. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ClassQuotient
 import PPAC.Migration.ForcingOrbitAssignment
 import PPAC.Migration.ConstructionGermDetectors
+import PPAC.Migration.ModelRelationSchema
+import PPAC.Migration.DefinableOperation
 
 namespace PPAC.Migration.ForcingOrbitQuotient
 ppac_model M in_universe u
@@ -96,25 +98,14 @@ theorem class_unique (hM : FirstOrder.Theory.Models M nativeZF)
     (hC : Class D I mul q V v C) (hE : Class D I mul q V v E) : C = E :=
   (ModelTransfer.extensionality hM).eq_of_same_members C E (fun w => (hC w).trans (hE w).symm)
 
-theorem class_eq_iff (hM : FirstOrder.Theory.Models M nativeZF)
-    {D I mul one q V v w C E : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul one)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul) (hq : Injection D I q)
+family_theorem class_eq_iff ⟪componentMonoidJoins [e => one, v => V, w => v, t => w, n => C, m => E]⟫ (hq : Injection D I q)
     (hV : ConstructionComponentCarrier.Carrier D I mul q V)
     (hw : (Project.FirstOrderSemantics.reduct M).mem w V)
     (hC : Class D I mul q V v C) (hE : Class D I mul q V w E) :
     C = E ↔ OrbitRel D I mul q v w := by
-  constructor
-  · intro he
-    have hself := (hE w).mpr ⟨hw,orbit_refl hM hm hq ((hV w).mp hw)⟩
-    exact ((hC w).mp (he.symm ▸ hself)).2
-  · intro h
-    apply (ModelTransfer.extensionality hM).eq_of_same_members
-    intro z
-    rw [hC z,hE z]
-    exact and_congr_right fun _ => ⟨
-      fun hz => orbit_trans hM hm hJ hq (orbit_symm hM hq h) hz,
-      fun hz => orbit_trans hM hm hJ hq h hz⟩
+  exact ClassQuotient.eq_iff hM (R := OrbitRel D I mul q) hw
+    (orbit_refl hM hm hq ((hV w).mp hw)) (fun {_a _b} h => orbit_symm hM hq h)
+    (fun {_a _b _c} h g => orbit_trans hM hm hJ hq h g) hC hE
 
 def eqClass {m : Nat} (D I mul q V v C : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound C.succ))
@@ -126,37 +117,33 @@ interpret_project_formula eqClass {m} (D I mul q V v C) ↔ Class
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF)
     (D I mul q V v : M.Carrier .set) : ∃ C, Class D I mul q V v C := by
-  let schema : Project.UnarySchema 5 := {
-    body := orbitRel 1 2 3 4 5 0
-    freeClosed := ForcingOrbitAssignment.orbitRel_freeClosed _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 5 := {
-    bound := Fin.cases D (Fin.cases I (Fin.cases mul (Fin.cases q (fun _ => v)))), free := fun _ => V }
-  have he w : schema.denote env w ↔ OrbitRel D I mul q v w := ForcingOrbitAssignment.orbitRel_semantics hM (env.push w) 1 2 3 4 5 0
-  obtain ⟨C,hC⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env V
-  exact ⟨C,fun w => (hC w).trans (and_congr Iff.rfl (he w))⟩
+  bind_model_schema schema env he := ForcingOrbitAssignment.orbitRel [D, I, mul, q, v]
+    free_at V in_model M using hM (w) => OrbitRel D I mul q v w
+  exact ClassQuotient.separate hM (R := OrbitRel D I mul q) schema env he
+
+/-- Look up a vertex's class in a total record graph on the quotient. -/
+theorem projected_record (hM : FirstOrder.Theory.Models M nativeZF)
+    {D I mul q vertices Q projection records vertex : M.Carrier .set}
+    {detail : M.Carrier .set → M.Carrier .set → Prop}
+    (classes : Classes D I mul q vertices Q) (projected : Projection D I mul q vertices projection)
+    (recordsAt : ForcingConditionGraphs.FunctionOn Q records ∧
+      ∀ a output, PureKuratowski.PairMember M a output records → detail a output)
+    (hv : (Project.FirstOrderSemantics.reduct M).mem vertex vertices) :
+    ∃ a output, (Project.FirstOrderSemantics.reduct M).mem a Q ∧
+      PureKuratowski.PairMember M vertex a projection ∧ PureKuratowski.PairMember M a output records ∧ detail a output := by
+  obtain ⟨a,cl⟩ := exists_class hM D I mul q vertices vertex
+  have ha := (classes a).mpr ⟨vertex,hv,cl⟩
+  obtain ⟨out,edge,_⟩ := recordsAt.1.2 a ha
+  exact ⟨a,out,ha,(projected vertex a).mpr ⟨hv,cl⟩,edge,recordsAt.2 a out edge⟩
 
 theorem exists_quotient (hM : FirstOrder.Theory.Models M nativeZF)
     (D I mul q V : M.Carrier .set) :
     ∃ Q pr, MapsTo V Q pr ∧ Classes D I mul q V Q ∧ Projection D I mul q V pr := by
-  let schema : Project.BinarySchema 5 := { body := eqClass 2 3 4 5 6 1 0, freeClosed := eqClass_freeClosed _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 5 := {
-    bound := Fin.cases D (Fin.cases I (Fin.cases mul (Fin.cases q (fun _ => V)))), free := fun _ => V }
-  have he v C : schema.denote env v C ↔ Class D I mul q V v C := eqClass_semantics hM ((env.push v).push C) 2 3 4 5 6 1 0
-  have ht : ∀ v, (Project.FirstOrderSemantics.reduct M).mem v V → ∃ C, schema.denote env v C := by
-    intro v _
-    obtain ⟨C,hC⟩ := exists_class hM D I mul q V v
-    exact ⟨C,(he v C).mpr hC⟩
-  have hu : ∀ v C E, schema.denote env v C → schema.denote env v E → C = E :=
-    fun v C E hC hE => class_unique hM ((he v C).mp hC) ((he v E).mp hE)
-  obtain ⟨Q,hQ⟩ := ZF.exists_functionalImage (ModelTransfer.project_models_iff.mp hM) schema env V ht hu
-  obtain ⟨pr,hpr,hEdge⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env ht (fun v _ C E hC hE => hu v C E hC hE)
-    (fun v C hv hC => (hQ C).mpr ⟨v,hv,hC⟩)
-  refine ⟨Q,pr,(ForcingSupportSize.native_mapsTo hM V Q pr).mpr hpr,?_,?_⟩
-  · intro C
-    exact (hQ C).trans ⟨fun ⟨v,hv,hC⟩ => ⟨v,hv,(he v C).mp hC⟩,
-      fun ⟨v,hv,hC⟩ => ⟨v,hv,(he v C).mpr hC⟩⟩
-  · exact fun v C => (hEdge v C).trans (and_congr Iff.rfl (he v C))
+  bind_model_schema schema env he := eqClass [D, I, mul, q, V]
+    free_at V in_model M using hM (v C) => Class D I mul q V v C
+  let op : DefinableOperation (M := M) V (Class D I mul q V) :=
+    ⟨_,schema,env,he,fun x _ => exists_class hM D I mul q V x,fun _ _ _ _ => class_unique hM⟩
+  exact op.image_graph hM
 
 def Laws (D I mul q pr : M.Carrier .set) : Prop := ∀ v w C E,
   PureKuratowski.PairMember M v C pr → PureKuratowski.PairMember M w E pr →

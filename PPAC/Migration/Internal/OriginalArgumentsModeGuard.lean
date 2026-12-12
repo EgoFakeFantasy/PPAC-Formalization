@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.OriginalArgumentsExpr
+import PPAC.Migration.Internal.SmallModeArgumentsGuard
 
 /-! 原nilArguments的mode<4守卫在内部Num0/Num3上实际消去，保留自然赋值。 -/
 namespace PPAC.Migration.Internal.OriginalArgumentsModeGuard
@@ -9,17 +9,8 @@ open YesMetaZFC.Automation.ObjectSyntaxTransform (nilArguments)
 theorem nil_guard {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (w : Fin m) (env : Fin 3 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
     (hm : Derives Γ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) (env 0))) :
-    Derives Γ (HornRuleSyntax.guards nilArguments.guards w env) := by
-  have he := SyntaxNumerals.exists_numeral hZ 4 w hw
-  obtain_object hB : B from he in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
-  move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
-    hm => hm1 : SyntaxNumeralSyntax.numeral_rename]
-  have hlt : OriginalScalarClasses.mode three < 4 := by cases three <;> decide
-  have hmem := SyntaxNumerals.less hZ1 (OriginalScalarClasses.mode three) 4 hlt (env 0).castSucc (Fin.last m) hm1 (.conjR hB)
-  have hv : Derives Δ (graph (.var (0 : Fin 3)) w.castSucc (fun i => (env i).castSucc) (env 0).castSucc) := .conjI (environmentNat_at _ _ hn1 0) (.eqRefl _)
-  have hg := Derives.impE (.conjR (HornRuleValue.guard_at hZ1 (.var (0 : Fin 3)) (.literal 4) w.castSucc (env 0).castSucc (Fin.last m) (fun i => (env i).castSucc) hw1 hn1 hv (.conjR hB))) hmem
-  have ho : Derives Δ (HornRuleSyntax.guards nilArguments.guards w.castSucc (fun i => (env i).castSucc)) := .conjI hg HornRuleSyntax.truth_proved
-  exact of_eq (HornRuleSyntax.guards_rename nilArguments.guards w env Fin.castSucc).symm ho
+    Derives Γ (HornRuleSyntax.guards nilArguments.guards w env) :=
+  SmallModeArgumentsGuard.nil_guard hZ (OriginalScalarClasses.mode three) (OriginalScalarClasses.mode_lt_four three)
+    w env hw hn hm
 
 end PPAC.Migration.Internal.OriginalArgumentsModeGuard

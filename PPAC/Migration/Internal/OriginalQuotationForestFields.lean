@@ -13,12 +13,10 @@ theorem forest_of_fields {m} {Γ : Context m} (children : List Tree) (w p : Fin 
   cases children with
   | nil => exact of_eq (by simp only [forest, List.length_nil, SyntaxForestSyntax.forest]) hp
   | cons head tail =>
-    let C := (Formula.mem (xs 0).castSucc w.castSucc).conj
+    obtain_objects 1, C := (Formula.mem (xs 0).castSucc w.castSucc).conj
       ((SyntaxForestSyntax.forest tail.length w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m)).conj
-        (StructuralListSyntax.consCode w.castSucc (xs 0).castSucc (Fin.last m) p.castSucc))
-    let Δ := Context.add C (Context.image Formula.raise Γ)
-    apply SyntaxForestSyntax.eliminate_cons tail.length w xs p _ hp
-    have hC : Derives Δ C := .hyp (Or.inl rfl)
+        (StructuralListSyntax.consCode w.castSucc (xs 0).castSucc (Fin.last m) p.castSucc)) in Δ : Γ
+      via (SyntaxForestSyntax.eliminate_cons tail.length w xs p _ hp) recording hC
     have hf1 : Derives Δ (fields (head :: tail) w.castSucc (fun i => (xs i).castSucc)) :=
       of_eq (by simp only [Formula.raise, fields_rename]) (under hf C)
     have ht := forest_of_fields tail w.castSucc (Fin.last m) (fun i => (xs i.succ).castSucc) (.conjR hf1) (.conjL (.conjR hC))
@@ -39,8 +37,7 @@ theorem forest_to_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (chil
     (hp : Derives Γ (forest children w p)) : Derives Γ (SyntaxForestSyntax.forest children.length w xs p) := by
   have hi := natural_fields hZ children w xs hw hf
   have he := SyntaxForests.exists_forest hZ children.length w xs hw hi
-  obtain_object hP : P from he in Δ : Γ
-  have hZ1 := ZFContext.under hZ P
+  with_zf hZ as hZ1 : obtain_object hP : P from he in Δ : Γ
   move_facts (under · P) with [hw => hw1, hf => hf1 : fields_rename, hp => hp1 : forest_rename]
   have hQ := forest_of_fields children w.castSucc (Fin.last m) (fun i => (xs i).castSucc) hf1 (.conjR hP)
   have heq := OriginalTreeQuotationUnique.forest_unique hZ1 children w.castSucc (Fin.last m) p.castSucc hw1 hQ hp1

@@ -65,7 +65,5 @@ theorem equations_at {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → 
 
 theorem history_intro {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f x h y : Fin m)
     (hr : Derives Γ (restrict h f x)) (hp : Derives Γ (operator p ρ x h y)) : Derives Γ (history p ρ f x y) := by
-  apply Derives.exI h
-  simpa only [Formula.instantiate, Formula.rename, restrict_rename, operator_rename, paramsUp,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hr hp
+  supply_objects [h] by_matrix [Formula.rename, restrict_rename, operator_rename, paramsUp] using Derives.conjI hr hp
 end PPAC.Migration.OrdinalRecursionSyntax

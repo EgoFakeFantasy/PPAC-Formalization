@@ -1,6 +1,5 @@
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.PureSyntaxTraceRules
-import PPAC.Migration.InsertExistence
 
 /-! 对象Pairing／Union构造二元并集；不抽取宿主集合或选择函数。 -/
 namespace PPAC.Migration.Internal.BinaryUnionSyntax
@@ -32,8 +31,7 @@ theorem includes_left {m} {Γ : Context m} (U R S : Fin m) (hu : Derives Γ (joi
   apply Derives.allI
   apply Derives.impI
   let M := Formula.mem (Fin.last m) R.castSucc
-  have hu1 : Derives (Context.add M (Context.image Formula.raise Γ)) (joined U.castSucc R.castSucc S.castSucc) :=
-    of_eq (joined_rename U R S Fin.castSucc) (under hu M)
+  move_facts (under · M) with [hu => hu1 : joined_rename]
   exact member_left _ _ _ _ hu1 (.hyp (Or.inl rfl))
 
 theorem includes_right {m} {Γ : Context m} (U R S : Fin m) (hu : Derives Γ (joined U R S)) :
@@ -41,8 +39,7 @@ theorem includes_right {m} {Γ : Context m} (U R S : Fin m) (hu : Derives Γ (jo
   apply Derives.allI
   apply Derives.impI
   let M := Formula.mem (Fin.last m) S.castSucc
-  have hu1 : Derives (Context.add M (Context.image Formula.raise Γ)) (joined U.castSucc R.castSucc S.castSucc) :=
-    of_eq (joined_rename U R S Fin.castSucc) (under hu M)
+  move_facts (under · M) with [hu => hu1 : joined_rename]
   exact member_right _ _ _ _ hu1 (.hyp (Or.inl rfl))
 
 theorem subset {m} {Γ : Context m} (w U R S : Fin m)
@@ -70,11 +67,9 @@ theorem from_pair_union {m} {Γ : Context m} (U R S P : Fin m)
   apply Derives.allI
   have hp1 : Derives (Context.image Formula.raise Γ) (pair P.castSucc R.castSucc S.castSucc) := of_eq (pair_rename P R S Fin.castSucc) (Derives.rename Fin.castSucc hp)
   have hu1 : Derives (Context.image Formula.raise Γ) (unionOf U.castSucc P.castSucc) := of_eq (unionOf_rename U P Fin.castSucc) (Derives.rename Fin.castSucc hu)
-  apply Derives.conjI
-  · apply Derives.impI
-    exact from_union_forward _ _ _ _ _ (add hp1 _) (add hu1 _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    apply Derives.disjE (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact from_union_forward _ _ _ _ _ (add hp1 _) (add hu1 _) (.hyp (Or.inl rfl))
+  · apply Derives.disjE (.hyp (Or.inl rfl))
     · exact .impE (.conjR (add (add (union_at _ _ (Fin.last m) hu1) _) _))
         (InsertLogic.fiber_intro _ _ R.castSucc (UnorderedPairLogic.member_left _ _ _ (add (add hp1 _) _)) (.hyp (Or.inl rfl)))
     · exact .impE (.conjR (add (add (union_at _ _ (Fin.last m) hu1) _) _))

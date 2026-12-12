@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.ObtainObjects
 import PPAC.Migration.Internal.ProjectionGetInductionSyntax
 import PPAC.Migration.Internal.ProjectionTraceUnfold
 
@@ -13,10 +14,7 @@ theorem tail_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x 
     (hr : Derives Γ (ProjectionTraceSyntax.getRow w x s y row))
     (ha : Derives Γ (HornApplicationSyntax.application ObjectProjection.getTail w row V)) :
     Derives Γ (RawCodeGetSyntax.get w x s y) := by
-  let B := HornApplicationSyntax.body ObjectProjection.getTail w row V
-  let Δ := Context.add B (raisedContext 5 Γ)
-  apply HornApplicationRules.eliminate_application ObjectProjection.getTail w row V _ ha
-  have hZ5 := HornBinderRules.zf_body 5 hZ B
+  with_zf hZ as hZ5 : obtain_objects 5, B := HornApplicationSyntax.body ObjectProjection.getTail w row V from ha in Δ : Γ
   have hw5 : Derives Δ (omega (old 5 w)) := of_eq (omega_rename w (old 5)) (HornBinderRules.under_body 5 hw B)
   have hi5 : Derives Δ (.mem (old 5 i) (old 5 w)) := HornBinderRules.under_body 5 hi B
   move_facts (HornBinderRules.under_body 5 · B) with [hs => hs5 : successor_rename, hc => hc5 : correct_rename,
@@ -57,10 +55,8 @@ theorem at_actual_set {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i s
     (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) (hs : Derives Γ (successor s i))
     (hc : Derives Γ (correct w i)) (hv : Derives Γ (ProjectionTraceSetSyntax.value w V))
     (hq : Derives Γ (ProjectionTraceSyntax.get w x s y)) : Derives Γ (RawCodeGetSyntax.get w x s y) := by
-  let B := (ProjectionTraceSyntax.getRow w.castSucc x.castSucc s.castSucc y.castSucc (Fin.last m)).conj
-    (ProjectionTraceSyntax.condition w.castSucc (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hq
+  obtain_object B := (ProjectionTraceSyntax.getRow w.castSucc x.castSucc s.castSucc y.castSucc (Fin.last m)).conj
+    (ProjectionTraceSyntax.condition w.castSucc (Fin.last m)) from hq in Δ : Γ
   move_facts (under · B) with [hw => hw1, hs => hs1 : successor_rename, hc => hc1 : correct_rename,
     hv => hv1 : ProjectionTraceSetSyntax.value_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)

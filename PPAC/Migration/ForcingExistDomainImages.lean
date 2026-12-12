@@ -1,3 +1,4 @@
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingReflexiveImages
 import PPAC.Migration.Internal.StructuralListFieldGraphFiber
@@ -72,9 +73,7 @@ private theorem from_fields {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hr : Derives Γ (ForcingReflexiveImages.replacement w f c T Base I Name Whole))
     (hg : Derives Γ (StructuralListFieldGraphSyntax.fields w Whole h G)) :
     Derives Γ (produced k w f h c T Base I Name) := by
-  have hw := Derives.conjL hi
-  have hh := Derives.conjL (.conjR (.conjR hi))
-  have hf := Derives.conjL (.conjR (.conjR (.conjR hi)))
+  read_conjunction hi as ⟨hw, _, hh, hf, _⟩
   have hWhole := ForcingReflexiveImages.target_type w f c T Base I Name Whole hr
   have himage := canonical_image hZ w f h c T Whole G hw hh hf hWhole hg
   obtain_object hB : B from (SyntaxMixedImageCodeExistence.exists_code hZ w G h c T hw himage) in Δ : Γ
@@ -91,13 +90,9 @@ private theorem from_replacement {k m} {Γ : Context m} (hZ : ZFContext.Evidence
     (hi : Derives Γ (input k w f h c T Base I Name))
     (hr : Derives Γ (ForcingReflexiveImages.replacement w f c T Base I Name Whole)) :
     Derives Γ (produced k w f h c T Base I Name) := by
-  have hw := Derives.conjL hi
-  have hh := Derives.conjL (.conjR (.conjR hi))
-  let B := (StructuralListFieldGraphSyntax.fields w.castSucc Whole.castSucc h.castSucc (Fin.last m)).conj (.all
-    ((StructuralListFieldPairSyntax.graph w.castSucc.castSucc Whole.castSucc.castSucc h.castSucc.castSucc (Fin.last (m+1))).imp (.equal (Fin.last (m+1)) (Fin.last m).castSucc)))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (StructuralListFieldGraphFiber.exists_unique hZ w Whole h hw (SyntaxNumerals.range hZ (k+1) w h hw hh))
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  read_conjunction hi as ⟨hw, _, hh, _⟩
+  obtain_object hB : B := (StructuralListFieldGraphSyntax.fields w.castSucc Whole.castSucc h.castSucc (Fin.last m)).conj (.all
+    ((StructuralListFieldPairSyntax.graph w.castSucc.castSucc Whole.castSucc.castSucc h.castSucc.castSucc (Fin.last (m+1))).imp (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) from (StructuralListFieldGraphFiber.exists_unique hZ w Whole h hw (SyntaxNumerals.range hZ (k+1) w h hw hh)) in Δ : Γ
   move_facts (under · B) with [hi => hi1 : input_rename, hr => hr1 : ForcingReflexiveImages.replacement_rename]
   have hout := from_fields (ZFContext.under hZ B) w.castSucc f.castSucc h.castSucc c.castSucc T.castSucc Base.castSucc I.castSucc Name.castSucc Whole.castSucc (Fin.last m) hi1 hr1 (.conjL hB)
   exact of_eq (produced_rename k w f h c T Base I Name Fin.castSucc).symm hout
@@ -107,11 +102,8 @@ and actual encoded H argument table inside THREE OBJECT existential binders. -/
 theorem produce {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w f h c T Base I Name : Fin m) (hi : Derives Γ (input k w f h c T Base I Name)) :
     Derives Γ (produced k w f h c T Base I Name) := by
-  let B := raised_coords% ForcingReflexiveImages.replacement 1 (w f c T Base I Name) (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (ForcingReflexiveImages.exists_replacement hZ w f c T Base I Name
-    (.conjL hi) (.conjL (.conjR (.conjR (.conjR (.conjR hi))))) (.conjR (.conjR (.conjR (.conjR (.conjR hi))))))
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := raised_coords% ForcingReflexiveImages.replacement 1 (w f c T Base I Name) (Fin.last m) from (ForcingReflexiveImages.exists_replacement hZ w f c T Base I Name
+    (.conjL hi) (.conjL (.conjR (.conjR (.conjR (.conjR hi))))) (.conjR (.conjR (.conjR (.conjR (.conjR hi)))))) in Δ : Γ
   have hi1 := of_eq (input_rename k w f h c T Base I Name Fin.castSucc) (under hi B)
   have hout := from_replacement (ZFContext.under hZ B) w.castSucc f.castSucc h.castSucc c.castSucc T.castSucc Base.castSucc I.castSucc Name.castSucc (Fin.last m) hi1 hB
   exact of_eq (produced_rename k w f h c T Base I Name Fin.castSucc).symm hout
@@ -131,12 +123,10 @@ theorem field_iff {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have he := SyntaxMixedImageCodeFields.edges w G h c T D i q (.conjR (.conjR (.conjR hd)))
   have hf := StructuralListFieldGraphSyntax.law_at w Whole h G i q (.conjR (.conjR (.conjL (.conjR (.conjR hd)))))
   have hp : Derives Γ ((field w D i q).iff (field w Whole i q)) := by
-    apply Derives.conjI
-    · apply Derives.impI
-      have hEdge := Derives.impE (add (.conjR he) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))
+    apply Derives.conjImpI
+    · have hEdge := Derives.impE (add (.conjR he) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))
       exact .conjR (.impE (add (.conjL hf) _) hEdge)
-    · apply Derives.impI
-      have hEdge := Derives.impE (add (.conjR hf) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))
+    · have hEdge := Derives.impE (add (.conjR hf) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))
       exact .conjR (.impE (add (.conjL he) _) hEdge)
   have hin := within hZ h f i (.conjL (.conjR (.conjR hInput))) (.conjL (.conjR (.conjR (.conjR hInput)))) hi
   exact SyntaxTypeLocalTransfer.iff_trans hp (ForcingReflexiveImages.field_iff w f c T Base I Name Whole i q (.conjL (.conjR hd)) hin)
@@ -149,10 +139,7 @@ theorem arguments_after_condition_replacement {k m} {Γ : Context m} (hZ : ZFCon
     (changed : Derives Γ (data k w f j z b Updated K Name Whole' G' D'))
     (update : Derives Γ (ForcingReflexiveImages.replacement w f z b Base j condition Updated)) :
     Derives Γ (.equal D D') := by
-  have params := Derives.conjL actual
-  have hw := Derives.conjL params
-  have hj := Derives.conjL (.conjR (.conjR params))
-  have hf := Derives.conjL (.conjR (.conjR (.conjR params)))
+  read_conjunction actual as ⟨params @ ⟨hw, _, hj, hf, _⟩, _⟩
   have agree : Derives Γ (StructuralListCodeSyntax.agree w j D D') := by
     apply Derives.allI
     apply Derives.allI
@@ -175,11 +162,9 @@ theorem arguments_after_condition_replacement {k m} {Γ : Context m} (hZ : ZFCon
       (r condition) (r Updated) i q
       (of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ r) (carry update)) inBase
     have unchanged : Derives Δ ((field (r w) (r Base) i q).iff (field (r w) (r Updated) i q)) := by
-      apply Derives.conjI
-      · apply Derives.impI
-        exact .impE (add (.conjR replaced) _) (.disjR (.conjI (add different _) (.hyp (Or.inl rfl))))
-      · apply Derives.impI
-        apply Derives.disjE (.impE (add (.conjL replaced) _) (.hyp (Or.inl rfl)))
+      apply Derives.conjImpI
+      · exact .impE (add (.conjR replaced) _) (.disjR (.conjI (add different _) (.hyp (Or.inl rfl))))
+      · apply Derives.disjE (.impE (add (.conjL replaced) _) (.hyp (Or.inl rfl)))
         · exact .botE (.impE (add (add different _) _) (.conjL (.hyp (Or.inl rfl))))
         · exact .conjR (.hyp (Or.inl rfl))
     have left := field_iff hZ₁ (r w) (r f) (r j) (r z) (r b) (r Base) (r K) (r Name)
@@ -213,8 +198,7 @@ theorem with_query_before_condition_replacement {k m} {Γ : Context m} (hZ : ZFC
       Derives Δ (out.rename r)) : Derives Γ out := by
   let E := body k w f j z b Base K Name
   let Δ := Context.add E (raisedContext 3 Γ)
-  have atInput := Derives.conjL after
-  have tail := Derives.conjR (.conjR (.conjR atInput))
+  read_conjunction after as ⟨atInput @ ⟨_, _, _, tail⟩, _⟩
   have state : Derives Γ (input k w f j z b Base K Name) :=
     .conjI (.conjL atInput) (.conjI (.conjL (.conjR atInput)) (.conjI (.conjL (.conjR (.conjR atInput)))
       (.conjI (.conjL tail) (.conjI before (.conjR (.conjR tail))))))

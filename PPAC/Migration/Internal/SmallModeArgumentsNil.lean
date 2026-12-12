@@ -1,5 +1,5 @@
 import PPAC.Migration.Internal.SmallModeArgumentsGuard
-import PPAC.Migration.Internal.OriginalArgumentsRowCases
+import PPAC.Migration.Internal.OriginalArgumentsNilValue
 
 /-! 任意固定小模式的原nil矩阵与真实候选行；原cons设施保持不变。 -/
 namespace PPAC.Migration.Internal.SmallModeArgumentsNil

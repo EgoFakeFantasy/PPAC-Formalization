@@ -31,20 +31,19 @@ def Picked (hM : FirstOrder.Theory.Models M nativeZF)
       ¬ InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M) other output) ∨
   (¬ (∃ other, Candidate hM w Q R top D mul e mark H C zero one K mu other)) ∧ output = zero
 
+model_hypotheses ConstructionSaturationStep.saturationTower :=
+  (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
+  (hQ : ConstructionFractionOrder.Carrier w Q)
+  (hR : ConstructionRealCuts.CutCarrier hM w Q R)
+  (hCoordinates : ConstructionFractionOrder.Coordinates w u one one)
+  (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
+  (hTop : ConstructionRealCuts.Principal hM w Q u top)
+
 model_theorem candidate_exists ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u K mu : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hCoordinates : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hTop : ConstructionRealCuts.Principal hM w Q u top)
+    ⟪ConstructionSaturationStep.saturationTower⟫
     (hObj : ObjectFields hM w Q R top D mul e mark H C)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hK : ∃ k, (Project.FirstOrderSemantics.reduct M).mem k K)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hpow : (Project.FirstOrderSemantics.reduct M).IsCardinalExponentiation (KuratowskiZF.interpretation hM) mu mu w)
+    ⟪saturationCardinalBounds⟫
     (hD : Small D mu) (hKSmall : Small K mu) :
     ∃ output, Candidate hM w Q R top D mul e mark H C zero one K mu output := by
   obtain ⟨Requests,W,G,unitW,markW,HW,CW,O,hCarrier,hObject,hMap,hProfile,hSize,hProbes,hMergers,hBuilt⟩ :=
@@ -55,17 +54,8 @@ model_theorem candidate_exists ⟪orderedModelWithDirectedChoice⟫
 model_theorem picked_unique ⟪constructibleOrderModel⟫
     {w Q R top D mul e mark H C zero one K mu x y : M.Carrier .set}
     (hx : Picked hM w Q R top D mul e mark H C zero one K mu x)
-    (hy : Picked hM w Q R top D mul e mark H C zero one K mu y) : x = y := by
-  rcases hx with ⟨hx,hxmin⟩ | ⟨hnx,rfl⟩
-  · rcases hy with ⟨hy,hymin⟩ | ⟨hny,_⟩
-    · rcases hOrder.2.2.1 x y with he | hxy | hyx
-      · exact he
-      · exact False.elim (hymin x hx hxy)
-      · exact False.elim (hxmin y hy hyx)
-    · exact False.elim (hny ⟨x,hx⟩)
-  · rcases hy with ⟨hy,_⟩ | ⟨_,rfl⟩
-    · exact False.elim (hnx ⟨y,hy⟩)
-    · rfl
+    (hy : Picked hM w Q R top D mul e mark H C zero one K mu y) : x = y :=
+  ConstructionRoundSelection.leastOrDefault_unique (P := Candidate hM w Q R top D mul e mark H C zero one K mu) (fallback := zero) hOrder.2.2.1 hx hy
 
 theorem picked_is_candidate (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one K mu output : M.Carrier .set}
@@ -103,52 +93,15 @@ model_theorem picked_total ⟪constructibleOrderModel⟫
     (w Q R top D mul e mark H C zero one K mu : M.Carrier .set) :
     ∃ output, Picked hM w Q R top D mul e mark H C zero one K mu output ∧
       ∀ other, Picked hM w Q R top D mul e mark H C zero one K mu other → other = output := by
-  classical
-  let schema : Project.UnarySchema 14 := {
-    body := candidate (0 : Fin 14).succ (1 : Fin 14).succ (2 : Fin 14).succ (3 : Fin 14).succ (4 : Fin 14).succ (5 : Fin 14).succ (6 : Fin 14).succ (7 : Fin 14).succ (8 : Fin 14).succ (9 : Fin 14).succ (10 : Fin 14).succ (11 : Fin 14).succ (12 : Fin 14).succ (13 : Fin 14).succ (0 : Fin 15)
-    freeClosed := candidate_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 14 := {
-    bound := fun i => match i.val with
-      | 0 => w
-      | 1 => Q
-      | 2 => R
-      | 3 => top
-      | 4 => D
-      | 5 => mul
-      | 6 => e
-      | 7 => mark
-      | 8 => H
-      | 9 => C
-      | 10 => zero
-      | 11 => one
-      | 12 => K
-      | _ => mu
-    free := fun _ => zero }
-  have he (output) : schema.denote env output ↔ Candidate hM w Q R top D mul e mark H C zero one K mu output :=
-    candidate_semantics hM (env.push output) (0 : Fin 14).succ (1 : Fin 14).succ (2 : Fin 14).succ (3 : Fin 14).succ (4 : Fin 14).succ (5 : Fin 14).succ (6 : Fin 14).succ (7 : Fin 14).succ (8 : Fin 14).succ (9 : Fin 14).succ (10 : Fin 14).succ (11 : Fin 14).succ (12 : Fin 14).succ (13 : Fin 14).succ (0 : Fin 15)
-  by_cases hn : ∃ output, Candidate hM w Q R top D mul e mark H C zero one K mu output
-  · obtain ⟨output,hc,hmin⟩ := ConstructionRoundSelection.least_denote hM hOrder schema env
-      (by obtain ⟨output,hc⟩ := hn; exact ⟨output,(he output).mpr hc⟩)
-    have hp : Picked hM w Q R top D mul e mark H C zero one K mu output :=
-      Or.inl ⟨(he output).mp hc,fun other hOther => hmin other ((he other).mpr hOther)⟩
-    exact ⟨output,hp,fun other hOther => picked_unique hM hOrder hOther hp⟩
-  · have hp : Picked hM w Q R top D mul e mark H C zero one K mu zero := Or.inr ⟨hn,rfl⟩
-    exact ⟨zero,hp,fun other hOther => picked_unique hM hOrder hOther hp⟩
+  bind_model_schema schema env read := candidate [w, Q, R, top, D, mul, e, mark, H, C, zero, one, K, mu]
+    free_at zero in_model M using hM (x) => Candidate hM w Q R top D mul e mark H C zero one K mu x
+  exact ConstructionRoundSelection.leastOrDefault_total hM hOrder schema env zero read
 
 model_theorem exists_step ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u K mu : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hCoordinates : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hTop : ConstructionRealCuts.Principal hM w Q u top)
+    ⟪ConstructionSaturationStep.saturationTower⟫
     (hObj : ObjectFields hM w Q R top D mul e mark H C)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hK : ∃ k, (Project.FirstOrderSemantics.reduct M).mem k K)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hpow : (Project.FirstOrderSemantics.reduct M).IsCardinalExponentiation (KuratowskiZF.interpretation hM) mu mu w)
+    ⟪saturationCardinalBounds⟫
     (hD : Small D mu) (hKSmall : Small K mu) :
     ∃ output, Picked hM w Q R top D mul e mark H C zero one K mu output ∧ Candidate hM w Q R top D mul e mark H C zero one K mu output ∧
       ∀ other, Picked hM w Q R top D mul e mark H C zero one K mu other → other = output := by

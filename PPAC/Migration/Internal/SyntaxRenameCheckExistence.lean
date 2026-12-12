@@ -38,13 +38,9 @@ theorem exists_at_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ad
   cases advance
   · have hi : Derives Γ (input w r s a b c d x) := .conjI hc (.conjI hr hs)
     exact SyntaxRenameOutput.exists_of_fiber w r s a b c d x (.impE (property_at w x r s a b c d hp) hi)
-  · let U := (successor (Fin.last m) a.castSucc).conj (FormulaCodeSyntax.formulaCode w.castSucc x.castSucc (Fin.last m) b.castSucc)
-    let Ξ := Context.add U (Context.image Formula.raise Γ)
-    apply Derives.exE (p := U) hc
-    have hZ1 := ZFContext.under hZ U
+  · with_zf hZ as hZ1 : obtain_object U := (successor (Fin.last m) a.castSucc).conj (FormulaCodeSyntax.formulaCode w.castSucc x.castSucc (Fin.last m) b.castSucc) from hc in Ξ : Γ
     have heV := InsertExistence.exists_insert c.castSucc c.castSucc (ZFContext.arithmetic hZ1).base.pairing (ZFContext.arithmetic hZ1).base.union
-    obtain_object V := successor (Fin.last (m+1)) c.castSucc.castSucc from heV in Δ : Ξ
-    have hZ2 := ZFContext.under hZ1 V
+    with_zf hZ1 as hZ2 : obtain_object V := successor (Fin.last (m+1)) c.castSucc.castSucc from heV in Δ : Ξ
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw U) V)
     have hr2 : Derives Δ (raised_coords% mapCode 2 (w a c r)) := of_eq (by simp only [Formula.raise, mapCode_rename]) (under (under hr U) V)
     have hU : Derives Ξ U := .hyp (Or.inl rfl)

@@ -21,34 +21,13 @@ theorem member_cases {m} {Γ : Context m} (p x y z : Fin m)
 
 theorem mem_container_subst {m} {Γ : Context m} (p q x : Fin m)
     (he : Derives Γ (.equal p q)) (hx : Derives Γ (.mem x p)) : Derives Γ (.mem x q) := by
-  have hi : Derives Γ ((Formula.mem x.castSucc (Fin.last m)).instantiate p) := by
-    simpa only [Formula.instantiate, Formula.rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hx
-  have h := Derives.eqSubst (Formula.mem x.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, Formula.rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
+  subst_object he in hx at_matrix (Formula.mem x.castSucc (Fin.last m)) via [Formula.rename]
 
-theorem subst_object {m} {Γ : Context m} (p x y z : Fin m)
-    (he : Derives Γ (.equal p z)) (hp : Derives Γ (pair p x y)) :
-    Derives Γ (pair z x y) := by
-  have hi : Derives Γ ((pair (Fin.last m) x.castSucc y.castSucc).instantiate p) := by
-    simpa only [Formula.instantiate, pair_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hp
-  have h := Derives.eqSubst (pair (Fin.last m) x.castSucc y.castSucc) he hi
-  simpa only [Formula.instantiate, pair_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
+object_subst_rule subst_object for pair () [p x y] along p => z using he hp
 
-theorem subst_left {m} {Γ : Context m} (p x y z : Fin m)
-    (he : Derives Γ (.equal x z)) (hp : Derives Γ (pair p x y)) :
-    Derives Γ (pair p z y) := by
-  have hi : Derives Γ ((pair p.castSucc (Fin.last m) y.castSucc).instantiate x) := by
-    simpa only [Formula.instantiate, pair_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hp
-  have h := Derives.eqSubst (pair p.castSucc (Fin.last m) y.castSucc) he hi
-  simpa only [Formula.instantiate, pair_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
+object_subst_rule subst_left for pair () [p x y] along x => z using he hp
 
-theorem subst_right {m} {Γ : Context m} (p x y z : Fin m)
-    (he : Derives Γ (.equal y z)) (hp : Derives Γ (pair p x y)) :
-    Derives Γ (pair p x z) := by
-  have hi : Derives Γ ((pair p.castSucc x.castSucc (Fin.last m)).instantiate y) := by
-    simpa only [Formula.instantiate, pair_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hp
-  have h := Derives.eqSubst (pair p.castSucc x.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, pair_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
+object_subst_rule subst_right for pair () [p x y] along y => z using he hp
 
 theorem same_members {m} {Γ : Context m} (p q x y : Fin m)
     (hp : Derives Γ (pair p x y)) (hq : Derives Γ (pair q x y)) : Derives Γ (sameMembers p q) := by
@@ -59,11 +38,9 @@ theorem same_members {m} {Γ : Context m} (p q x y : Fin m)
     simpa only [Formula.raise, pair_rename] using Derives.rename Fin.castSucc hq
   have hpm := member_iff p.castSucc x.castSucc y.castSucc (Fin.last m) hp'
   have hqm := member_iff q.castSucc x.castSucc y.castSucc (Fin.last m) hq'
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (.conjR (add hqm _)) (.impE (.conjL (add hpm _)) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (.conjR (add hpm _)) (.impE (.conjL (add hqm _)) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .impE (.conjR (add hqm _)) (.impE (.conjL (add hpm _)) (.hyp (Or.inl rfl)))
+  · exact .impE (.conjR (add hpm _)) (.impE (.conjL (add hqm _)) (.hyp (Or.inl rfl)))
 
 theorem unique {m} {Γ : Context m} (p q x y : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))

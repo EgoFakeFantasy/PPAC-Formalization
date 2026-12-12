@@ -23,15 +23,10 @@ def Probes (w K N mul mark a b node : M.Carrier .set) : Prop :=
     (∀ k l p q, PureKuratowski.PairMember M k p Family → PureKuratowski.PairMember M l q Family →
       k ≠ l → ∃ exit, Product mul a mark exit ∧ JoinProperty N mul p q exit)
 
-theorem probes (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem probes (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C B history F P zero one K mu kappa
       N mulN eN markN HN CN incoming base a b node : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hB : (Project.FirstOrderSemantics.reduct M).IsOrdinal B)
-    (hV : Valid hM w Q R top D mul e mark H C B history)
-    (hCover : ConstructionSaturationCover.Covered w history F kappa)
-    (hF : ConstructionTowerTransitions.Matrix B history zero P F)
-    (hk : (Project.FirstOrderSemantics.reduct M).mem kappa B)
+    ⟪saturationProbeInputs⟫
     (hSelected : ∀ i j, (Project.FirstOrderSemantics.reduct M).mem i B →
       (Project.FirstOrderSemantics.reduct M).mem j B →
       (Project.FirstOrderSemantics.reduct M).SuccessorOf j i →

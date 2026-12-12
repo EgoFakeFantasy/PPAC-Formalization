@@ -9,7 +9,6 @@ import PPAC.Migration.ForcingFormulaDiagram
 import PPAC.Migration.ForcingOpenCode
 import PPAC.Migration.ForcingCodeUnary
 import PPAC.Migration.ForcingAtomicMonoImages
-import PPAC.Migration.ForcingExistOrderOpening
 import PPAC.Migration.ForcingOldParentInstance
 import PPAC.Migration.ForcingWeakenedImages
 import PPAC.Migration.ForcingCodeSelection

@@ -7,19 +7,13 @@ import PPAC.Migration.ForcingAtomicLaws
 import PPAC.Migration.ForcingClassEvaluation
 
 namespace PPAC.Migration.ForcingFormula
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingAtomicRelations (Forces forces)
 open ForcingAtomicBasic (PreorderOn)
 open ForcingMapConditions (MapRel)
 open ForcingClassEvaluation (Predicate)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Literal six-constructor source basis; Countable is irrelevant to direct soundness. -/
 inductive Basic : Nat → Type where
@@ -109,8 +103,7 @@ theorem formula_semantics {k n m : Nat} (env : Fin m → M.Carrier .set) (R : Fo
       Force R H (fun i => env (rho i)) (fun i => env (v i)) (env P) (env p) phi :=
   basic_semantics env R H rho v P p (toBasic phi)
 
-theorem basic_mono (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {params : Fin k → M.Carrier .set}
+model_theorem basic_mono ⟪forcingLanguageAssignment⟫
     {P p q : M.Carrier .set}
     (hpre : PreorderOn R params P) (phi : Basic n) (v : Fin n → M.Carrier .set)
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
@@ -124,8 +117,7 @@ theorem basic_mono (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
   | neg a _ => exact fun r hr hrq => h r hr (hpre.2 r q p hr hq hp hrq hqp)
   | ex a _ => exact fun r hr hrq => h r hr (hpre.2 r q p hr hq hp hrq hqp)
 
-theorem basic_of_dense (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {params : Fin k → M.Carrier .set} {P : M.Carrier .set}
+model_theorem basic_of_dense ⟪forcingLanguageAssignment⟫ {P : M.Carrier .set}
     (hpre : PreorderOn R params P) (phi : Basic n) (v : Fin n → M.Carrier .set) (p : M.Carrier .set)
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (h : ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P → MapRel R params q p →
@@ -138,26 +130,22 @@ theorem basic_of_dense (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
   | conj a b ia ib =>
     constructor
     · apply ia v p hp
-      intro q hq hqp
-      obtain ⟨r,hr,hrq,ha,hb⟩ := h q hq hqp
-      exact ⟨r,hr,hrq,ha⟩
+      exact ForcingAtomicBasic.DenseBelow.map h (fun r hr ⟨ha,hb⟩ => ha)
     · apply ib v p hp
-      intro q hq hqp
-      obtain ⟨r,hr,hrq,ha,hb⟩ := h q hq hqp
-      exact ⟨r,hr,hrq,hb⟩
+      exact ForcingAtomicBasic.DenseBelow.map h (fun r hr ⟨ha,hb⟩ => hb)
   | neg a _ =>
     intro q hq hqp hqa
     obtain ⟨r,hr,hrq,hra⟩ := h q hq hqp
     exact hra r hr (hpre.1 r hr) (basic_mono hM hpre a v hq hr hrq hqa)
   | ex a _ =>
-    intro q hq hqp
-    obtain ⟨r,hr,hrq,hra⟩ := h q hq hqp
-    obtain ⟨s,hs,hsr,hx⟩ := hra r hr (hpre.1 r hr)
-    exact ⟨s,hs,hpre.2 s r q hs hr hq hsr hrq,hx⟩
+    exact ForcingAtomicBasic.DenseBelow.flatten hpre h
 
-theorem exists_basic_neg (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {params : Fin k → M.Carrier .set} {P p : M.Carrier .set}
-    (hpre : PreorderOn R params P) (phi : Basic n) (v : Fin n → M.Carrier .set)
+model_hypotheses basicForcePreorder :=
+  (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
+  {R : Formula (k+2)} {H : Formula (k+1)} {params : Fin k → M.Carrier .set} {P p : M.Carrier .set}
+  (hpre : PreorderOn R params P)
+
+model_theorem exists_basic_neg ⟪basicForcePreorder⟫ (phi : Basic n) (v : Fin n → M.Carrier .set)
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P) (hn : ¬BasicForce R H params v P p phi) :
     ∃ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P ∧ MapRel R params q p ∧ BasicForce R H params v P q (.neg phi) := by
   apply Classical.byContradiction
@@ -169,17 +157,14 @@ theorem exists_basic_neg (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
   intro hnot
   exact h ⟨q,hq,hqp,fun r hr hrq hphi => hnot ⟨r,hr,hrq,hphi⟩⟩
 
-theorem mono (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {params : Fin k → M.Carrier .set} {P p q : M.Carrier .set}
+model_theorem mono ⟪forcingLanguageAssignment⟫ {P p q : M.Carrier .set}
     (hpre : PreorderOn R params P) (phi : Formula n) (v : Fin n → M.Carrier .set)
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (hq : (Definitional.Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R params q p)
     (h : Force R H params v P p phi) : Force R H params v P q phi :=
   basic_mono hM hpre (toBasic phi) v hp hq hqp h
 
-theorem of_dense (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {params : Fin k → M.Carrier .set} {P p : M.Carrier .set}
-    (hpre : PreorderOn R params P) (phi : Formula n) (v : Fin n → M.Carrier .set)
+model_theorem of_dense ⟪basicForcePreorder⟫ (phi : Formula n) (v : Fin n → M.Carrier .set)
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (h : ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P → MapRel R params q p →
       ∃ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R params r q ∧ Force R H params v P r phi) :
@@ -197,9 +182,7 @@ theorem force_conj {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (params :
     (v : Fin n → M.Carrier .set) (P p : M.Carrier .set) (a b : Formula n) :
     Force R H params v P p (.conj a b) ↔ Force R H params v P p a ∧ Force R H params v P p b := Iff.rfl
 
-theorem force_imp (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {params : Fin k → M.Carrier .set} {P p : M.Carrier .set}
-    (hpre : PreorderOn R params P) (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
+model_theorem force_imp ⟪basicForcePreorder⟫ (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (v : Fin n → M.Carrier .set) (a b : Formula n) :
     Force R H params v P p (.imp a b) ↔
       ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P → MapRel R params q p →
@@ -213,9 +196,7 @@ theorem force_imp (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
   · intro h q hq hqp hqab
     exact hqab.2 q hq (hpre.1 q hq) (h q hq hqp hqab.1)
 
-theorem force_neg (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {params : Fin k → M.Carrier .set} {P p : M.Carrier .set}
-    (hpre : PreorderOn R params P) (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
+model_theorem force_neg ⟪basicForcePreorder⟫ (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (v : Fin n → M.Carrier .set) (a : Formula n) :
     Force R H params v P p a.neg ↔
       ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P → MapRel R params q p → ¬Force R H params v P q a :=
@@ -245,9 +226,7 @@ theorem force_ex {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (params : F
         ∃ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R params r q ∧
           ∃ x, Predicate H params x ∧ Force R H params (Fin.lastCases x v) P r a := Iff.rfl
 
-theorem force_all (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {params : Fin k → M.Carrier .set} {P p : M.Carrier .set}
-    (hpre : PreorderOn R params P) (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
+model_theorem force_all ⟪basicForcePreorder⟫ (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (v : Fin n → M.Carrier .set) (a : Formula (n+1)) :
     Force R H params v P p (.all a) ↔
       ∀ x, Predicate H params x → Force R H params (Fin.lastCases x v) P p a := by
@@ -270,8 +249,7 @@ theorem force_all (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     exact hra r hr (hpre.1 r hr) hv'
 
 /-- The original tuple substitution proof, with no invariance of H postulated. -/
-theorem basic_tuple_congr (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {params : Fin k → M.Carrier .set} {P : M.Carrier .set}
+model_theorem basic_tuple_congr ⟪forcingLanguageAssignment⟫ {P : M.Carrier .set}
     (hpre : PreorderOn R params P) (phi : Basic n) (v w : Fin n → M.Carrier .set) (p : M.Carrier .set)
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (he : ∀ i, Forces true R params P (v i) (w i) p) :
@@ -309,8 +287,7 @@ theorem basic_tuple_congr (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
           ForcingAtomicBasic.eq_mono hM hpre hr (hpre.2 r q p hr hq hp hrq hqp) (he j)
     exact ⟨step v w he,step w v (fun i => ForcingAtomicBasic.eq_symm hM (he i))⟩
 
-theorem tuple_congr (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {params : Fin k → M.Carrier .set} {P : M.Carrier .set}
+model_theorem tuple_congr ⟪forcingLanguageAssignment⟫ {P : M.Carrier .set}
     (hpre : PreorderOn R params P) (phi : Formula n) (v w : Fin n → M.Carrier .set) (p : M.Carrier .set)
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (he : ∀ i, Forces true R params P (v i) (w i) p) : Force R H params v P p phi ↔ Force R H params w P p phi :=

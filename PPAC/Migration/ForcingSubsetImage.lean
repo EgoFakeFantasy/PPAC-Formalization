@@ -3,9 +3,7 @@ Reuse the accepted default relation and actual tuple-supported graph constructor
 import PPAC.Migration.ForcingDefaultRelation
 
 namespace PPAC.Migration.ForcingSubsetImage
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args3)
 open ForcingMapConditions (MapRel)
@@ -17,12 +15,9 @@ open ForcingProductSymmetry (orderFormula)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingHS (HS)
 open ForcingDefaultRelation (Default)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 1000000
-universe u v
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v
 
 /-- Unlike the earlier global partial-uniqueness lemma, source only assumes
 functionality ON A. The two genuine applications have the same member of A. -/
@@ -85,9 +80,7 @@ collector. The graph and common support are constructed below in models. -/
 model_theorem graph_surjection (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F mul top f A target D d : Fin k) {graph p : M.Carrier .set}
     ⟪presentationActionAndFilter⟫
-    (ht : ForcingWithTopCarrier.Empty (env top))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
+    ⟪ForcingKernelImage.preorderDomain⟫
     (hD : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env D))
     (hd : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env d))
     (hGraph : ForcingRelationGraph.Graph (orderFormula (rho 0) mul) (relation rho G F mul f A D d)

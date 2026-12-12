@@ -1,7 +1,7 @@
 /- Pinned StableSelectors.Complete.mono/downward and complete_of_covered.
 Consume actual countable detector sites and the existing Cohen fill operation.
 The bound and every sequence index lie in the model's internal omega. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.SmallCardinalBounds
 import PPAC.Migration.ConstructionCohenFill
 import PPAC.Migration.ConstructionGermDetectorSites
 
@@ -89,12 +89,8 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
   have hZF := ModelTransfer.project_models_iff.mp hM
   let P := KuratowskiZF.interpretation hM
   obtain ⟨A,hA⟩ := ForcingCohenCoordinates.exists_cartesian hM J alpha
-  obtain ⟨id,hId⟩ := ZF.exists_identityBijection hZF P w
-  have hInf : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal P w w :=
-    ⟨ExistingCardinalBounds.omega_cardinal_l P hZF hw,id,hId.1⟩
-  have hSmall := (ForcingSupportSize.native_small hM A w).mpr
-    (ExistingCardinalBounds.infinite_product_l P hZF hw hInf
-      ((ForcingSupportSize.native_small hM J w).mp hJS) ((ForcingSupportSize.native_small hM alpha w).mp hAS) hA)
+  have hInf := ExistingCardinalBounds.omega_infinite_l P hZF hw
+  have hSmall := SmallCardinalBounds.product hM hw hInf hJS hAS hA
   have hAC : (Project.FirstOrderSemantics.reduct M).MemberSubset A C := by
     intro a ha
     obtain ⟨y,hy,b,hb,hab⟩ := (hA a).mp ha

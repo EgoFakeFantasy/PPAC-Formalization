@@ -48,8 +48,9 @@ def rightFormula24 : Expr 4 := (ObjectLogicalAxiom.rule24.queries[1]).2
 
 def leftTransform24 : Expr 4 := (ObjectLogicalAxiom.rule24.queries[2]).2
 
-def bundle24 {m} (w : Fin m) (env : Fin 4 → Fin m) : Formula m :=
+source_relation bundle24 {m l} (w : Fin m) (env : Fin 4 → Fin m) via ρ :=
   (PureSyntaxExprQuery.query leftFormula24 w env).conj ((PureSyntaxExprQuery.query rightFormula24 w env).conj ((OriginalTransformExprQuery.query leftTransform24 w env)))
+  naturality_by simp only [bundle24, Formula.rename, PureSyntaxExprQuery.query_rename, OriginalTransformExprQuery.query_rename]
 
 source_relation atSuccessor24 {m l} (w z A B : Fin m) (env : Fin 4 → Fin m) via ρ :=
   ⟪FormulaCodeSyntax.formulaCode(w, env @ 1, z, B) ∧ FormulaCodeSyntax.formulaCode(w, env @ 2, z, env @ 0)
@@ -60,9 +61,6 @@ source_relation atOneSpecification24 {m l} (w z A : Fin m) (env : Fin 4 → Fin 
 
 source_relation specification24 {m l} (w z : Fin m) (env : Fin 4 → Fin m) via ρ :=
   ⟪∃ x, successor(x, z) ∧ atOneSpecification24(w, z, x, env)⟫
-
-derive_rename bundle24 {m l} (w : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [bundle24, Formula.rename, PureSyntaxExprQuery.query_rename, OriginalTransformExprQuery.query_rename]
 
 theorem intro_atOneSpecification24 {m} {Γ : Context m} (w z A B : Fin m) (env : Fin 4 → Fin m)
     (hs : Derives Γ (successor B (env 0))) (ha : Derives Γ (atSuccessor24 w z A B env)) : Derives Γ (atOneSpecification24 w z A env) := by

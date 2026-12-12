@@ -22,8 +22,6 @@ theorem equal_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x y u 
 
 theorem symbol_subst {m} {Γ : Context m} (w s t x y n : Fin m) (he : Derives Γ (.equal s t))
     (hc : Derives Γ (memberCode w s x y n)) : Derives Γ (memberCode w t x y n) := by
-  have hi : Derives Γ ((memberCode w.castSucc (Fin.last m) x.castSucc y.castSucc n.castSucc).instantiate s) := by
-    simpa only [Formula.instantiate, memberCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hc
-  have ho := Derives.eqSubst (memberCode w.castSucc (Fin.last m) x.castSucc y.castSucc n.castSucc) he hi
-  simpa only [Formula.instantiate, memberCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hc at_matrix
+    (memberCode w.castSucc (Fin.last m) x.castSucc y.castSucc n.castSucc) via [memberCode_rename]
 end PPAC.Migration.Internal.SyntaxAtomUnique

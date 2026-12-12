@@ -37,7 +37,5 @@ theorem transitive_at {m} {Γ : Context m} (x y : Fin m) (h : Derives Γ (transi
 
 theorem predecessor_intro {m} {Γ : Context m} (w s x : Fin m)
     (hx : Derives Γ (.mem x w)) (hs : Derives Γ (successor s x)) : Derives Γ (predecessor w s) := by
-  apply Derives.exI x
-  simpa only [Formula.instantiate, Formula.rename, successor_rename,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hx hs
+  supply_objects [x] by_matrix [Formula.rename, successor_rename] using Derives.conjI hx hs
 end PPAC.Migration.OmegaStructureSyntax

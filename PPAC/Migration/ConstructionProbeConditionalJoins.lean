@@ -4,7 +4,7 @@ source old/different-head/equal-head cases then construct every Word join.
 Consumer: ConservativeCells.Probe.extension, MonoidBase.ProbeData.monoid. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeSharedGates
-import PPAC.Migration.ConstructionProbeGeneratorSyntax
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeConditionalJoins
 ppac_model M in_universe u
@@ -69,9 +69,7 @@ theorem identity_word_graph (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem gate_existence (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit O : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫ (hUnit : Old zero D e unit)
     (hO : OldGraph zero D O) (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) :
     ∀ q s z, (Project.FirstOrderSemantics.reduct M).mem q W → HeadSome w D S q s →
       (Project.FirstOrderSemantics.reduct M).mem z W → Divides W G q z → ¬ HeadSome w D S z s →
@@ -126,9 +124,7 @@ def OldIntersections (w D S zero mul A W : M.Carrier .set) : Prop := ∀ x y z,
 
 model_theorem old_intersections (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G O : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hO : OldGraph zero D O) (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) :
     OldIntersections w D S zero mul A W := by
   intro x y z hx hy hzW hxz hyz
@@ -157,9 +153,7 @@ theorem dvd_of_different_head (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem old_word_cone_join (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit x ox y z : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫ (hUnit : Old zero D e unit)
     (hOld : OldIntersections w D S zero mul A W) (hGate : ExitGates w D S zero mul A W G)
     (hox : Old zero D x ox) (hy : (Project.FirstOrderSemantics.reduct M).mem y W)
     (hzW : (Project.FirstOrderSemantics.reduct M).mem z W) (hxz : Divides W G ox z) (hyz : Divides W G y z) :
@@ -187,9 +181,7 @@ model_theorem old_word_cone_join (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem different_head_cone_join (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit x y z s t : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫ (hUnit : Old zero D e unit)
     (hOld : OldIntersections w D S zero mul A W) (hGate : ExitGates w D S zero mul A W G)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x W) (hy : (Project.FirstOrderSemantics.reduct M).mem y W)
     (hxs : HeadSome w D S x s) (hyt : HeadSome w D S y t) (hst : s ≠ t)
@@ -214,10 +206,9 @@ model_theorem different_head_cone_join (hM : FirstOrder.Theory.Models M nativeZF
     fun ⟨hgq,hkq⟩ => ⟨((hgate q hq).mpr hgq).1,((kgate q hq).mpr hkq).1⟩⟩
 
 /-- The original left_mul_dvd_iff, for specified products in the existing graph. -/
-theorem left_mul_dvd_iff {W G unit c x y cx cy : M.Carrier .set}
+family_theorem left_mul_dvd_iff {W G unit c x y cx cy : M.Carrier .set}
     (hm : LeftCancelMonoid W G unit)
-    (hc : (Project.FirstOrderSemantics.reduct M).mem c W) (hx : (Project.FirstOrderSemantics.reduct M).mem x W)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y W) (hcx : Product G c x cx) (hcy : Product G c y cy) :
+    (hc : (Project.FirstOrderSemantics.reduct M).mem c W) ⟪twoOmegaMembers [w => W]⟫ (hcx : Product G c x cx) (hcy : Product G c y cy) :
     Divides W G cx cy ↔ Divides W G x y := by
   constructor
   · rintro ⟨r,hr,hcr⟩
@@ -227,10 +218,9 @@ theorem left_mul_dvd_iff {W G unit c x y cx cy : M.Carrier .set}
   · rintro ⟨r,hr,hxr⟩
     exact ⟨r,hr,(hm.2.2 c x r cx y cy hc hx hr hcx hxr).mpr hcy⟩
 
-theorem translate_cone_intersection {W G unit c x y j cx cy cj : M.Carrier .set}
+family_theorem translate_cone_intersection {W G unit c x y j cx cy cj : M.Carrier .set}
     (hm : LeftCancelMonoid W G unit)
-    (hc : (Project.FirstOrderSemantics.reduct M).mem c W) (hx : (Project.FirstOrderSemantics.reduct M).mem x W)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y W) (hj : (Project.FirstOrderSemantics.reduct M).mem j W)
+    (hc : (Project.FirstOrderSemantics.reduct M).mem c W) ⟪twoOmegaMembers [w => W]⟫ (hj : (Project.FirstOrderSemantics.reduct M).mem j W)
     (hcxW : (Project.FirstOrderSemantics.reduct M).mem cx W) (hcyW : (Project.FirstOrderSemantics.reduct M).mem cy W)
     (hcx : Product G c x cx) (hcy : Product G c y cy) (hcj : Product G c j cj)
     (hjoin : JoinProperty W G x y j) : JoinProperty W G cx cy cj := by
@@ -262,10 +252,8 @@ model_theorem cone_join (hM : FirstOrder.Theory.Models M nativeZF)
     (hOld : OldIntersections w D S zero mul A W) (hGate : ExitGates w D S zero mul A W G) :
     ∀ x, Raw w D S x → ConeJoinAt W G x := by
   have hmW := ConstructionProbeWordMonoid.monoid_laws hM hw hz hzw hm hAlpha hW hb hUnit hG
-  let schema : Project.UnarySchema 2 := { body := coneJoinAt 1 2 0, freeClosed := coneJoinAt_freeClosed _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 :=
-    { bound := Fin.cases W (fun _ => G), free := fun _ => w }
-  have he (x) : schema.denote env x ↔ ConeJoinAt W G x := coneJoinAt_semantics hM (env.push x) 1 2 0
+  bind_model_schema schema env he := coneJoinAt [W, G]
+    free_at w in_model M using hM (x) => ConeJoinAt W G x
   have hAll : ∀ x, Raw w D S x → schema.denote env x := by
     apply ConstructionProbeEvaluationLaws.raw_induction hM env schema hw hz hzw
     · intro a x ha

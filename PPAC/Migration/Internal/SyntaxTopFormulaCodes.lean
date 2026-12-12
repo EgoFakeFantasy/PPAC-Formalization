@@ -8,13 +8,10 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem instantiate_at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A t n q R S : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w a b A t R S)) :
     Derives Γ ((instantiated w a b A t n q).iff (SyntaxMixedFormulaJudgmentSyntax.substituted w R S A b a b n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let T := instantiated w a b A t n q
-    let E := instantiateBody w a b A t n q
-    let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise (Context.add T Γ)))
-    apply SyntaxRenameBinders.eliminate_2 E _ (.hyp (Or.inl rfl))
-    have hZ2 := SyntaxRenameBinders.zf_under_2 (ZFContext.add hZ T) E
+  apply Derives.conjImpI
+  · let T := instantiated w a b A t n q
+    with_zf (ZFContext.add hZ T) as hZ2 : obtain_objects 2, E := instantiateBody w a b A t n q in Δ : (Context.add T Γ)
+      via (SyntaxRenameBinders.eliminate_2 E _ (.hyp (Or.inl rfl)))
     carry_facts Δ via (SyntaxRenameBinders.under_2 · E) with [(add hw T) ⇒ hw2 normalize [Formula.raise, omega_rename],
       (add he T) ⇒ he2 normalize [Formula.raise, SyntaxTopCodedEnvironmentSyntax.instantiateCoded_rename]]
     have hE : Derives Δ E := .hyp (Or.inl rfl)
@@ -22,19 +19,15 @@ theorem instantiate_at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     have hr := SyntaxMixedFormulaJudgmentSubst.subst_r w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) A.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc R.castSucc.castSucc (.conjL eq) (.conjR hE)
     have hs := SyntaxMixedFormulaJudgmentSubst.subst_s w.castSucc.castSucc R.castSucc.castSucc (Fin.last (m+1)) A.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc S.castSucc.castSucc (.conjR eq) hr
     exact of_eq (by simp only [Formula.raise, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]) hs
-  · apply Derives.impI
-    exact intro_instantiated w a b A t n q R S (add he _) (.hyp (Or.inl rfl))
+  · exact intro_instantiated w a b A t n q R S (add he _) (.hyp (Or.inl rfl))
 
 theorem abstract_at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B n q R S : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.abstractCoded w a b A B R S)) :
     Derives Γ ((abstracted w a b A B n q).iff (SyntaxMixedFormulaJudgmentSyntax.substituted w R S a B A b n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let T := abstracted w a b A B n q
-    let E := abstractBody w a b A B n q
-    let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise (Context.add T Γ)))
-    apply SyntaxRenameBinders.eliminate_2 E _ (.hyp (Or.inl rfl))
-    have hZ2 := SyntaxRenameBinders.zf_under_2 (ZFContext.add hZ T) E
+  apply Derives.conjImpI
+  · let T := abstracted w a b A B n q
+    with_zf (ZFContext.add hZ T) as hZ2 : obtain_objects 2, E := abstractBody w a b A B n q in Δ : (Context.add T Γ)
+      via (SyntaxRenameBinders.eliminate_2 E _ (.hyp (Or.inl rfl)))
     carry_facts Δ via (SyntaxRenameBinders.under_2 · E) with [(add hw T) ⇒ hw2 normalize [Formula.raise, omega_rename],
       (add he T) ⇒ he2 normalize [Formula.raise, SyntaxTopCodedEnvironmentSyntax.abstractCoded_rename]]
     have hE : Derives Δ E := .hyp (Or.inl rfl)
@@ -42,7 +35,6 @@ theorem abstract_at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a
     have hr := SyntaxMixedFormulaJudgmentSubst.subst_r w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc B.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc R.castSucc.castSucc (.conjL eq) (.conjR hE)
     have hs := SyntaxMixedFormulaJudgmentSubst.subst_s w.castSucc.castSucc R.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc B.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc S.castSucc.castSucc (.conjR eq) hr
     exact of_eq (by simp only [Formula.raise, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]) hs
-  · apply Derives.impI
-    exact intro_abstracted w a b A B n q R S (add he _) (.hyp (Or.inl rfl))
+  · exact intro_abstracted w a b A B n q R S (add he _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.SyntaxTopFormulaCodes

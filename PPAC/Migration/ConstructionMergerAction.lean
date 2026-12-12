@@ -1,9 +1,11 @@
+import PPAC.Migration.DefinableBinaryOperation
 /- Pinned MergerWords.copiesAct/copiesAct_copy/copiesRightFreeAction.
 Actual internal right action on the prescribed quotient; injectivity is in the
 OLD factor, exactly as RightFreeAction requires, not cancellation of the copy.
 Consumer: literal Merger Word.act/product and its left cancellation. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerCopies
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionMergerAction
 ppac_model M in_universe u
@@ -114,39 +116,14 @@ theorem exists_action (hM : FirstOrder.Theory.Models M nativeZF)
     (hEq : EqualityLaw n D mul P projection) :
     ∃ J A, Representatives L D J ∧ MapsTo J L A ∧ ActionTable D mul projection A := by
   obtain ⟨J,hJ⟩ := exists_representatives hM L D
-  let schema : Project.BinarySchema 3 := { body := actPair 2 3 4 1 0, freeClosed := actPair_freeClosed _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 :=
-    { bound := Fin.cases D (Fin.cases mul (fun _ => projection)), free := fun _ => D }
-  have he : ∀ p d, schema.denote env p d ↔ ∃ c m, PureKuratowski.Code M p c m ∧ Act D mul projection c m d :=
-    fun p d => actPair_semantics hM ((env.push p).push d) 2 3 4 1 0
-  obtain ⟨A,hA,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := J) (target := L) (by
-      intro p hpJ
-      obtain ⟨c,m,hc,hmD,hcode⟩ := (hJ p).mp hpJ
-      obtain ⟨d,_,hact⟩ := act_total hM hm hC hL hp hProjection hc hmD
-      exact ⟨d,(he p d).mpr ⟨c,m,hcode,hact⟩⟩) (by
-      intro p _ d f hd hf
-      obtain ⟨c,m,hcode,hd⟩ := (he p d).mp hd
-      obtain ⟨c',m',hcode',hf⟩ := (he p f).mp hf
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-      exact act_unique hm hP hEq hd hf) (by
-      intro p d _ hd
-      obtain ⟨c,m,_,hact⟩ := (he p d).mp hd
-      obtain ⟨_,i,x,xm,_,_,_,hxmD⟩ := hact
-      exact projected_range hp hxmD)
-  refine ⟨J,A,hJ,(ForcingSupportSize.native_mapsTo hM J L A).mpr hA,fun c m d => ?_⟩
-  constructor
-  · rintro ⟨p,hcode,hpad⟩
-    obtain ⟨_,hval⟩ := (hgraph p d).mp hpad
-    obtain ⟨c',m',hcode',hact⟩ := (he p d).mp hval
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-    exact hact
-  · intro hact
-    have hcopy := hact
-    obtain ⟨hmD,i,x,xm,_,hxc,_,_⟩ := hcopy
-    obtain ⟨p,hcode⟩ := KuratowskiZF.exists_code hM c m
-    exact ⟨p,hcode,(hgraph p d).mpr ⟨(hJ p).mpr ⟨c,m,projected_range hp hxc,hmD,hcode⟩,
-      (he p d).mpr ⟨c,m,hcode,hact⟩⟩⟩
+  bind_model_schema schema env he := actPair [D, mul, projection]
+    free_at D in_model M using hM (p d) => ∃ c m, PureKuratowski.Code M p c m ∧ Act D mul projection c m d
+  obtain ⟨A,hA,table⟩ := DefinableOperation.binary_graph hM schema env he hJ (by
+    intro c m hc hmD
+    obtain ⟨d,_,hd⟩ := act_total hM hm hC hL hp hProjection hc hmD
+    exact ⟨d,hd⟩) (fun _ _ _ _ => act_unique hm hP hEq)
+    (fun _ _ _ ⟨hmD,_,_,_,_,hxc,_,hxd⟩ => ⟨projected_range hp hxc,hmD,projected_range hp hxd⟩)
+  exact ⟨J,A,hJ,hA,table⟩
 
 def RightFreeAction (mul e L A : M.Carrier .set) : Prop :=
   (∀ c, (Project.FirstOrderSemantics.reduct M).mem c L → Product A c e c) ∧

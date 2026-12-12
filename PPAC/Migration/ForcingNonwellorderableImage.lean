@@ -35,9 +35,7 @@ private def CompLaws {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 →
     MapForce env rho G F mul J X Z p (Source.SetLanguage.injection 0 1 2))
 
 /-- Only parameter slots change. The underlying forcing relation is the SAME. -/
-theorem force_reindex {k n l : Nat} (env : Fin k → M.Carrier .set) (other : Fin n → M.Carrier .set)
-    (base : Fin k → Fin n) (he : ∀ j, other (base j) = env j)
-    (rho : Fin 7 → Fin k) (G F mul : Fin k) (phi : Formula l)
+model_theorem force_reindex {k n l : Nat} ⟪kernelAssignmentReindex⟫ (G F mul : Fin k) (phi : Formula l)
     (v : Fin l → M.Carrier .set) (p : M.Carrier .set) :
     Force (orderFormula (rho 0) mul) (domain rho G F) env v (env (rho 6)) p phi ↔
     Force (orderFormula (base (rho 0)) (base mul)) (domain (fun j => base (rho j)) (base G) (base F))
@@ -48,20 +46,14 @@ theorem force_reindex {k n l : Nat} (env : Fin k → M.Carrier .set) (other : Fi
   · intro x
     simp only [domain_semantics,he]
 
-theorem pre_reindex {k n : Nat} (env : Fin k → M.Carrier .set) (other : Fin n → M.Carrier .set)
-    (base : Fin k → Fin n) (he : ∀ j, other (base j) = env j)
-    (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem pre_reindex {k n : Nat} ⟪kernelAssignmentReindex⟫ (mul : Fin k)
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6))) :
     ForcingAtomicBasic.PreorderOn (orderFormula (base (rho 0)) (base mul)) other (other (base (rho 6))) := by
   have hR (x y : M.Carrier .set) : MapRel (orderFormula (rho 0) mul) env x y ↔
       MapRel (orderFormula (base (rho 0)) (base mul)) other x y := by
     simp only [ForcingProductSymmetry.orderFormula_semantics,he]
   rw [he]
-  constructor
-  · intro p hp
-    exact (hR p p).mp (hpre.1 p hp)
-  · intro p q r hp hq hr hpq hqr
-    exact (hR p r).mp (hpre.2 p q r hp hq hr ((hR p q).mpr hpq) ((hR q r).mpr hqr))
+  exact ForcingAtomicBasic.PreorderOn.transport hpre hR
 
 section Operations
 variable {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
@@ -76,11 +68,9 @@ include hM hp hG hF ht hpre
 
 /-- Instantiate the already proved literal composition constructor at arbitrary
 internal HS names and return its laws to the original environment. -/
-theorem compose {f g X Y Z : M.Carrier .set}
-    (hf : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) f)
-    (hg : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) g)
-    (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) X)
-    (hY : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) Y)
+family_theorem compose {f g X Y Z : M.Carrier .set}
+    ⟪symmetricFunctionAndDomain [hX => hg, X => g]⟫
+    ⟪symmetricFunctionAndDomain [hf => hX, f => X, hX => hY, X => Y]⟫
     (hZ : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) Z) :
     ∃ J, HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) J ∧
       ∀ p, (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)) → CompLaws env rho G F mul f g X Y Z J p := by
@@ -143,9 +133,8 @@ theorem compose {f g X Y Z : M.Carrier .set}
       exact (cast _ _).mpr (hOp.2.2 ((cast _ _).mp hf) ((cast _ _).mp hg))
 
 /-- Literal inverse graph, instantiated at actual internal names. -/
-theorem inverse {f X Y : M.Carrier .set}
-    (hf : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) f)
-    (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) X)
+model_theorem inverse {f X Y : M.Carrier .set}
+    ⟪symmetricFunctionAndDomain⟫
     (hY : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) Y) :
     ∃ J, HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) J ∧
       ∀ p, (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)) →

@@ -84,24 +84,16 @@ private theorem step_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hd : Derives Γ (NaturalAdditionSyntax.sum w b s d)) (ha : Derives Γ (FormulaCodeSyntax.formulaCode w a d f))
     (ho : Derives Γ (SyntaxUnaryIterationSyntax.forallClosure w a s out)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w out b f) := by
-  obtain_object hB : B := (Source.Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) b.castSucc)
+  with_zf hZ as hZ1 : obtain_object hB : B := (Source.Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) b.castSucc)
     from (.impE (OmegaSyntax.step_at w b (.conjL hw)) hb) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  let T := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (NaturalAdditionSyntax.sum w.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1)))
-  let Ξ := Context.add T (Context.image Formula.raise Δ)
-  apply Derives.exE (p := T) (ZFArithmetic.add_exists hZ1 w.castSucc b.castSucc n.castSucc hw1 (under hb B) (under hn B))
-  have hT : Derives Ξ T := .hyp (Or.inl rfl)
-  have hZ2 := ZFContext.under hZ1 T
+  with_zf hZ1 as hZ2 : obtain_object hT : T := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (NaturalAdditionSyntax.sum w.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))) from (ZFArithmetic.add_exists hZ1 w.castSucc b.castSucc n.castSucc hw1 (under hb B) (under hn B)) in Ξ : Δ
   have hw2 := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 T)
   carry_facts Ξ via (under · T) with [(under ha B) ⇒ ha2 normalize [Formula.raise,FormulaCodeSyntax.formulaCode_rename]]
-  let V := (Source.Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
-    (SyntaxUnaryIterationSyntax.forallClosure w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last (m+2)))
-  let Ω := Context.add V (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := V) (SyntaxUnaryIterationCore.exists_iteration hZ2 9 w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc
-    hw2 (.conjL (FormulaCodeProperties.guards _ _ _ _ ha2)) (under (under hn B) T))
-  have hV : Derives Ω V := .hyp (Or.inl rfl)
+  obtain_object hV : V := (Source.Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
+    (SyntaxUnaryIterationSyntax.forallClosure w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last (m+2))) from (SyntaxUnaryIterationCore.exists_iteration hZ2 9 w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc
+    hw2 (.conjL (FormulaCodeProperties.guards _ _ _ _ ha2)) (under (under hn B) T)) in Ω : Ξ
   have hw3 := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 V)
   have hn3 := under (under (under hn B) T) V
   have hb3 := under (under (under hb B) T) V
@@ -151,23 +143,16 @@ private theorem step_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
 
 private theorem base {m} {Γ : Context m} (w : Fin m) : Derives Γ (OmegaInductionSyntax.base matrix (fun _ : Fin 1 => w)) := by
   simp only [OmegaInductionSyntax.base,matrix_pred,ReplacementPredicates.paramsUp]
-  apply Derives.allI
-  apply Derives.impI
-  exact zero_property w.castSucc (Fin.last m) (.hyp (Or.inl rfl))
+  exact OmegaInduction.zero_case fun _ zero => zero_property w.castSucc (Fin.last m) zero
 
 private theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (OmegaInductionSyntax.step matrix (fun _ : Fin 1 => w) w) := by
   simp only [OmegaInductionSyntax.step,matrix_pred,ReplacementPredicates.paramsUp]
-  apply Derives.allI
-  apply Derives.allI
-  have hZ2 := ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc
-  have hw2 : Derives (Context.image Formula.raise (Context.image Formula.raise Γ)) (omega w.castSucc.castSucc) :=
-    of_eq (by simp only [omega_rename]) (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw))
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact step_property (ZFContext.add (ZFContext.add (ZFContext.add hZ2 _) _) _) w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    (add (add (add hw2 _) _) _) (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
+  apply ZFContext.successor_clause hZ
+  intro Δ frame carry member previous next
+  move_facts carry with [hw => hw2 : omega_rename]
+  exact step_property frame w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+    hw2 member previous next
 
 /-- Genuine object omega induction; includes all internal nonstandard counts. -/
 theorem all_typed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
@@ -179,10 +164,7 @@ theorem typed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n a d b f out
     (hw : Derives Γ (omega w)) (hn : Derives Γ (Source.Formula.mem n w)) (hb : Derives Γ (Source.Formula.mem b w))
     (hd : Derives Γ (NaturalAdditionSyntax.sum w b n d)) (ha : Derives Γ (FormulaCodeSyntax.formulaCode w a d f))
     (ho : Derives Γ (SyntaxUnaryIterationSyntax.forallClosure w a n out)) : Derives Γ (FormulaCodeSyntax.formulaCode w out b f) := by
-  have hi := Derives.allE n (all_typed hZ w hw)
-  have hp : Derives Γ ((Source.Formula.mem n w).imp (property w n)) := of_eq (by
-    simp only [Formula.instantiate,Formula.rename,property_rename,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq]) hi
-  exact property_at w n a d b f out (.impE hp hn) hb hd ha ho
+  exact property_at w n a d b f out (omega_instance% hn from (all_typed hZ w hw) with [property_rename]) hb hd ha ho
 
 /-- Exact full closure: context n becomes empty after n ORIGINAL forall steps. -/
 theorem closed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n a z out : Fin m)

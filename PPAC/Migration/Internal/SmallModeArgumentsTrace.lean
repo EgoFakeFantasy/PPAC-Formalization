@@ -1,5 +1,5 @@
 import PPAC.Migration.Internal.SmallModeArgumentsNilApplication
-import PPAC.Migration.Internal.OriginalArgumentRoots
+import PPAC.Migration.Internal.ArgumentTraceSelection
 
 /-! 任意固定k<4的原kind2完整轨迹方程；实际Separation全根见证在对象EX中消去。 -/
 namespace PPAC.Migration.Internal.SmallModeArgumentsTrace
@@ -7,9 +7,8 @@ open Source SourceAlgebra SourceLogic OmegaSyntax OriginalArgumentCaseSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 open OriginalArgumentsTraceEquation (selected_iff)
 
-theorem at_row_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (hk : k < 4)
-    (w mode depth parameter input output r V : Fin m) (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral k mode))
+family_theorem at_row_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (hk : k < 4)
+    (w mode depth parameter input output r V : Fin m) ⟪smallModeNumeral [modeIndex => k]⟫
     (hc : Derives Γ (OriginalTransformRowSyntax.row 2 w mode depth parameter input output r))
     (hv : Derives Γ (HornUniversalTraceSyntax.value w V)) :
     Derives Γ ((HornLookupConditionSyntax.condition w r).iff (outcomes w mode depth parameter input output)) :=
@@ -20,9 +19,8 @@ theorem at_row_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat)
         (SmallModeArgumentsNilApplication.application_iff hZ k hk w mode depth parameter input output r V hw hm hc hv)
         (OriginalArgumentsConsApplication.application_iff hZ w mode depth parameter input output r V hw hc hv)))
 
-theorem at_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (hk : k < 4)
-    (w mode depth parameter input output r : Fin m) (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral k mode))
+family_theorem at_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (hk : k < 4)
+    (w mode depth parameter input output r : Fin m) ⟪smallModeNumeral [modeIndex => k]⟫
     (hc : Derives Γ (OriginalTransformRowSyntax.row 2 w mode depth parameter input output r)) :
     Derives Γ ((HornLookupConditionSyntax.condition w r).iff (outcomes w mode depth parameter input output)) := by
   obtain_object hB : B from (HornUniversalTraceValue.exists_value hZ w) in Δ : Γ

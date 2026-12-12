@@ -54,25 +54,11 @@ theorem intro_single {m} {Γ : Context m} (tag : Nat) (advance : Bool) (w c b f 
   apply Derives.exI x
   simpa only [singleCaseBody, Formula.instantiate, singleFields_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hd
 
-theorem intro_binary {m} {Γ : Context m} (kind : Fin 4) (w c b f x y n : Fin m)
-    (hc : Derives Γ (contexts w b f)) (hd : Derives Γ (binaryFields kind w c b f x y n)) :
-    Derives Γ (binaryCase kind w c b f n) := by
-  apply Derives.conjI hc
-  apply Derives.exI x
-  apply Derives.exI y
-  simpa only [binaryCaseBody, Formula.instantiate, binaryFields_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hd
+use_formula_proofs SyntaxTypeRecursiveSyntax.intro_binary []
 
 theorem eliminate_single {m} {Γ : Context m} (tag : Nat) (advance : Bool) (w c b f n : Fin m) (q : Formula m)
     (hs : Derives Γ (singleCase tag advance w c b f n))
     (hc : Derives (Context.add (singleCaseBody tag advance w c b f n) (Context.image Formula.raise Γ)) q.raise) : Derives Γ q := .exE (.conjR hs) hc
 
-theorem eliminate_binary {m} {Γ : Context m} (kind : Fin 4) (w c b f n : Fin m) (q : Formula m)
-    (hs : Derives Γ (binaryCase kind w c b f n))
-    (hc : Derives (Context.add (binaryCaseBody kind w c b f n) (Context.image Formula.raise (Context.image Formula.raise Γ))) q.raise.raise) : Derives Γ q := by
-  apply Derives.exE (.conjR hs)
-  apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro q (hq | ⟨s, hs, he⟩)
-  · exact Or.inl hq
-  · exact Or.inr ⟨s, Or.inr hs, he⟩
+use_formula_proofs SyntaxTypeRecursiveSyntax.eliminate_binary []
 end PPAC.Migration.Internal.ProjectSourceTypeRecursiveSyntax

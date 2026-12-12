@@ -21,15 +21,11 @@ private theorem table {w E b L len names k} {values : Fin k → (V).Domain}
     NamedTable hM w E b L values := by
   intro i
   obtain ⟨j,c,nj,cw,eqr,name⟩ := slots i
-  let v := j ::: len ::: Fin.elim0
-  have range : (V).mem j len := SourceInterpretation.read v (SyntaxNumerals.less (SourceInterpretation.zf hM v) i.val k i.isLt
-    0 1 (.hyp ((num_at v _ 0).mpr nj)) (.hyp ((num_at v _ 1).mpr nl)))
+  have range : (V).mem j len := HenkinAssignment.numeral_lt hM i.isLt nj nl
   obtain ⟨t,field,named⟩ := col j range c cw name
   refine ⟨c,t,cw,named,eqr,?_⟩
   intro m nm
-  let en := j ::: m ::: Fin.elim0
-  have eq : j = m := SourceInterpretation.read en (SyntaxNumerals.unique (SourceInterpretation.zf hM en) i.val 0 1
-    (.hyp ((num_at en _ 0).mpr nj)) (.hyp ((num_at en _ 1).mpr nm)))
+  have eq : j = m := HenkinAssignment.numeral_unique hM nj nm
   exact eq ▸ field
 
 /-- Opening a later binder preserves the denotations of all entries in a
@@ -142,8 +138,7 @@ theorem query {w z F H P T X E R src s₁ s₂ sw three f condSlot stage raw out
   have zero : Num (M := M) 0 z := d.zero
   have n1 := (num_at env 1 1).mp (SourceInterpretation.read env (SyntaxNumeralSyntax.intro_succ
     (Γ := SourceInterpretation.valuation (V).mem env) 0 1 0 (.hyp d.zero) (.hyp ((HenkinRebase.succ_at hM env 1 0).mpr so))))
-  have n2 := (num_at env 2 2).mp (SourceInterpretation.read env (SyntaxNumeralSyntax.intro_succ
-    (Γ := SourceInterpretation.valuation (V).mem env) 1 2 1 (.hyp ((num_at env 1 1).mpr n1)) (.hyp ((HenkinRebase.succ_at hM env 2 1).mpr st))))
+  have n2 := HenkinAssignment.numeral_successor hM n1 st
   let bound := prefixNames (M := M) z seed [reps 0,reps 1,reps 2]
   have bslots (i : Fin 3) : ∃ j, Num (M := M) i.val j ∧ bound j (reps i) := by
     refine Fin.cases ⟨z,zero,Or.inl ⟨rfl,rfl⟩⟩ (fun k => ?_) i
@@ -157,11 +152,8 @@ theorem query {w z F H P T X E R src s₁ s₂ sw three f condSlot stage raw out
     exact ⟨j,reps i,num,((d.names _).mp (((d.equality _ _).mp (eqr i)).1)).1,eqr i,name⟩
   · intro i
     obtain ⟨j,k,c,num,sum,cw,eqr',atK⟩ := background i
-    let v := w ::: j ::: f ::: Fin.elim0
-    have jw : (V).mem j w := SourceInterpretation.read v (SyntaxNumerals.range (SourceInterpretation.zf hM v) i.val 0 1
-      (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr d.omega)) (.hyp ((num_at v _ 1).mpr num)))
-    have small : (V).mem j f := SourceInterpretation.read v (SyntaxNumerals.less (SourceInterpretation.zf hM v) i.val 42 i.isLt 1 2
-      (.hyp ((num_at v _ 1).mpr num)) (.hyp ((num_at v 42 2).mpr nf)))
+    have jw : (V).mem j w := HenkinAssignment.numeral_mem_omega hM d.omega num
+    have small : (V).mem j f := HenkinAssignment.numeral_lt hM i.isLt num nf
     have ne : j ≠ f := fun eq => KP.mem_irrefl_d (ZF.modelsKP zf) f (eq ▸ small)
     obtain ⟨idx,atIdx,name⟩ := shifted (z := z) hM d.omega srcNat jw s1 s2 s3 sum atK (reps 0) (reps 1) (reps 2)
     exact ⟨j,c,num,cw,eqr',idx,(fun h => False.elim (ne h)),fun _ => atIdx,name⟩
@@ -196,11 +188,8 @@ theorem body_query {w z F H P T X E R src s₁ s₂ sw f selected condSlot stage
           CheckerRelocatedQuery.FreeNames (M := M) w sw selected one (prefixNames (M := M) z seed [a,p,pair]) idx c from
         ⟨selected,p,nj,pw,ce,one,fun _ => rfl,fun h => False.elim (h rfl),Or.inr ⟨z,su,Or.inl ⟨rfl,rfl⟩⟩⟩)
   · obtain ⟨idx,k,c,num,sum,cw,eqr,name⟩ := background j.castSucc
-    let v : Fin 3 → (V).Domain := w ::: idx ::: selected ::: Fin.elim0
-    have iw : (V).mem idx w := SourceInterpretation.read v (SyntaxNumerals.range (SourceInterpretation.zf hM v) j.val 0 1
-      (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr d.omega)) (.hyp ((num_at v _ 1).mpr num)))
-    have lt : (V).mem idx selected := SourceInterpretation.read v (SyntaxNumerals.less (SourceInterpretation.zf hM v)
-      j.val 41 j.isLt 1 2 (.hyp ((num_at v _ 1).mpr num)) (.hyp ((num_at v 41 2).mpr nj)))
+    have iw : (V).mem idx w := HenkinAssignment.numeral_mem_omega hM d.omega num
+    have lt : (V).mem idx selected := HenkinAssignment.numeral_lt hM j.isLt num nj
     have ne : idx ≠ selected := fun h => KP.mem_irrefl_d (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) selected (h ▸ lt)
     obtain ⟨n,offset,atN⟩ := shifted (z := z) hM d.omega srcNat iw s1 s2 s3 sum name a p pair
     exact ⟨idx,c,num,cw,(by simpa only [Fin.lastCases_castSucc] using eqr),n,fun h => False.elim (ne h),fun _ => offset,atN⟩
@@ -211,11 +200,7 @@ def Aligned (w f j k S : (V).Domain) :=
 theorem aligned_at {m} (v : Fin m → (V).Domain) (w f j k S : Fin m) :
     Source.Formula.Realize (V).mem v (ForcingPPLeaf.carrierAlignment w f j k S) ↔
       Aligned (M := M) (v w) (v f) (v j) (v k) (v S) := by
-  let r : Fin 5 → Fin m := w ::: f ::: j ::: k ::: S ::: Fin.elim0
-  have eq := ForcingPPLeaf.carrierAlignment_rename (0 : Fin 5) 1 2 3 4 r
-  change _ = ForcingPPLeaf.carrierAlignment w f j k S at eq
-  rw [← eq,DefinableMinimaChoice.realize_rename]
-  simp only [r,Aligned,map_cons,map_nil]
+  read_tuple Aligned ((V).mem, v) [w f j k S] using ForcingPPLeaf.carrierAlignment_rename
 
 /-- Slots 33 and 40 of the projected free column contain the identical
 Henkin term for the ground poset, as required by the source comparison. -/
@@ -231,25 +216,18 @@ theorem alignment {w z E src A B sw f j k selected stage S a p pair seed values}
         Field (M := M) w S i t ∧ NameTerm (M := M) w (values u.castSucc) stage t := by
     obtain ⟨i,l,idx,sum,cw,_,name⟩ := source u.castSucc
     let v := w ::: i ::: f ::: j ::: Fin.elim0
-    let zf := SourceInterpretation.zf hM v
-    have om : Source.Derives (SourceInterpretation.valuation (V).mem v) (OmegaSyntax.omega 0) :=
-      .hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)
     have num : Source.Derives (SourceInterpretation.valuation (V).mem v) (SyntaxNumeralSyntax.numeral u.val 1) :=
       .hyp ((num_at v _ 1).mpr idx)
-    have nw : (V).mem i w := SourceInterpretation.read v (SyntaxNumerals.range zf u.val 0 1 om num)
-    have small : (V).mem i f := SourceInterpretation.read v (SyntaxNumerals.less zf u.val 42 (by omega)
-      1 2 num (.hyp ((num_at v 42 2).mpr n42)))
-    have earlier : (V).mem i j := SourceInterpretation.read v (SyntaxNumerals.less zf u.val 41 u.isLt
-      1 3 num (.hyp ((num_at v 41 3).mpr n41)))
+    have nw : (V).mem i w := HenkinAssignment.numeral_mem_omega hM ow idx
+    have small : (V).mem i f := HenkinAssignment.numeral_lt hM (by omega) idx n42
+    have earlier : (V).mem i j := HenkinAssignment.numeral_lt hM u.isLt idx n41
     have ne : i ≠ j := fun e => KP.mem_irrefl_d (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) j (e ▸ earlier)
     obtain ⟨offset,atOffset,actual⟩ := shifted (z := z) hM ow srcNat nw s₁ s₂ s₃ sum name a p pair
     obtain ⟨term,field,nt⟩ := free i small _ cw ⟨offset,fun e => False.elim (ne e),fun _ => atOffset,actual⟩
     exact ⟨i,term,idx,small,ne,cw,field,nt⟩
   obtain ⟨i,t,num,inf,ij,_,left,lt⟩ := get 33
   obtain ⟨k',s,nk,kin,kj,cw,right,rt⟩ := get 40
-  let counts := k' ::: k ::: Fin.elim0
-  have unique : k' = k := SourceInterpretation.read counts (SyntaxNumerals.unique (SourceInterpretation.zf hM counts)
-    40 0 1 (.hyp ((num_at counts 40 0).mpr nk)) (.hyp ((num_at counts 40 1).mpr n40)))
+  have unique : k' = k := HenkinAssignment.numeral_unique hM nk n40
   subst k'
   have termEq : t = s := HenkinAtoms.name_unique hM ow cw (same ▸ lt) rt
   subst s

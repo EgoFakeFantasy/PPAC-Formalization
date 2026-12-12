@@ -3,8 +3,10 @@ The actual germ quotient maps to the actual space of rawPattern graphs.
 Congruence makes the value unique, so no new representative choice is needed.
 The endpoint constructs all value spaces and proves evaluation at EVERY
 representative, exactly the source pattern_mk equation. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermPatternCongruence
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionGermPattern
 ppac_model M in_universe u
@@ -43,37 +45,24 @@ project_model pattern {m} (w D chain H G N alpha B A E T det R pr F) ↔ Pattern
   using [object_iff, interpretation_rule (atFormula_semantics hM), source_encoding,
     closure_rule (atFormula_freeClosed), source_edge, project_source_rule ForcingSupportSize.mapsTo]
 
-theorem exists_pattern (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_pattern (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q zero root vertices chain H G N X reps K C B alpha A S E T det R pr : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hChain : ConstructionComponentCofinal.Chain w D I mul q zero root vertices chain)
     (hDet : ConstructionGermDetectors.Detectors D I chain X reps det)
     (hH : ConstructionGermCosets.Carrier D I mul q root H) (hG : ConstructionGermCosets.Classes w D chain H G)
-    (hX : Cartesian N w X) (hC : Cartesian I K C) (hR : MapsTo C B R)
-    (hAlpha : (Project.FirstOrderSemantics.reduct M).MemberSubset alpha K)
-    (hA : Space alpha B A) (hS : Space w A S) (hT : Space N E T)
+    (hX : Cartesian N w X) (hC : Cartesian I K C) ⟪germPatternInputs⟫ (hS : Space w A S) (hT : Space N E T)
     (hpr : MapsTo S E pr) (hExact : ConstructionGermEventual.Exact w pr) :
     ∃ F, Pattern w D chain H G N alpha B A E T det R pr F := by
-  let schema : Project.BinarySchema 12 := {
-    body := atFormula 2 3 4 5 6 7 8 9 10 11 12 13 1 0, freeClosed := atFormula_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 12 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases chain (Fin.cases H (Fin.cases N (Fin.cases alpha
-      (Fin.cases B (Fin.cases A (Fin.cases E (Fin.cases det (Fin.cases R (fun _ => pr))))))))))), free := fun _ => R }
-  have he C P : schema.denote env C P ↔ At w D chain H N alpha B A E det R pr C P :=
-    atFormula_semantics hM ((env.push C).push P) 2 3 4 5 6 7 8 9 10 11 12 13 1 0
-  obtain ⟨F,hF,hEdge⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := G) (target := T) (by
+  bind_model_schema schema env he := atFormula [w, D, chain, H, N, alpha, B, A, E, det, R, pr]
+    free_at R in_model M using hM (C P) => At w D chain H N alpha B A E det R pr C P
+  exact ConstructionValueGraphs.of_typed (D := G) (B := T) hM schema env he
+    (by
       intro C hCG
       obtain ⟨g,hg,hClass⟩ := (hG C).mp hCG
-      have hgMap : MapsTo I I g := ((hH g).mp hg).1.1
-      obtain ⟨P,hP⟩ := ConstructionGermRawPattern.exists_rawPattern hM hX hC hDet.1 hgMap hR hAlpha hA hS hpr
-      exact ⟨P,(he C P).mpr ⟨g,hg,hClass,hP⟩⟩)
-    (fun C _ P T hP hT => at_unique hM hw hChain hDet hExact ((he C P).mp hP) ((he C T).mp hT)) (by
-      intro C P _ hP
-      obtain ⟨_,_,_,hRaw⟩ := (he C P).mp hP
-      exact (hT P).mpr hRaw.1)
-  exact ⟨F,(ForcingSupportSize.native_mapsTo hM G T F).mpr hF,
-    fun C P => (hEdge C P).trans (and_congr Iff.rfl (he C P))⟩
+      obtain ⟨P,hP⟩ := ConstructionGermRawPattern.exists_rawPattern hM hX hC hDet.1 ((hH g).mp hg).1.1 hR hAlpha hA hS hpr
+      exact ⟨P,(hT P).mpr hP.1,g,hg,hClass,hP⟩)
+    (fun _ _ _ _ => at_unique hM hw hChain hDet hExact)
 
 /-- Evaluation at every representative; source pattern_mk, not only chosen representatives. -/
 def Realizes (w D chain H N alpha B A E det R pr F : M.Carrier .set) : Prop := ∀ g C P,

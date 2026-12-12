@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.ObtainObjects
 import PPAC.Migration.Internal.LookupExecutionTransport
 
 /-! 原freeReplace矩阵及存在赋值应用的可靠性，查找前提直接回到既有原轨迹定理。 -/
@@ -14,8 +15,7 @@ theorem premise_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R
     (hc : Derives Γ (HornLookupSoundSyntax.closed w R))
     (hp : Derives Γ (HornRuleSyntax.premise OriginalLookupExpr.premiseExpr w R env)) :
     Derives Γ (LookupTableExecutionSyntax.executed w (env 1) (env 2) (env 3)) := by
-  obtain_object hB : B from hp in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from hp in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hc => hc1 : HornLookupSoundSyntax.closed_rename]
   have hr := Derives.impE (.conjL (OriginalLookupExpr.premise_iff hZ1 _ _ _ hw1 hn1)) (.conjL hB)
@@ -44,10 +44,7 @@ theorem application_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (hclosed : Derives Γ (HornLookupSoundSyntax.closed w R)) (ha : Derives Γ (application freeReplace w r R)) :
     Derives Γ (LookupTableExecutionSyntax.executed w (xs 2) idx (xs 4)) := by
-  let B := body freeReplace w r R
-  let Δ := Context.add B (raisedContext 4 Γ)
-  apply HornApplicationRules.eliminate_application freeReplace w r R _ ha
-  have hZ1 := HornBinderRules.zf_body 4 hZ B
+  with_zf hZ as hZ1 : obtain_objects 4, B := body freeReplace w r R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 4 · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hv => hv1 : SyntaxVariableSyntax.code_rename, hclosed => hclosed1 : HornLookupSoundSyntax.closed_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)

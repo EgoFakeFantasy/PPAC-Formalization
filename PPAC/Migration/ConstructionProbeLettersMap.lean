@@ -1,8 +1,10 @@
 /- Pinned ProbePresentations.Path.lettersMap and injectivity.
 Use the existing common-stage equality of actual set-coded quotients; transitions
 are not assumed injective. The base-map factor equations are supplied by MappedPath. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeMappedPathSyntax
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeLettersMap
 ppac_model M in_universe u
@@ -87,27 +89,16 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     (hCN : Representatives w N CN) (hpN : MapsTo CN SN projectionN)
     (hEqN : EqualityLaw w N mulN G projectionN) :
     ∃ g, MapsTo S SN g ∧ Graph S projection projectionN f g := by
-  let schema : Project.BinarySchema 3 := {
-    body := value 2 3 4 1 0
-    freeClosed := value_freeClosed _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 :=
-    { bound := Fin.cases projection (Fin.cases projectionN (fun _ => f)), free := fun _ => w }
-  have he (s t) : schema.denote env s t ↔ Value projection projectionN f s t :=
-    value_semantics hM ((env.push s).push t) 2 3 4 1 0
-  obtain ⟨g,hg,hedge⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := S) (target := SN) (by
+  bind_model_schema schema env he := value [projection, projectionN, f]
+    free_at w in_model M using hM (s t) => Value projection projectionN f s t
+  exact ConstructionValueGraphs.of_typed (D := S) (B := SN) hM schema env he
+    (by
       intro s hs
       obtain ⟨i,x,hi,hx,hxs⟩ := representative hC hL hProjection hs
       obtain ⟨fx,hfx,_⟩ := hf.1.2 x hx
-      obtain ⟨t,_,hft⟩ := projected hM hCN hpN hi (hf.2 x fx hfx)
-      exact ⟨t,(he s t).mpr ⟨i,x,fx,hxs,hfx,hft⟩⟩) (by
-      intro s _ t u ht hu
-      exact value_unique hm hf hF hPres hmap hEq hEqN ((he s t).mp ht) ((he s u).mp hu)) (by
-      intro s t _ ht
-      obtain ⟨i,x,fx,_,_,hft⟩ := (he s t).mp ht
-      exact projected_range hpN hft)
-  exact ⟨g,(ForcingSupportSize.native_mapsTo hM S SN g).mpr hg,
-    fun s t => (hedge s t).trans (and_congr_right (fun _ => he s t))⟩
+      obtain ⟨t,ht,hft⟩ := projected hM hCN hpN hi (hf.2 x fx hfx)
+      exact ⟨t,ht,i,x,fx,hxs,hfx,hft⟩)
+    (fun _ _ _ _ => value_unique hm hf hF hPres hmap hEq hEqN)
 
 theorem map_letter (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N mul mulN e node F G C CN S SN projection projectionN f g i x fx s t : M.Carrier .set}

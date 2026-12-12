@@ -26,21 +26,20 @@ theorem unique {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n 
   NaturalEvaluationUniqueness.evaluation_unique NaturalSuccessorStep.matrix (params w) w a n y z hA.base.extensionality hw hn
     (OmegaOrdinals.elements w hA.base.foundation hA.ordinalSeparation hw) (recursors hA w a hc hw) hy hz
 
-theorem exists_unique {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n : Fin m)
-    (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w)) : Derives Γ (fiber w a n) := by
+model_hypotheses additiveCancellation :=
+  {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a b : Fin m)
+  (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
+  (hw : Derives Γ (omega w))
+
+family_theorem exists_unique ⟪additiveCancellation [b => n]⟫ (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w)) : Derives Γ (fiber w a n) := by
   have hy := NaturalEvaluationFiber.at_natural NaturalSuccessorStep.matrix (params w) w a n hA.base.extensionality hw hn
     (OmegaOrdinals.elements w hA.base.foundation hA.ordinalSeparation hw) (recursors hA w a hc hw)
-  let Y := (sum w.castSucc a.castSucc n.castSucc (Fin.last m)).conj (.all
+  obtain_object [change] Y := (sum w.castSucc a.castSucc n.castSucc (Fin.last m)).conj (.all
     ((sum w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc)))
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hy
-  apply Derives.exE (p := Y) hy
+      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) from hy in Ξ : Γ
   have heY : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using under hA.base.extensionality Y
-  have hwY : Derives Ξ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw Y
+  move_facts (under · Y) with [hw => hwY : omega_rename]
   have haY : Derives Ξ (.mem a.castSucc w.castSucc) := under ha Y
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have hm := closure w.castSucc a.castSucc n.castSucc (Fin.last m) heY hwY haY (.conjL hY)
@@ -51,16 +50,10 @@ theorem exists_unique {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) 
     exact .conjI (.conjI hm (.conjL hY)) (.conjR hY)
   simpa only [Formula.raise, NaturalAdditionSyntax.fiber_rename] using hout
 
-theorem exists_sum {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n : Fin m)
-    (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w)) : Derives Γ (existsSum w a n) := by
+family_theorem exists_sum ⟪additiveCancellation [b => n]⟫ (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w)) : Derives Γ (existsSum w a n) := by
   have hy := exists_unique hA w a n hc hw ha hn
-  let Y := ((Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc a.castSucc n.castSucc (Fin.last m))).conj (.all
+  obtain_object [change] hY : Y := ((Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc a.castSucc n.castSucc (Fin.last m))).conj (.all
     ((sum w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc)))
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hy
-  apply Derives.exE (p := Y) hy
-  have hY : Derives Ξ Y := .hyp (Or.inl rfl)
+      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) from hy in Ξ : Γ
   simpa only [Formula.raise, existsSum_rename] using intro_exists w.castSucc a.castSucc n.castSucc (Fin.last m) (.conjL (.conjL hY)) (.conjR (.conjL hY))
 end PPAC.Migration.Internal.NaturalAdditionCore

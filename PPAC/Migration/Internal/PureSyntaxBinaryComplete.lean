@@ -6,16 +6,10 @@ open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax PureSyntaxFormu
 open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Automation
 
-theorem condition_from_rows {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w n r p q : Fin m) (env : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env))
-    (he : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w (env 2) (env 3) n))
-    (hr : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) n r))
-    (hp : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) (env 2) p))
-    (hq : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) (env 3) q))
+model_theorem condition_from_rows {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w n r p q : Fin m) ⟪binaryCompletionRow⟫
     (hcp : Derives Γ (PureSyntaxTrace.condition w p)) (hcq : Derives Γ (PureSyntaxTrace.condition w q)) :
     Derives Γ (PureSyntaxTrace.condition w r) := by
-  obtain_object hB : B from (PureSyntaxTraceMerge.two_conditions hZ w p q hcp hcq) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from (PureSyntaxTraceMerge.two_conditions hZ w p q hcp hcq) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     he => he1 : SyntaxLogicalSyntax.binaryCode_rename, hr => hr1 : PureSyntaxTrace.formulaRow_rename,
     hp => hp1 : PureSyntaxTrace.formulaRow_rename, hq => hq1 : PureSyntaxTrace.formulaRow_rename]
@@ -36,8 +30,7 @@ theorem from_rows {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 
   have hnn := SyntaxNodeInjective.constructor_range hZ 2 (SyntaxLogicalSyntax.binaryTag kind) w (SyntaxAtomSyntax.two (env 2) (env 3)) n hw he
   have hi := SyntaxForestSyntax.intro_inputs 3 w (SyntaxAtomSyntax.three (env 0) (env 1) n)
     (fun i => Fin.cases (environmentNat_at w env hn 0) (fun j => Fin.cases (environmentNat_at w env hn 1) (fun k => Fin.cases hnn (fun z => Fin.elim0 z) k) j) i)
-  obtain_object hB : B from (SyntaxConstructors.exists_constructor hZ 3 4 w (SyntaxAtomSyntax.three (env 0) (env 1) n) hw hi) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from (SyntaxConstructors.exists_constructor hZ 3 4 w (SyntaxAtomSyntax.three (env 0) (env 1) n) hw hi) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     he => he1 : SyntaxLogicalSyntax.binaryCode_rename, hp => hp1 : PureSyntaxTrace.formulaRow_rename,
     hq => hq1 : PureSyntaxTrace.formulaRow_rename, hcp => hcp1 : PureSyntaxTrace.condition_rename,
@@ -63,11 +56,8 @@ theorem checked_from_children {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
   obtain_object hP : P := (PureSyntaxTrace.formulaRow w.castSucc b.castSucc f.castSucc h.castSucc (Fin.last m)).conj (PureSyntaxTrace.condition w.castSucc (Fin.last m))
     from hrawx in Δ : Γ
   have hq1 : Derives Δ (PureSyntaxTrace.formula w.castSucc b.castSucc f.castSucc t.castSucc) := of_eq (PureSyntaxTrace.formula_rename _ _ _ _ Fin.castSucc) (under hrawy P)
-  let Q := (raised_coords% PureSyntaxTrace.formulaRow 2 (w b f t) (Fin.last (m+1))).conj
-    (PureSyntaxTrace.condition w.castSucc.castSucc (Fin.last (m+1)))
-  let Ξ := Context.add Q (Context.image Formula.raise Δ)
-  apply Derives.exE (p := Q) hq1
-  have hZ2 := ZFContext.under (ZFContext.under hZ P) Q
+  with_zf (ZFContext.under hZ P) as hZ2 : obtain_object Q := (raised_coords% PureSyntaxTrace.formulaRow 2 (w b f t) (Fin.last (m+1))).conj
+    (PureSyntaxTrace.condition w.castSucc.castSucc (Fin.last (m+1))) from hq1 in Ξ : Δ
   have lift {A : Formula m} (ha : Derives Γ A) : Derives Ξ A.raise.raise := under (under ha P) Q
   move_facts lift with [hw => hw2, hen => hn2 : environmentNat_rename]
   have hc2 : Derives Ξ (raised_coords% (SyntaxLogicalSyntax.binaryCode kind) 2 (w h t n)) := of_eq (by simp only [Formula.raise, SyntaxLogicalSyntax.binaryCode_rename kind]) (lift hc)

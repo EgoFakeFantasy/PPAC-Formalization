@@ -22,8 +22,7 @@ theorem exists_omega {m} {Γ : Context m}
     have hw := OmegaCut.from_cut (Fin.last (m+1)) (Fin.last m).castSucc heW hiW hcW
     have ho : Derives Γw (omegaExists.rename Fin.elim0) := by
       rw [omegaExists_at]
-      apply Derives.exI (Fin.last (m+1))
-      simpa only [Formula.instantiate, omega_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hw
+      supply_objects [(Fin.last (m+1))] by_matrix [omega_rename] using hw
     simpa only [Formula.raise, closed_rename] using ho
   simpa only [Formula.raise, closed_rename] using resultI
 end PPAC.Migration.OmegaExistence

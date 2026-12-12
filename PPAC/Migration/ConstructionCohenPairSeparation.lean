@@ -2,6 +2,7 @@
 of unequal detector-site pairs and its simultaneous bit separation.
 The previously proved fusion theorem receives a constructed set relation,
 with persistence and density discharged by actual Cohen extensions. -/
+import PPAC.Migration.SmallCardinalBounds
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCohenSeparation
 
@@ -40,12 +41,8 @@ theorem exists_pairs (hM : FirstOrder.Theory.Models M nativeZF)
   have hZF := ModelTransfer.project_models_iff.mp hM
   let P := KuratowskiZF.interpretation hM
   obtain ⟨W,hW⟩ := ForcingCohenCoordinates.exists_cartesian hM J J
-  obtain ⟨id,hId⟩ := ZF.exists_identityBijection hZF P w
-  have hInf : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal P w w :=
-    ⟨ExistingCardinalBounds.omega_cardinal_l P hZF hw,id,hId.1⟩
-  have hSmall := (ForcingSupportSize.native_small hM W w).mpr
-    (ExistingCardinalBounds.infinite_product_l P hZF hw hInf
-      ((ForcingSupportSize.native_small hM J w).mp hJ) ((ForcingSupportSize.native_small hM J w).mp hJ) hW)
+  have hInf := ExistingCardinalBounds.omega_infinite_l P hZF hw
+  have hSmall := SmallCardinalBounds.product hM hw hInf hJ hJ hW
   let schema : Project.UnarySchema 0 := {
     body := .existsE (.existsE (.conj (PureKuratowskiProject.code (.bound 2) (.bound 1) (.bound 0))
       (.neg (Project.Formula.extensionalEq (.bound 1) (.bound 0)))))

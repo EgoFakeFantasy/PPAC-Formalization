@@ -5,9 +5,7 @@ structure or simultaneous family of defaults is introduced. -/
 import PPAC.Migration.ForcingSliceSelection
 
 namespace PPAC.Migration.ForcingSliceGeometry
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args2 args3)
 open ForcingMapConditions (MapRel)
@@ -20,12 +18,9 @@ open ForcingPairUnion (domain domain_semantics)
 open ForcingHS (HS)
 open ForcingSupportedNames (Supported)
 open ForcingOrderedPairName (OrderedPairName)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
-universe u v v2
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v v2
 
 /-- Finite SOURCE parameter tuple; never an object-theory choice function. -/
 def four {a : Type v} (s A X ci : a) : Fin 4 → a := Fin.cases s (args3 A X ci)
@@ -39,11 +34,6 @@ private theorem five_map {α : Type v} {β : Type v2} (f : α → β) (a b c d e
     (fun j => f (ForcingMapCalculus.five a b c d e j)) = ForcingMapCalculus.five (f a) (f b) (f c) (f d) (f e) := by
   funext j
   exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))) j
-
-private theorem args3_map {α : Type v} {β : Type v2} (f : α → β) (a b c : α) :
-    (fun j => f (args3 a b c j)) = args3 (f a) (f b) (f c) := by
-  funext j
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) j
 
 /-- The existing forcing-formula front end with one queried name. -/
 def unaryOf {k n : Nat} (rho : Fin 7 → Fin k) (G F mul : Fin k)
@@ -68,8 +58,7 @@ theorem unaryOf_semantics {k n : Nat} (env : Fin k → M.Carrier .set) (rho : Fi
   rw [hv]
 
 /-- Actual source formula symmetry discharges the unary selector movement. -/
-model_theorem construct_formula_selection (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F S mul X : Fin k)
+model_theorem construct_formula_selection ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (I K B w G F S mul X : Fin k)
     (names : Fin n → Fin k) (phi : Formula (n+1))
     ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
@@ -94,15 +83,6 @@ model_theorem construct_formula_selection (hM : FirstOrder.Theory.Models M nativ
       · simpa only [Fin.lastCases_last] using hxx
       · simpa only [Fin.lastCases_castSucc] using hFixed i pi hpi act hAct) hp hpq).mp
   exact (unaryOf_semantics env rho G F mul names phi p x).mp hQ
-
-private model_theorem app_congr ⟪applicationEnvironment⟫
-    {P p f g x x' y y' : M.Carrier .set} ⟪preorderPresentation⟫
-    (hf : Forces true R env P f g p) (hx : Forces true R env P x x' p) (hy : Forces true R env P y y' p)
-    (hh : Force R H env (args3 f x y) P p (Source.SetLanguage.edge 0 1 2)) :
-    Force R H env (args3 g x' y') P p (Source.SetLanguage.edge 0 1 2) := by
-  apply (ForcingFormula.tuple_congr hM hpre (Source.SetLanguage.edge 0 1 2) _ _ p hp ?_).mp hh
-  intro j
-  exact Fin.cases hf (Fin.cases hx (Fin.cases hy (fun i => Fin.elim0 i))) j
 
 /-- Parameters s,A,X,check(i), then a,x. The pair binder denotes the genuine
 ordered pair formula; the equivalence with the literal name is proved below. -/
@@ -150,14 +130,13 @@ model_theorem b_force_dense ⟪applicationEnvironment⟫
 /-- The source slice uses the literal ordered-pair NAME. Existential object
 pair witnesses in sliceFormula give exactly the same relation, at every
 internal condition; no equality or application law is assumed. -/
-model_theorem slice_force_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
+family_theorem slice_force_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w top s A X ci a x pair p : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     ⟪actionAndFilter⟫ (ht : ForcingWithTopCarrier.Empty top)
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (ha : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) a)
-    (hCi : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) ci)
+    ⟪symmetricNamesForPower [hs => ha, sigma => a, hnu => hCi, nu => ci]⟫
     (hPair : OrderedPairName top a ci pair)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :
     Force (orderFormula (rho 0) mul) (domain rho G F) env
@@ -197,7 +176,7 @@ model_theorem slice_force_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diag
     have hAppSmall := (ForcingRelationClass.edge_formula (H := H) (n := 7) hM hpre hr vv (0 : Fin 7) 6 5).mp hApp
     have hApp' : Force R H env (args3 s candidate x) W r (Source.SetLanguage.edge 0 1 2) := by
       simpa only [e0,e6,e5] using hAppSmall
-    exact ⟨r,hr,hrq,app_congr hM hpre hr (ForcingAtomicBasic.eq_refl hM hpre s r hr)
+    exact ⟨r,hr,hrq,ForcingMapCalculus.app_congr hM hpre hr (ForcingAtomicBasic.eq_refl hM hpre s r hr)
       hEq' (ForcingAtomicBasic.eq_refl hM hpre x r hr) hApp'⟩
   · rintro ⟨haA,hxX,hApp⟩
     refine ⟨haA,hxX,?_⟩
@@ -224,9 +203,7 @@ fixed for EVERY ground index, so the same support works before choosing i. -/
 model_theorem construct_B (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F S mul top s A X ci : Fin k)
     {i : M.Carrier .set}
     ⟪presentationActionAndFilter⟫
-    (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top))
+    ⟪ForcingMapCalculus.mapPresentation⟫
     (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
     (hFixS : Supported (fun j => env (rho j)) (env S) (env s))
     (hFixA : Supported (fun j => env (rho j)) (env S) (env A))
@@ -236,10 +213,8 @@ model_theorem construct_B (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramA
       Supported (fun j => env (rho j)) (env S) name ∧
       ForcingSliceSelection.Selected (orderFormula (rho 0) mul) (BPredicate rho G F mul s A X ci)
         env (env (rho 6)) (env X) name := by
-  have hFixCi : Supported (fun j => env (rho j)) (env S) (env ci) := by
-    intro pi _hpi act hAct
-    exact ForcingLabelNames.checked_fixed hM (fun j => env (rho j)) hPres ht
-      ((mapRel_action _ _ _).mp hAct) hCi
+  have hFixCi : Supported (fun j => env (rho j)) (env S) (env ci) :=
+    ForcingOrdinalRoot.check_supported hM (fun j => env (rho j)) hPres ht hCi
   apply construct_formula_selection hM env rho I K B w G F S mul X (four s A X ci) bFormula
     hPres hG hF hS hSF hX hFixX
   intro j
@@ -247,8 +222,7 @@ model_theorem construct_B (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramA
 
 /-- Source mem_select for a forcing-defined predicate. Monotonicity,
 regularity and equality invariance are discharged by the existing front end. -/
-theorem mem_formula_selection (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul X : Fin k)
+model_theorem mem_formula_selection ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul X : Fin k)
     (names : Fin n → Fin k) (phi : Formula (n+1)) {name nu p : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
@@ -356,12 +330,10 @@ model_theorem occurrence_force_dense ⟪applicationEnvironment⟫
     have e6 : vv 6 = y := by simp only [vv,values,show (6 : Fin 8) = (Fin.last 6).castSucc from rfl,Fin.lastCases_last,Fin.lastCases_castSucc]
     simpa only [e0,e7,e6] using ForcingRelationClass.edge_formula (H := H) (n := 8) hM hpre hr vv (0 : Fin 8) 7 6
   constructor
-  · intro h q hq hqp
-    obtain ⟨r,hr,hrq,x,hx,hB',hy,hApp'⟩ := h q hq hqp
-    exact ⟨r,hr,hrq,x,hx,(hB x r hr).mp hB',hy,(hApp x r hr).mp hApp'⟩
-  · intro h q hq hqp
-    obtain ⟨r,hr,hrq,x,hx,hB',hy,hApp'⟩ := h q hq hqp
-    exact ⟨r,hr,hrq,x,hx,(hB x r hr).mpr hB',hy,(hApp x r hr).mpr hApp'⟩
+  · intro h
+    exact ForcingAtomicBasic.DenseBelow.map h (fun r hr ⟨x,hx,hB',hy,hApp'⟩ => ⟨x,hx,(hB x r hr).mp hB',hy,(hApp x r hr).mp hApp'⟩)
+  · intro h
+    exact ForcingAtomicBasic.DenseBelow.map h (fun r hr ⟨x,hx,hB',hy,hApp'⟩ => ⟨x,hx,(hB x r hr).mpr hB',hy,(hApp x r hr).mpr hApp'⟩)
 
 /-- Actual source occurrence = image of boundedApp f B_i Y. Only the
 existing exact B constructor equation is consumed; no occurrence oracle. -/
@@ -398,9 +370,7 @@ model_theorem occurrence_iff_B (hM : FirstOrder.Theory.Models M nativeZF) ⟪dia
     refine ⟨env ci,hCi,?_⟩
     rw [hValues]
     apply (occurrence_force_dense hM hpre).mpr
-    intro q hq hqp
-    obtain ⟨r,hr,hrq,x,hx,hB,hy,hApp⟩ := h q hq hqp
-    exact ⟨r,hr,hrq,x,hx,(mem_B hM env rho G F mul s A X ci hpre hX hx hName hr).mp hB,hy,hApp⟩
+    exact ForcingAtomicBasic.DenseBelow.map h (fun r hr ⟨x,hx,hB,hy,hApp⟩ => ⟨x,hx,(mem_B hM env rho G F mul s A X ci hpre hX hx hName hr).mp hB,hy,hApp⟩)
 
 /-- The genuine source least-occurrence predicate on an INTERNAL index i. -/
 def YPredicate {k : Nat} (rho : Fin 7 → Fin k) (G F mul top O f s A X Y i : Fin k) : Formula (k+2) :=
@@ -417,9 +387,7 @@ theorem yPredicate_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : F
 
 model_theorem construct_Ypart (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F S mul top O f s A X Y i : Fin k)
     ⟪presentationActionAndFilter⟫
-    (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top))
+    ⟪ForcingMapCalculus.mapPresentation⟫
     (hY : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
     (hFixY : Supported (fun j => env (rho j)) (env S) (env Y))
     (hFixed : ∀ j, Supported (fun j => env (rho j)) (env S) (env (ForcingMapCalculus.five f s A X Y j))) :
@@ -540,23 +508,20 @@ model_theorem preimage_force_dense ⟪applicationEnvironment⟫
     have e4 : vv 4 = y := by simp only [vv,show (4 : Fin 5) = Fin.last 4 from rfl,Fin.lastCases_last]
     simpa only [e0,e3,e4] using ForcingRelationClass.edge_formula (H := H) (n := 5) hM hpre hr vv (0 : Fin 5) 3 4
   constructor
-  · intro h q hq hqp
-    obtain ⟨r,hr,hrq,y,hy,hB,hY,hApp'⟩ := h q hq hqp
-    exact ⟨r,hr,hrq,y,hy,hB,hY,(hApp y r hr).mp hApp'⟩
-  · intro h q hq hqp
-    obtain ⟨r,hr,hrq,y,hy,hB,hY,hApp'⟩ := h q hq hqp
-    exact ⟨r,hr,hrq,y,hy,hB,hY,(hApp y r hr).mpr hApp'⟩
+  · intro h
+    exact ForcingAtomicBasic.DenseBelow.map h (fun r hr ⟨y,hy,hB,hY,hApp'⟩ => ⟨y,hy,hB,hY,(hApp y r hr).mp hApp'⟩)
+  · intro h
+    exact ForcingAtomicBasic.DenseBelow.map h (fun r hr ⟨y,hy,hB,hY,hApp'⟩ => ⟨y,hy,hB,hY,(hApp y r hr).mpr hApp'⟩)
 
 /-- Directly reuse the already accepted parameter-value Separation and its
 literal movement theorem. This gives the SAME support, without a new collector. -/
-model_theorem construct_Spart (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
+family_theorem construct_Spart (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w S f Bi Yi : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     ⟪actionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup I (env G) S)
-    (hf : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) f)
-    (hBi : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) Bi)
+    ⟪symmetricNamesForPower [hs => hf, sigma => f, hnu => hBi, nu => Bi]⟫
     (hYi : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) Yi)
     (hFixf : Supported (fun j => env (rho j)) S f)
     (hFixBi : Supported (fun j => env (rho j)) S Bi)
@@ -602,14 +567,10 @@ def Pieces {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     ForcingSeparation.Separated (orderFormula (rho 0) mul) (domain rho G F) env
       (args3 (env f) Bi Yi) (env (rho 6)) Bi Si preimageFormula
 
-model_theorem construct_pieces (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F S mul top O f s A X Y i ci : Fin k)
+family_theorem construct_pieces (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F S mul top O f s A X Y i ci : Fin k)
     ⟪presentationActionAndFilter⟫
-    (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top))
-    (hf : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env f))
-    (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
-    (hY : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
+    ⟪ForcingMapCalculus.mapPresentation⟫
+    ⟪fixedCompletionNames [hA => hf, A => f, hX0 => hY, x0 => Y]⟫
     (hFixed : ∀ j, Supported (fun j => env (rho j)) (env S) (env (ForcingMapCalculus.five f s A X Y j)))
     (hCi : ForcingCheckName.Checked (env top) (env i) (env ci)) :
     Pieces env rho G F S mul top O f s A X Y i ci := by

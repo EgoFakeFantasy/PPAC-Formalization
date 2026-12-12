@@ -10,16 +10,11 @@ def codeBody {m} (bound : Bool) (w i n : Fin m) : Formula (m+1) :=
   (scalar w.castSucc i.castSucc (Fin.last m)).conj
     (constructor 1 (tag bound) w.castSucc (fun _ => Fin.last m) n.castSucc)
 
-def code {m} (bound : Bool) (w i n : Fin m) : Formula m := .ex (codeBody bound w i n)
+source_relation code {m l} (bound : Bool) (w i n : Fin m) via s := .ex (codeBody bound w i n)
+  naturality_by simp only [code, codeBody, Formula.rename, scalar_rename, constructor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def existsCode {m} (bound : Bool) (w i : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (code bound w.castSucc i.castSucc (Fin.last m)))
-
-theorem code_rename {m l} (bound : Bool) (w i n : Fin m) (s : Fin m → Fin l) : (code bound w i n).rename s = code bound (s w) (s i) (s n) := by
-  simp only [code, codeBody, Formula.rename, scalar_rename, constructor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem existsCode_rename {m l} (bound : Bool) (w i : Fin m) (s : Fin m → Fin l) : (existsCode bound w i).rename s = existsCode bound (s w) (s i) := by
-  simp only [existsCode, Formula.rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsCode {m l} (bound : Bool) (w i : Fin m) via s :=
+  ⟪∃ x, (x ∈ w ∧ code(bound, w, i, x))⟫
 
 theorem intro_code {m} {Γ : Context m} (bound : Bool) (w i n s : Fin m)
     (hs : Derives Γ (scalar w i s)) (hn : Derives Γ (constructor 1 (tag bound) w (fun _ => s) n)) : Derives Γ (code bound w i n) := by
@@ -32,8 +27,6 @@ theorem eliminate_code {m} {Γ : Context m} (bound : Bool) (w i n : Fin m) (q : 
 
 theorem unary_subst {m} {Γ : Context m} (label : Nat) (w a b n : Fin m) (he : Derives Γ (.equal a b))
     (hn : Derives Γ (constructor 1 label w (fun _ => a) n)) : Derives Γ (constructor 1 label w (fun _ => b) n) := by
-  have hi : Derives Γ ((constructor 1 label w.castSucc (fun _ => Fin.last m) n.castSucc).instantiate a) := by
-    simpa only [Formula.instantiate, constructor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hn
-  have ho := Derives.eqSubst (constructor 1 label w.castSucc (fun _ => Fin.last m) n.castSucc) he hi
-  simpa only [Formula.instantiate, constructor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hn at_matrix
+    (constructor 1 label w.castSucc (fun _ => Fin.last m) n.castSucc) via [constructor_rename]
 end PPAC.Migration.Internal.SyntaxVariableSyntax

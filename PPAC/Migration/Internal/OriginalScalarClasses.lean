@@ -7,6 +7,8 @@ open YesMetaZFC.Automation.ObjectSyntaxTransform
 
 def mode (three : Bool) : Nat := if three then 3 else 0
 
+theorem mode_lt_four (three : Bool) : mode three < 4 := by cases three <;> decide
+
 def freeRule (three : Bool) : Rule := if three then freeReplace else freeWeaken
 
 def selected (three : Bool) : List Rule := [boundIdentity (mode three), freeRule three, application 1]
@@ -22,71 +24,54 @@ def wrongMode (three : Bool) (rule : Rule) : Prop :=
   ∃ tag, ∃ es : Fin 5 → Expr rule.arity, tag ≠ mode three ∧ es 0 = .literal tag ∧
     rule.head = Expr.node (.literal 1) (List.ofFn es)
 
+/-- Read the fields of a concrete Horn row. Reconstruction in each certificate
+    checks that these projections were used on a row with the claimed shape. -/
+def listField {n} : Nat → Expr n → Expr n
+  | 0, .succ (.pair _ (.pair head _)) => head
+  | i + 1, .succ (.pair _ (.pair _ tail)) => listField i tail
+  | _, _ => .literal 0
+
+def rowFields (r : Rule) (i : Fin 5) : Expr r.arity := listField i.val (payload r.head)
+
+def nodeTag {n} : Expr n → Nat
+  | .succ (.pair (.literal k) _) => k
+  | _ => 0
+
+def literalValue {n} : Expr n → Nat
+  | .literal k => k
+  | _ => 0
+
+def OtherTag {n} (e : Expr n) (k : Nat) : Prop :=
+  nodeTag e ≠ k ∧ e = .succ (.pair (.literal (nodeTag e)) (payload e))
+
+def OtherMode (r : Rule) (k : Nat) : Prop :=
+  let es := rowFields r
+  literalValue (es 0) ≠ k ∧ es 0 = .literal (literalValue (es 0)) ∧
+    r.head = Expr.node (.literal 1) (List.ofFn es)
+
+theorem outside_of_tag {r : Rule} {k : Nat} (h : OtherTag r.head k) :
+    ∃ tag p, tag ≠ k ∧ r.head = Expr.succ (.pair (.literal tag) p) :=
+  ⟨_, _, h.1, h.2⟩
+
+theorem classify_mode (r : Rule) (k : Nat) (P : Prop)
+    (h : OtherTag r.head 1 ∨ OtherMode r k ∨ P) :
+    outside r ∨ (∃ tag, ∃ es : Fin 5 → Expr r.arity, tag ≠ k ∧ es 0 = .literal tag ∧
+      r.head = Expr.node (.literal 1) (List.ofFn es)) ∨ P := by
+  rcases h with ht | hm | hp
+  · exact Or.inl (outside_of_tag ht)
+  · exact Or.inr (Or.inl ⟨_, rowFields r, hm.1, hm.2.1, hm.2.2⟩)
+  · exact Or.inr (Or.inr hp)
+
 theorem classified (three : Bool) (rule : Rule) (hr : rule ∈ rules) :
     outside rule ∨ wrongMode three rule ∨ rule ∈ selected three := by
-  cases three with
-  | false =>
-    simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hr
+  apply OriginalScalarClasses.classify_mode rule (mode three) (rule ∈ selected three)
+  cases three <;>
+    simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hr <;>
     rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact Or.inl ⟨0, payload (lookupHead).head, by decide, rfl⟩
-    · exact Or.inl ⟨0, payload (lookupTail).head, by decide, rfl⟩
-    · exact Or.inr (Or.inr (by simp [selected, mode, freeRule]))
-    · exact Or.inr (Or.inl ⟨3, (HornRowFields.five (.literal 3) (.var 0) (.var 1) (varCode false (.var 2)) (varCode false (.var 2))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨1, (HornRowFields.five (.literal 1) (.var 0) (.var 1) (varCode false (.var 2)) (varCode false (.var 2))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨1, (HornRowFields.five (.literal 1) (.var 0) (.var 1) (varCode false (.var 2)) (varCode false (.succ (.var 2)))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨2, (HornRowFields.five (.literal 2) (.var 0) (.var 1) (varCode false (.var 2)) (varCode false (.var 2))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨2, (HornRowFields.five (.literal 2) (.var 0) (.var 1) (varCode false (.var 0)) (.var 1)), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨2, (HornRowFields.five (.literal 2) (.var 0) (.var 1) (varCode false (.succ (.var 2))) (varCode false (.var 2))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inr (by simp [selected, mode, freeRule]))
-    · exact Or.inr (Or.inl ⟨1, (HornRowFields.five (.literal 1) (.var 0) (.var 1) (varCode true (.literal 0)) (varCode false (.var 0))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨1, (HornRowFields.five (.literal 1) (.var 0) (.var 1) (varCode true (.succ (.var 2))) (varCode true (.var 2))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨2, (HornRowFields.five (.literal 2) (.var 0) (.var 1) (varCode true (.var 2)) (varCode true (.var 2))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨3, (HornRowFields.five (.literal 3) (.var 0) (.var 1) (varCode true (.var 2)) (.var 3)), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inr (by simp [selected, mode, freeRule]))
-    · exact Or.inl ⟨2, payload (nilArguments).head, by decide, rfl⟩
-    · exact Or.inl ⟨2, payload (consArguments).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (constant 0).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (constant 1).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (application 3).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (binary 3 1).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (unary 4 false).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (binary 5 3).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (binary 6 3).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (binary 7 3).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (binary 8 3).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (unary 9 true).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (unary 10 true).head, by decide, rfl⟩
-  | true =>
-    simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact Or.inl ⟨0, payload (lookupHead).head, by decide, rfl⟩
-    · exact Or.inl ⟨0, payload (lookupTail).head, by decide, rfl⟩
-    · exact Or.inr (Or.inl ⟨0, (HornRowFields.five (.literal 0) (.var 0) (.var 1) (varCode false (.var 2)) (varCode false (.var 2))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inr (by simp [selected, mode, freeRule]))
-    · exact Or.inr (Or.inl ⟨1, (HornRowFields.five (.literal 1) (.var 0) (.var 1) (varCode false (.var 2)) (varCode false (.var 2))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨1, (HornRowFields.five (.literal 1) (.var 0) (.var 1) (varCode false (.var 2)) (varCode false (.succ (.var 2)))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨2, (HornRowFields.five (.literal 2) (.var 0) (.var 1) (varCode false (.var 2)) (varCode false (.var 2))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨2, (HornRowFields.five (.literal 2) (.var 0) (.var 1) (varCode false (.var 0)) (.var 1)), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨2, (HornRowFields.five (.literal 2) (.var 0) (.var 1) (varCode false (.succ (.var 2))) (varCode false (.var 2))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨0, (HornRowFields.five (.literal 0) (.var 0) (.var 1) (varCode true (.var 2)) (varCode true (.succ (.var 2)))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨1, (HornRowFields.five (.literal 1) (.var 0) (.var 1) (varCode true (.literal 0)) (varCode false (.var 0))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨1, (HornRowFields.five (.literal 1) (.var 0) (.var 1) (varCode true (.succ (.var 2))) (varCode true (.var 2))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inl ⟨2, (HornRowFields.five (.literal 2) (.var 0) (.var 1) (varCode true (.var 2)) (varCode true (.var 2))), by decide, rfl, rfl⟩)
-    · exact Or.inr (Or.inr (by simp [selected, mode, freeRule]))
-    · exact Or.inr (Or.inr (by simp [selected, mode, freeRule]))
-    · exact Or.inl ⟨2, payload (nilArguments).head, by decide, rfl⟩
-    · exact Or.inl ⟨2, payload (consArguments).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (constant 0).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (constant 1).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (application 3).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (binary 3 1).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (unary 4 false).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (binary 5 3).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (binary 6 3).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (binary 7 3).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (binary 8 3).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (unary 9 true).head, by decide, rfl⟩
-    · exact Or.inl ⟨3, payload (unary 10 true).head, by decide, rfl⟩
+  all_goals first
+    | exact Or.inl ⟨by decide, rfl⟩
+    | exact Or.inr (Or.inl ⟨by decide, rfl, rfl⟩)
+    | exact Or.inr (Or.inr (by simp [selected, mode, freeRule]))
 
 def chosen (three bound : Bool) : Rule := if bound then boundIdentity (mode three) else freeRule three
 
@@ -94,40 +79,21 @@ def wrongInput (bound : Bool) (rule : Rule) : Prop :=
   ∃ tag p, ∃ es : Fin 5 → Expr rule.arity, tag ≠ SyntaxVariableSyntax.tag bound ∧
     es 3 = Expr.succ (.pair (.literal tag) p) ∧ rule.head = Expr.node (.literal 1) (List.ofFn es)
 
+theorem classify_input (r : Rule) (bound : Bool) (P : Prop)
+    (h : P ∨ OtherTag (rowFields r 3) (SyntaxVariableSyntax.tag bound) ∧
+      r.head = Expr.node (.literal 1) (List.ofFn (rowFields r))) : P ∨ wrongInput bound r := by
+  rcases h with hp | ⟨ht, hr⟩
+  · exact Or.inl hp
+  · exact Or.inr ⟨_, _, rowFields r, ht.1, ht.2, hr⟩
+
 theorem selected_classified (three bound : Bool) (rule : Rule) (hr : rule ∈ selected three) :
     rule = chosen three bound ∨ wrongInput bound rule := by
-  cases three with
-  | false =>
-    cases bound with
-    | false =>
-      change rule ∈ [boundIdentity 0, freeWeaken, application 1] at hr
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-      rcases hr with rfl | rfl | rfl
-      · exact Or.inr ⟨0, payload (varCode false (.var 2)), (HornRowFields.five (.literal 0) (.var 0) (.var 1) (varCode false (.var 2)) (varCode false (.var 2))), by decide, rfl, rfl⟩
-      · exact Or.inl rfl
-      · exact Or.inr ⟨2, payload (rawNode 2 (cons (.node (.var 3) []) (.var 4))), (HornRowFields.five (.var 0) (.var 1) (.var 2) (rawNode 2 (cons (.node (.var 3) []) (.var 4))) (rawNode 2 (cons (.node (.var 3) []) (.var 5)))), by decide, rfl, rfl⟩
-    | true =>
-      change rule ∈ [boundIdentity 0, freeWeaken, application 1] at hr
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-      rcases hr with rfl | rfl | rfl
-      · exact Or.inl rfl
-      · exact Or.inr ⟨1, payload (varCode true (.var 2)), (HornRowFields.five (.literal 0) (.var 0) (.var 1) (varCode true (.var 2)) (varCode true (.succ (.var 2)))), by decide, rfl, rfl⟩
-      · exact Or.inr ⟨2, payload (rawNode 2 (cons (.node (.var 3) []) (.var 4))), (HornRowFields.five (.var 0) (.var 1) (.var 2) (rawNode 2 (cons (.node (.var 3) []) (.var 4))) (rawNode 2 (cons (.node (.var 3) []) (.var 5)))), by decide, rfl, rfl⟩
-  | true =>
-    cases bound with
-    | false =>
-      change rule ∈ [boundIdentity 3, freeReplace, application 1] at hr
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-      rcases hr with rfl | rfl | rfl
-      · exact Or.inr ⟨0, payload (varCode false (.var 2)), (HornRowFields.five (.literal 3) (.var 0) (.var 1) (varCode false (.var 2)) (varCode false (.var 2))), by decide, rfl, rfl⟩
-      · exact Or.inl rfl
-      · exact Or.inr ⟨2, payload (rawNode 2 (cons (.node (.var 3) []) (.var 4))), (HornRowFields.five (.var 0) (.var 1) (.var 2) (rawNode 2 (cons (.node (.var 3) []) (.var 4))) (rawNode 2 (cons (.node (.var 3) []) (.var 5)))), by decide, rfl, rfl⟩
-    | true =>
-      change rule ∈ [boundIdentity 3, freeReplace, application 1] at hr
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-      rcases hr with rfl | rfl | rfl
-      · exact Or.inl rfl
-      · exact Or.inr ⟨1, payload (varCode true (.var 2)), (HornRowFields.five (.literal 3) (.var 0) (.var 1) (varCode true (.var 2)) (.var 3)), by decide, rfl, rfl⟩
-      · exact Or.inr ⟨2, payload (rawNode 2 (cons (.node (.var 3) []) (.var 4))), (HornRowFields.five (.var 0) (.var 1) (.var 2) (rawNode 2 (cons (.node (.var 3) []) (.var 4))) (rawNode 2 (cons (.node (.var 3) []) (.var 5)))), by decide, rfl, rfl⟩
+  apply OriginalScalarClasses.classify_input rule bound (rule = chosen three bound)
+  cases three <;> cases bound <;>
+    simp only [selected, List.mem_cons, List.not_mem_nil, or_false] at hr <;>
+    rcases hr with rfl | rfl | rfl
+  all_goals first
+    | exact Or.inl rfl
+    | exact Or.inr ⟨⟨by decide, rfl⟩, rfl⟩
 
 end PPAC.Migration.Internal.OriginalScalarClasses

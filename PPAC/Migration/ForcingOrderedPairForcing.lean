@@ -6,23 +6,20 @@ import PPAC.Migration.ForcingOrderedPairName
 import PPAC.Migration.ForcingPairUnion
 
 namespace PPAC.Migration.ForcingOrderedPairForcing
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingAtomicRelations (Forces)
 open ForcingMapConditions (MapRel)
 open ForcingPairName (PairName)
 open ForcingOrderedPairName (OrderedPairName)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+
+model_hypotheses ForcingOrderedPairForcing.pairConditions :=
+  (hpre : ForcingAtomicBasic.PreorderOn R env P)
+  (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
+  (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
 
 model_theorem mem_pair_left ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
-    (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
-    (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
+    ⟪ForcingOrderedPairForcing.pairConditions⟫
     {x y name p : M.Carrier .set} (hn : PairName t x y name)
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P) : Forces false R env P x name p :=
   ForcingAtomicBasic.mem_of_edge_eq hM hpre ht (htop p hp)
@@ -30,9 +27,7 @@ model_theorem mem_pair_left ⟪modelRelation⟫ {env : Fin n → M.Carrier .set}
     (ForcingAtomicBasic.eq_refl hM hpre x p hp)
 
 model_theorem mem_pair_right ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
-    (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
-    (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
+    ⟪ForcingOrderedPairForcing.pairConditions⟫
     {x y name p : M.Carrier .set} (hn : PairName t x y name)
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P) : Forces false R env P y name p :=
   ForcingAtomicBasic.mem_of_edge_eq hM hpre ht (htop p hp)
@@ -40,9 +35,7 @@ model_theorem mem_pair_right ⟪modelRelation⟫ {env : Fin n → M.Carrier .set
     (ForcingAtomicBasic.eq_refl hM hpre y p hp)
 
 model_theorem eq_pair_congr ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
-    (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
-    (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
+    ⟪ForcingOrderedPairForcing.pairConditions⟫
     {x y x' y' a b p : M.Carrier .set} (ha : PairName t x y a) (hb : PairName t x' y' b)
     (hx : Forces true R env P x x' p) (hy : Forces true R env P y y' p) : Forces true R env P a b p := by
   have hp := ForcingAtomicBasic.condition hM hx
@@ -64,9 +57,7 @@ model_theorem eq_pair_congr ⟪modelRelation⟫ {env : Fin n → M.Carrier .set}
     ⟨hp,step ha hb hx hy,step hb ha (ForcingAtomicBasic.eq_symm hM hx) (ForcingAtomicBasic.eq_symm hM hy)⟩
 
 model_theorem mem_singleton ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
-    (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
-    (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
+    ⟪ForcingOrderedPairForcing.pairConditions⟫
     {x y name p : M.Carrier .set} (hn : PairName t y y name)
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P) :
     Forces false R env P x name p ↔ Forces true R env P x y p := by
@@ -74,16 +65,12 @@ model_theorem mem_singleton ⟪modelRelation⟫ {env : Fin n → M.Carrier .set}
   constructor
   · intro h
     apply ForcingAtomicBasic.eq_of_dense hM hpre hp
-    intro q hq hqp
-    obtain ⟨r,hr,hrq,he⟩ := h q hq hqp
-    exact ⟨r,hr,hrq,he.elim id id⟩
+    exact ForcingAtomicBasic.DenseBelow.map h (fun r hr he => he.elim id id)
   · intro h q hq hqp
     exact ⟨q,hq,hpre.1 q hq,Or.inl (ForcingAtomicBasic.eq_mono hM hpre hq hqp h)⟩
 
 model_theorem eq_pair_singleton ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
-    (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
-    (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
+    ⟪ForcingOrderedPairForcing.pairConditions⟫
     {x y z a b p : M.Carrier .set} (ha : PairName t x y a) (hb : PairName t z z b)
     (he : Forces true R env P a b p) : Forces true R env P x z p ∧ Forces true R env P y z p := by
   have hp := ForcingAtomicBasic.condition hM he
@@ -93,9 +80,7 @@ model_theorem eq_pair_singleton ⟪modelRelation⟫ {env : Fin n → M.Carrier .
       ((ForcingAtomicLaws.mem_congr_right hM hpre he).mp (mem_pair_right hM hpre ht htop ha hp))⟩
 
 model_theorem eq_pair_cancel_left ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
-    (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
-    (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
+    ⟪ForcingOrderedPairForcing.pairConditions⟫
     {x y z a b p : M.Carrier .set} (ha : PairName t x y a) (hb : PairName t x z b)
     (he : Forces true R env P a b p) : Forces true R env P y z p := by
   have hp := ForcingAtomicBasic.condition hM he
@@ -112,9 +97,7 @@ model_theorem eq_pair_cancel_left ⟪modelRelation⟫ {env : Fin n → M.Carrier
   · exact ⟨r,hr,hrq,h⟩
 
 model_theorem eq_opair_congr ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
-    (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
-    (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
+    ⟪ForcingOrderedPairForcing.pairConditions⟫
     {x y x' y' a b p : M.Carrier .set}
     (ha : OrderedPairName t x y a) (hb : OrderedPairName t x' y' b)
     (hx : Forces true R env P x x' p) (hy : Forces true R env P y y' p) : Forces true R env P a b p := by
@@ -125,9 +108,7 @@ model_theorem eq_opair_congr ⟪modelRelation⟫ {env : Fin n → M.Carrier .set
     (eq_pair_congr hM hpre ht htop h2 k2 hx hy)
 
 model_theorem eq_opair_iff ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
-    (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
-    (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
+    ⟪ForcingOrderedPairForcing.pairConditions⟫
     {x y x' y' a b p : M.Carrier .set}
     (ha : OrderedPairName t x y a) (hb : OrderedPairName t x' y' b) :
     Forces true R env P a b p ↔ Forces true R env P x x' p ∧ Forces true R env P y y' p := by

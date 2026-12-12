@@ -46,13 +46,8 @@ model_theorem wellorderable_check_dense (hM : FirstOrder.Theory.Models M nativeZ
   have hTop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q W → MapRel R env q (env top) :=
     fun q _ => (orderFormula_semantics env (rho 0) mul q (env top)).mpr (Or.inl ht)
   have hCheck : ∀ x checked, Checked (env top) x checked → Predicate H env checked := by
-    intro x checked hc
-    apply (domain_semantics env rho G F checked).mpr
-    apply ForcingHSCheck.check_hs hM actionFormula v7 (env G) W (env F) (env top) hF.1 htW ?_ x checked hc
-    intro pi hpi
-    obtain ⟨act,ha⟩ := ForcingProductFamily.exists_action hM hPres ((hG pi).mp hpi)
-    exact ⟨act,(mapRel_action v7 pi act).mpr ha,(ForcingProductFamily.action_permutation ha).1,
-      Or.inl ⟨htW,ForcingProductFamily.top_fixed hPres ht ha⟩⟩
+    exact fun x checked hc => (domain_semantics env rho G F checked).mpr
+      (ForcingLabelNames.checked_hs hM v7 hPres hG hF ht hc)
   intro q hq hqp
   obtain ⟨r,hr,hrq,eta,hEta,ho,hInj⟩ := (ForcingCheckOrdinal.forces_wellorderable hM hpre hp (args1 X) 0).mp hWo q hq hqp
   obtain ⟨rank,hRank⟩ := ForcingRawRank.exists_rank hM eta
@@ -68,34 +63,12 @@ model_theorem wellorderable_check_dense (hM : FirstOrder.Theory.Models M nativeZ
       (Fin.cases (ForcingAtomicBasic.eq_mono hM hpre ht hts hEq) (fun i => Fin.elim0 i))) j
 
 -- Retain the existing native injection eliminator verbatim; see SOURCE_LOCK.
-private model_theorem injection_one ⟪applicationEnvironment⟫
-    {P p q f X Y x y z : M.Carrier .set} ⟪preorderPresentation⟫
-    (hf : Force R H env (args3 f X Y) P p (Source.SetLanguage.injection 0 1 2))
-    (hx : ForcingClassEvaluation.Predicate H env x) (hy : ForcingClassEvaluation.Predicate H env y)
-    (hz : ForcingClassEvaluation.Predicate H env z)
-    (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)
-    (hxX : Forces false R env P x X q) (hyX : Forces false R env P y X q)
-    (hxz : Force R H env (args3 f x z) P q (Source.SetLanguage.edge 0 1 2))
-    (hyz : Force R H env (args3 f y z) P q (Source.SetLanguage.edge 0 1 2)) :
-    Forces true R env P x y q := by
-  rw [Source.SetLanguage.injection,ForcingSound.rename hM hpre _ _ _ _ hp,ForcingFormula.force_conj] at hf
-  have hh := (ForcingFormula.force_all hM hpre hp _ _).mp hf.2 x hx
-  have hh := (ForcingFormula.force_all hM hpre hp _ _).mp hh y hy
-  have hh := (ForcingFormula.force_all hM hpre hp _ _).mp hh z hz
-  have hh := (ForcingFormula.force_imp hM hpre hp _ _ _).mp hh q hq hqp hxX
-  have hh := (ForcingFormula.force_imp hM hpre hq _ _ _).mp hh q hq (hpre.1 q hq) hyX
-  have hh := (ForcingFormula.force_imp hM hpre hq _ _ _).mp hh q hq (hpre.1 q hq)
-    ⟨(ForcingRelationClass.edge_formula hM hpre hq _ (0 : Fin 6) 3 5).mpr hxz,
-      (ForcingRelationClass.edge_formula hM hpre hq _ (0 : Fin 6) 4 5).mpr hyz⟩
-  exact hh
-
 /-- Source formula retained exactly; parameters f,X,Y,J,i,x. -/
 def indexedSection : Formula 6 :=
   .all ((Formula.mem 6 2).imp ((Source.SetLanguage.edge 3 6 4).imp
     ((Formula.mem 5 1).conj (Source.SetLanguage.edge 0 5 6))))
 
-theorem forces_indexedSection (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+family_theorem forces_indexedSection ⟪forcingAtomicLanguageAssignment [lp => env]⟫
     {P p : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn L env P)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P) (f X Y J i x : M.Carrier .set) :
     Force L H env (Fin.lastCases x (ForcingMapCalculus.five f X Y J i)) P p indexedSection ↔
@@ -147,8 +120,7 @@ theorem forces_indexedSection (hM : FirstOrder.Theory.Models M nativeZF) {k : Na
 /-- Source's single-fiber two-case proof. Empty is only a local generic
 helper input; the actual object endpoint below discharges it with the
 ALREADY AVAILABLE HS empty-name theorem. No family of defaults is chosen. -/
-theorem indexedSection_exists (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+family_theorem indexedSection_exists ⟪forcingAtomicLanguageAssignment [lp => env]⟫
     {P p : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn L env P)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P) (f X Y J O i empty : M.Carrier .set)
     (hi : Predicate H env i) (hEmpty : Predicate H env empty)
@@ -169,7 +141,7 @@ theorem indexedSection_exists (hM : FirstOrder.Theory.Models M nativeZF) {k : Na
     have has := hpre.2 a t s ha ht hs hat hts
     have har := hpre.2 a s r ha hs hr has hsr
     have hap := hpre.2 a r p ha hr hp har (hpre.2 r q p hr hq hp hrq hqp)
-    have hzy := injection_one hM hpre hp hJ hz hy hi ha hap
+    have hzy := ForcingMapCalculus.injection_one hM hpre hp hJ hz hy hi ha hap
       (ForcingAtomicBasic.mem_mono hM hpre ha hat hMZ)
       (ForcingAtomicBasic.mem_mono hM hpre ha har hMY) hzi
       (ForcingFormula.mono hM hpre _ _ hr ha har hyi)

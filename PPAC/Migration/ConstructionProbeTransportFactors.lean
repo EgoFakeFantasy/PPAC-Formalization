@@ -3,6 +3,7 @@ The existing shared gate supplies the exit branch; equal heads cancel the
 existing letter action. The induction ranges over every internal Raw length. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeSharedGates
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeTransportFactors
 ppac_model M in_universe u
@@ -46,8 +47,7 @@ model_theorem transport_factors (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
     ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : Injection W WN H) (hGraph : WordGraph w D S SN f g W H) (hMul : PreservesProducts G GN H)
-    (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
-    (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
+    ⟪conservativeComparison⟫ :
     ∀ x, Raw w D S x → FactorsAt W WN GN H x := by
   have hbD := function_input hf.1.1.1 hb
   have hfbN := hf.1.1.2 b fb hb
@@ -55,13 +55,8 @@ model_theorem transport_factors (hM : FirstOrder.Theory.Models M nativeZF)
   have hmWordN := ConstructionProbeWordMonoid.monoid_laws hM hw hz hzw hmN hAlphaN hWN hfbN hUnitN hGN
   have hGate := ConstructionProbeSharedGates.exists_simulated_gate_of_exit hM hw hz hzw hm hmN hAlpha hAlphaN
     hf hPres hAlphabet hb hW hWN hG hGN hUnit hUnitN hH.1 hGraph hO hON hJ hA hC
-  let schema : Project.UnarySchema 4 := {
-    body := factorsAt 1 2 3 4 0
-    freeClosed := factorsAt_freeClosed _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 :=
-    { bound := Fin.cases W (Fin.cases WN (Fin.cases GN (fun _ => H))), free := fun _ => w }
-  have he (x) : schema.denote env x ↔ FactorsAt W WN GN H x :=
-    factorsAt_semantics hM (env.push x) 1 2 3 4 0
+  bind_model_schema schema env he := factorsAt [W, WN, GN, H]
+    free_at w in_model M using hM (x) => FactorsAt W WN GN H x
   have hAll : ∀ x, Raw w D S x → schema.denote env x := by
     apply ConstructionProbeEvaluationLaws.raw_induction hM env schema hw hz hzw
     · intro a x hOld
@@ -115,8 +110,7 @@ model_theorem factor_conservation (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
     ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : Injection W WN H) (hGraph : WordGraph w D S SN f g W H) (hMul : PreservesProducts G GN H)
-    (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
-    (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
+    ⟪conservativeComparison⟫ :
     FactorConservation WN GN H := by
   intro x y q X Y hX hY hq hprod
   obtain ⟨r,_,hr⟩ := transport_factors hM hw hz hzw hm hmN hAlpha hAlphaN hf hPres hAlphabet hb hW hWN
@@ -127,8 +121,7 @@ model_theorem transport_dvd_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
     ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : Injection W WN H) (hGraph : WordGraph w D S SN f g W H) (hMul : PreservesProducts G GN H)
-    (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
-    (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
+    ⟪conservativeComparison⟫ :
     DivisionReflection W WN G GN H := by
   have hmW := ConstructionProbeWordMonoid.monoid_laws hM hw hz hzw hm hAlpha hW (function_input hf.1.1.1 hb) hUnit hG
   have hmWN := ConstructionProbeWordMonoid.monoid_laws hM hw hz hzw hmN hAlphaN hWN (hf.1.1.2 b fb hb) hUnitN hGN

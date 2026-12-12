@@ -6,10 +6,14 @@ open Source SourceAlgebra SourceLogic OmegaSyntax TermQuotationLiftSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-source_theorem at_witnesses {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+model_hypotheses quotationCorrespondence :=
+  (hw : Derives Γ (omega w))
+  (ha : Derives Γ (SyntaxNumeralSyntax.numeral bound.length a))
+  (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+
+family_theorem at_witnesses {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (bs fs : List (PureSyntaxQuotation.Tm bound free)) (w R S a b c d A C K H U V z n : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (SyntaxNumeralSyntax.numeral bs.length a))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral fs.length b)) ⟪termQuotationBinderEnvironment⟫ :
+    ⟪quotationCorrespondence [bound => bs, free => fs]⟫ ⟪termQuotationBinderEnvironment⟫ :
     Derives Γ (TermQuotationEnvironmentSyntax.environment (newBound bs) (shifted fs) w A b C d K H) := by
   have hInput := SyntaxCodedMixedBinderTyping.input_of_lifted w R S a b c d A C K H hl
   have hA := SyntaxNumeralSyntax.intro_succ bs.length A a ha (.conjL (.conjR hInput))
@@ -24,11 +28,9 @@ source_theorem at_witnesses {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {b
   have hHQ := TermImageReading.images_of_readings hZ (shifted fs) w b H hw hBNum hHLen hHR
   exact .conjI (.conjI hKQ hHQ) hLists
 
-theorem at_maps {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+family_theorem at_maps {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (bs fs : List (PureSyntaxQuotation.Tm bound free)) (w R S a b c d A C K H U V : Fin m)
-    (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bs.length a))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral fs.length b))
+    ⟪quotationCorrespondence [bound => bs, free => fs]⟫
     (hc : Derives Γ (SyntaxNumeralSyntax.numeral bound.length c))
     (hd : Derives Γ (SyntaxNumeralSyntax.numeral free.length d))
     (he : Derives Γ (TermQuotationEnvironmentSyntax.environment bs fs w a b c d R S))
@@ -40,10 +42,8 @@ theorem at_maps {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : 
   have hcn := SyntaxNumerals.range hZ bound.length w c hw hc
   have hdn := SyntaxNumerals.range hZ free.length w d hw hd
   have hex := SyntaxMixedImageHead.exists_head hZ w c C d hw hcn hdn (.conjR (.conjR hInput))
-  let B := SyntaxMixedImageHead.head w.castSucc.castSucc C.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ hex
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := SyntaxMixedImageHead.head w.castSucc.castSucc C.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ hex)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have ha2 : Derives Δ (SyntaxNumeralSyntax.numeral bs.length a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha B)
   have hb2 : Derives Δ (SyntaxNumeralSyntax.numeral fs.length b.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 hb B)
@@ -57,11 +57,9 @@ theorem at_maps {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : 
   have ho := raised_coords% (at_witnesses hZ2 bs fs) 2 (w R S a b c d A C K H U V) (Fin.last m).castSucc (Fin.last (m+1)) hw2 ha2 hb2 hc2 hd2 he2 hl2 hU2 hV2 hB
   exact of_eq (by simp only [Formula.raise, TermQuotationEnvironmentSyntax.environment_rename]) ho
 
-theorem at_lifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+family_theorem at_lifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (bs fs : List (PureSyntaxQuotation.Tm bound free)) (w R S a b c d A C K H : Fin m)
-    (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bs.length a))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral fs.length b))
+    ⟪quotationCorrespondence [bound => bs, free => fs]⟫
     (hc : Derives Γ (SyntaxNumeralSyntax.numeral bound.length c))
     (hd : Derives Γ (SyntaxNumeralSyntax.numeral free.length d))
     (he : Derives Γ (TermQuotationEnvironmentSyntax.environment bs fs w a b c d R S))
@@ -70,17 +68,15 @@ theorem at_lifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free 
   have hInput := SyntaxCodedMixedBinderTyping.input_of_lifted w R S a b c d A C K H hl
   have hcn := SyntaxNumerals.range hZ bound.length w c hw hc
   have hex := SyntaxFreeShiftGraph.exists_map hZ w c C hw hcn (.conjR (.conjR hInput))
-  obtain_object U := SyntaxFreeShiftSyntax.shiftMap w.castSucc c.castSucc C.castSucc (Fin.last m)
+  with_zf hZ as hZ1 : obtain_object U := SyntaxFreeShiftSyntax.shiftMap w.castSucc c.castSucc C.castSucc (Fin.last m)
     from hex in Δ1 : Γ
-  have hZ1 := ZFContext.under hZ U
   move_facts (under · U) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename,
     hb => hb1 : SyntaxNumeralSyntax.numeral_rename, hc => hc1 : SyntaxNumeralSyntax.numeral_rename,
     hd => hd1 : SyntaxNumeralSyntax.numeral_rename, he => he1 : TermQuotationEnvironmentSyntax.environment_rename,
     hl => hl1 : SyntaxCodedMixedBinderSyntax.lifted_rename]
   have hdn1 := SyntaxNumerals.range hZ1 free.length w.castSucc d.castSucc hw1 hd1
   have hvex := SyntaxIdentityGraph.exists_map hZ1 w.castSucc d.castSucc hdn1
-  obtain_object hv2 : V from hvex in Δ2 : Δ1
-  have hZ2 := ZFContext.under hZ1 V
+  with_zf hZ1 as hZ2 : obtain_object hv2 : V from hvex in Δ2 : Δ1
   move_facts (under · V) with [hw1 => hw2, ha1 => ha2 : SyntaxNumeralSyntax.numeral_rename,
     hb1 => hb2 : SyntaxNumeralSyntax.numeral_rename, hc1 => hc2 : SyntaxNumeralSyntax.numeral_rename,
     hd1 => hd2 : SyntaxNumeralSyntax.numeral_rename, he1 => he2 : TermQuotationEnvironmentSyntax.environment_rename,

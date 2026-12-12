@@ -12,9 +12,8 @@ theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (ha : Derives Γ (MemberPairAgreementSyntax.agreement w mode depth parameter R S c d x y)) :
     Derives Γ ((OriginalFormulaMemberCaseSyntax.membershipCase w mode depth parameter x y q).iff
       (MemberProgramSyntax.returned w R S c d s x y q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := OriginalFormulaMemberCaseSyntax.membershipCase w mode depth parameter x y q
+  apply Derives.conjImpI
+  · let E := OriginalFormulaMemberCaseSyntax.membershipCase w mode depth parameter x y q
     let B := OriginalFormulaMemberCaseSyntax.body w mode depth parameter x y q
     let Δ := Context.add B (raisedContext 3 (Context.add E Γ))
     apply HornBinderRules.eliminate_many 3 B _ (.hyp (Or.inl rfl))
@@ -27,8 +26,7 @@ theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have hp := Derives.impE (.conjL he) (.conjR (.conjR (.conjR hB)))
     have hOut := mapped_coords% (MemberProgramOutput.from_pair hZ1) [old 3] (w R S c d s x y q) (slot 3 0) (slot 3 2) hw1 hs1 (.conjL hB) (.conjL (.conjR (.conjR hB))) hp
     exact of_eq (MemberProgramSyntax.returned_rename w R S c d s x y q (old 3)).symm hOut
-  · apply Derives.impI
-    let E := MemberProgramSyntax.returned w R S c d s x y q
+  · let E := MemberProgramSyntax.returned w R S c d s x y q
     let B := MemberProgramSyntax.body w R S c d s x y q
     let Δ := Context.add B (raisedContext 2 (Context.add E Γ))
     apply HornBinderRules.eliminate_many 2 B _ (.hyp (Or.inl rfl))

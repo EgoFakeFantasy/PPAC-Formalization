@@ -51,11 +51,7 @@ def ClosedBy (w shell k n : (V).Domain) := Source.Formula.Realize (V).mem (w :::
 theorem closed_at {m} (v : Fin m → (V).Domain) (w shell k n : Fin m) :
     Source.Formula.Realize (V).mem v (SyntaxUnaryIterationSyntax.forallClosure w shell k n) ↔
       ClosedBy (M := M) (v w) (v shell) (v k) (v n) := by
-  let r : Fin 4 → Fin m := w ::: shell ::: k ::: n ::: Fin.elim0
-  have move := SyntaxUnaryIterationSyntax.forallClosure_rename (0 : Fin 4) 1 2 3 r
-  change _ = SyntaxUnaryIterationSyntax.forallClosure w shell k n at move
-  rw [← move,DefinableMinimaChoice.realize_rename]
-  simp only [ClosedBy,r,HenkinAtoms.map_cons,HenkinAtoms.map_nil]
+  read_tuple ClosedBy ((V).mem, v) [w shell k n] using SyntaxUnaryIterationSyntax.forallClosure_rename
 
 private def failure : Project.UnarySchema 6 :=
   {body := .existsE (.existsE (.existsE
@@ -70,9 +66,8 @@ private theorem bad_counts (w z shell total c T : (V).Domain) : ∃ B, ∀ k, (V
     ∃ b n t, ClosedBy (M := M) w shell k n ∧ HenkinIndex.Sum (M := M) w k b total ∧ HenkinRebase.Typed (M := M) w b z n ∧
       (V).mem t T ∧ ¬ Read (M := M) true w z b z n c t := by
   let env : Env V 6 := ⟨T ::: c ::: total ::: shell ::: z ::: w ::: Fin.elim0,fun _ => w⟩
-  obtain ⟨B,cut⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) failure env w
-  refine ⟨B,fun k => (cut k).trans (and_congr Iff.rfl ?_)⟩
-  simp only [failure,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
+  refine ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) failure env w (fun k => ?_)
+  simp only [Project.UnarySchema.denote,failure,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
     Project.Formula.satisfies_neg_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
     closed_at,HenkinIndex.sum_at,HenkinRebase.typed_at,read_at]
   rfl

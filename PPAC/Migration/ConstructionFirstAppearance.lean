@@ -5,9 +5,10 @@ noninitial cuts with no immediate predecessor. Source terminal implies the
 coverage premise used here. No external well-foundedness or Choice premise.
 Consumer: global CellTowers.dependencies at the unique first active stage.
 Concrete BlockTowers.flatten and the stage-cell family are separate inputs. -/
+import PPAC.Migration.DefinableOperation
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCellParameters
-import PPAC.Migration.ConstructionScheduleOrderSyntax
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionFirstAppearance
 ppac_model M in_universe u
@@ -115,9 +116,7 @@ theorem exists_newAt (hM : FirstOrder.Theory.Models M nativeZF)
     freeClosed := atStage_freeClosed .. }
   let env : SetTheory.Env N 2 := { bound := Fin.cases S (fun _ => x), free := fun _ => S }
   have he i : schema.denote env i ↔ At S i x := atStage_semantics hM (env.push i) 1 0 2
-  obtain ⟨A,hA⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env J
-  have ha i : N.mem i A ↔ N.mem i J ∧ At S i x :=
-    (hA i).trans (and_congr_right fun _ => he i)
+  obtain ⟨A,ha⟩ := ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) schema env J he
   obtain ⟨k,hk,hkx⟩ := hT.2.2.2.2.2.2.1 x hx
   obtain ⟨j,hj,hmin⟩ := hT.1.least A (fun i hi => ((ha i).mp hi).1) ⟨k,(ha k).mpr ⟨hk,hkx⟩⟩
   obtain ⟨hjJ,hjx⟩ := (ha j).mp hj
@@ -161,31 +160,14 @@ theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
 theorem exists_index (hM : FirstOrder.Theory.Models M nativeZF)
     {T J r bottom S : M.Carrier .set} (hT : Timeline hM T J r bottom S) :
     ∃ index, Index T J r bottom S index := by
-  let schema : Project.BinarySchema 4 := {
-    body := value 2 3 4 5 1 0
-    freeClosed := value_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 := {
-    bound := Fin.cases J (Fin.cases r (Fin.cases bottom (fun _ => S)))
-    free := fun _ => J }
-  have he x i : schema.denote env x i ↔ Value J r bottom S x i :=
-    value_semantics hM ((env.push x).push i) 2 3 4 5 1 0
-  have ht : ∀ x, (Project.FirstOrderSemantics.reduct M).mem x T → ∃ i, schema.denote env x i := by
-    intro x hx
-    obtain ⟨i,hi⟩ := value_total hM hT hx
-    exact ⟨i,(he x i).mpr hi⟩
-  have hu : ∀ x, (Project.FirstOrderSemantics.reduct M).mem x T → ∀ i j,
-      schema.denote env x i → schema.denote env x j → i = j :=
-    fun _ _ _ _ hi hj => value_unique hM hT ((he _ _).mp hi) ((he _ _).mp hj)
-  have hb : ∀ x i, (Project.FirstOrderSemantics.reduct M).mem x T → schema.denote env x i →
-      (Project.FirstOrderSemantics.reduct M).mem i J := by
-    intro x i _ hi
-    rcases (he x i).mp hi with ⟨_,heq⟩ | ⟨_,hi⟩
-    · exact heq.symm ▸ hT.2.2.1
-    · exact hi.1
-  obtain ⟨index,hI,hG⟩ := ZF.exists_setFunctionFromTo_of_denote
-    (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM) schema env ht hu hb
-  exact ⟨index,(ForcingSupportSize.native_mapsTo hM T J index).mpr hI,
-    fun x i => (hG x i).trans (and_congr_right fun _ => he x i)⟩
+  bind_model_schema schema env he := value [J, r, bottom, S]
+    free_at J in_model M using hM (x i) => Value J r bottom S x i
+  let op : DefinableOperation (M := M) T (Value J r bottom S) :=
+    ⟨_,schema,env,he,fun _ => value_total hM hT,fun _ _ _ _ => value_unique hM hT⟩
+  apply op.graph hM
+  rintro _ i _ (⟨_,heq⟩ | ⟨_,hi⟩)
+  · exact heq.symm ▸ hT.2.2.1
+  · exact hi.1
 
 theorem index_at (hM : FirstOrder.Theory.Models M nativeZF)
     {T J r bottom S index i x : M.Carrier .set} (hT : Timeline hM T J r bottom S)

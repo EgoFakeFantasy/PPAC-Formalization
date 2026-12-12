@@ -7,28 +7,22 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w e h t n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (consAt w e h t n)) : Derives Γ (.mem n w) := by
-  let N := consAtWitness w e h t n
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  apply eliminate_consAt w e h t n _ hn
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ N
+  with_zf hZ as hZ1 : obtain_objects 1, N := consAtWitness w e h t n in Δ : Γ
+    via (eliminate_consAt w e h t n _ hn)
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw N
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   exact StructuralNodeProperties.range hZ1 _ _ _ _ hw1 (.conjR hN)
 
 theorem positive {m} {Γ : Context m} (w e h t n : Fin m) (hn : Derives Γ (consAt w e h t n)) : Derives Γ (empty n).neg := by
-  let N := consAtWitness w e h t n
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  apply eliminate_consAt w e h t n _ hn
-  have hN : Derives Δ N := .hyp (Or.inl rfl)
+  obtain_objects 1, N := consAtWitness w e h t n in Δ : Γ
+    via (eliminate_consAt w e h t n _ hn) recording hN
   close_raised [Formula.neg, Formula.rename, empty_rename] from StructuralNodeProperties.positive _ _ _ _ (.conjR hN)
 
 theorem components {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w e h t n : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (.mem e w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
     (hn : Derives Γ (consAt w e h t n)) : Derives Γ ((Formula.mem h n).conj (.mem t n)) := by
-  let N := consAtWitness w e h t n
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  apply eliminate_consAt w e h t n _ hn
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ N
+  with_zf hZ as hZ1 : obtain_objects 1, N := consAtWitness w e h t n in Δ : Γ
+    via (eliminate_consAt w e h t n _ hn)
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw N
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   have hqW := GodelPairCore.range hZ1 _ _ _ _ hw1 (.conjL hN)
@@ -59,14 +53,11 @@ theorem input_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w e f h 
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w e h t n r : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (.mem e w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
     (hn : Derives Γ (consAt w e h t n)) (hr : Derives Γ (consAt w e h t r)) : Derives Γ (Formula.equal n r) := by
-  let N := consAtWitness w e h t n
-  let Ξ := Context.add N (Context.image Formula.raise Γ)
-  apply eliminate_consAt w e h t n _ hn
+  obtain_objects 1, N := consAtWitness w e h t n in Ξ : Γ
+    via (eliminate_consAt w e h t n _ hn)
   have hr1 : Derives Ξ (consAt w.castSucc e.castSucc h.castSucc t.castSucc r.castSucc) := by simpa only [Formula.raise, consAt_rename] using under hr N
-  let R := consAtWitness w.castSucc e.castSucc h.castSucc t.castSucc r.castSucc
-  let Δ := Context.add R (Context.image Formula.raise Ξ)
-  apply eliminate_consAt w.castSucc e.castSucc h.castSucc t.castSucc r.castSucc _ hr1
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ N) R
+  with_zf (ZFContext.under hZ N) as hZ2 : obtain_objects 1, R := consAtWitness w.castSucc e.castSucc h.castSucc t.castSucc r.castSucc in Δ : Ξ
+    via (eliminate_consAt w.castSucc e.castSucc h.castSucc t.castSucc r.castSucc _ hr1)
   have lift {a : Formula m} (ha : Derives Γ a) : Derives Δ a.raise.raise := under (under ha N) R
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
   have hN : Derives Ξ N := .hyp (Or.inl rfl)
@@ -76,19 +67,15 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w e h t n r : 
   have hR : Derives Δ R := .hyp (Or.inl rfl)
   exact value_unique hZ2 _ _ _ _ _ _ _ _ hw2 (lift he) (lift hh) (lift ht) (.conjL hN2) (.conjL hR) (.conjR hN2) (.conjR hR)
 
-theorem injective {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w e f h t c d n : Fin m)
+family_theorem injective {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w e f h t c d n : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (.mem e w)) (hf : Derives Γ (.mem f w))
-    (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
-    (hc : Derives Γ (.mem c w)) (hd : Derives Γ (.mem d w))
+    ⟪threeOmegaMembers [ha => hh, a => h, hb => ht, b => t]⟫ (hd : Derives Γ (.mem d w))
     (hn : Derives Γ (consAt w e h t n)) (hr : Derives Γ (consAt w f c d n)) : Derives Γ ((Formula.equal h c).conj (.equal t d)) := by
-  let N := consAtWitness w e h t n
-  let Ξ := Context.add N (Context.image Formula.raise Γ)
-  apply eliminate_consAt w e h t n _ hn
+  obtain_objects 1, N := consAtWitness w e h t n in Ξ : Γ
+    via (eliminate_consAt w e h t n _ hn)
   have hr1 : Derives Ξ (consAt w.castSucc f.castSucc c.castSucc d.castSucc n.castSucc) := by simpa only [Formula.raise, consAt_rename] using under hr N
-  let R := consAtWitness w.castSucc f.castSucc c.castSucc d.castSucc n.castSucc
-  let Δ := Context.add R (Context.image Formula.raise Ξ)
-  apply eliminate_consAt w.castSucc f.castSucc c.castSucc d.castSucc n.castSucc _ hr1
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ N) R
+  with_zf (ZFContext.under hZ N) as hZ2 : obtain_objects 1, R := consAtWitness w.castSucc f.castSucc c.castSucc d.castSucc n.castSucc in Δ : Ξ
+    via (eliminate_consAt w.castSucc f.castSucc c.castSucc d.castSucc n.castSucc _ hr1)
   have lift {a : Formula m} (ha : Derives Γ a) : Derives Δ a.raise.raise := under (under ha N) R
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
   have hN : Derives Ξ N := .hyp (Or.inl rfl)

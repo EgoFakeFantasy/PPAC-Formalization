@@ -1,5 +1,5 @@
+import PPAC.Migration.ProofTransport
 import PPAC.Migration.ForcingCodeUnique
-import PPAC.Migration.Internal.StructuralListTraceOrder
 
 /-! Actual atomic/negative/forall/exists computation laws. All target fragments
 are the existing compiler definitions. Reuse the completed selectors and
@@ -52,11 +52,7 @@ private theorem select_case {k m} {Γ : Context m} (atoms : ForcingAtomCode.Temp
   · exact ForcingCodeStepUnique.select_negativeFor atoms hZ R H w z f j a A B C g n Q x hw hc hs
   · exact ForcingCodeStepUnique.select_universalFor atoms hZ R H w z f j a A B C g n Q x hw hc hs
   · exact ForcingCodeStepUnique.select_existentialFor atoms hZ R H w z f j a A B C g n Q x hw hc hs
-private theorem read_subst {m} {Γ : Context m} (w g x a f Q y : Fin m)
-    (he : Derives Γ (.equal x y)) (hr : Derives Γ (ForcingCodeStep.read w g x a f Q)) : Derives Γ (ForcingCodeStep.read w g y a f Q) := by
-  let P := ForcingCodeStep.read w.castSucc g.castSucc (Fin.last m) a.castSucc f.castSucc Q.castSucc
-  exact of_eq (by simp only [P, Formula.instantiate, ForcingCodeStep.read_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (.eqSubst P he (of_eq (by simp only [P, Formula.instantiate, ForcingCodeStep.read_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hr))
+object_subst_rule private read_subst for ForcingCodeStep.read () [w g x a f Q] along x => y using he hr
 
 /-- Open the actual source unary row, keeping the strict child and the
 compiler output at the original scope. The atom template only varies the
@@ -91,10 +87,8 @@ theorem with_compiled_childFor {k m : Nat} {Γ : Context m}
   have move {F : Formula l} (p : Derives Δ F) : Derives Ξ (F.rename s) := HornBinderRules.under_body 2 p E
   have row : Derives Ξ E := .hyp (Or.inl rfl)
   let ρ := s ∘ r
-  have pass {F : Formula m} (p : Derives Γ F) : Derives Ξ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry p))
-  have hw₂ := of_eq (omega_rename _ ρ) (pass hw)
-  have hc := of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ ρ) (pass head)
+  have pass : ProofTransport.Along Γ Ξ ρ := ProofTransport.compose r s @carry @move
+  move_facts pass with [hw => hw₂ : omega_rename, head => hc : SyntaxLogicalSyntax.singleCode_rename]
   have same := SyntaxLogicalFields.single_fields hZ₂ (tag kind) (ρ w) (c 0) (ρ x) (ρ n) hw₂
     (.conjL (.conjL row)) hc
   have hb := SyntaxLogicalFields.single_bound hZ₂ (tag kind) (ρ w) (ρ x) (ρ n) hw₂ hc

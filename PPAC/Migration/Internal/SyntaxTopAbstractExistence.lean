@@ -10,10 +10,8 @@ theorem at_tables {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B f
     (hu : Derives Γ (SyntaxVariableTableSyntax.identity false w A b u))
     (hn : Derives Γ (SyntaxMixedImageHead.head w A b z n)) (hB : Derives Γ (successor B b)) :
     Derives Γ (.ex (abstractEnv w.castSucc a.castSucc b.castSucc A.castSucc B.castSucc f.castSucc (Fin.last m))) := by
-  let G := raised_coords% SyntaxTermImagePrefixSyntax.prefixed 1 (w u b A b n B) (Fin.last m)
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  apply Derives.exE (p := G) (SyntaxTermImagePrefixGraph.exists_prefix hZ w u b A b n B hw
-    (SyntaxVariableTableUnique.identity_type false w A b u hu) (.conjR (.conjR hn)) hB)
+  obtain_object G := raised_coords% SyntaxTermImagePrefixSyntax.prefixed 1 (w u b A b n B) (Fin.last m) from (SyntaxTermImagePrefixGraph.exists_prefix hZ w u b A b n B hw
+    (SyntaxVariableTableUnique.identity_type false w A b u hu) (.conjR (.conjR hn)) hB) in Δ : Γ
   move_facts (under · G) with [hf => hf1 : SyntaxVariableTableSyntax.shifted_rename,
     hu => hu1 : SyntaxVariableTableSyntax.identity_rename, hn => hn1 : SyntaxMixedImageHead.head_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
@@ -28,11 +26,9 @@ theorem at_base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B f u
     (hf : Derives Γ (SyntaxVariableTableSyntax.shifted true w a A b f))
     (hu : Derives Γ (SyntaxVariableTableSyntax.identity false w A b u)) :
     Derives Γ (.ex (abstractEnv w.castSucc a.castSucc b.castSucc A.castSucc B.castSucc f.castSucc (Fin.last m))) := by
-  let H := SyntaxMixedImageHead.head w.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
   have he := SyntaxMixedImageHead.exists_head hZ w a A b hw (.conjL (.conjL hi)) (.conjR (.conjL hi)) (.conjL (.conjR hi))
-  apply SyntaxRenameBinders.eliminate_2 H _ he
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ H
+  with_zf hZ as hZ2 : obtain_objects 2, H := SyntaxMixedImageHead.head w.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 H _ he)
   carry_facts Δ via (SyntaxRenameBinders.under_2 · H) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename],
     hi ⇒ hi2 normalize [Formula.raise, abstractInput_rename],
     hf ⇒ hf2 normalize [Formula.raise, SyntaxVariableTableSyntax.shifted_rename],
@@ -47,9 +43,8 @@ theorem exists_pair {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B
   have hctx : Derives Γ (SyntaxTermSyntax.contexts w A b) := .conjI hA (.conjR (.conjL hi))
   obtain_object F from (SyntaxVariableTableExistence.shifted_exists hZ true w a A b hw hctx (.conjL (.conjL hi)) (.conjL (.conjR hi))) in Ξ : Γ
   move_facts (under · F) with [hw => hw1, hctx => hc1 : SyntaxTermSyntax.contexts_rename]
-  obtain_object U := SyntaxVariableTableSyntax.identity false w.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))
+  with_zf (ZFContext.under hZ F) as hZ2 : obtain_object U := SyntaxVariableTableSyntax.identity false w.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))
     from (SyntaxVariableTableExistence.identity_exists (ZFContext.under hZ F) false w.castSucc A.castSucc b.castSucc hw1 hc1) in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ F) U
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 U)
   have hi2 : Derives Δ (raised_coords% abstractInput 2 (w a b A B)) := of_eq (by simp only [Formula.raise, abstractInput_rename]) (under (under hi F) U)
   have hF : Derives Ξ F := .hyp (Or.inl rfl)

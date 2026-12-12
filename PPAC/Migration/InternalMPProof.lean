@@ -40,11 +40,8 @@ source_relation existsBuilt {m l} (test : Formula 1) (w z b B p q : Fin m) via r
   ⟪∃ x, built(test, w, z, b, B, p, q, x)⟫
 private theorem node_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w p : Fin m)
     (hw : Derives Γ (omega w)) (hp : Derives Γ (ProofTreeEntrySyntax.node test w p)) : Derives Γ (.mem p w) := by
-  let T := (SyntaxNodeSyntax.constructor 1 0 w.castSucc (fun _ => p.castSucc) (Fin.last m)).conj
-    (ProofTreeTraceSyntax.condition test w.castSucc (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) hp
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := (SyntaxNodeSyntax.constructor 1 0 w.castSucc (fun _ => p.castSucc) (Fin.last m)).conj
+    (ProofTreeTraceSyntax.condition test w.castSucc (Fin.last m)) from hp in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw T)
   have hr := ProofTreeConstructorFacts.range (ZFContext.under hZ T) 1 0 w.castSucc (Fin.last m) (fun _ => p.castSucc) hw1 (.conjL hT)
   exact StructuralListTraceOrder.member_member (ZFContext.under hZ T) w.castSucc p.castSucc (Fin.last m) hw1 hr
@@ -127,11 +124,7 @@ theorem produce {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formul
   have hqN := node_natural hZ test w q hw (.conjL hq)
   have hi := SyntaxForestSyntax.intro_inputs 4 w (fields b B p q) (fun i =>
     Fin.cases hb (Fin.cases hBN (Fin.cases hpN (Fin.cases hqN (fun j => Fin.elim0 j)))) i)
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 4 2 w.castSucc (fields b.castSucc B.castSucc p.castSucc q.castSucc) (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex T) := of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, fields_map]) (SyntaxConstructors.exists_constructor hZ 4 2 w (fields b B p q) hw hi)
-  apply Derives.exE (p := T) hex
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 4 2 w.castSucc (fields b.castSucc B.castSucc p.castSucc q.castSucc) (Fin.last m)) from (show Derives Γ (.ex T) from of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, fields_map]) (SyntaxConstructors.exists_constructor hZ 4 2 w (fields b B p q) hw hi)) in Δ : Γ
   have hm := from_payload (ZFContext.under hZ T) test w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc I.castSucc p.castSucc q.castSucc (Fin.last m)
     (underInputs ⟨hw,hz,hA,hB,hI,hp,hq⟩ T) (.conjR hT)
   have ho : Derives Δ (raised_coords% (existsBuilt test) 1 (w z b B p q)) := by

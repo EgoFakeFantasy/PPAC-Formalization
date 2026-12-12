@@ -69,11 +69,8 @@ theorem step_point {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w 
 
 theorem zero_property {m} {Γ : Context m} (w a b u n : Fin m) (hab : Derives Γ (sum w a b u))
     (hn : Derives Γ (empty n)) : Derives Γ (property w a b u n) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hab' : Derives Δ (raised_coords% sum 2 (w a b u)) := by simpa only [Formula.raise, sum_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hab)
-  have hn' : Derives Δ (empty n.castSucc.castSucc) := by simpa only [Formula.raise, empty_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hn)
+  open_universals 2 in Δ : Γ
+  raise_facts 2 with [hab => hab' : sum_rename, hn => hn' : empty_rename]
   apply Derives.impI
   apply Derives.impI
   exact zero_point _ _ _ _ _ _ _ (add (add hab' _) _) (add (add hn' _) _) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
@@ -83,9 +80,7 @@ theorem step_property {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) 
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w))
     (hab : Derives Γ (sum w a b u)) (hn : Derives Γ (.mem n w)) (hi : Derives Γ (property w a b u n))
     (hs : Derives Γ (successor s n)) : Derives Γ (property w a b u s) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   have lift {q : Formula m} (h : Derives Γ q) : Derives Δ q.raise.raise := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)
   have hA' := ArithmeticContext.rename (ArithmeticContext.rename hA Fin.castSucc) Fin.castSucc
   move_facts lift with [hc => hc' : closed_rename, hw => hw', hab => hab' : sum_rename, hi => hi' : property_rename,
@@ -99,45 +94,31 @@ theorem step_property {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) 
 theorem base {m} {Γ : Context m} (w a b u : Fin m) (hab : Derives Γ (sum w a b u)) :
     Derives Γ (OmegaInductionSyntax.base matrix (params4 w a b u)) := by
   simp only [OmegaInductionSyntax.base, matrix_pred, paramsUp, params4_0, params4_1, params4_2, params4_3]
-  apply Derives.allI
-  have hab' : Derives (Context.image Formula.raise Γ) (sum w.castSucc a.castSucc b.castSucc u.castSucc) := by simpa only [Formula.raise, sum_rename] using Derives.rename Fin.castSucc hab
-  apply Derives.impI
-  exact zero_property _ _ _ _ _ (add hab' _) (.hyp (Or.inl rfl))
+  refine OmegaInduction.zero_case fun carry zero => ?_
+  move_facts carry with [hab => hab' : sum_rename]
+  exact zero_property _ _ _ _ _ hab' zero
 
 theorem step {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a b u : Fin m)
     (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w))
     (hab : Derives Γ (sum w a b u)) : Derives Γ (OmegaInductionSyntax.step matrix (params4 w a b u) w) := by
   simp only [OmegaInductionSyntax.step, matrix_pred, paramsUp, params4_0, params4_1, params4_2, params4_3]
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have lift {q : Formula m} (h : Derives Γ q) : Derives Δ q.raise.raise := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)
-  have hA' := ArithmeticContext.rename (ArithmeticContext.rename hA Fin.castSucc) Fin.castSucc
-  move_facts lift with [hc => hc' : closed_rename, hw => hw', hab => hab' : sum_rename]
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact step_property (ArithmeticContext.add (ArithmeticContext.add (ArithmeticContext.add hA' _) _) _) _ _ _ _ _ _
-    (add (add (add hc' _) _) _) (add (add (add hw' _) _) _) (add (add (add (lift ha) _) _) _) (add (add (add (lift hb) _) _) _) (add (add (add hab' _) _) _)
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
+  apply ArithmeticContext.successor_clause hA
+  intro Δ frame carry member previous next
+  move_facts carry with [hc => hc' : closed_rename, hw => hw', hab => hab' : sum_rename]
+  exact step_property frame _ _ _ _ _ _
+    hc' hw' (carry ha) (carry hb) hab'
+    member previous next
 
-theorem all_associative {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a b u : Fin m)
-    (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hsep : Derives Γ ((Source.SetLanguage.separation matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w))
+model_theorem all_associative {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a b u : Fin m)
+    ⟪additiveRecursion⟫ (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w))
     (hab : Derives Γ (sum w a b u)) :
     Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (property w.castSucc a.castSucc b.castSucc u.castSucc (Fin.last m)))) := by
   have hi := OmegaInduction.induction_on_omega matrix (params4 w a b u) w hsep hw (base w a b u hab) (step hA w a b u hc hw ha hb hab)
   simpa only [OmegaInductionSyntax.holds, matrix_pred, paramsUp, params4_0, params4_1, params4_2, params4_3] using hi
 
-theorem associate {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a b u n v y : Fin m)
-    (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hsep : Derives Γ ((Source.SetLanguage.separation matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
+model_theorem associate {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a b u n v y : Fin m)
+    ⟪additiveRecursion⟫ (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
     (hab : Derives Γ (sum w a b u)) (hv : Derives Γ (sum w b n v)) (hy : Derives Γ (sum w u n y)) : Derives Γ (sum w a v y) := by
-  have hi := Derives.allE n (all_associative hA w a b u hc hsep hw ha hb hab)
-  have hp : Derives Γ ((Formula.mem n w).imp (property w a b u n)) := by
-    simpa only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
-  exact property_at w a b u n v y (.impE hp hn) hv hy
+  exact property_at w a b u n v y (omega_instance% hn from (all_associative hA w a b u hc hsep hw ha hb hab) with [property_rename]) hv hy
 end PPAC.Migration.Internal.NaturalAdditionAssociative

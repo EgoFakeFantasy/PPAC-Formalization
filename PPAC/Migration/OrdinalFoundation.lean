@@ -20,8 +20,7 @@ theorem regular_to_minimal {m} {Γ : Context m} (c : Fin m) (h : Derives Γ (Min
   obtain_object [change] hx : X := MinimalPredicates.setMinimal c.castSucc (Fin.last m) from h in Γx : Γ
   have hm := opposite_minimal c.castSucc (Fin.last m) hx
   have hr : Derives Γx (minimalExists c.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, setMinimal_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hm
+    supply_objects [(Fin.last m)] by_matrix [setMinimal_rename] using hm
   simpa only [Formula.raise, minimalExists_rename] using hr
 
 theorem wellFounded {m} {Γ : Context m} (a : Fin m)

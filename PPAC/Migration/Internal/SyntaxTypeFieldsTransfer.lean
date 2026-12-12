@@ -17,6 +17,7 @@ theorem single_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag :
   have hh := SyntaxTypeReadTransfer.check_iff hZ advance w c h n x b f hw hn (.conjL (.conjR hd)) hg
   exact .conjI (.conjL hd) (.conjI (.conjL (.conjR hd)) (.impE (.conjR hh) (.conjR (.conjR hd))))
 
+formula_proofs SyntaxTypeFieldsTransfer.binary_forward {
 theorem binary_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w c b f h x y n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hg : Derives Γ (graph w c h n))
     (hd : Derives Γ (binaryData kind w b f h x y n)) : Derives Γ (binaryFields kind w c b f x y n) := by
@@ -25,7 +26,9 @@ theorem binary_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind :
   exact .conjI (.conjL hd) (.conjI (.conjL (.conjR hd)) (.conjI (.conjL (.conjR (.conjR hd)))
     (.conjI (.impE (.conjL hx) (.conjL (.conjR (.conjR (.conjR hd)))))
       (.impE (.conjL hy) (.conjR (.conjR (.conjR (.conjR hd))))))))
+}
 
+formula_proofs SyntaxTypeFieldsTransfer.binary_backward {
 theorem binary_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w c b f h x y n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hg : Derives Γ (graph w c h n))
     (hd : Derives Γ (binaryFields kind w c b f x y n)) : Derives Γ (binaryData kind w b f h x y n) := by
@@ -34,4 +37,5 @@ theorem binary_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind 
   exact .conjI (.conjL hd) (.conjI (.conjL (.conjR hd)) (.conjI (.conjL (.conjR (.conjR hd)))
     (.conjI (.impE (.conjR hx) (.conjL (.conjR (.conjR (.conjR hd)))))
       (.impE (.conjR hy) (.conjR (.conjR (.conjR (.conjR hd))))))))
+}
 end PPAC.Migration.Internal.SyntaxTypeFieldsTransfer

@@ -16,21 +16,9 @@ theorem compiled_rename {m k} (w n b f : Fin m) (r : Fin m → Fin k) :
     (compiled w n b f).rename r = compiled (r w) (r n) (r b) (r f) := by
   simp only [compiled, body, Formula.rename, carrier_rename, atCarrier_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem intro_code {m} {Γ : Context m} (w a c n b f : Fin m) (hc : Derives Γ (carrier w a c))
-    (ht : Derives Γ (atCarrier w c n b f)) : Derives Γ (compiled w n b f) := by
-  apply Derives.exI a
-  apply Derives.exI c
-  simp only [body, Formula.instantiate, Formula.rename, carrier_rename, atCarrier_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact .conjI hc ht
+use_formula_proofs FormulaCodeSyntax.intro_code [typed => atCarrier, formulaCode => compiled,
+  typed_rename => atCarrier_rename]
 
-theorem eliminate_code {m} {Γ : Context m} (w n b f : Fin m) (q : Formula m)
-    (ht : Derives Γ (compiled w n b f))
-    (hc : Derives (Context.add (body w n b f) (Context.image Formula.raise (Context.image Formula.raise Γ))) q.raise.raise) : Derives Γ q := by
-  apply Derives.exE ht
-  apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro q (hq | ⟨s, hs, he⟩)
-  · exact Or.inl hq
-  · exact Or.inr ⟨s, Or.inr hs, he⟩
+use_formula_proofs SyntaxTypeStateSyntax.eliminate_row [eliminate_row => eliminate_code, h => b,
+  p => f, hr => ht, row => compiled, rowBody => body]
 end PPAC.Migration.Internal.ProjectCompilerCodeSyntax

@@ -9,16 +9,12 @@ ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity
 set_option maxRecDepth 8192
 
-theorem add_range (hM : FirstOrder.Theory.Models M nativeZF) {w a b s : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a w) (hb : (Project.FirstOrderSemantics.reduct M).mem b w)
+family_theorem add_range ⟪fractionalFactorCarrier [p => s]⟫ (hb : (Project.FirstOrderSemantics.reduct M).mem b w)
     (hs : Add hM a b s) : (Project.FirstOrderSemantics.reduct M).mem s w :=
   ZF.ordinalAddition_mem_omega (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM) hw ha hb hs
 
-theorem add_le_iff (hM : FirstOrder.Theory.Models M nativeZF) {w a x y ax ay : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a w) (hx : (Project.FirstOrderSemantics.reduct M).mem x w)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y w) (hax : Add hM a x ax) (hay : Add hM a y ay) :
+family_theorem add_le_iff (hM : FirstOrder.Theory.Models M nativeZF) {w a x y ax ay : M.Carrier .set}
+    ⟪omegaAndIndex [hn => ha, n => a]⟫ ⟪twoOmegaMembers⟫ (hax : Add hM a x ax) (hay : Add hM a y ay) :
     NatLe ax ay ↔ NatLe x y := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   have ord := hw.members_areOrdinals hZF
@@ -35,9 +31,7 @@ theorem add_le_iff (hM : FirstOrder.Theory.Models M nativeZF) {w a x y ax ay : M
       exact Or.inl (ConstructionBaseMonoid.addition_unique hM hw hx hax hay)
     · exact Or.inr (inc x y (ord x hx) (ord y hy) hxy ax ay hax hay)
 
-theorem mul_nonempty (hM : FirstOrder.Theory.Models M nativeZF) {w a b p : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a w) (hb : (Project.FirstOrderSemantics.reduct M).mem b w)
+model_theorem mul_nonempty ⟪fractionalFactorCarrier⟫ (hb : (Project.FirstOrderSemantics.reduct M).mem b w)
     (han : ∃ z, (Project.FirstOrderSemantics.reduct M).mem z a) (hbn : ∃ z, (Project.FirstOrderSemantics.reduct M).mem z b)
     (hp : Mul hM a b p) : ∃ z, (Project.FirstOrderSemantics.reduct M).mem z p := by
   have hZF := ModelTransfer.project_models_iff.mp hM

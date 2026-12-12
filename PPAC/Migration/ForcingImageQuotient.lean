@@ -5,9 +5,7 @@ import PPAC.Migration.ForcingKernelImage
 import PPAC.Migration.ForcingNonwellorderableQuotient
 
 namespace PPAC.Migration.ForcingImageQuotient
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args2 args3)
 open ForcingMapConditions (MapRel)
@@ -18,12 +16,9 @@ open ForcingProductSymmetry (orderFormula)
 open ForcingHS (HS)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingKernelImage (imageRelation ImageHolds)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 200000
-universe u v v2
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v v2
 
 /-- Eliminate the complete original surjection formula, retaining mapsTo. -/
 private model_theorem surjection_mapsTo ⟪applicationEnvironment⟫
@@ -34,13 +29,16 @@ private model_theorem surjection_mapsTo ⟪applicationEnvironment⟫
     ForcingFormula.force_conj] at hf
   exact hf.1
 
+model_hypotheses quotientImageWitness :=
+  (hy : ForcingClassEvaluation.Predicate H env y)
+  (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)
+  (hyB : Forces false R env P y B q)
+  (hr : (Project.FirstOrderSemantics.reduct M).mem r P)
+
 private model_theorem surjection_onto ⟪applicationEnvironment⟫
     {P p h A B y q r : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 h A B) P p (Source.SetLanguage.surjection 0 1 2))
-    (hy : ForcingClassEvaluation.Predicate H env y)
-    (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)
-    (hyB : Forces false R env P y B q)
-    (hr : (Project.FirstOrderSemantics.reduct M).mem r P) (hrq : MapRel R env r q) :
+    ⟪quotientImageWitness⟫ (hrq : MapRel R env r q) :
     ∃ s, (Project.FirstOrderSemantics.reduct M).mem s P ∧ MapRel R env s r ∧
       ∃ a, ForcingClassEvaluation.Predicate H env a ∧ Forces false R env P a A s ∧
         Force R H env (args3 h a y) P s (Source.SetLanguage.edge 0 1 2) := by
@@ -52,13 +50,10 @@ private model_theorem surjection_onto ⟪applicationEnvironment⟫
   exact ⟨s,hs,hsr,a,ha,haA,
     (ForcingRelationClass.edge_formula hM hpre hs _ (0 : Fin 5) 4 3).mp hay⟩
 
-private model_theorem mapsTo_total ⟪applicationEnvironment⟫
+private family_theorem mapsTo_total ⟪applicationEnvironment⟫
     {P p h A B a q r : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 h A B) P p (Source.SetLanguage.mapsTo 0 1 2))
-    (ha : ForcingClassEvaluation.Predicate H env a)
-    (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)
-    (haA : Forces false R env P a A q)
-    (hr : (Project.FirstOrderSemantics.reduct M).mem r P) (hrq : MapRel R env r q) :
+    ⟪quotientImageWitness [hy => ha, y => a, hyB => haA, B => A]⟫ (hrq : MapRel R env r q) :
     ∃ s, (Project.FirstOrderSemantics.reduct M).mem s P ∧ MapRel R env s r ∧
       ∃ y, ForcingClassEvaluation.Predicate H env y ∧ Forces false R env P y B s ∧
         Force R H env (args3 h a y) P s (Source.SetLanguage.edge 0 1 2) := by
@@ -418,12 +413,8 @@ theorem models {k : Nat} (rho : Fin 7 → Fin k)
   have hR (x y : M.Carrier .set) : MapRel (orderFormula (rho 0) mul) env x y ↔
       MapRel (orderFormula (ra 0) (up mul)) other x y := by
     simp only [ForcingProductSymmetry.orderFormula_semantics,ra,he]
-  have hpre' : ForcingAtomicBasic.PreorderOn (orderFormula (ra 0) (up mul)) other (other (ra 6)) := by
-    constructor
-    · intro p hpW
-      exact (hR p p).mp (hpre.1 p hpW)
-    · intro p q r hpW hqW hrW hpq hqr
-      exact (hR p r).mp (hpre.2 p q r hpW hqW hrW ((hR p q).mpr hpq) ((hR q r).mpr hqr))
+  have hpre' : ForcingAtomicBasic.PreorderOn (orderFormula (ra 0) (up mul)) other (other (ra 6)) :=
+    ForcingAtomicBasic.PreorderOn.transport hpre hR
   have hKernel' : ForcingRelationGraph.Graph (orderFormula (ra 0) (up mul))
       (ForcingKernelImage.relation ra (up G) (up F) (up mul) (up h) (up A) (up B))
       other (ra 6) (up top) (up A) (up A) (other 1) := by
@@ -477,10 +468,7 @@ model_theorem surjection_mapsTo_reuse ⟪applicationEnvironment⟫
 model_theorem surjection_onto_reuse ⟪applicationEnvironment⟫
     {P p h A B y q r : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 h A B) P p (Source.SetLanguage.surjection 0 1 2))
-    (hy : ForcingClassEvaluation.Predicate H env y)
-    (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)
-    (hyB : Forces false R env P y B q)
-    (hr : (Project.FirstOrderSemantics.reduct M).mem r P) (hrq : MapRel R env r q) :
+    ⟪quotientImageWitness⟫ (hrq : MapRel R env r q) :
     ∃ s, (Project.FirstOrderSemantics.reduct M).mem s P ∧ MapRel R env s r ∧
       ∃ a, ForcingClassEvaluation.Predicate H env a ∧ Forces false R env P a A s ∧
         Force R H env (args3 h a y) P s (Source.SetLanguage.edge 0 1 2) :=
@@ -488,13 +476,10 @@ model_theorem surjection_onto_reuse ⟪applicationEnvironment⟫
 
 
 /-- Reuse the complete source function-formula eliminator without changing its existing proof. -/
-model_theorem mapsTo_total_reuse ⟪applicationEnvironment⟫
+family_theorem mapsTo_total_reuse ⟪applicationEnvironment⟫
     {P p h A B a q r : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 h A B) P p (Source.SetLanguage.mapsTo 0 1 2))
-    (ha : ForcingClassEvaluation.Predicate H env a)
-    (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)
-    (haA : Forces false R env P a A q)
-    (hr : (Project.FirstOrderSemantics.reduct M).mem r P) (hrq : MapRel R env r q) :
+    ⟪quotientImageWitness [hy => ha, y => a, hyB => haA, B => A]⟫ (hrq : MapRel R env r q) :
     ∃ s, (Project.FirstOrderSemantics.reduct M).mem s P ∧ MapRel R env s r ∧
       ∃ y, ForcingClassEvaluation.Predicate H env y ∧ Forces false R env P y B s ∧
         Force R H env (args3 h a y) P s (Source.SetLanguage.edge 0 1 2) :=

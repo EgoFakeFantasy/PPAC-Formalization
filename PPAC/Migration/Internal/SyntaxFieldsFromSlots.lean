@@ -34,10 +34,8 @@ theorem intro_slots {m} {Γ : Context m} (k : Nat) (g : Fin m) (xs : Fin k → F
 
 theorem slot_at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (g y i : Fin m) (j : Nat)
     (hs : Derives Γ (slot g j y)) (hi : Derives Γ (numeral j i)) : Derives Γ (edge g i y) := by
-  let B := body g j y
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply eliminate_slot g j y _ hs
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 1, B := body g j y in Δ : Γ
+    via (eliminate_slot g j y _ hs) recording hB
   carry_facts Δ via (under · B) with [hi ⇒ hi1 normalize [Formula.raise, numeral_rename]]
   have he := SyntaxNumerals.unique (ZFContext.under hZ B) j (Fin.last m) i.castSucc (.conjL hB) hi1
   simpa only [Formula.raise, edge_rename] using
@@ -45,10 +43,8 @@ theorem slot_at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (g y i :
 
 theorem slot_natural {m} {Γ : Context m} (g w y : Fin m) (j : Nat)
     (hs : Derives Γ (slot g j y)) (hb : Derives Γ (SequenceSyntax.bounded g w)) : Derives Γ (.mem y w) := by
-  let B := body g j y
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply eliminate_slot g j y _ hs
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 1, B := body g j y in Δ : Γ
+    via (eliminate_slot g j y _ hs) recording hB
   carry_facts Δ via (under · B) with [hb ⇒ hb1 normalize [Formula.raise, SequenceSyntax.bounded_rename]]
   exact .impE (SequenceSyntax.bounded_at _ _ _ _ hb1) (.conjR hB)
 
@@ -88,9 +84,7 @@ theorem full_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w 
 theorem all_edges {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w p l g : Fin m)
     (xs : Fin k → Fin m) (hf : Derives Γ (fields w p l g))
     (hl : Derives Γ (numeral k l)) (hs : Derives Γ (slots k g xs)) : Derives Γ (graphLaw k xs g) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hf) ⇒ hf2 normalize [Formula.raise, fields_rename],
     (Derives.rename Fin.castSucc hl) ⇒ hl2 normalize [Formula.raise, numeral_rename],
     (Derives.rename Fin.castSucc hs) ⇒ hs2 : (slots k g.castSucc.castSucc (fun j => (xs j).castSucc.castSucc)) by_simp [Formula.raise, slots_rename]]

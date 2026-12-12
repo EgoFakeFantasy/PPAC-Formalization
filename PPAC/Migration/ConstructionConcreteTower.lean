@@ -15,12 +15,7 @@ def Tower (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem exists_tower ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hCoordinates : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hTop : ConstructionRealCuts.Principal hM w Q u top)
+    ⟪ConstructionSaturationStep.saturationTower⟫
     (hObj : ConstructionRoundFields.ObjectFields hM w Q R top D mul e mark H C)
     (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
     (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)

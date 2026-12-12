@@ -7,6 +7,7 @@ open SyntaxTypeRecursionSyntax
 open SyntaxAtomSyntax (two two_map)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
+formula_proofs SyntaxTypeEvaluationUnique.typed_uniqueness {
 theorem graphs_agree {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c f g d t : Fin m)
     (hd : Derives Γ (ordinal d)) (ht : Derives Γ (ordinal t)) (hf : Derives Γ (graph w c f d))
     (hg : Derives Γ (graph w c g t)) : Derives Γ (GraphFamilySyntax.agrees f g) :=
@@ -19,7 +20,7 @@ theorem data_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c n y u
   OrdinalEvaluation.data_unique matrix (SyntaxAtomSyntax.two w c) hZ (SyntaxTypeRecursionStep.deterministic hZ (SyntaxAtomSyntax.two w c))
     n y u s f t g hn hy hu
 
-private theorem evaluation_eq {m} (w c n y : Fin m) :
+theorem evaluation_eq {m} (w c n y : Fin m) :
     evaluation w c n y = OrdinalEvaluation.evaluation matrix (SyntaxAtomSyntax.two w c) n y := by
   have up {l} (x z : Fin l) : ReplacementPredicates.paramsUp (SyntaxAtomSyntax.two x z) =
       SyntaxAtomSyntax.two x.castSucc z.castSucc := SyntaxAtomSyntax.two_map x z Fin.castSucc
@@ -36,5 +37,6 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c n y u : Fi
   rw [evaluation_eq] at hy hu
   exact OrdinalEvaluation.unique matrix (SyntaxAtomSyntax.two w c) hZ (SyntaxTypeRecursionStep.deterministic hZ (SyntaxAtomSyntax.two w c))
     n y u hn hy hu
+}
 
 end PPAC.Migration.Internal.SyntaxTypeEvaluationUnique

@@ -5,9 +5,7 @@ external wellorder, or assertion that Spart covers X. -/
 import PPAC.Migration.ForcingSliceGraphs
 
 namespace PPAC.Migration.ForcingSliceCoverage
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args2 args3)
 open ForcingMapConditions (MapRel)
@@ -20,12 +18,9 @@ open ForcingPairUnion (domain domain_semantics)
 open ForcingHS (HS)
 open ForcingRelationGraphForcing (Holds)
 open ForcingSliceGeometry (four occurrence occurrenceFormula)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
-universe u v
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v
 
 private theorem five_map {a : Type v} {b : Type u} (g : a → b) (f s A X Y : a) :
     (fun j => g (ForcingMapCalculus.five f s A X Y j)) =
@@ -33,29 +28,16 @@ private theorem five_map {a : Type v} {b : Type u} (g : a → b) (f s A X Y : a)
   funext j
   exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun t => Fin.elim0 t))))) j
 
-private model_theorem app_congr ⟪applicationEnvironment⟫
-    {P p f g x x' y y' : M.Carrier .set} ⟪preorderPresentation⟫
-    (hf : Forces true R env P f g p) (hx : Forces true R env P x x' p) (hy : Forces true R env P y y' p)
-    (hh : Force R H env (args3 f x y) P p (Source.SetLanguage.edge 0 1 2)) :
-    Force R H env (args3 g x' y') P p (Source.SetLanguage.edge 0 1 2) := by
-  apply (ForcingFormula.tuple_congr hM hpre (Source.SetLanguage.edge 0 1 2) _ _ p hp ?_).mp hh
-  intro j
-  exact Fin.cases hf (Fin.cases hx (Fin.cases hy (fun i => Fin.elim0 i))) j
-
 /-- The source regular occurrence cover, directly from BOTH full source
 surjections. Every pair/check witness is actually constructed at a refinement. -/
-model_theorem occurrence_cover (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
+family_theorem occurrence_cover (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F mul top s f A X Y O checkedO Cart p : Fin k)
     ⟪presentationActionAndFilter⟫
-    (ht : ForcingWithTopCarrier.Empty (env top))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
+    ⟪ForcingKernelImage.preorderDomain⟫
     (hO : ForcingCheckName.Checked (env top) (env O) (env checkedO))
     (hCart : ForcingRelationGraph.Graph (orderFormula (rho 0) mul) ForcingCompletionGraph.trueRelation
       env (rho 6) top A checkedO (env Cart))
-    (hp : (Project.FirstOrderSemantics.reduct M).mem (env p) (env (rho 6)))
-    (hs : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env s) (env Cart) (env X))
-      (env (rho 6)) (env p) (Source.SetLanguage.surjection 0 1 2))
+    ⟪indexedImageForce [hf => hs, f => s, X => Cart, Y => X]⟫
     (hf : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env f) (env X) (env Y))
       (env (rho 6)) (env p) (Source.SetLanguage.surjection 0 1 2)) :
     ForcingLeastRelation.Cover (orderFormula (rho 0) mul) (occurrence rho G F mul top f s A X Y)
@@ -88,7 +70,7 @@ model_theorem occurrence_cover (hM : FirstOrder.Theory.Models M nativeZF) ⟪dia
   have ha4a2 := hpre.2 a4 a3 a2 ha4 ha3 ha2 ha4a3 ha3a2
   have ha4a1 := hpre.2 a4 a2 a1 ha4 ha2 ha1 ha4a2 ha2a1
   have ha4q := hpre.2 a4 a1 q ha4 ha1 hq ha4a1 ha1q
-  have hAppS' := app_congr hM hpre ha4 (ForcingAtomicBasic.eq_refl hM hpre (env s) a4 ha4)
+  have hAppS' := ForcingMapCalculus.app_congr hM hpre ha4 (ForcingAtomicBasic.eq_refl hM hpre (env s) a4 ha4)
     hez (ForcingAtomicBasic.eq_refl hM hpre x a4 ha4)
     (ForcingFormula.mono hM hpre (Source.SetLanguage.edge 0 1 2) (args3 (env s) z x) ha2 ha4 ha4a2 hAppS)
   have hSlice := (ForcingSliceGeometry.slice_force_iff hM env rho G F mul hPres hG hF ht hpre haHS hCiHS hPair' ha4).mpr
@@ -117,9 +99,7 @@ model_theorem occurrence_cover (hM : FirstOrder.Theory.Models M nativeZF) ⟪dia
 
 /-- Binder transport for the SAME source occurrence, with no new forcing
 relation and no replacement of the internal index by an external ordinal. -/
-theorem occurrence_reindex {k l : Nat} (env : Fin k → M.Carrier .set)
-    (other : Fin l → M.Carrier .set) (base : Fin k → Fin l)
-    (he : ∀ j, other (base j) = env j) (rho : Fin 7 → Fin k)
+family_theorem occurrence_reindex {k l : Nat} ⟪kernelAssignmentReindex [n => l]⟫
     (G F mul top f s A X Y : Fin k) (p x i : M.Carrier .set) :
     Holds (occurrence rho G F mul top f s A X Y) env p x i ↔
       Holds (occurrence (fun j => base (rho j)) (base G) (base F) (base mul) (base top)
@@ -142,9 +122,7 @@ theorem occurrence_reindex {k l : Nat} (env : Fin k → M.Carrier .set)
   simpa only [he] using ForcingSeparation.force_congr hR hH occurrenceFormula
     (Fin.lastCases x (Fin.lastCases ci (fun j => env (ForcingMapCalculus.five f s A X Y j)))) (env (rho 6)) p
 
-theorem at_reindex {k l : Nat} (env : Fin k → M.Carrier .set)
-    (other : Fin l → M.Carrier .set) (base : Fin k → Fin l)
-    (he : ∀ j, other (base j) = env j) (rho : Fin 7 → Fin k)
+family_theorem at_reindex {k l : Nat} ⟪kernelAssignmentReindex [n => l]⟫
     (G F mul top O f s A X Y : Fin k) (p x i : M.Carrier .set) :
     ForcingLeastOccurrence.At (orderFormula (rho 0) mul) (occurrence rho G F mul top f s A X Y)
       env (env (rho 6)) (env O) p x i ↔

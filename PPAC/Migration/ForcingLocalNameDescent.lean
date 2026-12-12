@@ -25,9 +25,7 @@ model_theorem localName_descent ⟪modelWithDirectedChoice⟫ ⟪diagramAssignme
     (hRestr0 : Restricted A0 d d0) (hRestr1 : Restricted A1 d d1)
     (hz : Code z d v) (hz0 : Code z0 d0 s0) (hz1 : Code z1 d1 s1)
     (heq : Forces true (orderFormula (rho 0) mul) env (env (rho 6)) sigma0 sigma1 z)
-    (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c t b labels)
-    (hBound : ForcingLabelBound.LabelBound (env (rho 6)) I K c t b nameBound) :
+    ⟪classProfileBounds⟫ :
     ∃ sigma, ForcingLocalNames.LocalName (fun i => env (rho i)) (env G) (env F) nameBound fixingP sigma ∧
       Forces true (orderFormula (rho 0) mul) env (env (rho 6)) sigma sigma0 z0 ∧
       Forces true (orderFormula (rho 0) mul) env (env (rho 6)) sigma sigma1 z1 := by

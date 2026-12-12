@@ -1,3 +1,4 @@
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingExistDomainSource
 import PPAC.Migration.ForcingExistDomainImages
@@ -30,20 +31,14 @@ source_relation path {m l} (w z B f j d T L M D n q r y o : Fin m) (v : Fin 4 �
     ∧ SyntaxCodedMixedTermSyntax.substituted(w, s @ 1, D, z, j, d, T, n, o)⟫
 -- Terminal lookups are shared by the original lifted opening and the
 -- query obtained by putting an actual name into the bound table.
-private def parameterPoint {m} (w f j Base M i o : Fin m) : Formula m :=
+source_relation private parameterPoint {m l} (w f j Base M i o : Fin m) via r :=
   ((Formula.mem i f).conj ((Formula.equal i j).neg.conj (field w Base i o))).imp (field w M i o)
+  naturality_by simp only [parameterPoint, Formula.neg, Formula.rename, field_rename]
 
-private theorem parameterPoint_rename {m l} (w f j Base M i o : Fin m) (r : Fin m → Fin l) :
-    (parameterPoint w f j Base M i o).rename r = parameterPoint (r w) (r f) (r j) (r Base) (r M) (r i) (r o) := by
-  simp only [parameterPoint, Formula.neg, Formula.rename, field_rename]
-
-private def parameterReads {m} (w f j Base M : Fin m) : Formula m :=
+source_relation private parameterReads {m l} (w f j Base M : Fin m) via r :=
   OriginalUniversalBlock.allMany 2
     (parameterPoint (old 2 w) (old 2 f) (old 2 j) (old 2 Base) (old 2 M) (slot 2 0) (slot 2 1))
-
-private theorem parameterReads_rename {m l} (w f j Base M : Fin m) (r : Fin m → Fin l) :
-    (parameterReads w f j Base M).rename r = parameterReads (r w) (r f) (r j) (r Base) (r M) := by
-  simp only [parameterReads, OriginalUniversalBlock.allMany_rename, parameterPoint_rename, lift_old, lift_slot]
+  naturality_by simp only [parameterReads, OriginalUniversalBlock.allMany_rename, parameterPoint_rename, lift_old, lift_slot]
 
 private theorem parameter_at {m} {Γ : Context m} (w f j Base M i o : Fin m)
     (h : Derives Γ (parameterReads w f j Base M)) (hi : Derives Γ (.mem i f))
@@ -112,27 +107,21 @@ private theorem Inputs.in_body {k m t} {Γ : Context m} {Dom : Source.Formula (k
 private theorem name_point {k m} {Γ : Context m} {Dom : Source.Formula (k+1)} {w z B f d T L M Base I j x Name Whole Img D Nraw n q r y o : Fin m} {v : Fin 4 → Fin m} {s : Fin 3 → Fin m}
     (h : Inputs Γ Dom w z B f d T L M Base I j x Name Whole Img D Nraw n q r y o v s) (i : Fin m) (hi : Derives Γ (SyntaxNumeralSyntax.numeral k i))
     (hx : Derives Γ (SyntaxVariableSyntax.code false w i n)) : Derives Γ (.equal y o) := by
-  have h0 := Derives.conjL h.hp
-  have h1 := Derives.conjL (.conjR h.hp)
-  have h2 := Derives.conjL (.conjR (.conjR h.hp))
-  have h3 := Derives.conjR (.conjR (.conjR h.hp))
+  read_conjunction h.hp as ⟨h0, h1, h2, h3⟩
   have hNative := Derives.conjL (.conjR (.conjR h.hr))
   have hQ := ForcingRelationImages.mapped_variable_arity h.zf (ForcingExistDomainSource.arguments k) (Fin.last k)
     w z j (v 0) f (s 1) (s 2) i n q h.eval.hw hNative hi hx h0
   have hQtree : Derives Γ (OriginalTreeQuotationSyntax.tree (.node 0 [PureSyntaxQuotation.Original.leaf 0]) w q) :=
     of_eq (by simp only [ForcingExistDomainSource.arguments, Fin.lastCases_last, PureQuotationSyntax.term, PureSyntaxQuotation.termTree]; rfl) hQ
   have hq0 := OriginalQuotationVariableFields.variable_of_tree h.zf true 0 w z q h.eval.hw h.eval.zero hQtree
-  have hMid := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h.zf true w (v 2) (v 3) (v 0) f B f q r z h.eval.hw
-    (.conjL (SyntaxCodedMixedTermTyping.input_of_substituted _ _ _ _ _ _ _ _ _ h1)) hq0)) h1
+  have hMid := SyntaxCodedMixedTermFields.field_of_substituted h.zf true h.eval.hw hq0 h1
   have hForest := Derives.conjL (.conjR (.conjR (.conjL h.hr)))
   have hrx := Derives.impE (.conjL (SyntaxForestFieldValues.field_at h.zf 1 w (fun _ => x) (v 2) 0 z r h.eval.hw hForest h.eval.zero)) (.conjR hMid)
   have h2x := SyntaxMixedFormulaAtomicSubst.term_source w L M B f d T r y x hrx h2
-  have hY := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h.zf true w L M B f d T x y z h.eval.hw
-    h.eval.tables h.eval.sourceHead)) h2x
+  have hY := SyntaxCodedMixedTermFields.field_of_substituted h.zf true h.eval.hw h.eval.sourceHead h2x
   have hzW := OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic h.zf).base.extensionality h.eval.hw h.eval.zero
   have hyName := StructuralListFieldValues.unique h.zf w L z y Name h.eval.hw hzW (.conjR hY) h.eval.nameField
-  have hO := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h.zf false w (s 1) D z j d T n o i h.eval.hw
-    (.conjL (SyntaxCodedMixedTermTyping.input_of_substituted _ _ _ _ _ _ _ _ _ h3)) hx)) h3
+  have hO := SyntaxCodedMixedTermFields.field_of_substituted h.zf false h.eval.hw hx h3
   have hCases := Derives.impE (.conjL (ForcingExistDomainImages.field_iff h.zf w f j d T Base I Name Whole Img D i o h.eval.images (.conjL hO))) (.conjR hO)
   have he := SyntaxNumerals.unique h.zf k i I hi h.eval.isI
   have hoName : Derives Γ (.equal o Name) := by
@@ -144,10 +133,7 @@ private theorem name_point {k m} {Γ : Context m} {Dom : Source.Formula (k+1)} {
 private theorem parameter_point {k m} {Γ : Context m} {Dom : Source.Formula (k+1)} {w z B f d T L M Base I j x Name Whole Img D Nraw n q r y o : Fin m} {v : Fin 4 → Fin m} {s : Fin 3 → Fin m}
     (h : Inputs Γ Dom w z B f d T L M Base I j x Name Whole Img D Nraw n q r y o v s) (p0 : Fin k) (i : Fin m)
     (hi : Derives Γ (SyntaxNumeralSyntax.numeral p0.val i)) (hx : Derives Γ (SyntaxVariableSyntax.code false w i n)) : Derives Γ (.equal y o) := by
-  have h0 := Derives.conjL h.hp
-  have h1 := Derives.conjL (.conjR h.hp)
-  have h2 := Derives.conjL (.conjR (.conjR h.hp))
-  have h3 := Derives.conjR (.conjR (.conjR h.hp))
+  read_conjunction h.hp as ⟨h0, h1, h2, h3⟩
   have hNative := Derives.conjL (.conjR (.conjR h.hr))
   have hQ := ForcingRelationImages.mapped_variable_arity h.zf (ForcingExistDomainSource.arguments k) p0.castSucc
     w z j (v 0) f (s 1) (s 2) i n q h.eval.hw hNative hi hx h0
@@ -157,14 +143,11 @@ private theorem parameter_point {k m} {Γ : Context m} {Dom : Source.Formula (k+
   have hQtree : Derives Γ (OriginalTreeQuotationSyntax.tree (.node 1 [PureSyntaxQuotation.Original.leaf p0.val]) w q) :=
     of_eq (by simp only [ForcingExistDomainSource.arguments, Fin.lastCases_castSucc, PureQuotationSyntax.term, PureSyntaxQuotation.termTree, hIndex]) hQ
   have hqI := OriginalQuotationVariableFields.variable_of_tree h.zf false p0.val w i q h.eval.hw hi hQtree
-  have hMid := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h.zf false w (v 2) (v 3) (v 0) f B f q r i h.eval.hw
-    (.conjL (SyntaxCodedMixedTermTyping.input_of_substituted _ _ _ _ _ _ _ _ _ h1)) hqI)) h1
+  have hMid := SyntaxCodedMixedTermFields.field_of_substituted h.zf false h.eval.hw hqI h1
   have hIdentity := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjL h.hr)))))
   have hrI := ForcingMemberGuard.identity_field h.zf w B f (v 3) i r hIdentity (.conjL hMid) (.conjR hMid)
-  have hY := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h.zf false w L M B f d T r y i h.eval.hw
-    h.eval.tables hrI)) h2
-  have hO := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h.zf false w (s 1) D z j d T n o i h.eval.hw
-    (.conjL (SyntaxCodedMixedTermTyping.input_of_substituted _ _ _ _ _ _ _ _ _ h3)) hx)) h3
+  have hY := SyntaxCodedMixedTermFields.field_of_substituted h.zf false h.eval.hw hrI h2
+  have hO := SyntaxCodedMixedTermFields.field_of_substituted h.zf false h.eval.hw hx h3
   have hCases := Derives.impE (.conjL (ForcingExistDomainImages.field_iff h.zf w f j d T Base I Name Whole Img D i o h.eval.images (.conjL hO))) (.conjR hO)
   have hneI := SyntaxNumerals.different h.zf p0.val k (Nat.ne_of_lt p0.isLt) i I hi h.eval.isI
   have hBase : Derives Γ (field w Base i o) := by
@@ -182,17 +165,13 @@ private theorem term_from_inputs {k m} {Γ : Context m} {Dom : Source.Formula (k
   have ht := SyntaxCodedMixedTermTyping.source_type w (s 1) (s 2) z j (v 0) f n q (.conjL h.hp)
   apply Derives.disjE (.conjR ht)
   · let E := SyntaxTermSyntax.branch true w z n
-    let Q := SyntaxTermSyntax.branchWitness true w z n
-    let Δ := Context.add Q (Context.image Formula.raise (Context.add E Γ))
-    apply SyntaxTermSyntax.eliminate_branch true w z n _ (.hyp (Or.inl rfl))
-    have hQ : Derives Δ Q := .hyp (Or.inl rfl)
+    obtain_objects 1, Q := SyntaxTermSyntax.branchWitness true w z n in Δ : (Context.add E Γ)
+      via (SyntaxTermSyntax.eliminate_branch true w z n _ (.hyp (Or.inl rfl))) recording hQ
     have h1 := (h.add E).in_body Q
     exact .botE (.impE (OmegaSyntax.empty_at z.castSucc (Fin.last m) h1.eval.zero) (.conjL hQ))
   · let E := SyntaxTermSyntax.branch false w j n
-    let Q := SyntaxTermSyntax.branchWitness false w j n
-    let Δ := Context.add Q (Context.image Formula.raise (Context.add E Γ))
-    apply SyntaxTermSyntax.eliminate_branch false w j n _ (.hyp (Or.inl rfl))
-    have hQ : Derives Δ Q := .hyp (Or.inl rfl)
+    obtain_objects 1, Q := SyntaxTermSyntax.branchWitness false w j n in Δ : (Context.add E Γ)
+      via (SyntaxTermSyntax.eliminate_branch false w j n _ (.hyp (Or.inl rfl))) recording hQ
     have h1 := (h.add E).in_body Q
     have hb := Derives.impE (.conjL (SyntaxNumeralMembers.member_iff h1.zf (k+1) j.castSucc (Fin.last m) h1.eval.isJ)) (.conjL hQ)
     have hc := SyntaxPositionSyntax.below_imp (k+1) (Fin.last m) (.equal y.castSucc o.castSucc) (fun index => by
@@ -221,8 +200,7 @@ private theorem formula_at_evaluation {k m} {Γ : Context m} (hZ : ZFContext.Evi
     (he : Evaluation (k := k) Γ w z B f d T L M Base I j x Name Whole Img D) (hr : Derives Γ (rows Dom w z B f j x Nraw v s))
     (ho : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w L M B f d T Nraw Y))
     (hd : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w (s 1) D z j d T (s 0) O)) : Derives Γ (.equal Y O) := by
-  have h0 := Derives.conjR (.conjR (.conjR hr))
-  have h1 := Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjL hr)))))
+  read_conjunction hr as ⟨⟨_, _, _, _, _, h1⟩, _, _, h0⟩
   exact ForcingFormulaInduction.cancel hZ w (four z (v 0) B d) (four j f f T)
     (four (s 1) (v 2) L (s 1)) (four (s 2) (v 3) M D) (s 0) (v 1) Nraw Y O he.hw
     (term_diagram hZ Dom w z B f d T L M Base I j x Name Whole Img D Nraw v s he hr) h0 h1 ho hd
@@ -238,8 +216,7 @@ private theorem replacement_parameter_reads {m} {Γ : Context m}
   let o := slot (m := m) 2 1
   let E := (Formula.mem i (r f)).conj ((Formula.equal i (r j)).neg.conj (field (r w) (r Base) i o))
   have he : Derives (Context.add E (raisedContext 2 Γ)) E := .hyp (Or.inl rfl)
-  have hUpdate := of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ r)
-    (HornBinderRules.under_body 2 hReplace E)
+  move_facts (HornBinderRules.under_body 2 · E) with [hReplace => hUpdate : ForcingReflexiveImages.replacement_rename]
   exact .impE (.conjR (ForcingReflexiveImages.field_iff (r w) (r f) (r z) (r T) (r Base)
     (r j) (r p) (r S) i o hUpdate (.conjL he))) (.disjR (.conjR he))
 

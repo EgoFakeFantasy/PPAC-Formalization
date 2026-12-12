@@ -1,3 +1,4 @@
+import PPAC.Migration.ProofTransport
 import PPAC.Migration.ForcingExistentialTransfer
 import PPAC.Migration.ForcingCodeUnary
 import PPAC.Migration.ForcingConjunctionMono
@@ -26,9 +27,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 private abbrev test : Formula 1 := OriginalAxiomCodeTest.test false
 
-theorem close_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z b A B G W Y J Q : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hG : Derives Γ (formulaCode w G z b))
+family_theorem close_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z b A B G W Y J Q : Fin m) ⟪omegaZeroAndFormulaCode [hg => hG]⟫
     (abG : Derives Γ (SyntaxTopFormulaSyntax.abstracted w z b A B W G))
     (abY : Derives Γ (SyntaxTopFormulaSyntax.abstracted w z b A B Y J))
     (atQ : Derives Γ (singleCode 9 w J Q)) (pY : Derives Γ (implication test w z B W Y)) :
@@ -48,8 +48,7 @@ theorem close_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (implication test (s (r w)) (s (r z)) (s (r b)) (s (r G)) (a 0))) general (out.rename r) ?_
   intro l₁ Δ₁ s a hZ₂ move rendered
   let ρ := s ∘ r
-  have pass {F : Formula m} (p : Derives Γ F) : Derives Δ₁ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry p))
+  have pass : ProofTransport.Along Γ Δ₁ ρ := ProofTransport.compose r s @carry @move
   have same := SyntaxLogicalFields.single_unique hZ₂ 9 (ρ w) (ρ J) (a 0) (ρ Q)
     (of_eq (omega_rename _ ρ) (pass hw)) (.conjL rendered)
     (of_eq (singleCode_rename _ _ _ _ ρ) (pass atQ))
@@ -73,10 +72,7 @@ theorem from_openings_using {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence 
       Derives Δ (implication test (r w) (r z) (r B) W (r (s 8)))) : Derives Γ (implication test w z b G Q) := by
   let out := implication test w z b G Q
   have base := Derives.conjL hLeft
-  have hw := Derives.conjL base
-  have hz := Derives.conjL (.conjR base)
-  have one := Derives.conjL (.conjR (.conjR (.conjR base)))
-  have big := Derives.conjL (.conjR (.conjR (.conjR (.conjR base))))
+  read_conjunction base as ⟨hw, hz, _, one, big, _⟩
   have right := read_opened true w z a f alpha b A B t T S q y Q v s hRight
   refine eliminate_objects hZ 1 (fun r c => SyntaxWeakenFreeSyntax.weakened (r w) (r z) (r b) (r B) (r G) (c 0))
     (SyntaxWeakenFreeOutput.exists_output hZ w z b B G hw (.conjI hG big)) out ?_
@@ -93,10 +89,8 @@ theorem from_openings_using {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence 
       hw₁ hz₁ hG₁ abG (of_eq (SyntaxTopFormulaSyntax.abstracted_rename _ _ _ _ _ _ _ r) (carry right.abstracted))
       (of_eq (singleCode_rename _ _ _ _ r) (carry right.binderCode)) pY)
 
-theorem implication_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z b G X Y U V I J : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hG : Derives Γ (formulaCode w G z b)) (hX : Derives Γ (formulaCode w X z b))
-    (hY : Derives Γ (formulaCode w Y z b))
+family_theorem implication_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z b G X Y U V I J : Fin m) ⟪codedImplicationContext [hA => hX, A => X, hD => hY, D => Y]⟫
     (hU : Derives Γ (formulaCode w U z b)) (hV : Derives Γ (formulaCode w V z b))
     (hI : Derives Γ (formulaCode w I z b))
     (left : Derives Γ (binaryCode 2 w X U I)) (right : Derives Γ (binaryCode 2 w Y V J))
@@ -137,8 +131,7 @@ theorem implication_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence
     (implication test (s (r w)) (s (r z)) (s (r b)) (s (r G)) (v 0))) curried (out.rename r) ?_
   intro l₁ Δ₁ s v hZ₂ move check
   let ρ := s ∘ r
-  have pass {F : Formula m} (p : Derives Γ F) : Derives Δ₁ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry p))
+  have pass : ProofTransport.Along Γ Δ₁ ρ := ProofTransport.compose r s @carry @move
   have same := SyntaxLogicalFields.binary_unique hZ₂ 2 (ρ w) (ρ Y) (ρ V) (v 0) (ρ J)
     (of_eq (omega_rename _ ρ) (pass hw)) (.conjL check) (of_eq (binaryCode_rename _ _ _ _ _ ρ) (pass right))
   let part := implication test (ρ w).castSucc (ρ z).castSucc (ρ b).castSucc (ρ G).castSucc (Fin.last l₁)
@@ -149,10 +142,8 @@ theorem implication_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence
 
 /-- Apply the left refutation to the reverse transfer of the actual right
 child, then discharge that child in the exact right implication. -/
-theorem refutation_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z b G X Y Bot I J : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hG : Derives Γ (formulaCode w G z b)) (hX : Derives Γ (formulaCode w X z b))
-    (hY : Derives Γ (formulaCode w Y z b)) (hBot : Derives Γ (formulaCode w Bot z b))
+family_theorem refutation_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z b G X Y Bot I J : Fin m) ⟪codedImplicationContext [hA => hX, A => X, hD => hY, D => Y]⟫ (hBot : Derives Γ (formulaCode w Bot z b))
     (hI : Derives Γ (formulaCode w I z b))
     (left : Derives Γ (binaryCode 2 w X Bot I)) (right : Derives Γ (binaryCode 2 w Y Bot J))
     (hyp : Derives Γ (implication test w z b G I))
@@ -172,23 +163,24 @@ private theorem implication_fields {m : Nat} {Γ : Context m} (hZ : ZFContext.Ev
     Derives Γ ((formulaCode w X z b).conj (formulaCode w Y z b)) :=
   .conjR (.impE (.conjL (FormulaCodeKnownLogical.binary2_iff hZ w z b X Y Q hw code)) type)
 
+model_hypotheses guardedQuerySpecialization :=
+  (pP : Derives Γ (implication test w z b G P))
+  (child : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (H : Fin l), ZFContext.Evidence Δ →
+    (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+    Derives Δ (formulaCode (r w) H (r z) (r b)) →
+    Derives Δ (implication test (r w) (r z) (r b) H (r G)) →
+    Derives Δ (implication test (r w) (r z) (r b) H (r M)) →
+    Derives Δ (implication test (r w) (r z) (r b) H (r O)) →
+    Derives Δ (implication test (r w) (r z) (r b) H (r I)) →
+    Derives Δ (implication test (r w) (r z) (r b) H (r J)))
+
 /-- Discharge both shared guard implications after transporting the consequent under their joint assumptions. -/
-theorem guarded_consequent_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+family_theorem guarded_consequent_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z b G M O I J L R P Q : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hG : Derives Γ (formulaCode w G z b))
-    (hP : Derives Γ (formulaCode w P z b)) (hQ : Derives Γ (formulaCode w Q z b))
+    ⟪codedImplicationContext [hA => hP, A => P, hD => hQ, D => Q]⟫
     (memberLeft : Derives Γ (binaryCode 2 w M L P)) (memberRight : Derives Γ (binaryCode 2 w M R Q))
     (orderLeft : Derives Γ (binaryCode 2 w O I L)) (orderRight : Derives Γ (binaryCode 2 w O J R))
-    (pP : Derives Γ (implication test w z b G P))
-    (child : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (H : Fin l), ZFContext.Evidence Δ →
-      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
-      Derives Δ (formulaCode (r w) H (r z) (r b)) →
-      Derives Δ (implication test (r w) (r z) (r b) H (r G)) →
-      Derives Δ (implication test (r w) (r z) (r b) H (r M)) →
-      Derives Δ (implication test (r w) (r z) (r b) H (r O)) →
-      Derives Δ (implication test (r w) (r z) (r b) H (r I)) →
-      Derives Δ (implication test (r w) (r z) (r b) H (r J))) :
+    ⟪guardedQuerySpecialization⟫ :
     Derives Γ (implication test w z b G Q) := by
   have leftOuter := implication_fields hZ w z b M L P hw memberLeft hP
   have hM := Derives.conjL leftOuter
@@ -212,8 +204,7 @@ theorem guarded_consequent_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.E
     (of_eq (binaryCode_rename _ _ _ _ _ r) (move orderRight)) (mpM pM) ?_
   intro l₁ Ξ s D zf₁ raise cD hD pO mpO
   let ρ := s ∘ r
-  have carry {F : Formula m} (p : Derives Γ F) : Derives Ξ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (raise (move p))
+  have carry : ProofTransport.Along Γ Ξ ρ := ProofTransport.compose r s @move @raise
   have type₂ {K : Fin m} (h : Derives Γ (formulaCode w K z b)) :=
     of_eq (formulaCode_rename _ _ _ _ ρ) (carry h)
   move_facts carry with [hw => hw₂, hz => hz₂ : empty_rename]
@@ -228,23 +219,13 @@ theorem guarded_consequent_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.E
 
 /-- Transfer behind the same two opened guards, keeping their proof context
 available to the reverse child comparison. -/
-theorem guarded_refutation_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+family_theorem guarded_refutation_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z b G M O X Y Bot I J L R P Q : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hG : Derives Γ (formulaCode w G z b))
-    (hP : Derives Γ (formulaCode w P z b)) (hQ : Derives Γ (formulaCode w Q z b))
+    ⟪codedImplicationContext [hA => hP, A => P, hD => hQ, D => Q]⟫
     (memberLeft : Derives Γ (binaryCode 2 w M L P)) (memberRight : Derives Γ (binaryCode 2 w M R Q))
     (orderLeft : Derives Γ (binaryCode 2 w O I L)) (orderRight : Derives Γ (binaryCode 2 w O J R))
     (tailLeft : Derives Γ (binaryCode 2 w X Bot I)) (tailRight : Derives Γ (binaryCode 2 w Y Bot J))
-    (pP : Derives Γ (implication test w z b G P))
-    (child : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (H : Fin l), ZFContext.Evidence Δ →
-      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
-      Derives Δ (formulaCode (r w) H (r z) (r b)) →
-      Derives Δ (implication test (r w) (r z) (r b) H (r G)) →
-      Derives Δ (implication test (r w) (r z) (r b) H (r M)) →
-      Derives Δ (implication test (r w) (r z) (r b) H (r O)) →
-      Derives Δ (implication test (r w) (r z) (r b) H (r Y)) →
-      Derives Δ (implication test (r w) (r z) (r b) H (r X))) :
+    ⟪guardedQuerySpecialization [I => Y, J => X]⟫ :
     Derives Γ (implication test w z b G Q) := by
   have leftOuter := implication_fields hZ w z b M L P hw memberLeft hP
   have hM := Derives.conjL leftOuter
@@ -269,10 +250,8 @@ theorem guarded_refutation_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.E
     (of_eq (binaryCode_rename _ _ _ _ _ ρ) (carry tailRight)) pI ?_
   intro l₂ Ω e H zf₂ enter cH hH pY
   let σ := e ∘ ρ
-  have pass {F : Formula m} (p : Derives Γ F) : Derives Ω (F.rename σ) :=
-    of_eq (rename_comp F ρ e) (enter (carry p))
-  have hw₃ := of_eq (omega_rename _ σ) (pass hw)
-  have hz₃ := of_eq (empty_rename _ σ) (pass hz)
+  have pass : ProofTransport.Along Γ Ω σ := ProofTransport.compose ρ e @carry @enter
+  move_facts pass with [hw => hw₃ : omega_rename, hz => hz₃ : empty_rename]
   have type₃ {K : Fin m} (h : Derives Γ (formulaCode w K z b)) :=
     of_eq (formulaCode_rename _ _ _ _ σ) (pass h)
   have dType := of_eq (formulaCode_rename _ _ _ _ e) (enter hD)
@@ -287,8 +266,7 @@ theorem guarded_refutation_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.E
 private structure NegativeBody {k m : Nat} (Γ : Context m) (R : Formula (k+2))
     (w z a f alpha B t D S j N n Q : Fin m) where
   cv : Fin 5 → Fin m
-  sv : Fin 4 → Fin m
-  gv : Fin 4 → Fin m
+  (sv gv : Fin 4 → Fin m)
   tv : Fin 2 → Fin m
   compiler : Derives Γ (ForcingNegCode.data R w a alpha f j N n cv)
   shell : Derives Γ (ForcingNegCode.shellData w a alpha f (cv 3) (cv 4) (cv 2) n sv)
@@ -331,19 +309,15 @@ private theorem with_negative_body {k m : Nat} {Γ : Context m} (hZ : ZFContext.
   intro l₁ Ξ s sv zf₁ raise shell
   let ρ := s ∘ r
   let c := s ∘ cv
-  have atCompiler := Derives.conjL (.conjR shell)
-  have literal := Derives.conjL (.conjR (.conjR shell))
-  have toGuard := Derives.conjR (.conjR (.conjR shell))
-  have pass {F : Formula m} (p : Derives Γ F) : Derives Ξ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (raise (move p))
+  read_conjunction shell as ⟨_, atCompiler, literal, toGuard⟩
+  have pass : ProofTransport.Along Γ Ξ ρ := ProofTransport.compose r s @move @raise
   apply of_eq (rename_comp out r s).symm
   refine eliminate_objects zf₁ 4 (fun e gv => ForcingRawModalBody.guardData R (e (ρ w))
     (e (ρ (u 7))) (e (ρ (v 9))) (e (ρ alpha)) (e (ρ f)) (e (ρ z)) (e (ρ B)) (e (ρ t))
     (e (c 1)) (e (c 3)) (e (c 4)) (e (sv 1)) (e (sv 2)) (e (ρ (u 8))) gv) toGuard (out.rename ρ) ?_
   intro l₂ Ω e gv zf₂ enter guards
   let σ := e ∘ ρ
-  have keep {F : Formula m} (p : Derives Γ F) : Derives Ω (F.rename σ) :=
-    of_eq (rename_comp F ρ e) (enter (pass p))
+  have keep : ProofTransport.Along Γ Ω σ := ProofTransport.compose ρ e @pass @enter
   have tailCode := of_eq (binaryCode_rename 2 (ρ w) (c 2) (sv 0) (sv 1) e)
     (enter (.conjL (.conjL (.conjR literal))))
   have tailQuery : Derives Ω (substituted (σ w) (σ (u 7)) (σ (v 9)) (σ alpha) (σ f)
@@ -503,10 +477,7 @@ private theorem from_paired_negative_openings {k m : Nat} {Γ : Context m} (hZ :
     (child : NegativeChildTransfer Γ R w z a alpha f b G t j T S N N') :
     Derives Γ (implication test w z b G Q) := by
   have base := Derives.conjL hLeft
-  have hw := Derives.conjL base
-  have hz := Derives.conjL (.conjR base)
-  have big := Derives.conjL (.conjR (.conjR (.conjR (.conjR base))))
-  have term := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR base))))))
+  read_conjunction base as ⟨hw, hz, _, _, big, _, term, _⟩
   have images := Derives.conjL (.conjR hLeft)
   have lists := SyntaxMixedImageCodePairs.term_lists w (v 6) (v 7) a f z B (v 8) (v 9)
     (.conjR (.conjR (.conjR (.conjR images))))
@@ -525,8 +496,7 @@ private theorem from_paired_negative_openings {k m : Nat} {Γ : Context m} (hZ :
     (of_eq (ForcingNegCode.compiled_rename _ _ _ _ _ _ _ _ r) (carry left)) out ?_
   intro l₁ Ξ e zf₁ move first
   let ρ := e ∘ r
-  have pass {F : Formula m} (p : Derives Γ F) : Derives Ξ (F.rename ρ) :=
-    of_eq (rename_comp F r e) (move (carry p))
+  have pass : ProofTransport.Along Γ Ξ ρ := ProofTransport.compose r e @carry @move
   refine with_negative_body zf₁ R (ρ w) (ρ z) (ρ a) (ρ f) (ρ alpha) (ρ b) (ρ A) (ρ B) (ρ t) (ρ T)
     (ρ S) (ρ j) (ρ N') (ρ q) (ρ y) (ρ Q) (ρ ∘ v) (ρ ∘ s)
     (of_eq (quantifiedData_rename true _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ρ) (pass hRight))
@@ -534,8 +504,7 @@ private theorem from_paired_negative_openings {k m : Nat} {Γ : Context m} (hZ :
   intro l₂ Ω d zf₂ enter second
   let σ := d ∘ ρ
   let K := d (e W)
-  have keep {F : Formula m} (p : Derives Γ F) : Derives Ω (F.rename σ) :=
-    of_eq (rename_comp F ρ d) (enter (pass p))
+  have keep : ProofTransport.Along Γ Ω σ := ProofTransport.compose ρ d @pass @enter
   have retain {F : Formula l} (p : Derives Δ F) : Derives Ω (F.rename (d ∘ e)) :=
     of_eq (rename_comp F e d) (enter (move p))
   have wk := of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ (d ∘ e)) (retain weak)
@@ -550,11 +519,9 @@ private theorem from_paired_negative_openings {k m : Nat} {Γ : Context m} (hZ :
     (of_eq (implication_rename _ _ _ _ _ _ (d ∘ e)) (retain pX)) ?_
   intro l₃ Θ i H zf₃ bind hH pW pM pO pY
   let τ := i ∘ σ
-  have pass₃ {F : Formula m} (p : Derives Γ F) : Derives Θ (F.rename τ) :=
-    of_eq (rename_comp F σ i) (bind (keep p))
-  have hw₃ := of_eq (omega_rename _ τ) (pass₃ hw)
-  have term₃ := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ τ) (pass₃ term)
-  have lists₃ := of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ τ) (pass₃ lists)
+  have pass₃ : ProofTransport.Along Γ Θ τ := ProofTransport.compose σ i @keep @bind
+  move_facts pass₃ with [hw => hw₃ : omega_rename, term => term₃ : SyntaxTermSyntax.term_rename,
+    lists => lists₃ : SyntaxMixedImageCodeSyntax.termLists_rename]
   let answer := implication test (τ w) (τ z) (τ B) H (i (first.tv 0))
   have update := ForcingReflexiveImages.exists_replacement zf₃ (τ w) (τ f) (τ z) (τ B)
     (τ (v 9)) (τ j) (τ t) hw₃ (.conjR lists₃) term₃
@@ -564,11 +531,9 @@ private theorem from_paired_negative_openings {k m : Nat} {Γ : Context m} (hZ :
   intro l₄ Λ e u' zf₄ weaken updated
   let δ := e ∘ τ
   let E := u' 0
-  have pass₄ {F : Formula m} (p : Derives Γ F) : Derives Λ (F.rename δ) :=
-    of_eq (rename_comp F τ e) (weaken (pass₃ p))
-  have hw₄ := of_eq (omega_rename _ δ) (pass₄ hw)
-  have hz₄ := of_eq (empty_rename _ δ) (pass₄ hz)
-  have term₄ := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ δ) (pass₄ term)
+  have pass₄ : ProofTransport.Along Γ Λ δ := ProofTransport.compose τ e @pass₃ @weaken
+  move_facts pass₄ with [hw => hw₄ : omega_rename, hz => hz₄ : empty_rename,
+    term => term₄ : SyntaxTermSyntax.term_rename]
   have cons := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ δ) (pass₄ openedLeft.prefixed)
   have selectedLists : Derives Λ (SyntaxMixedImageCodeSyntax.termLists
       (δ w) (δ a) (δ f) (δ z) (δ B) (δ (v 8)) E) :=
@@ -623,8 +588,7 @@ theorem from_negative_queries_at_fresh_term {k m : Nat} {Γ : Context m} (hZ : Z
     (formulaCode (s (r w)) (u 0) (s (r alpha)) (s (r f)))) sndBody (out.rename r) ?_
   intro l₁ Δ₁ s u hZ₂ move second
   let ρ := s ∘ r
-  have pass {F : Formula m} (p : Derives Γ F) : Derives Δ₁ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry p))
+  have pass : ProofTransport.Along Γ Δ₁ ρ := ProofTransport.compose r s @carry @move
   have x := of_eq (singleCode_rename _ _ _ _ s) (move (.conjL first))
   have y := Derives.conjL second
   have input (U V body : Fin l₁) (ctor : Derives Δ₁ (singleCode 9 (ρ w) body U))
@@ -644,8 +608,7 @@ theorem from_negative_queries_at_fresh_term {k m : Nat} {Γ : Context m} (hZ : Z
     (implication test (ρ w) (ρ z) (ρ b) (ρ G) (ρ Q')) ?_
   intro m₂ Ω d v' u' s' zf₁ enter openedLeft openedRight
   let σ := d ∘ ρ
-  have keep {F : Formula m} (p : Derives Γ F) : Derives Ω (F.rename σ) :=
-    of_eq (rename_comp F ρ d) (enter (pass p))
+  have keep : ProofTransport.Along Γ Ω σ := ProofTransport.compose ρ d @pass @enter
   refine of_eq (implication_rename _ _ _ _ _ _ d).symm ?_
   refine from_paired_negative_openings zf₁ R (σ w) (σ z) (σ a) (σ f) (σ alpha) (σ b)
     (σ A) (σ B) (σ t) (σ T) (σ S) (σ j) (σ N) (σ N') (σ P) (σ P') (d (s (v 0))) (d (u 0))

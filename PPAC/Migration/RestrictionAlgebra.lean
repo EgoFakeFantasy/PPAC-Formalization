@@ -4,9 +4,8 @@ import PPAC.Migration.RestrictionFunction
 namespace PPAC.Migration.RestrictionAlgebra
 open Source SourceAlgebra SourceLogic PairSyntax GraphSyntax GraphLogic RestrictionSyntax OrderedPairElimination
 
-theorem identity {m} {Γ : Context m} (g f d : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (functionOn f d)) (hr : Derives Γ (restrict g f d)) : Derives Γ (.equal g f) := by
+model_theorem identity {m} {Γ : Context m} (g f d : Fin m)
+    ⟪extensionalFunctionGraph⟫ (hr : Derives Γ (restrict g f d)) : Derives Γ (.equal g f) := by
   apply Derives.impE (extensionality_instance g f he)
   apply Derives.allI
   have hf' : Derives (Context.image Formula.raise Γ) (functionOn f.castSucc d.castSucc) := by
@@ -35,8 +34,7 @@ theorem entry_subset_domain {m} {Γ : Context m} (c b p : Fin m)
 theorem compose {m} {Γ : Context m} (h g f b c : Fin m)
     (hs : Derives Γ (subset c b)) (hg : Derives Γ (restrict g f b)) (hh : Derives Γ (restrict h g c)) :
     Derives Γ (restrict h f c) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [hs ⇒ hs' normalize [Formula.raise, subset_rename],
     hg ⇒ hg' normalize [Formula.raise, restrict_rename], hh ⇒ hh' normalize [Formula.raise, restrict_rename]]
   have hgm := restrict_at g.castSucc f.castSucc b.castSucc (Fin.last m) hg'

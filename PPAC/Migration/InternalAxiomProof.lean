@@ -16,28 +16,21 @@ open SyntaxRenameQuerySyntax (of_eq)
 def axiomQuery {m} (target : Bool) (w c f : Fin m) : Formula m :=
   OriginalAxiomExprQuery.rowQuery (OriginalAxiomCodeTest.test target) 2 0 w (SetLanguage.args2 c f)
 
-def provable {m} (target : Bool) (w f : Fin m) : Formula m := .ex
+source_relation provable {m n} (target : Bool) (w f : Fin m) via r := .ex
   ((Formula.mem (Fin.last m) w.castSucc).conj
     (ProofTreeEntrySyntax.root (OriginalAxiomCodeTest.test target) w.castSucc (Fin.last m) f.castSucc))
+  naturality_by simp only [provable, Formula.rename, ProofTreeEntryFacts.root_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-private theorem query_rename {m n} (target : Bool) (w c f : Fin m) (r : Fin m → Fin n) :
-    (axiomQuery target w c f).rename r = axiomQuery target (r w) (r c) (r f) := by
+derive_rename private axiomQuery {m n} (target : Bool) (w c f : Fin m) (r : Fin m → Fin n) as_law query_rename by
   simp only [axiomQuery, OriginalAxiomExprQuery.rowQuery_rename, ProofTreeEntryFacts.args2_map]
-
-derive_rename provable {m n} (target : Bool) (w f : Fin m) (r : Fin m → Fin n) by
-  simp only [provable, Formula.rename, ProofTreeEntryFacts.root_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 private theorem query_inputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (target : Bool) (w c f : Fin m) (hw : Derives Γ (omega w))
     (h : Derives Γ (axiomQuery target w c f)) :
     Derives Γ ((Formula.mem c w).conj (.mem f w)) := by
-  let B := (SyntaxNodeSyntax.constructor 2 0 w.castSucc
+  obtain_object hB : B := (SyntaxNodeSyntax.constructor 2 0 w.castSucc
     (SetLanguage.args2 c.castSucc f.castSucc) (Fin.last m)).conj
-    (AxiomTestSyntax.holds (OriginalAxiomCodeTest.test target) (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) h
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+    (AxiomTestSyntax.holds (OriginalAxiomCodeTest.test target) (Fin.last m)) from h in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hr := ProofTreeConstructorFacts.range (ZFContext.under hZ B) 2 0
     w.castSucc (Fin.last m) (SetLanguage.args2 c.castSucc f.castSucc) hw1 (.conjL hB)
@@ -89,12 +82,8 @@ theorem from_query {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hq : Derives Γ (axiomQuery target w c f)) : Derives Γ (provable target w f) := by
   have hi := query_inputs hZ target w c f hw hq
   have ht := OriginalAxiomTyping.query_typed hZ target w c f hw hq
-  let B := (empty (Fin.last m)).conj
-    (FormulaCodeSyntax.formulaCode w.castSucc f.castSucc (Fin.last m) (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) ht
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B := (empty (Fin.last m)).conj
+    (FormulaCodeSyntax.formulaCode w.castSucc f.castSucc (Fin.last m) (Fin.last m)) from ht in Δ : Γ
   move_facts (under · B) with [hw => hw1, hq => hq1 : query_rename]
   have hi1 : Derives Δ ((Formula.mem c.castSucc w.castSucc).conj (.mem f.castSucc w.castSucc)) := under hi B
   let env := SetLanguage.args3 (Fin.last m) f.castSucc c.castSucc
@@ -102,12 +91,9 @@ theorem from_query {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (SyntaxForestSyntax.intro_inputs 3 w.castSucc env (fun i =>
       Fin.cases (SyntaxNumerals.range hZ1 0 w.castSucc (Fin.last m) hw1 (.conjL hB))
         (Fin.cases (.conjR hi1) (Fin.cases (.conjL hi1) (fun t => Fin.elim0 t))) i))
-  let C := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+  obtain_object hC : C := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
     (SyntaxNodeSyntax.constructor 3 1 w.castSucc.castSucc
-      (SetLanguage.args3 (Fin.last m).castSucc f.castSucc.castSucc c.castSucc.castSucc) (Fin.last (m+1)))
-  let Ξ := Context.add C (Context.image Formula.raise Δ)
-  apply Derives.exE (p := C) he
-  have hC : Derives Ξ C := .hyp (Or.inl rfl)
+      (SetLanguage.args3 (Fin.last m).castSucc f.castSucc.castSucc c.castSucc.castSucc) (Fin.last (m+1))) from he in Ξ : Δ
   move_facts (under · C) with [hw1 => hw2, hq1 => hq2 : query_rename]
   have hz2 := of_eq (empty_rename (Fin.last m) Fin.castSucc) (under (.conjL hB) C)
   have ht2 := of_eq (FormulaCodeSyntax.formulaCode_rename w.castSucc f.castSucc
@@ -129,14 +115,10 @@ private theorem from_table {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hc : Derives Γ (.mem c w)) (hf : Derives Γ (.mem f w))
     (ht : Derives Γ (OriginalAxiomCodeTest.table target w c f)) :
     Derives Γ (provable target w f) := by
-  let B := (Formula.mem (slot 1 0) (old 1 w)).conj
-    (SyntaxNodeSyntax.constructor 2 0 (old 1 w) (SetLanguage.args2 (old 1 c) (old 1 f)) (slot 1 0))
-  let Δ := Context.add B (raisedContext 1 Γ)
-  apply HornBinderRules.eliminate_many 1 B _
-    (SyntaxConstructors.exists_constructor hZ 2 0 w (SetLanguage.args2 c f) hw
+  obtain_objects 1, hB : B := (Formula.mem (slot 1 0) (old 1 w)).conj
+    (SyntaxNodeSyntax.constructor 2 0 (old 1 w) (SetLanguage.args2 (old 1 c) (old 1 f)) (slot 1 0)) from (SyntaxConstructors.exists_constructor hZ 2 0 w (SetLanguage.args2 c f) hw
       (SyntaxForestSyntax.intro_inputs 2 w (SetLanguage.args2 c f) (fun i =>
-        Fin.cases hc (fun j => Fin.cases hf (fun u => Fin.elim0 u) j) i)))
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+        Fin.cases hc (fun j => Fin.cases hf (fun u => Fin.elim0 u) j) i))) in Δ : Γ
   move_facts (HornBinderRules.under_body 1 · B) with [hw => hw1, ht => ht1 : OriginalAxiomCodeTest.table_rename]
   have hZ1 := HornBinderRules.zf_body 1 hZ B
   have row := OriginalAxiomCodeTest.intro_row target (old 1 w) (slot 1 0) (old 1 c) (old 1 f) (.conjR hB) ht1
@@ -156,13 +138,9 @@ theorem from_fixed_quotation {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w f : Fin m) (hw : Derives Γ (omega w))
     (hq : Derives Γ (PureQuotationSyntax.formula (NativeAxiomCertificateData.fixedFormula kind) w f)) :
     Derives Γ (provable target w f) := by
-  let C := (Formula.mem (slot 1 0) (old 1 w)).conj
-    (SyntaxNodeSyntax.constructor 0 (NativeAxiomCertificateData.fixedTag kind) (old 1 w) Fin.elim0 (slot 1 0))
-  let Δ := Context.add C (raisedContext 1 Γ)
-  apply HornBinderRules.eliminate_many 1 C _
-    (SyntaxConstructors.exists_constructor hZ 0 (NativeAxiomCertificateData.fixedTag kind) w Fin.elim0 hw
-      (SyntaxForestSyntax.intro_inputs 0 w Fin.elim0 (fun i => Fin.elim0 i)))
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
+  obtain_objects 1, hC : C := (Formula.mem (slot 1 0) (old 1 w)).conj
+    (SyntaxNodeSyntax.constructor 0 (NativeAxiomCertificateData.fixedTag kind) (old 1 w) Fin.elim0 (slot 1 0)) from (SyntaxConstructors.exists_constructor hZ 0 (NativeAxiomCertificateData.fixedTag kind) w Fin.elim0 hw
+      (SyntaxForestSyntax.intro_inputs 0 w Fin.elim0 (fun i => Fin.elim0 i))) in Δ : Γ
   move_facts (HornBinderRules.under_body 1 · C) with [hw => hw1, hq => hq1 : PureQuotationSyntax.formula_rename]
   have hZ1 := HornBinderRules.zf_body 1 hZ C
   have hf := OriginalTreeQuotationProperties.tree_range hZ1 _ (old 1 w) (old 1 f) hw1 hq1
@@ -179,29 +157,18 @@ theorem from_schema_result {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       (SchemaIndexSyntax.sourceScope (SchemaAxiomCompilation.firstSite collection) scopes) z))
     (hr : Derives Γ (SchemaAxiomCompilation.schemaResult collection w count z body f scopes)) :
     Derives Γ (provable false w f) := by
-  let L := (Formula.mem (slot 1 0) (old 1 w)).conj (SyntaxNodeSyntax.scalar (old 1 w) (old 1 count) (slot 1 0))
-  let Δ := Context.add L (raisedContext 1 Γ)
-  have hex : Derives Γ (existsMany 1 L) :=
-    SyntaxNodes.exists_node hZ 0 w count Fin.elim0 hw hn
-      (SyntaxForestSyntax.intro_inputs 0 w Fin.elim0 (fun i => Fin.elim0 i))
-  apply HornBinderRules.eliminate_many 1 L _ hex
-  have hL : Derives Δ L := .hyp (Or.inl rfl)
-  have hZ1 := HornBinderRules.zf_body 1 hZ L
+  with_zf hZ as hZ1 : obtain_objects 1, hL : L := (Formula.mem (slot 1 0) (old 1 w)).conj (SyntaxNodeSyntax.scalar (old 1 w) (old 1 count) (slot 1 0)) from (show Derives Γ (existsMany 1 L) from SyntaxNodes.exists_node hZ 0 w count Fin.elim0 hw hn
+      (SyntaxForestSyntax.intro_inputs 0 w Fin.elim0 (fun i => Fin.elim0 i))) in Δ : Γ
   have hw1 := of_eq (omega_rename w (old 1)) (HornBinderRules.under_body 1 hw L)
   have hb1 : Derives Δ (.mem (old 1 body) (old 1 w)) := HornBinderRules.under_body 1 hb L
   let tag := OriginalAxiomCodeTest.schemaTag collection
   let xs := SetLanguage.args2 (slot 1 0 : Fin (m+1)) (old 1 body)
-  let C := (Formula.mem (slot 1 0) (old 1 (old 1 w))).conj
+  with_zf hZ1 as hZ2 : obtain_objects 1, hC : C := (Formula.mem (slot 1 0) (old 1 (old 1 w))).conj
     (SyntaxNodeSyntax.constructor 2 tag (old 1 (old 1 w))
-      (SetLanguage.args2 (old 1 (xs 0)) (old 1 (xs 1))) (slot 1 0))
-  let Ξ := Context.add C (raisedContext 1 Δ)
-  have hexC : Derives Δ (existsMany 1 C) := by
+      (SetLanguage.args2 (old 1 (xs 0)) (old 1 (xs 1))) (slot 1 0)) from (show Derives Δ (existsMany 1 C) from by
     exact SyntaxConstructors.exists_constructor hZ1 2 tag (old 1 w) xs hw1
       (SyntaxForestSyntax.intro_inputs 2 (old 1 w) xs (fun i =>
-        Fin.cases (.conjL hL) (fun j => Fin.cases hb1 (fun u => Fin.elim0 u) j) i))
-  apply HornBinderRules.eliminate_many 1 C _ hexC
-  have hC : Derives Ξ C := .hyp (Or.inl rfl)
-  have hZ2 := HornBinderRules.zf_body 1 hZ1 C
+        Fin.cases (.conjL hL) (fun j => Fin.cases hb1 (fun u => Fin.elim0 u) j) i))) in Ξ : Δ
   let ρ := fun i : Fin m => old 1 (old 1 i)
   let sc := fun i => ρ (scopes i)
   let leaf := old 1 (slot 1 0 : Fin (m+1))
@@ -245,14 +212,8 @@ private theorem schema_source_valid {m depth} {Γ : Context m} (hZ : ZFContext.E
     (hz : Derives Γ (empty z))
     (hr : Derives Γ (OriginalTreeQuotationSyntax.tree (ProjectEncode.formula input) w raw)) :
     Derives Γ (ProjectSourceCodeSyntax.sourceCode w raw b z) := by
-  let Q := (Formula.mem (slot 1 0) (old 1 w)).conj
-    (PureQuotationSyntax.formula (fo_formula input hc) (old 1 w) (slot 1 0))
-  let Δ := Context.add Q (raisedContext 1 Γ)
-  have hex : Derives Γ (existsMany 1 Q) :=
-    OriginalTreeQuotationExistence.tree_exists hZ (PureSyntaxQuotation.formulaTree (fo_formula input hc)) w hw
-  apply HornBinderRules.eliminate_many 1 Q _ hex
-  have hQ : Derives Δ Q := .hyp (Or.inl rfl)
-  have hZ1 := HornBinderRules.zf_body 1 hZ Q
+  with_zf hZ as hZ1 : obtain_objects 1, hQ : Q := (Formula.mem (slot 1 0) (old 1 w)).conj
+    (PureQuotationSyntax.formula (fo_formula input hc) (old 1 w) (slot 1 0)) from (show Derives Γ (existsMany 1 Q) from OriginalTreeQuotationExistence.tree_exists hZ (PureSyntaxQuotation.formulaTree (fo_formula input hc)) w hw) in Δ : Γ
   move_facts (HornBinderRules.under_body 1 · Q) with [hw => hw1, hb => hb1 : SyntaxNumeralSyntax.numeral_rename,
     hz => hz1 : empty_rename, hr => hr1 : OriginalTreeQuotationSyntax.tree_rename]
   have hcomp := ProjectCompilerQuotation.construct hZ1 input hc
@@ -275,19 +236,9 @@ private theorem from_schema_quotation {m n} {Γ : Context m} (hZ : ZFContext.Evi
     (w f : Fin m) (hw : Derives Γ (omega w)) (hq : Derives Γ (PureQuotationSyntax.formula φ w f)) :
     Derives Γ (provable false w f) := by
   let site := SchemaAxiomCompilation.firstSite collection
-  let N := (Formula.mem (slot 1 0) (old 1 w)).conj (SyntaxNumeralSyntax.numeral n (slot 1 0))
-  let Γ1 := Context.add N (raisedContext 1 Γ)
-  have hexN : Derives Γ (existsMany 1 N) := SyntaxNumerals.exists_numeral hZ n w hw
-  apply HornBinderRules.eliminate_many 1 N _ hexN
-  have hN : Derives Γ1 N := .hyp (Or.inl rfl)
-  have hZ1 := HornBinderRules.zf_body 1 hZ N
+  with_zf hZ as hZ1 : obtain_objects 1, hN : N := (Formula.mem (slot 1 0) (old 1 w)).conj (SyntaxNumeralSyntax.numeral n (slot 1 0)) from (show Derives Γ (existsMany 1 N) from SyntaxNumerals.exists_numeral hZ n w hw) in Γ1 : Γ
   have hw1 := of_eq (omega_rename w (old 1)) (HornBinderRules.under_body 1 hw N)
-  let S := SchemaIndexSyntax.stateBody site (old 1 w) (slot 1 0)
-  let Γ2 := Context.add S (raisedContext 5 Γ1)
-  have hexS : Derives Γ1 (existsMany 5 S) := SchemaIndexScopes.exists_state hZ1 site _ _ hw1 (.conjL hN)
-  apply HornBinderRules.eliminate_many 5 S _ hexS
-  have hS : Derives Γ2 S := .hyp (Or.inl rfl)
-  have hZ2 := HornBinderRules.zf_body 5 hZ1 S
+  with_zf hZ1 as hZ2 : obtain_objects 5, hS : S := SchemaIndexSyntax.stateBody site (old 1 w) (slot 1 0) from (show Derives Γ1 (existsMany 5 S) from SchemaIndexScopes.exists_state hZ1 site _ _ hw1 (.conjL hN)) in Γ2 : Γ1
   let w2 := old 5 (old 1 w)
   let n2 := old 5 (slot 1 0 : Fin (m+1))
   let sc2 : Fin 4 → Fin (m+1+5) := fun i => slot 5 i.castSucc
@@ -296,20 +247,10 @@ private theorem from_schema_quotation {m n} {Γ : Context m} (hZ : ZFContext.Evi
     (HornBinderRules.under_body 5 (.conjR hN) S)
   have hs2 : Derives Γ2 (SchemaIndexSyntax.chain n2 sc2) := .conjL hS
   let inputTree := ProjectEncode.formula input
-  let R := (Formula.mem (slot 1 0) (old 1 w2)).conj
-    (OriginalTreeQuotationSyntax.tree inputTree (old 1 w2) (slot 1 0))
-  let Γ3 := Context.add R (raisedContext 1 Γ2)
-  have hexR : Derives Γ2 (existsMany 1 R) := OriginalTreeQuotationExistence.tree_exists hZ2 inputTree w2 hw2
-  apply HornBinderRules.eliminate_many 1 R _ hexR
-  have hR : Derives Γ3 R := .hyp (Or.inl rfl)
-  have hZ3 := HornBinderRules.zf_body 1 hZ2 R
+  with_zf hZ2 as hZ3 : obtain_objects 1, hR : R := (Formula.mem (slot 1 0) (old 1 w2)).conj
+    (OriginalTreeQuotationSyntax.tree inputTree (old 1 w2) (slot 1 0)) from (show Derives Γ2 (existsMany 1 R) from OriginalTreeQuotationExistence.tree_exists hZ2 inputTree w2 hw2) in Γ3 : Γ2
   have hw3 := of_eq (omega_rename w2 (old 1)) (HornBinderRules.under_body 1 hw2 R)
-  let O := (Formula.mem (slot 1 0) (old 1 (old 1 w2))).conj (empty (slot 1 0))
-  let Ξ := Context.add O (raisedContext 1 Γ3)
-  have hexO : Derives Γ3 (existsMany 1 O) := SyntaxNumerals.exists_numeral hZ3 0 _ hw3
-  apply HornBinderRules.eliminate_many 1 O _ hexO
-  have hO : Derives Ξ O := .hyp (Or.inl rfl)
-  have hZ4 := HornBinderRules.zf_body 1 hZ3 O
+  with_zf hZ3 as hZ4 : obtain_objects 1, hO : O := (Formula.mem (slot 1 0) (old 1 (old 1 w2))).conj (empty (slot 1 0)) from (show Derives Γ3 (existsMany 1 O) from SyntaxNumerals.exists_numeral hZ3 0 _ hw3) in Ξ : Γ3
   let ρ := fun i : Fin m => old 1 (old 1 (old 5 (old 1 i)))
   let count := old 1 (old 1 n2)
   let raw := old 1 (slot 1 0 : Fin (m+1+5+1))

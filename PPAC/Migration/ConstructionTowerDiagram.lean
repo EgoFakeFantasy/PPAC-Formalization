@@ -2,7 +2,6 @@
 weighted diagram and Under-base input laws from pointwise record validity.
 Actual tables are constructed by the accepted native graph producers.
 No colimit/ordinal recursion/choice backend is duplicated. -/
-import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerValidity
 
 namespace PPAC.Migration.ConstructionTowerDiagram
@@ -44,9 +43,8 @@ theorem data_of_valid (hM : FirstOrder.Theory.Models M nativeZF)
     Data hM w Q R top D mul e mark H C J E Domains F Muls Units Marks Heights Costs Origins := by
   have hRows := ConstructionTowerValidity.incoming_rows hM hV
   have hIndex := ConstructionTowerTransitions.order_index_laws hM hJ hE
+  have charts := hCharts
   obtain ⟨cD,cm,ce,ca,cH,cC,cK,cB,cTime⟩ := hCharts
-  have charts : Charts J S Domains Muls Units Marks Heights Costs Incoming Origins Times :=
-    ⟨cD,cm,ce,ca,cH,cC,cK,cB,cTime⟩
   have get (i : M.Carrier .set) (hi : (Project.FirstOrderSemantics.reduct M).mem i J) :=
     ConstructionTowerValidity.stage_at hM hV charts hi
   have maps {i j Di mi ei ai Hi Ci Ki fi Dj mj ej aj Hj Cj Kj fj t : M.Carrier .set}
@@ -82,31 +80,31 @@ theorem data_of_valid (hM : FirstOrder.Theory.Models M nativeZF)
       ∃ f, Product F i j f := by
     obtain ⟨f,hf⟩ := ConstructionTowerTransitions.leg_total (zero := zero) (i := i) hV.1 hRows hj
     exact ⟨f,(hF.2.2 i j f).mpr ⟨hi,hj,hf⟩⟩
-  have hFamily : Family J Domains Muls Units := by
-    refine ⟨cD.1,cm.1,ce.1,?_⟩
-    intro i N m u hN hm hu
+  have algebra {i N m u : M.Carrier .set} (hN : PureKuratowski.PairMember M i N Domains)
+      (hm : PureKuratowski.PairMember M i m Muls) (hu : PureKuratowski.PairMember M i u Units) :
+      ForcingDiagramPoset.LeftCancelMonoid N m u ∧ ForcingDiagramPoset.Conical N m u ∧
+      ConstructionProbeSharedIntersections.ConditionalJoins N m := by
     have hi := ForcingConditionGraphs.function_input cD.1 hN
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    have eqDi := function_unique cD.1 d_i hN
-    subst Di
-    have eqmi := function_unique cm.1 m_i hm
-    subst mi
-    have eqei := function_unique ce.1 u_i hu
-    subst ei
-    exact o_i.1
-  have hCons : ConservativeTransitions J E Domains F Muls := by
-    intro i j N L m n t hi hj hij hN hL hm hn ht
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    obtain ⟨Dj,mj,ej,aj,Hj,Cj,Kj,fj,r_j,d_j,m_j,u_j,a_j,h_j,c_j,k_j,f_j,o_j,b_j,p_j,self_j⟩ := get j hj
-    have eqDi := function_unique cD.1 d_i hN
-    subst Di
-    have eqmi := function_unique cm.1 m_i hm
-    subst mi
-    have eqDj := function_unique cD.1 d_j hL
-    subst Dj
-    have eqmj := function_unique cm.1 m_j hn
-    subst mj
-    exact (maps hi hj hij r_i r_j ht).1.1
+    obtain ⟨_,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (domain := .observed cD.1 hN)
+      (prod := .observed cm.1 hm) (unit := .observed ce.1 hu)
+    obtain ⟨o_i,_,_,_⟩ := hV.2.1 i hi _ _ _ _ _ _ _ _ r_i
+    exact ⟨o_i.1,o_i.2.1,o_i.2.2.1⟩
+  have hFamily : Family J Domains Muls Units :=
+    ⟨cD.1,cm.1,ce.1,fun _ _ _ _ hN hm hu => (algebra hN hm hu).1⟩
+  have transitions {i j N L m n t : M.Carrier .set}
+      (hi : (Project.FirstOrderSemantics.reduct M).mem i J) (hj : (Project.FirstOrderSemantics.reduct M).mem j J)
+      (hij : PureKuratowski.PairMember M i j E) (hN : PureKuratowski.PairMember M i N Domains)
+      (hL : PureKuratowski.PairMember M j L Domains) (hm : PureKuratowski.PairMember M i m Muls)
+      (hn : PureKuratowski.PairMember M j n Muls) (ht : Product F i j t) :
+      ConstructionProbeConservative.Conservative N L m n t ∧ Profiles w N L m n t := by
+    obtain ⟨_,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (domain := .observed cD.1 hN)
+      (prod := .observed cm.1 hm)
+    obtain ⟨_,r_j⟩ := ConstructionTowerValidity.read_row hM hV charts hj (domain := .observed cD.1 hL)
+      (prod := .observed cm.1 hn)
+    have h := maps hi hj hij r_i r_j ht
+    exact ⟨h.1.1,h.2⟩
+  have hCons : ConservativeTransitions J E Domains F Muls :=
+    fun _ _ _ _ _ _ _ hi hj hij hN hL hm hn ht => (transitions hi hj hij hN hL hm hn ht).1
   have hTransitions : TransitionLaws J E Domains F := by
     refine ⟨?_,?_,?_,?_⟩
     · intro i j x hx hj hij
@@ -188,31 +186,23 @@ theorem data_of_valid (hM : FirstOrder.Theory.Models M nativeZF)
   have hWH : WeightFamily J Domains R Heights := by
     refine ⟨cH.1,?_⟩
     intro i N W hi hN hW
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    have eqDi := function_unique cD.1 d_i hN
-    subst Di
-    have eqHi := function_unique cH.1 h_i hW
-    subst Hi
+    obtain ⟨_,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (domain := .observed cD.1 hN)
+      (height := .observed cH.1 hW)
+    obtain ⟨o_i,_,_,_⟩ := hV.2.1 i hi _ _ _ _ _ _ _ _ r_i
     exact o_i.2.2.2.2.2.1
   have hWC : WeightFamily J Domains R Costs := by
     refine ⟨cC.1,?_⟩
     intro i N W hi hN hV0
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    have eqDi := function_unique cD.1 d_i hN
-    subst Di
-    have eqCi := function_unique cC.1 c_i hV0
-    subst Ci
+    obtain ⟨_,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (domain := .observed cD.1 hN)
+      (cost := .observed cC.1 hV0)
+    obtain ⟨o_i,_,_,_⟩ := hV.2.1 i hi _ _ _ _ _ _ _ _ r_i
     exact o_i.2.2.2.2.2.2.2.1
   have hStableH : Stable J E Domains F Heights := by
     intro i j x y r Wi Wj hij hxy hWi hWj hxr
     have hi := hxy.1.1
     have hj := hxy.2.1.1
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    obtain ⟨Dj,mj,ej,aj,Hj,Cj,Kj,fj,r_j,d_j,m_j,u_j,a_j,h_j,c_j,k_j,f_j,o_j,b_j,p_j,self_j⟩ := get j hj
-    have eqHi := function_unique cH.1 h_i hWi
-    subst Hi
-    have eqHj := function_unique cH.1 h_j hWj
-    subst Hj
+    obtain ⟨_,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (height := .observed cH.1 hWi)
+    obtain ⟨_,r_j⟩ := ConstructionTowerValidity.read_row hM hV charts hj (height := .observed cH.1 hWj)
     obtain ⟨f,hf,hfx⟩ := hxy.2.2
     have hm := (maps hi hj hij r_i r_j hf).1
     exact (hm.2.2.2.2.1 x y r hfx).mpr hxr
@@ -220,133 +210,67 @@ theorem data_of_valid (hM : FirstOrder.Theory.Models M nativeZF)
     intro i j x y r Wi Wj hij hxy hWi hWj hxr
     have hi := hxy.1.1
     have hj := hxy.2.1.1
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    obtain ⟨Dj,mj,ej,aj,Hj,Cj,Kj,fj,r_j,d_j,m_j,u_j,a_j,h_j,c_j,k_j,f_j,o_j,b_j,p_j,self_j⟩ := get j hj
-    have eqCi := function_unique cC.1 c_i hWi
-    subst Ci
-    have eqCj := function_unique cC.1 c_j hWj
-    subst Cj
+    obtain ⟨_,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (cost := .observed cC.1 hWi)
+    obtain ⟨_,r_j⟩ := ConstructionTowerValidity.read_row hM hV charts hj (cost := .observed cC.1 hWj)
     obtain ⟨f,hf,hfx⟩ := hxy.2.2
     have hm := (maps hi hj hij r_i r_j hf).1
     exact (hm.2.2.2.2.2.1 x y r hfx).mpr hxr
   have hHB : HeightBounds J Heights top := by
     intro i W hi hW
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    have eqHi := function_unique cH.1 h_i hW
-    subst Hi
+    obtain ⟨_,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (height := .observed cH.1 hW)
+    obtain ⟨o_i,_,_,_⟩ := hV.2.1 i hi _ _ _ _ _ _ _ _ r_i
     exact o_i.2.2.2.2.2.2.1
   have hCB : CostBounds J Costs top := by
     intro i W hi hW
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    have eqCi := function_unique cC.1 c_i hW
-    subst Ci
+    obtain ⟨_,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (cost := .observed cC.1 hW)
+    obtain ⟨o_i,_,_,_⟩ := hV.2.1 i hi _ _ _ _ _ _ _ _ r_i
     exact o_i.2.2.2.2.2.2.2.2.1
   have hUniform : UniformFamily hM w Q J Domains Muls Heights Costs := by
     intro i N m W V hi hN hm hW hV0
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    have eqDi := function_unique cD.1 d_i hN
-    subst Di
-    have eqmi := function_unique cm.1 m_i hm
-    subst mi
-    have eqHi := function_unique cH.1 h_i hW
-    subst Hi
-    have eqCi := function_unique cC.1 c_i hV0
-    subst Ci
+    obtain ⟨_,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (domain := .observed cD.1 hN)
+      (prod := .observed cm.1 hm) (height := .observed cH.1 hW) (cost := .observed cC.1 hV0)
+    obtain ⟨o_i,_,_,_⟩ := hV.2.1 i hi _ _ _ _ _ _ _ _ r_i
     exact o_i.2.2.2.2.2.2.2.2.2.1
   have hSup : SupremumLaws J E Domains F Muls Costs := by
     intro i j N L m n V W t hi hj hij hN hL hm hn hV0 hW ht x y fx fy cap hfx hfy hCap
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    obtain ⟨Dj,mj,ej,aj,Hj,Cj,Kj,fj,r_j,d_j,m_j,u_j,a_j,h_j,c_j,k_j,f_j,o_j,b_j,p_j,self_j⟩ := get j hj
-    have eqDi := function_unique cD.1 d_i hN
-    subst Di
-    have eqmi := function_unique cm.1 m_i hm
-    subst mi
-    have eqCi := function_unique cC.1 c_i hV0
-    subst Ci
-    have eqDj := function_unique cD.1 d_j hL
-    subst Dj
-    have eqmj := function_unique cm.1 m_j hn
-    subst mj
-    have eqCj := function_unique cC.1 c_j hW
-    subst Cj
+    obtain ⟨_,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (domain := .observed cD.1 hN)
+      (prod := .observed cm.1 hm) (cost := .observed cC.1 hV0)
+    obtain ⟨_,r_j⟩ := ConstructionTowerValidity.read_row hM hV charts hj (domain := .observed cD.1 hL)
+      (prod := .observed cm.1 hn) (cost := .observed cC.1 hW)
     have hMap := (maps hi hj hij r_i r_j ht).1
     obtain ⟨_,_,cap0,_,_,_,hOld,hNew,_⟩ := hMap.2.2.2.2.2.2 x y fx fy hfx hfy
     exact (ConstructionProbeCostSupremum.cap_unique hM hOld hCap) ▸ hNew
-  have hCon : ConicalFamily J Domains Muls Units := by
-    intro i N m u hi hN hm hu
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    have eqDi := function_unique cD.1 d_i hN
-    subst Di
-    have eqmi := function_unique cm.1 m_i hm
-    subst mi
-    have eqei := function_unique ce.1 u_i hu
-    subst ei
-    exact o_i.2.1
-  have hJoins : JoinsFamily J Domains Muls Units := by
-    intro i N m u hi hN hm hu
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    have eqDi := function_unique cD.1 d_i hN
-    subst Di
-    have eqmi := function_unique cm.1 m_i hm
-    subst mi
-    have eqei := function_unique ce.1 u_i hu
-    subst ei
-    exact o_i.2.2.1
+  have hCon : ConicalFamily J Domains Muls Units :=
+    fun _ _ _ _ _ hN hm hu => (algebra hN hm hu).2.1
+  have hJoins : JoinsFamily J Domains Muls Units :=
+    fun _ _ _ _ _ hN hm hu => (algebra hN hm hu).2.2
   have hMarks : ConstructionDirectedMarks.MarkFamily J Domains Units Marks := by
     refine ⟨ca.1,?_⟩
     intro i N u a hi hN hu ha
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    have eqDi := function_unique cD.1 d_i hN
-    subst Di
-    have eqei := function_unique ce.1 u_i hu
-    subst ei
-    have eqai := function_unique ca.1 a_i ha
-    subst ai
+    obtain ⟨_,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (domain := .observed cD.1 hN)
+      (unit := .observed ce.1 hu) (point := .observed ca.1 ha)
+    obtain ⟨o_i,_,_,_⟩ := hV.2.1 i hi _ _ _ _ _ _ _ _ r_i
     exact ⟨o_i.2.2.2.1,o_i.2.2.2.2.1⟩
   have hMarkStable : ConstructionDirectedMarks.Stable J E Domains F Marks := by
     intro i j a b hij ha hab
     have hi := hab.1.1
     have hj := hab.2.1.1
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
+    obtain ⟨values_i,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (point := .observed ca.1 ha)
     obtain ⟨Dj,mj,ej,aj,Hj,Cj,Kj,fj,r_j,d_j,m_j,u_j,a_j,h_j,c_j,k_j,f_j,o_j,b_j,p_j,self_j⟩ := get j hj
-    have eqai := function_unique ca.1 a_i ha
-    subst ai
     obtain ⟨f,hf,hfab⟩ := hab.2.2
     have hm := (maps hi hj hij r_i r_j hf).1
-    have hMaps : MapsTo Di Dj f := hm.1.1.1
+    have hMaps : MapsTo (values_i 0) Dj f := hm.1.1.1
     have he := function_unique hMaps.1 hfab hm.2.2.2.1
     exact he.symm ▸ a_j
-  have hProfiles : ProfileTransitions w J E Domains F Muls := by
-    intro i j N L m n t hi hj hij hN hL hm hn ht
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    obtain ⟨Dj,mj,ej,aj,Hj,Cj,Kj,fj,r_j,d_j,m_j,u_j,a_j,h_j,c_j,k_j,f_j,o_j,b_j,p_j,self_j⟩ := get j hj
-    have eqDi := function_unique cD.1 d_i hN
-    subst Di
-    have eqmi := function_unique cm.1 m_i hm
-    subst mi
-    have eqDj := function_unique cD.1 d_j hL
-    subst Dj
-    have eqmj := function_unique cm.1 m_j hn
-    subst mj
-    exact (maps hi hj hij r_i r_j ht).2
+  have hProfiles : ProfileTransitions w J E Domains F Muls :=
+    fun _ _ _ _ _ _ _ hi hj hij hN hL hm hn ht => (transitions hi hj hij hN hL hm hn ht).2
   have hOrigins : OriginLegs hM w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C := by
     refine ⟨cB.1,?_⟩
     intro i N m u a W V f hi hN hm hu ha hW hV0 hf
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    have eqDi := function_unique cD.1 d_i hN
-    subst Di
-    have eqmi := function_unique cm.1 m_i hm
-    subst mi
-    have eqei := function_unique ce.1 u_i hu
-    subst ei
-    have eqai := function_unique ca.1 a_i ha
-    subst ai
-    have eqHi := function_unique cH.1 h_i hW
-    subst Hi
-    have eqCi := function_unique cC.1 c_i hV0
-    subst Ci
-    have eqfi := function_unique cB.1 f_i hf
-    subst fi
+    obtain ⟨_,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (domain := .observed cD.1 hN)
+      (prod := .observed cm.1 hm) (unit := .observed ce.1 hu) (point := .observed ca.1 ha) (height := .observed cH.1 hW)
+      (cost := .observed cC.1 hV0) (origin := .observed cB.1 hf)
+    obtain ⟨_,b_i,_,_⟩ := hV.2.1 i hi _ _ _ _ _ _ _ _ r_i
     exact b_i
   have hNat : OriginNatural J E F Origins := by
     intro i j f g t hi hj hij hf hg ht
@@ -357,24 +281,18 @@ theorem data_of_valid (hM : FirstOrder.Theory.Models M nativeZF)
       ((ConstructionTowerTransitions.matrix_at hV.1 hF hi hj bij hK).mp ht)
   have hOP : OriginProfiles w J Domains Muls Origins D mul := by
     intro i N m f hi hN hm hf
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    have eqDi := function_unique cD.1 d_i hN
-    subst Di
-    have eqmi := function_unique cm.1 m_i hm
-    subst mi
-    have eqfi := function_unique cB.1 f_i hf
-    subst fi
+    obtain ⟨_,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (domain := .observed cD.1 hN)
+      (prod := .observed cm.1 hm) (origin := .observed cB.1 hf)
+    obtain ⟨_,_,p_i,_⟩ := hV.2.1 i hi _ _ _ _ _ _ _ _ r_i
     exact p_i
   exact ⟨hIndex,hTransitions,hFamily,hHom,hCons,hWH,hWC,hStableH,hStableC,hHB,hCB,
     hUniform,hSup,hCon,hJoins,hMarks,hMarkStable,hProfiles,hOrigins,hNat,hOP⟩
 
 
-def data {m : Nat} (w Q R top D mul e mark H C J E Domains F Muls Units Marks Heights Costs Origins : Fin m) : Project.Formula 1 m :=
+model_formula data {m : Nat} (w Q R top D mul e mark H C J E Domains F Muls Units Marks Heights Costs Origins : Fin m) : Project.Formula 1 m :=
   project_from Data {m} (w Q R top D mul e mark H C J E Domains F Muls Units Marks Heights Costs Origins) atom_rules []
-
-theorem data_freeClosed {m : Nat} (w Q R top D mul e mark H C J E Domains F Muls Units Marks Heights Costs Origins : Fin m) :
-    (data w Q R top D mul e mark H C J E Domains F Muls Units Marks Heights Costs Origins).FreeClosed := by
-  simp -implicitDefEqProofs [data,Definitional.Formula.FreeClosed,ConstructionDirectedSystem.indexLaws_freeClosed,ConstructionDirectedSystem.transitionLaws_freeClosed,ConstructionDirectedMonoidData.family_freeClosed,ConstructionDirectedMonoidData.homLaws_freeClosed,ConstructionDirectedConservativeData.conservativeTransitions_freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,ConstructionDirectedWeightData.stable_freeClosed,ConstructionDirectedWeightData.heightBounds_freeClosed,ConstructionDirectedWeightData.costBounds_freeClosed,ConstructionDirectedWeightData.uniformFamily_freeClosed,ConstructionDirectedWeightData.supremumLaws_freeClosed,ConstructionDirectedMonoidData.conicalFamily_freeClosed,ConstructionDirectedConservativeData.joinsFamily_freeClosed,ConstructionDirectedMarks.markFamily_freeClosed,ConstructionDirectedMarks.stable_freeClosed,ConstructionTowerLimit.profileTransitions_freeClosed,ConstructionTowerLimit.originLegs_freeClosed,ConstructionTowerLimit.originNatural_freeClosed,ConstructionTowerLimit.originProfiles_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [data,Definitional.Formula.FreeClosed,ConstructionDirectedSystem.indexLaws_freeClosed,ConstructionDirectedSystem.transitionLaws_freeClosed,ConstructionDirectedMonoidData.family_freeClosed,ConstructionDirectedMonoidData.homLaws_freeClosed,ConstructionDirectedConservativeData.conservativeTransitions_freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,ConstructionDirectedWeightData.stable_freeClosed,ConstructionDirectedWeightData.heightBounds_freeClosed,ConstructionDirectedWeightData.costBounds_freeClosed,ConstructionDirectedWeightData.uniformFamily_freeClosed,ConstructionDirectedWeightData.supremumLaws_freeClosed,ConstructionDirectedMonoidData.conicalFamily_freeClosed,ConstructionDirectedConservativeData.joinsFamily_freeClosed,ConstructionDirectedMarks.markFamily_freeClosed,ConstructionDirectedMarks.stable_freeClosed,ConstructionTowerLimit.profileTransitions_freeClosed,ConstructionTowerLimit.originLegs_freeClosed,ConstructionTowerLimit.originNatural_freeClosed,ConstructionTowerLimit.originProfiles_freeClosed]
 
 
 theorem exists_data (hM : FirstOrder.Theory.Models M nativeZF)

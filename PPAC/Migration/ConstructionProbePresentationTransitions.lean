@@ -2,6 +2,7 @@
 Reuse native IsOmega.induction on an explicit pure formula; no target cancellation. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeIndexedGeneratorsSyntax
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbePresentationTransitions
 ppac_model M in_universe u
@@ -49,14 +50,12 @@ theorem transport_self {w D mul e zero a node factor N eN mulN f p i : M.Carrier
   exact ((hUnit.2 pi (hp.2 i pi hpi) pi).1).mpr rfl
 
 /-- The source successor calculation uses factor_trans, map_mul and associativity only. -/
-theorem transport_step
+family_theorem transport_step
     {w D mul e zero a node factor N mulN f p i j k : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hPath : Path w D mul e zero a node)
     (hFactor : FactorTable w D mul node factor) (hf : MapsTo D N f) (hp : MapsTo w N p)
     (hAssoc : Associative N mulN) (hPres : PreservesProducts mul mulN f)
-    (hi : (Project.FirstOrderSemantics.reduct M).mem i w)
-    (hj : (Project.FirstOrderSemantics.reduct M).mem j w)
-    (hk : (Project.FirstOrderSemantics.reduct M).mem k w) (hij : NatLe i j) (hjk : NatLe j k)
+    ⟪probeConeMembership [hx => hi, x => i, D => w, hy => hj, y => j, hj => hk, j => k]⟫ (hij : NatLe i j) (hjk : NatLe j k)
     (hijT : Transport factor f p mulN i j) (hjkT : Transport factor f p mulN j k) :
     Transport factor f p mulN i k := by
   intro d fd pi pk hd hfd hpi hpk
@@ -85,17 +84,11 @@ theorem transitions_from_adjacent (hM : FirstOrder.Theory.Models M nativeZF)
     (hAssoc : Associative N mulN) (hPres : PreservesProducts mul mulN f)
     (hAdj : Adjacent w factor f p mulN) :
     ∀ j, (Project.FirstOrderSemantics.reduct M).mem j w → Stage w factor f p mulN j := by
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 5 := {
-    bound := Fin.cases w (Fin.cases factor (Fin.cases f (Fin.cases p (fun _ => mulN)))), free := fun _ => w }
-  let schema : Project.UnarySchema 5 := {
-    body := stage 1 2 3 4 5 0
-    freeClosed := stage_freeClosed _ _ _ _ _ _ }
-  have he (j : M.Carrier .set) : schema.denote env j ↔ Stage w factor f p mulN j :=
-    stage_semantics hM (env.push j) 1 2 3 4 5 0
+  bind_model_schema schema env he := stage [w, factor, f, p, mulN]
+    free_at w in_model M using hM (j) => Stage w factor f p mulN j
   have hZF := ModelTransfer.project_models_iff.mp hM
   apply hw.induction (Stage w factor f p mulN)
-  · obtain ⟨B,hB⟩ := ZF.separation_exists_d hZF schema env w
-    exact ⟨B,fun j => (hB j).trans (and_congr_right (fun _ => he j))⟩
+  · exact ExactSeparation.restrict hZF schema env w he
   · intro z hz i hi hiz
     rcases hiz with hiz | hiz
     · subst z

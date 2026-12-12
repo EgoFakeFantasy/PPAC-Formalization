@@ -85,12 +85,8 @@ theorem option_bound (hM : FirstOrder.Theory.Models M nativeZF) {w mu S W : M.Ca
   exact ZF.exists_compositionInjection hZF I hK hTmu
 
 /-- No new enumeration: apply the SAME accepted pack to A=P and Y=Option S. -/
-theorem carrier_bound (hM : FirstOrder.Theory.Models M nativeZF)
-    (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC) {w mu S P Power : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hPower : (Project.FirstOrderSemantics.reduct M).IsFunctionSpace (KuratowskiZF.interpretation hM) Power w mu)
-    (hPow : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) Power mu)
+model_theorem carrier_bound ⟪nativeZFAndChoiceModel⟫ {w mu S P Power : M.Carrier .set}
+    ⟪cohenAntichainCardinal⟫
     (hS : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) S mu)
     (hP : ForcingCohenConditions.Carrier S w P) :
     (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) P mu := by
@@ -139,12 +135,8 @@ theorem coordinates_bound (hM : FirstOrder.Theory.Models M nativeZF) {w mu X K B
 
 
 /-- CodeCardinals.ordinalType_cardinal_le, hrec: construct the literal M x (M x Condition M kappa). -/
-theorem records_bound (hM : FirstOrder.Theory.Models M nativeZF)
-    (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC) {w mu X K B Coord S P Power : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hPower : (Project.FirstOrderSemantics.reduct M).IsFunctionSpace (KuratowskiZF.interpretation hM) Power w mu)
-    (hPow : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) Power mu)
+model_theorem records_bound ⟪nativeZFAndChoiceModel⟫ {w mu X K B Coord S P Power : M.Carrier .set}
+    ⟪cohenAntichainCardinal⟫
     (hX : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) X mu)
     (hK : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) K mu)
     (hTwo : ∃ o, (Project.FirstOrderSemantics.reduct M).IsOrdinalOne o ∧ (Project.FirstOrderSemantics.reduct M).SuccessorOf B o)

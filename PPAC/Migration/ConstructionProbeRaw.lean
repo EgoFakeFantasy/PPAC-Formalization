@@ -34,16 +34,13 @@ theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier
   let schema : Project.UnarySchema 2 := { body := finiteSequence 1 2 0, freeClosed := finiteSequence_freeClosed _ _ _ }
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 :=
     { bound := Fin.cases w (fun _ => S), free := fun _ => w }
-  obtain ⟨Q,hQ⟩ := ZF.separation_exists_d hZF schema env power
-  have hQiff : ∀ f, (Project.FirstOrderSemantics.reduct M).mem f Q ↔ FiniteSequence w S f := by
-    intro f
-    have he : schema.denote env f ↔ FiniteSequence w S f := finiteSequence_semantics hM (env.push f) 1 2 0
-    refine (hQ f).trans ⟨fun h => he.mp h.2,fun h => ?_⟩
-    refine ⟨(hPower f).mpr ?_,he.mpr h⟩
-    obtain ⟨n,hn,hf⟩ := h
-    intro p hp
-    obtain ⟨i,y,hi,hcode⟩ := hf.1.1 p hp
-    exact (hC p).mpr ⟨i,(hw.isOrdinal hZF).transitive n hn i hi,y,hf.2 i y ⟨p,hcode,hp⟩,hcode⟩
+  obtain ⟨Q,hQiff⟩ := ExactSeparation.bounded hZF schema env power
+    (fun f => finiteSequence_semantics hM (env.push f) 1 2 0) (by
+      rintro f ⟨n,hn,hf⟩
+      apply (hPower f).mpr
+      intro p hp
+      obtain ⟨i,y,hi,hcode⟩ := hf.1.1 p hp
+      exact (hC p).mpr ⟨i,(hw.isOrdinal hZF).transitive n hn i hi,y,hf.2 i y ⟨p,hcode,hp⟩,hcode⟩)
   obtain ⟨R,hR⟩ := exists_representatives hM Q D
   refine ⟨R,fun q => (hR q).trans ?_⟩
   exact ⟨fun ⟨f,x,hf,hx,hcode⟩ => ⟨f,x,(hQiff f).mp hf,hx,hcode⟩,
@@ -120,9 +117,7 @@ theorem cons_unique (hM : FirstOrder.Theory.Models M nativeZF) {w D S s t q r : 
   obtain ⟨n',m',f',g',x',hn',hm',hsucc',hf',hg',_,_,ht',hr,hgraph'⟩ := hr
   obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective ht ht'
   have hZF := ModelTransfer.project_models_iff.mp hM
-  have hnn := SetTheory.Structure.IsSequenceOfLength.length_eq hZF.1
-    (native_sequence hM (hw.members_areOrdinals hZF n hn) hf)
-    (native_sequence hM (hw.members_areOrdinals hZF n' hn') hf')
+  have hnn := ForcingConditionGraphs.function_domain_unique hM hf.1 hf'.1
   subst n'
   have he : g = g' := SetTheory.Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
     ((ForcingSupportSize.native_mapsTo hM m S g).mp hg).1.1
@@ -178,10 +173,8 @@ model_theorem cases_raw (hM : FirstOrder.Theory.Models M nativeZF) {w D S zero q
       hx,hf.2 k s hd.last_value,ht,hcode,decomposition_append hM hf hd⟩
 
 /-- The append used by Raw.cons is the existing native last decomposition. -/
-theorem cons_decomposition (hM : FirstOrder.Theory.Models M nativeZF)
-    {w S n m f g s : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
-    (hm : (Project.FirstOrderSemantics.reduct M).mem m w)
+family_theorem cons_decomposition (hM : FirstOrder.Theory.Models M nativeZF)
+    {w S n m f g s : M.Carrier .set} ⟪baseHeightUnits [ht => hn, two => n, ho => hm, offset => m]⟫
     (hSucc : (Project.FirstOrderSemantics.reduct M).SuccessorOf m n)
     (hf : MapsTo n S f) (hg : MapsTo m S g)
     (he : ∀ i y, PureKuratowski.PairMember M i y g ↔ PureKuratowski.PairMember M i y f ∨ (i = n ∧ y = s)) :

@@ -12,8 +12,7 @@ theorem exists_typed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hw : Derives Γ (omega w)) (hb : Derives Γ (SyntaxNumeralSyntax.numeral bound.length b)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral free.length f)) :
     Derives Γ (formulaExists input w b f) := by
   have he := OriginalTreeQuotationExistence.tree_exists hZ (PureSyntaxQuotation.formulaTree input) w hw
-  obtain_object hP : P from he in Δ : Γ
-  have hZ1 := ZFContext.under hZ P
+  with_zf hZ as hZ1 : obtain_object hP : P from he in Δ : Γ
   move_facts (under · P) with [hw => hw1, hb => hb1 : SyntaxNumeralSyntax.numeral_rename,
     hf => hf1 : SyntaxNumeralSyntax.numeral_rename]
   have ht := PureQuotationFormulaTyping.formula_type hZ1 input w.castSucc b.castSucc f.castSucc (Fin.last m) hw1 hb1 hf1 (.conjR hP)

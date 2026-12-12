@@ -47,3 +47,13 @@ elab_rules : tactic
       evalTactic (← `(tactic| apply Source.Derives.impI (p := $name)))
 
 end PPAC.Migration.ObjectImpIntroduction
+
+namespace PPAC.Migration.Source.Derives
+
+/-- Construct the two implications of a conjunction, each in the context
+extended by its own antecedent. For an equivalence these are its two directions. -/
+theorem conjImpI {m} {Γ : Context m} {p q r s : Formula m}
+    (left : Derives (Context.add p Γ) q) (right : Derives (Context.add r Γ) s) :
+    Derives Γ ((p.imp q).conj (r.imp s)) := .conjI (.impI left) (.impI right)
+
+end PPAC.Migration.Source.Derives

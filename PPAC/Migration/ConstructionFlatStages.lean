@@ -1,3 +1,4 @@
+import PPAC.Migration.DefinableOperation
 /- Pinned BlockTower.flatStage / flatStage_cut / flatten.terminal.
 Collect the SAME actual block ranges with the existing native function graph
 constructor. The empty cut maps to the SAME final V, not a replacement model.
@@ -5,6 +6,7 @@ Consumers: flattened Timeline, block boundary/continuity and stepCell. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionBlockBoundary
 import PPAC.Migration.ConstructionCutLimits
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionFlatStages
 ppac_model M in_universe u
@@ -97,16 +99,18 @@ theorem flatValue_unique (hM : FirstOrder.Theory.Models M nativeZF)
       subst i' j'
       exact value_unique hM ht hf hA hA'
 
+model_hypotheses ConstructionFlatStages.outerRange :=
+  (hv : ConstructionTowerValidity.Valid hM w Q values top D mul e mark H C B history)
+  (hB : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
+  (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
+
 /-- Totality uses actual family_realized, not a newly assumed stage family. -/
-theorem value_total (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem value_total (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q values top D mul e mark H C zero one K mu B history P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R i J j : M.Carrier .set}
-    (hv : ConstructionTowerValidity.Valid hM w Q values top D mul e mark H C B history)
-    (hB : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
+    ⟪ConstructionFlatStages.outerRange⟫
     (hr : ConstructionTowerHistory.Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa)
-    (ht : ConstructionBlockTraces.Family hM w Q values top zero one K mu history outerF kappa traces)
-    (hi : ConstructionBlockIndex.Data hM kappa traces Indices A r I R)
+    ⟪blockTraceIndex [hd => hi]⟫
     (hJ : PureKuratowski.PairMember M i J Indices)
     (hj : (Project.FirstOrderSemantics.reduct M).mem j J) :
     ∃ A, Value history outerF kappa V zero traces i j A := by
@@ -121,15 +125,12 @@ theorem value_total (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨image,himage,_⟩ := hresult.2.2.2.2.1.1.2 j hj
   exact ⟨image,code,next,N,W,fromBase,after,J,Domains,E,F,L,Out,Images,hcode,hreal,himage⟩
 
-theorem flatValue_total (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem flatValue_total (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q values top D mul e mark H C zero one K mu B history P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R c : M.Carrier .set}
-    (hv : ConstructionTowerValidity.Valid hM w Q values top D mul e mark H C B history)
-    (hB : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
+    ⟪ConstructionFlatStages.outerRange⟫
     (hr : ConstructionTowerHistory.Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa)
-    (ht : ConstructionBlockTraces.Family hM w Q values top zero one K mu history outerF kappa traces)
-    (hi : ConstructionBlockIndex.Data hM kappa traces Indices A r I R)
+    ⟪blockTraceIndex [hd => hi]⟫
     (hc : (Project.FirstOrderSemantics.reduct M).mem c I) :
     ∃ image, FlatValue history outerF kappa V zero traces c image := by
   have hiCopy := hi
@@ -151,37 +152,21 @@ certify_project_model flatValue {m} (history outerF kappa V zero traces c A) ↔
     project_source_rule ForcingWithTopCarrier.empty, ConstructionBlockCuts.cut, value]
 
 /-- Reuse the native internal functional-image and function constructors. -/
-theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q values top D mul e mark H C zero one K mu B history P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R : M.Carrier .set}
-    (hv : ConstructionTowerValidity.Valid hM w Q values top D mul e mark H C B history)
-    (hB : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
+    ⟪ConstructionFlatStages.outerRange⟫
     (hr : ConstructionTowerHistory.Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa)
-    (ht : ConstructionBlockTraces.Family hM w Q values top zero one K mu history outerF kappa traces)
-    (hi : ConstructionBlockIndex.Data hM kappa traces Indices A r I R) :
+    ⟪blockTraceIndex [hd => hi]⟫ :
     ∃ S, Graph history outerF kappa V zero traces I S := by
-  let schema : Project.BinarySchema 6 := {
-    body := flatValue 2 3 4 5 6 7 1 0
-    freeClosed := flatValue_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 6 := {
-    bound := Fin.cases history (Fin.cases outerF (Fin.cases kappa (Fin.cases V (Fin.cases zero (fun _ => traces)))))
-    free := fun _ => I }
-  have he c image : schema.denote env c image ↔ FlatValue history outerF kappa V zero traces c image :=
-    flatValue_semantics hM ((env.push c).push image) 2 3 4 5 6 7 1 0
-  have htotal : ∀ c, (Project.FirstOrderSemantics.reduct M).mem c I → ∃ image, schema.denote env c image := by
-    intro c hc
-    obtain ⟨image,himage⟩ := flatValue_total hM hv hB hf hr ht hi hc
-    exact ⟨image,(he c image).mpr himage⟩
-  have hunique : ∀ c, (Project.FirstOrderSemantics.reduct M).mem c I → ∀ x y,
-      schema.denote env c x → schema.denote env c y → x = y :=
-    fun _ _ _ _ hx hy => flatValue_unique hM ht.1 hf.2.1 ((he _ _).mp hx) ((he _ _).mp hy)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨images,himages⟩ := ZF.exists_functionalImageOn hZF schema env I htotal hunique
-  obtain ⟨S,hS,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (KuratowskiZF.interpretation hM)
-    schema env htotal hunique (fun c image hc hv => (himages image).mpr ⟨c,hc,hv⟩)
-  exact ⟨S,((ForcingSupportSize.native_mapsTo hM I images S).mpr hS).1,
-    fun c image => (hgraph c image).trans (and_congr_right fun _ => he c image)⟩
+  bind_model_schema schema env he := flatValue [history, outerF, kappa, V, zero, traces]
+    free_at I in_model M using hM (c image) => FlatValue history outerF kappa V zero traces c image
+  let op : DefinableOperation (M := M) I (FlatValue history outerF kappa V zero traces) := by
+    refine ⟨_,schema,env,he,?_,?_⟩
+    · intro c hc
+      exact flatValue_total hM hv hB hf hr ht hi hc
+    · exact fun _ _ _ _ hx hy => flatValue_unique hM ht.1 hf.2.1 hx hy
+  exact op.graph_on hM
 
 /-- Literal source flatStage_cut, independently of auxiliary presentations. -/
 theorem graph_cut {history outerF kappa V zero traces I S i j c A : M.Carrier .set}
@@ -217,15 +202,12 @@ def Result (history outerF kappa V zero traces I S : M.Carrier .set) : Prop :=
     ∀ x, (Project.FirstOrderSemantics.reduct M).mem x V →
       ∃ c, (Project.FirstOrderSemantics.reduct M).mem c I ∧ ConstructionFirstAppearance.At S c x
 
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q values top D mul e mark H C zero one K mu B history P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R : M.Carrier .set}
-    (hv : ConstructionTowerValidity.Valid hM w Q values top D mul e mark H C B history)
-    (hB : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
+    ⟪ConstructionFlatStages.outerRange⟫
     (hr : ConstructionTowerHistory.Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa)
-    (ht : ConstructionBlockTraces.Family hM w Q values top zero one K mu history outerF kappa traces)
-    (hi : ConstructionBlockIndex.Data hM kappa traces Indices A r I R) :
+    ⟪blockTraceIndex [hd => hi]⟫ :
     ∃ S, Result history outerF kappa V zero traces I S := by
   obtain ⟨S,hS⟩ := exists_graph hM hv hB hf hr ht hi
   have hiCopy := hi

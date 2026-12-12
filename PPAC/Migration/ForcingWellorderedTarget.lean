@@ -20,13 +20,6 @@ open ForcingClassEvaluation (Predicate)
 set_option maxRecDepth 65536
 set_option maxHeartbeats 1800000
 
-private model_theorem injection_mapsTo ⟪applicationEnvironment⟫
-    {P p f X Y : M.Carrier .set} ⟪preorderPresentation⟫
-    (hf : Force R H env (args3 f X Y) P p (Source.SetLanguage.injection 0 1 2)) :
-    Force R H env (args3 f X Y) P p (Source.SetLanguage.mapsTo 0 1 2) := by
-  rw [Source.SetLanguage.injection,ForcingSound.rename hM hpre _ _ _ _ hp,ForcingFormula.force_conj] at hf
-  exact hf.1
-
 
 /-- Exactly [f,X,Y,J,check(i)] as an INTERNAL functional parameter relation. -/
 def parameterFormula {k : Nat} (top f X Y J : Fin k) : Formula (k+1+5) :=
@@ -49,15 +42,13 @@ theorem parameter_spec_iff {k : Nat} (env : Fin k → M.Carrier .set) (top f X Y
       (Fin.lastCases (v 0) (Fin.lastCases i env)))))) (parameterFormula top f X Y J) ↔ _
   simp only [parameterFormula,Formula.Realize,ForcingCheckName.checkName_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
 
-theorem parameter_exists (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (top f X Y J : Fin k) (i : M.Carrier .set) :
+family_theorem parameter_exists ⟪forcingModelAssignment [n => k]⟫ (top f X Y J : Fin k) (i : M.Carrier .set) :
     ∃ v, ForcingUniformMaximum.ParameterSpec env (parameterFormula top f X Y J) i v := by
   obtain ⟨ci,hCi⟩ := ForcingCheckName.exists_checked hM (env top) i
   exact ⟨ForcingMapCalculus.five (env f) (env X) (env Y) (env J) ci,
     (parameter_spec_iff env top f X Y J i _).mpr ⟨rfl,rfl,rfl,rfl,hCi⟩⟩
 
-theorem parameter_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (top f X Y J : Fin k) {i : M.Carrier .set} {v v' : Fin 5 → M.Carrier .set}
+family_theorem parameter_unique ⟪forcingModelAssignment [n => k]⟫ (top f X Y J : Fin k) {i : M.Carrier .set} {v v' : Fin 5 → M.Carrier .set}
     (h : ForcingUniformMaximum.ParameterSpec env (parameterFormula top f X Y J) i v)
     (h' : ForcingUniformMaximum.ParameterSpec env (parameterFormula top f X Y J) i v') : v = v' := by
   obtain ⟨h0,h1,h2,h3,hCi⟩ := (parameter_spec_iff env top f X Y J i v).mp h
@@ -75,9 +66,8 @@ model_theorem parameter_fixed (hM : FirstOrder.Theory.Models M nativeZF) ⟪diag
     (h : ForcingUniformMaximum.ParameterSpec env (parameterFormula top f X Y J) i v) :
     ∀ j, Supported (fun a => env (rho a)) S (v j) := by
   obtain ⟨h0,h1,h2,h3,hCi⟩ := (parameter_spec_iff env top f X Y J i v).mp h
-  have hCiFixed : Supported (fun a => env (rho a)) S (v 4) := by
-    intro pi _hpi act hAct
-    exact ForcingLabelNames.checked_fixed hM (fun a => env (rho a)) hPres ht ((mapRel_action _ _ _).mp hAct) hCi
+  have hCiFixed : Supported (fun a => env (rho a)) S (v 4) :=
+    ForcingOrdinalRoot.check_supported hM (fun a => env (rho a)) hPres ht hCi
   intro j
   exact Fin.cases (h0.symm ▸ hf) (Fin.cases (h1.symm ▸ hX) (Fin.cases (h2.symm ▸ hY)
     (Fin.cases (h3.symm ▸ hJ) (Fin.cases hCiFixed (fun a => Fin.elim0 a))))) j
@@ -142,9 +132,7 @@ model_theorem wellorderable_target_injection ⟪modelWithDirectedChoice⟫ ⟪di
     (hfHS : HS actionFormula (fun a => env (rho a)) (env G) (env (rho 6)) (env F) (env f))
     (hXHS : HS actionFormula (fun a => env (rho a)) (env G) (env (rho 6)) (env F) (env X))
     (hYHS : HS actionFormula (fun a => env (rho a)) (env G) (env (rho 6)) (env F) (env Y))
-    (hp : (Project.FirstOrderSemantics.reduct M).mem (env p) (env (rho 6)))
-    (hf : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env f) (env X) (env Y))
-      (env (rho 6)) (env p) (Source.SetLanguage.surjection 0 1 2))
+    ⟪indexedImageForce⟫
     (hWo : Force (orderFormula (rho 0) mul) (domain rho G F) env (args1 (env Y))
       (env (rho 6)) (env p) (ForcingCheckOrdinal.wellorderable 0)) :
     Result env rho G F mul (env X) (env Y) (env p) := by
@@ -174,12 +162,8 @@ model_theorem wellorderable_target_injection ⟪modelWithDirectedChoice⟫ ⟪di
     simp only [R,orderFormula_semantics,rr,he]
   have hH (a : M.Carrier .set) : Predicate Hdom env a ↔ Predicate (domain rr (up G) (up F)) other a := by
     simp only [Hdom,domain_semantics,rr,he]
-  have hpre' : ForcingAtomicBasic.PreorderOn (orderFormula (rr 0) (up mul)) other W := by
-    constructor
-    · intro a ha
-      exact (hR a a).mp (hpre.1 a ha)
-    · intro a b c ha hb hc hab hbc
-      exact (hR a c).mp (hpre.2 a b c ha hb hc ((hR a b).mpr hab) ((hR b c).mpr hbc))
+  have hpre' : ForcingAtomicBasic.PreorderOn (orderFormula (rr 0) (up mul)) other W :=
+    ForcingAtomicBasic.PreorderOn.transport hpre hR
   have hfr := ForcingFormula.mono hM hpre (Source.SetLanguage.surjection 0 1 2) (args3 (env f) (env X) (env Y)) hp hr hrp hf
   have hfr' := (ForcingSeparation.force_congr hR hH (Source.SetLanguage.surjection 0 1 2) (args3 (env f) (env X) (env Y)) W r).mp hfr
   have hJ' := (ForcingSeparation.force_congr hR hH (Source.SetLanguage.injection 0 1 2) (args3 J (env Y) checked) W r).mp hJ
@@ -238,7 +222,7 @@ model_theorem wellorderable_target_injection ⟪modelWithDirectedChoice⟫ ⟪di
     simpa only [v,he,rr,other,Fin.cases_zero] using hForce
   have hfOut := ForcingImageQuotient.surjection_mapsTo_reuse hM hpre hOutW
     (ForcingFormula.mono hM hpre (Source.SetLanguage.surjection 0 1 2) (args3 (env f) (env X) (env Y)) hp hOutW hOutP hf)
-  have hJOut := injection_mapsTo hM hpre hOutW
+  have hJOut := ForcingMapCalculus.injection_mapsTo hM hpre hOutW
     (ForcingFormula.mono hM hpre (Source.SetLanguage.injection 0 1 2) (args3 J (env Y) checked) hr hOutW hOutR' hJ)
   let finalEnv : Fin (k+6) → M.Carrier .set := Fin.cases common (Fin.cases choices (Fin.cases out
     (Fin.cases beta (Fin.cases checked (Fin.cases J env)))))
@@ -256,12 +240,8 @@ model_theorem wellorderable_target_injection ⟪modelWithDirectedChoice⟫ ⟪di
     simp only [R,orderFormula_semantics,rr6,e6]
   have hH6 (a : M.Carrier .set) : Predicate Hdom env a ↔ Predicate (domain rr6 (b G) (b F)) finalEnv a := by
     simp only [Hdom,domain_semantics,rr6,e6]
-  have hpre6 : ForcingAtomicBasic.PreorderOn (orderFormula (rr6 0) (b mul)) finalEnv W := by
-    constructor
-    · intro a ha
-      exact (hR6 a a).mp (hpre.1 a ha)
-    · intro a c d ha hc hd hac hcd
-      exact (hR6 a d).mp (hpre.2 a c d ha hc hd ((hR6 a c).mpr hac) ((hR6 c d).mpr hcd))
+  have hpre6 : ForcingAtomicBasic.PreorderOn (orderFormula (rr6 0) (b mul)) finalEnv W :=
+    ForcingAtomicBasic.PreorderOn.transport hpre hR6
   have hSec6 : ForcingSectionInjection.Sections (orderFormula (rr6 0) (b mul)) (domain rr6 (b G) (b F)) finalEnv
       W beta choices (env top) (env f) (env X) (env Y) J out := by
     intro i hi nu hNu ci hCi

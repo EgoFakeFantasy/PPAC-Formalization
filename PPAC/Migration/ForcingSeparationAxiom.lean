@@ -3,9 +3,7 @@ Reuse the literal collected HS name and source regular-forcing arguments. -/
 import PPAC.Migration.ForcingSeparation
 
 namespace PPAC.Migration.ForcingSeparationAxiom
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces)
 open ForcingAtomicBasic (PreorderOn)
@@ -15,11 +13,7 @@ open ForcingProductFamily (Presentation actionFormula)
 open ForcingProductSymmetry (orderFormula)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingClassEvaluation (Predicate)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem snoc_congr (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
@@ -33,6 +27,43 @@ theorem snoc_congr (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
   · simpa only [Fin.lastCases_last] using he
   · simpa only [Fin.lastCases_castSucc] using ForcingAtomicBasic.eq_refl hM hpre (v i) p hp
 
+/-- Membership in a name filtered by a local test. The test may be specified
+only on the names reachable by an edge of the original name. -/
+theorem mem_filtered (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
+    {R : Formula (k+2)} {env : Fin k → M.Carrier .set} {P X name nu p : M.Carrier .set}
+    {test : M.Carrier .set → M.Carrier .set → Prop} {admissible : M.Carrier .set → Prop}
+    (hpre : PreorderOn R env P) (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
+    (hName : ∀ x a, PureKuratowski.PairMember M x a name ↔ (∃ d, PureKuratowski.PairMember M x d X) ∧
+      (Definitional.Project.FirstOrderSemantics.reduct M).mem a P ∧ Forces false R env P x X a ∧ test a x)
+    (hChild : ∀ x d, PureKuratowski.PairMember M x d X → admissible x) (hNu : admissible nu)
+    (hMono : ∀ a b x, (Definitional.Project.FirstOrderSemantics.reduct M).mem a P →
+      (Definitional.Project.FirstOrderSemantics.reduct M).mem b P → MapRel R env b a → admissible x → test a x → test b x)
+    (hCongr : ∀ a x y, admissible x → admissible y → Forces true R env P x y a → (test a x ↔ test a y))
+    (hRegular : ForcingAtomicBasic.DenseBelow R env P p (fun r => test r nu) → test p nu) :
+    Forces false R env P nu name p ↔ Forces false R env P nu X p ∧ test p nu := by
+  constructor
+  · intro h
+    have hd : ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p →
+        ∃ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R env r q ∧
+          Forces false R env P nu X r ∧ test r nu := by
+      intro q hq hqp
+      obtain ⟨r,child,c,hr,hrq,hc,he,hrc,heq⟩ := ((ForcingAtomicRelations.mem_iff hM R env P nu name p).mp h).2 q hq hqp
+      obtain ⟨⟨d,heX⟩,_,hm,hRel⟩ := (hName child c).mp he
+      exact ⟨r,hr,hrq,(ForcingAtomicLaws.mem_congr_left hM hpre heq).mpr
+        (ForcingAtomicBasic.mem_mono hM hpre hr hrc hm),
+        (hCongr r nu child hNu (hChild child d heX) heq).mpr (hMono c r child hc hr hrc (hChild child d heX) hRel)⟩
+    exact ⟨ForcingAtomicBasic.mem_of_dense hM hpre hp (ForcingAtomicBasic.DenseBelow.map hd (fun _ _ h => h.1)),
+      hRegular (ForcingAtomicBasic.DenseBelow.map hd (fun _ _ h => h.2))⟩
+  · rintro ⟨hm,hRel⟩
+    apply (ForcingAtomicRelations.mem_iff hM R env P nu name p).mpr
+    refine ⟨hp,?_⟩
+    intro q hq hqp
+    obtain ⟨r,child,c,hr,hrq,hc,he,hrc,heq⟩ := ((ForcingAtomicRelations.mem_iff hM R env P nu X p).mp hm).2 q hq hqp
+    have hMem := ForcingAtomicBasic.mem_of_edge_eq hM hpre hc hrc he (ForcingAtomicBasic.eq_refl hM hpre child r hr)
+    have hRel' := (hCongr r nu child hNu (hChild child c he) heq).mp
+      (hMono p r nu hp hr (hpre.2 r q p hr hq hp hrq hqp) hNu hRel)
+    exact ⟨r,child,r,hr,hrq,hr,(hName child r).mpr ⟨⟨c,he⟩,hr,hMem,hRel'⟩,hpre.1 r hr,heq⟩
+
 theorem mem_separate (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
     {v : Fin n → M.Carrier .set} {P sigma name nu p : M.Carrier .set} {phi : Formula (n+1)}
@@ -40,44 +71,21 @@ theorem mem_separate (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P) :
     Forces false R env P nu name p ↔
       Forces false R env P nu sigma p ∧ Force R H env (Fin.lastCases nu v) P p phi := by
-  constructor
-  · intro h
-    have hd : ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p →
-        ∃ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R env r q ∧
-          Forces false R env P nu sigma r ∧ Force R H env (Fin.lastCases nu v) P r phi := by
-      intro q hq hqp
-      obtain ⟨r,child,c,hr,hrq,hc,he,hrc,heq⟩ := ((ForcingAtomicRelations.mem_iff hM R env P nu name p).mp h).2 q hq hqp
-      obtain ⟨_,_,hm,hforce⟩ := (hn child c).mp he
-      exact ⟨r,hr,hrq,(ForcingAtomicLaws.mem_congr_left hM hpre heq).mpr
-        (ForcingAtomicBasic.mem_mono hM hpre hr hrc hm),
-        (snoc_congr hM hpre hr heq v phi).mpr (ForcingFormula.mono hM hpre phi _ hc hr hrc hforce)⟩
-    constructor
-    · apply ForcingAtomicBasic.mem_of_dense hM hpre hp
-      intro q hq hqp
-      obtain ⟨r,hr,hrq,hm,_⟩ := hd q hq hqp
-      exact ⟨r,hr,hrq,hm⟩
-    · apply ForcingFormula.of_dense hM hpre phi _ hp
-      intro q hq hqp
-      obtain ⟨r,hr,hrq,_,hf⟩ := hd q hq hqp
-      exact ⟨r,hr,hrq,hf⟩
-  · rintro ⟨hm,hforce⟩
-    apply (ForcingAtomicRelations.mem_iff hM R env P nu name p).mpr
-    refine ⟨hp,?_⟩
-    intro q hq hqp
-    obtain ⟨r,child,c,hr,hrq,hc,he,hrc,heq⟩ := ((ForcingAtomicRelations.mem_iff hM R env P nu sigma p).mp hm).2 q hq hqp
-    have hmem := ForcingAtomicBasic.mem_of_edge_eq hM hpre hc hrc he
-      (ForcingAtomicBasic.eq_refl hM hpre child r hr)
-    have hphi := (snoc_congr hM hpre hr heq v phi).mp
-      (ForcingFormula.mono hM hpre phi _ hp hr (hpre.2 r q p hr hq hp hrq hqp) hforce)
-    exact ⟨r,child,r,hr,hrq,hr,(hn child r).mpr ⟨⟨c,he⟩,hr,hmem,hphi⟩,hpre.1 r hr,heq⟩
+  let assignment (x : M.Carrier .set) : Fin (n+1) → M.Carrier .set := Fin.lastCases x v
+  refine mem_filtered (X := sigma) (name := name) (nu := nu) (p := p) (admissible := fun _ => True)
+    (test := fun r x => Force R H env (assignment x) P r phi) hM hpre hp
+    (fun x a => hn x a) (fun _ _ _ => trivial) trivial ?_ ?_ ?_
+  · intro a b x ha hb hba _ h
+    exact ForcingFormula.mono (H := H) hM hpre phi (assignment x) ha hb hba h
+  · intro a x y _ _ he
+    exact snoc_congr (H := H) hM hpre (ForcingAtomicBasic.condition hM he) he v phi
+  · intro dense
+    exact ForcingFormula.of_dense (H := H) hM hpre phi (assignment nu) hp dense
 
 /-- Instantiate the constructed name at arbitrary internal parameter values;
 Fin.addCases merely supplies slots for the existing pure object formula. -/
-model_theorem exists_at_values (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
-    {I K B w sigma : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+family_theorem exists_at_values (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
+    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) ⟪indexedGraphPresentation [f => G, d => F, e => mul, m => k, p => sigma, hpres => hp]⟫
     ⟪actionAndFilter⟫
     (hs : ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) sigma)
     (v : Fin n → M.Carrier .set)
@@ -127,9 +135,7 @@ model_theorem exists_at_values (hM : FirstOrder.Theory.Models M nativeZF) {k n :
     exact he
 
 /-- Source forceFormula_close, with all parameters ranging over the actual H. -/
-theorem force_close (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set} {P p : M.Carrier .set}
-    (hpre : PreorderOn R env P) (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
+family_theorem force_close ⟪basicForcePreorder [params => env]⟫ (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (phi : Formula n) : Force R H env Fin.elim0 P p phi.close ↔
       ∀ v, (∀ j, Predicate H env (v j)) → Force R H env v P p phi := by
   induction n with
@@ -159,11 +165,8 @@ theorem force_close (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
       · simpa only [Fin.lastCases_last] using hx
       · simpa only [Fin.lastCases_castSucc] using hv i
 
-model_theorem forces_separation (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
-    {I K B w p : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+family_theorem forces_separation (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
+    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) ⟪indexedGraphPresentation [f => G, d => F, e => mul, m => k, hpres => hp]⟫
     ⟪actionAndFilter⟫
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hcond : (Definitional.Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))

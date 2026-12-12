@@ -70,12 +70,9 @@ open SyntaxRenameQuerySyntax (of_eq)
 open ForcingAtomicCode (identityImages identityImages_rename)
 set_option maxRecDepth 16384
 
-def quotation {n m} (order : Bool) (R : Source.Formula (n+2)) (w t f N : Fin m) : Formula m :=
+source_relation quotation {n m l} (order : Bool) (R : Source.Formula (n+2)) (w t f N : Fin m) via r :=
   PureQuotationTypedSyntax.formulaValue (template order R) w t f N
-
-derive_rename quotation {n m l} (order : Bool) (R : Source.Formula (n+2)) (w t f N : Fin m) (r : Fin m → Fin l) by
-  simp only [quotation, PureQuotationTypedSyntax.formulaValue, Formula.rename,
-    PureQuotationSyntax.formula_rename, FormulaCodeSyntax.formulaCode_rename]
+  naturality_by simp only [quotation, PureQuotationTypedSyntax.formulaValue, Formula.rename, PureQuotationSyntax.formula_rename, FormulaCodeSyntax.formulaCode_rename]
 
 def matrix {n m} (order : Bool) (R : Source.Formula (n+2)) (w a f x q : Fin m) (v : Fin 4 → Fin m) : Formula m :=
   (SyntaxNumeralSyntax.numeral 1 (v 0)).conj
@@ -93,18 +90,15 @@ derive_rename matrix {n m l} (order : Bool) (R : Source.Formula (n+2)) (w a f x 
 def body {n m} (order : Bool) (R : Source.Formula (n+2)) (w a f x q : Fin m) : Formula (m+4) :=
   matrix order R (old 4 w) (old 4 a) (old 4 f) (old 4 x) (old 4 q) (slot 4)
 
-def compiled {n m} (order : Bool) (R : Source.Formula (n+2)) (w a f x q : Fin m) : Formula m :=
+source_relation compiled {n m l} (order : Bool) (R : Source.Formula (n+2)) (w a f x q : Fin m) via r :=
   existsMany 4 (body order R w a f x q)
-
-derive_rename compiled {n m l} (order : Bool) (R : Source.Formula (n+2)) (w a f x q : Fin m) (r : Fin m → Fin l) by
-  simp only [compiled, existsMany_rename, body, matrix_rename, lift_old, lift_slot]
+  naturality_by simp only [compiled, existsMany_rename, body, matrix_rename, lift_old, lift_slot]
 
 def existsCompiled {n m} (order : Bool) (R : Source.Formula (n+2)) (w a f x : Fin m) : Formula m := .ex
   (compiled order R w.castSucc a.castSucc f.castSucc x.castSucc (Fin.last m))
 
-private theorem existsCompiled_rename {n m l} (order : Bool) (R : Source.Formula (n+2))
-    (w a f x : Fin m) (r : Fin m → Fin l) :
-    (existsCompiled order R w a f x).rename r = existsCompiled order R (r w) (r a) (r f) (r x) := by
+derive_rename private existsCompiled {n m l} (order : Bool) (R : Source.Formula (n+2))
+    (w a f x : Fin m) (r : Fin m → Fin l) by
   simp only [existsCompiled, Formula.rename, compiled_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 

@@ -13,11 +13,9 @@ open ConstructionProbeRaw ConstructionProbeWord ConstructionProbeLetters
 set_option maxRecDepth 8192
 
 /-- The source Raw.code bound, using the existing internal code representation. -/
-theorem raw_cardinal_le (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem raw_cardinal_le (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S R mu : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hD : Small D mu) (hS : Small S mu) (hR : Carrier w D S R) : Small R mu := by
+    ⟪wordCardinalBound⟫ (hS : Small S mu) (hR : Carrier w D S R) : Small R mu := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let I := KuratowskiZF.interpretation hM
   obtain ⟨Q,hQ⟩ := ExistingFiniteSequenceBounds.fseq_space_exists_l I hZF hw S
@@ -47,11 +45,9 @@ theorem word_cardinal_le (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Original extension bound: derive the letter bound from the path quotient,
 then use the actual Word carrier. No cardinal premise on the extension. -/
-theorem extension_cardinal_le (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem extension_cardinal_le (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul F C S projection A b W mu : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hD : Small D mu) (hC : Representatives w D C) (hS : Letters w D mul F C S)
+    ⟪wordCardinalBound⟫ (hC : Representatives w D C) (hS : Letters w D mul F C S)
     (hp : MapsTo C S projection) (hProjection : Projection w D mul F C projection)
     (hW : WordCarrier w D S mul A b W) : Small W mu :=
   word_cardinal_le hM hw hmu hD

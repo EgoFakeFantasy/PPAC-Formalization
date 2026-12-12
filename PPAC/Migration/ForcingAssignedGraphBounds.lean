@@ -66,9 +66,7 @@ model_theorem assigned_stable_from_records ⟪modelWithDirectedChoice⟫ ⟪diag
   subst codes0; subst germ0
   have hCarrier : ForcingTailCodes.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) chain codes := hData.1
   have hGerm : ConstructionGermCosets.Carrier (env (rho 0)) (env I) (env mul) (env q) root germGroup := hSelector.1.1
-  obtain ⟨root1,hRoot1,hChain⟩ := hChains.2 a chain hf1
-  have er := ForcingConditionGraphs.function_unique h0.1 hRoot1 hf0
-  subst root1
+  have hChain := ForcingOrbitChains.chain_at_root hChains h0.1 hf0 hf1
   let other := ForcingAssigned.context env a root chain codes order ranks selection rankBound labelSet tab initialRoot germGroup quotient nonidentity localHigh detector patternOrder
   let up : Fin k → Fin (k+17) := fun i => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
   have he (i : Fin k) : other (up i) = env i := rfl

@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.RawCodeProjectionRecursion
 import PPAC.Migration.Internal.StructuralListProjection
 
 /-! 原Cons投影的总单值前提已消去；实际内部递归图、全自然索引唯一值和逐步方程。 -/
@@ -5,28 +6,10 @@ namespace PPAC.Migration.Internal.StructuralListProjectionRecursion
 open Source SourceAlgebra SourceLogic OmegaSyntax StructuralListProjectionSyntax ReplacementPredicates
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem total {m} {Γ : Context m} (head : Bool) (ρ : Fin 1 → Fin m) (hw : Derives Γ (omega (ρ 0))) :
-    Derives Γ (NaturalRecursionSyntax.relationTotal (matrix head) ρ) := by
-  simp only [NaturalRecursionSyntax.relationTotal, matrix_rel, paramsUp]
-  apply Derives.allI
-  have hw1 : Derives (Context.image Formula.raise Γ) (omega (ρ 0).castSucc) := by
-    simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc hw
-  exact StructuralListProjection.exists_step head (ρ 0).castSucc (Fin.last m) hw1
+use_formula_proofs RawCodeProjectionRecursion.total [RawCodeProjection => StructuralListProjection]
 
-theorem functional {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (ρ : Fin 1 → Fin m)
-    (hw : Derives Γ (omega (ρ 0))) : Derives Γ (NaturalRecursionSyntax.relationFunctional (matrix head) ρ) := by
-  simp only [NaturalRecursionSyntax.relationFunctional, matrix_rel, paramsUp]
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))
-  have hZ3 : ZFContext.Evidence Δ := ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc
-  have hw3 : Derives Δ (omega (ρ 0).castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using OrdinalRestriction.raise_three hw
-  apply Derives.impI
-  apply Derives.impI
-  exact StructuralListProjection.functional_point (ZFContext.add (ZFContext.add hZ3 _) _) head _ _ _ _
-    (add (add hw3 _) _) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
+use_formula_proofs RawCodeProjectionRecursion.functional [
+  RawCodeProjection => StructuralListProjection]
 
 theorem actual_recursors {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w a : Fin m)
     (hw : Derives Γ (omega w)) : Derives Γ (recursors head w a) := by

@@ -7,6 +7,5 @@ open OrderedPairElimination UnorderedPairLogic
 
 theorem has_edge_intro {m} {Γ : Context m} (g x y : Fin m) (h : Derives Γ (edge g x y)) :
     Derives Γ (hasEdge g x) := by
-  apply Derives.exI y
-  simpa only [Formula.instantiate, edge_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
+  supply_objects [y] by_matrix [edge_rename] using h
 end PPAC.Migration.GraphDomainBound

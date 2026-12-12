@@ -11,10 +11,8 @@ theorem from_free_branch {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w U 
     (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w e V))
     (hp : Derives Γ (SyntaxTermSyntax.branch false w e P)) :
     Derives Γ ((SyntaxRenameTermSyntax.renamed w U V c e C e P q).iff (.equal q P)) := by
-  let B := SyntaxTermSyntax.branchWitness false w e P
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply SyntaxTermSyntax.eliminate_branch false w e P _ hp
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_objects 1, B := SyntaxTermSyntax.branchWitness false w e P in Δ : Γ
+    via (SyntaxTermSyntax.eliminate_branch false w e P _ hp)
   move_facts (under · B) with [hw => hw1, hU => hU1 : SyntaxFreeShiftSyntax.shiftMap_rename,
     hV => hV1 : SyntaxIdentityMapSyntax.identityMap_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)

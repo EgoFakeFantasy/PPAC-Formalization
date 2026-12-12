@@ -51,10 +51,7 @@ theorem history_of_value (hM : FirstOrder.Theory.Models M nativeZF)
       i = zero ∧ N = D ∧ m = mul ∧ u = e ∧ a = mark ∧ W = H ∧ V = C ∧ L = K ∧ f = identity := by
     have he := (mem_one i).mp hi
     subst i
-    obtain ⟨code,hc,hp⟩ := hRow
-    have hec := ((hSG zero code).mp hc).2
-    subst code
-    obtain ⟨hN,hm,hu,ha,hW,hV,hL,hf,_⟩ := ConstructionRoundSelection.pack_injective hp hPack
+    obtain ⟨hN,hm,hu,ha,hW,hV,hL,hf,_⟩ := ConstructionTowerHistory.row_unique hFn hRow row0
     exact ⟨rfl,hN,hm,hu,ha,hW,hV,hL,hf⟩
   have comp : ConstructionProbeMappedPath.NodeMap identity identity identity :=
     hNatural zero identity identity hzOne hKZero hKZero

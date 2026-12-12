@@ -28,8 +28,7 @@ source_relation metadata {m l} (w z : Fin m) (env : Fin 6 → Fin m) via ρ :=
 theorem intro_atOne {m} {Γ : Context m} (w p y one : Fin m)
     (ho : Derives Γ (SyntaxNumeralSyntax.numeral 1 one)) (hf : Derives Γ (RawCodeFieldSyntax.field w p one y)) :
     Derives Γ (atOne w p y) := by
-  apply Derives.exI one
-  simpa only [Formula.instantiate, Formula.rename, SyntaxNumeralSyntax.numeral_rename, RawCodeFieldSyntax.field_rename,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI ho hf
+  supply_objects [one] by_matrix [Formula.rename, SyntaxNumeralSyntax.numeral_rename, RawCodeFieldSyntax.field_rename] using
+    Derives.conjI ho hf
 
 end PPAC.Migration.Internal.ProofSubstitutionProjectionSyntax

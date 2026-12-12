@@ -20,8 +20,7 @@ theorem exists_operation {m} {Γ : Context m} (a h : Fin m)
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have hop := intro_operation (Fin.last m).castSucc a.castSucc.castSucc h.castSucc.castSucc (Fin.last (m+1)) hCY hY
   have hout : Derives Ξ (existsOperation a.castSucc.castSucc h.castSucc.castSucc) := by
-    apply Derives.exI (Fin.last (m+1))
-    simpa only [Formula.instantiate, operation_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hop
+    supply_objects [(Fin.last (m+1))] by_matrix [operation_rename] using hop
   simpa only [Formula.raise, existsOperation_rename] using hout
 
 theorem unique {m} {Γ : Context m} (a h y z : Fin m)
@@ -31,11 +30,8 @@ theorem unique {m} {Γ : Context m} (a h y z : Fin m)
     from hy in Γc : Γ
   move_facts (under · C) with [he => heC : closed_rename, hz => hzC : operation_rename]
   have hC : Derives Γc C := .hyp (Or.inl rfl)
-  let D := (PowerValueSyntax.range (Fin.last (m+1)) a.castSucc.castSucc h.castSucc.castSucc).conj
-    (unionOf z.castSucc.castSucc (Fin.last (m+1)))
-  let Ξ := Context.add D (Context.image Formula.raise Γc)
-  change Derives Γc (.ex D) at hzC
-  apply Derives.exE (p := D) hzC
+  obtain_object [change] D := (PowerValueSyntax.range (Fin.last (m+1)) a.castSucc.castSucc h.castSucc.castSucc).conj
+    (unionOf z.castSucc.castSucc (Fin.last (m+1))) from hzC in Ξ : Γc
   carry_facts Ξ via (under · D) with [heC ⇒ heD : (Source.SetLanguage.extensionality.rename Fin.elim0) by_simp [Formula.raise, closed_rename],
     hC ⇒ hCD normalize [Formula.raise, C, Formula.rename, PowerValueSyntax.range_rename, unionOf_rename]]
   have hD : Derives Ξ D := .hyp (Or.inl rfl)

@@ -74,55 +74,48 @@ model_theorem stage_small ⟪modelWithDirectedChoice⟫
     rfl
   intro i hi
   have hAll : property i := by
-    apply (hLength.mem hi).induction property
-    · obtain ⟨bad,hBad⟩ := ZF.separation_exists_d hZF schema.neg env i
-      refine ⟨bad,fun index => (hBad index).trans (and_congr_right fun _ => ?_)⟩
-      simp only [Project.UnarySchema.neg,Project.Formula.satisfies_neg_iff]
-      exact not_congr (he index)
-    · intro current hCurrent hPrevious hCurrentBound N hField
-      obtain ⟨N0,m0,e0,a0,H0,C0,K0,f0,time,⟨code,hCode,hPack⟩,eqN⟩ := hField
-      change N = N0 at eqN
-      subst N0
-      obtain ⟨prior,hRestrict,hOp⟩ := hRec.2 current hCurrentBound code hCode
-      have hPriorRec := Structure.IsRecursiveSequence.restriction hRec hCurrentBound hRestrict
-      have hPriorValid := ConstructionTowerIterationValidity.recursive_valid hM hCtx hPriorRec
-        (hLength.transitive current hCurrentBound)
-      have hGood : Good hM w Q R top D mul e mark H C lengthBound prior current :=
-        ⟨hCurrent,hCurrentBound,hPriorValid⟩
-      have hOldSmall (j L) (hj : rawM.mem j current) (hF : Field 0 prior j L) : Small L mu := by
-        obtain ⟨A,m,e,a,H,C,K,f,t,⟨c,hc,hp⟩,eqL⟩ := hF
-        have hGlobal : Row history j A m e a H C K f t :=
-          ⟨c,((hRestrict.2 j c).mp hc).2,hp⟩
-        exact hPrevious j hj (hLength.transitive current hCurrentBound j hj) L
-          ⟨A,m,e,a,H,C,K,f,t,hGlobal,eqL⟩
-      have hCase := (ConstructionTowerIteration.valid_step hM hCtx hGood hOp).1
-      rcases hCase with ⟨_,hInit⟩ | ⟨_,prev,request,hSucc,_,hSuccValue⟩ | ⟨_,_,hLimitValue⟩
-      · obtain ⟨_,identity,K,_,_,_,_,_,_,_,_,hInitialPack⟩ := hInit
-        have eqD := (ConstructionRoundSelection.pack_injective hInitialPack hPack).1
-        exact eqD ▸ hD
-      · obtain ⟨Domains,Muls,Units,Marks,Heights,Costs,Incoming,Origins,Times,E,P,F,
-          old,mOld,eOld,aOld,HOld,COld,K,f,next,_,_,_,hOldRow,_,
-          raw,W,G,unitW,markW,HL,LC,O,base,roots,Out,identity,NewDomains,NewOut,
-          hExt,hRaw,_,_,_,hNextPack⟩ := hSuccValue
-        obtain ⟨_,W0,G0,unit0,mark0,HL0,LC0,O0,base0,roots0,Out0,hRaw0,hStep,_⟩ := hExt
-        have hOld := hOldSmall prev old hSucc.predecessor_mem (ConstructionTowerValidity.row_field 0 hOldRow)
-        have hW0 := hStep.1.2.2.2.2.2 mu hmu hOld
-        have eqW := (ConstructionRoundSelection.pack_injective hRaw0 hRaw).1
-        have eqN := (ConstructionRoundSelection.pack_injective hNextPack hPack).1
-        exact (eqW.trans eqN) ▸ hW0
-      · obtain ⟨Domains,Muls,Units,Marks,Heights,Costs,Incoming,Origins,Times,E,P,F,hCharts,_,_,
-          L,G,unitL,markL,HL,LC,K,base,next,identity,NewDomains,NewOut,
-          hResult,_,_,hLimitPack⟩ := hLimitValue
-        obtain ⟨rep,projection,B,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hBound,_⟩ := hResult
-        have hCurrentSmall : Small current mu := ForcingSupportSize.small_subset hM
-          (hLength.transitive current hCurrentBound) hLengthSmall
-        have hStages : ConstructionDirectedCardinality.StageSmall current Domains mu := by
-          intro j A hj hAj
-          have hField := (hCharts.1.2 j A).mp hAj
-          exact hOldSmall j A hj hField.2
-        have hL := hBound hChoice w mu hw hmu hCurrentSmall hStages
-        have eqL := (ConstructionRoundSelection.pack_injective hLimitPack hPack).1
-        exact eqL ▸ hL
+    apply ConstructionTowerIterationValidity.schema_ordinal_induction hM schema env he (hLength.mem hi)
+    intro current hCurrent hPrevious hCurrentBound N hField
+    obtain ⟨N0,m0,e0,a0,H0,C0,K0,f0,time,⟨code,hCode,hPack⟩,eqN⟩ := hField
+    change N = N0 at eqN
+    subst N0
+    obtain ⟨prior,hRestrict,hOp⟩ := hRec.2 current hCurrentBound code hCode
+    have hPriorRec := Structure.IsRecursiveSequence.restriction hRec hCurrentBound hRestrict
+    have hPriorValid := ConstructionTowerIterationValidity.recursive_valid hM hCtx hPriorRec
+      (hLength.transitive current hCurrentBound)
+    have hGood : Good hM w Q R top D mul e mark H C lengthBound prior current :=
+      ⟨hCurrent,hCurrentBound,hPriorValid⟩
+    have hOldSmall (j L) (hj : rawM.mem j current) (hF : Field 0 prior j L) : Small L mu :=
+      hPrevious j hj (hLength.transitive current hCurrentBound j hj) L
+        ((ConstructionTowerIterationValidity.field_restriction_iff hM 0 hRestrict hj).mp hF)
+    have hCase := (ConstructionTowerIteration.valid_step hM hCtx hGood hOp).1
+    rcases hCase with ⟨_,hInit⟩ | ⟨_,prev,request,hSucc,_,hSuccValue⟩ | ⟨_,_,hLimitValue⟩
+    · obtain ⟨_,identity,K,_,_,_,_,_,_,_,_,hInitialPack⟩ := hInit
+      have eqD := (ConstructionRoundSelection.pack_injective hInitialPack hPack).1
+      exact eqD ▸ hD
+    · obtain ⟨Domains,Muls,Units,Marks,Heights,Costs,Incoming,Origins,Times,E,P,F,
+        old,mOld,eOld,aOld,HOld,COld,K,f,next,_,_,_,hOldRow,_,
+        raw,W,G,unitW,markW,HL,LC,O,base,roots,Out,identity,NewDomains,NewOut,
+        hExt,hRaw,_,_,_,hNextPack⟩ := hSuccValue
+      obtain ⟨_,W0,G0,unit0,mark0,HL0,LC0,O0,base0,roots0,Out0,hRaw0,hStep,_⟩ := hExt
+      have hOld := hOldSmall prev old hSucc.predecessor_mem (ConstructionTowerValidity.row_field 0 hOldRow)
+      have hW0 := hStep.1.2.2.2.2.2 mu hmu hOld
+      have eqW := (ConstructionRoundSelection.pack_injective hRaw0 hRaw).1
+      have eqN := (ConstructionRoundSelection.pack_injective hNextPack hPack).1
+      exact (eqW.trans eqN) ▸ hW0
+    · obtain ⟨Domains,Muls,Units,Marks,Heights,Costs,Incoming,Origins,Times,E,P,F,hCharts,_,_,
+        L,G,unitL,markL,HL,LC,K,base,next,identity,NewDomains,NewOut,
+        hResult,_,_,hLimitPack⟩ := hLimitValue
+      obtain ⟨rep,projection,B,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hBound,_⟩ := hResult
+      have hCurrentSmall : Small current mu := ForcingSupportSize.small_subset hM
+        (hLength.transitive current hCurrentBound) hLengthSmall
+      have hStages : ConstructionDirectedCardinality.StageSmall current Domains mu := by
+        intro j A hj hAj
+        have hField := (hCharts.1.2 j A).mp hAj
+        exact hOldSmall j A hj hField.2
+      have hL := hBound hChoice w mu hw hmu hCurrentSmall hStages
+      have eqL := (ConstructionRoundSelection.pack_injective hLimitPack hPack).1
+      exact eqL ▸ hL
   exact hAll hi
 
 

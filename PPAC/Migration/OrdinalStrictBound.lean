@@ -9,29 +9,16 @@ source_relation strictUpper {m k} (c b : Fin m) via ρ := ⟪∀ u, u ∈ c → 
 
 source_relation boundExists {m k} (c : Fin m) via ρ := ⟪∃ x, ordinal(x) ∧ strictUpper(c, x)⟫
 
-theorem of_successor {m} {Γ : Context m} (s u c : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
+family_theorem of_successor {m} {Γ : Context m} (s u c : Fin m)
+    ⟪extensionalityAndFoundation [hfoundation => hf]⟫
     (hs : Derives Γ ((Source.SetLanguage.separation OrdinalDifference.outsideMatrix).rename Fin.elim0))
     (hc : Derives Γ (ordinals c)) (ho : Derives Γ (ordinal u))
     (hb : Derives Γ (upperBound c u)) (hS : Derives Γ (OmegaSyntax.successor s u)) :
     Derives Γ (strictUpper c s) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
-  have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc he
-  have hf' : Derives Δ (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hf
-  have hs' : Derives Δ ((Source.SetLanguage.separation OrdinalDifference.outsideMatrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hs
-  have hc' : Derives Δ (ordinals c.castSucc) := by
-    simpa only [Formula.raise, ordinals_rename] using Derives.rename Fin.castSucc hc
-  have ho' : Derives Δ (ordinal u.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using Derives.rename Fin.castSucc ho
-  have hb' : Derives Δ (upperBound c.castSucc u.castSucc) := by
-    simpa only [Formula.raise, upperBound_rename] using Derives.rename Fin.castSucc hb
-  have hS' : Derives Δ (OmegaSyntax.successor s.castSucc u.castSucc) := by
-    simpa only [Formula.raise, OmegaSyntax.successor_rename] using Derives.rename Fin.castSucc hS
+  open_universals 1 in Δ : Γ
+  raise_facts 1 with [he => he' : closed_rename, hf => hf' : closed_rename, hs => hs' : closed_rename,
+    hc => hc' : ordinals_rename, ho => ho' : ordinal_rename, hb => hb' : upperBound_rename,
+    hS => hS' : OmegaSyntax.successor_rename]
   apply Derives.impI
   let Ξ := Context.add (.mem (Fin.last m) c.castSucc) Δ
   have ha : Derives Ξ (ordinal (Fin.last m)) :=
@@ -44,19 +31,14 @@ theorem of_successor {m} {Γ : Context m} (s u c : Fin m)
   · exact mem_subst (eq_symm (.hyp (Or.inl rfl))) (InsertLogic.new_member s.castSucc u.castSucc u.castSucc (add (add hS' _) _))
   · exact InsertLogic.old_member s.castSucc u.castSucc u.castSucc (Fin.last m) (add (add hS' _) _) (.hyp (Or.inl rfl))
 
-theorem exists_bound {m} {Γ : Context m} (c : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
+model_theorem exists_bound {m} {Γ : Context m} ⟪ordinalFamilyAxioms⟫
     (hs : Derives Γ ((Source.SetLanguage.separation OrdinalDifference.outsideMatrix).rename Fin.elim0))
     (hu : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
     (hp : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
     (hc : Derives Γ (ordinals c)) : Derives Γ (boundExists c) := by
   have hex := OrdinalUnion.exists_union c he hf hs hu hc
-  let U := (unionOf (Fin.last m) c.castSucc).conj
-    ((ordinal (Fin.last m)).conj (leastUpper (Fin.last m) c.castSucc))
-  let Ξ := Context.add U (Context.image Formula.raise Γ)
-  change Derives Γ (.ex U) at hex
-  apply Derives.exE (p := U) hex
+  obtain_object [change] U := (unionOf (Fin.last m) c.castSucc).conj
+    ((ordinal (Fin.last m)).conj (leastUpper (Fin.last m) c.castSucc)) from hex in Ξ : Γ
   move_facts (under · U) with [he => he' : closed_rename, hf => hf' : closed_rename, hs => hs' : closed_rename,
     hu => hu' : closed_rename, hp => hp' : closed_rename, hc => hc' : ordinals_rename]
   have hU : Derives Ξ U := .hyp (Or.inl rfl)
@@ -70,8 +52,7 @@ theorem exists_bound {m} {Γ : Context m} (c : Fin m)
   have hOrd := OrdinalSuccessor.ordinal (Fin.last (m+1)) (Fin.last m).castSucc hfS hS hoS
   have hBound := of_successor (Fin.last (m+1)) (Fin.last m).castSucc c.castSucc.castSucc heS hfS hsS hcS hoS hbS hS
   have hr : Derives Ψ (boundExists c.castSucc.castSucc) := by
-    apply Derives.exI (Fin.last (m+1))
-    simpa only [Formula.instantiate, Formula.rename, ordinal_rename, strictUpper_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hOrd hBound
+    supply_objects [(Fin.last (m+1))] by_matrix [Formula.rename, ordinal_rename, strictUpper_rename] using
+      Derives.conjI hOrd hBound
   simpa only [Formula.raise, boundExists_rename] using hr
 end PPAC.Migration.OrdinalStrictBound

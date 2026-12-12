@@ -54,13 +54,11 @@ theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b
     (hr : Derives Γ (PureSyntaxTrace.formulaRow w b f n r))
     (ha : Derives Γ (HornApplicationSyntax.application (ObjectFormulaSyntax.relationRule .membership) w r R)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w n b f) := by
-  let B := HornApplicationSyntax.body (ObjectFormulaSyntax.relationRule .membership) w r R
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornApplicationRules.eliminate_application (ObjectFormulaSyntax.relationRule .membership) w r R _ ha
-  move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hs => hs1 : RestrictionSyntax.subset_rename,
+  apply HornApplicationRules.with_matrix hZ (ObjectFormulaSyntax.relationRule .membership) w r R hw ha
+  intro hZ1 hw1 lift hnEnv hmatrix
+  move_facts lift with [hs => hs1 : RestrictionSyntax.subset_rename,
     hc => hc1 : PureSyntaxTrace.closed_rename, hr => hr1 : PureSyntaxTrace.formulaRow_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ht := matrix_sound (HornBinderRules.zf_body 3 hZ B) _ _ _ _ _ _ (slot 3) hw1 (.conjL hB) hs1 hc1 hr1 (.conjR (.conjR hB))
+  have ht := matrix_sound hZ1 _ _ _ _ _ _ (slot 3) hw1 hnEnv hs1 hc1 hr1 hmatrix
   exact of_eq (FormulaCodeSyntax.formulaCode_rename w n b f (old 3)).symm ht
 
 end PPAC.Migration.Internal.PureSyntaxMembershipRule

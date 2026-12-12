@@ -15,14 +15,11 @@ private def botAt {m} (w A f B : Fin m) : Formula m := typedAt 0 0 w Fin.elim0 B
 private def impAt {m} (w A f x y Q : Fin m) : Formula m := typedAt 2 7 w (SyntaxAtomSyntax.two x y) Q A f
 private def allAt {m} (w a f J Q : Fin m) : Formula m := typedAt 1 9 w (fun _ => J) Q a f
 
-private theorem botAt_rename {m l} (w A f B : Fin m) (r : Fin m → Fin l) :
-    (botAt w A f B).rename r = botAt (r w) (r A) (r f) (r B) := by
+derive_rename private botAt {m l} (w A f B : Fin m) (r : Fin m → Fin l) by
   simp only [botAt, typedAt_rename, SyntaxAtomSyntax.zero_map]
-private theorem impAt_rename {m l} (w A f x y Q : Fin m) (r : Fin m → Fin l) :
-    (impAt w A f x y Q).rename r = impAt (r w) (r A) (r f) (r x) (r y) (r Q) := by
+derive_rename private impAt {m l} (w A f x y Q : Fin m) (r : Fin m → Fin l) by
   simp only [impAt, typedAt_rename, SyntaxAtomSyntax.two_map]
-private theorem allAt_rename {m l} (w a f J Q : Fin m) (r : Fin m → Fin l) :
-    (allAt w a f J Q).rename r = allAt (r w) (r a) (r f) (r J) (r Q) := by
+derive_rename private allAt {m l} (w a f J Q : Fin m) (r : Fin m → Fin l) by
   simp only [allAt, typedAt_rename]
 
 def shellData {m} (w a A f M O C Q : Fin m) (v : Fin 4 → Fin m) : Formula m :=
@@ -33,15 +30,9 @@ derive_rename shellData {m l} (w a A f M O C Q : Fin m) (v : Fin 4 → Fin m) (r
   simp only [shellData, Formula.rename, botAt_rename, impAt_rename, allAt_rename]
 def shellBody {m} (w a A f M O C Q : Fin m) : Formula (m+4) :=
   shellData (old 4 w) (old 4 a) (old 4 A) (old 4 f) (old 4 M) (old 4 O) (old 4 C) (old 4 Q) (slot 4)
-private def shell {m} (w a A f M O C Q : Fin m) : Formula m := existsMany 4 (shellBody w a A f M O C Q)
-private theorem shell_rename {m l} (w a A f M O C Q : Fin m) (r : Fin m → Fin l) :
-    (shell w a A f M O C Q).rename r = shell (r w) (r a) (r A) (r f) (r M) (r O) (r C) (r Q) := by
-  simp only [shell, existsMany_rename, shellBody, shellData_rename, lift_old, lift_slot]
-private def existsShell {m} (w a A f M O C : Fin m) : Formula m := .ex
-  (shell w.castSucc a.castSucc A.castSucc f.castSucc M.castSucc O.castSucc C.castSucc (Fin.last m))
-private theorem existsShell_rename {m l} (w a A f M O C : Fin m) (r : Fin m → Fin l) :
-    (existsShell w a A f M O C).rename r = existsShell (r w) (r a) (r A) (r f) (r M) (r O) (r C) := by
-  simp only [existsShell, Formula.rename, shell_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation private shell {m l} (w a A f M O C Q : Fin m) via r := existsMany 4 (shellBody w a A f M O C Q)
+  naturality_by simp only [shell, existsMany_rename, shellBody, shellData_rename, lift_old, lift_slot]
+source_relation private existsShell {m l} (w a A f M O C : Fin m) via r := ⟪∃ x, shell(w, a, A, f, M, O, C, x)⟫
 
 private structure ShellInputs {m} (Γ : Context m) (w a A f M O C : Fin m) : Prop where
   hw : Derives Γ (omega w)
@@ -155,8 +146,7 @@ derive_rename compiled {n m l} (R : Source.Formula (n+2)) (w a A f j N Q : Fin m
   simp only [compiled, Formula.rename, SyntaxNumeralSyntax.numeral_rename, existsMany_rename, body, data_rename, lift_old, lift_slot]
 def existsCompiled {n m} (R : Source.Formula (n+2)) (w a A f j N : Fin m) : Formula m := .ex
   (compiled R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc N.castSucc (Fin.last m))
-private theorem existsCompiled_rename {n m l} (R : Source.Formula (n+2)) (w a A f j N : Fin m) (r : Fin m → Fin l) :
-    (existsCompiled R w a A f j N).rename r = existsCompiled R (r w) (r a) (r A) (r f) (r j) (r N) := by
+derive_rename private existsCompiled {n m l} (R : Source.Formula (n+2)) (w a A f j N : Fin m) (r : Fin m → Fin l) by
   simp only [existsCompiled, Formula.rename, compiled_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 private structure Inputs {m} (n : Nat) (Γ : Context m) (w a A f j N : Fin m) : Prop where
@@ -245,11 +235,8 @@ theorem total {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : Source.Fo
     (w a A f j N : Fin m) (hw : Derives Γ (omega w)) (hs : Derives Γ (successor A a))
     (hf : Derives Γ (SyntaxNumeralSyntax.numeral (n+2) f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral (n+1) j))
     (hN : Derives Γ (formulaCode w N a f)) : Derives Γ (existsCompiled R w a A f j N) := by
-  let B := SyntaxMixedImageHead.head (old 2 w) (old 2 A) (old 2 f) (slot 2 0) (slot 2 1)
-  let Δ := Context.add B (raisedContext 2 Γ)
   have hc := Derives.conjR (FormulaCodeProperties.guards w N a f hN)
-  apply HornBinderRules.eliminate_many 2 B _ (SyntaxMixedImageHead.exists_head hZ w a A f hw (.conjL hc) (.conjR hc) hs)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 2, hB : B := SyntaxMixedImageHead.head (old 2 w) (old 2 A) (old 2 f) (slot 2 0) (slot 2 1) from (SyntaxMixedImageHead.exists_head hZ w a A f hw (.conjL hc) (.conjR hc) hs) in Δ : Γ
   have ho := from_head (HornBinderRules.zf_body 2 hZ B) R (old 2 w) (old 2 a) (old 2 A) (old 2 f) (old 2 j) (old 2 N)
     (slot 2 0) (slot 2 1) (underInputs2 ⟨hw,hs,hf,hj,hN⟩ B) hB
   exact of_eq (existsCompiled_rename R w a A f j N (old 2)).symm ho

@@ -3,7 +3,6 @@ Keep the literal normalized local name and the SAME ideal at every stronger
 internal Cohen condition. Direct consumer: OrbitAssignments.corrected_stable:30.
 Reuse existing name/support/forcing symmetry and exact availability transport. -/
 import PPAC.Migration.ForcingForcedAvailabilityTransport
-import PPAC.Migration.ForcingEligibleTransport
 import PPAC.Migration.ForcingAssignmentInvariant
 
 namespace PPAC.Migration.ForcingStableAt
@@ -38,6 +37,33 @@ def stableAt {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
       (.imp (Project.Formula.subset (.bound (up d).succ) (.bound 0))
         (ForcingForcedAvailability.carrier R (fun j => (up (base j)).succ) (fun j => (up (rho j)).succ)
           (up G).succ (up F).succ (up mul).succ (up bound).succ 0 6 5 (up tau).succ 4)))))))))))))))
+
+/-- Move the range, its fixing subgroup and the local name together. The reverse
+name edge is for the inverse action belonging to the same system. -/
+theorem transport_entry (hM : FirstOrder.Theory.Models M nativeZF)
+    {v : Fin 7 → M.Carrier .set}
+    {I K B w G F mu pi inv conj act back mul q bound vertex moved tau sigma : M.Carrier .set}
+    (sys : ForcingProductCovariance.SystemData v I K B w G F mu pi inv conj act back)
+    (fixed : ForcingSupportedNames.Supported v G bound)
+    (move : ForcingComponentMove.Move (v 0) I mul q pi vertex moved)
+    (name : ForcingStabilizer.Action (v 6) act tau sigma)
+    (entry : ForcingTailCodes.Entry v G F bound vertex tau) :
+    ForcingTailCodes.Entry v G F bound moved sigma ∧ ForcingStabilizer.Action (v 6) back sigma tau := by
+  obtain ⟨r,i,U,A,H,code,range,fixing,localName⟩ := entry
+  obtain ⟨s,j,T,R,code',movedCode,hr,_,composition⟩ := move
+  obtain ⟨er,ei,eU⟩ := ConstructionComponentCarrier.code_injective code code'
+  subst s; subst j; subst T
+  have piPerm := sys.2.2.1
+  obtain ⟨image,hi,_⟩ := ForcingLabelConjugacy.exists_image hM piPerm.1 (J := A)
+  obtain ⟨newFix,hf⟩ := ForcingLabelPermutations.exists_fixing hM G image
+  have movedName := ForcingLocalNameTransport.local_name_move hM sys fixed
+    (ForcingTailGroup.range_subset hr.1 range) hi fixing hf localName name
+  have action := sys.2.2.2.2.2.2.2.1
+  have inverseAction := sys.2.2.2.2.2.2.2.2.1
+  have inverse := ForcingProductCovariance.inverse hM sys.1 piPerm sys.2.2.2.2.1 action inverseAction
+  exact ⟨⟨R,i,U,image,newFix,movedCode,ForcingLocalNameTransport.range_image range composition hi,hf,movedName⟩,
+    ForcingNameConjugacy.inverse_action hM (ForcingProductFamily.action_permutation action).1
+      (ForcingProductFamily.action_permutation inverseAction).1 inverse (ForcingHS.isName localName.1.1) name⟩
 
 model_theorem permute (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul act : Fin k)
     {I K B w mu pi inv c ai one bound labels E q ac d movedD vertex movedVertex tau movedTau : M.Carrier .set}
@@ -87,9 +113,7 @@ model_theorem permute (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssig
     hMovedZ,hForceMoved,?_⟩
   intro e he hde
   obtain ⟨back,hBackMem,hBack⟩ := hac.2.2 e he
-  have ho : ForcingCohenOrderAction.OrderPreserving ac := by
-    obtain ⟨f,t,_,_,ht,_,_,hGraph⟩ := hCohen
-    exact ForcingCohenOrderAction.graph_order hp.2.2.1 ht hGraph
+  have ho := ForcingLocalTransport.part_order hp.2.2.1 hCohen
   have hBackLe := (ho back d e movedD hBack hdd).mp hde
   exact (ForcingForcedAvailabilityTransport.carrier_permute_iff hM env rho mul act
     hm hData hBound hCohen hBack hr.1 hMovedRoot.1 hComp hTau).mpr (hStable back hBackMem hBackLe)

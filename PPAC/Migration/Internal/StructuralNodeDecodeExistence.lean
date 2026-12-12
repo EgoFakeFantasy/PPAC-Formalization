@@ -17,10 +17,8 @@ theorem preimage_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n :
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Q
   have hQ : Derives Ξ Q := .hyp (Or.inl rfl)
   have hi := GodelUnpairExistence.preimage_exists hZ1 w.castSucc (Fin.last m) hw1 (.conjL hQ)
-  let W := GodelUnpairSyntax.witness w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2))
-  let Δ := Context.add W (Context.image Formula.raise (Context.image Formula.raise Ξ))
-  apply GodelUnpairSyntax.eliminate_preimage w.castSucc (Fin.last m) _ hi
-  have hW : Derives Δ W := .hyp (Or.inl rfl)
+  obtain_objects 2, W := GodelUnpairSyntax.witness w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) in Δ : Ξ
+    via (GodelUnpairSyntax.eliminate_preimage w.castSucc (Fin.last m) _ hi) recording hW
   have hQ3 : Derives Δ ((Formula.mem (Fin.last m).castSucc.castSucc w.castSucc.castSucc.castSucc).conj
       (successor n.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc)) := by
     simpa only [Q, Formula.raise, Formula.rename, successor_rename] using OrderedPairElimination.under_two hQ W

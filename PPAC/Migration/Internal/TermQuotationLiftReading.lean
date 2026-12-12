@@ -6,10 +6,9 @@ open Source SourceAlgebra SourceLogic OmegaSyntax TermQuotationLiftSyntax TermIm
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-source_theorem bound_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+family_theorem bound_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (bs fs : List (PureSyntaxQuotation.Tm bound free)) (w R S a b c d A C K H U V z n : Fin m)
-    (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bs.length a))
+    ⟪omegaBoundQuotation [bound => bs]⟫
     ⟪termQuotationBinderEnvironment⟫ :
     Derives Γ (readings (newBound bs) w K) := by
   apply intro_rows
@@ -44,10 +43,9 @@ source_theorem bound_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     have hread := TermQuotationBinderFields.drop_member _ _ _ hm ho
     simpa only [I, Fin.val_succ, newBound_get_succ] using hread
 
-source_theorem free_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+family_theorem free_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (bs fs : List (PureSyntaxQuotation.Tm bound free)) (w R S a b c d A C K H U V z n : Fin m)
-    (hw : Derives Γ (omega w))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral fs.length b))
+    ⟪omegaBoundQuotation [ha => hb, bound => fs, a => b]⟫
     ⟪termQuotationBinderEnvironment⟫ :
     Derives Γ (readings (shifted fs) w H) := by
   apply intro_rows

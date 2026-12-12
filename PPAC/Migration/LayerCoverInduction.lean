@@ -4,11 +4,9 @@ import PPAC.Migration.LayerRankBound
 namespace PPAC.Migration.LayerCoverInduction
 open Source SourceAlgebra SourceLogic HierarchyLayerSyntax LayerCoverSyntax LayerRankSyntax
 
-theorem step {m} {Γ : Context m} (x : Fin m)
+model_theorem step {m} {Γ : Context m} (x : Fin m)
     (hUnique : Derives Γ ((ObjectOrdinalLeast.uniquenessSentence containsMatrix).rename Fin.elim0))
-    (hBound : Derives Γ (ObjectOrdinalUnion.strictSentence.rename Fin.elim0))
-    (hEx : Derives Γ (ObjectCumulativeHierarchy.existenceSentence.rename Fin.elim0))
-    (hMem : Derives Γ (ObjectHierarchyAlgebra.membershipSentence.rename Fin.elim0))
+    ⟪replacementCollectionFrame⟫
     (hRep : Derives Γ ((Source.SetLanguage.replacement matrix).rename Fin.elim0))
     (hh : Derives Γ (membersCovered x)) : Derives Γ (cover x) := by
   have ht := LayerRankCollection.total_ranks x hUnique hh
@@ -20,34 +18,21 @@ theorem step {m} {Γ : Context m} (x : Fin m)
   have hC : Derives Ξ C := .hyp (Or.inl rfl)
   simpa only [Formula.raise, cover_rename] using LayerRankBound.cover_from_range (Fin.last m) x.castSucc hBoundC hExC hMemC htC hC
 
-theorem progressive {m} {Γ : Context m}
+model_theorem progressive {m} {Γ : Context m}
     (hUnique : Derives Γ ((ObjectOrdinalLeast.uniquenessSentence containsMatrix).rename Fin.elim0))
-    (hBound : Derives Γ (ObjectOrdinalUnion.strictSentence.rename Fin.elim0))
-    (hEx : Derives Γ (ObjectCumulativeHierarchy.existenceSentence.rename Fin.elim0))
-    (hMem : Derives Γ (ObjectHierarchyAlgebra.membershipSentence.rename Fin.elim0))
+    ⟪replacementCollectionFrame⟫
     (hRep : Derives Γ ((Source.SetLanguage.replacement matrix).rename Fin.elim0)) :
     Derives Γ (SetInductionSyntax.progressive coverMatrix Fin.elim0) := by
   simp only [SetInductionSyntax.progressive, members_below, cover_pred]
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
-  have hUnique' : Derives Δ ((ObjectOrdinalLeast.uniquenessSentence containsMatrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hUnique
-  have hBound' : Derives Δ (ObjectOrdinalUnion.strictSentence.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hBound
-  have hEx' : Derives Δ (ObjectCumulativeHierarchy.existenceSentence.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hEx
-  have hMem' : Derives Δ (ObjectHierarchyAlgebra.membershipSentence.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hMem
-  have hRep' : Derives Δ ((Source.SetLanguage.replacement matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hRep
+  open_universals 1 in Δ : Γ
+  raise_facts 1 with [hUnique => hUnique' : closed_rename, hBound => hBound' : closed_rename,
+    hEx => hEx' : closed_rename, hMem => hMem' : closed_rename, hRep => hRep' : closed_rename]
   apply Derives.impI
   exact step (Fin.last m) (add hUnique' _) (add hBound' _) (add hEx' _) (add hMem' _) (add hRep' _) (.hyp (Or.inl rfl))
 
-theorem all_covers {m} {Γ : Context m}
+model_theorem all_covers {m} {Γ : Context m}
     (hUnique : Derives Γ ((ObjectOrdinalLeast.uniquenessSentence containsMatrix).rename Fin.elim0))
-    (hBound : Derives Γ (ObjectOrdinalUnion.strictSentence.rename Fin.elim0))
-    (hEx : Derives Γ (ObjectCumulativeHierarchy.existenceSentence.rename Fin.elim0))
-    (hMem : Derives Γ (ObjectHierarchyAlgebra.membershipSentence.rename Fin.elim0))
+    ⟪replacementCollectionFrame⟫
     (hRep : Derives Γ ((Source.SetLanguage.replacement matrix).rename Fin.elim0))
     (hSep : Derives Γ ((Source.SetLanguage.separation coverMatrix.neg).rename Fin.elim0))
     (hFoundation : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))

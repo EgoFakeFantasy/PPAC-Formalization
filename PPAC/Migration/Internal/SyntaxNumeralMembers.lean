@@ -14,19 +14,15 @@ theorem member_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (
       exact .impE (add (OmegaSyntax.empty_at l i hl) _) (.hyp (Or.inl rfl))
     · exact .impI (.botE (.hyp (Or.inl rfl)))
   | succ k ih =>
-    let L := (numeral k (Fin.last m)).conj (successor l.castSucc (Fin.last m))
-    let Δ := Context.add L (Context.image Formula.raise Γ)
-    apply eliminate_succ k l _ hl
-    have hZ1 := ZFContext.under hZ L
+    with_zf hZ as hZ1 : obtain_objects 1, L := (numeral k (Fin.last m)).conj (successor l.castSucc (Fin.last m)) in Δ : Γ
+      via (eliminate_succ k l _ hl)
     have hL : Derives Δ L := .hyp (Or.inl rfl)
     have hp := ih hZ1 (Fin.last m) i.castSucc (.conjL hL)
     have hs := InsertSyntax.insert_at l.castSucc (Fin.last m) (Fin.last m) i.castSucc (.conjR hL)
     have hn : Derives Δ ((Formula.equal i.castSucc (Fin.last m)).iff (numeral k i.castSucc)) := by
-      apply Derives.conjI
-      · apply Derives.impI
-        exact output_subst k (Fin.last m) i.castSucc (eq_symm (.hyp (Or.inl rfl))) (add (.conjL hL) _)
-      · apply Derives.impI
-        exact SyntaxNumerals.unique (ZFContext.add hZ1 _) k i.castSucc (Fin.last m) (.hyp (Or.inl rfl)) (add (.conjL hL) _)
+      apply Derives.conjImpI
+      · exact output_subst k (Fin.last m) i.castSucc (eq_symm (.hyp (Or.inl rfl))) (add (.conjL hL) _)
+      · exact SyntaxNumerals.unique (ZFContext.add hZ1 _) k i.castSucc (Fin.last m) (.hyp (Or.inl rfl)) (add (.conjL hL) _)
     have hout := SyntaxTypeLocalTransfer.iff_trans hs (SyntaxTypeLocalTransfer.disj_congr hp hn)
     simpa only [Formula.raise, Formula.iff, Formula.rename, below, below_rename, numeral_rename] using hout
 

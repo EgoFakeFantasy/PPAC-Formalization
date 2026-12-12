@@ -36,8 +36,7 @@ theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b : M.Car
     freeClosed := gapMember_freeClosed _ _ _ _ _ }
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 := {
     bound := Fin.cases w (Fin.cases Q (Fin.cases a (fun _ => b))), free := fun _ => w }
-  obtain ⟨gap,hgap⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env Q
-  exact ⟨gap,fun q => (hgap q).trans (and_congr_right (fun _ => gapMember_semantics hM (env.push q) 1 2 3 4 0))⟩
+  exact ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) schema env Q (fun q => gapMember_semantics hM (env.push q) 1 2 3 4 0)
 
 theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b gap gap' : M.Carrier .set}
     (hg : Value hM w Q a b gap) (hg' : Value hM w Q a b gap') : gap = gap' :=

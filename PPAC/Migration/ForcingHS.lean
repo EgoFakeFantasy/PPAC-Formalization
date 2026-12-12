@@ -3,21 +3,17 @@ Internal closed-set witnesses replace the source external WellFounded.fix.
 Their existence uses existing native Collection, Separation, Union and Insert.
 Symmetry is literal stabilizer membership from ForcingStabilizer, not a parameter
 standing for an assumed hereditary-symmetry theorem. -/
+import PPAC.Migration.ConstructionModelHypotheses
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingStabilizer
 import YesMetaZFC.SetTheory.Collection
 
 namespace PPAC.Migration.ForcingHS
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingStabilizer (Symmetric symmetric)
 open ForcingMapConditions (MapRel)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def closed {k m : Nat} (A : Formula (k+2)) (rho : Fin k → Fin m)
     (G P F S : Fin m) : Formula m :=
@@ -38,17 +34,15 @@ def HS {k : Nat} (A : Formula (k+2)) (params : Fin k → M.Carrier .set)
     (G P F sigma : M.Carrier .set) : Prop :=
   ∃ S, (Definitional.Project.FirstOrderSemantics.reduct M).mem sigma S ∧ Closed A params G P F S
 
-theorem closed_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
-    (A : Formula (k+2)) (rho : Fin k → Fin m) (G P F S : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (closed A rho G P F S) ↔
-      Closed A (fun i => env (rho i)) (env G) (env P) (env F) (env S) := by
+source_readback closed_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
+    (A : Formula (k+2)) (rho : Fin k → Fin m) (G P F S : Fin m)
+    closed as_relation Closed in_model M at_env env on [A, rho, G, P, F, S] := by
   simp only [closed,Closed,Formula.Realize,ForcingNames.closed_semantics (M := M),
     ForcingStabilizer.symmetric_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
 
-theorem hs_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
-    (A : Formula (k+2)) (rho : Fin k → Fin m) (G P F sigma : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (hs A rho G P F sigma) ↔
-      HS A (fun i => env (rho i)) (env G) (env P) (env F) (env sigma) := by
+source_readback hs_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
+    (A : Formula (k+2)) (rho : Fin k → Fin m) (G P F sigma : Fin m)
+    hs as_relation HS in_model M at_env env on [A, rho, G, P, F, sigma] := by
   simp only [hs,HS,Formula.Realize,closed_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
 
 theorem isName {k : Nat} {A : Formula (k+2)} {params : Fin k → M.Carrier .set}
@@ -71,8 +65,7 @@ theorem child {k : Nat} {A : Formula (k+2)} {params : Fin k → M.Carrier .set}
   exact ⟨S,htau,hS⟩
 
 /-- The exact native collection instance; arbitrary surplus witnesses are filtered. -/
-theorem collect_witnesses (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (A : Formula (k+2)) (params : Fin k → M.Carrier .set) (G P F sigma : M.Carrier .set)
+family_theorem collect_witnesses ⟪binaryRelationModelAssignment [n => k, R => A]⟫ (G P F sigma : M.Carrier .set)
     (h : ∀ z, (Definitional.Project.FirstOrderSemantics.reduct M).mem z sigma →
       ∃ S, Closed A params G P F S ∧ ∃ tau condition, PureKuratowski.Code M z tau condition ∧
         (Definitional.Project.FirstOrderSemantics.reduct M).mem condition P ∧
@@ -124,8 +117,7 @@ theorem collect_witnesses (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨hc,he⟩ := (hm z S).mp ((hRel z S).mp hw)
   exact ⟨S,(hgood S).mpr ⟨hS,(hq S).mpr hc⟩,he⟩
 
-theorem intro_hs (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (A : Formula (k+2)) (params : Fin k → M.Carrier .set) (G P F sigma : M.Carrier .set)
+family_theorem intro_hs ⟪binaryRelationModelAssignment [n => k, R => A]⟫ (G P F sigma : M.Carrier .set)
     (hn : ForcingNames.IsName P sigma) (hsym : Symmetric A params G P F sigma)
     (hchild : ∀ tau condition, PureKuratowski.PairMember M tau condition sigma → HS A params G P F tau) :
     HS A params G P F sigma := by
@@ -168,8 +160,7 @@ theorem predicate_semantics {k : Nat} (A : Formula (k+2)) (G P F : Fin k)
     hs_semantics (M := M) (Fin.lastCases sigma params) A Fin.castSucc G.castSucc P.castSucc F.castSucc (Fin.last k)
 
 /-- Source HS on the empty name; all action witnesses are internal graph codes. -/
-theorem empty_hs (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (A : Formula (k+2)) (params : Fin k → M.Carrier .set) (G P F empty : M.Carrier .set)
+family_theorem empty_hs ⟪binaryRelationModelAssignment [n => k, R => A]⟫ (G P F empty : M.Carrier .set)
     (hAction : ∀ g, (Definitional.Project.FirstOrderSemantics.reduct M).mem g G →
       ∃ r, MapRel A params g r ∧ ForcingConditionGraphs.Endomap P r)
     (htop : (Definitional.Project.FirstOrderSemantics.reduct M).mem G F)

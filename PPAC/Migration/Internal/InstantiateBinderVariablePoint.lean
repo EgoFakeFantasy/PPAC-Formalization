@@ -20,11 +20,9 @@ theorem rename_input_iff {m} {Γ : Context m} (w U V c e C t P q : Fin m)
     have hi : Derives (Context.add E Γ) (F.instantiate P) := of_eq (by simp only [F, E, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hE
     exact of_eq (by simp only [F, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.eqSubst F (add (eq_symm he) _) hi)
 
-theorem preserved {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d P i D I U V c e C X t q : Fin m)
-    (hw : Derives Γ (omega w)) (hd : Derives Γ (.mem d w))
-    (hD : Derives Γ (successor D d)) (hI : Derives Γ (successor I i)) (hBelow : Derives Γ (.mem i d))
-    (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U)) (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w e V))
-    (ht : Derives Γ (SyntaxTermSyntax.term w c e t)) (hv : Derives Γ (SyntaxVariableSyntax.code true w i t))
+model_theorem preserved {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d P i D I U V c e C X t q : Fin m)
+    ⟪omegaDepthSuccessor⟫ (hI : Derives Γ (successor I i)) (hBelow : Derives Γ (.mem i d))
+    ⟪shiftIdentityAndTerm⟫ (hv : Derives Γ (SyntaxVariableSyntax.code true w i t))
     (hX : Derives Γ (SyntaxVariableSyntax.code true w I X)) :
     Derives Γ ((boundValue w D P I X q).iff (SyntaxRenameTermSyntax.renamed w U V c e C e t q)) := by
   have hi := SyntaxVariableDecode.index_natural true w i t hv

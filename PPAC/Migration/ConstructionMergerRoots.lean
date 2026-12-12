@@ -2,6 +2,8 @@
 root_mul_eq_iff:580 / root_not_old:587. Construct the actual root graph;
 its multiplication realizes exactly the original prescribed relation.
 Consumer: original MergerData.root/realization and ConservativeCells.Merger. -/
+import PPAC.Migration.ModelRelationSchema
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerOldEmbedding
 
@@ -44,37 +46,25 @@ model_theorem exists_root_graph (hM : FirstOrder.Theory.Models M nativeZF)
     ⟪omegaZeroAndMonoid⟫ (hW : Carrier w D L W)
     (hC : Representatives n D C) (hp : MapsTo C L projection) (hUnit : Old zero D e unit) :
     ∃ F, MapsTo n W F ∧ RootGraph w D L e projection unit F := by
-  let schema : Project.BinarySchema 6 := { body := root 2 3 4 5 6 7 1 0,freeClosed := root_freeClosed _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 6 := {
-    bound := fun i => match i with | 0 => w | 1 => D | 2 => L | 3 => e | 4 => projection | _ => unit,
-    free := fun _ => w }
-  have he (i r) : schema.denote env i r ↔ Root w D L e projection unit i r :=
-    root_semantics hM ((env.push i).push r) 2 3 4 5 6 7 1 0
-  obtain ⟨F,hF,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := n) (target := W) (by
+  bind_model_schema schema env he := root [w, D, L, e, projection, unit]
+    free_at w in_model M using hM (i r) => Root w D L e projection unit i r
+  obtain ⟨F,hF,edges⟩ := ConstructionValueGraphs.of_typed (D := n) (B := W) hM schema env he
+    (by
       intro i hi
       obtain ⟨c,hc,hic⟩ := projected hM hC hp hi hm.1.1
       obtain ⟨r,hr⟩ := ConstructionProbeRaw.exists_cons hM hw hc (ConstructionProbeRaw.old_raw hM hz hzw hUnit)
-      exact ⟨r,(he i r).mpr ⟨c,hic,hr⟩⟩) (by
-      intro i _ r r' hr hr'
-      obtain ⟨c,hc,hCons⟩ := (he i r).mp hr
-      obtain ⟨c',hc',hCons'⟩ := (he i r').mp hr'
-      have hEq := ConstructionProbeHomEvaluation.product_unique hM hp hc hc'
-      subst c'
-      exact ConstructionProbeRaw.cons_unique hM hw hCons hCons') (by
-      intro i r _ hr
-      obtain ⟨c,_,hCons⟩ := (he i r).mp hr
-      exact (hW r).mpr (ConstructionProbeRaw.cons_raw hCons).2)
-  refine ⟨F,(ForcingSupportSize.native_mapsTo hM n W F).mpr hF,?_⟩
-  intro i r
-  refine (hgraph i r).trans ⟨fun h => (he i r).mp h.2,fun hr => ?_⟩
-  obtain ⟨c,hc,hCons⟩ := hr
-  exact ⟨(projected_indices hC hp hc).1,(he i r).mpr ⟨c,hc,hCons⟩⟩
+      exact ⟨r,(hW r).mpr (ConstructionProbeRaw.cons_raw hr).2,c,hic,hr⟩)
+    (by
+      rintro i _ r r' ⟨c,hc,hr⟩ ⟨c',hc',hr'⟩
+      obtain rfl := ConstructionProbeHomEvaluation.product_unique hM hp hc hc'
+      exact ConstructionProbeRaw.cons_unique hM hw hr hr')
+  refine ⟨F,hF,fun i r => (edges i r).trans ⟨And.right,fun h => ⟨?_,h⟩⟩⟩
+  obtain ⟨c,hic,_⟩ := h
+  exact (projected_indices hC hp hic).1
 
-theorem root_mul_old (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem root_mul_old (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A e T H projection unit i r x ox out : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
+    ⟪omegaAndEmptySet⟫
     (hm : LeftCancelMonoid D mul e) (hCopy : CopyLaw D mul projection A)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hRoot : Root w D L e projection unit i r) (hOld : Old zero D x ox) :
@@ -101,10 +91,9 @@ def RootLaws (w D L n mul P projection unit H O F : M.Carrier .set) : Prop :=
     Product H ri ox u → Product H rj oy v → (u = v ↔ ConstructionMergerRelations.CopyRel n D mul P i x j y)) ∧
   (∀ i r x, PureKuratowski.PairMember M i r F → ¬ PureKuratowski.PairMember M x r O)
 
-theorem root_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem root_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L n zero mul A e P T H projection unit O F : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
+    ⟪omegaAndEmptySet⟫
     (hm : LeftCancelMonoid D mul e) (hCopy : CopyLaw D mul projection A)
     (hEq : EqualityLaw n D mul P projection) (hTable : ActionTable w D L zero mul A T)
     (hLaws : Laws w D L zero T H) (hO : OldGraph zero D O) (hRoots : RootGraph w D L e projection unit F) :

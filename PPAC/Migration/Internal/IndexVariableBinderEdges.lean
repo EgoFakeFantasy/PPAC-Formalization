@@ -26,10 +26,7 @@ theorem bound_read {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r f g a 
   have hMaps : Derives Γ (SyntaxIndexMapSyntax.maps w U V c d C d) := .conjI (.conjL (.conjR hU)) (.conjL hV)
   have hShift : Derives Γ (edge U l j) := .impE (.conjR (SyntaxFreeShiftGraph.edge_iff c U l j (SyntaxFreeShiftGraph.to_graph w c C U hU))) (.conjI hTarget hj)
   have hx := GraphProperties.output_exists f a p (SyntaxTermImageSyntax.image_function w f a c d (.conjL (.conjR hm))) hp
-  let T := edge f.castSucc p.castSucc (Fin.last m)
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE hx
-  have hZ1 := ZFContext.under hZ T
+  with_zf hZ as hZ1 : obtain_object T := edge f.castSucc p.castSucc (Fin.last m) from hx in Δ : Γ
   move_facts (under · T) with [hw => hw1, hm => hm1 : SyntaxVariableImageSyntax.mapped_rename,
     hl => hl1 : SyntaxMixedImageLiftSyntax.lifted_rename, he => he1 : edge_rename, hi => hi1 : successor_rename,
     hMaps => hMaps1 : SyntaxIndexMapSyntax.maps_rename, hShift => hShift1 : edge_rename]
@@ -49,10 +46,7 @@ theorem free_read {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w s f g a b
   have hMaps : Derives Γ (SyntaxIndexMapSyntax.maps w U V c d C d) := .conjI (.conjL (.conjR hU)) (.conjL hV)
   have hId : Derives Γ (edge V j j) := SyntaxIdentityUnique.diagonal_edge w d V j (.conjL hV) (.conjR hV) hj
   have hx := GraphProperties.output_exists g b i (SyntaxTermImageSyntax.image_function w g b c d (.conjL (.conjR hm))) hi
-  let T := edge g.castSucc i.castSucc (Fin.last m)
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE hx
-  have hZ1 := ZFContext.under hZ T
+  with_zf hZ as hZ1 : obtain_object T := edge g.castSucc i.castSucc (Fin.last m) from hx in Δ : Γ
   move_facts (under · T) with [hw => hw1, hm => hm1 : SyntaxVariableImageSyntax.mapped_rename,
     hl => hl1 : SyntaxMixedImageLiftSyntax.lifted_rename, he => he1 : edge_rename,
     hMaps => hMaps1 : SyntaxIndexMapSyntax.maps_rename, hId => hId1 : edge_rename]

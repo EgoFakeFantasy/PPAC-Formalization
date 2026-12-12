@@ -1,3 +1,4 @@
+import PPAC.Migration.ObjectWitnessIntroduction
 import PPAC.Migration.ContextTransport
 import PPAC.Migration.ObtainObject
 import PPAC.Migration.UnorderedPairLogic
@@ -10,10 +11,8 @@ theorem intro_pair {m} {Γ : Context m} (p x y s t : Fin m)
     (hs : Derives Γ (pair s x x)) (ht : Derives Γ (pair t x y)) (hp : Derives Γ (pair p s t)) :
     Derives Γ (ordered p x y) := by
   unfold ordered
-  apply Derives.exI s
-  apply Derives.exI t
-  simpa only [Formula.instantiate, Formula.rename, pair_rename, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hs (Derives.conjI ht hp)
+  supply_objects [s, t] by_matrix [Formula.rename, pair_rename, Formula.liftRen] using
+    Derives.conjI hs (Derives.conjI ht hp)
 
 theorem exists_pair {m} {Γ : Context m} (x y : Fin m)
     (hpair : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0)) :
@@ -38,8 +37,7 @@ theorem exists_pair {m} {Γ : Context m} (x y : Fin m)
         have hp : Derives Γp P := .hyp (Or.inl rfl)
         have ho := intro_pair (Fin.last (m+2)) x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc
           (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc hsP htP hp
-        apply Derives.exI (Fin.last (m+2))
-        simpa only [Formula.instantiate, ordered_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+        supply_objects [(Fin.last (m+2))] by_matrix [ordered_rename] using ho
       simpa only [Formula.raise, orderedExists_rename] using resultP
     simpa only [Formula.raise, orderedExists_rename] using resultT
   simpa only [Formula.raise, orderedExists_rename] using resultS

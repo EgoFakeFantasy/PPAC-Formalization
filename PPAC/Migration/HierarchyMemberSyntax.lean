@@ -17,8 +17,7 @@ source_relation membership {m k} (a y : Fin m) via r := ⟪∀ u, u ∈ y ↔ la
 
 theorem intro_graphMember {m} {Γ : Context m} (a h z b v : Fin m)
     (hw : Derives Γ (graphData a h z b v)) : Derives Γ (graphMember a h z) := by
-  apply Derives.exI b
-  apply Derives.exI v
+  supply_objects [b, v]
   simp only [Formula.instantiate, graphData_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact hw
@@ -33,15 +32,11 @@ theorem eliminate_graphMember {m} {Γ : Context m} (a h z : Fin m) (q : Formula 
   change Derives Γ (.ex (.ex (graphMemberWitnesses a h z))) at hh
   apply Derives.exE hh
   apply Derives.exE (p := graphMemberWitnesses a h z) (Derives.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro p (hp | ⟨t, ht, heq⟩)
-  · exact Or.inl hp
-  · exact Or.inr ⟨t, Or.inr ht, heq⟩
+  weaken_witnesses 1 using hc
 
 theorem intro_layerMember {m} {Γ : Context m} (a z b v : Fin m)
     (hw : Derives Γ (layerData a z b v)) : Derives Γ (layerMember a z) := by
-  apply Derives.exI b
-  apply Derives.exI v
+  supply_objects [b, v]
   simp only [Formula.instantiate, layerData_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact hw
@@ -56,10 +51,7 @@ theorem eliminate_layerMember {m} {Γ : Context m} (a z : Fin m) (q : Formula m)
   change Derives Γ (.ex (.ex (layerMemberWitnesses a z))) at hh
   apply Derives.exE hh
   apply Derives.exE (p := layerMemberWitnesses a z) (Derives.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro p (hp | ⟨t, ht, heq⟩)
-  · exact Or.inl hp
-  · exact Or.inr ⟨t, Or.inr ht, heq⟩
+  weaken_witnesses 1 using hc
 
 theorem membership_at {m} {Γ : Context m} (a y z : Fin m) (hh : Derives Γ (membership a y)) :
     Derives Γ ((Formula.mem z y).iff (layerMember a z)) := by

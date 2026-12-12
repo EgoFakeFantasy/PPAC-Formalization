@@ -11,12 +11,11 @@ def Value (a b c : M.Carrier .set) : Prop := ∀ p,
   (Project.FirstOrderSemantics.reduct M).mem p c ↔
     (Project.FirstOrderSemantics.reduct M).mem p a ∧ (Project.FirstOrderSemantics.reduct M).mem p b
 
-def value {m : Nat} (a b c : Fin m) : Project.Formula 1 m :=
+model_formula value {m : Nat} (a b c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound a.succ)) (.mem (.bound 0) (.bound b.succ))))
-
-theorem value_freeClosed {m : Nat} (a b c : Fin m) : (value a b c).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed]
 
 theorem value_semantics {m : Nat} (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
     (a b c : Fin m) : Project.Formula.satisfies env (value a b c) ↔

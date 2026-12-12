@@ -39,10 +39,7 @@ theorem common_iff (hM : FirstOrder.Theory.Models M nativeZF)
   ⟨ForcingComponentGluing.common_between hM hm hJ h,
     ForcingComponentGluing.common_between hM hm hJ (common_symm h)⟩
 
-theorem rebase_component (hM : FirstOrder.Theory.Models M nativeZF)
-    {D I mul e q objects maps a b P : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
+family_theorem rebase_component ⟪componentMonoidJoins [v => objects, w => maps, t => a, n => b, m => P]⟫
     (h : EncodedCommon D I mul q a b)
     (hP : Component D I mul q objects maps a P) :
     Component D I mul q objects maps b P := by
@@ -86,17 +83,9 @@ theorem of_transport (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨V,X,XT,P,Q,pr,PT,Z,prT,f,b,c,phi,hw,hX,hXT,hG,
     rebase_gluing hM hm hJ (common_symm hCommon) hGT,hf,hb,hc,hRoot,hInj,hOnto,hNat⟩
 
-theorem exists_transport (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_transport (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e q pi diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps v V : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
-    (hp : Permutation I pi) (hFix : CompositionGraph D pi q q)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams) (hObj : MapsTo diagrams objImage objects)
-    (hTargets : MapsTo diagrams targetImage targets)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S) (hMaps : MapsTo S mapImage maps)
-    (hTargetMaps : MapsTo S targetMapImage targetMaps)
-    (hSys : ForcingEligibleSystem.System D objects maps) (hTSys : ForcingEligibleSystem.System D targets targetMaps)
-    (hAppMap : MapsTo diagrams appImage apps) (hApps : ForcingReindexSystem.Apps D pi objects targets apps)
+    ⟪ForcingGluedTransport.gluedTransport⟫
     (hNatural : ForcingReindexSystem.Natural D pi maps targetMaps apps) (hv : EncodedVertex D I mul q v)
     (hMove : Move D I mul q pi v V) (hCommon : EncodedCommon D I mul q v V) :
     Transport D I mul q pi objects maps targets targetMaps apps v := by

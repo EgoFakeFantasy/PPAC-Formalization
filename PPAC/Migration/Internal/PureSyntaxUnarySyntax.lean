@@ -55,8 +55,7 @@ theorem step_from_premise {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (adv
     exact PureSyntaxFormulaPremise.typed_from_induction hZ (.var (0 : Fin 3)) 1 2 w n (env 0) R env hw hn hi hl hb hs hc hp
   | true =>
     let E : Expr 3 := .succ (.var 0)
-    obtain_object hA : A from (HornExprExistence.exists_value hZ E w env hw hn) in Δ : Γ
-    have hZ1 := ZFContext.under hZ A
+    with_zf hZ as hZ1 : obtain_object hA : A from (HornExprExistence.exists_value hZ E w env hw hn) in Δ : Γ
     move_facts (under · A) with [hw => hw1, hn => hn1 : environmentNat_rename, hi => hi1 : allIH_rename]
     have hl1 : Derives Δ (.mem (env 2).castSucc n.castSucc) := under hl A
     move_facts (under · A) with [hs => hs1 : RestrictionSyntax.subset_rename,

@@ -10,9 +10,8 @@ source_relation output {m n} (r k y : Fin m) via ρ := ⟪∃ x, edge(r, k, x) �
 
 theorem shifted_empty_conflict {m} {Γ : Context m} (r a x y : Fin m)
     (hx : Derives Γ (empty x)) (hv : Derives Γ (shifted r a x y)) : Derives Γ .bot := by
-  let B := shiftBody r a x y
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_shifted r a x y _ hv
+  obtain_objects 2, B := shiftBody r a x y in Δ : Γ
+    via (eliminate_shifted r a x y _ hv)
   carry_facts Δ via (OrderedPairElimination.under_two · B) with [hx ⇒ hx2 normalize [Formula.raise, empty_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact .impE (OmegaStructureAlgebra.successor_not_empty _ _ (.conjL (.conjR hB))) hx2
@@ -29,10 +28,8 @@ theorem at_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a x 
   apply Derives.disjE hv
   · exact .botE (.impE (add (OmegaStructureAlgebra.successor_not_empty x k hx) _) (.conjL (.hyp (Or.inl rfl))))
   · let V := shifted r a x y
-    let B := shiftBody r a x y
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.add V Γ)))
-    apply eliminate_shifted r a x y _ (.hyp (Or.inl rfl))
-    have hZ2 := ZFContext.under_two (ZFContext.add hZ V) B
+    with_zf (ZFContext.add hZ V) as hZ2 : obtain_objects 2, B := shiftBody r a x y in Δ : (Context.add V Γ)
+      via (eliminate_shifted r a x y _ (.hyp (Or.inl rfl)))
     carry_facts Δ via (OrderedPairElimination.under_two · B) with [(add hw V) ⇒ hw2 normalize [Formula.raise, omega_rename],
       (add hx V) ⇒ hx2 normalize [Formula.raise, successor_rename]]
     have hk2 : Derives Δ (.mem k.castSucc.castSucc w.castSucc.castSucc) := OrderedPairElimination.under_two (add hk V) B
@@ -54,10 +51,8 @@ theorem source_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a u
   apply Derives.disjE hv
   · exact SyntaxIndexLiftOrder.zero_member (ZFContext.add hZ _) w a u x (add hw _) (add ha _) (add hu _) (.conjL (.hyp (Or.inl rfl)))
   · let V := shifted r a x y
-    let B := shiftBody r a x y
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.add V Γ)))
-    apply eliminate_shifted r a x y _ (.hyp (Or.inl rfl))
-    have hZ2 := ZFContext.under_two (ZFContext.add hZ V) B
+    with_zf (ZFContext.add hZ V) as hZ2 : obtain_objects 2, B := shiftBody r a x y in Δ : (Context.add V Γ)
+      via (eliminate_shifted r a x y _ (.hyp (Or.inl rfl)))
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two (add hw V) B
     have hu2 : Derives Δ (successor u.castSucc.castSucc a.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using OrderedPairElimination.under_two (add hu V) B
     have ha2 : Derives Δ (.mem a.castSucc.castSucc w.castSucc.castSucc) := OrderedPairElimination.under_two (add ha V) B
@@ -72,10 +67,8 @@ theorem target_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c
   apply Derives.disjE hh
   · exact SyntaxIndexLiftOrder.zero_member (ZFContext.add hZ _) w c v y (add hw _) (add (.conjR (.conjL hm)) _) (add hv _) (.conjR (.hyp (Or.inl rfl)))
   · let V := shifted r a x y
-    let B := shiftBody r a x y
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.add V Γ)))
-    apply eliminate_shifted r a x y _ (.hyp (Or.inl rfl))
-    have hZ2 := ZFContext.under_two (ZFContext.add hZ V) B
+    with_zf (ZFContext.add hZ V) as hZ2 : obtain_objects 2, B := shiftBody r a x y in Δ : (Context.add V Γ)
+      via (eliminate_shifted r a x y _ (.hyp (Or.inl rfl)))
     carry_facts Δ via (OrderedPairElimination.under_two · B) with [(add hw V) ⇒ hw2 normalize [Formula.raise, omega_rename],
       (add hv V) ⇒ hv2 normalize [Formula.raise, successor_rename],
       (add hm V) ⇒ hm2 normalize [Formula.raise, indexMap_rename]]

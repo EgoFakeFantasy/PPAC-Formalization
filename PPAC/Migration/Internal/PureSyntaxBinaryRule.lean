@@ -37,10 +37,8 @@ theorem input_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 
   exact HornExprConstructor.constructor_iff hZ 2 (SyntaxLogicalSyntax.binaryTag kind) fields w n env (SyntaxAtomSyntax.two (env 2) (env 3)) hw hn
     (fun i => Fin.cases (hv 2) (fun j => Fin.cases (hv 3) (fun z => Fin.elim0 z) j) i)
 
-theorem matrix_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w b f n r R : Fin m) (env : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) (hi : Derives Γ (allIH w n))
-    (hs : Derives Γ (RestrictionSyntax.subset R w)) (hc : Derives Γ (PureSyntaxTrace.closed w R))
-    (hr : Derives Γ (PureSyntaxTrace.formulaRow w b f n r))
+model_theorem matrix_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w b f n r R : Fin m) (env : Fin 4 → Fin m)
+    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) ⟪pureSyntaxInductionRow⟫
     (hm : Derives Γ (HornRuleSyntax.matrix (ObjectFormulaSyntax.binaryRule (SyntaxLogicalSyntax.binaryTag kind)) w r R env)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w n b f) := by
   have hg : Derives Γ (graph (PureSyntaxFormulaGraph.head (0 : Fin 4) 1 (input kind)) w env r) := of_eq
@@ -58,12 +56,15 @@ theorem matrix_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : F
   have ht := Derives.impE (.conjR (known_iff hZ kind w (env 0) (env 1) (env 2) (env 3) n hw hcode)) (.conjI hctx (.conjI hx hy))
   exact PureSyntaxFormulaGraph.contexts_subst w b f (env 0) (env 1) n (eq_symm (.conjL hfields)) (eq_symm (.conjL (.conjR hfields))) ht
 
-theorem matrix_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w n r R p q : Fin m) (env : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env))
-    (he : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w (env 2) (env 3) n))
-    (hr : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) n r))
-    (hp : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) (env 2) p))
-    (hq : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) (env 3) q))
+model_hypotheses binaryCompletionRow :=
+  (env : Fin 4 → Fin m)
+  (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env))
+  (he : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w (env 2) (env 3) n))
+  (hr : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) n r))
+  (hp : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) (env 2) p))
+  (hq : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) (env 3) q))
+
+model_theorem matrix_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w n r R p q : Fin m) ⟪binaryCompletionRow⟫
     (hpm : Derives Γ (.mem p R)) (hqm : Derives Γ (.mem q R)) :
     Derives Γ (HornRuleSyntax.matrix (ObjectFormulaSyntax.binaryRule (SyntaxLogicalSyntax.binaryTag kind)) w r R env) := by
   have hi := Derives.impE (.conjR (input_iff hZ kind w n env hw hn)) he
@@ -76,12 +77,7 @@ theorem matrix_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind 
   exact .conjI (of_eq (congrArg (fun e => graph e w env r) (actual_head kind).symm) hg)
     (.conjI HornRuleSyntax.truth_proved (.conjI pp (.conjI pq HornRuleSyntax.truth_proved)))
 
-theorem application_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w n r R p q : Fin m) (env : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env))
-    (he : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w (env 2) (env 3) n))
-    (hr : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) n r))
-    (hp : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) (env 2) p))
-    (hq : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) (env 3) q))
+model_theorem application_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w n r R p q : Fin m) ⟪binaryCompletionRow⟫
     (hpm : Derives Γ (.mem p R)) (hqm : Derives Γ (.mem q R)) :
     Derives Γ (HornApplicationSyntax.application (ObjectFormulaSyntax.binaryRule (SyntaxLogicalSyntax.binaryTag kind)) w r R) := by
   have hm := matrix_complete hZ kind w n r R p q env hw hn he hr hp hq hpm hqm
@@ -89,20 +85,16 @@ theorem application_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     HornExprBounds.variable_bound hZ (ObjectFormulaSyntax.binaryRule (SyntaxLogicalSyntax.binaryTag kind)).head i (PureSyntaxRules.head_variables _ (rule_mem kind) i) w r env hw hn (.conjL hm))
   exact HornApplicationRules.intro_application _ w r R env hn hb hm
 
-theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w b f n r R : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (allIH w n))
-    (hs : Derives Γ (RestrictionSyntax.subset R w)) (hc : Derives Γ (PureSyntaxTrace.closed w R))
-    (hr : Derives Γ (PureSyntaxTrace.formulaRow w b f n r))
+model_theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w b f n r R : Fin m)
+    (hw : Derives Γ (omega w)) ⟪pureSyntaxInductionRow⟫
     (ha : Derives Γ (HornApplicationSyntax.application (ObjectFormulaSyntax.binaryRule (SyntaxLogicalSyntax.binaryTag kind)) w r R)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w n b f) := by
-  let B := HornApplicationSyntax.body (ObjectFormulaSyntax.binaryRule (SyntaxLogicalSyntax.binaryTag kind)) w r R
-  let Δ := Context.add B (raisedContext 4 Γ)
-  apply HornApplicationRules.eliminate_application (ObjectFormulaSyntax.binaryRule (SyntaxLogicalSyntax.binaryTag kind)) w r R _ ha
-  move_facts (HornBinderRules.under_body 4 · B) with [hw => hw1, hi => hi1 : allIH_rename,
+  apply HornApplicationRules.with_matrix hZ (ObjectFormulaSyntax.binaryRule (SyntaxLogicalSyntax.binaryTag kind)) w r R hw ha
+  intro hZ1 hw1 lift hnEnv hmatrix
+  move_facts lift with [hi => hi1 : allIH_rename,
     hs => hs1 : RestrictionSyntax.subset_rename, hc => hc1 : PureSyntaxTrace.closed_rename,
     hr => hr1 : PureSyntaxTrace.formulaRow_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ht := matrix_sound (HornBinderRules.zf_body 4 hZ B) kind _ _ _ _ _ _ (slot 4) hw1 (.conjL hB) hi1 hs1 hc1 hr1 (.conjR (.conjR hB))
+  have ht := matrix_sound hZ1 kind _ _ _ _ _ _ (slot 4) hw1 hnEnv hi1 hs1 hc1 hr1 hmatrix
   exact of_eq (FormulaCodeSyntax.formulaCode_rename w n b f (old 4)).symm ht
 
 end PPAC.Migration.Internal.PureSyntaxBinaryRule

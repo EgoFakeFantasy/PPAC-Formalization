@@ -8,10 +8,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem input_of_substituted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b a c L n q : Fin m)
     (hw : Derives Γ (omega w)) (hq : Derives Γ (substituted w b a c L n q)) : Derives Γ (input w b a c L n) := by
-  let H := body w b a c L n q
-  let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_substituted w b a c L n q _ hq
-  have hH : Derives Δ H := .hyp (Or.inl rfl)
+  obtain_objects 2, H := body w b a c L n q in Δ : Γ
+    via (eliminate_substituted w b a c L n q _ hq) recording hH
   carry_facts Δ via (SyntaxRenameBinders.under_2 · H) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename]]
   have hi := SyntaxRenameOutput.input_of_renamed (SyntaxRenameBinders.zf_under_2 hZ H)
     _ _ _ _ _ _ _ _ _ hw2 (.conjR (.conjR hH))
@@ -22,9 +20,7 @@ theorem input_of_substituted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
 
 theorem target_type {m} {Γ : Context m} (w b a c L n q : Fin m)
     (hq : Derives Γ (substituted w b a c L n q)) : Derives Γ (formulaCode w q b c) := by
-  let H := body w b a c L n q
-  let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_substituted w b a c L n q _ hq
-  have hH : Derives Δ H := .hyp (Or.inl rfl)
+  obtain_objects 2, H := body w b a c L n q in Δ : Γ
+    via (eliminate_substituted w b a c L n q _ hq) recording hH
   close_raised [formulaCode_rename] using SyntaxRenameJudgment.target_type _ _ _ _ _ _ _ _ _ (.conjR (.conjR hH))
 end PPAC.Migration.Internal.SyntaxFormulaFreeSubstOutput

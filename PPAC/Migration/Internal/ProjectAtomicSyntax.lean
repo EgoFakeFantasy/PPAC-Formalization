@@ -8,10 +8,11 @@ open SyntaxRenameQuerySyntax (of_eq)
 
 def sourceTag (kind : Fin 3) : Nat := if kind.val=0 then 2 else if kind.val=1 then 3 else 11
 
-def sourceAt {m} (kind : Fin 3) (w b x y n : Fin m) : Formula m :=
+source_relation sourceAt {m l} (kind : Fin 3) (w b x y n : Fin m) via ρ :=
   (Formula.mem b w).conj ((SyntaxTermSyntax.branch true w b x).conj
     ((SyntaxTermSyntax.branch true w b y).conj
       (SyntaxNodeSyntax.constructor 2 (sourceTag kind) w (SyntaxAtomSyntax.two x y) n)))
+  naturality_by simp only [sourceAt, Formula.rename, SyntaxTermSyntax.branch_rename, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map]
 
 source_relation memberResult {m l} (w x y q : Fin m) via ρ :=
   ⟪∃ x1, SyntaxAtomSyntax.zeroScalar(w, x1) ∧ SyntaxAtomSyntax.memberCode(w, x1, x, y, q)⟫
@@ -36,9 +37,6 @@ def fiber {m} (kind : Fin 3) (w b z x y n : Fin m) : Formula m := .ex
     (compiled kind w.castSucc b.castSucc z.castSucc x.castSucc y.castSucc n.castSucc (Fin.last m))).conj
       (FormulaCodeSyntax.formulaCode w.castSucc (Fin.last m) b.castSucc z.castSucc)).conj
         (uniqueOutput kind w.castSucc b.castSucc z.castSucc x.castSucc y.castSucc n.castSucc (Fin.last m)))
-
-derive_rename sourceAt {m l} (kind : Fin 3) (w b x y n : Fin m) (ρ : Fin m → Fin l) by
-  simp only [sourceAt, Formula.rename, SyntaxTermSyntax.branch_rename, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map]
 
 derive_rename result {m l} (kind : Fin 3) (w b z x y q : Fin m) (ρ : Fin m → Fin l) by
   rcases kind with ⟨k,hk⟩

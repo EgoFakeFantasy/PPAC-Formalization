@@ -23,12 +23,10 @@ theorem exists_best (hM : FirstOrder.Theory.Models M nativeZF) {G T O order F : 
     (hOrder : (Project.FirstOrderSemantics.reduct M).IsSetCodedWellOrder (KuratowskiZF.interpretation hM) order O)
     (hNonempty : ∃ c, (Project.FirstOrderSemantics.reduct M).mem c G) : ∃ c, Best G order F c := by
   have hNative := (ForcingSupportSize.native_mapsTo hM G T F).mp hF
-  obtain ⟨image,hImage⟩ := ZF.exists_range_of_setFunction (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) hNative.1 hNative.2.1
-  have hImageO : (Project.FirstOrderSemantics.reduct M).MemberSubset image O := by
-    intro P hP
-    obtain ⟨c,hcP⟩ := (hImage P).mp hP
-    exact hTO P (hF.2 c P hcP)
+  obtain ⟨image,hImage,_,_,hImageT⟩ :=
+    SetFunctionRange.exists_factor (ModelTransfer.project_models_iff.mp hM) hNative
+  have hImageO : (Project.FirstOrderSemantics.reduct M).MemberSubset image O :=
+    fun P hP => hTO P (hImageT P hP)
   obtain ⟨c,hc⟩ := hNonempty
   obtain ⟨P,hcP,_⟩ := hF.1.2 c hc
   obtain ⟨least,hLeast,_⟩ := InternalWellOrderChoice.unique_minimum hM hOrder hImageO ⟨P,(hImage P).mpr ⟨c,hcP⟩⟩

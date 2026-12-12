@@ -44,11 +44,10 @@ theorem exists_image (hM : FirstOrder.Theory.Models M nativeZF) {I r J : M.Carri
     exact (hK y).mpr ⟨hr.2 x y he,(hq y).mpr ⟨x,hx,he⟩⟩
 
 /-- The two directions in the original conjugate_fix proof, on actual graphs. -/
-theorem fixes_conjugate {I r i s t J K : M.Carrier .set}
+model_theorem fixes_conjugate {I r i s t J K : M.Carrier .set}
     (hr : Permutation I r) (hi : Endomap I i) (hri : InverseGraph r i)
     (hc : Conjugate I r i s t) (hImage : Image r J K)
-    (hJI : ∀ x, (Definitional.Project.FirstOrderSemantics.reduct M).mem x J →
-      (Definitional.Project.FirstOrderSemantics.reduct M).mem x I) :
+    ⟪labelSetInAmbient⟫ :
     Fixes J s ↔ Fixes K t := by
   obtain ⟨mid,_,hsi,hrm⟩ := hc
   constructor
@@ -66,13 +65,12 @@ theorem fixes_conjugate {I r i s t J K : M.Carrier .set}
     simpa only [hw,hz] using hwz
 
 /-- Source stabilizer equality at each permutation, keeping both actual carriers. -/
-theorem fixing_conjugate {I G r i s t J K S T : M.Carrier .set}
+model_theorem fixing_conjugate {I G r i s t J K S T : M.Carrier .set}
     (hG : ForcingLabelPermutations.Carrier I G)
     (hr : Permutation I r) (hi : Endomap I i) (hri : InverseGraph r i)
     (hs : Permutation I s) (ht : Permutation I t)
     (hc : Conjugate I r i s t) (hImage : Image r J K)
-    (hJI : ∀ x, (Definitional.Project.FirstOrderSemantics.reduct M).mem x J →
-      (Definitional.Project.FirstOrderSemantics.reduct M).mem x I)
+    ⟪labelSetInAmbient⟫
     (hS : ForcingLabelPermutations.Fixing G J S) (hT : ForcingLabelPermutations.Fixing G K T) :
     (Definitional.Project.FirstOrderSemantics.reduct M).mem s S ↔
       (Definitional.Project.FirstOrderSemantics.reduct M).mem t T := by

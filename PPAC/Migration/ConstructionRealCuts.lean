@@ -44,9 +44,7 @@ theorem exists_principal (hM : FirstOrder.Theory.Models M nativeZF) (w Q q : M.C
   let schema : Project.UnarySchema 2 := { body := lt 1 0 2, freeClosed := lt_freeClosed _ _ _ }
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 :=
     { bound := Fin.cases w (fun _ => q), free := fun _ => w }
-  obtain ⟨c,hc⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env Q
-  refine ⟨c,fun p => ?_⟩
-  exact (hc p).trans (and_congr_right (fun _ => lt_semantics hM (env.push p) 1 0 2))
+  exact ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) schema env Q (fun p => lt_semantics hM (env.push p) 1 0 2)
 
 theorem principal_unique (hM : FirstOrder.Theory.Models M nativeZF) {w Q q c d : M.Carrier .set}
     (hc : Principal hM w Q q c) (hd : Principal hM w Q q d) : c = d :=
@@ -110,11 +108,8 @@ theorem exists_cutCarrier (hM : FirstOrder.Theory.Models M nativeZF) (w Q : M.Ca
   let schema : Project.UnarySchema 2 := { body := cut 1 2 0, freeClosed := cut_freeClosed _ _ _ }
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 :=
     { bound := Fin.cases w (fun _ => Q), free := fun _ => w }
-  obtain ⟨R,hR⟩ := ZF.separation_exists_d hZF schema env power
-  have he : ∀ c, Project.Formula.satisfies (env.push c) schema.body ↔ Cut hM w Q c :=
-    fun c => cut_semantics hM (env.push c) 1 2 0
-  exact ⟨R,fun c => ⟨fun h => (he c).mp ((hR c).mp h).2,
-    fun h => (hR c).mpr ⟨(hpower c).mpr h.1,(he c).mpr h⟩⟩⟩
+  exact ExactSeparation.bounded hZF schema env power (fun c => cut_semantics hM (env.push c) 1 2 0)
+    (fun c h => (hpower c).mpr h.1)
 
 theorem cuts_total (hM : FirstOrder.Theory.Models M nativeZF) {w Q c d : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
@@ -165,12 +160,11 @@ theorem bounded_union (hM : FirstOrder.Theory.Models M nativeZF) {w Q R family u
 def UpperBound (family upper : M.Carrier .set) : Prop :=
   ∀ c, (Project.FirstOrderSemantics.reduct M).mem c family → Subset c upper
 
-def upperBound {m : Nat} (family upper : Fin m) : Project.Formula 1 m :=
+model_formula upperBound {m : Nat} (family upper : Fin m) : Project.Formula 1 m :=
   .forallE (.imp (.mem (.bound 0) (.bound family.succ))
     (Project.Formula.subset (.bound 0) (.bound upper.succ)))
-
-theorem upperBound_freeClosed {m : Nat} (family upper : Fin m) : (upperBound family upper).FreeClosed := by
-  simp -implicitDefEqProofs [upperBound,Definitional.Formula.FreeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [upperBound,Definitional.Formula.FreeClosed]
 
 theorem upperBound_semantics {m : Nat} (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
     (family upper : Fin m) : Project.Formula.satisfies env (upperBound family upper) ↔
@@ -180,12 +174,11 @@ theorem upperBound_semantics {m : Nat} (env : SetTheory.Env (Project.FirstOrderS
     Project.Formula.satisfies_subset_iff,Project.Term.eval_bound]
   rfl
 
-def supremum {m : Nat} (family s : Fin m) : Project.Formula 1 m :=
+model_formula supremum {m : Nat} (family s : Fin m) : Project.Formula 1 m :=
   .conj (upperBound family s) (.forallE (.imp (upperBound family.succ 0)
     (Project.Formula.subset (.bound s.succ) (.bound 0))))
-
-theorem supremum_freeClosed {m : Nat} (family s : Fin m) : (supremum family s).FreeClosed := by
-  simp -implicitDefEqProofs [supremum,Definitional.Formula.FreeClosed,upperBound_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [supremum,Definitional.Formula.FreeClosed,upperBound_freeClosed]
 
 theorem supremum_semantics {m : Nat} (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
     (family s : Fin m) : Project.Formula.satisfies env (supremum family s) ↔

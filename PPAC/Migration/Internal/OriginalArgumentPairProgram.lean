@@ -22,8 +22,7 @@ source_theorem replace_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hN : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) n))
     (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
     Derives Γ ((OriginalTransformRowSyntax.run 2 w mode depth L n q).iff (ArgumentPairProgramSyntax.returned w R L a c x y q)) := by
-  obtain_object hE : E from (SyntaxNumerals.exists_numeral hZ 2 w h0) in Δ : Γ
-  have hZ1 := ZFContext.under hZ E
+  with_zf hZ as hZ1 : obtain_object hE : E from (SyntaxNumerals.exists_numeral hZ 2 w h0) in Δ : Γ
   move_facts (under · E) with [h0 => h01, h1 => h11 : SyntaxNumeralSyntax.numeral_rename,
     h2 => h21 : OriginalTermTraceSyntax.metadata_rename, h3 => h31 : SyntaxIdentityMapSyntax.identityCode_rename,
     h4 => h41 : IndexTermImageCodeSyntax.converted_rename, h5 => h51 : SyntaxMixedImageCodeSyntax.termList_rename]
@@ -49,8 +48,7 @@ source_theorem weaken_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hN : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) n))
     (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
     Derives Γ ((OriginalTransformRowSyntax.run 2 w mode depth parameter n q).iff (ArgumentPairProgramSyntax.returned w R S a B x y q)) := by
-  obtain_object hE : E from (SyntaxNumerals.exists_numeral hZ 2 w h0) in Δ : Γ
-  have hZ1 := ZFContext.under hZ E
+  with_zf hZ as hZ1 : obtain_object hE : E from (SyntaxNumerals.exists_numeral hZ 2 w h0) in Δ : Γ
   move_facts (under · E) with [h0 => h01, h1 => h11 : SyntaxNumeralSyntax.numeral_rename,
     h2 => h21 : OriginalTermTraceSyntax.metadata_rename, h3 => h31 : SyntaxIdentityMapSyntax.identityCode_rename,
     h4 => h41 : SyntaxFreeShiftSyntax.shiftCode_rename, h5 => h51 : IndexTermImageCodeSyntax.converted_rename,

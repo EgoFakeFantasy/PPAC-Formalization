@@ -20,7 +20,7 @@ def RootCounts (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     PureKuratowski.PairMember M d movedD ac →
     OrdinalCount hM env rho mul w top selection r labelSet movedD
 
-def rootCounts {k : Nat} (rho : Fin 7 → Fin k)
+model_formula rootCounts {k : Nat} (rho : Fin 7 → Fin k)
     (I mul q w top selection r labelSet d : Fin k) : Project.Formula 1 k :=
   let up : Fin k → Fin (k+3) := fun i => i.succ.succ.succ
   .forallE (.forallE (.forallE
@@ -29,12 +29,9 @@ def rootCounts {k : Nat} (rho : Fin 7 → Fin k)
     (.imp (ProjectSyntax.encode id (ForcingLocalTransport.cohenPart (up (rho 1)) (up (rho 2)) (up (rho 3)) 2 1))
     (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 1 (up d) 0))
       (ForcingGermDensity.ordinalCount rho mul w top selection r labelSet up 0)))))))
-
-theorem rootCounts_freeClosed {k : Nat} (rho : Fin 7 → Fin k)
-    (I mul q w top selection r labelSet d : Fin k) :
-    (rootCounts rho I mul q w top selection r labelSet d).FreeClosed := by
-  simp -implicitDefEqProofs [rootCounts,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ForcingGermDensity.ordinalCount_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [rootCounts,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      ForcingGermDensity.ordinalCount_freeClosed]
 
 theorem rootCounts_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) k) (rho : Fin 7 → Fin k)

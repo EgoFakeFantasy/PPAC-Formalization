@@ -36,14 +36,17 @@ def OldSuprema (hM : FirstOrder.Theory.Models M nativeZF) (w Q D L mul G Ci LC f
       Cap D mul Ci x y cap ∧ Cap L G LC fx fy cap ∧
       ∀ c0 c1, Cap D mul Ci x y c0 → Cap L G LC fx fy c1 → c0 = c1
 
+model_hypotheses directedCostGraph :=
+  (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
+  (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
+  (hWC : WeightFamily J Domains R Costs) (hLC : MapsTo L R LC)
+  (hCostGraph : ConstructionDirectedWeights.Graph J Domains Costs projection LC)
+  (hSup : SupremumLaws J E Domains F Muls Costs)
+
 /-- Source cost_le_old_sup: every arbitrary new missed divisor is tested
 at an actual common future; source hSup supplies the SAME old cap. -/
 model_theorem missed_bound_limit (hM : FirstOrder.Theory.Models M nativeZF)
-    ⟪directedColimitProjection⟫ (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
-    (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
-    (hWC : WeightFamily J Domains R Costs) (hLC : MapsTo L R LC)
-    (hCostGraph : ConstructionDirectedWeights.Graph J Domains Costs projection LC)
-    (hSup : SupremumLaws J E Domains F Muls Costs)
+    ⟪directedColimitProjection⟫ ⟪directedCostGraph⟫
     {i D mul Ci f x y fx fy cap : M.Carrier .set}
     (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
     (hD : PureKuratowski.PairMember M i D Domains) (hm : PureKuratowski.PairMember M i mul Muls)
@@ -81,15 +84,9 @@ model_theorem missed_bound_limit (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Source old_cost_supremum: the old cap remains the ACTUAL least bound,
 using old costs embedded unchanged and all later missed costs bounded above. -/
 model_theorem cap_limit (hM : FirstOrder.Theory.Models M nativeZF)
-    ⟪directedColimitProjection⟫ (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
-    (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
-    (hWC : WeightFamily J Domains R Costs) (hLC : MapsTo L R LC)
-    (hCostGraph : ConstructionDirectedWeights.Graph J Domains Costs projection LC)
-    (hSup : SupremumLaws J E Domains F Muls Costs)
+    ⟪directedColimitProjection⟫ ⟪directedCostGraph⟫
     {i D mul e Ci f x y fx fy cap : M.Carrier .set}
-    (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hD : PureKuratowski.PairMember M i D Domains) (hm : PureKuratowski.PairMember M i mul Muls)
-    (he : PureKuratowski.PairMember M i e Units) (hCi : PureKuratowski.PairMember M i Ci Costs)
+    ⟪directedStageCarrier⟫ (hCi : PureKuratowski.PairMember M i Ci Costs)
     (hf : MapsTo D L f)
     (hFG : ∀ v z, PureKuratowski.PairMember M v z f ↔ (Project.FirstOrderSemantics.reduct M).mem v D ∧ Product projection i v z)
     (hfx : PureKuratowski.PairMember M x fx f) (hfy : PureKuratowski.PairMember M y fy f)
@@ -114,16 +111,10 @@ model_theorem cap_limit (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Construct both exact families and SAME unique cap for ALL old pairs.
 The bounded-union interface already handles empty families; no extra cases. -/
 model_theorem old_suprema (hM : FirstOrder.Theory.Models M nativeZF)
-    ⟪directedColimitProjection⟫ (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
-    (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
-    (hWC : WeightFamily J Domains R Costs) (hLC : MapsTo L R LC)
-    (hCostGraph : ConstructionDirectedWeights.Graph J Domains Costs projection LC)
-    (hSup : SupremumLaws J E Domains F Muls Costs)
+    ⟪directedColimitProjection⟫ ⟪directedCostGraph⟫
     (hR : CutCarrier hM w Q R) (hTop : Cut hM w Q top)
     (hBounds : CostBounds J Costs top)
-    {i D mul e Ci f : M.Carrier .set} (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hD : PureKuratowski.PairMember M i D Domains) (hm : PureKuratowski.PairMember M i mul Muls)
-    (he : PureKuratowski.PairMember M i e Units) (hCi : PureKuratowski.PairMember M i Ci Costs)
+    {i D mul e Ci f : M.Carrier .set} ⟪directedStageCarrier⟫ (hCi : PureKuratowski.PairMember M i Ci Costs)
     (hf : MapsTo D L f)
     (hFG : ∀ v z, PureKuratowski.PairMember M v z f ↔ (Project.FirstOrderSemantics.reduct M).mem v D ∧ Product projection i v z) :
     OldSuprema hM w Q D L mul G Ci LC f := by
@@ -141,11 +132,7 @@ model_theorem old_suprema (hM : FirstOrder.Theory.Models M nativeZF)
     (ConstructionProbeCostSupremum.cap_unique hM hc0 hCap).trans (ConstructionProbeCostSupremum.cap_unique hM hCapL hc1)⟩
 
 model_theorem exact_margins (hM : FirstOrder.Theory.Models M nativeZF)
-    ⟪directedColimitProjection⟫ (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
-    (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
-    (hWC : WeightFamily J Domains R Costs) (hLC : MapsTo L R LC)
-    (hCostGraph : ConstructionDirectedWeights.Graph J Domains Costs projection LC)
-    (hSup : SupremumLaws J E Domains F Muls Costs)
+    ⟪directedColimitProjection⟫ ⟪directedCostGraph⟫
     ⟪rationalCutCarrier⟫
     (hWH : WeightFamily J Domains R Heights) (hHL : MapsTo L R HL)
     (hHeightGraph : ConstructionDirectedWeights.Graph J Domains Heights projection HL)

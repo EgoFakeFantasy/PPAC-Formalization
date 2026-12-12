@@ -16,11 +16,9 @@ theorem edge_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w :
   have hd := SyntaxNumeralMembers.index_member hZ k j l i hn hi
   have hv := SyntaxForestFieldValues.field_at hZ k w xs n j i y hw hf hi
   have he := StructuralListFieldGraphSyntax.law_at w n l g i y (.conjR (.conjR hg))
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjL hv) _) (.conjR (.impE (add (.conjL he) _) (.hyp (Or.inl rfl))))
-  · apply Derives.impI
-    exact .impE (add (.conjR he) _) (.conjI (add hd _) (.impE (add (.conjR hv) _) (.hyp (Or.inl rfl))))
+  apply Derives.conjImpI
+  · exact .impE (add (.conjL hv) _) (.conjR (.impE (add (.conjL he) _) (.hyp (Or.inl rfl))))
+  · exact .impE (add (.conjR he) _) (.conjI (add hd _) (.impE (add (.conjR hv) _) (.hyp (Or.inl rfl))))
 
 theorem full_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w : Fin m) (xs : Fin k → Fin m)
     (n l g i y : Fin m) (hw : Derives Γ (omega w)) (hf : Derives Γ (forest k w xs n))
@@ -54,9 +52,7 @@ source_relation graphLaw {m n} (k : Nat) (xs : Fin k → Fin m) (g : Fin m) via 
 theorem all_edges {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w : Fin m) (xs : Fin k → Fin m)
     (n l g : Fin m) (hw : Derives Γ (omega w)) (hf : Derives Γ (forest k w xs n))
     (hl : Derives Γ (hasLength w n l)) (hg : Derives Γ (fields w n l g)) : Derives Γ (graphLaw k xs g) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   have hZ2 := ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by
     simpa only [omega_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)

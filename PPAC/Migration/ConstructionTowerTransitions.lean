@@ -4,6 +4,7 @@ the target record. Function graphs are set-coded on J x J; unrelated pairs
 have one explicit default. No ambient ordinal recursion or choice. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerHistory
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionTowerTransitions
 ppac_model M in_universe u
@@ -147,14 +148,8 @@ theorem exists_matrix (hM : FirstOrder.Theory.Models M nativeZF)
       exact ⟨i,j,hi,hj,hc⟩
     · rintro ⟨i,j,hi,hj,hc⟩
       exact (hP p).mpr ⟨i,hi,j,hj,hc⟩
-  let schema : Project.BinarySchema 3 := {
-    body := value 2 3 4 1 0
-    freeClosed := value_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
-    bound := Fin.cases J (Fin.cases S (fun _ => zero))
-    free := fun _ => J }
-  have he (p f) : schema.denote env p f ↔ Value J S zero p f :=
-    value_semantics hM ((env.push p).push f) 2 3 4 1 0
+  bind_model_schema schema env he := value [J, S, zero]
+    free_at J in_model M using hM (p f) => Value J S zero p f
   have ht : ∀ p, (Project.FirstOrderSemantics.reduct M).mem p P →
       ∃ f, schema.denote env p f := by
     intro p hp
@@ -164,9 +159,7 @@ theorem exists_matrix (hM : FirstOrder.Theory.Models M nativeZF)
   have hu : ∀ p, (Project.FirstOrderSemantics.reduct M).mem p P → ∀ f g,
       schema.denote env p f → schema.denote env p g → f = g :=
     fun _ _ _ _ hf hg => value_unique hS hK ((he _ _).mp hf) ((he _ _).mp hg)
-  obtain ⟨A,hA⟩ := ZF.exists_functionalImageOn hZF schema env P ht hu
-  obtain ⟨F,hF,hG⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (KuratowskiZF.interpretation hM)
-    schema env ht hu (fun p f hp hv => (hA f).mpr ⟨p,hp,hv⟩)
+  obtain ⟨A,F,_,hF,hG,_⟩ := DefinableOperation.schema_image_graph hM schema env P ht hu
   refine ⟨P,F,hRep,((ForcingSupportSize.native_mapsTo hM P A F).mpr hF).1,fun i j f => ?_⟩
   constructor
   · rintro ⟨p,hc,hf⟩

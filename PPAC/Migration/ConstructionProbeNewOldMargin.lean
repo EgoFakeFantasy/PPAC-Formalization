@@ -41,10 +41,9 @@ theorem old_remainder_bound (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨c,sum,hC,hSum,hStrict.1,hMissed⟩
 
 /-- The two literal max branches retain the source strict height gap. -/
-theorem bound_below_old_height (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem bound_below_old_height (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q hx hy he offset delta product outside c bound step upper oldSum sum : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (hHX : Cut hM w Q hx) (hHE : Cut hM w Q he) (hOffset : Cut hM w Q offset)
+    ⟪cutInOmegaCarrier [ha => hHX, a => hx]⟫ (hHE : Cut hM w Q he) (hOffset : Cut hM w Q offset)
     (hDelta : Cut hM w Q delta) (hOutside : Cut hM w Q outside) (hC : Cut hM w Q c)
     (hNew : SumCut hM w Q offset product hx) (hProdLe : Subset product delta)
     (hStep : SumCut hM w Q offset delta step) (hUpper : SumCut hM w Q step outside upper)
@@ -69,17 +68,20 @@ theorem bound_below_old_height (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨fun p hp => hOldLe p (hSumOld.1 p hp),
       fun h => hSumOld.2 (fun p hp => h p (hOldLe p hp))⟩
 
+model_hypotheses ConstructionProbeNewOldMargin.oldCost :=
+  (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
+  (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
+  (hunit : Principal hM w Q u unit)
+  (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hCon : ForcingDiagramPoset.Conical D mul e)
+  (hAlpha : ConstructionProbeAlphabet.Alphabet D mul e S I A E)
+  (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hne : b ≠ e)
+
 /-- Source new-to-old strict margin; all structural prerequisites come from
 accepted actual source constructors, including the old exit divisibility. -/
 model_theorem uniform_margin_new_old (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul S A b zero W Emb H C Off V B F K E one u unit four e G unitW I HL LC Cap z s y oy hx hy : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : Principal hM w Q u unit)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hCon : ForcingDiagramPoset.Conical D mul e)
-    (hAlpha : ConstructionProbeAlphabet.Alphabet D mul e S I A E)
-    (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hne : b ≠ e)
+    ⟪ConstructionProbeNewOldMargin.oldCost⟫
     (hW : WordCarrier w D S mul A b W)
     (hMult : ConstructionProbeWordMonoid.MultiplicationGraph hM w D S zero mul A b W E G)
     (hWordUnit : ConstructionProbeRaw.Old zero D e unitW)

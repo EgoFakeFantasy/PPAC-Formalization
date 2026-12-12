@@ -34,7 +34,6 @@ theorem exists_layer {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence
   have hLayer := intro_layer (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc
     a.castSucc.castSucc.castSucc (Fin.last (m+2)) hSY hFY hY
   have hout : Derives Ξ (layerExists a.castSucc.castSucc.castSucc) := by
-    apply Derives.exI (Fin.last (m+2))
-    simpa only [Formula.instantiate, layer_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hLayer
+    supply_objects [(Fin.last (m+2))] by_matrix [layer_rename] using hLayer
   simpa only [Formula.raise, layerExists_rename] using hout
 end PPAC.Migration.HierarchyLayerExistence

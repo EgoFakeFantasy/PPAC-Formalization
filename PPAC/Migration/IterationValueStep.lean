@@ -39,9 +39,8 @@ theorem graph_values {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (f
 theorem adjacent_values {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (n s z a w r t : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hn : Derives Γ (.mem n w)) (hs : Derives Γ (successor s n))
     (hr : Derives Γ (value n z a r)) (ht : Derives Γ (value s z a t)) : Derives Γ (unionOf t r) := by
-  let P := witnesses n z a r
-  let Γp := Context.add P (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_value n z a r _ hr
+  obtain_objects 2, P := witnesses n z a r in Γp : Γ
+    via (eliminate_value n z a r _ hr)
   have hAP := IterationContext.under_two hA P
   move_facts (OrderedPairElimination.under_two · P) with [hw => hwP, hz => hzP : empty_rename]
   have hnP : Derives Γp (.mem n.castSucc.castSucc w.castSucc.castSucc) := OrderedPairElimination.under_two hn P

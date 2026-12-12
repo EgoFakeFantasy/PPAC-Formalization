@@ -60,19 +60,13 @@ theorem output_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (collect
     (w count : Fin m) (v : Fin 3 → Fin m) (hw : Derives Γ (omega w))
     (hn : Derives Γ (Source.Formula.mem count w)) (hv : Derives Γ (environmentNat 3 w v)) :
     Derives Γ (existsOutput collection w count v) := by
-  let X := (Source.Formula.mem (Fin.last m) w.castSucc).conj
-    (graph (coreProgram collection) w.castSucc (fun i => (v i).castSucc) (Fin.last m))
-  let Δ := Context.add X (Context.image Formula.raise Γ)
-  apply Derives.exE (p := X) (HornExprExistence.exists_value hZ (coreProgram collection) w v hw hv)
-  have hX : Derives Δ X := .hyp (Or.inl rfl)
+  obtain_object hX : X := (Source.Formula.mem (Fin.last m) w.castSucc).conj
+    (graph (coreProgram collection) w.castSucc (fun i => (v i).castSucc) (Fin.last m)) from (HornExprExistence.exists_value hZ (coreProgram collection) w v hw hv) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw X)
   have hn1 := under hn X
-  let Y := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (SyntaxUnaryIterationSyntax.forallClosure w.castSucc.castSucc (Fin.last m).castSucc count.castSucc.castSucc (Fin.last (m+1)))
-  let Ξ := Context.add Y (Context.image Formula.raise Δ)
-  apply Derives.exE (p := Y) (SyntaxUnaryIterationCore.exists_iteration (ZFContext.under hZ X) 9
-    w.castSucc (Fin.last m) count.castSucc hw1 (.conjL hX) hn1)
-  have hY : Derives Ξ Y := .hyp (Or.inl rfl)
+  obtain_object hY : Y := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (SyntaxUnaryIterationSyntax.forallClosure w.castSucc.castSucc (Fin.last m).castSucc count.castSucc.castSucc (Fin.last (m+1))) from (SyntaxUnaryIterationCore.exists_iteration (ZFContext.under hZ X) 9
+    w.castSucc (Fin.last m) count.castSucc hw1 (.conjL hX) hn1) in Ξ : Δ
   have hX2 : Derives Ξ ((Source.Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj
       (graph (coreProgram collection) w.castSucc.castSucc (fun i => (v i).castSucc.castSucc) (Fin.last m).castSucc)) := by
     simpa only [X,Formula.raise,Formula.rename,graph_rename] using under hX Y

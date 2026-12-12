@@ -6,6 +6,7 @@ open Source SourceAlgebra SourceLogic OmegaSyntax FormulaCodeCongruence SyntaxTy
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
+formula_proofs AbstractFormulaCorrectnessPoint.modeProgram {
 theorem input_at_frame {m} {Γ : Context m} (w n mode depth P a b c e R S : Fin m)
     (hf : Derives Γ (AbstractOperationFrameSyntax.frame w mode depth P a b c e R S))
     (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b)) :
@@ -44,5 +45,6 @@ theorem correct_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hi1 : Derives Δ (AbstractUniformInductionSyntax.allFramesIH (old 10 w) (old 10 n)) := add (add (of_eq (AbstractUniformInductionSyntax.allFramesIH_rename w n (old 10)) (HornBinderRules.under_many 10 hi)) F) C
   have hf : Derives Δ F := .hyp (Or.inr (Or.inl rfl))
   exact execution_iff_from_induction hZ1 (old 10 w) (old 10 n) (slot 10 0) (slot 10 1) (slot 10 2) (slot 10 3) (slot 10 4) (slot 10 5) (slot 10 6) (slot 10 7) (slot 10 8) (slot 10 9) hw1 hi1 hf hn
+}
 
 end PPAC.Migration.Internal.AbstractFormulaCorrectnessPoint

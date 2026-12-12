@@ -14,20 +14,12 @@ theorem nonzero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n p : Fin
   have hd := OmegaStructureAlgebra.decomposition_at w n
     (OmegaStructureInduction.decomposition w (ZFContext.separation hZ OmegaStructureSyntax.splitMatrix) hw) hn
   have ht := OmegaStructureAlgebra.nonzero_predecessor w n hd hn0
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (successor n.castSucc (Fin.last m))
-  let Ξ := Context.add T (Context.image Formula.raise Γm)
-  have ht' : Derives Γm (.ex T) := add ht M
-  apply Derives.exE (p := T) ht'
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under (ZFContext.add hZ M) T
+  with_zf (ZFContext.add hZ M) as hZ1 : obtain_object T := (Formula.mem (Fin.last m) w.castSucc).conj (successor n.castSucc (Fin.last m)) from (show Derives Γm (.ex T) from add ht M) in Ξ : Γm
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw M) T
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
   have hq := mul_exists hZ1 w.castSucc a.castSucc (Fin.last m) hw1 (under (add ha M) T) (.conjL hT)
-  let Q := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (product w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-  let Δ := Context.add Q (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex Q) at hq
-  apply Derives.exE (p := Q) hq
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 Q
+  with_zf hZ1 as hZ2 : obtain_object [change] Q := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (product w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))) from hq in Δ : Ξ
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 Q
   have ha2 : Derives Δ (.mem a.castSucc.castSucc w.castSucc.castSucc) := under (under (add ha M) T) Q
   carry_facts Δ via (under · Q) with [(under (add ha0 M) T) ⇒ ha02 normalize [Formula.raise, Formula.neg, Formula.rename, empty_rename],

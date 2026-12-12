@@ -10,14 +10,11 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (x y 
   induction k generalizing m with
   | zero => exact OmegaUniversal.empty_unique x y (ZFContext.arithmetic hZ).base.extensionality hx hy
   | succ k ih =>
-    let X := (numeral k (Fin.last m)).conj (successor x.castSucc (Fin.last m))
-    let Ξ := Context.add X (Context.image Formula.raise Γ)
-    apply eliminate_succ k x _ hx
+    obtain_objects 1, X := (numeral k (Fin.last m)).conj (successor x.castSucc (Fin.last m)) in Ξ : Γ
+      via (eliminate_succ k x _ hx)
     have hy1 : Derives Ξ (numeral (k+1) y.castSucc) := by simpa only [Formula.raise, numeral_rename] using under hy X
-    let Y := (numeral k (Fin.last (m+1))).conj (successor y.castSucc.castSucc (Fin.last (m+1)))
-    let Δ := Context.add Y (Context.image Formula.raise Ξ)
-    apply eliminate_succ k y.castSucc _ hy1
-    have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ X) Y
+    with_zf (ZFContext.under hZ X) as hZ2 : obtain_objects 1, Y := (numeral k (Fin.last (m+1))).conj (successor y.castSucc.castSucc (Fin.last (m+1))) in Δ : Ξ
+      via (eliminate_succ k y.castSucc _ hy1)
     have hX : Derives Ξ X := .hyp (Or.inl rfl)
     carry_facts Δ via (under · Y) with [hX ⇒ hX2 normalize [X, Formula.raise, Formula.rename, numeral_rename, successor_rename]]
     have hY : Derives Δ Y := .hyp (Or.inl rfl)
@@ -30,10 +27,8 @@ theorem range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w x :
   induction k generalizing m with
   | zero => exact OmegaStructureAlgebra.zero_member w x (ZFContext.arithmetic hZ).base.extensionality hw hx
   | succ k ih =>
-    let X := (numeral k (Fin.last m)).conj (successor x.castSucc (Fin.last m))
-    let Δ := Context.add X (Context.image Formula.raise Γ)
-    apply eliminate_succ k x _ hx
-    have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ X
+    with_zf hZ as hZ1 : obtain_objects 1, X := (numeral k (Fin.last m)).conj (successor x.castSucc (Fin.last m)) in Δ : Γ
+      via (eliminate_succ k x _ hx)
     have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw X
     have hX : Derives Δ X := .hyp (Or.inl rfl)
     exact OmegaStructureAlgebra.successor_member _ _ _ (ZFContext.arithmetic hZ1).base.extensionality hw1 (ih hZ1 _ _ hw1 (.conjL hX)) (.conjR hX)
@@ -44,13 +39,11 @@ theorem exists_numeral {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Na
   | zero => exact .conjL (.conjL hw)
   | succ k ih =>
     have hp := ih hZ w hw
-    obtain_object [change] P := (Formula.mem (Fin.last m) w.castSucc).conj (numeral k (Fin.last m)) from hp in Ξ : Γ
-    have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ P
+    with_zf hZ as hZ1 : obtain_object [change] P := (Formula.mem (Fin.last m) w.castSucc).conj (numeral k (Fin.last m)) from hp in Ξ : Γ
     have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw P
     have hP : Derives Ξ P := .hyp (Or.inl rfl)
     have hs := InsertExistence.exists_insert (Fin.last m) (Fin.last m) (ZFContext.arithmetic hZ1).base.pairing (ZFContext.arithmetic hZ1).base.union
-    obtain_object [change] S := successor (Fin.last (m+1)) (Fin.last m).castSucc from hs in Δ : Ξ
-    have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 S
+    with_zf hZ1 as hZ2 : obtain_object [change] S := successor (Fin.last (m+1)) (Fin.last m).castSucc from hs in Δ : Ξ
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 S
     have hP2 : Derives Δ ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj (numeral k (Fin.last m).castSucc)) := by
       simpa only [P, Formula.raise, Formula.rename, numeral_rename] using under hP S
@@ -68,10 +61,8 @@ theorem less {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (i j : Nat) (hij 
   induction j generalizing i m with
   | zero => omega
   | succ j ih =>
-    let Y := (numeral j (Fin.last m)).conj (successor y.castSucc (Fin.last m))
-    let Δ := Context.add Y (Context.image Formula.raise Γ)
-    apply eliminate_succ j y _ hy
-    have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ Y
+    with_zf hZ as hZ1 : obtain_objects 1, Y := (numeral j (Fin.last m)).conj (successor y.castSucc (Fin.last m)) in Δ : Γ
+      via (eliminate_succ j y _ hy)
     have hx1 : Derives Δ (numeral i x.castSucc) := by simpa only [Formula.raise, numeral_rename] using under hx Y
     have hY : Derives Δ Y := .hyp (Or.inl rfl)
     by_cases he : i = j

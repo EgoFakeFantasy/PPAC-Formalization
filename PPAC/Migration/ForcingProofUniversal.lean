@@ -25,19 +25,15 @@ def bodyData {m} (test : Formula 1) (w z b A B W Local Tail F J : Fin m) : Formu
 /-- Feed the ACTUAL newly generated body abstraction to the EXISTING full
 guarded forall producer. The ONE remaining global abstraction is explicitly
 an actual operation premise; this theorem does not establish its freshness. -/
-theorem generalize_body {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
+family_theorem generalize_body {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
     (w z b A B G W Local Tail F J : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hG : Derives Γ (formulaCode w G z b))
+    ⟪omegaZeroAndFormulaCode [hg => hG]⟫
     (hGlobal : Derives Γ (SyntaxTopFormulaSyntax.abstracted w z b A B W G))
     (h : Derives Γ (bodyData test w z b A B W Local Tail F J)) :
     Derives Γ (InternalProofUniversal.guarded test w z b G J) := by
   have hp := Derives.conjL (.conjR (.conjR h))
-  let E := (binaryCode 2 w.castSucc W.castSucc F.castSucc (Fin.last m)).conj
-    (InternalProofConjunction.proved test w.castSucc z.castSucc B.castSucc (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) hp
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := (binaryCode 2 w.castSucc W.castSucc F.castSucc (Fin.last m)).conj
+    (InternalProofConjunction.proved test w.castSucc z.castSucc B.castSucc (Fin.last m)) from hp in Δ : Γ
   have hAbs := Derives.conjL (.conjR (.conjR (.conjR h)))
   have hi : Derives Δ (raised_coords% (InternalProofUniversal.input test) 1 (w z b A B G W F J) (Fin.last m)) := .conjI
     (of_eq (omega_rename w Fin.castSucc) (under hw E)) (.conjI

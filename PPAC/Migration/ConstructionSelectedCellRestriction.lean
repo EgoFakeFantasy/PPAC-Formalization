@@ -22,12 +22,11 @@ set_option maxHeartbeats 8000000
 
 /-- Restrict the SAME ambient conservative subobject to the SAME stage.
 Join preservation is consumed from the existing conservative-hull theorem. -/
-theorem cut_closed {V GV e D mul retained cut : M.Carrier .set}
+model_theorem cut_closed {V GV e D mul retained cut : M.Carrier .set}
     (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
     (hD : Closure V GV e D) (hmul : ProductGraph D GV mul)
     (hRet : Closure V GV e retained)
-    (hCut : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z cut ↔
-      (Project.FirstOrderSemantics.reduct M).mem z retained ∧ (Project.FirstOrderSemantics.reduct M).mem z D) :
+    ⟪cutMembershipSpecification⟫ :
     Closure D mul e cut := by
   refine ⟨fun z hz => ((hCut z).mp hz).2,(hCut e).mpr ⟨hRet.2.1,hD.2.1⟩,?_,?_,?_⟩
   · intro x y z hx hy hp
@@ -52,13 +51,12 @@ def Base (D mul e cut pairs cutMul inc : M.Carrier .set) : Prop :=
     IdentityGraph cut inc ∧ Hom cut D cutMul mul e e inc ∧ Conservative cut D cutMul mul inc ∧
     ConditionalJoins cut cutMul
 
-theorem base (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem base (hM : FirstOrder.Theory.Models M nativeZF)
     {V GV e D mul retained cut : M.Carrier .set}
     (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
     (hD : Closure V GV e D) (hmul : ProductGraph D GV mul)
     (hRet : Closure V GV e retained)
-    (hCut : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z cut ↔
-      (Project.FirstOrderSemantics.reduct M).mem z retained ∧ (Project.FirstOrderSemantics.reduct M).mem z D) :
+    ⟪cutMembershipSpecification⟫ :
     ∃ pairs cutMul inc, Base D mul e cut pairs cutMul inc := by
   have hClosed := cut_closed hv hc hJ hD hmul hRet hCut
   obtain ⟨pairs,cutMul,inc,h⟩ := ConstructionConservativeHull.exists_submonoid hM
@@ -70,7 +68,7 @@ theorem base (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Source restrict_selected's sm and hm: all simulation images are retained,
 and every retained next-stage element is in that SAME image. New words are
 read from selected_word; old words use the literal fixed inclusion. -/
-theorem exact_range (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem exact_range (hM : FirstOrder.Theory.Models M nativeZF)
     {D T retained cut next I W G unit V GV e O P F old generators : M.Carrier .set}
     (hm : LeftCancelMonoid W G unit) (hv : LeftCancelMonoid V GV e)
     (hO : MapsTo cut W O) (hP : MapsTo I W P)
@@ -78,10 +76,8 @@ theorem exact_range (hM : FirstOrder.Theory.Models M nativeZF)
     (hGenerated : Generated cut I W G unit O P) (hFixed : OldFixed O F)
     (hGen : NodeMap P F generators) (hGenerators : MapsTo I retained generators)
     (hRet : Submonoid V GV e retained) (hOld : IdentityGraph D old)
-    (hCut : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z cut ↔
-      (Project.FirstOrderSemantics.reduct M).mem z retained ∧ (Project.FirstOrderSemantics.reduct M).mem z D)
-    (hNext : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z next ↔
-      (Project.FirstOrderSemantics.reduct M).mem z retained ∧ (Project.FirstOrderSemantics.reduct M).mem z T)
+    ⟪cutMembershipSpecification⟫
+    ⟪cutMembershipSpecification [hCut => hNext, cut => next, D => T]⟫
     (hWords : ∀ y, (Project.FirstOrderSemantics.reduct M).mem y retained →
       (Project.FirstOrderSemantics.reduct M).mem y T → ¬ (Project.FirstOrderSemantics.reduct M).mem y D →
       ClosureMember I V GV e old generators cut y) : Range W F next := by

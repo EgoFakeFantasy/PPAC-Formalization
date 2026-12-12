@@ -35,7 +35,7 @@ def Preliminary (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (d vertex label tau : M.Carrier .set) : Prop :=
   PreliminaryAt hM env rho I G F mul q bound labels E root w chain codes order ranks selection top labelSet r (env rankBound) (env tab) d vertex label tau
 
-def preliminaryAt {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top labelSet r : Fin k)
+model_formula preliminaryAt {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top labelSet r : Fin k)
     (base : Fin k → Fin m) (rankBound tab d vertex label tau : Fin m) : Project.Formula 1 m :=
   let up : Fin m → Fin (m+6) := fun i => i.succ.succ.succ.succ.succ.succ
   .conj (.mem (.bound label) (.bound (base labelSet)))
@@ -50,13 +50,10 @@ def preliminaryAt {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels 
         (.conj (ForcingPrincipalFilter.eqF (orderFormula (rho 0) mul) (fun i => up (base i)) (up (base (rho 6))) (up d) (up (base r)) (up (base selection)) 2)
         (.conj (ForcingPrincipalFilter.eqF (orderFormula (rho 0) mul) (fun i => up (base i)) (up (base (rho 6))) (up d) (up (base r)) 3 0)
         (ForcingCodeLinks.links (orderFormula (rho 0) mul) (fun i => up (base i)) (up (base (rho 6))) (up (base w)) (up (base (rho 0))) (up (base I)) (up (base mul)) (up (base q)) (up (base chain)) (up d) (up vertex) (up tau) 4)))))))))))))))))
-
-theorem preliminaryAt_freeClosed {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top labelSet r : Fin k)
-    (base : Fin k → Fin m) (rankBound tab d vertex label tau : Fin m) :
-    (preliminaryAt rho I G F mul q bound labels E root w chain codes order ranks selection top labelSet r base rankBound tab d vertex label tau).FreeClosed := by
-  simp -implicitDefEqProofs [preliminaryAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ForcingOrdinalTable.eligible_freeClosed,ForcingOrdinalTable.indices_freeClosed,
-    ForcingCodeSelection.selected_freeClosed,ForcingPrincipalFilter.eqF_freeClosed,ForcingCodeLinks.links_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [preliminaryAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      ForcingOrdinalTable.eligible_freeClosed,ForcingOrdinalTable.indices_freeClosed,
+      ForcingCodeSelection.selected_freeClosed,ForcingPrincipalFilter.eqF_freeClosed,ForcingCodeLinks.links_freeClosed]
 
 theorem preliminaryAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top labelSet r : Fin k)
@@ -71,14 +68,10 @@ theorem preliminaryAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m 
     ForcingCodeSelection.selected_semantics hM,ForcingPrincipalFilter.eqF_semantics hM,ForcingCodeLinks.links_semantics hM]
   rfl
 
-def preliminary {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r : Fin k)
+model_formula preliminary {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r : Fin k)
     (base : Fin k → Fin m) (d vertex label tau : Fin m) : Project.Formula 1 m :=
   preliminaryAt rho I G F mul q bound labels E root w chain codes order ranks selection top labelSet r base (base rankBound) (base tab) d vertex label tau
-
-theorem preliminary_freeClosed {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r : Fin k)
-    (base : Fin k → Fin m) (d vertex label tau : Fin m) :
-    (preliminary rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r base d vertex label tau).FreeClosed :=
-  preliminaryAt_freeClosed rho I G F mul q bound labels E root w chain codes order ranks selection top labelSet r base (base rankBound) (base tab) d vertex label tau
+  closed_by preliminaryAt_freeClosed rho I G F mul q bound labels E root w chain codes order ranks selection top labelSet r base (base rankBound) (base tab) d vertex label tau
 
 theorem preliminary_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r : Fin k)

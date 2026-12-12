@@ -2,6 +2,8 @@
 interpretedCopy_act/presentedLift/existsUnique_presentedHom.
 Consumer: mergerSimulation_pushout and ConservativeCells.Merger.
 Use the actual existing Copies quotient, root graph and internal word fold. -/
+import PPAC.Migration.ModelRelationSchema
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerEvaluation
 import PPAC.Migration.ConstructionMergerRoots
@@ -115,34 +117,25 @@ theorem exists_copy_evaluation (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨i,x,hic,hu⟩ := hu
     obtain ⟨j,y,hjc,hv⟩ := hv
     exact satisfies_rel hM hf hp hJ hMul hAssoc hPres hP hSat ((copy_eq_iff hEq hic hjc).mp rfl) hu hv
-  let schema : Project.BinarySchema 4 := {
-    body := copyValue 2 3 4 5 1 0, freeClosed := copyValue_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 := {
-    bound := Fin.cases projection (Fin.cases f (Fin.cases p (fun _ => mulN))),free := fun _ => L }
-  have he c v : schema.denote env c v ↔ CopyValue projection f p mulN c v :=
-    copyValue_semantics hM (env.push c |>.push v) 2 3 4 5 1 0
-  obtain ⟨g,hg,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote
-    (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM) schema env
-    (source := L) (target := N) (by
+  bind_model_schema schema env he := copyValue [projection, f, p, mulN]
+    free_at L in_model M using hM (c v) => CopyValue projection f p mulN c v
+  obtain ⟨g,hg,edges⟩ := ConstructionValueGraphs.of_typed (D := L) (B := N) hM schema env he
+    (by
       intro c hc
       obtain ⟨i,x,hi,hx,hic⟩ := representative hC hL hProjection hc
       obtain ⟨v,hv⟩ := value_total hM hf hp hJ hMul hi hx
-      exact ⟨v,(he c v).mpr ⟨i,x,hic,hv⟩⟩) (by
-      intro c _ u v hu hv
-      exact hUnique c u v ((he c u).mp hu) ((he c v).mp hv)) (by
-      intro c v _ hv
-      obtain ⟨_,_,_,_,_,_,_,hv⟩ := (he c v).mp hv
+      refine ⟨v,?_,i,x,hic,hv⟩
+      obtain ⟨_,_,_,_,hv⟩ := hv
       exact projected_range hMul hv)
-  refine ⟨g,(ForcingSupportSize.native_mapsTo hM L N g).mpr hg,?_⟩
+    (fun c _ => hUnique c)
+  refine ⟨g,hg,?_⟩
   intro i x c v hic
   constructor
   · intro hv
     obtain ⟨hi,hx⟩ := projected_indices hC hProj hic
     obtain ⟨v',hv'⟩ := value_total hM hf hp hJ hMul hi hx
-    have heq := hUnique c v' v ⟨i,x,hic,hv'⟩ ((he c v).mp ((hGraph c v).mp hv).2)
-    exact heq ▸ hv'
-  · intro hv
-    exact (hGraph c v).mpr ⟨projected_range hProj hic,(he c v).mpr ⟨i,x,hic,hv⟩⟩
+    exact hUnique c v' v ⟨i,x,hic,hv'⟩ ((edges c v).mp hv).2 ▸ hv'
+  · exact fun hv => (edges c v).mpr ⟨projected_range hProj hic,i,x,hic,hv⟩
 
 theorem interpretedCopy_act
     {D n N mul A projection f p mulN g : M.Carrier .set}

@@ -13,17 +13,13 @@ theorem intro_state {m} {Γ : Context m} (site : Fin 3) (w n : Fin m) (scopes : 
 
 theorem exists_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (site : Fin 3) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) : Derives Γ (existsState site w n) := by
-  obtain_object h0 : B0 from (Derives.impE (OmegaSyntax.step_at w n (.conjL hw)) hn) in Γ1 : Γ
-  have hZ1 := ZFContext.under hZ B0
+  with_zf hZ as hZ1 : obtain_object h0 : B0 from (Derives.impE (OmegaSyntax.step_at w n (.conjL hw)) hn) in Γ1 : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B0)
-  obtain_object h1 : B1 from (Derives.impE (OmegaSyntax.step_at w.castSucc (Fin.last m) (.conjL hw1)) (.conjL h0)) in Γ2 : Γ1
-  have hZ2 := ZFContext.under hZ1 B1
+  with_zf hZ1 as hZ2 : obtain_object h1 : B1 from (Derives.impE (OmegaSyntax.step_at w.castSucc (Fin.last m) (.conjL hw1)) (.conjL h0)) in Γ2 : Γ1
   have hw2 := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 B1)
-  obtain_object h2 : B2 from (Derives.impE (OmegaSyntax.step_at w.castSucc.castSucc (Fin.last (m+1)) (.conjL hw2)) (.conjL h1)) in Γ3 : Γ2
-  have hZ3 := ZFContext.under hZ2 B2
+  with_zf hZ2 as hZ3 : obtain_object h2 : B2 from (Derives.impE (OmegaSyntax.step_at w.castSucc.castSucc (Fin.last (m+1)) (.conjL hw2)) (.conjL h1)) in Γ3 : Γ2
   have hw3 := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 B2)
-  obtain_object h3 : B3 from (Derives.impE (OmegaSyntax.step_at w.castSucc.castSucc.castSucc (Fin.last (m+2)) (.conjL hw3)) (.conjL h2)) in Γ4 : Γ3
-  have hZ4 := ZFContext.under hZ3 B3
+  with_zf hZ3 as hZ4 : obtain_object h3 : B3 from (Derives.impE (OmegaSyntax.step_at w.castSucc.castSucc.castSucc (Fin.last (m+2)) (.conjL hw3)) (.conjL h2)) in Γ4 : Γ3
   have hw4 := of_eq (omega_rename w.castSucc.castSucc.castSucc Fin.castSucc) (under hw3 B3)
   have hs0 : Derives Γ4 (successor (Fin.last m).castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (under (under (under (.conjR h0) B1) B2) B3)
   have hs1 : Derives Γ4 (successor (Fin.last (m+1)).castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (under (under (.conjR h1) B2) B3)
@@ -31,13 +27,11 @@ theorem exists_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (site : F
   have hs3 : Derives Γ4 (successor (Fin.last (m+3)) (Fin.last (m+2)).castSucc) := of_eq (by rfl) (.conjR h3)
   let scopes : Fin 4 → Fin (m+4) := Fin.cases (Fin.last m).castSucc.castSucc.castSucc (Fin.cases (Fin.last (m+1)).castSucc.castSucc (Fin.cases (Fin.last (m+2)).castSucc (fun _ => (Fin.last (m+3)))))
   have hc : Derives Γ4 (chain n.castSucc.castSucc.castSucc.castSucc scopes) := .conjI hs0 (.conjI hs1 (.conjI hs2 hs3))
-  let G := graph site w.castSucc.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc.castSucc
-    (fun i => (scopes i).castSucc) (Fin.last (m+4))
-  let Γ5 := Context.add G (Context.image Formula.raise Γ4)
   have hn4 : Derives Γ4 (.mem n.castSucc.castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc.castSucc) :=
     under (under (under (under hn B0) B1) B2) B3
-  apply Derives.exE (p := G) (SchemaIndexGraphExistence.exists_graph hZ4 site w.castSucc.castSucc.castSucc.castSucc
-    n.castSucc.castSucc.castSucc.castSucc scopes hw4 hn4 hc)
+  obtain_object G := graph site w.castSucc.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc.castSucc
+    (fun i => (scopes i).castSucc) (Fin.last (m+4)) from (SchemaIndexGraphExistence.exists_graph hZ4 site w.castSucc.castSucc.castSucc.castSucc
+    n.castSucc.castSucc.castSucc.castSucc scopes hw4 hn4 hc) in Γ5 : Γ4
   have hc5 := of_eq (chain_rename n.castSucc.castSucc.castSucc.castSucc scopes Fin.castSucc) (under hc G)
   have hG : Derives Γ5 G := .hyp (Or.inl rfl)
   have ho := intro_state site w.castSucc.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc.castSucc

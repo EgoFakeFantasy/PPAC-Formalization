@@ -29,9 +29,7 @@ model_theorem cover ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
     (hMark : (Project.FirstOrderSemantics.reduct M).mem (env mark) (env (rho 0)))
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
+    ⟪coveringPresentation⟫
     (hFilter : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
@@ -51,14 +49,7 @@ model_theorem cover ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
   have hNormal := ForcingNormalFilter.is_normal hM hw hMu hG hFilter
   have hLarge : ¬ Small (env I) (env mu) := fun h => hI.not_cardinalLessOrEqual (ZF.modelsKP hZF)
     ((ForcingSupportSize.native_small hM _ _).mp h)
-  obtain ⟨idMu,hIdMu⟩ := ZF.exists_inclusionInjection hZF pair (fun _ h => h :
-    (Project.FirstOrderSemantics.reduct M).MemberSubset (env mu) (env mu))
-  have hMuI := (hI.2 (env mu) hMu.1.1).mpr ⟨idMu,hIdMu⟩
-  obtain ⟨muToI,hMuToI⟩ := ZF.exists_inclusionInjection hZF pair
-    (fun x hx => hI.1.transitive (env mu) hMuI x hx)
-  obtain ⟨toMu,hToMu⟩ := (ForcingSupportSize.native_small hM _ _).mp hD
-  obtain ⟨root,hRoot⟩ := ZF.exists_compositionInjection hZF pair hToMu hMuToI
-  have hRoot' := (ForcingSupportSize.native_injection hM _ _ root).mpr hRoot
+  obtain ⟨root,hRoot'⟩ := ConstructionDiagramAmalgamation.whole_embedding hM hMu.1 hI hD
   have htW := (hPres.2.2.2.2.2 (env top)).mpr (Or.inl ht)
   have hEmptyCohen : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env top) := ForcingCohenCodes.empty_condition hM ht
   intro y _hy q hq _hqp hY r hr hrq
@@ -164,9 +155,7 @@ model_theorem ordinal_presentation ⟪modelWithDirectedChoice⟫ ⟪diagramAssig
     (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
     (hMark : (Project.FirstOrderSemantics.reduct M).mem (env mark) (env (rho 0)))
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
+    ⟪coveringPresentation⟫
     (hFilter : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
     (hK : ¬ Small (env K) (env w)) (hc : Injection (env K) (env values) (env c))
     (ht : ForcingWithTopCarrier.Empty (env top))

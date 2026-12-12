@@ -8,26 +8,19 @@ open ReplacementPredicates (paramsUp)
 
 theorem operator_subst_output {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h u v : Fin m)
     (he : Derives Γ (.equal u v)) (hu : Derives Γ (operator p ρ x h u)) : Derives Γ (operator p ρ x h v) := by
-  have hi : Derives Γ ((operator p (paramsUp ρ) x.castSucc h.castSucc (Fin.last m)).instantiate u) := by
-    simpa only [Formula.instantiate, operator_rename, paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hu
-  have hr := Derives.eqSubst (operator p (paramsUp ρ) x.castSucc h.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, operator_rename, paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hr
+  subst_object he in hu at_matrix
+    (operator p (paramsUp ρ) x.castSucc h.castSucc (Fin.last m)) via [operator_rename, paramsUp]
 
 theorem history_subst_index {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (g x z y : Fin m)
     (he : Derives Γ (.equal x z)) (hx : Derives Γ (history p ρ g x y)) : Derives Γ (history p ρ g z y) := by
-  have hi : Derives Γ ((history p (paramsUp ρ) g.castSucc (Fin.last m) y.castSucc).instantiate x) := by
-    simpa only [Formula.instantiate, history_rename, paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hx
-  have hr := Derives.eqSubst (history p (paramsUp ρ) g.castSucc (Fin.last m) y.castSucc) he hi
-  simpa only [Formula.instantiate, history_rename, paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hr
+  subst_object he in hx at_matrix
+    (history p (paramsUp ρ) g.castSucc (Fin.last m) y.castSucc) via [history_rename, paramsUp]
 
 theorem lift_history {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (g f d x y : Fin m)
     (hs : Derives Γ (subset x d)) (hr : Derives Γ (restrict f g d))
     (hh : Derives Γ (history p ρ f x y)) : Derives Γ (history p ρ g x y) := by
-  let H := (restrict (Fin.last m) f.castSucc x.castSucc).conj
-    (operator p (paramsUp ρ) x.castSucc (Fin.last m) y.castSucc)
-  let Ξ := Context.add H (Context.image Formula.raise Γ)
-  change Derives Γ (.ex H) at hh
-  apply Derives.exE (p := H) hh
+  obtain_object [change] H := (restrict (Fin.last m) f.castSucc x.castSucc).conj
+    (operator p (paramsUp ρ) x.castSucc (Fin.last m) y.castSucc) from hh in Ξ : Γ
   move_facts (under · H) with [hs => hs' : subset_rename, hr => hr' : restrict_rename]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
   have hnew := RestrictionAlgebra.compose (Fin.last m) f.castSucc g.castSucc d.castSucc x.castSucc hs' hr' (.conjL hH)

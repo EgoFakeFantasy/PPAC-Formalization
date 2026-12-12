@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.FormulaProofFamily
 import PPAC.Migration.Internal.ProjectCompilerTypingStep
 
 /-! Original Foundation discharges all internal member induction hypotheses for compiler output typing. -/
@@ -13,6 +14,7 @@ theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) :
     MinimalPredicates.pred inductionMatrix ρ x = correct (ρ 0) x := by
   simp only [inductionMatrix, MinimalPredicates.pred, correct_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
 
+formula_proofs ProjectCompilerTyping.progressive {
 theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (SetInductionSyntax.progressive inductionMatrix (fun _ : Fin 1 => w)) := by
   simp only [SetInductionSyntax.progressive, SetInductionSyntax.below, matrix_pred, paramsUp]
@@ -21,13 +23,16 @@ theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m
   let I := allIH w.castSucc (Fin.last m)
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw I)
   exact ProjectCompilerTypingStep.from_induction (ZFContext.under hZ I) w.castSucc (Fin.last m) hw1 (.hyp (Or.inl rfl))
+}
 
+formula_proofs ProjectCompilerTyping.all_correct {
 theorem all_correct {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (.all (correct w.castSucc (Fin.last m))) := by
   have hh := SetInduction.all_holds inductionMatrix (fun _ : Fin 1 => w)
     (ZFContext.separation hZ inductionMatrix.neg) (ZFContext.arithmetic hZ).base.foundation
     (ZFContext.closed hZ ObjectTransitiveCover.source_cover) (progressive hZ w hw)
   exact of_eq (by simp only [SetInductionSyntax.holds, matrix_pred, paramsUp]) hh
+}
 
 theorem at_input {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (correct w n) := of_eq

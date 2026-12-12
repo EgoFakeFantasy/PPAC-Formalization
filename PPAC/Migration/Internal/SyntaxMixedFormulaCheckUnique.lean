@@ -12,10 +12,8 @@ theorem target_type {m} {Γ : Context m} (advance : Bool) (w x r s a b c d q : F
   cases advance
   · exact SyntaxMixedFormulaJudgment.target_type w r s a b c d x q hc
   · change Derives Γ (FormulaCodeRecursiveSyntax.advancedCode w q c d)
-    let B := SyntaxMixedFormulaRecursiveSyntax.advancedBody w x r s a b c d q
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
-    apply SyntaxMixedFormulaAdvancedOutput.eliminate_advanced w x r s a b c d q _ hc
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
+    obtain_objects 4, B := SyntaxMixedFormulaRecursiveSyntax.advancedBody w x r s a b c d q in Δ : Γ
+      via (SyntaxMixedFormulaAdvancedOutput.eliminate_advanced w x r s a b c d q _ hc) recording hB
     have hs := raised_coords% SyntaxCodedMixedBinderTyping.input_of_lifted 4 (w r s a b c d) (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) (.conjL hB)
     have ht := SyntaxMixedFormulaJudgment.target_type w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) (Fin.last m).castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc (.conjR hB)
     have ho := raised_coords% FormulaCodeRecursiveSyntax.intro_advanced 4 (w q c d) (Fin.last (m+1)).castSucc.castSucc (.conjR (.conjR hs)) ht
@@ -25,10 +23,8 @@ theorem natural {m} {Γ : Context m} (advance : Bool) (w x r s a b c d q : Fin m
     (hc : Derives Γ (SyntaxMixedFormulaRecursiveSyntax.check advance w x r s a b c d q)) : Derives Γ (.mem q w) := by
   cases advance
   · exact SyntaxMixedFormulaOutput.output_natural w r s a b c d x q hc
-  · let B := SyntaxMixedFormulaRecursiveSyntax.advancedBody w x r s a b c d q
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
-    apply SyntaxMixedFormulaAdvancedOutput.eliminate_advanced w x r s a b c d q _ hc
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
+  · obtain_objects 4, B := SyntaxMixedFormulaRecursiveSyntax.advancedBody w x r s a b c d q in Δ : Γ
+      via (SyntaxMixedFormulaAdvancedOutput.eliminate_advanced w x r s a b c d q _ hc) recording hB
     exact SyntaxMixedFormulaOutput.output_natural w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) (Fin.last m).castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc (.conjR hB)
 
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (advance : Bool) (w x r s a b c d q v : Fin m)
@@ -38,10 +34,8 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (advance : Bool
   cases advance
   · exact SyntaxMixedFormulaFiberUnique.property_unique hZ w r s a b c d x q v hw hp hq hv
   · change Derives Γ (SyntaxMixedFormulaRecursiveSyntax.advanced w x r s a b c d v) at hv
-    let B := SyntaxMixedFormulaRecursiveSyntax.advancedBody w x r s a b c d q
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
-    apply SyntaxMixedFormulaAdvancedOutput.eliminate_advanced w x r s a b c d q _ hq
-    have hZ4 := SyntaxRenameBinders.zf_under_4 hZ B
+    with_zf hZ as hZ4 : obtain_objects 4, B := SyntaxMixedFormulaRecursiveSyntax.advancedBody w x r s a b c d q in Δ : Γ
+      via (SyntaxMixedFormulaAdvancedOutput.eliminate_advanced w x r s a b c d q _ hq)
     have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_4 hw B)
     have hp4 : Derives Δ (property w.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, property_rename]) (SyntaxRenameBinders.under_4 hp B)
     have hv4 : Derives Δ (raised_coords% SyntaxMixedFormulaRecursiveSyntax.advanced 4 (w x r s a b c d v)) :=

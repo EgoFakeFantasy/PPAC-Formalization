@@ -42,20 +42,16 @@ end Templates
 
 open ForcingRelationSource (emptyMap)
 
-def data {k m} (H : Source.Formula (k+1)) (w z t f h G B E F : Fin m) : Formula m :=
+source_relation data {k m l} (H : Source.Formula (k+1)) (w z t f h G B E F : Fin m) via r :=
   (PureQuotationSyntax.formula (source H) w B).conj
     ((NativeSubstitutionSyntax.environment emptyMap (mapping k) w z h t f E F).conj
       (SyntaxMixedFormulaJudgmentSyntax.substituted w E F z h t f B G))
-
-derive_rename data {k m l} (H : Source.Formula (k+1)) (w z t f h G B E F : Fin m) (r : Fin m → Fin l) by
-  simp only [data, Formula.rename, PureQuotationSyntax.formula_rename, NativeSubstitutionSyntax.environment_rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
+  naturality_by simp only [data, Formula.rename, PureQuotationSyntax.formula_rename, NativeSubstitutionSyntax.environment_rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
 
 def body {k m} (H : Source.Formula (k+1)) (w z t f h G : Fin m) : Formula (m+3) :=
   data H (old 3 w) (old 3 z) (old 3 t) (old 3 f) (old 3 h) (old 3 G) (slot 3 0) (slot 3 1) (slot 3 2)
-def produced {k m} (H : Source.Formula (k+1)) (w z t f h G : Fin m) : Formula m := existsMany 3 (body H w z t f h G)
-derive_rename produced {k m l} (H : Source.Formula (k+1)) (w z t f h G : Fin m) (r : Fin m → Fin l) by
-  simp only [produced, existsMany_rename, body, data_rename, lift_old, lift_slot]
-
+source_relation produced {k m l} (H : Source.Formula (k+1)) (w z t f h G : Fin m) via r := existsMany 3 (body H w z t f h G)
+  naturality_by simp only [produced, existsMany_rename, body, data_rename, lift_old, lift_slot]
 private theorem at_codes {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (H : Source.Formula (k+1))
     (w z t f h G B E F : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (SyntaxNumeralSyntax.numeral 0 z))
@@ -83,17 +79,15 @@ theorem produce {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (H : Source.
     (hh : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) h))
     (hG : Derives Γ (PureQuotationSyntax.formula (ForcingGuardCode.template true (ForcingExistGuardsCode.domainOrder H)) w G)) :
     Derives Γ (produced H w z t f h G) := by
-  obtain_object hB : B from (OriginalTreeQuotationExistence.tree_exists hZ (PureSyntaxQuotation.formulaTree (source H)) w hw) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from (OriginalTreeQuotationExistence.tree_exists hZ (PureSyntaxQuotation.formulaTree (source H)) w hw) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hz => hz1 : SyntaxNumeralSyntax.numeral_rename,
     ht => ht1 : SyntaxNumeralSyntax.numeral_rename, hf => hf1 : SyntaxNumeralSyntax.numeral_rename,
     hh => hh1 : SyntaxNumeralSyntax.numeral_rename, hG => hG1 : PureQuotationSyntax.formula_rename]
   have he := NativeSubstitutionEnvironment.exists_environment hZ1 emptyMap (mapping k) w.castSucc z.castSucc h.castSucc t.castSucc f.castSucc hw1 hz1
     (by simpa only [YesMetaZFC.SetTheory.Definitional.Project.fo_bound_context, List.length_replicate] using hh1) ht1
     (by simpa only [YesMetaZFC.SetTheory.Definitional.Project.fo_bound_context, List.length_replicate] using hf1)
-  obtain_objects 2, hC : C := NativeSubstitutionSyntax.environment emptyMap (mapping k) (old 2 w.castSucc) (old 2 z.castSucc) (old 2 h.castSucc) (old 2 t.castSucc) (old 2 f.castSucc) (slot 2 0) (slot 2 1)
+  with_zf hZ1 as hZ3 : obtain_objects 2, hC : C := NativeSubstitutionSyntax.environment emptyMap (mapping k) (old 2 w.castSucc) (old 2 z.castSucc) (old 2 h.castSucc) (old 2 t.castSucc) (old 2 f.castSucc) (slot 2 0) (slot 2 1)
     from he in Ξ : Δ
-  have hZ3 := HornBinderRules.zf_body 2 hZ1 C
   move_facts (HornBinderRules.under_body 2 · C) with [hw1 => hw3, hz1 => hz3 : SyntaxNumeralSyntax.numeral_rename,
     ht1 => ht3 : SyntaxNumeralSyntax.numeral_rename, hf1 => hf3 : SyntaxNumeralSyntax.numeral_rename,
     hh1 => hh3 : SyntaxNumeralSyntax.numeral_rename, hG1 => hG3 : PureQuotationSyntax.formula_rename]
@@ -116,11 +110,9 @@ derive_rename compilerData {k m l} (H : Source.Formula (k+1)) (w z a f h x Q : F
   simp only [compilerData, Formula.rename, ForcingGuardCode.matrix_rename, produced_rename]
 def compilerBody {k m} (H : Source.Formula (k+1)) (w z a f h x Q : Fin m) : Formula (m+4) :=
   compilerData H (old 4 w) (old 4 z) (old 4 a) (old 4 f) (old 4 h) (old 4 x) (old 4 Q) (slot 4)
-def compilerResult {k m} (H : Source.Formula (k+1)) (w z a f h x Q : Fin m) : Formula m :=
+source_relation compilerResult {k m l} (H : Source.Formula (k+1)) (w z a f h x Q : Fin m) via r :=
   existsMany 4 (compilerBody H w z a f h x Q)
-derive_rename compilerResult {k m l} (H : Source.Formula (k+1)) (w z a f h x Q : Fin m) (r : Fin m → Fin l) by
-  simp only [compilerResult, existsMany_rename, compilerBody, compilerData_rename, lift_old, lift_slot]
-
+  naturality_by simp only [compilerResult, existsMany_rename, compilerBody, compilerData_rename, lift_old, lift_slot]
 /-- Consume the COMPLETE original domain compiler. Its original four
 witnesses are internally read and retained; three new source-H/query witnesses
 are internally produced. No replacement quotation or query answer is assumed. -/
@@ -130,8 +122,7 @@ theorem from_compiled {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (H : S
     (hh : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) h))
     (hc : Derives Γ (ForcingGuardCode.compiled true (ForcingExistGuardsCode.domainOrder H) w a f x Q)) :
     Derives Γ (compilerResult H w z a f h x Q) := by
-  obtain_objects 4, hB : B := ForcingGuardCode.body true (ForcingExistGuardsCode.domainOrder H) w a f x Q from hc in Δ : Γ
-  have hZ4 := HornBinderRules.zf_body 4 hZ B
+  with_zf hZ as hZ4 : obtain_objects 4, hB : B := ForcingGuardCode.body true (ForcingExistGuardsCode.domainOrder H) w a f x Q from hc in Δ : Γ
   move_facts (HornBinderRules.under_body 4 · B) with [hw => hw4, hz => hz4 : empty_rename,
     hf => hf4 : SyntaxNumeralSyntax.numeral_rename, hh => hh4 : SyntaxNumeralSyntax.numeral_rename]
   have hp := produce hZ4 H (old 4 w) (old 4 z) (slot 4 0) (old 4 f) (old 4 h) (slot 4 1)

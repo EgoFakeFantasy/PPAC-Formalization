@@ -141,7 +141,7 @@ theorem substitute {m} (v : Fin m → (V).Domain) (w z a b L n N : Fin m) {c Q B
     simpa only [OmegaSyntax.empty,Source.Formula.Realize,Fin.lastCases_castSucc,Fin.lastCases_last] using ez
   have type : Source.Derives Δ (FormulaCodeSyntax.formulaCode (r w) 2 (r a) (r z)) :=
     .hyp ((HenkinRebase.typed_at e (r w) (r a) (r z) 2).mpr (typed rp))
-  have pw := SourceInterpretation.read e (Source.Derives.conjL (FormulaCodeProperties.guards (r w) 2 (r a) (r z) type))
+  have pw := (SourceInterpretation.read_formula_guards e (w := (r w)) (n := 2) (b := (r a)) (f := (r z)) type).1
   intro u hu
   apply (hold_at hM ow rf).mpr
   simp only [d₁,d,up,j,Fin.lastCases_castSucc,Fin.lastCases_last] at es rename
@@ -185,7 +185,7 @@ theorem weakening_at {m} (v : Fin m → (V).Domain) (w z a A n N : Fin m) {c Q B
     (.hyp ((reified_at e (r w) (r z) (r a) (r n) 0).mpr rp)) (.hyp ((reified_at e (r w) (r z) (r A) (r N) 1).mpr rf)))
   have ty : Source.Derives Δ (FormulaCodeSyntax.formulaCode (r w) 0 (r a) (r z)) :=
     .hyp ((HenkinRebase.typed_at e (r w) (r a) (r z) 0).mpr (typed rp))
-  have pw : (V).mem P (v w) := SourceInterpretation.read e (Source.Derives.conjL (FormulaCodeProperties.guards (r w) 0 (r a) (r z) ty))
+  have pw : (V).mem P (v w) := (SourceInterpretation.read_formula_guards e (w := (r w)) (n := 0) (b := (r a)) (f := (r z)) ty).1
   have zero : ∀ i, ¬ (V).mem i (v z) := by
     simpa only [OmegaSyntax.empty,Source.Formula.Realize,Fin.lastCases_castSucc,Fin.lastCases_last] using ez
   let j := @HornBinderSyntax.old (m+2) 2

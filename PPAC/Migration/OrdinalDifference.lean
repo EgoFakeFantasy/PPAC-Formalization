@@ -52,8 +52,7 @@ theorem has_of_not_subset {m} {Γ : Context m} (a b : Fin m)
     have hd : Derives Ξ (difference a.castSucc b.castSucc (Fin.last m)) :=
       .conjI (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
     have he : Derives Ξ (hasDifference a.castSucc b.castSucc) := by
-      apply Derives.exI (Fin.last m)
-      simpa only [Formula.instantiate, difference_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hd
+      supply_objects [(Fin.last m)] by_matrix [difference_rename] using hd
     exact .impE (add (add hno' _) _) he
   exact .impE (add hn _) hs
 

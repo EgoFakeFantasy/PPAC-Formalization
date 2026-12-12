@@ -8,34 +8,20 @@ open NaturalMultiplicationSyntax (product product_rename)
 
 def lowerWitness {m} (w a b p : Fin m) : Formula (m+1) :=
   (product w.castSucc b.castSucc b.castSucc (Fin.last m)).conj (sum w.castSucc (Fin.last m) a.castSucc p.castSucc)
-def lower {m} (w a b p : Fin m) : Formula m := .ex (lowerWitness w a b p)
+source_relation lower {m k} (w a b p : Fin m) via r := .ex (lowerWitness w a b p)
+  naturality_by simp only [lower, lowerWitness, Formula.rename, sum_rename, product_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 def upperWitness {m} (w a b p : Fin m) : Formula (m+2) :=
   (product w.castSucc.castSucc a.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc).conj
     ((sum w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc (Fin.last (m+1))).conj
       (sum w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc p.castSucc.castSucc))
-def upper {m} (w a b p : Fin m) : Formula m := .ex (.ex (upperWitness w a b p))
-def code {m} (w a b p : Fin m) : Formula m :=
+source_relation upper {m k} (w a b p : Fin m) via r := .ex (.ex (upperWitness w a b p))
+  naturality_by simp only [upper, upperWitness, Formula.rename, sum_rename, product_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation code {m k} (w a b p : Fin m) via r :=
   ((Formula.mem a b).conj (lower w a b p)).disj ((Formula.mem a b).neg.conj (upper w a b p))
-def existsLower {m} (w a b : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (lower w.castSucc a.castSucc b.castSucc (Fin.last m)))
-def existsUpper {m} (w a b : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (upper w.castSucc a.castSucc b.castSucc (Fin.last m)))
-def existsCode {m} (w a b : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (code w.castSucc a.castSucc b.castSucc (Fin.last m)))
-
-theorem lower_rename {m k} (w a b p : Fin m) (r : Fin m → Fin k) :
-    (lower w a b p).rename r = lower (r w) (r a) (r b) (r p) := by
-  simp only [lower, lowerWitness, Formula.rename, sum_rename, product_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem upper_rename {m k} (w a b p : Fin m) (r : Fin m → Fin k) :
-    (upper w a b p).rename r = upper (r w) (r a) (r b) (r p) := by
-  simp only [upper, upperWitness, Formula.rename, sum_rename, product_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-derive_rename code {m k} (w a b p) with r using [Formula.rename, Formula.neg, lower_rename, upper_rename]
-derive_rename existsLower {m k} (w a b) with r using
-  [Formula.rename, lower_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-derive_rename existsUpper {m k} (w a b) with r using
-  [Formula.rename, upper_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-derive_rename existsCode {m k} (w a b) with r using
-  [Formula.rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+  naturality_by simp only [code, Formula.rename, Formula.neg, lower_rename, upper_rename]
+source_relation existsLower {m k} (w a b : Fin m) via r := ⟪∃ x, (x ∈ w ∧ lower(w, a, b, x))⟫
+source_relation existsUpper {m k} (w a b : Fin m) via r := ⟪∃ x, (x ∈ w ∧ upper(w, a, b, x))⟫
+source_relation existsCode {m k} (w a b : Fin m) via r := ⟪∃ x, (x ∈ w ∧ code(w, a, b, x))⟫
 
 theorem intro_lower {m} {Γ : Context m} (w a b p q : Fin m) (hq : Derives Γ (product w b b q))
     (hp : Derives Γ (sum w q a p)) : Derives Γ (lower w a b p) := by
@@ -45,8 +31,7 @@ theorem intro_lower {m} {Γ : Context m} (w a b p q : Fin m) (hq : Derives Γ (p
 
 theorem intro_upper {m} {Γ : Context m} (w a b p q t : Fin m) (hq : Derives Γ (product w a a q))
     (ht : Derives Γ (sum w q a t)) (hp : Derives Γ (sum w t b p)) : Derives Γ (upper w a b p) := by
-  apply Derives.exI q
-  apply Derives.exI t
+  supply_objects [q, t]
   simp only [Formula.instantiate, upperWitness, Formula.rename, product_rename, sum_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI hq (.conjI ht hp)
@@ -59,10 +44,7 @@ theorem eliminate_upper {m} {Γ : Context m} (w a b p : Fin m) (r : Formula m) (
   change Derives Γ (.ex (.ex (upperWitness w a b p))) at hp
   apply Derives.exE hp
   apply Derives.exE (p := upperWitness w a b p) (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro r (hr | ⟨s, hs, he⟩)
-  · exact Or.inl hr
-  · exact Or.inr ⟨s, Or.inr hs, he⟩
+  weaken_witnesses 1 using hc
 
 theorem intro_existsLower {m} {Γ : Context m} (w a b p : Fin m) (hp : Derives Γ (.mem p w))
     (hc : Derives Γ (lower w a b p)) : Derives Γ (existsLower w a b) := by

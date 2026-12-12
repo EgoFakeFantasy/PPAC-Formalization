@@ -45,11 +45,15 @@ def ProductGraph (S mul G : M.Carrier .set) : Prop := ∀ x y z,
   Product G x y z ↔ (Project.FirstOrderSemantics.reduct M).mem x S ∧
     (Project.FirstOrderSemantics.reduct M).mem y S ∧ Product mul x y z
 
-theorem exists_product (hM : FirstOrder.Theory.Models M nativeZF)
-    {D mul e S : M.Carrier .set} (hm : LeftCancelMonoid D mul e)
-    (hClosed : Closure D mul e S) :
-    ∃ B G, ConstructionProbeLetters.Representatives S S B ∧ MapsTo B S G ∧
-      ProductGraph S mul G := by
+/-- Restrict the given product graph to a multiplication-closed subset. Only
+totality and uniqueness at pairs from the subset are used. -/
+theorem restrict_product (hM : FirstOrder.Theory.Models M nativeZF) {S mul : M.Carrier .set}
+    (total : ∀ x y, (Project.FirstOrderSemantics.reduct M).mem x S →
+      (Project.FirstOrderSemantics.reduct M).mem y S → ∃ z, Product mul x y z)
+    (unique : ∀ x y z t, (Project.FirstOrderSemantics.reduct M).mem x S →
+      (Project.FirstOrderSemantics.reduct M).mem y S → Product mul x y z → Product mul x y t → z = t)
+    (closed : MulClosed S mul) :
+    ∃ B G, ConstructionProbeLetters.Representatives S S B ∧ MapsTo B S G ∧ ProductGraph S mul G := by
   obtain ⟨B,hB⟩ := ConstructionProbeLetters.exists_representatives hM S S
   obtain ⟨G,hR⟩ := ZF.exists_restriction (ModelTransfer.project_models_iff.mp hM)
     (KuratowskiZF.interpretation hM) mul B
@@ -69,18 +73,27 @@ theorem exists_product (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨p,z,((hR.2 p z).mp ⟨row,hcode,hrow⟩).1,hcode⟩
   · intro p hp
     obtain ⟨x,y,hx,hy,hcode⟩ := (hB p).mp hp
-    obtain ⟨z,_,hpz⟩ := (hm.2.1 x (hClosed.1 x hx)).1 y (hClosed.1 y hy)
+    obtain ⟨z,hpz⟩ := total x y hx hy
     have hgz := (hGraph x y z).mpr ⟨hx,hy,hpz⟩
     obtain ⟨p',hcode',hp'z⟩ := hgz
     have he : p' = p := KuratowskiZF.code_unique hM hcode' hcode
     subst p'
     refine ⟨z,hp'z,fun t hpt => ?_⟩
-    exact (hm.2.1 x (hClosed.1 x hx)).2.1 y t z (hClosed.1 y hy)
+    exact unique x y t z hx hy
       ((hGraph x y t).mp ⟨p,hcode,hpt⟩).2.2 hpz
   · intro p z hpz
     obtain ⟨hp,_⟩ := (hR.2 p z).mp hpz
     obtain ⟨x,y,hx,hy,hcode⟩ := (hB p).mp hp
-    exact hClosed.2.2.1 x y z hx hy ((hGraph x y z).mp ⟨p,hcode,hpz⟩).2.2
+    exact closed x y z hx hy ((hGraph x y z).mp ⟨p,hcode,hpz⟩).2.2
+
+theorem exists_product (hM : FirstOrder.Theory.Models M nativeZF)
+    {D mul e S : M.Carrier .set} (hm : LeftCancelMonoid D mul e)
+    (hClosed : Closure D mul e S) :
+    ∃ B G, ConstructionProbeLetters.Representatives S S B ∧ MapsTo B S G ∧
+      ProductGraph S mul G := by
+  exact restrict_product hM (fun x y hx hy =>
+    ((hm.2.1 x (hClosed.1 x hx)).1 y (hClosed.1 y hy)).imp fun _ h => h.2)
+    (fun x y z t hx hy => (hm.2.1 x (hClosed.1 x hx)).2.1 y z t (hClosed.1 y hy)) hClosed.2.2.1
 
 theorem monoid {D mul e S G : M.Carrier .set} (hm : LeftCancelMonoid D mul e)
     (hClosed : Closure D mul e S) (hG : ProductGraph S mul G) : LeftCancelMonoid S G e := by
@@ -120,10 +133,9 @@ theorem conical {D mul e S G : M.Carrier .set} (hc : Conical D mul e)
   intro x y hx hy hp
   exact hc x y (hSub x hx) (hSub y hy) ((hG x y e).mp hp).2.2
 
-theorem divides_iff {D mul e S G x y : M.Carrier .set}
+family_theorem divides_iff {D mul e S G x y : M.Carrier .set}
     (hClosed : Closure D mul e S) (hG : ProductGraph S mul G)
-    (hx : (Project.FirstOrderSemantics.reduct M).mem x S)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y S) :
+    ⟪twoOmegaMembers [w => S]⟫ :
     Divides D mul x y ↔ Divides S G x y := by
   constructor
   · rintro ⟨z,hz,hp⟩
@@ -132,22 +144,18 @@ theorem divides_iff {D mul e S G x y : M.Carrier .set}
   · rintro ⟨z,hz,hp⟩
     exact ⟨z,hClosed.1 z hz,((hG x z y).mp hp).2.2⟩
 
-theorem join_reflect {D mul e S G x y j : M.Carrier .set}
+family_theorem join_reflect {D mul e S G x y j : M.Carrier .set}
     (hClosed : Closure D mul e S) (hG : ProductGraph S mul G)
-    (hx : (Project.FirstOrderSemantics.reduct M).mem x S)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y S)
-    (hj : (Project.FirstOrderSemantics.reduct M).mem j S)
+    ⟪probeConeMembership [D => S]⟫
     (hJoin : JoinProperty D mul x y j) : JoinProperty S G x y j := by
   intro z hz
   exact (and_congr (divides_iff hClosed hG hx hz).symm (divides_iff hClosed hG hy hz).symm).trans
     ((hJoin z (hClosed.1 z hz)).trans (divides_iff hClosed hG hj hz))
 
-theorem join_preserve {D mul e S G x y j : M.Carrier .set}
+family_theorem join_preserve {D mul e S G x y j : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e) (hJ : ConditionalJoins D mul)
     (hClosed : Closure D mul e S) (hG : ProductGraph S mul G)
-    (hx : (Project.FirstOrderSemantics.reduct M).mem x S)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y S)
-    (hj : (Project.FirstOrderSemantics.reduct M).mem j S)
+    ⟪probeConeMembership [D => S]⟫
     (hJoin : JoinProperty S G x y j) : JoinProperty D mul x y j := by
   have hmS := monoid hm hClosed hG
   have hjj : Divides S G j j := ⟨e,hClosed.2.1,(hmS.1.2 j hj j).2.mpr rfl⟩
@@ -164,11 +172,10 @@ theorem join_preserve {D mul e S G x y j : M.Carrier .set}
   have he := ConstructionProbeGateCap.divides_antisymm hm hc hlD hlj hjl
   exact he ▸ hlJoin
 
-theorem common {D mul e S G x y : M.Carrier .set}
+family_theorem common {D mul e S G x y : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hJ : ConditionalJoins D mul)
     (hClosed : Closure D mul e S) (hG : ProductGraph S mul G)
-    (hx : (Project.FirstOrderSemantics.reduct M).mem x S)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y S)
+    ⟪twoOmegaMembers [w => S]⟫
     (hCommon : ∃ z, (Project.FirstOrderSemantics.reduct M).mem z D ∧
       Divides D mul x z ∧ Divides D mul y z) :
     ∃ z, (Project.FirstOrderSemantics.reduct M).mem z S ∧ Divides S G x z ∧ Divides S G y z := by

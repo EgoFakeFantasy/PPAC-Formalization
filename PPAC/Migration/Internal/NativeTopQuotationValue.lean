@@ -4,11 +4,9 @@ import PPAC.Migration.Internal.NativeTopQuotationValueSyntax
 namespace PPAC.Migration.Internal.NativeTopQuotationValue
 open Source SourceAlgebra SourceLogic OmegaSyntax NativeTopQuotationValueSyntax
 
-theorem instantiate_at_candidate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx} (input : PureSyntaxQuotation.Fm (YesMetaZFC.SetTheory.SetSort.set :: bound) free) (replacement : PureSyntaxQuotation.Tm bound free)
+model_theorem instantiate_at_candidate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx} (input : PureSyntaxQuotation.Fm (YesMetaZFC.SetTheory.SetSort.set :: bound) free) (replacement : PureSyntaxQuotation.Tm bound free)
     (w a b A t n q : Fin m)
-    (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bound.length a))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    ⟪quotationCorrespondence⟫
     (ht : Derives Γ (PureQuotationSyntax.term replacement w t))
     (hn : Derives Γ (PureQuotationSyntax.formula input w n))
     (hA : Derives Γ (successor A a))
@@ -18,11 +16,9 @@ theorem instantiate_at_candidate {m} {Γ : Context m} (hZ : ZFContext.Evidence �
   have hjud := Derives.impE (.conjR hiff) hq
   exact .conjI hjud (.conjI hq (SyntaxTopFormulaTyping.instantiate_target_type w a b A t n q hjud))
 
-theorem abstract_at_candidate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx} (input : PureSyntaxQuotation.Fm bound (YesMetaZFC.SetTheory.SetSort.set :: free))
+model_theorem abstract_at_candidate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx} (input : PureSyntaxQuotation.Fm bound (YesMetaZFC.SetTheory.SetSort.set :: free))
     (w a b A B n q : Fin m)
-    (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bound.length a))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    ⟪quotationCorrespondence⟫
     (hn : Derives Γ (PureQuotationSyntax.formula input w n))
     (hA : Derives Γ (successor A a))
     (hB : Derives Γ (successor B b))

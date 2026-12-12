@@ -49,8 +49,7 @@ theorem missing_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
     paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-theorem least_missing (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (L : Formula (k+2)) (lp : Fin k → M.Carrier .set) (P top sigma p a : M.Carrier .set)
+family_theorem least_missing ⟪binaryRelationModelAssignment [n => k, R => L, params => lp]⟫ (P top sigma p a : M.Carrier .set)
     (ha : Ordinal a) (hm : ∀ na, Checked top a na → ¬Forces false L lp P na sigma p) :
     ∃ b, Ordinal b ∧ (∀ nb, Checked top b nb → ¬Forces false L lp P nb sigma p) ∧
       ∀ c, Ordinal c → (∀ nc, Checked top c nc → ¬Forces false L lp P nc sigma p) →
@@ -129,9 +128,7 @@ theorem inductionAt_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
   rfl
 
 /-- The complete source proof, with the actual internal Child induction. -/
-theorem ordF_eq_check_le (hM : FirstOrder.Theory.Models M nativeZF) {k j : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
-    {A : Formula (j+2)} {ap : Fin j → M.Carrier .set} {P top G F : M.Carrier .set}
+family_theorem ordF_eq_check_le ⟪selectedRankEnvironment [n => j, R => A]⟫ {ap : Fin j → M.Carrier .set} {P top G F : M.Carrier .set}
     (hpre : PreorderOn L lp P) (ht : (Project.FirstOrderSemantics.reduct M).mem top P)
     (htop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel L lp q top)
     (hdomain : ∀ s, Predicate H lp s ↔ HS A ap G P F s)
@@ -253,11 +250,10 @@ theorem ordF_eq_check_le (hM : FirstOrder.Theory.Models M nativeZF) {k j : Nat}
   exact (hm sigma).mp (all sigma) hs p a hp hr ho
 
 /-- Exact source dense decision, retaining the quantitative bound as well. -/
-theorem forces_ordinal_decide (hM : FirstOrder.Theory.Models M nativeZF) {k j n : Nat}
+model_theorem forces_ordinal_decide (hM : FirstOrder.Theory.Models M nativeZF) {k j n : Nat}
     {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
     {A : Formula (j+2)} {ap : Fin j → M.Carrier .set} {P top G F p a : M.Carrier .set}
-    (hpre : PreorderOn L lp P) (ht : (Project.FirstOrderSemantics.reduct M).mem top P)
-    (htop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel L lp q top)
+    (hpre : PreorderOn L lp P) ⟪forcingGreatestCondition⟫
     (hdomain : ∀ s, Predicate H lp s ↔ HS A ap G P F s)
     (hcheck : ∀ x nx, Checked top x nx → Predicate H lp nx)
     (v : Fin n → M.Carrier .set) (x : Fin n) (hs : Predicate H lp (v x))

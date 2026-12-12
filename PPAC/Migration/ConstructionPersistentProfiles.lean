@@ -3,8 +3,6 @@ Path.hasOldGates/preserve_profile. Consumers: MonoidBase probe profile and
 successor/limit profile persistence. All carriers and path indices are internal. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeProfiles
-import PPAC.Migration.ConstructionProbeConservativeSyntax
-import PPAC.Migration.ConstructionProbeMappedPathSyntax
 
 namespace PPAC.Migration.ConstructionPersistentProfiles
 ppac_model M in_universe u
@@ -53,9 +51,7 @@ def ProbeProfile (w D mul a b d p node : M.Carrier .set) : Prop :=
 /-- Source Path.hasOldGates. Existing exit gates supply all three OldGate fields. -/
 model_theorem probe_has_old_gates (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit O : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫ (hUnit : Old zero D e unit)
     (hO : OldGraph zero D O) (hJ : ConditionalJoins D mul) (hCon : Conservative D W mul G O) :
     HasOldGates D W mul G O := by
   have gates := ConstructionProbeConditionalJoins.gate_existence hM hw hz hzw hm hAlpha hW hb hG hUnit hO hJ hCon
@@ -148,9 +144,7 @@ theorem exists_mapped_profile (hM : FirstOrder.Theory.Models M nativeZF)
 The image node graph and old d are constructed with existing interfaces. -/
 model_theorem initial_profile (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G O node gen a d ad oa ob oad : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hO : OldGraph zero D O) (hOmap : MapsTo D W O) (hn : MapsTo w D node)
     (hgen : (Project.FirstOrderSemantics.reduct M).mem gen W)
     (ha : Old zero D a oa) (hOldb : Old zero D b ob) (hOldad : Old zero D ad oad)

@@ -5,27 +5,19 @@ namespace PPAC.Migration.OmegaInductionSyntax
 open Source SourceAlgebra OmegaSyntax MinimalPredicates
 open ReplacementPredicates (paramsUp)
 
-def base {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) : Formula m :=
+source_relation base {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) via r :=
   .all ((empty (Fin.last m)).imp (pred p (paramsUp ρ) (Fin.last m)))
+  naturality_by simp only [base, Formula.rename, empty_rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def step {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w : Fin m) : Formula m :=
+source_relation step {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w : Fin m) via r :=
   .all (.all ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).imp
     ((pred p (paramsUp (paramsUp ρ)) (Fin.last m).castSucc).imp
       ((successor (Fin.last (m+1)) (Fin.last m).castSucc).imp (pred p (paramsUp (paramsUp ρ)) (Fin.last (m+1)))))))
+  naturality_by simp only [step, Formula.rename, successor_rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def holds {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w : Fin m) : Formula m :=
+source_relation holds {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w : Fin m) via r :=
   .all ((Formula.mem (Fin.last m) w.castSucc).imp (pred p (paramsUp ρ) (Fin.last m)))
-
-derive_rename base {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
-  simp only [base, Formula.rename, empty_rename, pred_rename, paramsUp, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename step {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w : Fin m) (r : Fin m → Fin k) by
-  simp only [step, Formula.rename, successor_rename, pred_rename, paramsUp, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename holds {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w : Fin m) (r : Fin m → Fin k) by
-  simp only [holds, Formula.rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+  naturality_by simp only [holds, Formula.rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem base_at {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (z : Fin m)
     (h : Derives Γ (base p ρ)) : Derives Γ ((empty z).imp (pred p ρ z)) := by

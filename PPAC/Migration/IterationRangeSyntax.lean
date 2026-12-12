@@ -16,8 +16,7 @@ theorem range_at {m} {Γ : Context m} (c w z a r : Fin m) (hc : Derives Γ (Iter
 
 theorem image_intro {m} {Γ : Context m} (w z a n r : Fin m)
     (hn : Derives Γ (.mem n w)) (hr : Derives Γ (value n z a r)) : Derives Γ (imageValue w z a r) := by
-  apply Derives.exI n
-  simpa only [Formula.instantiate, Formula.rename, value_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hn hr
+  supply_objects [n] by_matrix [Formula.rename, value_rename] using Derives.conjI hn hr
 
 theorem member_from_value {m} {Γ : Context m} (c w z a n r : Fin m)
     (hc : Derives Γ (IterationValueSyntax.range c w z a)) (hn : Derives Γ (.mem n w)) (hr : Derives Γ (value n z a r)) :

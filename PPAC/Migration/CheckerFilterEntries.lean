@@ -42,9 +42,8 @@ private theorem read_guard {N : FirstOrder.Structure.{0,0,0,0} ℒ} (order : Sou
 
 /-- At ground coordinates the relativized source guard reads the ordinary
 guard in the very same coded Jensen structure used by the forcing table. -/
-private theorem guard_in_ground (order : Source.Formula 42) {K B ne} {g : GroundData (V).Domain}
-    (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation)
+private model_theorem guard_in_ground (order : Source.Formula 42) {K B ne} {g : GroundData (V).Domain}
+    ⟪codedGroundPresentation⟫
     (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (parent child p a : {x // (V).mem x g.carrier}) :
     let inc := CodedConstructibleGround.inParent hM pres
@@ -72,9 +71,8 @@ private theorem guard_in_ground (order : Source.Formula 42) {K B ne} {g : Ground
   rw [pull] at same
   exact same
 
-private theorem pair_in_parent {K B ne} {g : GroundData (V).Domain}
-    (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation)
+private model_theorem pair_in_parent {K B ne} {g : GroundData (V).Domain}
+    ⟪codedGroundPresentation⟫
     (a x y : {x // (V).mem x g.carrier})
     (pair : PureKuratowski.Code (codedGround hM g ⟨a.val,a.property⟩) a x y) :
     let inc := CodedConstructibleGround.inParent hM pres
@@ -101,9 +99,8 @@ def GuardAt {K B : (V).Domain} (g : GroundData (V).Domain)
       x.val = child ∧ q.val = p ∧ inGround hM g
         (appendValue p (appendValue parent (appendValue child g.params))) (atomicBody false)
 
-theorem guard_at_pair {K B ne} {g : GroundData (V).Domain}
-    (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation)
+model_theorem guard_at_pair {K B ne} {g : GroundData (V).Domain}
+    ⟪codedGroundPresentation⟫
     (ok : ∀ i, (V).mem (g.params i) g.carrier) (parent x p a old : {a // (V).mem a g.carrier})
     (code : PureKuratowski.Code (codedGround hM g ⟨parent.val,parent.property⟩) a x p)
     (cond : (V).PairMember I p.val (g.params 33) g.relation)
@@ -143,9 +140,8 @@ def Entries (K B : (V).Domain) (g : GroundData (V).Domain) (parent S : (V).Domai
       GuardAt (K := K) (B := B) hM g parent child.val p.val a) ∧
   ∀ hS : (V).mem S g.carrier, ForcingNames.IsName (M := N) P ⟨S,hS⟩
 
-theorem from_product {K B ne} {g : GroundData (V).Domain} (ok : ∀ i, (V).mem (g.params i) g.carrier)
-    (ground : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation)
+family_theorem from_product {K B ne} {g : GroundData (V).Domain} (ok : ∀ i, (V).mem (g.params i) g.carrier)
+    ⟪codedGroundPresentation [zf => ground]⟫
     (parent : {x // (V).mem x g.carrier}) (hs : isHS hM g parent.val)
     (zfL : FirstOrder.Theory.Models (codedGround hM g ⟨parent.val,parent.property⟩) nativeZF)
     (v : Fin 5 → (codedGround hM g ⟨parent.val,parent.property⟩).Carrier .set)
@@ -219,9 +215,8 @@ theorem covers_from_product {g : GroundData (V).Domain} (parent : {u // (V).mem 
 
 /-- Identify the very set returned by the Henkin separation instance with
 the source HS name, by extensionality in its coded parent. -/
-theorem identify_name {K B ne} {g : GroundData (V).Domain} (ok : ∀ i, (V).mem (g.params i) g.carrier)
-    (ground : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation)
+family_theorem identify_name {K B ne} {g : GroundData (V).Domain} (ok : ∀ i, (V).mem (g.params i) g.carrier)
+    ⟪codedGroundPresentation [zf => ground]⟫
     (parent product name : {u // (V).mem u g.carrier})
     (zfL : FirstOrder.Theory.Models (codedGround hM g ⟨parent.val,parent.property⟩) nativeZF)
     (cover : Covers hM g parent product) (hs : isHS hM g name.val) {C} (ck : (V).mem C K)

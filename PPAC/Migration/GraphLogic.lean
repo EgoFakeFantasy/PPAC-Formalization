@@ -4,35 +4,15 @@ import PPAC.Migration.GraphSyntax
 namespace PPAC.Migration.GraphLogic
 open Source SourceAlgebra SourceLogic PairSyntax GraphSyntax
 
-theorem ordered_subst_object {m} {Γ : Context m} (p x y z : Fin m)
-    (he : Derives Γ (.equal p z)) (hp : Derives Γ (ordered p x y)) :
-    Derives Γ (ordered z x y) := by
-  have hi : Derives Γ ((ordered (Fin.last m) x.castSucc y.castSucc).instantiate p) := by
-    simpa only [Formula.instantiate, ordered_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hp
-  have h := Derives.eqSubst (ordered (Fin.last m) x.castSucc y.castSucc) he hi
-  simpa only [Formula.instantiate, ordered_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
+object_subst_rule ordered_subst_object for ordered () [p x y] along p => z using he hp
 
-theorem ordered_subst_left {m} {Γ : Context m} (p x y z : Fin m)
-    (he : Derives Γ (.equal x z)) (hp : Derives Γ (ordered p x y)) :
-    Derives Γ (ordered p z y) := by
-  have hi : Derives Γ ((ordered p.castSucc (Fin.last m) y.castSucc).instantiate x) := by
-    simpa only [Formula.instantiate, ordered_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hp
-  have h := Derives.eqSubst (ordered p.castSucc (Fin.last m) y.castSucc) he hi
-  simpa only [Formula.instantiate, ordered_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
+object_subst_rule ordered_subst_left for ordered () [p x y] along x => z using he hp
 
-theorem ordered_subst_right {m} {Γ : Context m} (p x y z : Fin m)
-    (he : Derives Γ (.equal y z)) (hp : Derives Γ (ordered p x y)) :
-    Derives Γ (ordered p x z) := by
-  have hi : Derives Γ ((ordered p.castSucc x.castSucc (Fin.last m)).instantiate y) := by
-    simpa only [Formula.instantiate, ordered_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hp
-  have h := Derives.eqSubst (ordered p.castSucc x.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, ordered_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
+object_subst_rule ordered_subst_right for ordered () [p x y] along y => z using he hp
 
 theorem edge_intro {m} {Γ : Context m} (f x y p : Fin m)
     (hm : Derives Γ (.mem p f)) (hp : Derives Γ (ordered p x y)) : Derives Γ (edge f x y) := by
-  apply Derives.exI p
-  simpa only [Formula.instantiate, Formula.rename, ordered_rename,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hm hp
+  supply_objects [p] by_matrix [Formula.rename, ordered_rename] using Derives.conjI hm hp
 
 theorem edge_elim {m} {Γ : Context m} (f x y : Fin m) (q : Formula m)
     (he : Derives Γ (edge f x y))
@@ -43,22 +23,13 @@ theorem edge_elim {m} {Γ : Context m} (f x y : Fin m) (q : Formula m)
 theorem entry_intro {m} {Γ : Context m} (d p x y : Fin m)
     (hx : Derives Γ (.mem x d)) (hp : Derives Γ (ordered p x y)) : Derives Γ (entryOn d p) := by
   unfold entryOn
-  apply Derives.exI x
-  apply Derives.exI y
-  simpa only [Formula.instantiate, Formula.rename, ordered_rename, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hx hp
+  supply_objects [x, y] by_matrix [Formula.rename, ordered_rename, Formula.liftRen] using Derives.conjI hx hp
 
 theorem value_exists {m} {Γ : Context m} (f x y : Fin m)
     (h : Derives Γ (valueAt f x y)) : Derives Γ (valueExists f x) := by
-  apply Derives.exI y
-  simpa only [Formula.instantiate, valueAt_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
+  supply_objects [y] by_matrix [valueAt_rename] using h
 
-theorem value_subst_input {m} {Γ : Context m} (f x y a : Fin m)
-    (he : Derives Γ (.equal x a)) (hv : Derives Γ (valueAt f x y)) : Derives Γ (valueAt f a y) := by
-  have hi : Derives Γ ((valueAt f.castSucc (Fin.last m) y.castSucc).instantiate x) := by
-    simpa only [Formula.instantiate, valueAt_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hv
-  have h := Derives.eqSubst (valueAt f.castSucc (Fin.last m) y.castSucc) he hi
-  simpa only [Formula.instantiate, valueAt_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
+object_subst_rule value_subst_input for valueAt () [f x y] along x => a using he hv
 
 theorem singleton_member {m} {Γ : Context m} (f p z : Fin m)
     (hf : Derives Γ (pair f p p)) (hz : Derives Γ (.mem z f)) : Derives Γ (.equal z p) :=

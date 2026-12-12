@@ -4,6 +4,7 @@ Equal heads use the already proved generator/letterAct multiplication law in
 its relational eval_letterAct form; no new generator or induction backend. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeTransportFactors
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeTransportCommon
 ppac_model M in_universe u
@@ -33,8 +34,7 @@ model_theorem transport_old_pair_below (hM : FirstOrder.Theory.Models M nativeZF
     (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hGN : MultiplicationGraph hM w N SN zero mulN AN fb WN EN GN)
     (hH : MapsTo W WN H) (hGraph : WordGraph w D S SN f g W H)
-    (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
-    (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
+    ⟪conservativeComparison⟫ :
     ∀ a c fa fc q, PureKuratowski.PairMember M a fa f → PureKuratowski.PairMember M c fc f →
       (Project.FirstOrderSemantics.reduct M).mem q WN → HeadDiv w N SN zero mulN AN fa q → HeadDiv w N SN zero mulN AN fc q →
       ∃ j J, (Project.FirstOrderSemantics.reduct M).mem j W ∧ PureKuratowski.PairMember M j J H ∧
@@ -58,8 +58,7 @@ model_theorem transport_old_common_below (hM : FirstOrder.Theory.Models M native
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
     ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : MapsTo W WN H) (hGraph : WordGraph w D S SN f g W H)
-    (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
-    (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
+    ⟪conservativeComparison⟫ :
     ∀ a fa y Y q, PureKuratowski.PairMember M a fa f → PureKuratowski.PairMember M y Y H →
       (Project.FirstOrderSemantics.reduct M).mem q WN → HeadDiv w N SN zero mulN AN fa q → Divides WN GN Y q →
       ∃ j J, (Project.FirstOrderSemantics.reduct M).mem j W ∧ PureKuratowski.PairMember M j J H ∧
@@ -97,8 +96,7 @@ model_theorem transport_dvd_of_different_head (hM : FirstOrder.Theory.Models M n
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
     ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : MapsTo W WN H) (hGraph : WordGraph w D S SN f g W H)
-    (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
-    (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
+    ⟪conservativeComparison⟫ :
     ∀ x y X Y s t gs gt q, PureKuratowski.PairMember M x X H → PureKuratowski.PairMember M y Y H →
       PureKuratowski.PairMember M s gs g → PureKuratowski.PairMember M t gt g →
       HeadSome w D S x s → HeadSome w D S y t → s ≠ t →
@@ -134,8 +132,7 @@ model_theorem transport_common_below (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
     ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : MapsTo W WN H) (hGraph : WordGraph w D S SN f g W H)
-    (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
-    (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
+    ⟪conservativeComparison⟫ :
     ∀ x, Raw w D S x → CommonAt W WN G GN H x := by
   have hbD := function_input hf.1.1.1 hb
   have hfbN := hf.1.1.2 b fb hb
@@ -160,12 +157,8 @@ model_theorem transport_common_below (hM : FirstOrder.Theory.Models M nativeZF)
       fun _ _ _ _ _ _ ha hx hy hact => ConstructionProbeRawTransport.transport_oldAct hM hw hz hf.1.1 hAlphabet.1.1
         hPres hAlphabet.2.1 ha ((hGraph _ _).mp hx).2 ((hGraph _ _).mp hy).2 hact⟩
   have hRed := ConstructionProbeTransportHom.reduction_laws hf.1.1 hAlphabet.1.1 hH hAlpha.2.2.2.1 hCtor hSim hAlphabet.2.2.1 hb
-  let schema : Project.UnarySchema 5 := {
-    body := commonAt 1 2 3 4 5 0
-    freeClosed := commonAt_freeClosed _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 5 :=
-    { bound := Fin.cases W (Fin.cases WN (Fin.cases G (Fin.cases GN (fun _ => H)))), free := fun _ => w }
-  have he (x) : schema.denote env x ↔ CommonAt W WN G GN H x := commonAt_semantics hM (env.push x) 1 2 3 4 5 0
+  bind_model_schema schema env he := commonAt [W, WN, G, GN, H]
+    free_at w in_model M using hM (x) => CommonAt W WN G GN H x
   have hAll : ∀ x, Raw w D S x → schema.denote env x := by
     apply ConstructionProbeEvaluationLaws.raw_induction hM env schema hw hz hzw
     · intro a x ha

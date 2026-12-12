@@ -6,16 +6,10 @@ open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax PureSyntaxFormu
 open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Automation
 
-theorem condition_from_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3) (w n r p B : Fin m) (env : Fin 3 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
-    (he : Derives Γ (SyntaxLogicalSyntax.singleCode (tag kind) w (env 2) n))
-    (hb : Derives Γ (graph (boundExpr (advance kind)) w env B))
-    (hr : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) n r))
-    (hp : Derives Γ (PureSyntaxTrace.formulaRow w B (env 1) (env 2) p))
+model_theorem condition_from_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3) (w n r p B : Fin m) ⟪unaryCompletionRow⟫
     (hcp : Derives Γ (PureSyntaxTrace.condition w p)) :
     Derives Γ (PureSyntaxTrace.condition w r) := by
-  obtain_object hA : A from hcp in Δ : Γ
-  have hZ1 := ZFContext.under hZ A
+  with_zf hZ as hZ1 : obtain_object hA : A from hcp in Δ : Γ
   move_facts (under · A) with [hw => hw1, hn => hn1 : environmentNat_rename, hb => hb1 : graph_rename,
     he => he1 : SyntaxLogicalSyntax.singleCode_rename, hr => hr1 : PureSyntaxTrace.formulaRow_rename,
     hp => hp1 : PureSyntaxTrace.formulaRow_rename]
@@ -36,8 +30,7 @@ theorem from_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3
   have hnn := SyntaxNodeInjective.constructor_range hZ 1 (tag kind) w (fun _ => env 2) n hw he
   have hi := SyntaxForestSyntax.intro_inputs 3 w (SyntaxAtomSyntax.three (env 0) (env 1) n)
     (fun i => Fin.cases (environmentNat_at w env hn 0) (fun j => Fin.cases (environmentNat_at w env hn 1) (fun k => Fin.cases hnn (fun z => Fin.elim0 z) k) j) i)
-  obtain_object hA : A from (SyntaxConstructors.exists_constructor hZ 3 4 w (SyntaxAtomSyntax.three (env 0) (env 1) n) hw hi) in Δ : Γ
-  have hZ1 := ZFContext.under hZ A
+  with_zf hZ as hZ1 : obtain_object hA : A from (SyntaxConstructors.exists_constructor hZ 3 4 w (SyntaxAtomSyntax.three (env 0) (env 1) n) hw hi) in Δ : Γ
   move_facts (under · A) with [hw => hw1, hn => hn1 : environmentNat_rename, hb => hb1 : graph_rename,
     he => he1 : SyntaxLogicalSyntax.singleCode_rename, hp => hp1 : PureSyntaxTrace.formulaRow_rename,
     hcp => hcp1 : PureSyntaxTrace.condition_rename]
@@ -56,8 +49,7 @@ theorem checked_from_child {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ki
   have hxn := Derives.conjL (FormulaCodeProperties.guards w x B f ht)
   have hn : Derives Γ (environmentNat 3 w env) := HornApplicationRules.intro_nat w env
     (fun i => Fin.cases (.conjL hctx) (fun j => Fin.cases (.conjR hctx) (fun k => Fin.cases hxn (fun z => Fin.elim0 z) k) j) i)
-  obtain_object hA : A from hraw in Δ : Γ
-  have hZ1 := ZFContext.under hZ A
+  with_zf hZ as hZ1 : obtain_object hA : A from hraw in Δ : Γ
   move_facts (under · A) with [hw => hw1, hn => hn1 : environmentNat_rename, hb => hb1 : graph_rename,
     he => he1 : SyntaxLogicalSyntax.singleCode_rename]
   have hout := from_row hZ1 kind w.castSucc n.castSucc (Fin.last m) B.castSucc (fun i => (env i).castSucc) hw1 hn1 he1 hb1 (.conjL hA) (.conjR hA)
@@ -80,8 +72,7 @@ theorem checked_from_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kin
     exact checked_from_child hZ kind w b f x n b hw hctx hb ht hr he
   | true =>
     have hex : Derives Γ (FormulaCodeRecursiveSyntax.advancedCode w x b f) := by simpa only [FormulaCodeRecursiveSyntax.stepCheck, ha, ↓reduceIte] using hs
-    obtain_object hA : A from hex in Δ : Γ
-    have hZ1 := ZFContext.under hZ A
+    with_zf hZ as hZ1 : obtain_object hA : A from hex in Δ : Γ
     move_facts (under · A) with [hw => hw1, hi => hi1 : allIH_rename]
     have hl1 : Derives Δ (.mem x.castSucc n.castSucc) := under hl A
     have hc1 : Derives Δ (SyntaxTermSyntax.contexts w.castSucc b.castSucc f.castSucc) := of_eq (SyntaxTermSyntax.contexts_rename w b f Fin.castSucc) (under hctx A)

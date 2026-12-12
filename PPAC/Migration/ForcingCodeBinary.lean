@@ -1,5 +1,5 @@
+import PPAC.Migration.ProofTransport
 import PPAC.Migration.ForcingCodeUnique
-import PPAC.Migration.Internal.StructuralListTraceOrder
 import PPAC.Migration.InternalProofTemplates
 
 /-! The actual four binary computation laws of the pinned forcing compiler.
@@ -13,11 +13,7 @@ open SyntaxRenameQuerySyntax (of_eq)
 set_option maxRecDepth 16384
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-private theorem read_subst {m} {Γ : Context m} (w g x a f Q y : Fin m)
-    (he : Derives Γ (.equal x y)) (hr : Derives Γ (ForcingCodeStep.read w g x a f Q)) : Derives Γ (ForcingCodeStep.read w g y a f Q) := by
-  let P := ForcingCodeStep.read w.castSucc g.castSucc (Fin.last m) a.castSucc f.castSucc Q.castSucc
-  exact of_eq (by simp only [P, Formula.instantiate, ForcingCodeStep.read_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (.eqSubst P he (of_eq (by simp only [P, Formula.instantiate, ForcingCodeStep.read_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hr))
+object_subst_rule private read_subst for ForcingCodeStep.read () [w g x a f Q] along x => y using he hr
 
 /-- Recover both strict source children in the same binary compiler row. -/
 theorem with_compiled_childrenFor {k m : Nat} {Γ : Context m}
@@ -53,10 +49,8 @@ theorem with_compiled_childrenFor {k m : Nat} {Γ : Context m}
   have move {F : Formula l} (p : Derives Δ F) : Derives Ξ (F.rename s) := HornBinderRules.under_body 4 p E
   have row : Derives Ξ E := .hyp (Or.inl rfl)
   let ρ := s ∘ r
-  have pass {F : Formula m} (p : Derives Γ F) : Derives Ξ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry p))
-  have hw₂ := of_eq (omega_rename _ ρ) (pass hw)
-  have head₂ := of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ ρ) (pass head)
+  have pass : ProofTransport.Along Γ Ξ ρ := ProofTransport.compose r s @carry @move
+  move_facts pass with [hw => hw₂ : omega_rename, head => head₂ : SyntaxLogicalSyntax.binaryCode_rename]
   have same := SyntaxLogicalFields.binary_fields hZ₂ kind (ρ w) (c 0) (c 1) (ρ x) (ρ y) (ρ n) hw₂
     (.conjL (.conjL row)) head₂
   have bounds := SyntaxLogicalFields.binary_bounds hZ₂ kind (ρ w) (ρ x) (ρ y) (ρ n) hw₂ head₂

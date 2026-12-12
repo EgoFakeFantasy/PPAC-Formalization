@@ -5,9 +5,8 @@ namespace PPAC.Migration.Internal.NativeTopQuotationEnvironment
 open Source SourceAlgebra SourceLogic OmegaSyntax NativeSubstitutionSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem instantiate_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
-    (replacement : PureSyntaxQuotation.Tm bound free) (w a b A t R S : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bound.length a)) (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+model_theorem instantiate_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+    (replacement : PureSyntaxQuotation.Tm bound free) (w a b A t R S : Fin m) ⟪omegaBoundQuotation⟫ (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
     (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w a b A t R S))
     (ht : Derives Γ (PureQuotationSyntax.term replacement w t)) :
     Derives Γ (environment (NativeTopQuotationIndices.instantiateBound replacement) (@NativeTopQuotationIndices.identityFree bound free) w A b a b R S) := by
@@ -24,9 +23,8 @@ theorem instantiate_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have hSQ := TermImageReading.images_of_readings hZ _ w b S hw hB hSLen hSR
   exact .conjI (.conjI hRQ hSQ) hLists
 
-theorem abstract_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
-    (w a b A B R S : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bound.length a)) (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+model_theorem abstract_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+    (w a b A B R S : Fin m) ⟪omegaBoundQuotation⟫ (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
     (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.abstractCoded w a b A B R S)) :
     Derives Γ (environment (@NativeTopQuotationIndices.abstractBound bound free) (@NativeTopQuotationIndices.abstractFree bound free) w a B A b R S) := by
   have hInput := SyntaxTopCodedEnvironmentTyping.abstract_input w a b A B R S he

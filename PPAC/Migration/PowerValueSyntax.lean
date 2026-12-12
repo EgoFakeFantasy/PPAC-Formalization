@@ -30,9 +30,7 @@ def matrix : Formula 3 := value 0 1 2
 
 theorem intro_value {m} {Γ : Context m} (h b v w : Fin m)
     (he : Derives Γ (edge h b v)) (hp : Derives Γ (powerOf w v)) : Derives Γ (value h b w) := by
-  apply Derives.exI v
-  simpa only [Formula.instantiate, Formula.rename, edge_rename, powerOf_rename,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI he hp
+  supply_objects [v] by_matrix [Formula.rename, edge_rename, powerOf_rename] using Derives.conjI he hp
 
 theorem range_at {m} {Γ : Context m} (c a h w : Fin m) (hr : Derives Γ (range c a h)) :
     Derives Γ ((Formula.mem w c).iff (image a h w)) := by

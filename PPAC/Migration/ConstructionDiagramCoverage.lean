@@ -23,18 +23,8 @@ private theorem range_inverse (hM : FirstOrder.Theory.Models M nativeZF)
       ∃ x, PureKuratowski.PairMember M x y f) ∧ Injection A D inverse ∧
       ∀ y x, PureKuratowski.PairMember M y x inverse ↔ PureKuratowski.PairMember M x y f := by
   have hZF := ModelTransfer.project_models_iff.mp hM
-  let pair := KuratowskiZF.interpretation hM
   have hn := (ForcingSupportSize.native_injection hM D I f).mp hf
-  obtain ⟨A,hA⟩ := ZF.exists_range_of_setFunction hZF pair hn.1.1 hn.1.2.1
-  have hb : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo pair f D A := by
-    refine ⟨⟨⟨hn.1.1,hn.1.2.1,?_⟩,hn.2⟩,?_⟩
-    · intro x hx
-      obtain ⟨y,_,hxy⟩ := hn.1.2.2 x hx
-      exact ⟨y,(hA y).mpr ⟨x,hxy⟩,hxy⟩
-    · intro y hy
-      obtain ⟨x,hxy⟩ := (hA y).mp hy
-      exact ⟨x,hn.1.input_mem_of_pairMember hxy,hxy⟩
-  obtain ⟨inverse,hi,he⟩ := ZF.exists_inverseBijectionWithPairs hZF pair hb
+  obtain ⟨A,inverse,hA,_,_,hi,he⟩ := SetFunctionRange.exists_inverse hZF hn
   exact ⟨A,inverse,hA,(ForcingSupportSize.native_injection hM A D inverse).mpr hi.1,he⟩
 
 /-- Source partial embedding with prescribed range coverage. Arrange the

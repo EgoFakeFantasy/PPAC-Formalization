@@ -7,16 +7,10 @@ import PPAC.Migration.DefinableMinimaChoice
 import PPAC.Migration.SourceDerivation
 
 namespace PPAC.Migration.ForcingSound
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingFormula (Force formula)
 open ForcingAtomicBasic (PreorderOn)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem rename (hM : FirstOrder.Theory.Models M nativeZF) {k n m : Nat}
     {R : Formula (k+2)} {H : Formula (k+1)} {params : Fin k → M.Carrier .set} {P : M.Carrier .set}
@@ -63,12 +57,10 @@ theorem rename (hM : FirstOrder.Theory.Models M nativeZF) {k n m : Nat}
       simpa only [DefinableMinimaChoice.lift_assignment] using
         ia (Formula.liftRen r) (Fin.lastCases x v) s hs
     constructor
-    · intro h q hq hqp
-      obtain ⟨s,hs,hsq,x,hx,ha⟩ := h q hq hqp
-      exact ⟨s,hs,hsq,x,hx,(hi x s hs).mp ha⟩
-    · intro h q hq hqp
-      obtain ⟨s,hs,hsq,x,hx,ha⟩ := h q hq hqp
-      exact ⟨s,hs,hsq,x,hx,(hi x s hs).mpr ha⟩
+    · intro h
+      exact ForcingAtomicBasic.DenseBelow.map h (fun s hs ⟨x,hx,ha⟩ => ⟨x,hx,(hi x s hs).mp ha⟩)
+    · intro h
+      exact ForcingAtomicBasic.DenseBelow.map h (fun s hs ⟨x,hx,ha⟩ => ⟨x,hx,(hi x s hs).mpr ha⟩)
 
 /-- Finite packing in the existing source syntax, used only for the native certificate. -/
 def conjunction {m : Nat} : List (Formula m) → Formula m

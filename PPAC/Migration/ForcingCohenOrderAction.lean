@@ -1,21 +1,16 @@
 /- Pinned CohenForcing.Condition.permuteOrderIso on the entire internal
 condition carrier. Its inverse is constructed from the inverse coordinate
 permutation. Reverse-inclusion equivalence is inherited from exact images. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingCohenConditions
 
 namespace PPAC.Migration.ForcingCohenOrderAction
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
 open ForcingStabilizerTransport (Image image)
 open ForcingCohenConditions (Carrier carrier Condition)
 open ForcingCohenCoordinates (Cartesian cartesian Graph graph)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem image_unique (hM : FirstOrder.Theory.Models M nativeZF) {g p q r : M.Carrier .set}
     (hq : Image g p q) (hr : Image g p r) : q = r :=
@@ -38,18 +33,8 @@ def ActionGraph (X g a : M.Carrier .set) : Prop :=
     (Definitional.Project.FirstOrderSemantics.reduct M).mem p X ∧
     (Definitional.Project.FirstOrderSemantics.reduct M).mem q X ∧ Image g p q
 
-def actionGraph {m : Nat} (X g a : Fin m) : Formula m :=
-  .all (.all ((Source.SetLanguage.edge a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    ((Formula.mem (Fin.last m).castSucc X.castSucc.castSucc).conj
-      ((Formula.mem (Fin.last (m+1)) X.castSucc.castSucc).conj
-        (image g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))))))
-
-theorem actionGraph_semantics {m : Nat} (env : Fin m → M.Carrier .set) (X g a : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (actionGraph X g a) ↔
-      ActionGraph (env X) (env g) (env a) := by
-  simp only [actionGraph, ActionGraph, Source.Formula.iff, Formula.Realize, KuratowskiZF.source_edge,
-    ForcingStabilizerTransport.image_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact ⟨fun h p q => ⟨(h p q).1, (h p q).2⟩, fun h p q => ⟨(h p q).mp, (h p q).mpr⟩⟩
+source_model actionGraph {m} (X g a) ↔ ActionGraph in_model M at_env env
+  using [KuratowskiZF.source_edge, ForcingStabilizerTransport.image_semantics (M := M)]
 
 theorem exists_action (hM : FirstOrder.Theory.Models M nativeZF) {C B S w X f g : M.Carrier .set}
     (hS : Cartesian C B S) (hX : Carrier S w X) (hf : Permutation C f) (hg : Permutation S g)

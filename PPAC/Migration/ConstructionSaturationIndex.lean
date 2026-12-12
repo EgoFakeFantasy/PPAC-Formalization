@@ -45,20 +45,16 @@ model_theorem exists_omega_one ⟪modelWithDirectedChoice⟫
   have hZF := ModelTransfer.project_models_iff.mp hM
   let I := KuratowskiZF.interpretation hM
   obtain ⟨kappa,hKappa⟩ := ExistingOrdinalEnumeration.exists_hartogsNumber_kernel hZF I w
-  have hWC := ExistingCardinalBounds.omega_cardinal_l I hZF hw
-  obtain ⟨id,hId⟩ := ZF.exists_identityBijection hZF I w
-  have hWI : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal I w w := ⟨hWC,id,hId.1⟩
+  have hWI := ExistingCardinalBounds.omega_infinite_l I hZF hw
   exact ⟨kappa,hKappa,ExistingSuccessorRegularity.hartogs_regular_l I
     (ConstructionDirectedCardinality.models_zfc hM hChoice) hw hWI hKappa,
-    (hKappa.2 w hWC.1).mpr ⟨id,hId.1⟩⟩
+    (hKappa.2 w hWI.1.1).mpr hWI.2⟩
 
 /-- The existing infinite two-set union bound handles the one added top.
 The actual singleton/constant function and successor equations are retained. -/
-theorem successor_small (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem successor_small (hM : FirstOrder.Theory.Models M nativeZF)
     {w mu kappa B : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hKappa : Small kappa mu)
+    ⟪wordCardinalBound [hD => hKappa, D => kappa]⟫
     (hB : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa) : Small B mu := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let I := KuratowskiZF.interpretation hM

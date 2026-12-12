@@ -97,8 +97,7 @@ private theorem compound_rows {w z Q B c E T Y b n} {g : GroundData (V).Domain} 
     intro f hf tail t ht reps
     have hw := ForcingSeparationTrace.source_omega hM (fun _ : Fin 1 => w) 0 ow
     let v : Fin 4 → (V).Domain := HenkinAtoms.cons w (HenkinAtoms.cons b (HenkinAtoms.cons z (HenkinAtoms.cons n Fin.elim0)))
-    have bw : (V).mem b w := SourceInterpretation.read v (Source.Derives.conjL (Source.Derives.conjR (Internal.FormulaCodeProperties.guards
-      0 3 1 2 (.hyp ((HenkinRebase.typed_at v 0 1 2 3).mpr typed)))))
+    have bw : (V).mem b w := (SourceInterpretation.typed_guards typed).2.1
     have shift {a A} (ha : (V).mem a g.carrier) (hs : isHS hM g a) (ac : isClass hM g a A) :=
       test_at_name hM hw bw ns cs hf tail ht reps child ha hs ((named.carrier A).mpr ⟨a,ha,hs,ac⟩) ac
     refine (row f hf tail t ht reps).symm.trans ((CheckerQuotient.exists_reading hM ow ez typed succ head model ((cs t).mp ht)).trans ?_)
@@ -221,11 +220,15 @@ theorem separation_from_entries {g : GroundData (V).Domain} {w z b n Q B c E T Y
     have root := (regular state inside p (generic.2.1 p gp)).1 s cond sp hit
     exact (member name).mpr ⟨child,q,(point child q gs).mpr ⟨⟨old,edge⟩,atom,state,upd,root⟩,gs,eq⟩
 
+private theorem updated_at {f i a g} (update : SetTheory.Internal.Senv_update_d I f i a g)
+    (test : (V).Domain → Prop) : (∃ u, SetTheory.Internal.Senv_update_d I f i a u ∧ test u) ↔ test g := by
+  refine ⟨?_,fun hit => ⟨g,update,hit⟩⟩
+  rintro ⟨u,other,hit⟩
+  exact (SetTheory.Internal.senv_update_unique_l I (ModelTransfer.extensionality hM) other update) ▸ hit
+
 private theorem class_test_at {w z b n c t i C u} (upd : SetTheory.Internal.Senv_update_d I t i C u) :
-    classTest hM w z b n c t i C ↔ Read (M := M) true w z b z n c u := by
-  refine ⟨?_,fun hit => ⟨u,upd,hit⟩⟩
-  rintro ⟨v,other,hit⟩
-  exact (SetTheory.Internal.senv_update_unique_l I (ModelTransfer.extensionality hM) other upd) ▸ hit
+    classTest hM w z b n c t i C ↔ Read (M := M) true w z b z n c u :=
+  updated_at hM upd (fun u => Read (M := M) true w z b z n c u)
 
 private theorem class_test_binary {w z b n Q B c t i C x y} (kind : Fin 4)
     (ow : ConstructibleParameters.omegaValue (V).mem w) (ez : ∀ a, ¬ (V).mem a z)
@@ -430,29 +433,30 @@ private theorem conjunction_truth {w z F H P T X E R b x y n} (d : Data hM w z F
     have h₁ := HenkinDeduction.modus_ponens hM d.omega d.zero d.carrier d.path d.adjacent d.theory tx tj ti hi hx yes
     exact HenkinDeduction.modus_ponens hM d.omega d.zero d.carrier d.path d.adjacent d.theory ty tn tj hj hy h₁
 
+include hM in
+private theorem checked_conjunction {w width z x y} (ow : ConstructibleParameters.omegaValue (V).mem w)
+    (tx : HenkinRebase.Typed (M := M) w width z x) (ty : HenkinRebase.Typed (M := M) w width z y) :
+    ∃ n, HenkinBinary.Head (M := M) 0 w x y n ∧ HenkinRebase.Typed (M := M) w width z n := by
+  let v := w ::: width ::: z ::: x ::: y ::: Fin.elim0
+  have left : Source.Derives (SourceInterpretation.valuation (V).mem v) (FormulaCodeSyntax.formulaCode 0 3 1 2) :=
+    .hyp ((HenkinRebase.typed_at v 0 1 2 3).mpr tx)
+  obtain ⟨n,term⟩ := SourceInterpretation.read v (FormulaCodeConstructors.binary0 (SourceInterpretation.zf hM v) 0 1 2 3 4
+    (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.conjI (.conjR (FormulaCodeProperties.guards 0 3 1 2 left))
+      (.conjI left (.hyp ((HenkinRebase.typed_at v 0 1 2 4).mpr ty)))))
+  let e := Fin.lastCases (motive := fun _ => (V).Domain) n v
+  exact ⟨n,(HenkinBinary.head_at e 0 0 3 4 5).mp term.1.2.1,(HenkinRebase.typed_at e 0 1 2 5).mp term.1.2.2⟩
+
 private theorem common_conjunction {w z F H P T X E R b x y} (d : Data hM w z F H P T X E R)
     (reach : Reached hM H b) (tx : HenkinRebase.Typed (M := M) w z b x) (ty : HenkinRebase.Typed (M := M) w z b y)
     (hx : (V).PairMember I b x T) (hy : (V).PairMember I b y T) :
     ∃ G, HenkinRebase.Typed (M := M) w z b G ∧ (V).PairMember I b G T ∧
       HenkinTrajectory.Consequence (M := M) w z b G x ∧ HenkinTrajectory.Consequence (M := M) w z b G y := by
-  let v := w ::: z ::: b ::: x ::: y ::: Fin.elim0
-  let zf := SourceInterpretation.zf hM v
-  let Γ := SourceInterpretation.valuation (V).mem v
-  have om : Source.Derives Γ (OmegaSyntax.omega 0) := .hyp ((ConstructibleParameters.omega_at _ v 0).mpr d.omega)
-  have l : Source.Derives Γ (FormulaCodeSyntax.formulaCode 0 3 1 2) := .hyp ((HenkinRebase.typed_at v 0 1 2 3).mpr tx)
-  have r : Source.Derives Γ (FormulaCodeSyntax.formulaCode 0 4 1 2) := .hyp ((HenkinRebase.typed_at v 0 1 2 4).mpr ty)
-  obtain ⟨G,_,head,typed⟩ := SourceInterpretation.read v (FormulaCodeConstruct.exists_of_fiber 2 5 0 (SyntaxAtomSyntax.two 3 4) 1 2
-    (FormulaCodeConstructors.binary0 zf 0 1 2 3 4 om (.conjI (.conjR (FormulaCodeProperties.guards _ _ _ _ l)) (.conjI l r))))
-  let e : Fin 6 → (V).Domain := Fin.lastCases G v
-  have tg := (HenkinRebase.typed_at e 0 1 2 5).mp typed
-  have hd : HenkinBinary.Head (M := M) 0 w x y G := (HenkinBinary.head_at e 0 0 3 4 5).mp (by
-    change Source.Formula.Realize (V).mem e (SyntaxNodeSyntax.constructor 2 5 (Fin.castSucc (0 : Fin 5))
-      (SyntaxAtomSyntax.two (Fin.castSucc (3 : Fin 5)) (Fin.castSucc (4 : Fin 5))) (Fin.last 5))
-    simpa only [SyntaxAtomSyntax.two_map] using head)
+  obtain ⟨G,hd,tg⟩ := checked_conjunction hM d.omega tx ty
+  let e : Fin 6 → (V).Domain := w ::: z ::: b ::: x ::: y ::: G ::: Fin.elim0
   have proj (side : Bool) := SourceInterpretation.read e (ForcingRelationGuardProof.project (SourceInterpretation.zf hM e)
     (OriginalAxiomCodeTest.test false) side 0 1 2 3 4 5 (.hyp ((ConstructibleParameters.omega_at _ e 0).mpr d.omega))
     (.hyp d.zero) (.hyp ((HenkinRebase.typed_at e 0 1 2 3).mpr tx)) (.hyp ((HenkinRebase.typed_at e 0 1 2 4).mpr ty))
-    (.hyp typed) (.hyp ((HenkinBinary.head_at e 0 0 3 4 5).mpr hd)))
+    (.hyp ((HenkinRebase.typed_at e 0 1 2 5).mpr tg)) (.hyp ((HenkinBinary.head_at e 0 0 3 4 5).mpr hd)))
   exact ⟨G,tg,(conjunction_truth hM d reach tx ty tg hd).mpr ⟨hx,hy⟩,
     (HenkinTrajectory.consequence_at e 0 1 2 5 3).mp (proj false),(HenkinTrajectory.consequence_at e 0 1 2 5 4).mp (proj true)⟩
 
@@ -708,6 +712,38 @@ def Applied (w z base : (V).Domain) (first : List (Operation (V).Domain))
       (prefixNames (M := M) z (CheckerNamedOpening.NamedField (M := M) w base D) names)
       (CheckerNamedOpening.NamedField (M := M) w base nil)
 
+include hM in
+private theorem prefix_width_unique {count : (V).Domain} (names : List (V).Domain) {a b : (V).Domain}
+    (ha : prefixWidth (M := M) count names a) (hb : prefixWidth (M := M) count names b) : a = b := by
+  induction names generalizing a b with
+  | nil => exact Eq.trans ha (Eq.symm hb)
+  | cons _ rest ih =>
+    obtain ⟨x,hx,sx⟩ := ha
+    obtain ⟨y,hy,sy⟩ := hb
+    obtain rfl := ih hx hy
+    exact (ModelTransfer.extensionality hM).eq_of_same_members _ _ (fun t => (sx t).trans (sy t).symm)
+
+/-- A single mixed operation fixes both parameter tables and the initial count. -/
+private theorem applied_mixed {w z base D nil count names b raw q}
+    (query : Applied (M := M) w z base [.mixed D nil count z z base] names b raw q) :
+    ∃ a, prefixWidth (M := M) count names a ∧
+      SourceQuery (M := M) w z base [.mixed D nil count z z base] names a b raw q := by
+  obtain ⟨n,table,free,a,eq,width,direct⟩ := query
+  injection eq with sameOp
+  injection sameOp with sameTable sameFree sameCount
+  subst table
+  subst free
+  subst n
+  exact ⟨a,width,direct⟩
+
+include hM in
+private theorem applied_at_width {w z base D nil count names a b raw q}
+    (query : Applied (M := M) w z base [.mixed D nil count z z base] names b raw q)
+    (width : prefixWidth (M := M) count names a) :
+    SourceQuery (M := M) w z base [.mixed D nil count z z base] names a b raw q := by
+  obtain ⟨j,hj,direct⟩ := applied_mixed query
+  exact (prefix_width_unique hM names hj width) ▸ direct
+
 private theorem apply_binder (all_ : Bool) {w z base first names b raw q x stage rep out}
     (ow : ConstructibleParameters.omegaValue (V).mem w) (ez : ∀ y, ¬ (V).mem y z)
     (head : HenkinExistential.Quantified (M := M) all_ w x raw)
@@ -734,25 +770,10 @@ private theorem projected_query {m} (v : Fin m → (V).Domain) (w z ar pred scop
     (shape : ∃ n D nil s, first = [.mixed D nil n (v z) (v z) base] ∧ (V).SuccessorOf s n ∧ (V).SuccessorOf (v ar) s)
     (query : Applied (M := M) (v w) (v z) base first [child,cond,pair,set,prod] b (v (x (if force then 3 else 2))) out) :
     SourceQuery (M := M) (v w) (v z) base first [child,cond,pair] (v scope) b (v (if force then body else guard)) out := by
-  obtain ⟨count,D,nil,A,rfl,width,direct⟩ := query
-  obtain ⟨n,_,_,s,eq,s₁,s₂⟩ := shape
-  have countEq : count = n := by cases eq; rfl
-  subst n
-  obtain ⟨a₄,w₄,s₅⟩ := width
-  obtain ⟨a₃,w₃,s₄⟩ := w₄
-  obtain ⟨a₂,w₂,s₃⟩ := w₃
-  obtain ⟨a₁,w₁,step₂⟩ := w₂
-  obtain ⟨a₀,w₀,step₁⟩ := w₁
-  change a₀ = count at w₀
-  subst a₀
-  have uniq {i j k : (V).Domain} (u : (V).SuccessorOf j i) (t : (V).SuccessorOf k i) : j = k :=
-    (ModelTransfer.extensionality hM).eq_of_same_members _ _ (fun y => (u y).trans (t y).symm)
-  have eq₁ := uniq step₁ s₁
-  have eq₂ := uniq (eq₁ ▸ step₂) s₂
-  have eq₃ := uniq (eq₂ ▸ s₃) ((HenkinRebase.succ_at hM v (x 4) ar).mp program.2.1)
-  have eq₄ := uniq (eq₃ ▸ s₄) ((HenkinRebase.succ_at hM v (x 5) (x 4)).mp program.2.2.1)
-  have eq₅ := uniq (eq₄ ▸ s₅) ((HenkinRebase.succ_at hM v (x 6) (x 5)).mp program.2.2.2.1)
-  rw [eq₅] at direct
+  obtain ⟨count,D,nil,s,rfl,s₁,s₂⟩ := shape
+  have direct := applied_at_width hM query (a := v (x 6))
+    ⟨_,⟨_,⟨_,⟨_,⟨count,rfl,s₁⟩,s₂⟩,(HenkinRebase.succ_at hM v (x 4) ar).mp program.2.1⟩,
+      (HenkinRebase.succ_at hM v (x 5) (x 4)).mp program.2.2.1⟩,(HenkinRebase.succ_at hM v (x 6) (x 5)).mp program.2.2.2.1⟩
   exact CheckerFilterProjection.leaf hM v w z ar pred scope guard body x force ow program direct
 
 private theorem close_exists {w z F H P T X E R b q B rep value out}
@@ -972,12 +993,7 @@ private abbrev groundEnv (g : GroundData (V).Domain) : Env V 43 :=
 /-- The Henkin ground and detecting quotients all come from the same countable
 parent. The matrices use the model's own formula codes and assignment space. -/
 structure ComparisonModel (s : PhysicalFrame (V).Domain) where
-  falseCode : (V).Domain
-  path : (V).Domain
-  names : (V).Domain
-  relation : (V).Domain
-  parent : (V).Domain
-  membership : (V).Domain
+  (falseCode path names relation parent membership : (V).Domain)
   nonempty : ∃ x, (V).mem x parent
   diagram : Data hM s.w s.z falseCode s.stages path s.truths names s.equality relation
   falsum : HenkinTrajectory.QuotedFalse (M := M) s.w falseCode
@@ -1013,9 +1029,7 @@ private theorem ComparisonModel.at_condition {s} (c : ComparisonModel hM s) {wid
     (c.regular hM hist) c.detects c.functions c.product hf tail hs hp
 
 private theorem width_mem {w b z n} (ty : HenkinRebase.Typed (M := M) w b z n) : (V).mem b w := by
-  let v := w ::: b ::: z ::: n ::: Fin.elim0
-  exact SourceInterpretation.read v (Source.Derives.conjL (.conjR (Internal.FormulaCodeProperties.guards
-    0 3 1 2 (.hyp ((HenkinRebase.typed_at v 0 1 2 3).mpr ty)))))
+  exact (SourceInterpretation.typed_guards ty).2.1
 
 private theorem ComparisonModel.constant {s} (c : ComparisonModel hM s) {width n}
     (ty : HenkinRebase.Typed (M := M) s.w width s.z n) (bit : Bool)
@@ -1065,19 +1079,6 @@ private theorem ComparisonModel.recover {s} (c : ComparisonModel hM s) {width n 
   constructor <;> intro holds q atP t ht rep
   · exact (reading _ _ _ _ q.model ((q.space t).mp ht)).mpr ((same _ _ _ _ q.model ((q.space t).mp ht)).mp (holds q atP t ht rep))
   · exact (same _ _ _ _ q.model ((q.space t).mp ht)).mpr ((reading _ _ _ _ q.model ((q.space t).mp ht)).mp (holds q atP t ht rep))
-
-include hM in
-private theorem checked_conjunction {w width z x y} (ow : ConstructibleParameters.omegaValue (V).mem w)
-    (tx : HenkinRebase.Typed (M := M) w width z x) (ty : HenkinRebase.Typed (M := M) w width z y) :
-    ∃ n, HenkinBinary.Head (M := M) 0 w x y n ∧ HenkinRebase.Typed (M := M) w width z n := by
-  let v := w ::: width ::: z ::: x ::: y ::: Fin.elim0
-  have left : Source.Derives (SourceInterpretation.valuation (V).mem v) (FormulaCodeSyntax.formulaCode 0 3 1 2) :=
-    .hyp ((HenkinRebase.typed_at v 0 1 2 3).mpr tx)
-  obtain ⟨n,term⟩ := SourceInterpretation.read v (FormulaCodeConstructors.binary0 (SourceInterpretation.zf hM v) 0 1 2 3 4
-    (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.conjI (.conjR (FormulaCodeProperties.guards 0 3 1 2 left))
-      (.conjI left (.hyp ((HenkinRebase.typed_at v 0 1 2 4).mpr ty)))))
-  let e := Fin.lastCases (motive := fun _ => (V).Domain) n v
-  exact ⟨n,(HenkinBinary.head_at e 0 0 3 4 5).mp term.1.2.1,(HenkinRebase.typed_at e 0 1 2 5).mp term.1.2.2⟩
 
 include hM in
 private theorem checked_negation {w width z x} (ow : ConstructibleParameters.omegaValue (V).mem w)
@@ -1284,9 +1285,7 @@ private theorem ComparisonModel.open_child {s} (c : ComparisonModel hM s) {a A B
 include hM in
 private theorem succ_in_omega {w a A} (ow : ConstructibleParameters.omegaValue (V).mem w) (aw : (V).mem a w)
     (su : (V).SuccessorOf A a) : (V).mem A w := by
-  let v := w ::: a ::: A ::: Fin.elim0
-  exact SourceInterpretation.read v (OmegaStructureAlgebra.successor_member 0 2 1 (ZFContext.arithmetic (SourceInterpretation.zf hM v)).base.extensionality
-    (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp aw) (.hyp ((HenkinRebase.succ_at hM v 2 1).mpr su)))
+  exact HenkinIndex.successor_mem_omega hM ow aw su
 
 /-- Evaluate the three actual binders in the parent diagram. The r that
 witnesses density is written into the condition slot of the same child
@@ -1336,9 +1335,7 @@ private theorem ComparisonModel.existential_row {s} (c : ComparisonModel hM s) {
     have parent := CheckerBoundAssignment.extend hM c.diagram.omega c.diagram.zero aw sA nw eqr assigned update
     have rawAt := body X child u ((c.functions u).mpr fn) (eventually_update I model ow aw tail update) keep
     have atNew := rawAt r stage col table childCode hr onStage run (parent.to_column hM c.diagram.omega an bound) named
-    refine atNew.trans ⟨fun yes => ⟨u,update,yes⟩,?_⟩
-    rintro ⟨v,uv,yes⟩
-    exact (SetTheory.Internal.senv_update_unique_l I (ModelTransfer.extensionality hM) uv update) ▸ yes
+    exact atNew.trans (updated_at hM update (fun u => (V).PairMember I u r X)).symm
   have rCase {q qr stage rExists} (nq : (V).mem qr s.w) (eqQ : (V).PairMember I qr q s.equality)
       (hq : (V).mem q s.conditions) (onStage : Reached hM s.stages stage)
       (query : GroundQuery hM s A (plan.spine 4) p stage rExists (push qr names)) :
@@ -1440,9 +1437,7 @@ private theorem named_actions {w z F H P T X E R b B rep value before after tags
       (tags.map CheckerPointMembership.Action.underBinder ++ [.rebase 1 b B,.openName 0 rep B]) after := by
   obtain ⟨eqr,ls,one,mode,L,S,t,hl,su,name,frame,rfl⟩ := atName
   have nw := ((d.names rep).mp (((d.equality rep value).mp eqr).1)).1
-  have n₁ := (HenkinAssignment.num_at (z ::: one ::: Fin.elim0) 1 1).mp (SourceInterpretation.read (z ::: one ::: Fin.elim0)
-    (SyntaxNumeralSyntax.intro_succ (Γ := SourceInterpretation.valuation (V).mem (z ::: one ::: Fin.elim0)) 0 1 0
-      (.hyp d.zero) (.hyp ((HenkinRebase.succ_at hM (z ::: one ::: Fin.elim0) 1 0).mpr su))))
+  have n₁ := HenkinAssignment.numeral_successor hM (k := 0) d.zero su
   exact CheckerPointMembership.match_append _ (CheckerPointMembership.match_lift hM d.omega tags source hl)
     ⟨⟨rfl,rfl,n₁⟩,⟨rfl,rfl,d.zero,nw,mode,t,name,frame⟩,True.intro⟩
 
@@ -1480,31 +1475,18 @@ private theorem collection_witness_query {m} (image : Bool) (v : Fin m → (V).D
       [.mixed (v (x 4)) (v a.nil) (v (x 3)) (v a.z) (v a.z) (v a.b)]
       (yr :: ar :: (if image then [wr] else [])) stage (v (x (if image then 2 else 1))) hit) :
     WitnessAt (M := M) (v a.w) (v a.z) (v (a.scopes 1)) (v a.predicate) (v a.b) (v a.D) (v a.nil) yr ar stage hit := by
-  obtain ⟨count,table,nil,width,eq,pre,full⟩ := applied
-  injection eq with sameOp
-  injection sameOp with sameTable sameNil sameCount
-  subst table
-  subst nil
-  subst count
-  have uniq {i j k : (V).Domain} (u : (V).SuccessorOf j i) (t : (V).SuccessorOf k i) : j = k :=
-    (ModelTransfer.extensionality hM).eq_of_same_members _ _ (fun y => (u y).trans (t y).symm)
-  have e₀ := uniq ((HenkinRebase.succ_at hM v (x 3) a.count).mp row.2.2.2.1)
-    ((HenkinRebase.succ_at hM v (a.scopes 0) a.count).mp chain.1)
+  have e₀ : v (a.scopes 0) = v (x 3) := (ModelTransfer.extensionality hM).eq_of_same_members _ _ (fun i =>
+    (((HenkinRebase.succ_at hM v (a.scopes 0) a.count).mp chain.1) i).trans
+      ((((HenkinRebase.succ_at hM v (x 3) a.count).mp row.2.2.2.1) i).symm))
   have first := (HenkinRebase.succ_at hM v (a.scopes 1) (a.scopes 0)).mp chain.2.1
   have second := (HenkinRebase.succ_at hM v (a.scopes 2) (a.scopes 1)).mp chain.2.2.1
   have third := (HenkinRebase.succ_at hM v (a.scopes 3) (a.scopes 2)).mp chain.2.2.2
-  have position : width = v (a.scopes (if image then 3 else 2)) := by
-    cases image with
-    | false =>
-      obtain ⟨s₁,⟨base,baseEq,one⟩,two⟩ := pre
-      change base = v (x 3) at baseEq
-      exact uniq ((uniq ((baseEq.trans e₀) ▸ one) first) ▸ two) second
-    | true =>
-      obtain ⟨s₂,⟨s₁,⟨base,baseEq,one⟩,two⟩,three⟩ := pre
-      change base = v (x 3) at baseEq
-      have atTwo := uniq ((uniq ((baseEq.trans e₀) ▸ one) first) ▸ two) second
-      exact uniq (atTwo ▸ three) third
-  rw [position] at full
+  have rows : prefixWidth (M := M) (v (x 3)) (yr :: ar :: (if image then [wr] else []))
+      (v (a.scopes (if image then 3 else 2))) := by
+    cases image
+    · exact ⟨_,⟨_,e₀,first⟩,second⟩
+    · exact ⟨_,⟨_,⟨_,e₀,first⟩,second⟩,third⟩
+  have full := applied_at_width hM applied rows
   have atRow : Source.Formula.Realize (V).mem v (SchemaAxiomCompilation.compiledMatrix (if image then 2 else 1)
       a.w a.count a.z (x 0) (x (if image then 2 else 1)) a.scopes) := by
     cases image
@@ -1527,14 +1509,25 @@ private theorem collection_witness_query {m} (image : Bool) (v : Fin m → (V).D
     (.hyp tw) (.hyp dw) (.hyp kw) (.hyp ((HenkinRebase.succ_at hM e 1 0).mpr sj))
     (.hyp cap) (.hyp ((HenkinAssignment.field_at e (r a.w) (r a.D) 0 2).mpr atK))
 
+include hM in
+private theorem cons_first_field {m} (v : Fin m → (V).Domain) (w z term D table : Fin m)
+    (ow : ConstructibleParameters.omegaValue (V).mem (v w)) (ez : ∀ i, ¬ (V).mem i (v z))
+    (tw : (V).mem (v term) (v w)) (dw : (V).mem (v D) (v w))
+    (cons : Source.Formula.Realize (V).mem v (StructuralListSyntax.consCode w term D table)) :
+    HenkinAssignment.Field (M := M) (v w) (v table) (v z) (v term) := by
+  have empty : Source.Formula.Realize (V).mem v (OmegaSyntax.empty z) := by
+    simpa only [OmegaSyntax.empty,Source.Formula.neg,Source.Formula.Realize,Fin.lastCases_last,Fin.lastCases_castSucc] using ez
+  exact (HenkinAssignment.field_at v w table z term).mp (SourceInterpretation.read v
+    (StructuralListFieldCons.zero_value (SourceInterpretation.zf hM v) w term D table z
+      (.hyp ((ConstructibleParameters.omega_at _ v w).mpr ow)) (.hyp tw) (.hyp dw) (.hyp cons) (.hyp empty)))
+
 private theorem collection_operands {m} (v : Fin m → (V).Domain) (a : CheckerGroundInstance.Input m)
     (term : Fin m) (x : Fin 12 → Fin m) (row : Source.Formula.Realize (V).mem v (CheckerGroundInstance.collectionFields a term x)) :
     ∀ j, (V).mem ((v ∘ ForcingSchemaSeparation.ParentInputs (x 1) (x 2)) j) (v a.w) := by
   let Γ := SourceInterpretation.valuation (V).mem v
   have natural (site : Fin 3) (i : Fin m) (h : Source.Formula.Realize (V).mem v
       (SchemaAxiomCompilation.compiledMatrix site a.w a.count a.z (x 0) i a.scopes)) :
-      (V).mem (v i) (v a.w) := SourceInterpretation.read v (Source.Derives.conjL (FormulaCodeProperties.guards _ _ _ _
-        (SchemaAxiomCompilation.compiled_target_type site a.w a.count a.z (x 0) i a.scopes (.hyp h : Source.Derives Γ _))))
+      (V).mem (v i) (v a.w) := (SourceInterpretation.read_formula_guards v (SchemaAxiomCompilation.compiled_target_type site a.w a.count a.z (x 0) i a.scopes (.hyp h : Source.Derives Γ _))).1
   intro j
   dsimp only [Function.comp_apply,ForcingSchemaSeparation.ParentInputs]
   split
@@ -1576,11 +1569,7 @@ private theorem collection_totality {m} (v : Fin m → (V).Domain) (a : CheckerG
   have query : Applied (M := M) (v a.w) (v a.z) (v a.b) ops [] (v a.b) (v (x 6)) (v (x 10)) :=
     ⟨v (x 3),v (x 4),v a.nil,v (x 3),rfl,rfl,CheckerNamedOpening.root mix⟩
   have path : CheckerPointOpening.run hM (v a.w) ops (v (x 6)) (v (x 10)) := ⟨_,mix,rfl⟩
-  have empty : Source.Formula.Realize (V).mem v (OmegaSyntax.empty a.z) := by
-    simpa only [OmegaSyntax.empty,Source.Formula.neg,Source.Formula.Realize,Fin.lastCases_last,Fin.lastCases_castSucc] using d.zero
-  have domainField := (HenkinAssignment.field_at v a.w (x 4) a.z term).mp (SourceInterpretation.read v
-    (StructuralListFieldCons.zero_value (SourceInterpretation.zf hM v) a.w term a.D (x 4) a.z
-      (.hyp ((ConstructibleParameters.omega_at _ v a.w).mpr d.omega)) (.hyp tw) (.hyp dw) (.hyp row.2.2.2.2.1) (.hyp empty)))
+  have domainField := cons_first_field hM v a.w a.z term a.D (x 4) d.omega d.zero tw dw row.2.2.2.2.1
   refine (physical_binder_value hM true d quot qf base allSubjects ops path (HenkinMixedHeads.typed mix)
     (fun _ => True) ?_).mpr (fun _ _ => trivial)
   intro t ar stage out more tk rs opened atT walk
@@ -1591,10 +1580,7 @@ private theorem collection_totality {m} (v : Fin m → (V).Domain) (a : CheckerG
   obtain ⟨atGuard,atEx⟩ := apply_binary hM 2 d.omega head actual atSubject
   apply (HenkinImplicationTruth.iff_imp hM d qf rs tl tr opened.1 actual).mpr
   intro inside
-  obtain ⟨c,D,nil,width,opEq,_,_,_,gm,bound,_⟩ := atGuard
-  injection opEq with sameOp
-  injection sameOp with sameD sameNil sameCount
-  subst D
+  obtain ⟨width,_,_,_,gm,bound,_⟩ := applied_mixed atGuard
   obtain ⟨one,s₁⟩ := KP.exists_successor (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) (v a.z)
   have arNat := ((d.names ar).mp ((d.equality ar t).mp atT.1).1).1
   have domainNat := ((d.names domain).mp ((quot.names domain).mp dk).1).1
@@ -1640,9 +1626,6 @@ private theorem collection_at_domain {m} (v : Fin m → (V).Domain) (a : Checker
     (yr := yr) (ar := ar) (wr := wr) (stage := stage) (hit := hit)
   have nat := collection_operands v a term x row
   obtain ⟨_,_,_,_,cons,source,sub,children,proved⟩ := row
-  let Γ := SourceInterpretation.valuation (V).mem v
-  let zf := SourceInterpretation.zf hM v
-  have omega : Source.Derives Γ (OmegaSyntax.omega a.w) := .hyp ((ConstructibleParameters.omega_at _ v a.w).mpr d.omega)
   let xs := ForcingSchemaSeparation.ParentInputs (x 1) (x 2)
   have familyGraph := (value_at v ForcingCollectionAntecedent.right a.w xs (x 7)).mp source.2.1
   obtain ⟨body,outer,gbody⟩ := binder_value hM false ForcingCollectionFamilyOpening.familyBody d.omega nat familyGraph
@@ -1666,10 +1649,7 @@ private theorem collection_at_domain {m} (v : Fin m → (V).Domain) (a : Checker
   have path : CheckerPointOpening.run hM (v a.w) ops (v (x 7)) (v (x 11)) := ⟨_,right,rfl⟩
   have direct : Applied (M := M) (v a.w) (v a.z) (v a.b) ops [] (v a.b) (v (x 7)) (v (x 11)) :=
     ⟨v (x 3),v (x 4),v a.nil,v (x 3),rfl,rfl,CheckerNamedOpening.root right⟩
-  have empty : Source.Formula.Realize (V).mem v (OmegaSyntax.empty a.z) := by
-    simpa only [OmegaSyntax.empty,Source.Formula.neg,Source.Formula.Realize,Fin.lastCases_last,Fin.lastCases_castSucc] using d.zero
-  have fDomain := (HenkinAssignment.field_at v a.w (x 4) a.z term).mp (SourceInterpretation.read v
-    (StructuralListFieldCons.zero_value zf a.w term a.D (x 4) a.z omega (.hyp tw) (.hyp dw) (.hyp cons) (.hyp empty)))
+  have fDomain := cons_first_field hM v a.w a.z term a.D (x 4) d.omega d.zero tw dw cons
   obtain ⟨W,wr,bs,_,bops,_,wk,br,bt,bhit,bi,atB,bp⟩ :=
     open_binder hM false (wanted := domain) d quot qf reached outer ops path ty hit (by simp)
   have bDirect := apply_binder hM false d.omega d.zero outer direct bi
@@ -1689,13 +1669,7 @@ private theorem collection_at_domain {m} (v : Fin m → (V).Domain) (a : Checker
   obtain ⟨g,e,phys,_,pe⟩ := CheckerPointOpening.binary hM 2 d.omega d.zero implication subjectOps sp
   obtain ⟨tg,te⟩ := binary_types hM 2 d.omega phys st
   obtain ⟨atGuard,atExists⟩ := apply_binary hM 2 d.omega implication phys sDirect
-  obtain ⟨count₀,table₀,nil₀,width,opEq,_,colD,colS,mix,bound,_⟩ := atGuard
-  dsimp only [ops] at opEq
-  injection opEq with sameOp
-  injection sameOp with sameTable sameNil sameCount
-  subst table₀
-  subst nil₀
-  subst count₀
+  obtain ⟨width,_,colD,colS,mix,bound,_⟩ := applied_mixed atGuard
   obtain ⟨one,s₁⟩ := KP.exists_successor (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) (v a.z)
   obtain ⟨two,s₂⟩ := KP.exists_successor (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) one
   have n₁ := CheckerPointMembership.next_num hM (k := 0) d.zero s₁
@@ -1816,7 +1790,7 @@ theorem separation_at_element {m} (v : Fin m → (V).Domain) {w z b count raw fu
     FilterAt hM (v w) (v z) E H T K B (v b) parent first (v ∘ ForcingSchemaSeparation.ParentInputs g.matrix g.copy) := by
   let xs := ForcingSchemaSeparation.ParentInputs g.matrix g.copy
   have matrix := SchemaAxiomCompilation.compiled_target_type 0 w count z raw g.matrix scopes g.matrixRow
-  have mn : (V).mem (v g.matrix) (v w) := SourceInterpretation.read v (Source.Derives.conjL (FormulaCodeProperties.guards _ _ _ _ matrix))
+  have mn : (V).mem (v g.matrix) (v w) := (SourceInterpretation.read_formula_guards v matrix).1
   have same : v g.copy = v g.matrix := SourceInterpretation.read v g.sameMatrix
   have nat (i : Fin 3) : (V).mem (v (xs i)) (v w) := by
     dsimp only [xs,ForcingSchemaSeparation.ParentInputs]
@@ -1885,20 +1859,10 @@ private theorem separation_source_query {m} (v : Fin m → (V).Domain) (a : Chec
     CheckerNamedOpening.Direct (M := M) (v a.w) (v a.z) (v (a.scopes 0)) (v a.z) stage (v a.predicate) hit
       (CheckerNamedOpening.push (M := M) (v a.z) ar (CheckerNamedOpening.NamedField (M := M) (v a.w) (v a.b) (v a.D)))
       (CheckerNamedOpening.NamedField (M := M) (v a.w) (v a.b) (v a.nil)) := by
-  obtain ⟨count,table,nil,width,eq,pre,full⟩ := applied
-  injection eq with sameOp
-  injection sameOp with sameTable sameNil sameCount
-  subst table
-  subst nil
-  subst count
-  obtain ⟨two,⟨one,⟨base,baseEq,s₀⟩,s₁⟩,s₂⟩ := pre
-  change base = v a.count at baseEq
-  have uniq {i j k : (V).Domain} (u : (V).SuccessorOf j i) (t : (V).SuccessorOf k i) : j = k :=
-    (ModelTransfer.extensionality hM).eq_of_same_members _ _ (fun y => (u y).trans (t y).symm)
-  have h₀ := uniq (baseEq ▸ s₀) ((HenkinRebase.succ_at hM v (a.scopes 0) a.count).mp chain.1)
-  have h₁ := uniq (h₀ ▸ s₁) ((HenkinRebase.succ_at hM v (a.scopes 1) (a.scopes 0)).mp chain.2.1)
-  have h₂ := uniq (h₁ ▸ s₂) ((HenkinRebase.succ_at hM v (a.scopes 2) (a.scopes 1)).mp chain.2.2.1)
-  rw [h₂] at full
+  have full := applied_at_width hM applied (a := v (a.scopes 2))
+    ⟨_,⟨_,⟨_,rfl,(HenkinRebase.succ_at hM v (a.scopes 0) a.count).mp chain.1⟩,
+      (HenkinRebase.succ_at hM v (a.scopes 1) (a.scopes 0)).mp chain.2.1⟩,
+      (HenkinRebase.succ_at hM v (a.scopes 2) (a.scopes 1)).mp chain.2.2.1⟩
   refine CheckerCollectionProjection.direct_at hM v 0 a.w a.z a.count (x 0) a.predicate (x 2) a.scopes
     ow row.1 row.2.1 ?_ full
   intro l u s g same state i hi c _ name
@@ -2006,15 +1970,8 @@ def compilerArguments (g : GroundData (V).Domain) (parent : (V).Domain) : Fin 42
   Fin.lastCases parent (Fin.lastCases (g.params 33) g.params)
 
 structure OpenedPoint (D : Type) where
-  pair : D
-  child : D
-  condition : D
-  pairName : D
-  childName : D
-  conditionName : D
-  stage : D
-  guardCode : D
-  bodyCode : D
+  (pair child condition pairName childName conditionName : D)
+  (stage guardCode bodyCode : D)
 
 def ConjunctionAt (w z T width f j b n D S out : (V).Domain) :=
   ∀ x y, HenkinBinary.Head (M := M) 0 w x y n → (V).mem x n ∧ (V).mem y n ∧ ∃ forceLeft forceRight left right,
@@ -2086,12 +2043,10 @@ private theorem point_rows {w z F H Z T X E R K B ne src one two sw n parent thr
   intro aL xL inP
   have kp := ModelTransfer.project_models_iff.mp hM
   let env := w ::: src ::: one ::: two ::: Fin.elim0
-  let obj := SourceInterpretation.zf hM env
   have omega : Source.Derives (SourceInterpretation.valuation (V).mem env) (OmegaSyntax.omega 0) :=
     .hyp ((ConstructibleParameters.omega_at _ env 0).mpr d.omega)
   have step (i j : Fin 4) (iw : (V).mem (env i) w) (s : (V).SuccessorOf (env j) (env i)) : (V).mem (env j) w :=
-    SourceInterpretation.read env (OmegaStructureAlgebra.successor_member 0 j i (ZFContext.arithmetic obj).base.extensionality omega
-      (.hyp iw) (.hyp ((HenkinRebase.succ_at hM env j i).mpr s)))
+    HenkinIndex.successor_mem_omega hM d.omega iw s
   have ow := step 1 2 nw s1
   have tw := step 2 3 ow s2
   obtain ⟨pL,pc⟩ := conditions p.condition inP
@@ -2307,11 +2262,8 @@ private theorem checked_pair_tests {w z E H T K B product base ar root scope gua
   let stamp := fun u : OpenedPoint (V).Domain => (V).PairMember I u.stage u.bodyCode T
   let test := ∃ state, SetTheory.Internal.Senv_update_d I original count x state ∧ (V).PairMember I state p Y
   have applyPoint {u : OpenedPoint (V).Domain} {state} (upd : SetTheory.Internal.Senv_update_d I original count x state)
-      (atRow : stamp u ↔ (V).PairMember I state p Y) : stamp u ↔ test := by
-    refine atRow.trans ⟨fun hit => ⟨state,upd,hit⟩,?_⟩
-    rintro ⟨other,otherUpdate,hit⟩
-    have same := SetTheory.Internal.senv_update_unique_l I (ModelTransfer.extensionality hM) upd otherUpdate
-    exact same.symm ▸ hit
+      (atRow : stamp u ↔ (V).PairMember I state p Y) : stamp u ↔ test :=
+    atRow.trans (updated_at hM upd (fun u => (V).PairMember I u p Y)).symm
   refine ⟨read,?_,?_⟩
   · intro ground condition eq left right head
     apply read
@@ -2507,12 +2459,9 @@ private model_theorem target_filters {conditions order w z E H T K B ne c nameSp
     · simpa only [compilerArguments,Fin.lastCases_castSucc] using params k
   obtain ⟨f,len,bound,fn,lenNum,lenNat,length,_,cover,agrees,suffix⟩ := ForcingFilterParameters.append hM ow sourceNat source 42 _ inside
   let u := w ::: sourceCount ::: len ::: fWidth ::: bound ::: count ::: Fin.elim0
-  have sameLen : len = fWidth := SourceInterpretation.read u (SyntaxNumerals.unique (SourceInterpretation.zf hM u) 42 2 3
-    (.hyp ((HenkinAssignment.num_at u 42 2).mpr lenNum)) (.hyp ((HenkinAssignment.num_at u 42 3).mpr num)))
+  have sameLen : len = fWidth := HenkinAssignment.numeral_unique hM lenNum num
   subst fWidth
-  have sameCount : bound = count := SourceInterpretation.read u (ZFArithmetic.add_unique (SourceInterpretation.zf hM u) 0 1 2 4 5
-    (.hyp ((ConstructibleParameters.omega_at _ u 0).mpr ow)) (.hyp lenNat)
-    (.hyp ((HenkinIndex.sum_at u 0 1 2 4).mpr length)) (.hyp ((HenkinIndex.sum_at u 0 1 2 5).mpr sum)))
+  have sameCount : bound = count := HenkinIndex.sum_unique hM ow lenNat length sum
   subst bound
   obtain ⟨original,originalFn,flipped,outside⟩ := CheckerBoundAssignment.reverse hM ow sourceNat source
   refine ⟨f,fn,agrees,suffix,original,originalFn,flipped,outside,?_,?_⟩
@@ -2588,7 +2537,7 @@ private model_theorem target_filters {conditions order w z E H T K B ne c nameSp
     let arg := w ::: lo ::: z ::: matrix ::: Fin.elim0
     have input : Source.Derives (SourceInterpretation.valuation (V).mem arg) (FormulaCodeSyntax.formulaCode 0 3 1 2) :=
       .hyp ((HenkinRebase.typed_at arg 0 1 2 3).mpr compactInstance.2.1)
-    have loNat : (V).mem lo w := SourceInterpretation.read arg (.conjL (.conjR (FormulaCodeProperties.guards _ _ _ _ input)))
+    have loNat : (V).mem lo w := (SourceInterpretation.read_formula_guards arg input).2.1
     refine ⟨compactD,S,state,query,col,bg,update,total,fieldsAt,⟨aligned,member,other,mixedOther,?_⟩,?_,?_⟩
     · intro valid
       exact diagram_agreement hM d reached loNat aligned member (fun i hi q checked =>
@@ -2777,13 +2726,6 @@ private abbrev TwoQuery (w z two raw b out yr ar : (V).Domain) :=
   CheckerNamedOpening.Direct (M := M) w z two z b raw out
     (CheckerNamedOpening.push (M := M) z yr (headName (M := M) z ar)) (fun _ _ => False)
 
-include hM in
-private theorem num_step {i j} (k : Nat) (num : HenkinAssignment.Num (M := M) k i) (su : (V).SuccessorOf j i) :
-    HenkinAssignment.Num (M := M) (k+1) j := by
-  let v := j ::: i ::: Fin.elim0
-  exact (HenkinAssignment.num_at v (k+1) 0).mp (SourceInterpretation.read v (SyntaxNumeralSyntax.intro_succ k 0 1
-    (.hyp ((HenkinAssignment.num_at v k 1).mpr num)) (.hyp ((HenkinRebase.succ_at hM v 0 1).mpr su))))
-
 private model_theorem binary_guard {w z F H P T X E R K B ne one two}
     ⟪quotientWithQuotedFalsum⟫ (s₁ : (V).SuccessorOf one z) (s₂ : (V).SuccessorOf two one)
     (body : Source.Formula 2) :
@@ -2795,8 +2737,8 @@ private model_theorem binary_guard {w z F H P T X E R K B ne one two}
   let phi : PureSyntaxQuotation.Fm (Project.fo_bound_context 2) (Project.fo_bound_context 0) :=
     Syntax.formula (fun i => .bvar (Project.fo_bound_variable i)) body
   have n₀ : HenkinAssignment.Num (M := M) 0 z := d.zero
-  have n₁ := num_step hM 0 n₀ s₁
-  have n₂ := num_step hM 1 n₁ s₂
+  have n₁ := HenkinAssignment.numeral_successor hM (k := 0) n₀ s₁
+  have n₂ := HenkinAssignment.numeral_successor hM (k := 1) n₁ s₂
   obtain ⟨raw,quote,typed⟩ := HenkinInstantiation.quotation hM phi d.omega
     (by simpa only [Project.fo_bound_context,List.length_replicate] using n₂)
     (by simpa only [Project.fo_bound_context,List.length_replicate] using n₀)
@@ -2831,9 +2773,7 @@ private model_theorem binary_guard {w z F H P T X E R K B ne one two}
   refine ⟨ns i,t,nw,nt,?_,?_⟩
   · exact Eq.mp (congrArg (fun j : Fin 2 => (V).PairMember I (ns i) (vals j).val E) atIndex.symm) (named i)
   intro j nj
-  let v := j ::: idx i ::: Fin.elim0
-  have eq : j = idx i := SourceInterpretation.read v (SyntaxNumerals.unique (SourceInterpretation.zf hM v) i.val 0 1
-    (.hyp ((HenkinAssignment.num_at v _ 0).mpr nj)) (.hyp ((HenkinAssignment.num_at v _ 1).mpr (nums i))))
+  have eq : j = idx i := HenkinAssignment.numeral_unique hM nj (nums i)
   exact eq.symm ▸ atI
 
 /-- Form an actual code for the projection of a unary predicate along a
@@ -3095,7 +3035,7 @@ theorem Traced.encoded (s : CheckerUnaryQuery.Frame (V).Domain) {F P X R B base 
     · rintro ⟨b,q,query,hit⟩
       exact (reads hx eq query.1 (CheckerUnaryQuery.Query.direct hM query)).mp hit
     · intro yes
-      obtain ⟨b,q,query⟩ := CheckerUnaryQuery.exists_query hM s d quot qf initial label (num_step hM 0 d.zero one) typed hx
+      obtain ⟨b,q,query⟩ := CheckerUnaryQuery.exists_query hM s d quot qf initial label (HenkinAssignment.numeral_successor hM (k := 0) d.zero one) typed hx
       exact ⟨b,q,query,(reads hx eq query.1 (CheckerUnaryQuery.Query.direct hM query)).mpr yes⟩
   refine ⟨χ,⟨typed,?_,?_⟩,same⟩
   · intro x hx a _ b q eq query

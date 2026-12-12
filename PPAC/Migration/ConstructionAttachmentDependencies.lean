@@ -1,3 +1,4 @@
+import PPAC.Migration.DefinableOperation
 /- Pinned CellTowers.coefficients/dependencies:299-325 and
 CellCuts.selected_dependencies/selected_word:94-123. A single fixed
 attachment supplies the same internal support graph for all its words.
@@ -6,6 +7,7 @@ import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionAttachmentCoefficients
 import PPAC.Migration.ConstructionRoundSelection
 import PPAC.Migration.ConstructionCountableConservativeHull
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionAttachmentDependencies
 ppac_model M in_universe u
@@ -50,15 +52,8 @@ model_theorem picked_total ⟪constructibleOrderModel⟫
     {w D I V H e old generators x : M.Carrier .set}
     (hx : Coefficients w D I V H e old generators x) :
     ∃ S, Picked w D I V H e old generators x S := by
-  let schema : Project.UnarySchema 9 := {
-    body := support 1 2 3 4 5 6 7 8 9 0
-    freeClosed := support_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 9 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases I (Fin.cases V (Fin.cases H
-      (Fin.cases e (Fin.cases old (Fin.cases generators (fun _ => x))))))))
-    free := fun _ => w }
-  have he S : schema.denote env S ↔ Support w D I V H e old generators x S :=
-    support_semantics hM (env.push S) 1 2 3 4 5 6 7 8 9 0
+  bind_model_schema schema env he := support [w, D, I, V, H, e, old, generators, x]
+    free_at w in_model M using hM (S) => Support w D I V H e old generators x S
   obtain ⟨S,hS,hMin⟩ := ConstructionRoundSelection.least_denote hM hOrder schema env (by
     obtain ⟨S,hS⟩ := hx
     exact ⟨S,(he S).mpr hS⟩)
@@ -83,29 +78,14 @@ model_theorem exists_supports ⟪constructibleOrderModel⟫
     (hCoeff : ∀ x, (Project.FirstOrderSemantics.reduct M).mem x R →
       Coefficients w D I V H e old generators x) :
     ∃ C, Supports w D I V H e old generators R C := by
-  let schema : Project.BinarySchema 8 := {
-    body := picked 2 3 4 5 6 7 8 9 1 0
-    freeClosed := picked_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 8 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases I (Fin.cases V (Fin.cases H
-      (Fin.cases e (Fin.cases old (fun _ => generators)))))))
-    free := fun _ => w }
-  have he x S : schema.denote env x S ↔ Picked w D I V H e old generators x S :=
-    picked_semantics hM ((env.push x).push S) 2 3 4 5 6 7 8 9 1 0
-  have ht : ∀ x, (Project.FirstOrderSemantics.reduct M).mem x R → ∃ S, schema.denote env x S := by
-    intro x hx
-    obtain ⟨S,hS⟩ := picked_total hM hOrder (hCoeff x hx)
-    exact ⟨S,(he x S).mpr hS⟩
-  have hu : ∀ x, (Project.FirstOrderSemantics.reduct M).mem x R → ∀ S T,
-      schema.denote env x S → schema.denote env x T → S = T :=
-    fun _ _ _ _ hs ht => picked_unique hOrder ((he _ _).mp hs) ((he _ _).mp ht)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨A,hA⟩ := ZF.exists_functionalImageOn hZF schema env R ht hu
-  obtain ⟨C,hC,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF
-    (KuratowskiZF.interpretation hM) schema env ht hu
-    (fun x S hx hS => (hA S).mpr ⟨x,hx,hS⟩)
-  exact ⟨C,((ForcingSupportSize.native_mapsTo hM R A C).mpr hC).1,
-    fun x S => (hGraph x S).trans (and_congr_right fun _ => he x S)⟩
+  bind_model_schema schema env he := picked [w, D, I, V, H, e, old, generators]
+    free_at w in_model M using hM (x S) => Picked w D I V H e old generators x S
+  let op : DefinableOperation (M := M) R (Picked w D I V H e old generators) := by
+    refine ⟨_,schema,env,he,?_,?_⟩
+    · intro x hx
+      exact picked_total hM hOrder (hCoeff x hx)
+    · exact fun _ _ _ _ hs ht => picked_unique hOrder hs ht
+  exact op.graph_on hM
 
 /-- Exact active-stage dependency set; old words have the empty row.
 The coefficient row is read from the SAME chosen support graph C. -/
@@ -130,6 +110,21 @@ model_formula_contract row {m} (D I generators parameters C x Y) ↔ Row
       GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
     rfl
 
+/-- Read the three summands of a new attachment row from its actual generator range
+and the unique chosen support at this word. -/
+private theorem row_union {I generators parameters C R x S g B U : M.Carrier .set}
+    (hC : FunctionOn R C) (hxS : PureKuratowski.PairMember M x S C)
+    (hg : ForcingSupportedNames.Range I generators g)
+    (hB : (Project.FirstOrderSemantics.reduct M).IsUnionOfTwo B parameters g)
+    (hU : (Project.FirstOrderSemantics.reduct M).IsUnionOfTwo U B S) (z : M.Carrier .set) :
+    (Project.FirstOrderSemantics.reduct M).mem z U ↔
+      (Project.FirstOrderSemantics.reduct M).mem z parameters ∨
+      (∃ i, (Project.FirstOrderSemantics.reduct M).mem i I ∧ PureKuratowski.PairMember M i z generators) ∨
+      ∃ T, PureKuratowski.PairMember M x T C ∧ (Project.FirstOrderSemantics.reduct M).mem z T := by
+  rw [hU z,hB z,or_assoc,hg z]
+  apply or_congr Iff.rfl (or_congr Iff.rfl ?_)
+  exact ⟨fun hz => ⟨S,hxS,hz⟩,fun ⟨T,hxT,hz⟩ => function_unique hC hxT hxS ▸ hz⟩
+
 theorem row_exists (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I V H e old generators R C parameters x : M.Carrier .set}
     (hC : Supports w D I V H e old generators R C) (hx : (Project.FirstOrderSemantics.reduct M).mem x R)
@@ -137,9 +132,8 @@ theorem row_exists (hM : FirstOrder.Theory.Models M nativeZF)
     ∃ Y, Row D I generators parameters C x Y ∧ Subset Y V := by
   obtain ⟨S,hxS,_⟩ := hC.1.2 x hx
   have hSD := ((hC.2 x S).mp hxS).2.1.1
-  obtain ⟨g,hg⟩ := ZF.exists_range_of_setFunction (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) ((ForcingSupportSize.native_mapsTo hM I V generators).mp hGen).1
-      ((ForcingSupportSize.native_mapsTo hM I V generators).mp hGen).2.1
+  have hn := (ForcingSupportSize.native_mapsTo hM I V generators).mp hGen
+  obtain ⟨g,hg,_,_,hgv⟩ := SetFunctionRange.exists_factor (ModelTransfer.project_models_iff.mp hM) hn
   have hKP := ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)
   classical
   by_cases ho : (Project.FirstOrderSemantics.reduct M).mem x D
@@ -147,29 +141,12 @@ theorem row_exists (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨Y,fun z => iff_of_false (hY z) (fun h => h.1 ho),fun z hz => (hY z hz).elim⟩
   · obtain ⟨B,hB⟩ := KP.exists_unionOfTwo hKP parameters g
     obtain ⟨Y,hY⟩ := KP.exists_unionOfTwo hKP B S
-    have hr : Row D I generators parameters C x Y := by
-      intro z
-      constructor
-      · intro hz
-        refine ⟨ho,?_⟩
-        rcases (hY z).mp hz with hz | hz
-        · rcases (hB z).mp hz with hz | hz
-          · exact Or.inl hz
-          · obtain ⟨i,hiz⟩ := (hg z).mp hz
-            exact Or.inr (Or.inl ⟨i,ForcingConditionGraphs.function_input hGen.1 hiz,hiz⟩)
-        · exact Or.inr (Or.inr ⟨S,hxS,hz⟩)
-      · rintro ⟨_,hz | ⟨i,_,hiz⟩ | ⟨T,hxT,hz⟩⟩
-        · exact (hY z).mpr (Or.inl ((hB z).mpr (Or.inl hz)))
-        · exact (hY z).mpr (Or.inl ((hB z).mpr (Or.inr ((hg z).mpr ⟨i,hiz⟩))))
-        · have he := function_unique hC.1 hxT hxS
-          exact (hY z).mpr (Or.inr (he ▸ hz))
-    refine ⟨Y,hr,?_⟩
+    have read := row_union hC.1 hxS (SetFunctionRange.read hn hg) hB hY
+    refine ⟨Y,fun z => (read z).trans ⟨fun hz => ⟨ho,hz⟩,And.right⟩,?_⟩
     intro z hz
-    rcases ((hr z).mp hz).2 with hz | ⟨i,_,hiz⟩ | ⟨T,hxT,hz⟩
-    · exact hP z hz
-    · exact hGen.2 i z hiz
-    · have he := function_unique hC.1 hxT hxS
-      exact hD z (hSD z (he ▸ hz))
+    rcases (hY z).mp hz with h | h
+    · exact ((hB z).mp h).elim (hP z) (hgv z)
+    · exact hD z (hSD z h)
 
 def Graph (D I generators parameters R C deps : M.Carrier .set) : Prop :=
   FunctionOn R deps ∧ ∀ x Y, PureKuratowski.PairMember M x Y deps ↔
@@ -180,30 +157,17 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     (hC : Supports w D I V H e old generators R C)
     (hD : Subset D V) (hP : Subset parameters V) (hGen : MapsTo I V generators) :
     ∃ deps, Graph D I generators parameters R C deps := by
-  let schema : Project.BinarySchema 5 := {
-    body := row 2 3 4 5 6 1 0
-    freeClosed := row_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 5 := {
-    bound := Fin.cases D (Fin.cases I (Fin.cases generators (Fin.cases parameters (fun _ => C))))
-    free := fun _ => R }
-  have he x Y : schema.denote env x Y ↔ Row D I generators parameters C x Y :=
-    row_semantics hM ((env.push x).push Y) 2 3 4 5 6 1 0
-  have ht : ∀ x, (Project.FirstOrderSemantics.reduct M).mem x R → ∃ Y, schema.denote env x Y := by
-    intro x hx
-    obtain ⟨Y,hY,_⟩ := row_exists hM hC hx hD hP hGen
-    exact ⟨Y,(he x Y).mpr hY⟩
-  have hu : ∀ x, (Project.FirstOrderSemantics.reduct M).mem x R → ∀ Y Z,
-      schema.denote env x Y → schema.denote env x Z → Y = Z := by
-    intro x _ Y Z hY hZ
-    exact (ModelTransfer.extensionality hM).eq_of_same_members Y Z
-      (fun z => (((he x Y).mp hY) z).trans (((he x Z).mp hZ) z).symm)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨A,hA⟩ := ZF.exists_functionalImageOn hZF schema env R ht hu
-  obtain ⟨deps,hd,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF
-    (KuratowskiZF.interpretation hM) schema env ht hu
-    (fun x Y hx hY => (hA Y).mpr ⟨x,hx,hY⟩)
-  exact ⟨deps,((ForcingSupportSize.native_mapsTo hM R A deps).mpr hd).1,
-    fun x Y => (hGraph x Y).trans (and_congr_right fun _ => he x Y)⟩
+  bind_model_schema schema env he := row [D, I, generators, parameters, C]
+    free_at R in_model M using hM (x Y) => Row D I generators parameters C x Y
+  let op : DefinableOperation (M := M) R (Row D I generators parameters C) := by
+    refine ⟨_,schema,env,he,?_,?_⟩
+    · intro x hx
+      obtain ⟨Y,hY,_⟩ := row_exists hM hC hx hD hP hGen
+      exact ⟨Y,hY⟩
+    · intro x _ Y Z hY hZ
+      exact (ModelTransfer.extensionality hM).eq_of_same_members Y Z
+        (fun z => (hY z).trans (hZ z).symm)
+  exact op.graph_on hM
 
 /-- Dependency closure supplies retention of THIS chosen support and ALL
 parameters/generators. No support-retention premise remains. -/
@@ -263,30 +227,16 @@ theorem row_small (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨nw,hnw⟩ := ZF.exists_inclusionInjection hZF pair (fun z hz => hw.transitive hZF n hn z hz)
   have hSw := ZF.exists_compositionInjection hZF pair hsn hnw
   have hNative := (ForcingSupportSize.native_mapsTo hM I V generators).mp hGen
-  obtain ⟨g,hg⟩ := ZF.exists_range_of_setFunction hZF pair hNative.1 hNative.2.1
-  have hToG : (Project.FirstOrderSemantics.reduct M).IsSetFunctionFromTo pair generators I g :=
-    ⟨hNative.1,hNative.2.1,fun i hi => by
-      obtain ⟨z,_,hiz⟩ := hNative.2.2 i hi
-      exact ⟨z,(hg z).mpr ⟨i,hiz⟩,hiz⟩⟩
-  have hGw := ExistingOrdinalImage.ordinal_image_bound_l pair hZF (hw.isOrdinal hZF)
-    ((ForcingSupportSize.native_small hM I w).mp hI) hToG (fun z hz => by
-      obtain ⟨i,hiz⟩ := (hg z).mp hz
-      exact ⟨i,hNative.input_mem_of_pairMember hiz,hiz⟩)
-  obtain ⟨idw,hIdw⟩ := ZF.exists_identityBijection hZF pair w
-  have hInf : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal pair w w :=
-    ⟨ExistingCardinalBounds.omega_cardinal_l pair hZF hw,⟨idw,hIdw.1⟩⟩
+  have hInf := ExistingCardinalBounds.omega_infinite_l pair hZF hw
+  obtain ⟨g,hg,_,hGw⟩ := ExistingOrdinalImage.exists_bounded_range pair hZF hInf.1.1
+    ((ForcingSupportSize.native_small hM I w).mp hI) hNative
   obtain ⟨B,hB⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) parameters g
   obtain ⟨U,hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B S
   have hBw := ExistingCardinalBounds.infinite_union_two_l pair hZF hw hInf
     ((ForcingSupportSize.native_small hM parameters w).mp hP) hGw hB
   have hUw := ExistingCardinalBounds.infinite_union_two_l pair hZF hw hInf hBw hSw hU
   apply ForcingSupportSize.small_subset hM (B := U) ?_ ((ForcingSupportSize.native_small hM U w).mpr hUw)
-  intro z hz
-  rcases ((hRow z).mp hz).2 with hz | ⟨i,_,hiz⟩ | ⟨T,hxT,hz⟩
-  · exact (hU z).mpr (Or.inl ((hB z).mpr (Or.inl hz)))
-  · exact (hU z).mpr (Or.inl ((hB z).mpr (Or.inr ((hg z).mpr ⟨i,hiz⟩))))
-  · have he := function_unique hC.1 hxT hxS
-    exact (hU z).mpr (Or.inr (he ▸ hz))
+  exact fun z hz => (row_union hC.1 hxS (SetFunctionRange.read hNative hg) hB hU z).mpr ((hRow z).mp hz).2
 
 theorem countable_rows (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I V H e old generators R C parameters deps : M.Carrier .set}

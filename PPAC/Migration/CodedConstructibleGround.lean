@@ -37,9 +37,7 @@ theorem build {n} (env : Env V n) (X R : Fin n) {w J : (V).Domain}
       (V).IsSetInjectionFromTo I K L w ∧ Presentation hM (env.bound X) (env.bound R) L E := by
   have zf := ModelTransfer.project_models_iff.mp hM
   let test : Project.UnarySchema n := ⟨inL X.succ R.succ 0, inL_closed ..⟩
-  obtain ⟨L,sep⟩ := ZF.separation_exists_d zf test env (env.bound X)
-  have carrier (a) : (V).mem a L ↔ (V).mem a (env.bound X) ∧ Belongs hM (env.bound X) (env.bound R) a :=
-    (sep a).trans (and_congr Iff.rfl (inL_at hM (env.push a) X.succ R.succ 0))
+  obtain ⟨L,carrier⟩ := ExactSeparation.restrict zf test env (env.bound X) (fun a => inL_at hM (env.push a) X.succ R.succ 0)
   obtain ⟨x,hx⟩ := inhabited
   let edge : Project.BinarySchema n := ⟨Project.Formula.orderedPairMem pairs (.bound 1) .newest (.bound R.succ.succ),
     Project.Formula.orderedPairMem_freeClosed _ _ _ _ rfl rfl rfl⟩

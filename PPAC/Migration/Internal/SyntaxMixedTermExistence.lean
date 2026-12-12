@@ -14,12 +14,10 @@ theorem at_index {m} {Γ : Context m} (bound : Bool) (w r s a b c d n i : Fin m)
   have hf := SyntaxTermImageSyntax.selected bound w r s a b c d hm
   have he := GraphProperties.output_exists f l i (SyntaxTermImageSyntax.image_function _ _ _ _ _ hf) hi
   obtain_object hQ : Q from he in Δ : Γ
-  have hm1 : Derives Δ (raised_coords% maps 1 (w r s a b c d)) :=
-    of_eq (maps_rename w r s a b c d Fin.castSucc) (under hm Q)
+  move_facts (under · Q) with [hm => hm1 : maps_rename]
   have hi1 : Derives Δ (.mem i.castSucc (SyntaxTermSyntax.limit bound a.castSucc b.castSucc)) :=
     of_eq (by simp only [Formula.raise, Formula.rename, SyntaxTermSyntax.limit_map]) (under hi Q)
-  have hn1 : Derives Δ (SyntaxVariableSyntax.code bound w.castSucc i.castSucc n.castSucc) :=
-    of_eq (SyntaxVariableSyntax.code_rename bound w i n Fin.castSucc) (under hn Q)
+  move_facts (under · Q) with [hn => hn1 : SyntaxVariableSyntax.code_rename]
   have hq1 : Derives Δ (edge (SyntaxIndexMapSyntax.selectMap bound r.castSucc s.castSucc) i.castSucc (Fin.last m)) :=
     of_eq (by simp only [Q, f, SyntaxIndexMapSyntax.selectMap_map]) hQ
   have hb := intro_branch bound w.castSucc (SyntaxIndexMapSyntax.selectMap bound r.castSucc s.castSucc)
@@ -31,9 +29,8 @@ theorem at_index {m} {Γ : Context m} (bound : Bool) (w r s a b c d n i : Fin m)
 theorem for_branch {m} {Γ : Context m} (bound : Bool) (w r s a b c d n : Fin m)
     (hm : Derives Γ (maps w r s a b c d))
     (hn : Derives Γ (SyntaxTermSyntax.branch bound w (SyntaxTermSyntax.limit bound a b) n)) : Derives Γ (existsOutput w r s a b c d n) := by
-  let I := SyntaxTermSyntax.branchWitness bound w (SyntaxTermSyntax.limit bound a b) n
-  let Δ := Context.add I (Context.image Formula.raise Γ)
-  apply SyntaxTermSyntax.eliminate_branch bound w (SyntaxTermSyntax.limit bound a b) n _ hn
+  obtain_objects 1, I := SyntaxTermSyntax.branchWitness bound w (SyntaxTermSyntax.limit bound a b) n in Δ : Γ
+    via (SyntaxTermSyntax.eliminate_branch bound w (SyntaxTermSyntax.limit bound a b) n _ hn)
   carry_facts Δ via (under · I) with [hm ⇒ hm1 := (maps_rename w r s a b c d Fin.castSucc)]
   have hI : Derives Δ I := .hyp (Or.inl rfl)
   have hi1 : Derives Δ (.mem (Fin.last m) (SyntaxTermSyntax.limit bound a.castSucc b.castSucc)) :=

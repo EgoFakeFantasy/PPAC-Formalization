@@ -16,10 +16,8 @@ theorem tree_output_subst {m} {Γ : Context m} (input : Tree) (w n q : Fin m) (h
 theorem at_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input : Tree) (w n q : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (tree input w n)) :
     Derives Γ ((tree input w q).iff (.equal q n)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact OriginalTreeQuotationUnique.tree_unique (ZFContext.add hZ _) input w q n (add hw _) (.hyp (Or.inl rfl)) (add hn _)
-  · apply Derives.impI
-    exact tree_output_subst input w n q (eq_symm (.hyp (Or.inl rfl))) (add hn _)
+  apply Derives.conjImpI
+  · exact OriginalTreeQuotationUnique.tree_unique (ZFContext.add hZ _) input w q n (add hw _) (.hyp (Or.inl rfl)) (add hn _)
+  · exact tree_output_subst input w n q (eq_symm (.hyp (Or.inl rfl))) (add hn _)
 
 end PPAC.Migration.Internal.OriginalQuotationValue

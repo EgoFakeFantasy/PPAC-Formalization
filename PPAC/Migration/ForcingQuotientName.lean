@@ -46,8 +46,7 @@ theorem familyGraph_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
 
 /-- Keep the existing native function constructors opaque at the concrete
 class formula; this is only their Source-formula interface. -/
-private theorem collect_family_graph (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (query : Formula (k+2)) (env : Fin k → M.Carrier .set) (I : M.Carrier .set)
+private family_theorem collect_family_graph ⟪binaryRelationModelAssignment [n => k, R => query, params => env]⟫ (I : M.Carrier .set)
     (htotal : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i I → ∃ name, MapRel query env i name)
     (hu : ∀ i a b, MapRel query env i a → MapRel query env i b → a = b)
     (hd : ∀ i name, MapRel query env i name → (Project.FirstOrderSemantics.reduct M).mem i I) :
@@ -78,10 +77,7 @@ private theorem collect_family_graph (hM : FirstOrder.Theory.Models M nativeZF) 
 
 model_theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul I K c t b labels E : Fin k)
     {B w mu : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) (env I) (env K) B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingSupportFilter.Filter (env I) (env G) mu (env F))
+    ⟪quotientNameAction⟫
     ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn (env K) (env c)) (ht : ForcingWithTopCarrier.Empty (env t))
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env c) (env t) (env b) (env labels))
@@ -124,10 +120,7 @@ theorem quotient_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
 
 model_theorem exists_quotient (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul I K c t b labels E : Fin k)
     {B w mu : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) (env I) (env K) B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingSupportFilter.Filter (env I) (env G) mu (env F))
+    ⟪quotientNameAction⟫
     ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn (env K) (env c)) (ht : ForcingWithTopCarrier.Empty (env t))
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env c) (env t) (env b) (env labels))
@@ -166,10 +159,7 @@ model_theorem mem_quotient (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
 
 model_theorem hs_and_fixed (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul I K c t b labels E : Fin k)
     {B w mu name : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) (env I) (env K) B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingSupportFilter.Filter (env I) (env G) mu (env F))
+    ⟪quotientNameAction⟫
     ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn (env K) (env c)) (ht : ForcingWithTopCarrier.Empty (env t))
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env c) (env t) (env b) (env labels))
@@ -212,10 +202,7 @@ model_theorem hs_and_fixed (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
 /-- Exact source isClass predicate, for every internal HS name and condition. -/
 model_theorem mem_quotient_iff_isClass (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul I K c t b labels E : Fin k)
     {B w mu name y p : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) (env I) (env K) B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingSupportFilter.Filter (env I) (env G) mu (env F))
+    ⟪quotientNameAction⟫
     ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn (env K) (env c)) (ht : ForcingWithTopCarrier.Empty (env t))
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env c) (env t) (env b) (env labels))

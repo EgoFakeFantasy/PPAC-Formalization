@@ -75,9 +75,7 @@ and exact divisibility reflection. These are NOT called full Conservative. -/
 model_theorem stage_core (hM : FirstOrder.Theory.Models M nativeZF)
     ⟪directedColimitProjection⟫ (hGraph : Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
-    {i D mul e f : M.Carrier .set} (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hD : PureKuratowski.PairMember M i D Domains) (hm : PureKuratowski.PairMember M i mul Muls)
-    (he : PureKuratowski.PairMember M i e Units) (hf : MapsTo D L f)
+    {i D mul e f : M.Carrier .set} ⟪directedStageCarrier⟫ (hf : MapsTo D L f)
     (hFG : ∀ x z, PureKuratowski.PairMember M x z f ↔ (Project.FirstOrderSemantics.reduct M).mem x D ∧ Product projection i x z) :
     Injection D L f ∧ FactorConservation L G f ∧ DivisionReflection D L mul G f := by
   have hI := injective_transitions hFam hT hCons

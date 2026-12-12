@@ -10,9 +10,8 @@ theorem case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hs : Derives Γ (SyntaxAtomSyntax.zeroScalar w s)) (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n)) :
     Derives Γ ((OriginalFormulaCaseSyntax.applicationCase w mode depth parameter n q).iff
       (OriginalFormulaMemberCaseSyntax.membershipCase w mode depth parameter x y q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := OriginalFormulaCaseSyntax.applicationCase w mode depth parameter n q
+  apply Derives.conjImpI
+  · let E := OriginalFormulaCaseSyntax.applicationCase w mode depth parameter n q
     let B := OriginalFormulaCaseSyntax.applicationBody w mode depth parameter n q
     let Δ := Context.add B (raisedContext 3 (Context.add E Γ))
     apply HornBinderRules.eliminate_many 3 B _ (.hyp (Or.inl rfl))
@@ -25,8 +24,7 @@ theorem case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have hRecover := OriginalFormulaMemberApplication.recover_at_member hZ1 (old 3 w) (slot 3 0) (old 3 s) (old 3 x) (old 3 y) (slot 3 1) (old 3 n) hw1 hs1 hn1 hArgs (.conjL (.conjL hB))
     have ho := mapped_coords% OriginalFormulaMemberCaseSyntax.intro_case [old 3] (w mode depth parameter x y q) (slot 3 0) (slot 3 1) (slot 3 2) (.conjL hRecover) (.conjR hRecover) (.conjR (.conjL hB)) (.conjR hB)
     exact of_eq (OriginalFormulaMemberCaseSyntax.membershipCase_rename w mode depth parameter x y q (old 3)).symm ho
-  · apply Derives.impI
-    let E := OriginalFormulaMemberCaseSyntax.membershipCase w mode depth parameter x y q
+  · let E := OriginalFormulaMemberCaseSyntax.membershipCase w mode depth parameter x y q
     let B := OriginalFormulaMemberCaseSyntax.body w mode depth parameter x y q
     let Δ := Context.add B (raisedContext 3 (Context.add E Γ))
     apply HornBinderRules.eliminate_many 3 B _ (.hyp (Or.inl rfl))

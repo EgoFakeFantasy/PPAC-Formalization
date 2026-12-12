@@ -37,8 +37,7 @@ def ActivationFamily (v : Fin 7 → M.Carrier .set) (H z a : M.Carrier .set) : P
   ∀ g out, PureKuratowski.PairMember M g out a ↔
     (Project.FirstOrderSemantics.reduct M).mem g H ∧ ConditionMoved v g z out
 
-theorem condition_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    {v : Fin 7 → M.Carrier .set} {g z x y : M.Carrier .set}
+model_theorem condition_unique ⟪sevenPlaceModelAssignment⟫ {g z x y : M.Carrier .set}
     (hx : ConditionMoved v g z x) (hy : ConditionMoved v g z y) : x = y := by
   obtain ⟨A,hA,hx⟩ := hx
   obtain ⟨B,hB,hy⟩ := hy

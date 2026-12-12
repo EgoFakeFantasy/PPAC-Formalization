@@ -6,9 +6,7 @@ front end. Only one member below one condition, never a default family. -/
 import PPAC.Migration.ForcingSliceCoverage
 
 namespace PPAC.Migration.ForcingEmptyDomain
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args2 args3)
 open ForcingMapConditions (MapRel)
@@ -20,12 +18,9 @@ open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingHS (HS)
 open ForcingRelationGraphForcing (Holds)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
-universe u v
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v
 
 private theorem args2_map {a : Type v} {b : Type u} (g : a → b) (X Y : a) :
     (fun j => g (args2 X Y j)) = args2 (g X) (g Y) := by

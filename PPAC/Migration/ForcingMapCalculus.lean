@@ -5,9 +5,7 @@ function formulas and the actual tuple stabilizers. -/
 import PPAC.Migration.ForcingImageQuotient
 
 namespace PPAC.Migration.ForcingMapCalculus
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args3)
 open ForcingMapConditions (MapRel)
@@ -19,12 +17,9 @@ open ForcingHS (HS)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingStabilizer (Action)
 open ForcingRelationGraphForcing (Holds Monotone Congruent Regular)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 200000
-universe u v v2
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v v2
 
 /-- Finite source parameter tuple, not a selected object-theory function. -/
 def five {α : Type v} (f g X Y Z : α) : Fin 5 → α :=
@@ -104,9 +99,7 @@ theorem regular (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
   intro p x y hp _ _ hh
   apply (relationOf_semantics env rho G F mul names phi p x y).mpr
   apply ForcingFormula.of_dense hM hpre phi _ hp
-  intro q hq hqp
-  obtain ⟨r,hr,hrq,hi⟩ := hh q hq hqp
-  exact ⟨r,hr,hrq,(relationOf_semantics env rho G F mul names phi r x y).mp hi⟩
+  exact ForcingAtomicBasic.DenseBelow.map hh (fun r hr hi => (relationOf_semantics env rho G F mul names phi r x y).mp hi)
 
 model_theorem move (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
@@ -136,17 +129,17 @@ model_theorem move (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
         · simpa only [Fin.lastCases_castSucc] using hnames i) hpW hpq).mp
   exact (relationOf_semantics env rho G F mul names phi p x y).mp hi
 
+model_hypotheses ForcingMapCalculus.mapPresentation :=
+  (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
+  (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
+  (ht : ForcingWithTopCarrier.Empty (env top))
+
 /-- Consume the actual tuple fixedness; no relation movement oracle is supplied. -/
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
+family_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K two w G F S mul top : Fin k)
     (names : Fin l → Fin k) (phi : Formula (l+2)) (d e : Fin l)
-    (hp : Presentation (env (rho 0)) (env I) (env K) (env two) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
-    (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top))
+    ⟪supportedArrowAction [B => two]⟫
+    ⟪ForcingMapCalculus.mapPresentation⟫
     (hNames : ∀ j, HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env (names j)))
     (hTuple : ForcingTupleStabilizer.TupleFixed (fun j => env (rho j)) (env G) (env (rho 6))
       (fun j => env (names j)) (env S)) :
@@ -166,7 +159,7 @@ theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
   exact move hM env rho G F mul names phi hp hG hF ((hG pi).mp (hS.1 pi hpi)) ha
     (fun j => hFix hpi ha j) hpW hpq hxx hyy hi
 
-private model_theorem app_congr ⟪applicationEnvironment⟫
+model_theorem app_congr ⟪applicationEnvironment⟫
     {P p f g x x' y y' : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Forces true R env P f g p) (hx : Forces true R env P x x' p) (hy : Forces true R env P y y' p)
     (hh : Force R H env (args3 f x y) P p (Source.SetLanguage.edge 0 1 2)) :
@@ -175,22 +168,25 @@ private model_theorem app_congr ⟪applicationEnvironment⟫
   intro j
   exact Fin.cases hf (Fin.cases hx (Fin.cases hy (fun i => Fin.elim0 i))) j
 
-private model_theorem injection_mapsTo ⟪applicationEnvironment⟫
+model_theorem injection_mapsTo ⟪applicationEnvironment⟫
     {P p f X Y : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 f X Y) P p (Source.SetLanguage.injection 0 1 2)) :
     Force R H env (args3 f X Y) P p (Source.SetLanguage.mapsTo 0 1 2) := by
   rw [Source.SetLanguage.injection,ForcingSound.rename hM hpre _ _ _ _ hp,ForcingFormula.force_conj] at hf
   exact hf.1
 
-private model_theorem injection_one ⟪applicationEnvironment⟫
+model_hypotheses indexedInjectionFiber :=
+  (hf : Force R H env (args3 f X Y) P p (Source.SetLanguage.injection 0 1 2))
+  (hx : ForcingClassEvaluation.Predicate H env x) (hy : ForcingClassEvaluation.Predicate H env y)
+  (hz : ForcingClassEvaluation.Predicate H env z)
+  (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)
+  (hxX : Forces false R env P x X q) (hyX : Forces false R env P y X q)
+  (hxz : Force R H env (args3 f x z) P q (Source.SetLanguage.edge 0 1 2))
+  (hyz : Force R H env (args3 f y z) P q (Source.SetLanguage.edge 0 1 2))
+
+model_theorem injection_one ⟪applicationEnvironment⟫
     {P p q f X Y x y z : M.Carrier .set} ⟪preorderPresentation⟫
-    (hf : Force R H env (args3 f X Y) P p (Source.SetLanguage.injection 0 1 2))
-    (hx : ForcingClassEvaluation.Predicate H env x) (hy : ForcingClassEvaluation.Predicate H env y)
-    (hz : ForcingClassEvaluation.Predicate H env z)
-    (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)
-    (hxX : Forces false R env P x X q) (hyX : Forces false R env P y X q)
-    (hxz : Force R H env (args3 f x z) P q (Source.SetLanguage.edge 0 1 2))
-    (hyz : Force R H env (args3 f y z) P q (Source.SetLanguage.edge 0 1 2)) :
+    ⟪indexedInjectionFiber⟫ :
     Forces true R env P x y q := by
   rw [Source.SetLanguage.injection,ForcingSound.rename hM hpre _ _ _ _ hp,ForcingFormula.force_conj] at hf
   have hh := (ForcingFormula.force_all hM hpre hp _ _).mp hf.2 x hx
@@ -233,17 +229,13 @@ private model_theorem composition_force_dense ⟪applicationEnvironment⟫
       (Source.SetLanguage.edge 0 5 7) ∧
     Force R H env (Fin.lastCases y (Fin.lastCases z (Fin.lastCases x (five f g X Y Z)))) P r
       (Source.SetLanguage.edge 1 7 6)) ↔ _
-  constructor
-  · intro hd q hq hqp
-    obtain ⟨r,hr,hrq,y,hy,hx,hyY,hz,hf,hg⟩ := hd q hq hqp
-    exact ⟨r,hr,hrq,y,hy,hx,hyY,hz,
-      (ForcingRelationClass.edge_formula hM hpre hr _ (0 : Fin 8) 5 7).mp hf,
-      (ForcingRelationClass.edge_formula hM hpre hr _ (1 : Fin 8) 7 6).mp hg⟩
-  · intro hd q hq hqp
-    obtain ⟨r,hr,hrq,y,hy,hx,hyY,hz,hf,hg⟩ := hd q hq hqp
-    exact ⟨r,hr,hrq,y,hy,hx,hyY,hz,
-      (ForcingRelationClass.edge_formula hM hpre hr _ (0 : Fin 8) 5 7).mpr hf,
-      (ForcingRelationClass.edge_formula hM hpre hr _ (1 : Fin 8) 7 6).mpr hg⟩
+  apply ForcingAtomicBasic.DenseBelow.congr
+  intro r hr
+  apply exists_congr
+  intro y
+  exact and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ =>
+    and_congr (ForcingRelationClass.edge_formula hM hpre hr _ (0 : Fin 8) 5 7)
+      (ForcingRelationClass.edge_formula hM hpre hr _ (1 : Fin 8) 7 6)
 
 /-- Exact regular dense composition of the two bounded applications. -/
 model_theorem composition_semantics (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul f g X Y Z : Fin k)
@@ -293,18 +285,16 @@ theorem composition_one {p : M.Carrier .set}
   have hd := (composition_semantics hM env rho G F mul f g X Y Z hpre q x y).mp hxy
   have he := (composition_semantics hM env rho G F mul f g X Y Z hpre q x z).mp hxz
   apply ForcingAtomicBasic.eq_of_dense hM hpre hq
-  intro r hr hrq
-  obtain ⟨s,hs,hsr,a,ha,hxX,haY,hyZ,hxa,hay⟩ := hd r hr hrq
-  have hsq := hpre.2 s r q hs hr hq hsr hrq
-  obtain ⟨t,ht,hts,b,hb,hxX',hbY,hzZ,hxb,hbz⟩ := he s hs hsq
-  have htp := hpre.2 t q p ht hq hpW (hpre.2 t s q ht hs hq hts hsq) hqp
+  apply ForcingAtomicBasic.DenseBelow.compare hpre hq hd he
+  rintro s hs ⟨a,ha,hxX,haY,hyZ,hxa,hay⟩ t ht hts htq ⟨b,hb,hxX',hbY,hzZ,hxb,hbz⟩
+  have htp := hpre.2 t q p ht hq hpW htq hqp
   have hab := ForcingKernelImage.mapsTo_unique_reuse hM hpre hpW ht htp hf hx ha hb
     (ForcingAtomicBasic.mem_mono hM hpre ht hts hxX)
     (ForcingFormula.mono hM hpre _ _ hs ht hts hxa) hxb
   have hby := app_congr hM hpre ht (ForcingAtomicBasic.eq_refl hM hpre (env g) t ht)
     hab (ForcingAtomicBasic.eq_refl hM hpre y t ht) (ForcingFormula.mono hM hpre _ _ hs ht hts hay)
-  exact ⟨t,ht,hpre.2 t s r ht hs hr hts hsr,
-    ForcingKernelImage.mapsTo_unique_reuse hM hpre hpW ht htp hg hb hy hz hbY hby hbz⟩
+  exact
+    ForcingKernelImage.mapsTo_unique_reuse hM hpre hpW ht htp hg hb hy hz hbY hby hbz
 
 /-- Exact dense totality from the two complete mapsTo formulas. -/
 theorem composition_total {p : M.Carrier .set}
@@ -366,18 +356,16 @@ theorem composition_injective {p : M.Carrier .set}
   have hd := (composition_semantics hM env rho G F mul f g X Y Z hpre q x z).mp hxz
   have he := (composition_semantics hM env rho G F mul f g X Y Z hpre q y z).mp hyz
   apply ForcingAtomicBasic.eq_of_dense hM hpre hq
-  intro r hr hrq
-  obtain ⟨s,hs,hsr,a,ha,hxX,haY,hzZ,hxa,haz⟩ := hd r hr hrq
-  have hsq := hpre.2 s r q hs hr hq hsr hrq
-  obtain ⟨t,ht,hts,b,hb,hyX,hbY,hzZ',hyb,hbz⟩ := he s hs hsq
-  have htp := hpre.2 t q p ht hq hpW (hpre.2 t s q ht hs hq hts hsq) hqp
+  apply ForcingAtomicBasic.DenseBelow.compare hpre hq hd he
+  rintro s hs ⟨a,ha,hxX,haY,hzZ,hxa,haz⟩ t ht hts htq ⟨b,hb,hyX,hbY,hzZ',hyb,hbz⟩
+  have htp := hpre.2 t q p ht hq hpW htq hqp
   have hab := injection_one hM hpre hpW hg ha hb hz ht htp
     (ForcingAtomicBasic.mem_mono hM hpre ht hts haY) hbY
     (ForcingFormula.mono hM hpre _ _ hs ht hts haz) hbz
   have hxb := app_congr hM hpre ht (ForcingAtomicBasic.eq_refl hM hpre (env f) t ht)
     (ForcingAtomicBasic.eq_refl hM hpre x t ht) hab (ForcingFormula.mono hM hpre _ _ hs ht hts hxa)
-  exact ⟨t,ht,hpre.2 t s r ht hs hr hts hsr,injection_one hM hpre hpW hf hx hy hb ht htp
-    (ForcingAtomicBasic.mem_mono hM hpre ht hts hxX) hyX hxb hyb⟩
+  exact injection_one hM hpre hpW hf hx hy hb ht htp
+    (ForcingAtomicBasic.mem_mono hM hpre ht hts hxX) hyX hxb hyb
 
 /-- Inverse totality is supplied by the original surjection, not an oracle. -/
 theorem inverse_total {p : M.Carrier .set}
@@ -520,13 +508,10 @@ end Graphs
 
 /-- Produce the actual stabilizer and graph; merely supplying a support is
 not the delivery endpoint. Reuse the existing tuple and graph constructors. -/
-private theorem actual (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
+private family_theorem actual (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K two w G F mul top : Fin k)
     (names : Fin l → Fin k) (phi : Formula (l+2)) (d e : Fin l)
-    (hp : Presentation (env (rho 0)) (env I) (env K) (env two) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪supportedArrowAction [B => two]⟫
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hNames : ∀ j, HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env (names j))) :
     ∃ S J,
@@ -561,19 +546,12 @@ private theorem actual (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
   · simpa only [ra,he] using hJHS
   · simpa only [ra,he,hSVal] using hFixed
 
-private def forceAt {n m : Nat} (rho : Fin 7 → Fin n) (G F mul : Fin n)
-    (base : Fin n → Fin m) (v : Fin 3 → Fin m) (p : Fin m) (phi : Formula 3) : Project.Formula 1 m :=
-  ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) base v (base (rho 6)) p phi)
-
 
 /-- Reuse the existing actual source stabilizer/graph constructor. -/
-theorem actual_reuse (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
+family_theorem actual_reuse (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K two w G F mul top : Fin k)
     (names : Fin l → Fin k) (phi : Formula (l+2)) (d e : Fin l)
-    (hp : Presentation (env (rho 0)) (env I) (env K) (env two) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪supportedArrowAction [B => two]⟫
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hNames : ∀ j, HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env (names j))) :
     ∃ S J,

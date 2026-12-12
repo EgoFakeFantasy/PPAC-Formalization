@@ -24,12 +24,7 @@ theorem application_metadata {m} {Γ : Context m}  (w mode depth parameter n q s
     Derives Γ (OriginalFormulaLocalData.application w M D P n q symbol args newArgs) :=
   .conjI (.conjL hv) (OriginalRowMetadataSubstitution.run_fields 2 w mode depth parameter args newArgs M D P hm hd hp (.conjR hv))
 
-theorem unary_case_depth {m} {Γ : Context m} (tag : Nat) (w mode depth parameter n q D : Fin m)
-    (he : Derives Γ (.equal depth D)) (hu : Derives Γ (OriginalFormulaCaseSyntax.unaryCase tag w mode depth parameter n q)) :
-    Derives Γ (OriginalFormulaCaseSyntax.unaryCase tag w mode D parameter n q) := by
-  let P := OriginalFormulaCaseSyntax.unaryCase tag w.castSucc mode.castSucc (Fin.last m) parameter.castSucc n.castSucc q.castSucc
-  have h0 : P.instantiate depth = OriginalFormulaCaseSyntax.unaryCase tag w mode depth parameter n q := by simp only [P, Formula.instantiate, OriginalFormulaCaseSyntax.unaryCase_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate D = OriginalFormulaCaseSyntax.unaryCase tag w mode D parameter n q := by simp only [P, Formula.instantiate, OriginalFormulaCaseSyntax.unaryCase_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hu))
+object_subst_rule unary_case_depth (tag : Nat) for OriginalFormulaCaseSyntax.unaryCase (tag)
+    [w mode depth parameter n q] along depth => D using he hu
 
 end PPAC.Migration.Internal.OriginalFormulaDataSubstitution

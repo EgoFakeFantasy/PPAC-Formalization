@@ -5,22 +5,16 @@ namespace PPAC.Migration.OrdinalRecursionDeterminism
 open Source SourceAlgebra SourceLogic GraphSyntax OrdinalSyntax OrdinalRecursionSyntax
 open ReplacementPredicates (paramsUp)
 
-def functional {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h : Fin m) : Formula m := .all (.all
+source_relation functional {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h : Fin m) via r := .all (.all
   ((operator p (paramsUp (paramsUp ρ)) x.castSucc.castSucc h.castSucc.castSucc (Fin.last m).castSucc).imp
     ((operator p (paramsUp (paramsUp ρ)) x.castSucc.castSucc h.castSucc.castSucc (Fin.last (m+1))).imp
       (.equal (Fin.last m).castSucc (Fin.last (m+1))))))
+  naturality_by simp only [functional, Formula.rename, operator_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def deterministic {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) : Formula m := .all (.all
+source_relation deterministic {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) via r := .all (.all
   (((ordinal (Fin.last m).castSucc).conj (functionOn (Fin.last (m+1)) (Fin.last m).castSucc)).imp
     (functional p (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)))))
-
-derive_rename functional {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h : Fin m) (r : Fin m → Fin k) by
-  simp only [functional, Formula.rename, operator_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename deterministic {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
-  simp only [deterministic, Formula.rename, ordinal_rename, functionOn_rename, functional_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+  naturality_by simp only [deterministic, Formula.rename, ordinal_rename, functionOn_rename, functional_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem functional_at {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h u v : Fin m)
     (hf : Derives Γ (functional p ρ x h)) : Derives Γ
@@ -38,8 +32,6 @@ theorem deterministic_at {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n 
 
 theorem operator_subst_history {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h k y : Fin m)
     (he : Derives Γ (.equal h k)) (hp : Derives Γ (operator p ρ x h y)) : Derives Γ (operator p ρ x k y) := by
-  have hi : Derives Γ ((operator p (paramsUp ρ) x.castSucc (Fin.last m) y.castSucc).instantiate h) := by
-    simpa only [Formula.instantiate, operator_rename, paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hp
-  have hr := Derives.eqSubst (operator p (paramsUp ρ) x.castSucc (Fin.last m) y.castSucc) he hi
-  simpa only [Formula.instantiate, operator_rename, paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hr
+  subst_object he in hp at_matrix
+    (operator p (paramsUp ρ) x.castSucc (Fin.last m) y.castSucc) via [operator_rename, paramsUp]
 end PPAC.Migration.OrdinalRecursionDeterminism

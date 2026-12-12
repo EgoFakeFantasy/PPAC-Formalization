@@ -22,9 +22,8 @@ theorem selected_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head 
     (hw : Derives Γ (omega w)) (hy : Derives Γ (selected head w x y)) (hz : Derives Γ (selected head w x z)) : Derives Γ (.equal y z) := by
   obtain_object [change] A := body head w.castSucc x.castSucc y.castSucc (Fin.last m) from hy in Ξ : Γ
   have hz1 : Derives Ξ (selected head w.castSucc x.castSucc z.castSucc) := by simpa only [Formula.raise, selected_rename] using under hz A
-  obtain_object [change] B := body head w.castSucc.castSucc x.castSucc.castSucc z.castSucc.castSucc (Fin.last (m+1))
+  with_zf (ZFContext.under hZ A) as hZ2 : obtain_object [change] B := body head w.castSucc.castSucc x.castSucc.castSucc z.castSucc.castSucc (Fin.last (m+1))
     from hz1 in Δ : Ξ
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ A) B
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw A) B
   have hA : Derives Ξ A := .hyp (Or.inl rfl)
   carry_facts Δ via (under · B) with [hA ⇒ hA2 normalize [A, Formula.raise, body_rename]]
@@ -34,11 +33,7 @@ theorem exists_step {m} {Γ : Context m} (head : Bool) (w x : Fin m) (hw : Deriv
   apply SourcePropositional.by_cases (hasCons head w x) (hasStep head w x)
   · let C := hasCons head w x
     let Γc := Context.add C Γ
-    let Y := selected head w.castSucc x.castSucc (Fin.last m)
-    let Δ := Context.add Y (Context.image Formula.raise Γc)
-    have hy : Derives Γc (.ex Y) := .hyp (Or.inl rfl)
-    apply Derives.exE (p := Y) hy
-    have hY : Derives Δ Y := .hyp (Or.inl rfl)
+    obtain_object hY : Y := selected head w.castSucc x.castSucc (Fin.last m) from (show Derives Γc (.ex Y) from .hyp (Or.inl rfl)) in Δ : Γc
     have hout := intro_value head w.castSucc x.castSucc (Fin.last m) (Derives.disjL (q := (hasCons head w.castSucc x.castSucc).neg.conj (empty (Fin.last m))) hY)
     simpa only [Formula.raise, hasStep_rename] using hout
   · let C := (hasCons head w x).neg
@@ -76,15 +71,13 @@ theorem selected_cons {m} {Γ : Context m} (head : Bool) (w h t n : Fin m)
   · exact intro_selected false w n t h (.conjI (.conjI ht hh) hc)
   · exact intro_selected true w n h t (.conjI (.conjI hh ht) hc)
 
-theorem on_cons {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w h t n y : Fin m)
-    (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
-    (hc : Derives Γ (consCode w h t n)) (hy : Derives Γ (step head w n y)) : Derives Γ (.equal y (if head then h else t)) :=
+model_theorem on_cons {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w h t n y : Fin m)
+    (hw : Derives Γ (omega w)) ⟪naturalConsComponents⟫ (hy : Derives Γ (step head w n y)) : Derives Γ (.equal y (if head then h else t)) :=
   functional_point hZ head w n y _ hw hy (.disjL (selected_cons head w h t n hh ht hc))
 
 theorem selected_nil_absurd {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w n y : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (nilCode w n)) (hy : Derives Γ (selected head w n y)) : Derives Γ .bot := by
-  obtain_object [change] B := body head w.castSucc n.castSucc y.castSucc (Fin.last m) from hy in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object [change] B := body head w.castSucc n.castSucc y.castSucc (Fin.last m) from hy in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact StructuralConsUnique.disjoint hZ1 _ _ _ _ hw1 hn1 (.conjR hB)
@@ -92,11 +85,7 @@ theorem selected_nil_absurd {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (h
 theorem nil_no_cons {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (nilCode w n)) : Derives Γ (hasCons head w n).neg := by
   assume_object C : hasCons head w n in_context Γc := Γ
-  let Y := selected head w.castSucc n.castSucc (Fin.last m)
-  let Δ := Context.add Y (Context.image Formula.raise Γc)
-  have hy : Derives Γc (.ex Y) := .hyp (Or.inl rfl)
-  apply Derives.exE (p := Y) hy
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.add hZ C) Y
+  with_zf (ZFContext.add hZ C) as hZ1 : obtain_object Y := selected head w.castSucc n.castSucc (Fin.last m) from (show Derives Γc (.ex Y) from .hyp (Or.inl rfl)) in Δ : Γc
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw C) Y
   have hn1 : Derives Δ (nilCode w.castSucc n.castSucc) := by simpa only [Formula.raise, nilCode_rename] using under (add hn C) Y
   exact selected_nil_absurd hZ1 head _ _ _ hw1 hn1 (.hyp (Or.inl rfl))

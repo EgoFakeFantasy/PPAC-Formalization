@@ -16,8 +16,7 @@ theorem positive_of_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hab : Derives Γ (.mem a b)) :
     Derives Γ (positiveExists w a b) := by
   have hd := NaturalDifference.exists_of_below hZ w a b hw ha hb (.disjR hab)
-  obtain_object [change] D := witness w.castSucc a.castSucc b.castSucc (Fin.last m) from hd in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ D
+  with_zf hZ as hZ1 : obtain_object [change] D := witness w.castSucc a.castSucc b.castSucc (Fin.last m) from hd in Ξ : Γ
   have hD : Derives Ξ D := .hyp (Or.inl rfl)
   have hab1 : Derives Ξ (.mem a.castSucc b.castSucc) := under hab D
   have hn : Derives Ξ (empty (Fin.last m)).neg := by

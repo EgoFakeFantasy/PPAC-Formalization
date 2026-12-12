@@ -1,6 +1,7 @@
 /- Pinned DiagramPlacements.three_copy_placement:329, consumed by
 descent_comparison_placement:511. Follow the SAME fresh shared-copy proof,
 using actual internal images and the already migrated two-placement extension. -/
+import PPAC.Migration.SmallCardinalBounds
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionPlacementPasting
 
@@ -178,10 +179,7 @@ model_theorem three_copy_placement ⟪modelWithDirectedChoice⟫
   obtain ⟨K2,hK2⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) K P
   have hK2Sub : (Project.FirstOrderSemantics.reduct M).MemberSubset K2 I :=
     fun x hx => ((hK2 x).mp hx).elim (hKI x) (hPI x)
-  have hK2Small : Small K2 mu := (ForcingSupportSize.native_small hM K2 mu).mpr
-    (ExistingCardinalBounds.infinite_union_two_l pair hZF hw hMu
-      ((ForcingSupportSize.native_small hM K mu).mp hK)
-      ((ForcingSupportSize.native_small hM P mu).mp hPSmall) hK2)
+  have hK2Small : Small K2 mu := SmallCardinalBounds.union hM hw hMu hK hPSmall hK2
   obtain ⟨V,q,hVUnion,hq,hqb,hqg,hAvoidQ⟩ := ConstructionPlacementPasting.extend_two_placements
     hM hChoice hw hMu hLarge ⟨hAI,hBI,hInter,hb,hg,hFixB,hFixG,hBG⟩ hV hK2Sub hASmall hBSmall hv hK2Small
   have hAvoidQK : Avoids K q v V := fun x y hx hn hxy hy =>
@@ -219,41 +217,34 @@ interpret_project_formula imageAt {m} (p S z) ↔ ImageAt
   closed_with [Project.Formula.orderedPairMem_freeClosed]
   interpreted_with [Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM)]
 
-def imageInside {m : Nat} (p S K : Fin m) : Project.Formula 1 m :=
+model_formula imageInside {m : Nat} (p S K : Fin m) : Project.Formula 1 m :=
   .forallE (.imp (imageAt p.succ S.succ 0) (.mem (.bound 0) (.bound K.succ)))
+  closed_by by
+    simp -implicitDefEqProofs [imageInside,Definitional.Formula.FreeClosed,imageAt_freeClosed]
 
-theorem imageInside_freeClosed {m : Nat} (p S K : Fin m) : (imageInside p S K).FreeClosed := by
-  simp -implicitDefEqProofs [imageInside,Definitional.Formula.FreeClosed,imageAt_freeClosed]
-
-def overlap {m : Nat} (p v K a A : Fin m) : Project.Formula 1 m :=
+model_formula overlap {m : Nat} (p v K a A : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.conj (imageAt p.succ v.succ 0) (.mem (.bound 0) (.bound K.succ)))
     (imageAt a.succ A.succ 0))
+  closed_by by
+    simp -implicitDefEqProofs [overlap,Definitional.Formula.FreeClosed,imageAt_freeClosed]
 
-theorem overlap_freeClosed {m : Nat} (p v K a A : Fin m) : (overlap p v K a A).FreeClosed := by
-  simp -implicitDefEqProofs [overlap,Definitional.Formula.FreeClosed,imageAt_freeClosed]
-
-def exactImages {m : Nat} (p q v B : Fin m) : Project.Formula 1 m :=
+model_formula exactImages {m : Nat} (p q v B : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.conj (imageAt p.succ v.succ 0) (imageAt q.succ v.succ 0)) (imageAt p.succ B.succ 0))
+  closed_by by
+    simp -implicitDefEqProofs [exactImages,Definitional.Formula.FreeClosed,imageAt_freeClosed]
 
-theorem exactImages_freeClosed {m : Nat} (p q v B : Fin m) : (exactImages p q v B).FreeClosed := by
-  simp -implicitDefEqProofs [exactImages,Definitional.Formula.FreeClosed,imageAt_freeClosed]
-
-def inputs {m : Nat} (I A B root v K a b : Fin m) : Project.Formula 1 m :=
+model_formula inputs {m : Nat} (I A B root v K a b : Fin m) : Project.Formula 1 m :=
   project_from Inputs {m} (I A B root v K a b) atom_rules [
     MemberSubset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
-theorem inputs_freeClosed {m : Nat} (I A B root v K a b : Fin m) :
-    (inputs I A B root v K a b).FreeClosed := by
-  simp -implicitDefEqProofs [inputs,Definitional.Formula.FreeClosed,Project.Formula.subset,
-    ConstructionPlacementPasting.intersection_freeClosed,ProjectSyntax.freeClosed,
-    ConstructionPlacementPasting.imageIntersection_freeClosed,imageInside_freeClosed]
-
-def result {m : Nat} (I A B v K a b p q : Fin m) : Project.Formula 1 m :=
+  closed_by by
+    simp -implicitDefEqProofs [inputs,Definitional.Formula.FreeClosed,Project.Formula.subset,
+      ConstructionPlacementPasting.intersection_freeClosed,ProjectSyntax.freeClosed,
+      ConstructionPlacementPasting.imageIntersection_freeClosed,imageInside_freeClosed]
+model_formula result {m : Nat} (I A B v K a b p q : Fin m) : Project.Formula 1 m :=
   project_from Result {m} (I A B v K a b p q) atom_rules []
-theorem result_freeClosed {m : Nat} (I A B v K a b p q : Fin m) :
-    (result I A B v K a b p q).FreeClosed := by
-  simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionPlacementPasting.agreesOn_freeClosed,overlap_freeClosed,exactImages_freeClosed]
-
+  closed_by by
+    simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      ConstructionPlacementPasting.agreesOn_freeClosed,overlap_freeClosed,exactImages_freeClosed]
 def constructionSentence : Project.Sentence where
   formula := Project.Formula.forallClosure 10
     (.imp (Project.Formula.isOmega (.bound (0 : Fin 10))) (.imp (Project.Formula.isInfiniteCardinal

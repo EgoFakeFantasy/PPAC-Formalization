@@ -1,7 +1,6 @@
 /- Pinned CodeLinks.tailGroup/root_le_tailGroup/tailGroup_supported and
 ConcreteSystem.Chain.tailFixer/fixes_mem_stabilizer. The full internal set of
 coordinate permutations is separated; root and component conditions are proved. -/
-import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingTailCovariance
 import PPAC.Migration.ForcingCohenRankConsumers
 
@@ -38,8 +37,7 @@ theorem exists_tailGroup (hM : FirstOrder.Theory.Models M nativeZF) (w D G chain
     bound := Fin.cases w (Fin.cases D (fun _ => chain)), free := fun _ => D }
   have he pi : schema.denote env pi ↔ TailFixes w D pi chain :=
     ForcingTailCovariance.tailFixes_semantics hM (env.push pi) 1 2 0 3
-  obtain ⟨group,hgroup⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env G
-  exact ⟨group,fun pi => (hgroup pi).trans (and_congr Iff.rfl (he pi))⟩
+  exact ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) schema env G he
 
 theorem range_subset {D I r A : M.Carrier .set} (hr : Injection D I r) (hA : Range D r A) :
     (Project.FirstOrderSemantics.reduct M).MemberSubset A I := by

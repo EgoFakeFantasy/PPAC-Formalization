@@ -121,44 +121,18 @@ model_theorem height_unique (hM : FirstOrder.Theory.Models M nativeZF)
     (hW : WordCarrier w D S mul A b W) (hH : MapsTo D R H) (hO : MapsTo S R O) (hV : MapsTo S R V)
     (hL : MapsTo W R L) (hK : MapsTo W R K)
     (hl : Laws hM w D S zero W Q H O V L) (hk : Laws hM w D S zero W Q H O V K) : L = K := by
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
-    bound := Fin.cases W (Fin.cases L (fun _ => K))
-    free := fun _ => w }
-  let p : Project.UnarySchema 3 := {
-    body := ConstructionProbeHomExt.agreement 1 2 3 0
-    freeClosed := ConstructionProbeHomExt.agreement_freeClosed _ _ _ _ }
-  have he (q : M.Carrier .set) : p.denote env q ↔
-      ((Project.FirstOrderSemantics.reduct M).mem q W → ConstructionProbeHomExt.AgreeAt q L K) :=
-    ConstructionProbeHomExt.agreement_semantics hM (env.push q) 1 2 3 0
   have hWords := ConstructionProbeWord.word_laws hM hw hz hzw hW
-  have hAll := ConstructionProbeEvaluationLaws.raw_induction hM env p hw hz hzw (by
-    intro x q hOld
-    apply (he q).mpr
-    intro _ y z hy hzv
-    exact ForcingConditionGraphs.function_unique hH.1 ((hl.1 x q y hOld).mp hy) ((hk.1 x q z hOld).mp hzv)) (by
-    intro s t q hCons ih
-    apply (he q).mpr
-    intro hq y z hy hzv
+  apply ConstructionProbeHomExt.eq_of_agreement hM hL hK
+  refine ConstructionProbeHomExt.agreement_induction hM hw hz hzw (fun _ => ConstructionProbeWord.word_raw hW) ?_ ?_
+  · intro x q hOld _ y z hy hzv
+    exact ForcingConditionGraphs.function_unique hH.1 ((hl.1 x q y hOld).mp hy) ((hk.1 x q z hOld).mp hzv)
+  · intro s t q hCons ih hq y z hy hzv
     have ht := ((hWords.2.1 s t q hCons).mp hq).1
     obtain ⟨v,hv,ha⟩ := (hl.2 s t q y hCons hq).mp hy
     obtain ⟨v',hv',ha'⟩ := (hk.2 s t q z hCons hq).mp hzv
-    have hvv := (he t).mp ih ht v v' hv hv'
+    have hvv := ih ht v v' hv hv'
     subst v'
-    exact ConstructionProbeHeightOperation.affine_unique hM hO hV ha ha')
-  have hAgree := fun q hq => (he q).mp (hAll q (ConstructionProbeWord.word_raw hW hq)) hq
-  apply SetTheory.Structure.IsSetRelation.eq_of_pairMember_iff (ModelTransfer.extensionality hM)
-    ((ForcingSupportSize.native_mapsTo hM W R L).mp hL).1.1
-    ((ForcingSupportSize.native_mapsTo hM W R K).mp hK).1.1
-  intro q y
-  constructor
-  · intro hy
-    have hq := ForcingConditionGraphs.function_input hL.1 hy
-    obtain ⟨z,hzv,_⟩ := hK.1.2 q hq
-    exact (hAgree q hq y z hy hzv).symm ▸ hzv
-  · intro hy
-    have hq := ForcingConditionGraphs.function_input hK.1 hy
-    obtain ⟨z,hzv,_⟩ := hL.1.2 q hq
-    exact (hAgree q hq z y hzv hy) ▸ hzv
+    exact ConstructionProbeHeightOperation.affine_unique hM hO hV ha ha'
 
 model_theorem existsUnique_height (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R H O V : M.Carrier .set}

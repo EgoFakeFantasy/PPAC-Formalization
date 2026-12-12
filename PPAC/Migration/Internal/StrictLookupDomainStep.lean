@@ -17,14 +17,12 @@ theorem cons_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s 
   have hChild := at_field w r t j y hp hl hj
   have hRun := StrictLookupRules.successor_iff hZ w h t n j i y hw hh ht hj hi hc
   have hField := StructuralListFieldCons.successor_iff hZ w h t n j i y hw hh ht hj hi hc
-  apply Derives.conjI
-  · apply Derives.impI
-    have hR : Derives (Context.add (returned w n i y) Γ) (returned w n i y) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · have hR : Derives (Context.add (returned w n i y) Γ) (returned w n i y) := .hyp (Or.inl rfl)
     have hData := Derives.impE (add (.conjL hChild) _) (.impE (add (.conjL hRun) _) hR)
     exact .conjI (SyntaxIndexLiftOrder.successor_member (ZFContext.add hZ _) w j r i s (add hw _) (add hj _) (add hr _) (.conjL hData) (add hi _) (add hs _))
       (returned_field w n i y hR)
-  · apply Derives.impI
-    have hP : Derives (Context.add ((Formula.mem i s).conj (StructuralListFieldSyntax.field w n i y)) Γ)
+  · have hP : Derives (Context.add ((Formula.mem i s).conj (StructuralListFieldSyntax.field w n i y)) Γ)
       ((Formula.mem i s).conj (StructuralListFieldSyntax.field w n i y)) := .hyp (Or.inl rfl)
     have hBound := SyntaxIndexLiftOrder.predecessor_member (ZFContext.add hZ _) w r s i j (add hw _) (add hr _) (add hs _) (.conjL hP) (add hi _)
     exact .impE (add (.conjR hRun) _) (.impE (add (.conjR hChild) _) (.conjI hBound (.impE (add (.conjL hField) _) (.conjR hP))))
@@ -51,10 +49,8 @@ theorem cons_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s h t 
     have hd := OmegaStructureAlgebra.decomposition_at w i
       (OmegaStructureInduction.decomposition w (ZFContext.separation (ZFContext.add hZ Z) OmegaStructureSyntax.splitMatrix) (add hw Z)) (add hi Z)
     have hx := OmegaStructureAlgebra.nonzero_predecessor w i hd (Derives.hyp (Γ := Context.add Z Γ) (Or.inl rfl))
-    let J := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m))
-    let Δ := Context.add J (Context.image Formula.raise (Context.add Z Γ))
-    apply Derives.exE (p := J) hx
-    have hZ1 := ZFContext.under (ZFContext.add hZ Z) J
+    with_zf (ZFContext.add hZ Z) as hZ1 : obtain_objects 1, J := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m)) in Δ : (Context.add Z Γ)
+      via (Derives.exE (p := J) hx)
     have lift {p : Formula m} (hh : Derives Γ p) : Derives Δ p.raise := under (add hh Z) J
     move_facts lift with [hw => hw1, hs => hs1 : successor_rename, hc => hc1, hl => hl1, hp => hp1 : property_rename]
     have hJ : Derives Δ J := .hyp (Or.inl rfl)
@@ -66,10 +62,8 @@ theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s n i y : F
     (hp : Derives Γ (property w r)) (hl : Derives Γ (hasLength w n s)) (hi : Derives Γ (.mem i w)) :
     Derives Γ ((returned w n i y).iff ((Formula.mem i s).conj (StructuralListFieldSyntax.field w n i y))) := by
   have hx := StructuralListCodeLength.successor_view hZ w n r s hw hr hs hl
-  let B := StructuralListCodeSyntax.consViewBody w n r
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ hx
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := StructuralListCodeSyntax.consViewBody w n r in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ hx)
   carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename] ,
     hs ⇒ hs2 normalize [Formula.raise, successor_rename] , hp ⇒ hp2 normalize [Formula.raise, property_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)

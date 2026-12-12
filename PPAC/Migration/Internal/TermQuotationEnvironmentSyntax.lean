@@ -26,8 +26,7 @@ theorem existsEnvironment_rename {m k} {bound free : PureSyntaxQuotation.Ctx} (b
 
 theorem intro_exists {m} {Γ : Context m} {bound free : PureSyntaxQuotation.Ctx} (bs fs : List (PureSyntaxQuotation.Tm bound free))
     (w a b c d R S : Fin m) (he : Derives Γ (environment bs fs w a b c d R S)) : Derives Γ (existsEnvironment bs fs w a b c d) := by
-  apply Derives.exI R
-  apply Derives.exI S
+  supply_objects [R, S]
   exact SyntaxRenameQuerySyntax.of_eq (by simp only [body, Formula.instantiate, environment_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) he
 
 end PPAC.Migration.Internal.TermQuotationEnvironmentSyntax

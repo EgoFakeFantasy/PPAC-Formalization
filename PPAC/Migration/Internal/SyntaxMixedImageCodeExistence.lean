@@ -19,11 +19,9 @@ theorem exists_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c d
 
 theorem exists_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c d L : Fin m)
     (hw : Derives Γ (omega w)) (hL : Derives Γ (termList w a c d L)) : Derives Γ (existsGraph w a c d L) := by
-  let G := (fields w.castSucc L.castSucc a.castSucc (Fin.last m)).conj (.all
+  obtain_object G := (fields w.castSucc L.castSucc a.castSucc (Fin.last m)).conj (.all
     ((StructuralListFieldPairSyntax.graph w.castSucc.castSucc L.castSucc.castSucc a.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc)))
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  apply Derives.exE (p := G) (StructuralListFieldGraphFiber.exists_unique hZ w L a hw (.conjL hL))
+      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) from (StructuralListFieldGraphFiber.exists_unique hZ w L a hw (.conjL hL)) in Δ : Γ
   have hl1 : Derives Δ (termList w.castSucc a.castSucc c.castSucc d.castSucc L.castSucc) := of_eq (termList_rename w a c d L Fin.castSucc) (under hL G)
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have he := SyntaxMixedImageCodeFields.from_fields w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc L.castSucc hl1 (.conjL hG)

@@ -1,7 +1,10 @@
 /- Pinned ProbeWords.Path factor/terminal: internal graphs, not host choices.
 The original left-cancellative monoid and bounded increasing path remain inputs. -/
+import PPAC.Migration.ConstructionValueGraphs
+import PPAC.Migration.DefinableBinaryOperation
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionBaseCostBound
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbePath
 ppac_model M in_universe u
@@ -117,14 +120,9 @@ theorem exists_ordered_pairs (hM : FirstOrder.Theory.Models M nativeZF) (w : M.C
   obtain ⟨all,ha⟩ := ZF.exists_cartesianProduct hZF (KuratowskiZF.interpretation hM) w w
   let schema : Project.UnarySchema 1 := { body := orderedPair 1 0, freeClosed := orderedPair_freeClosed _ _ }
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 1 := { bound := fun _ => w, free := fun _ => w }
-  obtain ⟨pairs,hp⟩ := ZF.separation_exists_d hZF schema env all
-  have he : ∀ p, Project.Formula.satisfies (env.push p) schema.body ↔ OrderedPair w p :=
-    fun p => orderedPair_semantics hM (env.push p) 1 0
-  refine ⟨pairs,fun p => ⟨fun h => (he p).mp ((hp p).mp h).2,?_⟩⟩
-  intro h
-  have hcopy := h
-  obtain ⟨i,j,hi,hj,_,hc⟩ := hcopy
-  exact (hp p).mpr ⟨(ha p).mpr ⟨i,hi,j,hj,hc⟩,(he p).mpr h⟩
+  apply ExactSeparation.bounded hZF schema env all (fun p => orderedPair_semantics hM (env.push p) 1 0)
+  rintro p ⟨i,j,hi,hj,_,hc⟩
+  exact (ha p).mpr ⟨i,hi,j,hj,hc⟩
 
 def factorPair {m : Nat} (D mul node p f : Fin m) : Project.Formula 1 m := .existsE (.existsE
   (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0))
@@ -151,56 +149,28 @@ theorem exists_factor_table (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e zero a node pairs : M.Carrier .set} (hm : LeftCancelMonoid D mul e)
     (hp : Path w D mul e zero a node) (hPairs : OrderedPairs w pairs) :
     ∃ F, MapsTo pairs D F ∧ FactorTable w D mul node F := by
-  let schema : Project.BinarySchema 3 := { body := factorPair 2 3 4 1 0, freeClosed := factorPair_freeClosed _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 :=
-    { bound := Fin.cases D (Fin.cases mul (fun _ => node)), free := fun _ => w }
-  have he : ∀ p f, schema.denote env p f ↔ ∃ i j, PureKuratowski.Code M p i j ∧ Factor D mul node i j f :=
-    fun p f => factorPair_semantics hM ((env.push p).push f) 2 3 4 1 0
-  obtain ⟨F,hF,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := pairs) (target := D) (by
-      intro p hpi
-      obtain ⟨i,j,hi,hj,hij,hcode⟩ := (hPairs p).mp hpi
+  bind_model_schema schema env he := factorPair [D, mul, node]
+    free_at w in_model M using hM (p f) => ∃ i j, PureKuratowski.Code M p i j ∧ Factor D mul node i j f
+  obtain ⟨F,hF,edge⟩ := DefinableOperation.bounded_binary_graph hM schema env he
+    (right := fun i j => (Project.FirstOrderSemantics.reduct M).mem j w ∧ NatLe i j)
+    (fun p => (hPairs p).trans ⟨fun ⟨i,j,hi,hj,hij,c⟩ => ⟨i,j,hi,⟨hj,hij⟩,c⟩,
+      fun ⟨i,j,hi,⟨hj,hij⟩,c⟩ => ⟨i,j,hi,hj,hij,c⟩⟩) (fun i j hi ⟨hj,hij⟩ => by
       obtain ⟨f,hf⟩ := hp.2.2.2.1 i j hi hj hij
-      exact ⟨f,(he p f).mpr ⟨i,j,hcode,hf⟩⟩) (by
-      intro p _ f g hf hg
-      obtain ⟨i,j,hcode,hf⟩ := (he p f).mp hf
-      obtain ⟨i',j',hcode',hg⟩ := (he p g).mp hg
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-      exact factor_unique hm hp.1 hf hg) (by
-      intro p f _ hf
-      obtain ⟨_,_,_,ni,nj,_,_,hfD,_⟩ := (he p f).mp hf
-      exact hfD)
-  refine ⟨F,(ForcingSupportSize.native_mapsTo hM pairs D F).mpr hF,fun i j f => ?_⟩
-  constructor
-  · rintro ⟨p,hcode,hpf⟩
-    obtain ⟨hpi,hvf⟩ := (hgraph p f).mp hpf
-    obtain ⟨i',j',hi,hj,hij,hcode'⟩ := (hPairs p).mp hpi
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-    obtain ⟨i'',j'',hcode'',hf⟩ := (he p f).mp hvf
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode''
-    exact ⟨hi,hj,hij,hf⟩
-  · rintro ⟨hi,hj,hij,hf⟩
-    obtain ⟨p,hcode⟩ := KuratowskiZF.exists_code hM i j
-    exact ⟨p,hcode,(hgraph p f).mpr ⟨(hPairs p).mpr ⟨i,j,hi,hj,hij,hcode⟩,(he p f).mpr ⟨i,j,hcode,hf⟩⟩⟩
+      have hfD : (Project.FirstOrderSemantics.reduct M).mem f D := by
+        obtain ⟨_,_,_,_,h,_⟩ := hf
+        exact h
+      exact ⟨f,hfD,hf⟩) (fun _ _ _ _ _ _ hf hg => factor_unique hm hp.1 hf hg)
+  exact ⟨F,hF,fun i j f => (edge i j f).trans ⟨fun ⟨hi,⟨hj,hij⟩,hf⟩ => ⟨hi,hj,hij,hf⟩,
+    fun ⟨hi,hj,hij,hf⟩ => ⟨hi,⟨hj,hij⟩,hf⟩⟩⟩
 
 theorem exists_terminal_table (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e zero a node : M.Carrier .set} (hm : LeftCancelMonoid D mul e)
     (hp : Path w D mul e zero a node) : ∃ T, MapsTo w D T ∧ TerminalTable w D mul node a T := by
-  let schema : Project.BinarySchema 4 := { body := terminal 2 3 4 5 1 0, freeClosed := terminal_freeClosed _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 :=
-    { bound := Fin.cases D (Fin.cases mul (Fin.cases node (fun _ => a))), free := fun _ => w }
-  have he : ∀ i t, schema.denote env i t ↔ Terminal D mul node a i t :=
-    fun i t => terminal_semantics hM ((env.push i).push t) 2 3 4 5 1 0
-  obtain ⟨T,hT,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := w) (target := D) (by
-      intro i hi
-      obtain ⟨t,ht⟩ := hp.2.2.2.2 i hi
-      exact ⟨t,(he i t).mpr ht⟩) (by
-      intro i _ t v ht hv
-      exact terminal_unique hm hp.1 ((he i t).mp ht) ((he i v).mp hv)) (by
-      intro i t _ ht
-      exact ((he i t).mp ht).choose_spec.2.1)
-  exact ⟨T,(ForcingSupportSize.native_mapsTo hM w D T).mpr hT,fun i t => (hgraph i t).trans (and_congr_right fun _ => he i t)⟩
+  bind_model_schema schema env he := terminal [D, mul, node, a]
+    free_at w in_model M using hM (i t) => Terminal D mul node a i t
+  exact ConstructionValueGraphs.of_typed (D := w) (B := D) hM schema env he
+    (fun i hi => (hp.2.2.2.2 i hi).imp fun _ h => ⟨h.choose_spec.2.1,h⟩)
+    (fun _ _ _ _ => terminal_unique hm hp.1)
 
 def TableLaws (w mul e zero a node F T : M.Carrier .set) : Prop :=
   (∀ i, (Project.FirstOrderSemantics.reduct M).mem i w → Product F i i e) ∧

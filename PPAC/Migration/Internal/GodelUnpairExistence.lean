@@ -14,31 +14,21 @@ theorem zero_preimage {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : F
 theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (OmegaInductionSyntax.base GodelUnpairSyntax.matrix (fun _ : Fin 1 => w)) := by
   simp only [OmegaInductionSyntax.base, GodelUnpairSyntax.matrix_pred, paramsUp]
-  assume_object [1] Z in_context Δ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ Z
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Z
-  exact zero_preimage hZ1 _ _ hw1 (.hyp (Or.inl rfl))
+  refine OmegaInduction.zero_case fun carry zero => ?_
+  move_facts carry with [hw => hw1 : omega_rename]
+  exact zero_preimage (ZFContext.under hZ _) _ _ hw1 zero
 
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (OmegaInductionSyntax.step GodelUnpairSyntax.matrix (fun _ : Fin 1 => w) w) := by
   simp only [OmegaInductionSyntax.step, GodelUnpairSyntax.matrix_pred, paramsUp]
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact GodelUnpairStep.successor_preimage (ZFContext.add (ZFContext.add (ZFContext.add hZ2 _) _) _) _ _ _
-    (add (add (add hw2 _) _) _) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
+  apply ZFContext.successor_clause hZ
+  intro Δ frame carry member previous next
+  move_facts carry with [hw => hw2 : omega_rename]
+  exact GodelUnpairStep.successor_preimage frame _ _ _
+    hw2 previous next
 
 theorem preimage_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w p : Fin m)
     (hw : Derives Γ (omega w)) (hp : Derives Γ (.mem p w)) : Derives Γ (preimage w p) := by
-  have hall := induction hZ GodelUnpairSyntax.matrix (fun _ : Fin 1 => w) w hw (base hZ w hw) (step hZ w hw)
-  have hi : Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (preimage w.castSucc (Fin.last m)))) := by
-    simpa only [OmegaInductionSyntax.holds, GodelUnpairSyntax.matrix_pred, paramsUp] using hall
-  have hi' : Derives Γ ((Formula.mem p w).imp (preimage w p)) := by
-    simpa only [Formula.instantiate, Formula.rename, preimage_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.allE p hi
-  exact .impE hi' hp
+  simpa only [GodelUnpairSyntax.matrix_pred] using
+    ZFArithmetic.induction_at hZ hw (base hZ w hw) (step hZ w hw) hp
 end PPAC.Migration.Internal.GodelUnpairExistence

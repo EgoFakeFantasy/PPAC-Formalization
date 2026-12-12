@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.BoundedInductionRules
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingFormulaAtoms
 import PPAC.Migration.ForcingFormulaLifts
@@ -73,9 +74,8 @@ private theorem quantified {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (un
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (he : Derives Γ (earlier w n))
     (hx : Derives Γ (.mem x n)) (hi : Derives Γ (input w a b R S))
     (hc : Derives Γ (SyntaxLogicalSyntax.singleCode (SyntaxLogicalSyntax.quantifierTag universal) w x n)) : Derives Γ (atSource w a b R S n) := by
-  obtain_objects 12, B := ForcingFormulaLifts.frameBody w a b R S
+  with_zf hZ as hZ12 : obtain_objects 12, B := ForcingFormulaLifts.frameBody w a b R S
     from (ForcingFormulaLifts.exists_frame hZ w a b R S hw hi) in Δ : Γ
-  have hZ12 := HornBinderRules.zf_body 12 hZ B
   move_facts (HornBinderRules.under_body 12 · B) with [hw => hw12, he => he12 : earlier_rename]
   have hn12 : Derives Δ (.mem (old 12 n) (old 12 w)) := HornBinderRules.under_body 12 hn B
   have hx12 : Derives Δ (.mem (old 12 x) (old 12 n)) := HornBinderRules.under_body 12 hx B
@@ -132,25 +132,12 @@ private theorem from_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w :
     (hc : Derives Γ (FormulaCodeSyntax.formulaCode w n (a 0) (b 0))) : Derives Γ (atSource w a b R S n) := by
   have hr := Derives.impE (.conjL (FormulaCodeRecursive.recursive_iff hZ w n (a 0) (b 0) hw)) hc
   have hn := Derives.conjL hr
-  have hp : Derives Γ ((FormulaCodeRecursiveSyntax.allCases w n (a 0) (b 0)).imp (atSource w a b R S n)) := by
-    apply FormulaCodeCaseLogic.all_imp w n (a 0) (b 0) (atSource w a b R S n)
-    · apply Derives.impI
-      exact ForcingFormulaAtoms.from_atomic (ZFContext.add hZ _) w a b R S n (add hw _) (.conjL (add hi _)) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact single_case (ZFContext.add hZ _) 4 false (Or.inl ⟨rfl, rfl⟩) w a b R S n (add hw _) (add hn _) (add he _) (add hi _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case (ZFContext.add hZ _) 0 w a b R S n (add hw _) (add hn _) (add he _) (add hi _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case (ZFContext.add hZ _) 1 w a b R S n (add hw _) (add hn _) (add he _) (add hi _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case (ZFContext.add hZ _) 2 w a b R S n (add hw _) (add hn _) (add he _) (add hi _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case (ZFContext.add hZ _) 3 w a b R S n (add hw _) (add hn _) (add he _) (add hi _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact single_case (ZFContext.add hZ _) 9 true (Or.inr (Or.inl ⟨rfl, rfl⟩)) w a b R S n (add hw _) (add hn _) (add he _) (add hi _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact single_case (ZFContext.add hZ _) 10 true (Or.inr (Or.inr ⟨rfl, rfl⟩)) w a b R S n (add hw _) (add hn _) (add he _) (add hi _) (.hyp (Or.inl rfl))
-  exact .impE hp (.conjR hr)
+  apply FormulaCodeCaseLogic.eliminate w n (a 0) (b 0) (atSource w a b R S n) (.conjR hr)
+  · exact ForcingFormulaAtoms.from_atomic (ZFContext.add hZ _) w a b R S n (add hw _) (.conjL (add hi _)) (.hyp (Or.inl rfl))
+  · intro tag advance valid
+    exact single_case (ZFContext.add hZ _) tag advance valid w a b R S n (add hw _) (add hn _) (add he _) (add hi _) (.hyp (Or.inl rfl))
+  · intro kind
+    exact binary_case (ZFContext.add hZ _) kind w a b R S n (add hw _) (add hn _) (add he _) (add hi _) (.hyp (Or.inl rfl))
 
 private def path {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (n u t y o : Fin m) : Formula m :=
   (step w a b R S 0 n u).conj ((step w a b R S 1 u t).conj ((step w a b R S 2 t y).conj (step w a b R S 3 n o)))
@@ -179,42 +166,18 @@ theorem property_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
 
 open ReplacementPredicates (paramsUp)
 
-def matrix : Formula 2 := property (0 : Fin 1).castSucc (Fin.last 1)
-
-source_relation curried {m k} (w n : Fin m) via ρ := ⟪∀ u, u ∈ w → u ∈ n → property(w, u)⟫
-
-theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) x := by
-  simp only [matrix, MinimalPredicates.pred, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem earlier_of_curried {m} {Γ : Context m} (w n : Fin m) (hc : Derives Γ (curried w n)) : Derives Γ (earlier w n) := by
-  assume_object [1] C in_context Δ with_fact hC
-  have hc1 : Derives Δ (curried w.castSucc n.castSucc) := of_eq (curried_rename w n Fin.castSucc) (under hc C)
-  have hh : Derives Δ ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp (property w.castSucc (Fin.last m)))) :=
-    of_eq (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.allE (Fin.last m) hc1)
-  exact .impE (.impE hh (.conjL hC)) (.conjR hC)
+use_formula_proofs BoundedCourse.matrix []
 
 theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (BoundedInduction.progressive matrix (fun _ : Fin 1 => w) w) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, matrix_pred, paramsUp]
-  assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
-  assume_object I in_context Δ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (add (add (Derives.rename Fin.castSucc hw) M) I)
-  have he := earlier_of_curried w.castSucc (Fin.last m) (Derives.hyp (Or.inl rfl) : Derives Δ I)
+  apply BoundedInductionRules.step hZ
+  intro Δ hZ1 carry member prior
+  move_facts carry with [hw => hw1 : omega_rename]
+  have he := earlier_of_curried w.castSucc (Fin.last m) prior
   exact property_from_earlier hZ1 w.castSucc (Fin.last m) hw1 he
 
-theorem all_properties {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
-    Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (property w.castSucc (Fin.last m)))) := by
-  have hh := BoundedInduction.induction_on_set matrix (fun _ : Fin 1 => w) w
-    (ZFContext.separation hZ matrix.neg) (ZFContext.arithmetic hZ).base.foundation (progressive hZ w hw)
-  exact of_eq (by simp only [BoundedInduction.holds, matrix_pred, paramsUp]) hh
-
-theorem at_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) : Derives Γ (property w n) := by
-  have hp : Derives Γ ((Formula.mem n w).imp (property w n)) := of_eq
-    (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (Derives.allE n (all_properties hZ w hw))
-  exact .impE hp hn
+use_formula_proofs BoundedCourse.close []
 
 /-- All internal natural formula codes, including internally nonstandard
 codes, satisfy the four-path formula diagram. No child IH or chosen lift remains. -/

@@ -1,6 +1,5 @@
 import PPAC.Migration.Internal.InstantiateOperationFrameBinder
 import PPAC.Migration.Internal.InstantiateUniformInductionSyntax
-import PPAC.Migration.Internal.OriginalHistoryFromInduction
 
 /-! 十参数统一IH在真实当前／binder提升frame上的内部实例，不要求绑定界相等或free表不变。 -/
 namespace PPAC.Migration.Internal.InstantiateUniformInductionRules

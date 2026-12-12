@@ -110,6 +110,36 @@ model_theorem exists_relation (hM : FirstOrder.Theory.Models M nativeZF) ⟪diag
     exact ⟨bi,hbi,x,hx,(hR x).mpr ⟨(hX x).mpr ⟨f,hf,bi,(hY bi).mpr ⟨beta,hb,i,hi,hbi⟩,hx⟩,
       (hs x).mpr ⟨f,beta,i,bi,hx,hbi,hWitness⟩⟩⟩
 
+model_hypotheses ForcingProbeRows.probeCounting :=
+  (hrI : Injection (env (rho 0)) (env I) (env r))
+  (hpI : Injection (env (rho 0)) (env I) (env p))
+  (hAp : ForcingSupportedNames.Range (env (rho 0)) (env p) (env Ap))
+  (hHp : ForcingLabelPermutations.Fixing (env G) (env Ap) (env Hp))
+  (hXP : ForcingLocalNames.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env Hp) (env XP))
+  (ha : (Project.FirstOrderSemantics.reduct M).mem (env a) (env (rho 0)))
+  (he : (Project.FirstOrderSemantics.reduct M).mem (env e) (env (rho 0)))
+  (hb : (Project.FirstOrderSemantics.reduct M).mem (env b) (env (rho 0)))
+  (hae : ForcingDiagramOrder.Product (env mul) (env a) (env e) (env t))
+  (hSuba : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env r) (env a) (env q))
+  (hSubp : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env r) (env t) (env p))
+  (hEnum : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo (KuratowskiZF.interpretation hM) (env enum) (env ordinal) (env XP))
+  (hList : ForcingCollectedName.Collected ForcingPowerName.trueTest Fin.elim0 (env ordinal) (env enum) (env (rho 6)) (env list))
+  (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
+
+model_hypotheses countedOrdinalFamily :=
+  (hTwo : ∃ o, (Project.FirstOrderSemantics.reduct M).IsOrdinalOne o ∧ (Project.FirstOrderSemantics.reduct M).SuccessorOf (env B) o)
+  (hP : ForcingCohenCoordinates.Cartesian (env A) (env A) (env P))
+  (hA : ¬ ForcingSupportSize.Small (env A) (env w))
+  (hCopies : ForcingOutsideCopies.Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
+    (fun j => env (rho j)) (env G) (env F) (env w) (env bound) (env labels) (env E) (env J) (env delta) (env list) (env P) targets copies)
+  (hTargets : ForcingOutsideCopies.Targets (env (rho 0)) (env I) (env mul) (env r) (env b) (env p) (env P) multipliers targets)
+  (hMultipliers : MapsTo (env P) (env (rho 0)) multipliers)
+  (hProducts : ∀ i m, PureKuratowski.PairMember M i m multipliers → ForcingDiagramOrder.Product (env mul) m (env b) (env t))
+  (hGeometry : ∀ i m, PureKuratowski.PairMember M i m multipliers → ForcingClassProfile.Geometry (env (rho 0)) (env mul) (env a) m (env t) (env U))
+  (hIndependent : ∀ i j m n, PureKuratowski.PairMember M i m multipliers → PureKuratowski.PairMember M j n multipliers →
+    i ≠ j → ConstructionDiagramPlacements.ConeEquality (env (rho 0)) (env mul) m n (env t))
+  (hRangeJ : ForcingSupportedNames.Range (env (rho 0)) (env p) (env J))
+
 model_theorem count_with_family ⟪modelWithDirectedChoice⟫
     ⟪diagramAssignment⟫
     (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq r a U p e b t Ap Hp XP ordinal enum list J delta zero root vertices chain names Ar Hr codes order ranks selection group A P : Fin k)
@@ -117,44 +147,15 @@ model_theorem count_with_family ⟪modelWithDirectedChoice⟫
     (theta ntheta f : M.Carrier .set)
     ⟪smallMergerDiagram⟫
     ⟪supportedLabelPresentation⟫
-    (hrI : Injection (env (rho 0)) (env I) (env r))
-    (hpI : Injection (env (rho 0)) (env I) (env p))
-    (hAp : ForcingSupportedNames.Range (env (rho 0)) (env p) (env Ap))
-    (hHp : ForcingLabelPermutations.Fixing (env G) (env Ap) (env Hp))
-    (hXP : ForcingLocalNames.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env Hp) (env XP))
-    (ha : (Project.FirstOrderSemantics.reduct M).mem (env a) (env (rho 0)))
-    (he : (Project.FirstOrderSemantics.reduct M).mem (env e) (env (rho 0)))
-    (hb : (Project.FirstOrderSemantics.reduct M).mem (env b) (env (rho 0)))
-    (hae : ForcingDiagramOrder.Product (env mul) (env a) (env e) (env t))
-    (hSuba : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env r) (env a) (env q))
-    (hSubp : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env r) (env t) (env p))
-    (hEnum : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo (KuratowskiZF.interpretation hM) (env enum) (env ordinal) (env XP))
-    (hList : ForcingCollectedName.Collected ForcingPowerName.trueTest Fin.elim0 (env ordinal) (env enum) (env (rho 6)) (env list))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hzero : ForcingWithTopCarrier.Empty (env zero))
-    (hNames : ForcingPowerName.Candidates (fun j => env (rho j)) (env G) (env F) (env bound) (env names))
-    (hChain : Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
-    (hRoot : Code (env root) (env r) (env a) (env U))
-    (hAr : ForcingSupportedNames.Range (env (rho 0)) (env r) (env Ar))
-    (hHr : ForcingLabelPermutations.Fixing (env G) (env Ar) (env Hr))
+    ⟪ForcingProbeRows.probeCounting⟫
+    ⟪ForcingStableCodes.relationCounting⟫
     (hf : (Project.FirstOrderSemantics.reduct M).mem f (env (rho 3)))
     (hCarrier : ForcingTailCodes.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) (env codes))
     ⟪rankedCohenSelection⟫
     (hIncl : ForcingPowerName.Subset (env Hr) (env group))
     (hChecked : ForcingCheckName.Checked (env top) theta ntheta)
     (hTheta : EqF (orderFormula (rho 0) mul) env (env (rho 6)) f (env r) (env selection) ntheta)
-    (hTwo : ∃ o, (Project.FirstOrderSemantics.reduct M).IsOrdinalOne o ∧ (Project.FirstOrderSemantics.reduct M).SuccessorOf (env B) o)
-    (hP : ForcingCohenCoordinates.Cartesian (env A) (env A) (env P))
-    (hA : ¬ ForcingSupportSize.Small (env A) (env w))
-    (hCopies : ForcingOutsideCopies.Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
-      (fun j => env (rho j)) (env G) (env F) (env w) (env bound) (env labels) (env E) (env J) (env delta) (env list) (env P) targets copies)
-    (hTargets : ForcingOutsideCopies.Targets (env (rho 0)) (env I) (env mul) (env r) (env b) (env p) (env P) multipliers targets)
-    (hMultipliers : MapsTo (env P) (env (rho 0)) multipliers)
-    (hProducts : ∀ i m, PureKuratowski.PairMember M i m multipliers → ForcingDiagramOrder.Product (env mul) m (env b) (env t))
-    (hGeometry : ∀ i m, PureKuratowski.PairMember M i m multipliers → ForcingClassProfile.Geometry (env (rho 0)) (env mul) (env a) m (env t) (env U))
-    (hIndependent : ∀ i j m n, PureKuratowski.PairMember M i m multipliers → PureKuratowski.PairMember M j n multipliers →
-      i ≠ j → ConstructionDiagramPlacements.ConeEquality (env (rho 0)) (env mul) m n (env t))
-    (hRangeJ : ForcingSupportedNames.Range (env (rho 0)) (env p) (env J))
+    ⟪countedOrdinalFamily⟫
     (hDelta : ForcingPowerName.Subset (env delta) f) :
     ∃ R Power nu W,
       (∀ g beta i, ForcingChainBound.Values (KuratowskiZF.interpretation hM) R g beta i ↔

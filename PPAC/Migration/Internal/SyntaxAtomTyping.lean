@@ -7,10 +7,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem member_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f s x y n : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (memberCode w s x y n)) (hm : Derives Γ (membership w b f n)) : Derives Γ (memberTypes w b f s x y) := by
-  let B := memberBody w b f n
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-  apply eliminate_member w b f n _ hm
-  have hZ3 : ZFContext.Evidence Δ := zf_under_three hZ B
+  with_zf hZ as hZ3 : obtain_objects 3, B := memberBody w b f n in Δ : Γ
+    via (eliminate_member w b f n _ hm)
   have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under_three hw B
   have hc3 : Derives Δ (raised_coords% memberCode 3 (w s x y n)) := by
     simpa only [Formula.raise, memberCode_rename] using under_three hc B
@@ -26,10 +24,8 @@ theorem member_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f s 
 
 theorem equal_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y n : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (equalCode w x y n)) (hm : Derives Γ (equality w b f n)) : Derives Γ (equalTypes w b f x y) := by
-  let B := equalBody w b f n
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_equality w b f n _ hm
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := equalBody w b f n in Δ : Γ
+    via (eliminate_equality w b f n _ hm)
   move_facts (OrderedPairElimination.under_two · B) with [hw => hw2, hc => hc2 : equalCode_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hxEq := SyntaxNodeInjective.constructor_input_eq hZ2 2 3 3 _ _ _ _ 0 hw2 (.conjR hB) hc2

@@ -1,6 +1,6 @@
+import PPAC.Migration.ProofTransport
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingTargetTheory
-import PPAC.Migration.ForcingProofContext
 import PPAC.Migration.ForcingWeakenedImages
 import PPAC.Migration.Internal.SyntaxMixedFormulaEndpoints
 import YesMetaZFC.Model.Henkin.OpenCompleteness
@@ -27,15 +27,12 @@ def carrierAlignmentData {m} (w f j K S i term : Fin m) : Formula m :=
     ((Formula.mem i f).conj ((Formula.mem K f).conj
       (((Formula.equal i j).neg).conj ((Formula.equal K j).neg))))
 
-private theorem carrierAlignmentData_rename {m l} (w f j K S i term : Fin m) (r : Fin m → Fin l) :
-    (carrierAlignmentData w f j K S i term).rename r =
-      carrierAlignmentData (r w) (r f) (r j) (r K) (r S) (r i) (r term) := by
+derive_rename private carrierAlignmentData {m l} (w f j K S i term : Fin m) (r : Fin m → Fin l) by
   simp only [carrierAlignmentData, Formula.rename, Formula.neg, carrierFields_rename]
 
-def carrierAlignment {m} (w f j K S : Fin m) : Formula m :=
+source_relation carrierAlignment {m l} (w f j K S : Fin m) via r :=
   existsMany 2 (carrierAlignmentData (old 2 w) (old 2 f) (old 2 j) (old 2 K) (old 2 S) (slot 2 0) (slot 2 1))
-
-derive_rename carrierAlignment {m l} (w f j K S) with r using [existsMany_rename, carrierAlignmentData_rename, lift_old, lift_slot]
+  naturality_by simp only [carrierAlignment, existsMany_rename, carrierAlignmentData_rename, lift_old, lift_slot]
 
 theorem carrier_alignment_intro {m} {Γ : Context m} (w f j K S i term : Fin m)
     (data : Derives Γ (carrierAlignmentData w f j K S i term)) :
@@ -97,8 +94,7 @@ theorem carrier_alignment_at_weakening {m} {Γ : Context m} (hZ : ZFContext.Evid
       (StructuralListFieldSyntax.field (s (r w)) (s (r (table 9))) (s i) (v 0))) existsTerm (out.rename r) ?_
   intro l₁ Δ₁ s v hZ₂ move atField
   let t := s ∘ r
-  have pass {F : Formula m} (hF : Derives Γ F) : Derives Δ₁ (F.rename t) :=
-    of_eq (rename_comp F r s) (move (carry hF))
+  have pass : ProofTransport.Along Γ Δ₁ t := ProofTransport.compose r s @carry @move
   have opened := of_eq (carrierAlignmentData_rename _ _ _ _ _ _ _ s) (move data)
   have fields := Derives.conjL opened
   have indices := Derives.conjR opened

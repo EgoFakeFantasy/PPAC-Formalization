@@ -55,4 +55,25 @@ macro "obtain_object " b:ident " from " evidence:term " in " ctx:ident " : " par
 macro "obtain_object " h:ident " : " b:ident " from " evidence:term " in " ctx:ident " : " parent:ident : tactic =>
   `(tactic| obtain_object $h : $b := object_matrix% $evidence from $evidence in $ctx : $parent)
 
+/-- Preserve the exact specialized elimination rule, including its original
+    repeatedly raised goal, when opening a record of fixed arity. -/
+syntax "obtain_objects " num ", " ident " := " term " in " ident " : " term:max
+  &"via" term:max (&"recording" ident)? : tactic
+
+macro_rules
+  | `(tactic| obtain_objects $k:num, $b:ident := $matrix:term in $ctx:ident : $parent:term
+        via $rule:term $[recording $h:ident]?) => do
+    let mut raised : Lean.Term := ⟨parent.raw⟩
+    for _ in [:k.getNat] do
+      raised ← `(PPAC.Migration.Source.Context.image PPAC.Migration.Source.Formula.raise $raised)
+    let step ← `(tactic| (
+      let $b := $matrix
+      let $ctx := PPAC.Migration.Source.Context.add $b $raised
+      apply $rule))
+    match h with
+    | none => pure step
+    | some name => `(tactic| (
+        $step:tactic
+        have $name : PPAC.Migration.Source.Derives $ctx $b := .hyp (Or.inl rfl)))
+
 end PPAC.Migration.ObtainObject

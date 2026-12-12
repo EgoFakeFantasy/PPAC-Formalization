@@ -9,20 +9,13 @@ theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool
     (hw : Derives Γ (omega w)) (hm : Derives Γ (indexMap w r a c)) (hi : Derives Γ (.mem i a))
     (hn : Derives Γ (code bound w i n)) : Derives Γ (existsBranch bound w r a n) := by
   have he := value_exists w r a c i hm hi
-  let J := (Formula.mem (Fin.last m) c.castSucc).conj (valueAt r.castSucc i.castSucc (Fin.last m))
-  let Ξ := Context.add J (Context.image Formula.raise Γ)
-  change Derives Γ (.ex J) at he
-  apply Derives.exE he
-  have hZ1 := ZFContext.under hZ J
+  with_zf hZ as hZ1 : obtain_object [change] J := (Formula.mem (Fin.last m) c.castSucc).conj (valueAt r.castSucc i.castSucc (Fin.last m)) from he in Ξ : Γ
   move_facts (under · J) with [hw => hw1, hm => hm1 : indexMap_rename, hn => hn1 : code_rename]
   have hJ : Derives Ξ J := .hyp (Or.inl rfl)
   have hjNat := StructuralListTraceOrder.member_member hZ1 w.castSucc (Fin.last m) c.castSucc hw1 (.conjR (.conjL hm1)) (.conjL hJ)
   have hc := SyntaxVariables.exists_code hZ1 bound w.castSucc (Fin.last m) hw1 hjNat
-  let Q := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (code bound w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-  let Δ := Context.add Q (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex Q) at hc
-  apply Derives.exE hc
+  obtain_object [change] Q := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (code bound w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))) from hc in Δ : Ξ
   carry_facts Δ via (under · Q) with [hn1 ⇒ hn2 normalize [Formula.raise, code_rename]]
   have hi2 : Derives Δ (.mem i.castSucc.castSucc a.castSucc.castSucc) := under (under hi J) Q
   carry_facts Δ via (under · Q) with [(Derives.conjL (.conjR hJ)) ⇒ hEdge normalize [J, Formula.raise, edge_rename]]
@@ -38,9 +31,8 @@ theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool
 theorem for_branch {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w r a c n : Fin m)
     (hw : Derives Γ (omega w)) (hm : Derives Γ (indexMap w r a c))
     (hn : Derives Γ (SyntaxTermSyntax.branch bound w a n)) : Derives Γ (existsBranch bound w r a n) := by
-  let I := SyntaxTermSyntax.branchWitness bound w a n
-  let Δ := Context.add I (Context.image Formula.raise Γ)
-  apply SyntaxTermSyntax.eliminate_branch bound w a n _ hn
+  obtain_objects 1, I := SyntaxTermSyntax.branchWitness bound w a n in Δ : Γ
+    via (SyntaxTermSyntax.eliminate_branch bound w a n _ hn)
   move_facts (under · I) with [hw => hw1, hm => hm1 : indexMap_rename]
   have hI : Derives Δ I := .hyp (Or.inl rfl)
   have ho := at_index (ZFContext.under hZ I) bound w.castSucc r.castSucc a.castSucc c.castSucc n.castSucc (Fin.last m) hw1 hm1 (.conjL hI) (.conjR hI)
@@ -50,11 +42,8 @@ theorem from_exists_branch {m} {Γ : Context m} (bound : Bool) (w r s a b c d n 
     (hm : Derives Γ (maps w r s a b c d))
     (he : Derives Γ (existsBranch bound w (selectMap bound r s) (SyntaxTermSyntax.limit bound a b) n)) :
     Derives Γ (existsRenamed w r s a b c d n) := by
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj
-    (branch bound w.castSucc (selectMap bound r s).castSucc (SyntaxTermSyntax.limit bound a b).castSucc n.castSucc (Fin.last m))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Q) at he
-  apply Derives.exE he
+  obtain_object [change] Q := (Formula.mem (Fin.last m) w.castSucc).conj
+    (branch bound w.castSucc (selectMap bound r s).castSucc (SyntaxTermSyntax.limit bound a b).castSucc n.castSucc (Fin.last m)) from he in Δ : Γ
   carry_facts Δ via (under · Q) with [hm ⇒ hm1 normalize [Formula.raise, maps_rename]]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hb : Derives Δ (branch bound w.castSucc (selectMap bound r.castSucc s.castSucc)

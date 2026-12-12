@@ -1,57 +1,30 @@
 /- Pinned ProductForcing.permute and permuteOrderIso: simultaneous exact
 transport of the Cohen and diagram coordinates. Component carriers/actions
 are supplied by their already constructed internal graphs. -/
+import PPAC.Migration.ProjectFromModel
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingCohenActionLaws
 import PPAC.Migration.ForcingDiagramOrder
 
 namespace PPAC.Migration.ForcingProductAction
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
 open ForcingCohenCoordinates (Cartesian cartesian cartesian_semantics)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Tensor (a b z t : M.Carrier .set) : Prop :=
   ∃ x y u v, PureKuratowski.Code M z x y ∧ PureKuratowski.PairMember M x u a ∧
     PureKuratowski.PairMember M y v b ∧ PureKuratowski.Code M t u v
 
-def tensor {m : Nat} (a b z t : Fin m) : Formula m :=
-  let up : Fin m → Fin (m+4) := fun i => i.castSucc.castSucc.castSucc.castSucc
-  let x := (Fin.last m).castSucc.castSucc.castSucc
-  let y := (Fin.last (m+1)).castSucc.castSucc
-  let u := (Fin.last (m+2)).castSucc
-  let v := Fin.last (m+3)
-  .ex (.ex (.ex (.ex ((PairSyntax.ordered (up z) x y).conj
-    ((Source.SetLanguage.edge (up a) x u).conj
-      ((Source.SetLanguage.edge (up b) y v).conj (PairSyntax.ordered (up t) u v)))))))
-
-theorem tensor_semantics {m : Nat} (env : Fin m → M.Carrier .set) (a b z t : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (tensor a b z t) ↔
-      Tensor (env a) (env b) (env z) (env t) := by
-  simp only [tensor, Tensor, Formula.Realize, KuratowskiZF.source_code, KuratowskiZF.source_edge,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-  rfl
+source_model tensor {m} (a b z t) ↔ Tensor in_model M at_env env
+  using [KuratowskiZF.source_code, KuratowskiZF.source_edge]
 
 def Graph (P a b r : M.Carrier .set) : Prop :=
   ∀ z t, PureKuratowski.PairMember M z t r ↔
     (Definitional.Project.FirstOrderSemantics.reduct M).mem z P ∧ Tensor a b z t
 
-def graph {m : Nat} (P a b r : Fin m) : Formula m :=
-  .all (.all ((Source.SetLanguage.edge r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    ((Formula.mem (Fin.last m).castSucc P.castSucc.castSucc).conj
-      (tensor a.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))
-
-theorem graph_semantics {m : Nat} (env : Fin m → M.Carrier .set) (P a b r : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (graph P a b r) ↔
-      Graph (env P) (env a) (env b) (env r) := by
-  simp only [graph, Graph, Source.Formula.iff, Formula.Realize, KuratowskiZF.source_edge,
-    tensor_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact ⟨fun h z t => ⟨(h z t).1, (h z t).2⟩, fun h z t => ⟨(h z t).mp, (h z t).mpr⟩⟩
+source_model graph {m} (P a b r) ↔ Graph in_model M at_env env
+  using [KuratowskiZF.source_edge, tensor_semantics (M := M)]
 
 theorem tensor_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {X Y a b z t s : M.Carrier .set} (ha : Endomap X a) (hb : Endomap Y b)
@@ -163,9 +136,8 @@ def le {m : Nat} (D mul z t : Fin m) : Formula m :=
     ((PairSyntax.ordered (up t) q s).conj
       ((Source.SetLanguage.subset q p).conj (ForcingDiagramOrder.le (up D) (up mul) r s)))))))
 
-theorem le_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul z t : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (le D mul z t) ↔
-      Le (env D) (env mul) (env z) (env t) := by
+source_readback le_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul z t : Fin m)
+    le as_relation Le in_model M at_env env on [D, mul, z, t] := by
   simp only [le, Le, Formula.Realize, KuratowskiZF.source_code,
     ForcingLabelPermutations.subset_semantics (M := M), ForcingDiagramOrder.le_semantics (M := M),
     Fin.lastCases_last, Fin.lastCases_castSucc]

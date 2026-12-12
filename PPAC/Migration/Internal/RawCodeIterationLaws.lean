@@ -5,6 +5,7 @@ namespace PPAC.Migration.Internal.RawCodeIterationLaws
 open Source SourceAlgebra SourceLogic OmegaSyntax RawCodeProjectionSyntax RawCodeIterationTransport
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
+formula_proofs RawCodeIterationLaws.zero_value {
 theorem zero_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w a z : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) : Derives Γ (iteration head w a z a) := by
   have hzW := OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic hZ).base.extensionality hw hz
@@ -14,5 +15,6 @@ theorem zero_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Boo
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
   have heq := RawCodeProjectionRecursion.iteration_zero head _ _ _ _ hz1 hY
   close_raised [iteration_rename] from value_subst head _ _ _ _ _ heq hY
+}
 
 end PPAC.Migration.Internal.RawCodeIterationLaws

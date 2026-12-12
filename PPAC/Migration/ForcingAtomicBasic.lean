@@ -5,17 +5,11 @@ are the previously constructed ones, never fields of an assumed forcing package.
 import PPAC.Migration.ForcingAtomicRelations
 
 namespace PPAC.Migration.ForcingAtomicBasic
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingAtomicRelations (Forces forces)
 open ForcingMapConditions (MapRel)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def preorder {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (P : Fin m) : Formula m :=
   (Formula.all ((Formula.mem (Fin.last m) P.castSucc).imp
@@ -37,12 +31,65 @@ def PreorderOn {n : Nat} (R : Formula (n+2)) (params : Fin n → M.Carrier .set)
     (Definitional.Project.FirstOrderSemantics.reduct M).mem c P →
     MapRel R params a b → MapRel R params b c → MapRel R params a c)
 
+/-- Reflexivity and transitivity transfer along agreement on the order relation. -/
+theorem PreorderOn.transport {n m : Nat} {R : Formula (n+2)} {S : Formula (m+2)}
+    {v : Fin n → M.Carrier .set} {e : Fin m → M.Carrier .set} {P : M.Carrier .set}
+    (h : PreorderOn R v P) (agree : ∀ a b, MapRel R v a b ↔ MapRel S e a b) :
+    PreorderOn S e P :=
+  ⟨fun p hp => (agree p p).mp (h.1 p hp), fun a b c ha hb hc hab hbc =>
+    (agree a c).mp (h.2 a b c ha hb hc ((agree a b).mpr hab) ((agree b c).mpr hbc))⟩
+
 theorem preorder_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
     (rho : Fin n → Fin m) (P : Fin m) :
     Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (preorder R rho P) ↔
       PreorderOn R (fun i => v (rho i)) (v P) := by
   simp only [preorder,PreorderOn,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
     paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
+
+/-- Every condition below `p` has a stronger condition satisfying the given predicate. -/
+def DenseBelow {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (P p : M.Carrier .set)
+    (test : M.Carrier .set → Prop) : Prop :=
+  ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p →
+    ∃ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R env r q ∧ test r
+
+namespace DenseBelow
+variable {n : Nat} {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P p q : M.Carrier .set}
+variable {A B : M.Carrier .set → Prop}
+local notation "V" => Definitional.Project.FirstOrderSemantics.reduct M
+
+theorem map (h : DenseBelow R env P p A) (f : ∀ r, (V).mem r P → A r → B r) : DenseBelow R env P p B := by
+  intro t ht htp
+  obtain ⟨r,hr,hrt,ha⟩ := h t ht htp
+  exact ⟨r,hr,hrt,f r hr ha⟩
+
+theorem congr (f : ∀ r, (V).mem r P → (A r ↔ B r)) : DenseBelow R env P p A ↔ DenseBelow R env P p B :=
+  ⟨fun h => map h (fun r hr => (f r hr).mp),fun h => map h (fun r hr => (f r hr).mpr)⟩
+
+theorem restrict (pre : PreorderOn R env P) (hp : (V).mem p P) (hq : (V).mem q P) (hqp : MapRel R env q p)
+    (h : DenseBelow R env P p A) : DenseBelow R env P q A :=
+  fun r hr hrq => h r hr (pre.2 r q p hr hq hp hrq hqp)
+
+/-- A second dense refinement can be composed with the first while retaining its final witness. -/
+theorem flatten (pre : PreorderOn R env P) (h : DenseBelow R env P p (fun r => DenseBelow R env P r A)) :
+    DenseBelow R env P p A := by
+  intro q hq hqp
+  obtain ⟨r,hr,hrq,inside⟩ := h q hq hqp
+  obtain ⟨s,hs,hsr,ha⟩ := inside r hr (pre.1 r hr)
+  exact ⟨s,hs,pre.2 s r q hs hr hq hsr hrq,ha⟩
+
+/-- Compare two dense witnesses below the same condition. The comparison is
+made at the second witness and receives its relation to the first. -/
+theorem compare {C : M.Carrier .set → Prop} (pre : PreorderOn R env P) (hp : (V).mem p P)
+    (left : DenseBelow R env P p A) (right : DenseBelow R env P p B)
+    (use : ∀ s, (V).mem s P → A s → ∀ t, (V).mem t P → MapRel R env t s →
+      MapRel R env t p → B t → C t) : DenseBelow R env P p C := by
+  intro q hq hqp
+  obtain ⟨s,hs,hsq,ha⟩ := left q hq hqp
+  have hsp := pre.2 s q p hs hq hp hsq hqp
+  obtain ⟨t,ht,hts,hb⟩ := right s hs hsp
+  exact ⟨t,ht,pre.2 t s q ht hs hq hts hsq,use s hs ha t ht hts (pre.2 t s p ht hs hp hts hsp) hb⟩
+
+end DenseBelow
 
 model_theorem condition ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P x y p : M.Carrier .set}
     {equality : Bool} (h : Forces equality R params P x y p) :
@@ -72,8 +119,7 @@ model_theorem eq_symm ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P
   exact (ForcingAtomicRelations.eq_iff hM R params P y x p).mpr ⟨hp,h2,h1⟩
 
 def Dense {n : Nat} (equality : Bool) (R : Formula (n+2)) (params : Fin n → M.Carrier .set) (P x y p : M.Carrier .set) : Prop :=
-  ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P → MapRel R params q p →
-    ∃ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R params r q ∧ Forces equality R params P x y r
+  DenseBelow R params P p (fun r => Forces equality R params P x y r)
 
 model_theorem mem_of_dense ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P x y p : M.Carrier .set}
     (hpre : PreorderOn R params P) (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
@@ -99,9 +145,7 @@ model_theorem eq_of_dense ⟪modelRelation⟫ {params : Fin n → M.Carrier .set
         (hpre.2 r q s hr hq hs (hpre.2 r t q hr ht hq hrt htq) hqs)⟩
   apply (ForcingAtomicRelations.eq_iff hM R params P x y p).mpr
   refine ⟨hp,step x y h,step y x ?_⟩
-  intro q hq hqp
-  obtain ⟨r,hr,hrq,hrf⟩ := h q hq hqp
-  exact ⟨r,hr,hrq,eq_symm hM hrf⟩
+  exact DenseBelow.map h (fun r hr hrf => eq_symm hM hrf)
 
 model_theorem mem_of_edge_eq ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P x y nu p r : M.Carrier .set}
     (hpre : PreorderOn R params P) (hr : (Definitional.Project.FirstOrderSemantics.reduct M).mem r P)

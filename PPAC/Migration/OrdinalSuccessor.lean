@@ -19,10 +19,7 @@ theorem irreflexive_successor {m} {Γ : Context m} (s a : Fin m)
 
 theorem chain_successor {m} {Γ : Context m} (s a : Fin m)
     (hs : Derives Γ (OmegaSyntax.successor s a)) (ha : Derives Γ (ordinal a)) : Derives Γ (membershipTransitive s) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))
+  open_universals 3 in Δ : Γ
   have hs' : Derives Δ (OmegaSyntax.successor s.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc) := by
     simpa only [Formula.raise, OmegaSyntax.successor_rename] using OrdinalRestriction.raise_three hs
   have ha' : Derives Δ (ordinal a.castSucc.castSucc.castSucc) := by
@@ -53,13 +50,8 @@ theorem chain_successor {m} {Γ : Context m} (s a : Fin m)
 
 theorem comparable_successor {m} {Γ : Context m} (s a : Fin m)
     (hs : Derives Γ (OmegaSyntax.successor s a)) (hc : Derives Γ (comparable a)) : Derives Γ (comparable s) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hs' : Derives Δ (OmegaSyntax.successor s.castSucc.castSucc a.castSucc.castSucc) := by
-    simpa only [Formula.raise, OmegaSyntax.successor_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hs)
-  have hc' : Derives Δ (comparable a.castSucc.castSucc) := by
-    simpa only [Formula.raise, comparable_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hc)
+  open_universals 2 in Δ : Γ
+  raise_facts 2 with [hs => hs' : OmegaSyntax.successor_rename, hc => hc' : comparable_rename]
   apply Derives.impI
   apply Derives.impI
   let Γq := Context.add (.mem (Fin.last (m+1)) s.castSucc.castSucc)

@@ -3,9 +3,11 @@ The actual floor graph is constructed inside arbitrary nativeZF models by
 existing Separation, bounded cut union and definable function construction.
 Consumer: exists_letter_interval / heightIntervals, then extensionHeightCost.
 The old height graph's positivity and monotonicity remain source premises. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRealCuts
 import PPAC.Migration.ConstructionProbeCones
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeLetterFloor
 ppac_model M in_universe u
@@ -72,19 +74,12 @@ certify_project_model floor {m} (D S A H s v) ↔ Floor
 
 theorem exists_height_family (hM : FirstOrder.Theory.Models M nativeZF) {D S A H s R : M.Carrier .set}
     (hH : MapsTo D R H) : ∃ family, HeightFamily D S A H s family ∧ Subset family R := by
-  let schema : Project.UnarySchema 5 := {
-    body := heightValue 1 2 3 4 5 0
-    freeClosed := heightValue_freeClosed _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 5 := {
-    bound := Fin.cases D (Fin.cases S (Fin.cases A (Fin.cases H (fun _ => s)))), free := fun _ => D }
-  obtain ⟨family,hf⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env R
-  have he (c : M.Carrier .set) : Project.Formula.satisfies (env.push c) schema.body ↔
-      ∃ x, (Project.FirstOrderSemantics.reduct M).mem x D ∧ InCone S A x s ∧ PureKuratowski.PairMember M x c H :=
-    heightValue_semantics hM (env.push c) 1 2 3 4 5 0
-  refine ⟨family,fun c => ⟨fun h => (he c).mp ((hf c).mp h).2,?_⟩,fun c h => ((hf c).mp h).1⟩
-  intro hc
-  obtain ⟨x,hx,hcone,hxc⟩ := hc
-  exact (hf c).mpr ⟨hH.2 x c hxc,(he c).mpr ⟨x,hx,hcone,hxc⟩⟩
+  bind_model_schema schema env read := heightValue [D, S, A, H, s]
+    free_at D in_model M using hM (c) => ∃ x, (Project.FirstOrderSemantics.reduct M).mem x D ∧
+      InCone S A x s ∧ PureKuratowski.PairMember M x c H
+  apply ExactSeparation.bounded_subset (ModelTransfer.project_models_iff.mp hM) schema env R read
+  rintro c ⟨x,_,_,hxc⟩
+  exact hH.2 x c hxc
 
 theorem floor_unique (hM : FirstOrder.Theory.Models M nativeZF) {D S A H s v u : M.Carrier .set}
     (hv : Floor D S A H s v) (hu : Floor D S A H s u) : v = u := by
@@ -132,25 +127,12 @@ theorem floor_bounds (hAction : ActionLaws mul e S A) {s v : M.Carrier .set}
 
 theorem exists_floor_graph (hR : CutCarrier hM w Q R) (hAction : ActionLaws mul e S A) :
     ∃ F, MapsTo S R F ∧ Graph D S A H F ∧ FloorLaws D S A K H F := by
-  let schema : Project.BinarySchema 4 := {
-    body := floor 2 3 4 5 1 0
-    freeClosed := floor_freeClosed _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 := {
-    bound := Fin.cases D (Fin.cases S (Fin.cases A (fun _ => H))), free := fun _ => D }
-  have he (s v : M.Carrier .set) : schema.denote env s v ↔ Floor D S A H s v :=
-    floor_semantics hM ((env.push s).push v) 2 3 4 5 1 0
-  obtain ⟨F,hF,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := S) (target := R) (by
-      intro s hs
-      obtain ⟨v,_,hv⟩ := exists_floor hm hI hA hK hTarget hH hR hs
-      exact ⟨v,(he s v).mpr hv⟩) (by
-      intro s _ v u hv hu
-      exact floor_unique hM ((he s v).mp hv) ((he s u).mp hu)) (by
-      intro s v hs hv
-      obtain ⟨u,hu,hfu⟩ := exists_floor hm hI hA hK hTarget hH hR hs
-      exact (floor_unique hM hfu ((he s v).mp hv)) ▸ ((hR u).mpr hu))
-  have hg : Graph D S A H F := fun s v => (hgraph s v).trans (and_congr_right (fun _ => he s v))
-  refine ⟨F,(ForcingSupportSize.native_mapsTo hM S R F).mpr hF,hg,?_⟩
+  bind_model_schema schema env he := floor [D, S, A, H]
+    free_at D in_model M using hM (s v) => Floor D S A H s v
+  obtain ⟨F,hF,hg⟩ := ConstructionValueGraphs.of_typed (D := S) (B := R) hM schema env he
+    (fun _ hs => (exists_floor hm hI hA hK hTarget hH hR hs).imp fun v h => ⟨(hR v).mpr h.1,h.2⟩)
+    (fun _ _ _ _ => floor_unique hM)
+  refine ⟨F,hF,hg,?_⟩
   intro s v hv
   obtain ⟨hs,hv⟩ := (hg s v).mp hv
   exact floor_bounds hm hI hA hK hTarget hH hAction hs hv

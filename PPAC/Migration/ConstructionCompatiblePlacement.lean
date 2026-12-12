@@ -2,6 +2,7 @@
 Actual consumer: ChoiceFailure.forces_at_supporting_root and
 LocalQuotients.active_equal. Reuse native placement extension, existing
 diagram amalgamation and Cohen union; no supplied output permutation/lower bound. -/
+import PPAC.Migration.SmallCardinalBounds
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDescentPlacement
 
@@ -36,9 +37,7 @@ def Result (D I mul CC S w p s0 s1 d0 d1 pi q : M.Carrier .set) : Prop :=
 model_theorem compatible_placement ⟪modelWithDirectedChoice⟫
     {w mu history kappa D mul e mark H C incoming base I K B CC S p s0 s1 d0 d1 : M.Carrier .set}
     ⟪infiniteOmegaCardinal⟫
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
-    (hD : Small D mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
-    (hRow : ConstructionTowerHistory.Row history kappa D mul e mark H C incoming base kappa)
+    ⟪smallDiagramTowerRow⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (h : Inputs I K CC B S w D mul p s0 s1 d0 d1) :
     ∃ pi q, Result D I mul CC S w p s0 s1 d0 d1 pi q := by
@@ -67,10 +66,7 @@ model_theorem compatible_placement ⟪modelWithDirectedChoice⟫
       (hZ : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z Z ↔
         (Project.FirstOrderSemantics.reduct M).mem z X ∨ (Project.FirstOrderSemantics.reduct M).mem z Y) :
       Small Z mu :=
-    (ForcingSupportSize.native_small hM Z mu).mpr
-      (ExistingCardinalBounds.infinite_union_two_l pair hZF hw hMu
-        ((ForcingSupportSize.native_small hM X mu).mp hX)
-        ((ForcingSupportSize.native_small hM Y mu).mp hY) hZ)
+    SmallCardinalBounds.union hM hw hMu hX hY hZ
   obtain ⟨identity,hId,hIdentity⟩ := ForcingConditionGraphs.exists_identity hM A
   have hIdAI : Injection A I identity :=
     ⟨⟨hId.1.1,fun x y hxy => hAI y (hId.1.2 x y hxy)⟩,hId.2.1⟩

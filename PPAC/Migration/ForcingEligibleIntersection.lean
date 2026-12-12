@@ -54,21 +54,8 @@ model_theorem intersection ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
       X0 X1 XP XV Q0 Q1 QP pr0 pr1 prP prv f0 f1 k0 k1 x0 x1 y q Aq fixingQ E O0 O1 OP a0 a1 b0 b1 : M.Carrier .set}
     ⟪activeDiagramSystem⟫ ⟪intersectionPlacement⟫
 
-    (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c t b labels)
-    (hBound : ForcingLabelBound.LabelBound (env (rho 6)) I K c t b nameBound)
-    (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
-    (hX0 : ForcingLocalNames.Carrier (fun i => env (rho i)) (env G) (env F) nameBound fixing0 X0)
-    (hX1 : ForcingLocalNames.Carrier (fun i => env (rho i)) (env G) (env F) nameBound fixing1 X1)
-    (hXP : ForcingLocalNames.Carrier (fun i => env (rho i)) (env G) (env F) nameBound fixingP XP)
-    (hpr0 : MapsTo X0 Q0 pr0) (hpr1 : MapsTo X1 Q1 pr1)
-    (hQP : Classes (orderFormula (rho 0) mul) env (env (rho 6)) g p XP QP)
-    (hPr0 : Projection (orderFormula (rho 0) mul) env (env (rho 6)) g s0 X0 pr0)
-    (hPr1 : Projection (orderFormula (rho 0) mul) env (env (rho 6)) g s1 X1 pr1)
-    (hPrP : Projection (orderFormula (rho 0) mul) env (env (rho 6)) g p XP prP)
-    (hPrv : Projection (orderFormula (rho 0) mul) env (env (rho 6)) g v XV prv)
-    (hF0 : Restriction pr0 prv f0) (hF1 : Restriction pr1 prv f1)
-    (hK0 : Restriction prP pr0 k0) (hK1 : Restriction prP pr1 k1)
+    ⟪classProfileBounds⟫
+    ⟪eligibleIntersectionSystem⟫ (hK1 : Restriction prP pr1 k1)
     (hq : Injection (env (rho 0)) I q)
     (hRangeQ : Range (env (rho 0)) q Aq)
     (hFixQ : ForcingLabelPermutations.Fixing (env G) Aq fixingQ)

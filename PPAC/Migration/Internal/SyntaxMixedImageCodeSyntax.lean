@@ -1,6 +1,5 @@
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxMixedImageBinderFields
-import PPAC.Migration.Internal.StructuralListCodeGraph
 
 /-! 以原自然列表码表示混合项像表；目标两类项都允许，项码不受目标变量数的数值上界限制。 -/
 namespace PPAC.Migration.Internal.SyntaxMixedImageCodeSyntax

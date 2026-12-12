@@ -31,30 +31,13 @@ theorem binary_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fi
 theorem all_cases {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n b f z : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hI : Derives Γ (allIH w n))
     (hc : Derives Γ (ProjectSourceCodeRecursiveSyntax.allCases w n b f)) : Derives Γ (existsOutput w n b) := by
-  have h0 : Derives Γ ((ProjectSourceAtomSyntax.atomic w b f n).imp (existsOutput w n b)) := by
-    apply Derives.impI
-    exact ProjectCompilerCompleteAtoms.all_atoms (ZFContext.add hZ _) w n b f z (add hw _) (add hz _) (.hyp (Or.inl rfl))
-  have h1 : Derives Γ ((ProjectSourceCodeRecursiveSyntax.singleCase 4 false w b f n).imp (existsOutput w n b)) := by
-    apply Derives.impI
-    exact single_case (ZFContext.add hZ _) 4 false (Or.inl ⟨rfl,rfl⟩) w n b f z (add hw _) (add hz _) (add hI _) (.hyp (Or.inl rfl))
-  have h2 : Derives Γ ((ProjectSourceCodeRecursiveSyntax.binaryCase 0 w b f n).imp (existsOutput w n b)) := by
-    apply Derives.impI
-    exact binary_case (ZFContext.add hZ _) 0 w n b f z (add hw _) (add hz _) (add hI _) (.hyp (Or.inl rfl))
-  have h3 : Derives Γ ((ProjectSourceCodeRecursiveSyntax.binaryCase 1 w b f n).imp (existsOutput w n b)) := by
-    apply Derives.impI
-    exact binary_case (ZFContext.add hZ _) 1 w n b f z (add hw _) (add hz _) (add hI _) (.hyp (Or.inl rfl))
-  have h4 : Derives Γ ((ProjectSourceCodeRecursiveSyntax.binaryCase 2 w b f n).imp (existsOutput w n b)) := by
-    apply Derives.impI
-    exact binary_case (ZFContext.add hZ _) 2 w n b f z (add hw _) (add hz _) (add hI _) (.hyp (Or.inl rfl))
-  have h5 : Derives Γ ((ProjectSourceCodeRecursiveSyntax.binaryCase 3 w b f n).imp (existsOutput w n b)) := by
-    apply Derives.impI
-    exact binary_case (ZFContext.add hZ _) 3 w n b f z (add hw _) (add hz _) (add hI _) (.hyp (Or.inl rfl))
-  have h6 : Derives Γ ((ProjectSourceCodeRecursiveSyntax.singleCase 9 true w b f n).imp (existsOutput w n b)) := by
-    apply Derives.impI
-    exact single_case (ZFContext.add hZ _) 9 true (Or.inr (Or.inl ⟨rfl,rfl⟩)) w n b f z (add hw _) (add hz _) (add hI _) (.hyp (Or.inl rfl))
-  have h7 : Derives Γ ((ProjectSourceCodeRecursiveSyntax.singleCase 10 true w b f n).imp (existsOutput w n b)) := by
-    apply Derives.impI
-    exact single_case (ZFContext.add hZ _) 10 true (Or.inr (Or.inr ⟨rfl,rfl⟩)) w n b f z (add hw _) (add hz _) (add hI _) (.hyp (Or.inl rfl))
-  exact .impE (FormulaCodeCaseLogic.disj_imp h0 (FormulaCodeCaseLogic.disj_imp h1 (FormulaCodeCaseLogic.disj_imp h2 (FormulaCodeCaseLogic.disj_imp h3 (FormulaCodeCaseLogic.disj_imp h4 (FormulaCodeCaseLogic.disj_imp h5 (FormulaCodeCaseLogic.disj_imp h6 h7))))))) hc
+  have ha : Derives Γ ((ProjectSourceAtomSyntax.atomic w b f n).imp (existsOutput w n b)) :=
+    .impI (ProjectCompilerCompleteAtoms.all_atoms (ZFContext.add hZ _) w n b f z (add hw _) (add hz _) (.hyp (Or.inl rfl)))
+  have hlogical := FormulaCodeCaseLogic.logical_imp (Γ := Γ)
+    (fun t a => ProjectSourceCodeRecursiveSyntax.singleCase t a w b f n)
+    (fun i => ProjectSourceCodeRecursiveSyntax.binaryCase i w b f n) (existsOutput w n b)
+    (fun t a ht => single_case (ZFContext.add hZ _) t a ht w n b f z (add hw _) (add hz _) (add hI _) (.hyp (Or.inl rfl)))
+    (fun i => binary_case (ZFContext.add hZ _) i w n b f z (add hw _) (add hz _) (add hI _) (.hyp (Or.inl rfl)))
+  exact .impE (FormulaCodeCaseLogic.disj_imp ha hlogical) hc
 
 end PPAC.Migration.Internal.ProjectCompilerCompleteCases

@@ -75,20 +75,16 @@ theorem value_injective (hM : FirstOrder.Theory.Models M nativeZF)
   exact KuratowskiZF.code_unique hM hq hq'
 
 /-- Normalize transport against the already existing representation of q. -/
-theorem value_iff_at (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem value_iff_at (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S SN f g q r n h x : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hh : MapsTo n S h)
+    ⟪omegaAndIndex⟫ (hh : MapsTo n S h)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x D) (hq : PureKuratowski.Code M q h x) :
     Value w D S SN f g q r ↔ ∃ H fx, MapsTo n SN H ∧ PureKuratowski.Code M r H fx ∧
       PureKuratowski.PairMember M x fx f ∧ NodeMap h g H := by
   constructor
   · rintro ⟨m,h',x',H,fx,hm,hh',_,hq',hH,hr,hfx,hmap⟩
     obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
-    have hZF := ModelTransfer.project_models_iff.mp hM
-    have he := SetTheory.Structure.IsSequenceOfLength.length_eq hZF.1
-      (native_sequence hM (hw.members_areOrdinals hZF n hn) hh)
-      (native_sequence hM (hw.members_areOrdinals hZF m hm) hh')
+    have he := ForcingConditionGraphs.function_domain_unique hM hh.1 hh'.1
     subst m
     exact ⟨H,fx,hH,hr,hfx,hmap⟩
   · rintro ⟨H,fx,hH,hr,hfx,hmap⟩

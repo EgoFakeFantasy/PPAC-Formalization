@@ -5,17 +5,11 @@ sentence; concrete monoid/conical partial-order assembly is a separate consumer.
 import PPAC.Migration.ForcingProductCovariance
 
 namespace PPAC.Migration.ForcingProductSymmetry
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
 open ForcingProductCovariance (SystemData systemData systemData_semantics)
 open ForcingMapConditions (MapRel)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Reindex the existing seven-parameter action into the actual forcing environment. -/
 def actionFormula {k : Nat} (rho : Fin 7 → Fin k) : Formula (k+2) :=

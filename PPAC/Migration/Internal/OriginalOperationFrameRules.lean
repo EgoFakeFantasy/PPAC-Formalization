@@ -17,12 +17,9 @@ theorem environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : B
     Derives Γ (IndexTermImageCodeSyntax.environment w I J R S a b a c) :=
   .conjI (bound_conversion three w mode depth P a b c I J R S hF) (free_converted hZ three w mode depth P a b c I J R S hw hF)
 
-theorem from_weaken {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c I J R S : Fin m)
+model_theorem from_weaken {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c I J R S : Fin m)
     (hw : Derives Γ (omega w)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 mode))
-    (hd : Derives Γ (OriginalTermTraceSyntax.metadata w depth P)) (hi : Derives Γ (SyntaxIdentityMapSyntax.identityCode w a I))
-    (hs : Derives Γ (SyntaxFreeShiftSyntax.shiftCode w b c J))
-    (hr : Derives Γ (IndexTermImageCodeSyntax.converted true w I R a a c))
-    (ht : Derives Γ (IndexTermImageCodeSyntax.converted false w J S b a c)) :
+    ⟪weakeningOperationFrame⟫ :
     Derives Γ (frame false w mode depth P a b c I J R S) :=
   intro_frame false w mode depth P a b c I J R S hm hd hi (OriginalFreeImageConversion.from_converted hZ w J S b a c hw ht) hr hs
 

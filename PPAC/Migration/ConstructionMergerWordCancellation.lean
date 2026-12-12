@@ -41,14 +41,13 @@ model_theorem product_old_ne_snoc (hM : FirstOrder.Theory.Models M nativeZF)
   have heM := length_unique hM hw hLen hb
   exact hz n (hbEq ▸ heM ▸ hSucc.predecessor_mem)
 
-def cancelAt {m0 : Nat} (W H q : Fin m0) : Project.Formula 1 m0 :=
+model_formula cancelAt {m0 : Nat} (W H q : Fin m0) : Project.Formula 1 m0 :=
   (.forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound W.succ.succ.succ)) (.imp (.mem (.bound 1)
   (.bound W.succ.succ.succ)) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product H.succ.succ.succ 2
   q.succ.succ.succ 0)) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product H.succ.succ.succ 2 1 0))
   (Project.Formula.extensionalEq (.bound q.succ.succ.succ) (.bound 1)))))))))
-
-theorem cancelAt_freeClosed {m0 : Nat} (W H q : Fin m0) : (cancelAt W H q).FreeClosed := by
-  simp -implicitDefEqProofs [cancelAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq]
+  closed_by by
+    simp -implicitDefEqProofs [cancelAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq]
 
 theorem cancelAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (W H q : Fin m0) :

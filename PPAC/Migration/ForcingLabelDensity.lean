@@ -17,8 +17,7 @@ open ForcingSupportSize (Injection)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
 
-theorem mem_labelSet (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (R : Formula (k+2)) (env : Fin k → M.Carrier .set)
+family_theorem mem_labelSet ⟪binaryRelationModelAssignment [n => k, params => env]⟫
     {W I K c t b labels nu p : M.Carrier .set}
     (hA : ForcingLabelSet.LabelSet W I K c t b labels)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p W)

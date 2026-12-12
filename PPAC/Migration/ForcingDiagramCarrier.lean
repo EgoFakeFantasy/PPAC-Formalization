@@ -1,33 +1,19 @@
 /- Pinned Diagram M I and its label-permutation action as actual internal sets.
 Consumers: Diagram.permuteOrderIso and ProductNames.actionHom. Reuse the
 native function space, Separation and definable-function constructor. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingDiagramAction
 
 namespace PPAC.Migration.ForcingDiagramCarrier
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
 open ForcingSupportSize (Injection injection_semantics native_mapsTo)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Carrier (D I X : M.Carrier .set) : Prop :=
   ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r X ↔ Injection D I r
 
-def carrier {m : Nat} (D I X : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) X.castSucc).iff
-    (Source.SetLanguage.injection (Fin.last m) D.castSucc I.castSucc))
-
-theorem carrier_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D I X : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (carrier D I X) ↔
-      Carrier (env D) (env I) (env X) := by
-  simp only [carrier, Carrier, Source.Formula.iff, Formula.Realize, injection_semantics (M := M),
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact ⟨fun h r => ⟨(h r).1, (h r).2⟩, fun h r => ⟨(h r).mp, (h r).mpr⟩⟩
+source_model carrier {m} (D I X) ↔ Carrier in_model M at_env env using [injection_semantics (M := M)]
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (D I : M.Carrier .set) :
     ∃ X, Carrier D I X := by
@@ -52,18 +38,8 @@ def Graph (D X pi a : M.Carrier .set) : Prop :=
     (Definitional.Project.FirstOrderSemantics.reduct M).mem r X ∧
     (Definitional.Project.FirstOrderSemantics.reduct M).mem s X ∧ CompositionGraph D pi r s
 
-def graph {m : Nat} (D X pi a : Fin m) : Formula m :=
-  .all (.all ((Source.SetLanguage.edge a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    ((Formula.mem (Fin.last m).castSucc X.castSucc.castSucc).conj
-      ((Formula.mem (Fin.last (m+1)) X.castSucc.castSucc).conj
-        (compositionGraph D.castSucc.castSucc pi.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))))))
-
-theorem graph_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D X pi a : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (graph D X pi a) ↔
-      Graph (env D) (env X) (env pi) (env a) := by
-  simp only [graph, Graph, Source.Formula.iff, Formula.Realize, KuratowskiZF.source_edge,
-    compositionGraph_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact ⟨fun h r s => ⟨(h r s).1, (h r s).2⟩, fun h r s => ⟨(h r s).mp, (h r s).mpr⟩⟩
+source_model graph {m} (D X pi a) ↔ Graph in_model M at_env env
+  using [KuratowskiZF.source_edge, compositionGraph_semantics (M := M)]
 
 /-- The inverse label graph reverses the action on diagrams, without choosing values. -/
 theorem reverse {D I pi inv r s : M.Carrier .set} (hp : Permutation I pi)

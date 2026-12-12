@@ -29,8 +29,7 @@ theorem constructor_of_application {m} {Γ : Context m} (hZ : ZFContext.Evidence
     (hs : Derives Γ (scalar w symbol s)) (hf : Derives Γ (forest k w xs args))
     (ha : Derives Γ (OriginalFormulaApplicationSyntax.application w symbol args n)) :
     Derives Γ (constructor (k+1) 2 w (prepend k s xs) n) := by
-  obtain_objects 3, B := OriginalFormulaApplicationSyntax.body w symbol args n from ha in Δ : Γ
-  have hZ1 := HornBinderRules.zf_body 3 hZ B
+  with_zf hZ as hZ1 : obtain_objects 3, B := OriginalFormulaApplicationSyntax.body w symbol args n from ha in Δ : Γ
   have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename (old 3)) := HornBinderRules.under_body 3 h B
   move_facts lift with [hw => hw1, hs => hs1, hf => hf1 : forest_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -45,16 +44,11 @@ theorem application_of_node {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k
     (ht : Derives Γ (SyntaxNumeralSyntax.numeral 2 two))
     (hn : Derives Γ (node (k+1) w two (prepend k s xs) n)) :
     Derives Γ (OriginalFormulaApplicationSyntax.application w symbol args n) := by
-  let N := nodeBody (k+1) w two (prepend k s xs) n
-  let Ξ := Context.add N (Context.image Formula.raise Γ)
-  apply eliminate_node (k+1) w two (prepend k s xs) n _ hn
-  have hN : Derives Ξ N := .hyp (Or.inl rfl)
-  let C := (Formula.mem s.castSucc.castSucc w.castSucc.castSucc).conj
+  obtain_objects 1, N := nodeBody (k+1) w two (prepend k s xs) n in Ξ : Γ
+    via (eliminate_node (k+1) w two (prepend k s xs) n _ hn) recording hN
+  with_zf (ZFContext.under hZ N) as hZ2 : obtain_object C := (Formula.mem s.castSucc.castSucc w.castSucc.castSucc).conj
     ((forest k w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) (Fin.last (m+1))).conj
-      (StructuralListSyntax.consCode w.castSucc.castSucc s.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc))
-  let Δ := Context.add C (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := C) (Derives.conjL (Derives.conjR hN))
-  have hZ2 := ZFContext.under (ZFContext.under hZ N) C
+      (StructuralListSyntax.consCode w.castSucc.castSucc s.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc)) from (Derives.conjL (Derives.conjR hN)) in Δ : Ξ
   have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise.raise := under (under h N) C
   move_facts lift with [hw => hw2, hs => hs2, hf => hf2 : forest_rename,
     ht => ht2 : SyntaxNumeralSyntax.numeral_rename]
@@ -70,10 +64,8 @@ theorem application_of_constructor {m} {Γ : Context m} (hZ : ZFContext.Evidence
     (hs : Derives Γ (scalar w symbol s)) (hf : Derives Γ (forest k w xs args))
     (hn : Derives Γ (constructor (k+1) 2 w (prepend k s xs) n)) :
     Derives Γ (OriginalFormulaApplicationSyntax.application w symbol args n) := by
-  let B := constructorBody (k+1) 2 w (prepend k s xs) n
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply eliminate_constructor (k+1) 2 w (prepend k s xs) n _ hn
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_objects 1, B := constructorBody (k+1) 2 w (prepend k s xs) n in Δ : Γ
+    via (eliminate_constructor (k+1) 2 w (prepend k s xs) n _ hn)
   move_facts (under · B) with [hw => hw1, hs => hs1, hf => hf1 : forest_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := application_of_node hZ1 k w.castSucc symbol.castSucc s.castSucc args.castSucc (Fin.last m) n.castSucc (fun i => (xs i).castSucc) hw1 hs1 hf1 (.conjL hB) (.conjR hB)
@@ -83,10 +75,8 @@ theorem application_iff_constructor {m} {Γ : Context m} (hZ : ZFContext.Evidenc
     (w symbol s args n : Fin m) (xs : Fin k → Fin m) (hw : Derives Γ (omega w))
     (hs : Derives Γ (scalar w symbol s)) (hf : Derives Γ (forest k w xs args)) :
     Derives Γ ((OriginalFormulaApplicationSyntax.application w symbol args n).iff (constructor (k+1) 2 w (prepend k s xs) n)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact constructor_of_application (ZFContext.add hZ _) k w symbol s args n xs (add hw _) (add hs _) (add hf _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact application_of_constructor (ZFContext.add hZ _) k w symbol s args n xs (add hw _) (add hs _) (add hf _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact constructor_of_application (ZFContext.add hZ _) k w symbol s args n xs (add hw _) (add hs _) (add hf _) (.hyp (Or.inl rfl))
+  · exact application_of_constructor (ZFContext.add hZ _) k w symbol s args n xs (add hw _) (add hs _) (add hf _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.OriginalFormulaApplicationNodes

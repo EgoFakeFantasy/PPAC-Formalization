@@ -133,12 +133,9 @@ theorem selected_mono (hM : FirstOrder.Theory.Models M nativeZF)
   have eq := extension_eq hM hH hDet hX hC hS hK hCover hOrder hlo hhi hB hp hr hle hc he
   exact eq ▸ he
 
-theorem selected_covariance (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem selected_covariance (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul unit q zero root vertices chain H G N X reps K C B lo hi det pi order O p r act c e : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul unit)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul) (hq : Injection D I q)
-    (hChain : ConstructionComponentCofinal.Chain w D I mul q zero root vertices chain)
+    ⟪ConstructionGermPatternCovariance.patternTransport⟫
     (hH : ConstructionGermCosets.Carrier D I mul q root H) (hG : ConstructionGermCosets.Classes w D chain H G)
     (hDet : ConstructionGermDetectors.Detectors D I chain X reps det)
     (hX : Cartesian N w X) (hC : Cartesian I K C)
@@ -158,12 +155,9 @@ theorem selected_covariance (hM : FirstOrder.Theory.Models M nativeZF)
   exact ConstructionGermBestCoset.pattern_covariance hM hm hJ hq hH hG hDet.1 hpi hRowsMove hAct hF hQ hInj
     (hCover alpha T hLeast.1 ⟨A,Seq,E,hA,hSeq,hE,hT⟩) hOrder hBest hBest'
 
-theorem selected_permute (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem selected_permute (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul unit q zero root vertices chain H G N X reps K C B lo hi det pi order O p r act c e : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul unit)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul) (hq : Injection D I q)
-    (hChain : ConstructionComponentCofinal.Chain w D I mul q zero root vertices chain)
+    ⟪ConstructionGermPatternCovariance.patternTransport⟫
     (hH : ConstructionGermCosets.Carrier D I mul q root H) (hG : ConstructionGermCosets.Classes w D chain H G)
     (hDet : ConstructionGermDetectors.Detectors D I chain X reps det)
     (hX : Cartesian N w X) (hC : Cartesian I K C)

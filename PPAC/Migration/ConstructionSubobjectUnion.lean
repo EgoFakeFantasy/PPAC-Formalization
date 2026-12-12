@@ -27,29 +27,20 @@ def Union (K Domains U : M.Carrier .set) : Prop := ∀ x,
 whose values are graphs. No new image/recursion constructor. -/
 theorem exists_union (hM : FirstOrder.Theory.Models M nativeZF)
     {K Domains : M.Carrier .set} (hD : FunctionOn K Domains) : ∃ U, Union K Domains U := by
-  have hFun : (Project.FirstOrderSemantics.reduct M).IsSetFunction (KuratowskiZF.interpretation hM) Domains :=
-    ⟨fun z hz => by obtain ⟨x,y,_,hxy⟩ := hD.1 z hz; exact ⟨x,y,hxy⟩,
-      fun x y z hy hz => function_unique hD hy hz⟩
-  have hDom : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i K ↔
-      ∃ D, PureKuratowski.PairMember M i D Domains :=
-    fun i => ⟨fun hi => by obtain ⟨D,hD,_⟩ := hD.2 i hi; exact ⟨D,hD⟩,
-      fun ⟨D,hi⟩ => function_input hD hi⟩
-  obtain ⟨R,hR⟩ := ZF.exists_range_of_setFunction (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) hFun hDom
+  obtain ⟨T,hT⟩ := ForcingMapConditions.coordinate_bound hM Domains
+  have hMaps : MapsTo K T Domains := ⟨hD,fun i D he => (hT i D he).2⟩
+  obtain ⟨R,hR⟩ := ConstructionBlockStages.range_exists hM hMaps
   obtain ⟨U,hU⟩ := KP.exists_union (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) R
-  refine ⟨U,fun x => ?_⟩
-  constructor
-  · intro hx
-    obtain ⟨D,hDR,hxD⟩ := (hU x).mp hx
-    obtain ⟨i,hiD⟩ := (hR D).mp hDR
-    exact ⟨i,D,function_input hD hiD,hiD,hxD⟩
-  · rintro ⟨i,D,_,hiD,hxD⟩
-    exact (hU x).mpr ⟨D,(hR D).mpr ⟨i,hiD⟩,hxD⟩
+  refine ⟨U,fun x => (hU x).trans ⟨?_,?_⟩⟩
+  · rintro ⟨D,hDR,hxD⟩
+    obtain ⟨i,hi,hiD⟩ := (hR D).mp hDR
+    exact ⟨i,D,hi,hiD,hxD⟩
+  · rintro ⟨i,D,hi,hiD,hxD⟩
+    exact ⟨D,(hR D).mpr ⟨i,hi,hiD⟩,hxD⟩
 
-theorem common {K E Domains U x y : M.Carrier .set}
+family_theorem common {K E Domains U x y : M.Carrier .set}
     (hE : IndexLaws K E) (hD : FunctionOn K Domains) (hMono : MonotoneImages K E Domains)
-    (hU : Union K Domains U) (hx : (Project.FirstOrderSemantics.reduct M).mem x U)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y U) :
+    (hU : Union K Domains U) ⟪twoOmegaMembers [w => U]⟫ :
     ∃ k D, (Project.FirstOrderSemantics.reduct M).mem k K ∧ PureKuratowski.PairMember M k D Domains ∧
       (Project.FirstOrderSemantics.reduct M).mem x D ∧ (Project.FirstOrderSemantics.reduct M).mem y D := by
   obtain ⟨i,Di,hi,hDi,hx⟩ := (hU x).mp hx

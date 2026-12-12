@@ -17,24 +17,13 @@ theorem params3_2 {m} (w a b : Fin m) : params3 w a b 2 = b := by
 
 theorem left_subst {m} {Γ : Context m} (w a b n y : Fin m) (he : Derives Γ (.equal a b))
     (hy : Derives Γ (sum w a n y)) : Derives Γ (sum w b n y) := by
-  have hi : Derives Γ ((sum w.castSucc (Fin.last m) n.castSucc y.castSucc).instantiate a) := by
-    simpa only [Formula.instantiate, sum_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
-  have ho := Derives.eqSubst (sum w.castSucc (Fin.last m) n.castSucc y.castSucc) he hi
-  simpa only [Formula.instantiate, sum_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hy at_matrix (sum w.castSucc (Fin.last m) n.castSucc y.castSucc) via [sum_rename]
 
 theorem index_subst {m} {Γ : Context m} (w a n s y : Fin m) (he : Derives Γ (.equal n s))
     (hy : Derives Γ (sum w a n y)) : Derives Γ (sum w a s y) := by
-  have hi : Derives Γ ((sum w.castSucc a.castSucc (Fin.last m) y.castSucc).instantiate n) := by
-    simpa only [Formula.instantiate, sum_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
-  have ho := Derives.eqSubst (sum w.castSucc a.castSucc (Fin.last m) y.castSucc) he hi
-  simpa only [Formula.instantiate, sum_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hy at_matrix (sum w.castSucc a.castSucc (Fin.last m) y.castSucc) via [sum_rename]
 
-theorem successor_input_subst {m} {Γ : Context m} (z x y : Fin m) (he : Derives Γ (.equal x y))
-    (hz : Derives Γ (successor z x)) : Derives Γ (successor z y) := by
-  have hi : Derives Γ ((successor z.castSucc (Fin.last m)).instantiate x) := by
-    simpa only [Formula.instantiate, successor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hz
-  have ho := Derives.eqSubst (successor z.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, successor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+object_subst_rule successor_input_subst for successor () [z x] along x => y using he hz
 
 def params4 {m} (w a b u : Fin m) : Fin 4 → Fin m := Fin.lastCases u (params3 w a b)
 theorem params4_0 {m} (w a b u : Fin m) : params4 w a b u 0 = w := by

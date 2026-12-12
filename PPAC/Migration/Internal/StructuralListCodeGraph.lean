@@ -10,11 +10,9 @@ theorem same_fields_point {m} {Γ : Context m} (w r a b f i y : Fin m)
     Derives Γ ((field w a i y).iff (field w b i y)) := by
   have hA := law_at w a r f i y (.conjR (.conjR ha))
   have hB := law_at w b r f i y (.conjR (.conjR hb))
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .conjR (.impE (add (.conjL hB) _) (.impE (add (.conjR hA) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))))
-  · apply Derives.impI
-    exact .conjR (.impE (add (.conjL hA) _) (.impE (add (.conjR hB) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))))
+  apply Derives.conjImpI
+  · exact .conjR (.impE (add (.conjL hB) _) (.impE (add (.conjR hA) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))))
+  · exact .conjR (.impE (add (.conjL hA) _) (.impE (add (.conjR hB) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))))
 
 theorem from_common_fields {m} {Γ : Context m} (w r a b f : Fin m)
     (ha : Derives Γ (fields w a r f)) (hb : Derives Γ (fields w b r f)) : Derives Γ (agree w r a b) := by

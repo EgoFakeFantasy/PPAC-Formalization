@@ -39,9 +39,8 @@ private theorem decision_at {N : FirstOrder.Structure.{0,0,0,0} ℒ} {k} (order 
   have moved := congrArg (fun u => Formula.Realize (Project.FirstOrderSemantics.reduct N).mem u order) (vals q)
   exact ⟨fun yes cond below => yes cond (moved.mpr below),fun yes cond below => yes cond (moved.mp below)⟩
 
-theorem conditions {K B ne} {g : GroundData (V).Domain} {P R}
-    (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ i, (V).mem (g.params i) g.carrier)
+model_theorem conditions {K B ne} {g : GroundData (V).Domain} {P R}
+    ⟪codedGroundPresentation⟫ (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (pos : Poset hM g P R) (p : {x // (V).mem x K}) :
     (V).mem p.val P ↔ (V).PairMember I p.val (g.params 33) B := by
   constructor
@@ -56,9 +55,8 @@ theorem conditions {K B ne} {g : GroundData (V).Domain} {P R}
     have inside := (pres.1 p.val).mpr ⟨p.property,(CodedConstructibleGround.domain_agrees hM zf p).mpr belongs⟩
     exact (pos.1 _).mpr ⟨inside,(pres.2 _ _).mpr ⟨inside,ok 33,hp⟩⟩
 
-private theorem order_at {K B ne} {g : GroundData (V).Domain} {P R}
-    (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ i, (V).mem (g.params i) g.carrier)
+private model_theorem order_at {K B ne} {g : GroundData (V).Domain} {P R}
+    ⟪codedGroundPresentation⟫ (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (pos : Poset hM g P R) (q p : {x // (V).mem x K}) (hq : (V).mem q.val P) (hp : (V).mem p.val P) :
     MapRel (M := CodedConstructibleGround.onCode hM K B ne) ForcingTargetTheory.constructibleOrder
       (CodedConstructibleGround.inParent hM pres ∘ groundParameters g ok) q p ↔ (V).PairMember I q.val p.val R := by
@@ -93,9 +91,8 @@ theorem guard_order {N : FirstOrder.Structure.{0,0,0,0} ℒ} (order : Formula 42
 
 /-- The two original negative forcing guards, read together in the Henkin
 ground, say exactly that the new element is a stronger condition. -/
-theorem forcing_guards {K B ne} {g : GroundData (V).Domain} {P R}
-    (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ i, (V).mem (g.params i) g.carrier)
+model_theorem forcing_guards {K B ne} {g : GroundData (V).Domain} {P R}
+    ⟪codedGroundPresentation⟫ (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (pos : Poset hM g P R) (p q : {x // (V).mem x K}) (hp : (V).mem p.val P) :
     let params := CodedConstructibleGround.inParent hM pres ∘ groundParameters g ok
     let v := appendValue q (appendValue p (appendValue (params 33) params))
@@ -116,9 +113,8 @@ theorem forcing_guards {K B ne} {g : GroundData (V).Domain} {P R}
 
 /-- After rebinding the free condition to r, the order template is read
 at the preceding q. This is precisely r below q in the original order. -/
-theorem rebound_order {K B ne} {g : GroundData (V).Domain} {P R}
-    (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ i, (V).mem (g.params i) g.carrier)
+model_theorem rebound_order {K B ne} {g : GroundData (V).Domain} {P R}
+    ⟪codedGroundPresentation⟫ (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (pos : Poset hM g P R) (q r : {x // (V).mem x K}) (hq : (V).mem q.val P) (hr : (V).mem r.val P) :
     let ps := CodedConstructibleGround.inParent hM pres ∘ groundParameters g ok
     let v := appendValue q (appendValue r (appendValue (ps 33) ps))
@@ -153,9 +149,8 @@ private theorem decision_set {N : FirstOrder.Structure.{0,0,0,0} ℒ} (zf : Firs
 
 /-- The very same generic that reads the donor tables decides every fiber
 represented in the Henkin parent. The tested set need not belong to its inner L. -/
-theorem at_set {K B ne} {g : GroundData (V).Domain} {P R}
-    (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ i, (V).mem (g.params i) g.carrier)
+model_theorem at_set {K B ne} {g : GroundData (V).Domain} {P R}
+    ⟪codedGroundPresentation⟫ (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (pos : Poset hM g P R) (pre : GenericThrough.IsPre I P R)
     (filter : GenericThrough.GroundFilter I K P R B (g.params 1) g.filter) (A : {x // (V).mem x K}) :
     ProgramRequests.Decides I P R g.filter (fun p => (V).PairMember I p A.val B) := by
@@ -189,9 +184,8 @@ theorem at_set {K B ne} {g : GroundData (V).Domain} {P R}
 
 /-- The generic decides the actual condition fiber of a named set of pairs
 in the parent. The pair is formed with the parent's own membership relation. -/
-theorem at_pairs {K B ne} {g : GroundData (V).Domain} {P R}
-    (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ i, (V).mem (g.params i) g.carrier)
+model_theorem at_pairs {K B ne} {g : GroundData (V).Domain} {P R}
+    ⟪codedGroundPresentation⟫ (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (pos : Poset hM g P R) (pre : GenericThrough.IsPre I P R)
     (filter : GenericThrough.GroundFilter I K P R B (g.params 1) g.filter) (child C : {x // (V).mem x K}) :
     ProgramRequests.Decides I P R g.filter (fun p => ∃ hp : (V).mem p K,

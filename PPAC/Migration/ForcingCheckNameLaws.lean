@@ -4,17 +4,11 @@ native formula-indexed membership induction and the exact check-name equation. -
 import PPAC.Migration.ForcingCheckName
 
 namespace PPAC.Migration.ForcingCheckNameLaws
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ReplacementPredicates (paramsUp)
 open ForcingCheckName (Checked checkName)
 open ForcingMapConditions (Mapped MapRel IsFunction mapping)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 4096
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def nameAt {m : Nat} (P t x : Fin m) : Formula m :=
   .all ((checkName t.castSucc x.castSucc (Fin.last m)).imp (ForcingNames.isName P.castSucc (Fin.last m)))
@@ -59,8 +53,7 @@ theorem mappingAt_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f : Form
     ForcingMapConditions.mapping_semantics (M := M), paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc]
   rfl
 
-theorem map_checked (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (f : Formula (n+2)) (params : Fin n → M.Carrier .set) (hf : IsFunction f params)
+family_theorem map_checked ⟪binaryRelationModelAssignment [R => f]⟫ (hf : IsFunction f params)
     (t q : M.Carrier .set) (ht : MapRel f params t q) :
     ∀ x name output, Checked t x name → Mapped f params name output → Checked q x output := by
   let inputs : Fin (n+2) → M.Carrier .set := Fin.lastCases q (Fin.lastCases t params)
@@ -102,8 +95,7 @@ theorem map_checked (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   exact (hp x).mp (all x)
 
 /-- Original smul_check: fixed t gives exactly the same checked name. -/
-theorem action_fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (params : Fin n → M.Carrier .set) (P r : Fin n)
+family_theorem action_fixed ⟪forcingModelAssignment [env => params]⟫ (P r : Fin n)
     (hr : ForcingConditionGraphs.Endomap (params P) (params r))
     {t x name output : M.Carrier .set} (ht : ForcingConditionAction.Act (params P) (params r) t t)
     (hn : Checked t x name) (ho : Mapped (ForcingConditionAction.actFormula P r) params name output) : output = name :=

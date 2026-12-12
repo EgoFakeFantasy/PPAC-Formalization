@@ -5,9 +5,12 @@ functionalImage and native function constructors. Source-specific adaptation
 of accepted MergerCopies proof pattern; NO generic quotient framework,
 chosen representatives, injective-transition premise or omega restriction.
 Consumer: SAME carrier's multiplication and conservative/weighted direct limit. -/
+import PPAC.Migration.ClassQuotient
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedSystem
 import PPAC.Migration.ConstructionProbeHomEvaluation
+import PPAC.Migration.ModelRelationSchema
+import PPAC.Migration.DefinableOperation
 
 namespace PPAC.Migration.ConstructionDirectedLimitCarrier
 ppac_model M in_universe u
@@ -42,15 +45,10 @@ theorem exists_representatives (hM : FirstOrder.Theory.Models M nativeZF) (J Dom
     simp only [Project.UnarySchema.denote,schema,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
       atStage_semantics hM,KuratowskiZF.code_correct hM,Project.Term.eval_bound]
     rfl
-  obtain ⟨C,hC⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env prod
-  refine ⟨C,fun p => ?_⟩
-  constructor
-  · exact fun hp => (he p).mp ((hC p).mp hp).2
-  · intro hp
-    have hpCopy := hp
-    obtain ⟨i,x,⟨hi,D,hD,hx⟩,hcode⟩ := hpCopy
-    have hxU := (hU x).mpr ⟨D,(hB i D hD).2,hx⟩
-    exact (hC p).mpr ⟨(hprod p).mpr ⟨i,hi,x,hxU,hcode⟩,(he p).mpr hp⟩
+  apply ExactSeparation.bounded (ModelTransfer.project_models_iff.mp hM) schema env prod he
+  rintro p ⟨i,x,⟨hi,D,hD,hx⟩,hcode⟩
+  have hxU := (hU x).mpr ⟨D,(hB i D hD).2,hx⟩
+  exact (hprod p).mpr ⟨i,hi,x,hxU,hcode⟩
 
 def Related (J E Domains F p q : M.Carrier .set) : Prop := ∃ i x j y,
   PureKuratowski.Code M p i x ∧ PureKuratowski.Code M q j y ∧ Meets J E Domains F i x j y
@@ -69,10 +67,7 @@ theorem related_symm {J E Domains F p q : M.Carrier .set}
 theorem related_trans {J E Domains F p q r : M.Carrier .set}
     (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
     (hpq : Related J E Domains F p q) (hqr : Related J E Domains F q r) : Related J E Domains F p r := by
-  obtain ⟨i,x,j,y,hp,hq,hxy⟩ := hpq
-  obtain ⟨j',y',k,z,hq',hr,hyz⟩ := hqr
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
-  exact ⟨i,x,k,z,hp,hr,meets_trans hE hT hxy hyz⟩
+  exact ClassQuotient.coded_trans (T := Meets J E Domains F) (fun {_a _b _c _d _e _f} h g => meets_trans hE hT h g) hpq hqr
 
 infer_project_model related {m} (J E Domains F p q) ↔ Related
   atom_rules [Meets ↦ (model_args% meets)]
@@ -89,11 +84,9 @@ infer_project_contract eqClass {m} (J E Domains F C p c) ↔ Class
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) (J E Domains F C p : M.Carrier .set) :
     ∃ c, Class J E Domains F C p c := by
-  let schema : Project.UnarySchema 5 := { body := related 1 2 3 4 5 0, freeClosed := related_freeClosed _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 5 :=
-    { bound := Fin.cases J (Fin.cases E (Fin.cases Domains (Fin.cases F (fun _ => p)))), free := fun _ => J }
-  obtain ⟨c,hc⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env C
-  exact ⟨c,fun q => (hc q).trans (and_congr_right fun _ => related_semantics hM (env.push q) 1 2 3 4 5 0)⟩
+  bind_model_schema schema env he := related [J, E, Domains, F, p]
+    free_at J in_model M using hM (q) => Related J E Domains F p q
+  exact ClassQuotient.separate hM (R := Related J E Domains F) schema env he
 
 theorem class_unique (hM : FirstOrder.Theory.Models M nativeZF) {J E Domains F C p c d : M.Carrier .set}
     (hc : Class J E Domains F C p c) (hd : Class J E Domains F C p d) : c = d :=
@@ -104,36 +97,22 @@ theorem class_eq_iff (hM : FirstOrder.Theory.Models M nativeZF) {J E Domains F C
     (hq : (Project.FirstOrderSemantics.reduct M).mem q C)
     (hc : Class J E Domains F C p c) (hd : Class J E Domains F C q d) :
     c = d ↔ Related J E Domains F p q := by
-  constructor
-  · intro he
-    have hself := (hd q).mpr ⟨hq,related_refl hC hE hT hq⟩
-    exact ((hc q).mp (he.symm ▸ hself)).2
-  · intro hpq
-    apply (ModelTransfer.extensionality hM).eq_of_same_members
-    intro r
-    rw [hc r,hd r]
-    exact and_congr_right fun _ => ⟨fun h => related_trans hE hT (related_symm hpq) h,
-      fun h => related_trans hE hT hpq h⟩
+  exact ClassQuotient.eq_iff hM (R := Related J E Domains F) hq (related_refl hC hE hT hq)
+    (fun {_a _b} h => related_symm h) (fun {_a _b _c} h g => related_trans hE hT h g) hc hd
 
 def Carrier (J E Domains F C L : M.Carrier .set) : Prop := ∀ c,
   (Project.FirstOrderSemantics.reduct M).mem c L ↔
     ∃ p, (Project.FirstOrderSemantics.reduct M).mem p C ∧ Class J E Domains F C p c
 
+private noncomputable def classOperation (hM : FirstOrder.Theory.Models M nativeZF)
+    (J E Domains F C : M.Carrier .set) : DefinableOperation (M := M) C (Class J E Domains F C) := by
+  bind_model_schema schema env he := eqClass [J, E, Domains, F, C]
+    free_at J in_model M using hM (p c) => Class J E Domains F C p c
+  exact ⟨_,schema,env,he,fun p _ => exists_class hM J E Domains F C p,fun _ _ _ _ => class_unique hM⟩
+
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (J E Domains F C : M.Carrier .set) :
     ∃ L, Carrier J E Domains F C L := by
-  let schema : Project.BinarySchema 5 := { body := eqClass 2 3 4 5 6 1 0, freeClosed := eqClass_freeClosed _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 5 :=
-    { bound := Fin.cases J (Fin.cases E (Fin.cases Domains (Fin.cases F (fun _ => C)))), free := fun _ => J }
-  have he : ∀ p c, schema.denote env p c ↔ Class J E Domains F C p c :=
-    fun p c => eqClass_semantics hM ((env.push p).push c) 2 3 4 5 6 1 0
-  obtain ⟨L,hL⟩ := ZF.exists_functionalImage (ModelTransfer.project_models_iff.mp hM) schema env C (by
-    intro p _
-    obtain ⟨c,hc⟩ := exists_class hM J E Domains F C p
-    exact ⟨c,(he p c).mpr hc⟩) (by
-    intro p c d hc hd
-    exact class_unique hM ((he p c).mp hc) ((he p d).mp hd))
-  exact ⟨L,fun c => (hL c).trans ⟨fun ⟨p,hp,hc⟩ => ⟨p,hp,(he p c).mp hc⟩,
-    fun ⟨p,hp,hc⟩ => ⟨p,hp,(he p c).mpr hc⟩⟩⟩
+  exact (classOperation hM J E Domains F C).image hM
 
 def Projection (J E Domains F C projection : M.Carrier .set) : Prop := ∀ p c,
   PureKuratowski.PairMember M p c projection ↔
@@ -141,22 +120,7 @@ def Projection (J E Domains F C projection : M.Carrier .set) : Prop := ∀ p c,
 
 theorem exists_projection (hM : FirstOrder.Theory.Models M nativeZF) {J E Domains F C L : M.Carrier .set}
     (hL : Carrier J E Domains F C L) : ∃ projection, MapsTo C L projection ∧ Projection J E Domains F C projection := by
-  let schema : Project.BinarySchema 5 := { body := eqClass 2 3 4 5 6 1 0, freeClosed := eqClass_freeClosed _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 5 :=
-    { bound := Fin.cases J (Fin.cases E (Fin.cases Domains (Fin.cases F (fun _ => C)))), free := fun _ => J }
-  have he : ∀ p c, schema.denote env p c ↔ Class J E Domains F C p c :=
-    fun p c => eqClass_semantics hM ((env.push p).push c) 2 3 4 5 6 1 0
-  obtain ⟨projection,hp,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := C) (target := L) (by
-      intro p _
-      obtain ⟨c,hc⟩ := exists_class hM J E Domains F C p
-      exact ⟨c,(he p c).mpr hc⟩) (by
-      intro p _ c d hc hd
-      exact class_unique hM ((he p c).mp hc) ((he p d).mp hd)) (by
-      intro p c hp hc
-      exact (hL c).mpr ⟨p,hp,(he p c).mp hc⟩)
-  exact ⟨projection,(ForcingSupportSize.native_mapsTo hM C L projection).mpr hp,
-    fun p c => (hgraph p c).trans (and_congr_right fun _ => he p c)⟩
+  exact (classOperation hM J E Domains F C).graph hM (fun p c hp hc => (hL c).mpr ⟨p,hp,hc⟩)
 
 def EqualityLaw (J E Domains F projection : M.Carrier .set) : Prop := ∀ p q c d,
   PureKuratowski.PairMember M p c projection → PureKuratowski.PairMember M q d projection →
@@ -165,19 +129,13 @@ def EqualityLaw (J E Domains F projection : M.Carrier .set) : Prop := ∀ p q c 
 theorem equality_law (hM : FirstOrder.Theory.Models M nativeZF) {J E Domains F C projection : M.Carrier .set}
     (hC : Representatives J Domains C) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
     (hp : Projection J E Domains F C projection) : EqualityLaw J E Domains F projection := by
-  intro p q c d hpc hqd
-  obtain ⟨_,hc⟩ := (hp p c).mp hpc
-  obtain ⟨hqC,hd⟩ := (hp q d).mp hqd
-  exact class_eq_iff hM hC hE hT hqC hc hd
+  exact ClassQuotient.projection_kernel (R := Related J E Domains F) hp
+    (fun {_a _b _c _d} hq hc hd => class_eq_iff hM hC hE hT hq hc hd)
 
 theorem related_codes_iff {J E Domains F p q i x j y : M.Carrier .set}
     (hp : PureKuratowski.Code M p i x) (hq : PureKuratowski.Code M q j y) :
     Related J E Domains F p q ↔ Meets J E Domains F i x j y := by
-  constructor
-  · rintro ⟨i',x',j',y',hp',hq',h⟩
-    identify_pair_codes [hp hp', hq hq']
-    exact h
-  · exact fun h => ⟨i,x,j,y,hp,hq,h⟩
+  exact ClassQuotient.read (T := Meets J E Domains F) hp hq
 
 theorem projected_eq_iff {J E Domains F projection i x j y c d : M.Carrier .set}
     (hE : EqualityLaw J E Domains F projection)

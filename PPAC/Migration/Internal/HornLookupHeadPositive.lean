@@ -8,9 +8,8 @@ open SyntaxRenameQuerySyntax (of_eq)
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R n i y r : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (row w n i y r))
     (hc : Derives Γ (LookupTableProgramSyntax.zeroCase w n i y)) : Derives Γ (HornStepSyntax.originalStep w r R) := by
-  obtain_object hT : T := StructuralListProjectionSyntax.body true w.castSucc n.castSucc y.castSucc (Fin.last m)
+  with_zf hZ as hZ1 : obtain_object hT : T := StructuralListProjectionSyntax.body true w.castSucc n.castSucc y.castSucc (Fin.last m)
     from (.conjR hc) in Δ : Γ
-  have hZ1 := ZFContext.under hZ T
   move_facts (under · T) with [hw => hw1, hr => hr1 : row_rename]
   have hi1 : Derives Δ (empty i.castSucc) := of_eq (empty_rename i Fin.castSucc) (under (.conjL hc) T)
   have he := env2_natural w.castSucc y.castSucc (Fin.last m) (.conjL (.conjL hT)) (.conjR (.conjL hT))

@@ -7,11 +7,9 @@ open Source SourceAlgebra SourceLogic OmegaSyntax IterationValueSyntax Iteration
 theorem seed_value {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (z a : Fin m)
     (hz : Derives Γ (empty z)) : Derives Γ (value z z a a) := by
   have he := IterationBaseExistence.exists_base z a hA.pairing hA.extensionality hz
-  let B := FiniteIterationSyntax.witness (Fin.last (m+1)) (Fin.last m).castSucc
-    z.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc
-  let Γb := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply IterationExistence.eliminate_track z z a _ he
-  have hB : Derives Γb B := .hyp (Or.inl rfl)
+  obtain_objects 2, B := FiniteIterationSyntax.witness (Fin.last (m+1)) (Fin.last m).castSucc
+    z.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc in Γb : Γ
+    via (IterationExistence.eliminate_track z z a _ he) recording hB
   close_raised [value_rename] from intro_value (Fin.last (m+1)) (Fin.last m).castSucc z.castSucc.castSucc z.castSucc.castSucc
     a.castSucc.castSucc a.castSucc.castSucc hB (.conjL (.conjR (.conjR hB)))
 

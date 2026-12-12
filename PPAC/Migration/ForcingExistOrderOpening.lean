@@ -31,36 +31,6 @@ source_relation path {m l} (w a f A c T R E K H x u y o : Fin m) (v : Fin 6 → 
     ∧ SyntaxCodedMixedTermSyntax.substituted(w, K, H, A, f, c, T, u, y)
     ∧ SyntaxCodedMixedTermSyntax.substituted(w, R, E, a, f, c, T, x, o)⟫
 
-private structure Inputs {m} (Γ : Context m) (w z a f T A c R S K H j head E N Nraw x u y o : Fin m) (v : Fin 6 → Fin m) : Prop where
-  zf : ZFContext.Evidence Γ
-  hf : Derives Γ (frame w z a f T A c R S K H j head E)
-  hc : Derives Γ (ForcingConditionRebind.data w a f A j N Nraw v)
-  hp : Derives Γ (path w a f A c T R E K H x u y o v)
-
-private theorem Inputs.add {m} {Γ : Context m} {w z a f T A c R S K H j head E N Nraw x u y o : Fin m} {v : Fin 6 → Fin m}
-    (h : Inputs Γ w z a f T A c R S K H j head E N Nraw x u y o v) (B : Formula m) :
-    Inputs (Context.add B Γ) w z a f T A c R S K H j head E N Nraw x u y o v :=
-  ⟨ZFContext.add h.zf B, SourceLogic.add h.hf B, SourceLogic.add h.hc B, SourceLogic.add h.hp B⟩
-
-private theorem Inputs.in_body {m n} {Γ : Context m} {w z a f T A c R S K H j head E N Nraw x u y o : Fin m} {v : Fin 6 → Fin m}
-    (h : Inputs Γ w z a f T A c R S K H j head E N Nraw x u y o v) (B : Formula (m+n)) :
-    Inputs (Context.add B (raisedContext n Γ)) (old n w) (old n z) (old n a) (old n f) (old n T) (old n A) (old n c) (old n R) (old n S) (old n K) (old n H) (old n j) (old n head) (old n E) (old n N) (old n Nraw) (old n x) (old n u) (old n y) (old n o) (fun i => old n (v i)) :=
-  ⟨HornBinderRules.zf_body n h.zf B,
-    of_eq (frame_rename w z a f T A c R S K H j head E (old n)) (HornBinderRules.under_body n h.hf B),
-    of_eq (ForcingConditionRebind.data_rename w a f A j N Nraw v (old n)) (HornBinderRules.under_body n h.hc B),
-    of_eq (path_rename w a f A c T R E K H x u y o v (old n)) (HornBinderRules.under_body n h.hp B)⟩
-
-private theorem Inputs.hw {m} {Γ : Context m} {w z a f T A c R S K H j head E N Nraw x u y o : Fin m} {v : Fin 6 → Fin m}
-    (h : Inputs Γ w z a f T A c R S K H j head E N Nraw x u y o v) : Derives Γ (omega w) := .conjL h.hf
-private theorem Inputs.zero {m} {Γ : Context m} {w z a f T A c R S K H j head E N Nraw x u y o : Fin m} {v : Fin 6 → Fin m}
-    (h : Inputs Γ w z a f T A c R S K H j head E N Nraw x u y o v) : Derives Γ (empty z) := .conjL (.conjR h.hf)
-private theorem Inputs.lift {m} {Γ : Context m} {w z a f T A c R S K H j head E N Nraw x u y o : Fin m} {v : Fin 6 → Fin m}
-    (h : Inputs Γ w z a f T A c R S K H j head E N Nraw x u y o v) : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a f z T A c K H) := .conjL (.conjR (.conjR (.conjR h.hf)))
-private theorem Inputs.head {m} {Γ : Context m} {w z a f T A c R S K H j head E N Nraw x u y o : Fin m} {v : Fin 6 → Fin m}
-    (h : Inputs Γ w z a f T A c R S K H j head E N Nraw x u y o v) : Derives Γ (SyntaxMixedImageHead.head w c T z head) := .conjL (.conjR (.conjR (.conjR (.conjR h.hf))))
-private theorem Inputs.direct {m} {Γ : Context m} {w z a f T A c R S K H j head E N Nraw x u y o : Fin m} {v : Fin 6 → Fin m}
-    (h : Inputs Γ w z a f T A c R S K H j head E N Nraw x u y o v) : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w R E a f c T x o) := .conjR (.conjR h.hp)
-
 /-- Expose the head and typed tail of a table with successor length. -/
 theorem with_successor_table {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a A c b K : Fin m) (hw : Derives Γ (omega w))

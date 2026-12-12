@@ -4,6 +4,7 @@
    carrier. No external sequence, chosen representative or new geometry. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingTailGroup
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ForcingGermAlignments
 ppac_model M in_universe u
@@ -193,10 +194,7 @@ theorem same_alignment_tail (hM : FirstOrder.Theory.Models M nativeZF)
   have hNative := (ForcingSupportSize.native_injection hM D I r).mp hr.1
   obtain ⟨A,hA⟩ := ZF.exists_range_of_setFunction (ModelTransfer.project_models_iff.mp hM)
     (KuratowskiZF.interpretation hM) hNative.1.1 hNative.1.2.1
-  have hRange : ForcingSupportedNames.Range D r A := fun x => ⟨fun hx => by
-      obtain ⟨k,hkx⟩ := (hA x).mp hx
-      exact ⟨k,hNative.1.input_mem_of_pairMember hkx,hkx⟩,
-    fun ⟨k,_,hkx⟩ => (hA x).mpr ⟨k,hkx⟩⟩
+  have hRange : ForcingSupportedNames.Range D r A := SetFunctionRange.read hNative.1 hA
   refine ⟨i,v,r,a,U,A,ForcingConditionGraphs.function_input hC.1.1 hiv,hiv,hvCode,hRange,?_⟩
   intro x hx
   obtain ⟨k,hk,hkx⟩ := (hRange x).mp hx
@@ -228,14 +226,8 @@ theorem exists_indices (hM : FirstOrder.Theory.Models M nativeZF)
     (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
     (hC : Chain w D I mul q zero root vertices chain) :
     ∃ graph, Indices w D I mul q root chain graph := by
-  let schema : Project.BinarySchema 6 := {
-    body := index 2 3 4 5 6 7 1 0
-    freeClosed := index_freeClosed _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 6 := {
-    bound := Fin.cases D (Fin.cases I (Fin.cases mul (Fin.cases q (Fin.cases root (fun _ => chain))))),
-    free := fun _ => D }
-  have he i n : schema.denote env i n ↔ Index D I mul q root chain i n :=
-    index_semantics hM ((env.push i).push n) 2 3 4 5 6 7 1 0
+  bind_model_schema schema env he := index [D, I, mul, q, root, chain]
+    free_at D in_model M using hM (i n) => Index D I mul q root chain i n
   obtain ⟨graph,hGraph,hEquation⟩ := ZF.exists_setFunctionFromTo_of_denote
     (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM) schema env
     (source := w) (target := D) (by

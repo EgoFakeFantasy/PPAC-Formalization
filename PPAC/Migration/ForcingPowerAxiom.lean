@@ -3,9 +3,7 @@ All HS names are quantified; the bound is local to normalization of one name. -/
 import PPAC.Migration.ForcingPowerName
 
 namespace PPAC.Migration.ForcingPowerAxiom
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces)
 open ForcingAtomicBasic (PreorderOn)
@@ -16,19 +14,13 @@ open ForcingPairUnion (domain domain_semantics)
 open ForcingClassEvaluation (Predicate)
 open ForcingHS (HS)
 open ForcingPowerName (Bound Subset SubsetF)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Supply a parameter slot for an arbitrary internal sigma, preserving the
 same order relation, atomic recursion and HS domain. -/
 model_theorem exists_at_value (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w sigma : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedFailurePresentation⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hs : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) sigma) :
     ∃ bound name, Bound (env (rho 6)) sigma bound ∧
@@ -49,10 +41,8 @@ model_theorem exists_at_value (hM : FirstOrder.Theory.Models M nativeZF) ⟪diag
   have hH : ∀ x, Predicate H env x ↔ Predicate J ext x := by
     intro x
     simp only [H,J,domain_semantics,ext,ra,Fin.lastCases_castSucc]
-  have hpre' : PreorderOn S ext (env (rho 6)) := by
-    refine ⟨fun p hp => (hR p p).mp (hpre.1 p hp),?_⟩
-    intro p q r hp hq hr hpq hqr
-    exact (hR p r).mp (hpre.2 p q r hp hq hr ((hR p q).mpr hpq) ((hR q r).mpr hqr))
+  have hpre' : PreorderOn S ext (env (rho 6)) :=
+    ForcingAtomicBasic.PreorderOn.transport hpre hR
   have hp' : Presentation (ext (ra 0)) I K B w (ext (ra 1)) (ext (ra 2))
       (ext (ra 3)) (ext (ra 4)) (ext (ra 5)) (ext (ra 6)) := by
     simpa only [ext,ra,Fin.lastCases_castSucc] using hp
@@ -80,9 +70,7 @@ model_theorem exists_at_value (hM : FirstOrder.Theory.Models M nativeZF) ⟪diag
 
 model_theorem forces_powerSet (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w p : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedFailurePresentation⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hcond : (Definitional.Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :
     Force (orderFormula (rho 0) mul) (domain rho G F) env Fin.elim0 (env (rho 6)) p Source.SetLanguage.powerSet := by

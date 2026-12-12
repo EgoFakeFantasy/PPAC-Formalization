@@ -59,9 +59,7 @@ private theorem occurrence {m} (v : Fin m → (V).Domain) (site : Fin 3) (w a z 
 include hM in
 private theorem next_nat {w a} (ow : ConstructibleParameters.omegaValue (V).mem w) (aw : (V).mem a w) :
     (V).mem (next hM a) w := by
-  let v := w ::: a ::: next hM a ::: Fin.elim0
-  exact SourceInterpretation.read v (OmegaStructureAlgebra.successor_member 0 2 1 (ZFContext.arithmetic (SourceInterpretation.zf hM v)).base.extensionality
-    (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp aw) (.hyp ((HenkinRebase.succ_at hM v 2 1).mpr (next_spec hM a))))
+  exact HenkinIndex.successor_mem_omega hM ow aw (next_spec hM a)
 
 theorem separation {g : GroundData (V).Domain} {w z c Q B E A a pred t f holes}
     (ow : ConstructibleParameters.omegaValue (V).mem w) (aw : (V).mem a w)
@@ -140,8 +138,7 @@ private theorem assembled {m} (v : Fin m → (V).Domain) (col : Bool) (w a z n :
   have closed := (HenkinRebase.typed_at v w z z n).mp (SourceInterpretation.read v (SchemaShellTyping.assembled_type bg col
     w a z n sc holes hw (.hyp aw) zero (.hyp chain) (fun j => .hyp (typed j)) (.hyp row)))
   have sum := (HenkinIndex.sum_at v w a z a).mp (SourceInterpretation.read v (ZFArithmetic.add_zero bg w a z hw (.hyp aw) zero))
-  have nat (j : Fin 3) : (V).mem (v (holes j)) (v w) := SourceInterpretation.read v (Source.Derives.conjL (FormulaCodeProperties.guards
-    (Γ := Γ) w (holes j) (SchemaShellTyping.matrixScope col sc j) z (.hyp (typed j))))
+  have nat (j : Fin 3) : (V).mem (v (holes j)) (v w) := (SourceInterpretation.read_formula_guards v (w := w) (n := (holes j)) (b := (SchemaShellTyping.matrixScope col sc j)) (f := z) (.hyp (typed j))).1
   obtain ⟨shell,sw,graph,closure⟩ := row
   let e := Fin.lastCases (motive := fun _ => (V).Domain) shell v
   let r := @Fin.castSucc m

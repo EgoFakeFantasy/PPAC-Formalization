@@ -1,7 +1,8 @@
 /- Pure source evalHom relation and its actual Word-domain map. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.DefinableOperation
 import PPAC.Migration.ConstructionProbeHomEvaluation
 import PPAC.Migration.ConstructionProbeWord
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeHomEvaluationSyntax
 ppac_model M in_universe u
@@ -53,29 +54,25 @@ def LiftGraph (hM : FirstOrder.Theory.Models M nativeZF) (w D S N mulN F Q W L :
   ∀ q y, PureKuratowski.PairMember M q y L ↔
     (Project.FirstOrderSemantics.reduct M).mem q W ∧ Eval hM w D S N mulN F Q q y
 
+/-- Evaluation on any internal carrier of raw words uses the same fold graph. -/
+theorem lift_graph_on_raw (hM : FirstOrder.Theory.Models M nativeZF)
+    {w D S N J mulN F Q W : M.Carrier .set}
+    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
+    (hJ : Representatives N N J) (hMul : MapsTo J N mulN) (hF : MapsTo D N F) (hQ : MapsTo S N Q)
+    (raw : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q W → Raw w D S q) :
+    ∃ L, MapsTo W N L ∧ LiftGraph hM w D S N mulN F Q W L := by
+  bind_model_schema schema env he := eval [w, D, S, N, mulN, F, Q]
+    free_at w in_model M using hM (q y) => Eval hM w D S N mulN F Q q y
+  let op : DefinableOperation (M := M) W (Eval hM w D S N mulN F Q) :=
+    ⟨_,schema,env,he,fun q hq => eval_total hM hw hJ hMul hF hQ (raw q hq),
+      fun _ _ _ _ => eval_unique hM hw hJ hMul hF hQ⟩
+  exact op.graph hM (fun _ _ _ => eval_range hM)
+
 theorem exists_lift_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S N J mulN F Q mul A b W : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hJ : Representatives N N J) (hMul : MapsTo J N mulN) (hF : MapsTo D N F) (hQ : MapsTo S N Q)
     (hW : WordCarrier w D S mul A b W) : ∃ L, MapsTo W N L ∧ LiftGraph hM w D S N mulN F Q W L := by
-  let schema : Project.BinarySchema 7 := {
-    body := eval 2 3 4 5 6 7 8 1 0
-    freeClosed := eval_freeClosed _ _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 7 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases S (Fin.cases N (Fin.cases mulN (Fin.cases F (fun _ => Q)))))),
-    free := fun _ => w }
-  have he (q y : M.Carrier .set) : schema.denote env q y ↔ Eval hM w D S N mulN F Q q y :=
-    eval_semantics hM ((env.push q).push y) 2 3 4 5 6 7 8 1 0
-  obtain ⟨L,hL,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := W) (target := N) (by
-      intro q hq
-      obtain ⟨y,hy⟩ := eval_total hM hw hJ hMul hF hQ (word_raw hW hq)
-      exact ⟨y,(he q y).mpr hy⟩) (by
-      intro q _ y z hy hz
-      exact eval_unique hM hw hJ hMul hF hQ ((he q y).mp hy) ((he q z).mp hz)) (by
-      intro q y _ hy
-      exact eval_range hM ((he q y).mp hy))
-  refine ⟨L,(ForcingSupportSize.native_mapsTo hM W N L).mpr hL,fun q y => ?_⟩
-  exact (hgraph q y).trans (and_congr_right (fun _ => he q y))
+  exact lift_graph_on_raw hM hw hJ hMul hF hQ (fun _ => word_raw hW)
 
 end PPAC.Migration.ConstructionProbeHomEvaluationSyntax

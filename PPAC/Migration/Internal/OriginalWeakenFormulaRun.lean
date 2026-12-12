@@ -1,10 +1,9 @@
+import PPAC.Migration.Internal.WitnessScope
 import PPAC.Migration.Internal.OriginalFormulaCorrectnessInduction
-import PPAC.Migration.Internal.WeakenFreeProgramValue
 
 /-! 原mode0完整公式运行与自由头槽弱化的全内部对应；实际四码表在对象EX中取得并消去。 -/
 namespace PPAC.Migration.Internal.OriginalWeakenFormulaRun
-open Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax
-open SyntaxRenameQuerySyntax (of_eq)
+open Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxTypeLocalTransfer (iff_trans)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
@@ -34,39 +33,16 @@ theorem typed_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       (SyntaxWeakenFreeSyntax.weakened w a b B n q)) := by
   have ha := Derives.conjL (.conjR (FormulaCodeProperties.guards w n a b hn))
   have hb := Derives.conjR (.conjR (FormulaCodeProperties.guards w n a b hn))
-  obtain_object hI : E0 from (SyntaxIdentityCode.exists_code hZ w a hw ha) in Γ1 : Γ
-  have hZ1 := ZFContext.under hZ E0
-  have hw1 : Derives Γ1 (omega (old 1 w)) := of_eq (by simp only [Formula.raise, omega_rename, old]) (under hw E0)
-  have hm1 : Derives Γ1 (SyntaxNumeralSyntax.numeral 0 (old 1 mode)) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename, old]) (under hm E0)
-  have hd1 : Derives Γ1 (OriginalTermTraceSyntax.metadata (old 1 w) (old 1 depth) (old 1 P)) := of_eq (by simp only [Formula.raise, OriginalTermTraceSyntax.metadata_rename, old]) (under hd E0)
-  have hn1 : Derives Γ1 (FormulaCodeSyntax.formulaCode (old 1 w) (old 1 n) (old 1 a) (old 1 b)) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename, old]) (under hn E0)
-  have hB1 : Derives Γ1 (successor (old 1 B) (old 1 b)) := of_eq (by simp only [Formula.raise, successor_rename, old]) (under hB E0)
-  have hb1 : Derives Γ1 (Formula.mem (old 1 b) (old 1 w)) := of_eq (by simp only [Formula.raise, Formula.rename, old]) (under hb E0)
-  obtain_object hJ : E1 from (SyntaxFreeShiftCode.exists_code hZ1 (old 1 w) (old 1 b) (old 1 B) hw1 hb1 hB1) in Γ2 : Γ1
-  have hZ2 := ZFContext.under hZ1 E1
-  carry_facts Γ2 via (under · E1) with [hI ⇒ hI2 normalize [E0, Formula.raise, SyntaxIdentityMapSyntax.identityCode_rename, old] ,
-    hw1 ⇒ hw2 normalize [Formula.raise, omega_rename, old] ,
-    hm1 ⇒ hm2 normalize [Formula.raise, SyntaxNumeralSyntax.numeral_rename, old] ,
-    hd1 ⇒ hd2 normalize [Formula.raise, OriginalTermTraceSyntax.metadata_rename, old] ,
-    hn1 ⇒ hn2 normalize [Formula.raise, FormulaCodeSyntax.formulaCode_rename, old]]
-  let E2 := IndexTermImageCodeSyntax.environment (old 4 w) (Fin.last m).castSucc.castSucc.castSucc
-    (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
-    (old 4 a) (old 4 b) (old 4 a) (old 4 B)
-  let Γ4 := Context.add E2 (Context.image Formula.raise (Context.image Formula.raise Γ2))
-  apply SyntaxRenameBinders.eliminate_2 E2 _ (IndexTermImageEnvironment.exists_environment hZ2 (old 2 w)
-    (Fin.last m).castSucc (Fin.last (m+1)) (old 2 a) (old 2 b) (old 2 a) (old 2 B) hw2
-    (SyntaxIdentityCode.map_code _ _ _ hI2) (SyntaxFreeShiftCode.map_code _ _ _ _ hJ))
-  have hZ4 := SyntaxRenameBinders.zf_under_2 hZ2 E2
-  have hE : Derives Γ4 E2 := .hyp (Or.inl rfl)
-  carry_facts Γ4 via (SyntaxRenameBinders.under_2 · E2) with [hI2 ⇒ hI4 normalize [Formula.raise, SyntaxIdentityMapSyntax.identityCode_rename, old] ,
-    hJ ⇒ hJ4 normalize [E1, Formula.raise, SyntaxFreeShiftSyntax.shiftCode_rename, old] ,
-    hw2 ⇒ hw4 normalize [Formula.raise, omega_rename, old] ,
-    hm2 ⇒ hm4 normalize [Formula.raise, SyntaxNumeralSyntax.numeral_rename, old] ,
-    hd2 ⇒ hd4 normalize [Formula.raise, OriginalTermTraceSyntax.metadata_rename, old] ,
-    hn2 ⇒ hn4 normalize [Formula.raise, FormulaCodeSyntax.formulaCode_rename, old]]
-  have ht := mapped_coords% (at_codes_iff hZ4) [old 4] (w mode depth P a b B n q)
-    (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) hw4 hm4 hd4 hn4 hI4 hJ4 hE
-  exact of_eq (by simp only [Formula.iff, Formula.rename, Formula.raise, OriginalTransformRowSyntax.run_rename, SyntaxWeakenFreeSyntax.weakened_rename, old]) ht
+  obtain_zf hZ ⟨I, hI⟩ from (SyntaxIdentityCode.exists_code hZ w a hw ha)
+    lifting [w mode depth P a b B n q] keeping [hw, hm, hd, hn, hB, hb]
+  obtain_zf hZ ⟨J, hJ⟩ from (SyntaxFreeShiftCode.exists_code hZ w b B hw hb hB)
+    lifting [w mode depth P a b B n q I] keeping [hw, hm, hd, hn, hI]
+  obtain_zf hZ ⟨R S, hE⟩ from (IndexTermImageEnvironment.exists_environment hZ w I J a b a B hw
+    (SyntaxIdentityCode.map_code w a I hI) (SyntaxFreeShiftCode.map_code w b B J hJ))
+    lifting [w mode depth P a b B n q I J] keeping [hw, hm, hd, hn, hI, hJ]
+  close_raised [Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename,
+    SyntaxWeakenFreeSyntax.weakened_rename] from
+    at_codes_iff hZ w mode depth P a b B n q I J R S hw hm hd hn hI hJ hE
 
 theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w mode depth P a b B n q : Fin m)

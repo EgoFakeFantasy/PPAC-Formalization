@@ -11,9 +11,7 @@ private abbrev conv := PureKuratowskiProject.convention
 
 structure Frame (n : Nat) where
   ground : Ground n
-  conditions : Fin n
-  order : Fin n
-  program : Fin n
+  (conditions order program : Fin n)
 
 def Frame.up {n} (s : Frame n) : Frame (n+1) :=
   ⟨s.ground.up,s.conditions.succ,s.order.succ,s.program.succ⟩

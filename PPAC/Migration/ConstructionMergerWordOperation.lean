@@ -2,10 +2,11 @@
 Reuse Raw.Cons and the native function constructor, as in the accepted height
 operation; default branches only close the EXISTING evalHom's auxiliary algebra.
 Consumer: actual Merger Word.product, not an assumed multiplication graph. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerWordAction
-import PPAC.Migration.ConstructionProbeHomEvaluationSyntax
 import PPAC.Migration.ConstructionProbeHeightFold
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionMergerWordOperation
 ppac_model M in_universe u
@@ -75,37 +76,11 @@ theorem exists_operation (hM : FirstOrder.Theory.Models M nativeZF)
     (hd : (Project.FirstOrderSemantics.reduct M).mem default W) (N : M.Carrier .set) :
     ∃ J G, Representatives N N J ∧ MapsTo J W G ∧ Graph w D L W default N G := by
   obtain ⟨J,hJ⟩ := exists_representatives hM N N
-  let schema : Project.BinarySchema 5 := { body := pairCase 2 3 4 5 6 1 0, freeClosed := pairCase_freeClosed _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 5 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases L (Fin.cases W (fun _ => default)))), free := fun _ => w }
-  have he (p y : M.Carrier .set) : schema.denote env p y ↔ ∃ s v, PureKuratowski.Code M p s v ∧ Case w D L W default s v y :=
-    pairCase_semantics hM ((env.push p).push y) 2 3 4 5 6 1 0
-  obtain ⟨G,hG,hg⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := J) (target := W) (by
-      intro p hp
-      obtain ⟨s,v,_,_,hcode⟩ := (hJ p).mp hp
-      obtain ⟨y,_,hy⟩ := case_total hM hw hW hd s v
-      exact ⟨y,(he p y).mpr ⟨s,v,hcode,hy⟩⟩) (by
-      intro p _ y z hy hz
-      obtain ⟨s,v,hcode,hy⟩ := (he p y).mp hy
-      obtain ⟨s',v',hcode',hz⟩ := (he p z).mp hz
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-      exact case_unique hM hw hy hz) (by
-      intro p y _ hy
-      obtain ⟨s,v,_,hy⟩ := (he p y).mp hy
-      exact case_range hW hd hy)
-  refine ⟨J,G,hJ,(ForcingSupportSize.native_mapsTo hM J W G).mpr hG,?_⟩
-  intro s v y
-  constructor
-  · rintro ⟨p,hcode,hpy⟩
-    obtain ⟨s',v',hs,hv,hcode'⟩ := (hJ p).mp ((hg p y).mp hpy).1
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-    obtain ⟨s',v',hcode',hy⟩ := (he p y).mp ((hg p y).mp hpy).2
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-    exact ⟨hs,hv,hy⟩
-  · rintro ⟨hs,hv,hy⟩
-    obtain ⟨p,hcode⟩ := KuratowskiZF.exists_code hM s v
-    exact ⟨p,hcode,(hg p y).mpr ⟨(hJ p).mpr ⟨s,v,hs,hv,hcode⟩,(he p y).mpr ⟨s,v,hcode,hy⟩⟩⟩
+  bind_model_schema schema env he := pairCase [w, D, L, W, default]
+    free_at w in_model M using hM (p y) => ∃ s v, PureKuratowski.Code M p s v ∧ Case w D L W default s v y
+  obtain ⟨G,hG,hGraph⟩ := DefinableOperation.bounded_binary_graph hM schema env he hJ
+    (fun s v _ _ => case_total hM hw hW hd s v) (fun _ _ _ _ _ _ hc hd => case_unique hM hw hc hd)
+  exact ⟨J,G,hJ,hG,hGraph⟩
 
 theorem prepend_iff {w D L W default N G Id s v y : M.Carrier .set}
     (hLN : Subset L N) (hWN : Subset W N)
@@ -140,16 +115,9 @@ theorem exists_initial (hM : FirstOrder.Theory.Models M nativeZF)
   have he (m y : M.Carrier .set) : schema.denote env m y ↔ Product T left m y := by
     simp only [Project.BinarySchema.denote,schema,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M)]
     rfl
-  obtain ⟨F,hF,hg⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := D) (target := W) (by
-      intro m hmD
-      obtain ⟨y,_,hy⟩ := ConstructionProbeAction.projected hM hI hT hl hmD
-      exact ⟨y,(he m y).mpr hy⟩) (by
-      intro m _ y z hy hz
-      exact ConstructionProbeHomEvaluation.product_unique hM hT ((he m y).mp hy) ((he m z).mp hz)) (by
-      intro m y _ hy
-      exact ConstructionProbeAction.projected_range hT ((he m y).mp hy))
-  exact ⟨F,(ForcingSupportSize.native_mapsTo hM D W F).mpr hF,fun m y => (hg m y).trans (and_congr_right (fun _ => he m y))⟩
+  exact ConstructionValueGraphs.of_typed (D := D) (B := W) hM schema env he
+    (fun _ hmD => ConstructionProbeAction.projected hM hI hT hl hmD)
+    (fun _ _ _ _ => ConstructionProbeHomEvaluation.product_unique hM hT)
 
 theorem initial_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {D W T left F H : M.Carrier .set} (hF : MapsTo D W F) (hH : MapsTo D W H)

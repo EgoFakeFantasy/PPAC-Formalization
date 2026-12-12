@@ -1,6 +1,6 @@
+import PPAC.Migration.ProofTransport
 import PPAC.Migration.ForcingAtomicMonoTemplate
 import PPAC.Migration.ForcingAtomicMono
-import PPAC.Migration.ForcingAtomicLaws
 import PPAC.Migration.ForcingBasicSetAxioms
 import PPAC.Migration.ForcingRawModalBody
 import PPAC.Migration.ForcingExistDomainSource
@@ -135,11 +135,8 @@ private theorem Prefix.front {m} {Γ : Context m} {w z b f S A V : Fin m}
       exact StructuralListFieldCons.zero_value hZ w head L V i hw
         (SyntaxTerms.range hZ w z b head hw hh) (list_natural w z b a L tail.typed) hc hi
     · intro hi
-      let E := (numeral j.val (Fin.last m)).conj (successor i.castSucc (Fin.last m))
-      let Δ := Context.add E (Context.image Formula.raise Γ)
-      apply SyntaxNumeralSyntax.eliminate_succ j.val i _ hi
-      have hE : Derives Δ E := .hyp (Or.inl rfl)
-      have hZ1 := ZFContext.under hZ E
+      with_zf hZ as hZ1 : obtain_objects 1, E := (numeral j.val (Fin.last m)).conj (successor i.castSucc (Fin.last m)) in Δ : Γ
+        via (SyntaxNumeralSyntax.eliminate_succ j.val i _ hi) recording hE
       have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw E)
       have tail1 := tail.map Fin.castSucc (fun p => under p E)
       let j' : Fin (xs.map (Fin.castSucc : Fin m → Fin (m+1))).length :=
@@ -177,11 +174,8 @@ private theorem Prefix.tail_field {m j} {Γ : Context m} {w z b f S A V : Fin m}
         Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hy))
    | @cons xs a L head _ _ tail hh hs hc ht =>
     intro hn
-    let E := (numeral (j+xs.length) (Fin.last m)).conj (successor v.castSucc (Fin.last m))
-    let Δ := Context.add E (Context.image Formula.raise Γ)
-    apply SyntaxNumeralSyntax.eliminate_succ (j+xs.length) v _ hv
-    have hE : Derives Δ E := .hyp (Or.inl rfl)
-    have hZ1 := ZFContext.under hZ E
+    with_zf hZ as hZ1 : obtain_objects 1, E := (numeral (j+xs.length) (Fin.last m)).conj (successor v.castSucc (Fin.last m)) in Δ : Γ
+      via (SyntaxNumeralSyntax.eliminate_succ (j+xs.length) v _ hv) recording hE
     have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw E)
     have tail1 := tail.map Fin.castSucc (fun p => under p E)
     have hf := ih xs.length (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) hn)
@@ -202,11 +196,6 @@ private theorem Prefix.tail_field {m j} {Γ : Context m} {w z b f S A V : Fin m}
 private def width (k : Nat) (part : Part) (bound : Bool) : Nat :=
   if bound then depth part else k+2
 
-private def destination (k : Nat) (part : Part) : (bound : Bool) →
-    Fin (width k part bound) → Fin (k+7)
-  | true => boundIndex k part
-  | false => freeIndex k part
-
 private def routeBody {m} (src dst : Nat) (w D L : Fin m) (i p value : Fin m) : Formula m :=
   ((numeral src i).conj ((numeral dst p).conj (field w D i value))).imp (field w L p value)
 
@@ -214,10 +203,8 @@ def route {m} (src dst : Nat) (w D L : Fin m) : Formula m :=
   OriginalUniversalBlock.allMany 3
     (routeBody src dst (old 3 w) (old 3 D) (old 3 L) (slot 3 0) (slot 3 1) (slot 3 2))
 
-private theorem route_body_rename {m l} (src dst : Nat) (w D L i p value : Fin m)
-    (r : Fin m → Fin l) :
-    (routeBody src dst w D L i p value).rename r =
-      routeBody src dst (r w) (r D) (r L) (r i) (r p) (r value) := by
+derive_rename private routeBody {m l} (src dst : Nat) (w D L i p value : Fin m)
+    (r : Fin m → Fin l) as_law route_body_rename by
   simp only [routeBody, Formula.rename, numeral_rename, field_rename]
 
 derive_rename route {m l} (src dst : Nat) (w D L : Fin m) (r : Fin m → Fin l) by
@@ -338,10 +325,8 @@ private theorem term_at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (h1 : Derives Γ (substituted w R S a f z g x t))
     (h2 : Derives Γ (substituted w B L z g z b t y))
     (h3 : Derives Γ (substituted w D V a f z b x o)) : Derives Γ (.equal y o) := by
-  have ht := Derives.conjR (Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ bound
-    w R S a f z g x t i hw (.conjR he) hx)) h1)
-  have ho := Derives.conjR (Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ bound
-    w D V a f z b x o i hw hd hx)) h3)
+  have ht := Derives.conjR (SyntaxCodedMixedTermFields.field_of_substituted hZ bound hw hx h1)
+  have ho := Derives.conjR (SyntaxCodedMixedTermFields.field_of_substituted hZ bound hw hx h3)
   let dest := s.destination bound j
   have hquote := quoted_image hZ s bound j w a f z g R S i t hw hi he ht
   apply eliminate_objects hZ 1 (fun r xs => (Formula.mem (xs 0) (r w)).conj (numeral dest.val (xs 0)))
@@ -351,10 +336,7 @@ private theorem term_at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   move_facts lift with [hw => hw1, hi => hi1 : numeral_rename, hquote => ht1 : PureQuotationSyntax.term_rename]
   have hv := OriginalQuotationVariableFields.variable_of_tree hZ1 false dest.val (r w) p (r t) hw1 (.conjR hp)
     (of_eq (by simp only [PureQuotationSyntax.term, PureSyntaxQuotation.termTree, var_index]; rfl) ht1)
-  have hy1 := Derives.conjR (Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ1 false
-    (r w) (r B) (r L) (r z) (r g) (r z) (r b) (r t) (r y) p hw1
-    (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename w z g z b B L r) (lift hm)) hv))
-    (of_eq (substituted_rename w B L z g z b t y r) (lift h2)))
+  have hy1 := Derives.conjR (SyntaxCodedMixedTermFields.field_of_substituted hZ1 false hw1 hv (of_eq (substituted_rename w B L z g z b t y r) (lift h2)))
   let list := SyntaxIndexMapSyntax.selectMap bound D V
   have ho1 := use_route j.val dest.val (r w) (r list) (r L) (r i) p (r o)
     (of_eq (route_rename j.val dest.val w list L r) (lift hr)) hi1 (.conjR hp)
@@ -411,60 +393,6 @@ private theorem compare_terms {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (add (of_eq (substituted_rename w B L z g z b t y r) (under h2 E)) N)
     (add (of_eq (substituted_rename w D V a f z b x o r) (under h3 E)) N)
 
-private def four {α : Type} (a b c d : α) : Fin 4 → α :=
-  Fin.cases a (Fin.cases b (Fin.cases c (fun _ => d)))
-
-private theorem term_diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (s : SlotRouting) (w a f z g b R S B L D V Ia If R0 S0 : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (numeral s.bound a))
-    (hf : Derives Γ (numeral s.free f))
-    (he : Derives Γ (NativeSubstitutionSyntax.environment s.boundMap s.freeMap w a f z g R S))
-    (hm : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w z g z b B L))
-    (hd : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a f z b D V))
-    (hr : ∀ bound (j : Fin (s.width bound)),
-      Derives Γ (route j.val (s.destination bound j).val w (SyntaxIndexMapSyntax.selectMap bound D V) L))
-    (hia : Derives Γ (SyntaxIdentityMapSyntax.identityCode w a Ia))
-    (hif : Derives Γ (SyntaxIdentityMapSyntax.identityCode w f If))
-    (hi : Derives Γ (IndexTermImageCodeSyntax.environment w Ia If R0 S0 a f a f)) :
-    Derives Γ (ForcingTermDiagram.diagram w (four a a z z) (four f f g b) (four R0 R B D) (four S0 S L V)) := by
-  apply OriginalUniversalBlock.intro_many 5
-  apply Derives.impI
-  let r : Fin m → Fin (m+5) := old 5
-  let as := four (r a) (r a) (r z) (r z)
-  let fs := four (r f) (r f) (r g) (r b)
-  let rs := four (r R0) (r R) (r B) (r D)
-  let ss := four (r S0) (r S) (r L) (r V)
-  let x : Fin (m+5) := slot 5 0
-  let u : Fin (m+5) := slot 5 1
-  let t : Fin (m+5) := slot 5 2
-  let y : Fin (m+5) := slot 5 3
-  let o : Fin (m+5) := slot 5 4
-  let E := (ForcingTermDiagram.step (r w) as fs rs ss 0 x u).conj
-    ((ForcingTermDiagram.step (r w) as fs rs ss 1 u t).conj
-      ((ForcingTermDiagram.step (r w) as fs rs ss 2 t y).conj (ForcingTermDiagram.step (r w) as fs rs ss 3 x o)))
-  let Δ := Context.add E (raisedContext 5 Γ)
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have hZ1 := HornBinderRules.zf_body 5 hZ E
-  have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename r) := HornBinderRules.under_body 5 h E
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have eq := ForcingBinderFormula.identity_term_output hZ1 (r w) (r a) (r f) (r Ia) (r If) (r R0) (r S0)
-    x u hw1 (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w a Ia r) (lift hia))
-    (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w f If r) (lift hif))
-    (of_eq (IndexTermImageCodeSyntax.environment_rename w Ia If R0 S0 a f a f r) (lift hi)) (.conjL hE)
-  have hFirst := SyntaxMixedFormulaAtomicSubst.term_source (r w) (r R) (r S) (r a) (r f) (r z) (r g)
-    u t x (eq_symm eq) (.conjL (.conjR hE))
-  refine compare_terms hZ1 s (r w) (r a) (r f) (r z) (r g) (r b) (r R) (r S) (r B) (r L) (r D) (r V)
-    x t y o hw1 (of_eq (numeral_rename s.bound a r) (lift ha))
-    (of_eq (numeral_rename s.free f r) (lift hf))
-    (of_eq (NativeSubstitutionSyntax.environment_rename s.boundMap s.freeMap w a f z g R S r) (lift he))
-    (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename w z g z b B L r) (lift hm))
-    (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename w a f z b D V r) (lift hd))
-    ?_ hFirst (.conjL (.conjR (.conjR hE))) (.conjR (.conjR (.conjR hE)))
-  intro bound j
-  exact of_eq (by
-    rw [route_rename]
-    cases bound <;> rfl) (lift (hr bound j))
-
 private theorem at_paths {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (s : SlotRouting) (w a f z g b R S B L D V N Q Y O : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (numeral s.bound a))
@@ -475,31 +403,18 @@ private theorem at_paths {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (h1 : Derives Γ (mixed w R S a f z g N Q))
     (h2 : Derives Γ (mixed w B L z g z b Q Y))
     (h3 : Derives Γ (mixed w D V a f z b N O)) : Derives Γ (.equal Y O) := by
-  apply ForcingAtomicMono.with_identity_images hZ w a f hw
-    (SyntaxNumerals.range hZ s.bound w a hw ha) (SyntaxNumerals.range hZ s.free w f hw hf) (.equal Y O)
-  intro l Δ r Ia If R0 S0 hZ1 lift hIa hIf hEnv
-  move_facts lift with [hw => hw1, h1 => hFirst : mixed_rename, h2 => hSecond : mixed_rename,
-    h3 => hDirect : mixed_rename]
-  have ht := SyntaxMixedFormulaJudgmentTyping.source_type hZ1 (r w) (r R) (r S) (r a) (r f)
-    (r z) (r g) (r N) (r Q) hw1 hFirst
-  have hRefl := SyntaxIdentityInduction.reflexive hZ1 (r w) Ia If (r a) (r f) (r N) hw1 hIa hIf ht
-  have hId := Derives.impE (.conjL (IndexFormulaRenameBridge.rename_iff hZ1 (r w) Ia If R0 S0
-    (r a) (r f) (r a) (r f) (r N) (r N) hw1 hEnv)) hRefl
-  have hLists := Derives.conjL (SyntaxMixedFormulaJudgment.legal (r w) (r B) (r L) (r z) (r g) (r z) (r b)
-    (r Q) (r Y) hSecond)
-  have hDirectLists := Derives.conjL (SyntaxMixedFormulaJudgment.legal (r w) (r D) (r V) (r a) (r f) (r z) (r b)
-    (r N) (r O) hDirect)
-  have hRoutes bound (j : Fin (s.width bound)) : Derives Δ
-      (route j.val (s.destination bound j).val (r w) (SyntaxIndexMapSyntax.selectMap bound (r D) (r V)) (r L)) :=
-    of_eq (by rw [route_rename]; cases bound <;> rfl) (lift (hr bound j))
-  have hDiagram := term_diagram hZ1 s (r w) (r a) (r f) (r z) (r g) (r b)
-    (r R) (r S) (r B) (r L) (r D) (r V) Ia If R0 S0 hw1
-    (of_eq (numeral_rename s.bound a r) (lift ha)) (of_eq (numeral_rename s.free f r) (lift hf))
-    (of_eq (NativeSubstitutionSyntax.environment_rename s.boundMap s.freeMap w a f z g R S r) (lift he))
-    hLists hDirectLists hRoutes hIa hIf hEnv
-  exact ForcingFormulaInduction.cancel hZ1 (r w) (four (r a) (r a) (r z) (r z))
-    (four (r f) (r f) (r g) (r b)) (four R0 (r R) (r B) (r D)) (four S0 (r S) (r L) (r V))
-    (r N) (r N) (r Q) (r Y) (r O) hw1 hDiagram hId hFirst hSecond hDirect
+  have hm := Derives.conjL (SyntaxMixedFormulaJudgment.legal w B L z g z b Q Y h2)
+  have hd := Derives.conjL (SyntaxMixedFormulaJudgment.legal w D V a f z b N O h3)
+  apply ForcingQueryComposition.cancel_two_instantiation_steps hZ w b a f z g z R S B L D V N Q Y O hw h1 h2 h3
+  intro l Δ r x u y o zf carry first second direct
+  apply compare_terms zf s (r w) (r a) (r f) (r z) (r g) (r b) (r R) (r S) (r B) (r L) (r D) (r V)
+    x u y o (of_eq (omega_rename w r) (carry hw)) (of_eq (numeral_rename s.bound a r) (carry ha))
+    (of_eq (numeral_rename s.free f r) (carry hf))
+    (of_eq (NativeSubstitutionSyntax.environment_rename s.boundMap s.freeMap w a f z g R S r) (carry he))
+    (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename w z g z b B L r) (carry hm))
+    (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename w a f z b D V r) (carry hd)) ?_ first second direct
+  intro bound j
+  exact of_eq (by rw [route_rename]; cases bound <;> rfl) (carry (hr bound j))
 
 private theorem align_routed_leaf {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (s : SlotRouting)
@@ -570,8 +485,6 @@ private theorem mixed_routed_leaf {m} {Γ : Context m} (hZ : ZFContext.Evidence 
   exact of_eq (mixed_rename w B L z g z b Q O r).symm
     (SyntaxMixedFormulaJudgmentSubst.subst_q (r w) (r B) (r L) (r z) (r g) (r z) (r b) (r Q)
       (xs 0) (r O) hEq hY)
-
-private abbrev test : Formula 1 := OriginalAxiomCodeTest.test false
 
 attribute [local irreducible] SyntaxMixedFormulaJudgmentSyntax.substituted
   InternalProofBackground.implication ForcingProofContext.layoutData
@@ -766,12 +679,7 @@ theorem with_flat_atomic_query {k m : Nat} {Γ : Context m} (hZ : ZFContext.Evid
       Derives Δ (PureQuotationSyntax.formula
         (congruenceQuote ((ForcingAtomicCode.sourceTemplate equality R).rename (atomicFlatRename k))) (r w) N) →
       Derives Δ (mixed (r w) (r B) L (r z) g (r z) (r b) N (r Q)) → Derives Δ (out.rename r)) : Derives Γ out := by
-  have hTwo := Derives.conjL run
-  have hAtom := Derives.conjL (.conjR run)
-  have hX := Derives.conjL (.conjR (.conjR run))
-  have hY := Derives.conjL (.conjR (.conjR (.conjR run)))
-  have hPair := Derives.conjL (.conjR (.conjR (.conjR (.conjR run))))
-  have hAt := Derives.conjR (.conjR (.conjR (.conjR (.conjR run))))
+  read_conjunction run as ⟨hTwo, hAtom, hX, hY, hPair, hAt⟩
   have tables := Derives.conjL (SyntaxMixedFormulaJudgment.legal _ _ _ _ _ _ _ _ _ hAt)
   let terms : Fin 2 → Fin m := SyntaxAtomSyntax.two (row 3) (row 2)
   refine with_prefix hZ w z b f S (List.ofFn terms) hw (.conjR tables) ?_ out ?_
@@ -793,8 +701,7 @@ theorem with_flat_atomic_query {k m : Nat} {Γ : Context m} (hZ : ZFContext.Evid
     (r w) omega₁ (out.rename r) ?_
   intro l₁ Δ₁ t codes hZ₂ move quotes
   let e := t ∘ r
-  have pass {J : Formula m} (p : Derives Γ J) : Derives Δ₁ (J.rename e) :=
-    of_eq (rename_comp J r t) (move (carry p))
+  have pass : ProofTransport.Along Γ Δ₁ e := ProofTransport.compose r t @carry @move
   have omega₂ := of_eq (omega_rename _ e) (pass hw)
   move_facts move with [args => args₂ : SyntaxMixedImageCodeSyntax.termLists_rename, width => width₂ : numeral_rename]
   have routes : AtomicSuffix Δ₁ k (e w) (e S) (t L) := fun i =>
@@ -830,13 +737,11 @@ private theorem name_args_base_field {k m : Nat} {Γ : Context m} (hZ : ZFContex
   have ne := SyntaxNumerals.different hZ index.val k (Nat.ne_of_lt index.isLt) i I hi hI
   have hiIn := SyntaxNumerals.less hZ index.val (k+1) (Nat.lt_succ_of_lt index.isLt) i j hi hj
   have fields := ForcingExistDomainImages.field_iff hZ w f j z b S I Name Whole Graph Args i value hData hiIn
-  apply Derives.conjI
-  · apply Derives.impI
-    have choice := Derives.impE (add (.conjL fields) _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · have choice := Derives.impE (add (.conjL fields) _) (.hyp (Or.inl rfl))
     exact .disjE choice (.botE (.impE (add (add ne _) _) (.conjL (.hyp (Or.inl rfl)))))
       (.conjR (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (add (.conjR fields) _) (.disjR (.conjI (add ne _) (.hyp (Or.inl rfl))))
+  · exact .impE (add (.conjR fields) _) (.disjR (.conjI (add ne _) (.hyp (Or.inl rfl))))
 
 /-- The domain arguments share the ground parameters and use one actual
 operand in their final slot. Retain their original proof-query output. -/

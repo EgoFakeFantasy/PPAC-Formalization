@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.LogicalHeadContracts
 import PPAC.Migration.Internal.ProofStrengtheningAllQueries
 import PPAC.Migration.Internal.ProofSubstitutionBounds
 
@@ -31,11 +32,7 @@ theorem environment_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r
 theorem head_constructor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w row : Fin m) (env : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) :
     Derives Γ ((graph ObjectProofNode.strengtheningShape.head w env row).iff
-      (SyntaxNodeSyntax.constructor 3 4 w (fun j : Fin 3 => env j.castSucc) row)) := by
-  have he : ObjectProofNode.strengtheningShape.head = YesMetaZFC.Automation.ObjectHorn.Expr.node (.literal 4)
-      (List.ofFn (fun j : Fin 3 => YesMetaZFC.Automation.ObjectHorn.Expr.var j.castSucc)) := rfl
-  rw [he]
-  exact HornExprConstructor.constructor_iff hZ 3 4 (fun j : Fin 3 => .var j.castSucc) w row env (fun j : Fin 3 => env j.castSucc) hw hn
-    (fun j => .conjI (environmentNat_at w env hn j.castSucc) (.eqRefl _))
+      (SyntaxNodeSyntax.constructor 3 4 w (fun j : Fin 3 => env j.castSucc) row)) :=
+  (logical_head_program% ObjectProofNode.strengtheningShape.head : LogicalHeadNormalization.Program 4 0 0).head_iff hZ w row env hw hn
 
 end PPAC.Migration.Internal.ProofStrengtheningBounds

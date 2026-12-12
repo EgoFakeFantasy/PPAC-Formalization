@@ -30,12 +30,7 @@ theorem unique_at {m} {Γ : Context m} (w n b q r : Fin m) (hf : Derives Γ (fun
 
 source_relation allIH {m j} (w n : Fin m) via σ := ⟪∀ u, u ∈ n → functional(w, u)⟫
 
-theorem below_functional {m} {Γ : Context m} (w n x : Fin m)
-    (hI : Derives Γ (allIH w n)) (hx : Derives Γ (.mem x n)) : Derives Γ (functional w x) := by
-  have ha := Derives.allE x hI
-  have hi : Derives Γ ((Formula.mem x n).imp (functional w x)) :=
-    of_eq (by simp only [Formula.instantiate, Formula.rename, functional_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) ha
-  exact .impE hi hx
+use_formula_proofs ProjectCompilerTypingSyntax.below_correct [below_correct => below_functional,
+  correct => functional, hr => hi, correct_rename => functional_rename]
 
 end PPAC.Migration.Internal.ProjectCompilerUniqueSyntax

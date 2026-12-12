@@ -17,23 +17,18 @@ theorem exists_value {m} {Γ : Context m} (h a b : Fin m)
   have hW : Derives Γw W := .hyp (Or.inl rfl)
   have hv := intro_value h.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hVW hW
   have hout : Derives Γw (PowerValueSyntax.valueExists h.castSucc.castSucc b.castSucc.castSucc) := by
-    apply Derives.exI (Fin.last (m+1))
-    simpa only [Formula.instantiate, value_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hv
+    supply_objects [(Fin.last (m+1))] by_matrix [value_rename] using hv
   simpa only [Formula.raise, PowerValueSyntax.valueExists_rename] using hout
 
-theorem unique_values {m} {Γ : Context m} (h a b w z : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (functionOn h a)) (hw : Derives Γ (value h b w)) (hz : Derives Γ (value h b z)) :
+family_theorem unique_values {m} {Γ : Context m} (h a b w z : Fin m)
+    ⟪extensionalFunctionGraph [f => h, d => a]⟫ (hw : Derives Γ (value h b w)) (hz : Derives Γ (value h b z)) :
     Derives Γ (.equal w z) := by
   obtain_object [change] V := (edge h.castSucc b.castSucc (Fin.last m)).conj (powerOf w.castSucc (Fin.last m))
     from hw in Γv : Γ
   move_facts (under · V) with [he => heV : closed_rename, hf => hfV : functionOn_rename, hz => hzV : value_rename]
   have hV : Derives Γv V := .hyp (Or.inl rfl)
-  let U := (edge h.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))).conj
-    (powerOf z.castSucc.castSucc (Fin.last (m+1)))
-  let Ξ := Context.add U (Context.image Formula.raise Γv)
-  change Derives Γv (.ex U) at hzV
-  apply Derives.exE (p := U) hzV
+  obtain_object [change] U := (edge h.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))).conj
+    (powerOf z.castSucc.castSucc (Fin.last (m+1))) from hzV in Ξ : Γv
   move_facts (under · U) with [heV => heU : closed_rename, hfV => hfU : functionOn_rename]
   carry_facts Ξ via (under · U) with [hV ⇒ hVU normalize [Formula.raise, V, Formula.rename, edge_rename, powerOf_rename]]
   have hU : Derives Ξ U := .hyp (Or.inl rfl)
@@ -42,9 +37,8 @@ theorem unique_values {m} {Γ : Context m} (h a b w z : Fin m)
   have hzPower := PowerSetLogic.subst_base z.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc (eq_symm hvalues) (.conjR hU)
   exact PowerSetLogic.unique w.castSucc.castSucc z.castSucc.castSucc (Fin.last m).castSucc heU (.conjR hVU) hzPower
 
-theorem unique_formula {m} {Γ : Context m} (h a b w : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (functionOn h a)) (hw : Derives Γ (value h b w)) : Derives Γ (uniqueValue h b w) := by
+family_theorem unique_formula {m} {Γ : Context m} (h a b w : Fin m)
+    ⟪extensionalFunctionGraph [f => h, d => a]⟫ (hw : Derives Γ (value h b w)) : Derives Γ (uniqueValue h b w) := by
   apply Derives.allI
   have he' : Derives (Context.image Formula.raise Γ) (Source.SetLanguage.extensionality.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc he

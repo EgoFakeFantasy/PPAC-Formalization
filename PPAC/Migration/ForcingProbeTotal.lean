@@ -24,12 +24,7 @@ model_theorem witness_below ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment�
     (hRecord : PureKuratowski.Code M record d tau)
     (hGeom : ForcingClassProfile.Geometry (env (rho 0)) (env mul) (env a) m (env t) (env U))
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hzero : ForcingWithTopCarrier.Empty (env zero))
-    (hNames : ForcingPowerName.Candidates (fun j => env (rho j)) (env G) (env F) (env bound) (env names))
-    (hChain : Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
-    (hRoot : Code (env root) (env r) (env a) (env U))
-    (hAr : ForcingSupportedNames.Range (env (rho 0)) (env r) (env Ar))
-    (hHr : ForcingLabelPermutations.Fixing (env G) (env Ar) (env Hr))
+    ⟪ForcingStableCodes.relationCounting⟫
     (hf : (Project.FirstOrderSemantics.reduct M).mem f (env (rho 3)))
     (hdf : ForcingPowerName.Subset d f)
     (hz : ForcingSupportingRoot.Code z f (env r))

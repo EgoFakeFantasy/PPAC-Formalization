@@ -6,6 +6,7 @@ namespace PPAC.Migration.Internal.AbstractFrameArguments
 open Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax AbstractOperationFrameSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
+formula_proofs AbstractFrameArguments.fields_iff {
 theorem fields_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q k : Fin m)
     (hw : Derives Γ (omega w)) (hFrame : Derives Γ (frame w mode depth P a b c e R S))
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k a b n)) :
@@ -37,6 +38,7 @@ theorem fields_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode dep
     have hRel := ArgumentProgramFieldSyntax.fields_at (old 3 w) (old 3 R) (old 3 S) (old 3 k) (old 3 n) (old 3 q)
       (slot 3 0) (slot 3 1) (slot 3 2) hF (.conjL hC) (.conjL (.conjR hC)) (.conjR (.conjR hC))
     exact .impE (.conjR hiff) hRel
+}
 
 theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q k : Fin m)
     (hw : Derives Γ (omega w)) (hFrame : Derives Γ (frame w mode depth P a b c e R S))

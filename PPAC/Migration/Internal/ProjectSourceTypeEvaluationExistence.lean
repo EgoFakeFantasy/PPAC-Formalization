@@ -6,13 +6,8 @@ open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax OrdinalSyntax Proj
 open ProjectSourceTypeRecursionSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c n : Fin m)
-    (hn : Derives Γ (ordinal n)) : Derives Γ (existsValue w c n) := by
-  have up {l} (x y : Fin l) : ReplacementPredicates.paramsUp (SyntaxAtomSyntax.two x y) =
-      SyntaxAtomSyntax.two x.castSucc y.castSucc := SyntaxAtomSyntax.two_map x y Fin.castSucc
-  simpa only [OrdinalEvaluation.existsValue, OrdinalEvaluation.evaluation, OrdinalEvaluation.data,
-    existsValue, evaluation, data, graph, up] using
-    OrdinalEvaluation.exists_value matrix (SyntaxAtomSyntax.two w c) hZ n hn (ProjectSourceTypeRecursors.all_unique hZ w c)
+use_formula_proofs SyntaxTypeEvaluationExistence.exists_value [
+  SyntaxTypeRecursors => ProjectSourceTypeRecursors]
 
 theorem at_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) : Derives Γ (existsValue w c n) :=

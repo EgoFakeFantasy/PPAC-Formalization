@@ -7,19 +7,14 @@ open Source SourceAlgebra SourceLogic OmegaSyntax ReplacementPredicates NaturalR
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def step {m} (tag : Nat) (w x y : Fin m) : Formula m :=
+source_relation step {m l} (tag : Nat) (w x y : Fin m) via ρ :=
   ((Formula.mem x w).conj (SyntaxNodeSyntax.constructor 1 tag w (fun _ => x) y)).disj
     ((Formula.mem x w).neg.conj (empty y))
+  naturality_by simp only [step, Formula.rename, Formula.neg, SyntaxNodeSyntax.constructor_rename, empty_rename]
 
-def hasStep {m} (tag : Nat) (w x : Fin m) : Formula m := .ex (step tag w.castSucc x.castSucc (Fin.last m))
+source_relation hasStep {m l} (tag : Nat) (w x : Fin m) via ρ := ⟪∃ y, step(tag, w, x, y)⟫
 
 def matrix (tag : Nat) : Formula 3 := step tag 0 1 2
-
-derive_rename step {m l} (tag : Nat) (w x y : Fin m) (ρ : Fin m → Fin l) by
-  simp only [step, Formula.rename, Formula.neg, SyntaxNodeSyntax.constructor_rename, empty_rename]
-
-derive_rename hasStep {m l} (tag : Nat) (w x : Fin m) (ρ : Fin m → Fin l) by
-  simp only [hasStep, Formula.rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_rel {m} (tag : Nat) (ρ : Fin 1 → Fin m) (x y : Fin m) :
     rel (matrix tag) ρ x y = step tag (ρ 0) x y := by
@@ -38,20 +33,15 @@ theorem exists_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat
     let Δ := Context.add M Γ
     have hs := SyntaxConstructors.exists_constructor (ZFContext.add hZ M) 1 tag w (fun _ => x)
       (add hw M) (.conjI (.hyp (Or.inl rfl)) (.eqRefl w))
-    let Y := (Formula.mem (Fin.last m) w.castSucc).conj
-      (SyntaxNodeSyntax.constructor 1 tag w.castSucc (fun _ => x.castSucc) (Fin.last m))
-    let Ξ := Context.add Y (Context.image Formula.raise Δ)
-    apply Derives.exE (p := Y) hs
+    obtain_object Y := (Formula.mem (Fin.last m) w.castSucc).conj
+      (SyntaxNodeSyntax.constructor 1 tag w.castSucc (fun _ => x.castSucc) (Fin.last m)) from hs in Ξ : Δ
     have hx : Derives Ξ (.mem x.castSucc w.castSucc) := under (Derives.hyp (Γ := Δ) (Or.inl rfl)) Y
     have hY : Derives Ξ Y := .hyp (Or.inl rfl)
     exact of_eq (by simp only [Formula.raise, hasStep_rename])
       (intro_value tag w.castSucc x.castSucc (Fin.last m) (.disjL (.conjI hx (.conjR hY))))
   · let M := (Formula.mem x w).neg
     let Δ := Context.add M Γ
-    let Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
-    let Ξ := Context.add Z (Context.image Formula.raise Δ)
-    have hz : Derives Δ (.ex Z) := add (.conjL (.conjL hw)) M
-    apply Derives.exE (p := Z) hz
+    obtain_object Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m)) from (show Derives Δ (.ex Z) from add (.conjL (.conjL hw)) M) in Ξ : Δ
     have hx : Derives Ξ (Formula.mem x.castSucc w.castSucc).neg := under (Derives.hyp (Γ := Δ) (Or.inl rfl)) Z
     have hZ : Derives Ξ Z := .hyp (Or.inl rfl)
     exact of_eq (by simp only [Formula.raise, hasStep_rename])

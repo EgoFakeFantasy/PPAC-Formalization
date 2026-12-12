@@ -3,6 +3,7 @@ Reuse the existing countable conservative dependency hull on s union the
 original bottom, then the SAME actual reordered tower. Countability uses the
 existing constructible ZFC ground; the final certificate is in nativeZF for
 its L-relative sentence, not an extra Choice axiom in nativeZF. -/
+import PPAC.Migration.SmallCardinalBounds
 import PPAC.Migration.ConstructionReordered
 
 namespace PPAC.Migration.ConstructionCountableReordering
@@ -39,12 +40,8 @@ model_theorem construction ⟪modelWithDirectedChoice⟫
   let P := KuratowskiZF.interpretation hM
   have hZF := ModelTransfer.project_models_iff.mp hM
   obtain ⟨seed,hSeed⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) s D
-  obtain ⟨id,hId⟩ := ZF.exists_identityBijection hZF P w
-  have hwc : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal P w w :=
-    ⟨ExistingCardinalBounds.omega_cardinal_l P hZF hw,id,hId.1⟩
-  have hSeedSmall := ExistingCardinalBounds.infinite_union_two_l P hZF hw hwc
-    ((ForcingSupportSize.native_small hM s w).mp hsc)
-    ((ForcingSupportSize.native_small hM D w).mp hDc) hSeed
+  have hwc := ExistingCardinalBounds.omega_infinite_l P hZF hw
+  have hSeedSmall := SmallCardinalBounds.union hM hw hwc hsc hDc hSeed
   have hSeedV : Subset seed V := by
     intro x hx
     rcases (hSeed x).mp hx with hx | hx
@@ -53,7 +50,7 @@ model_theorem construction ⟪modelWithDirectedChoice⟫
   obtain ⟨deps,hGlobal,hDeps⟩ := ConstructionGlobalDependencies.assembly hM hT hIndex hCells hNew
   obtain ⟨retained,B,G,inc,hCount,hSub,hRet,_,_,_,_,_,_,_,_,_,hClosed⟩ :=
     ConstructionCountableConservativeHull.exists_countable_conservative hM hChoice hw hv hc hJ
-      hDeps hSeedV ((ForcingSupportSize.native_small hM seed w).mpr hSeedSmall)
+      hDeps hSeedV hSeedSmall
   obtain ⟨futures,muls,hResult⟩ := ConstructionReordered.actual hM hw hz hzw hv hc hJ hStages
     hRet hT hIndex hCells hNew hGlobal hClosed hData hGraph
   refine ⟨retained,futures,muls,hResult,hCount,?_,?_⟩

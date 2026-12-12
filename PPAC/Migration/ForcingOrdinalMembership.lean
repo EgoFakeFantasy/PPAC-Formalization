@@ -88,8 +88,7 @@ theorem mem_selectionType (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
   rw [ForcingCollectedName.edge_collected hM hn child c]
   simp only [ForcingCollectedName.Admissible,Before,Bool.false_eq_true,ite_false,true_and]
 
-theorem selectedRank_mem_selectionType (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {lp : Fin k → M.Carrier .set} {R : Formula (n+2)} {rp : Fin n → M.Carrier .set}
+model_theorem selectedRank_mem_selectionType ⟪twoBinaryModelRelations⟫
     {P X history selection a name p : M.Carrier .set}
     (hpre : PreorderOn L lp P) (hn : Collected R rp X history P selection)
     (ha : (Project.FirstOrderSemantics.reduct M).mem a X)
@@ -100,8 +99,7 @@ theorem selectedRank_mem_selectionType (hM : FirstOrder.Theory.Models M nativeZF
     ((ForcingCollectedName.edge_collected hM hn name p).mpr ⟨hp,a,ha,han,hR⟩)
     (ForcingAtomicBasic.eq_refl hM hpre name p hp)
 
-theorem selectedRank_mem_selectedRank (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {lp : Fin k → M.Carrier .set} {R : Formula (n+2)} {rp : Fin n → M.Carrier .set}
+model_theorem selectedRank_mem_selectedRank ⟪twoBinaryModelRelations⟫
     {P X order history a b na nb p : M.Carrier .set}
     (hpre : PreorderOn L lp P) (hRanks : Ranks R rp X order P history)
     (ha : (Project.FirstOrderSemantics.reduct M).mem a X) (hb : (Project.FirstOrderSemantics.reduct M).mem b X)
@@ -114,8 +112,7 @@ theorem selectedRank_mem_selectedRank (hM : FirstOrder.Theory.Models M nativeZF)
     (ForcingAtomicBasic.eq_refl hM hpre na p hp)
 
 /-- Source initial-segment inclusion, already for every internal candidate name. -/
-theorem rank_inclusion (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {lp : Fin k → M.Carrier .set} {R : Formula (n+2)} {rp : Fin n → M.Carrier .set}
+model_theorem rank_inclusion ⟪twoBinaryModelRelations⟫
     {P X order history a b na nb nu p : M.Carrier .set}
     (hOrder : (Project.FirstOrderSemantics.reduct M).IsSetCodedWellOrder
       (KuratowskiZF.interpretation hM) order X)
@@ -135,8 +132,7 @@ theorem rank_inclusion (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
       (mem_selectedRank hM L lp R rp hRanks ha hna hp).mp hm q hq hqp
     exact ⟨r,c,d,child,hr,hrq,hc,hOrder.trans hc ha hb hca hab,hd,hcc,hR,hrd,heq⟩
 
-theorem type_inclusion (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {lp : Fin k → M.Carrier .set} {R : Formula (n+2)} {rp : Fin n → M.Carrier .set}
+model_theorem type_inclusion ⟪twoBinaryModelRelations⟫
     {P X order history a na selection nu p : M.Carrier .set}
     (hRanks : Ranks R rp X order P history) (hs : Collected R rp X history P selection)
     (ha : (Project.FirstOrderSemantics.reduct M).mem a X)

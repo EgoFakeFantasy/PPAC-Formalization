@@ -12,6 +12,7 @@ theorem at_carrier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n b 
     (SyntaxTypeLocalTransfer.iff_trans (SyntaxTypeRecursive.recursive_iff hZ w a c n b f hw (.conjL hc) (.conjR hc))
       (FormulaCodeCriterionTransfer.criterion_iff hZ w a c n b f hc))
 
+formula_proofs FormulaCodeRecursive.recursive_iff {
 theorem recursive_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n b f : Fin m)
     (hw : Derives Γ (omega w)) :
     Derives Γ ((formulaCode w n b f).iff (criterion w n b f)) := by
@@ -30,4 +31,5 @@ theorem recursive_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n b f
   rintro q (hq | ⟨s, hs, he⟩)
   · exact Or.inl hq
   · exact Or.inr ⟨s, Or.inr hs, he⟩
+}
 end PPAC.Migration.Internal.FormulaCodeRecursive

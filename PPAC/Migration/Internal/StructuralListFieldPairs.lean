@@ -11,12 +11,8 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i p q : Fi
   obtain_object [change] Y := (field w.castSucc n.castSucc i.castSucc (Fin.last m)).conj (ordered p.castSucc i.castSucc (Fin.last m))
     from hp in Ξ : Γ
   have hq1 : Derives Ξ (entry w.castSucc n.castSucc i.castSucc q.castSucc) := by simpa only [Formula.raise, entry_rename] using under hq Y
-  let Z := (field w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))).conj
-    (ordered q.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1)))
-  let Δ := Context.add Z (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex Z) at hq1
-  apply Derives.exE (p := Z) hq1
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ Y) Z
+  with_zf (ZFContext.under hZ Y) as hZ2 : obtain_object [change] Z := (field w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))).conj
+    (ordered q.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))) from hq1 in Δ : Ξ
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw Y) Z
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   carry_facts Δ via (under · Z) with [hY ⇒ hY2 normalize [Y, Formula.raise, Formula.rename, field_rename, ordered_rename]]
@@ -28,9 +24,8 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i p q : Fi
 theorem exists_entry {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) : Derives Γ (existsEntry w n i) := by
   have hy := StructuralListFieldValues.exists_value hZ w n i hw hi
-  obtain_object [change] Y := (Formula.mem (Fin.last m) w.castSucc).conj (field w.castSucc n.castSucc i.castSucc (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object [change] Y := (Formula.mem (Fin.last m) w.castSucc).conj (field w.castSucc n.castSucc i.castSucc (Fin.last m))
     from hy in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ Y
   have hp := OrderedPairExistence.exists_pair i.castSucc (Fin.last m) (ZFContext.arithmetic hZ1).base.pairing
   obtain_object [change] P := ordered (Fin.last (m+1)) i.castSucc.castSucc (Fin.last m).castSucc from hp in Δ : Ξ
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
@@ -42,8 +37,7 @@ theorem exists_entry {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i : 
 theorem exists_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) : Derives Γ (pairFiber w n i) := by
   have hp := exists_entry hZ w n i hw hi
-  obtain_object [change] P := entry w.castSucc n.castSucc i.castSucc (Fin.last m) from hp in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ P
+  with_zf hZ as hZ1 : obtain_object [change] P := entry w.castSucc n.castSucc i.castSucc (Fin.last m) from hp in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw P
   have hP : Derives Ξ P := .hyp (Or.inl rfl)
   have hu : Derives Ξ (.all ((entry w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))).imp

@@ -38,11 +38,8 @@ theorem at_candidate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a 
 theorem actual_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d n : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (inputGuard w R S a b c d n)) : Derives Γ (fiber w R S a b c d n) := by
   have he := SyntaxCodedMixedTermExistence.exists_output hZ w R S a b c d n hw hi
-  let Q := raised_coords% SyntaxCodedMixedTermSyntax.substituted 1 (w R S a b c d n) (Fin.last m)
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  apply Derives.exE he
+  with_zf hZ as hZ1 : obtain_object Q := raised_coords% SyntaxCodedMixedTermSyntax.substituted 1 (w R S a b c d n) (Fin.last m) from he in Δ : Γ
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw Q)
-  have hZ1 := ZFContext.under hZ Q
   have hq := Derives.impE (.conjR (raised_coords% (TermTransformProgramCorrectness.checked_iff hZ1) 1 (w R S a b c d n) (Fin.last m) hw1)) (.hyp (Or.inl rfl))
   have ho := raised_coords% intro_fiber 1 (w R S a b c d n) (Fin.last m)
     (raised_coords% (at_candidate hZ1) 1 (w R S a b c d n) (Fin.last m) hw1 hq)

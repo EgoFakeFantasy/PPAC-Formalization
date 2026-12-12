@@ -7,50 +7,32 @@ open YesMetaZFC.Automation
 
 theorem logical_node_iff {m} {Γ : Context m} (test : Formula 1) (w row : Fin m) :
     Derives Γ ((ProofAllNodeSyntax.node test ObjectProofNode.logicalShape w row).iff (ProofLogicalNodeSyntax.node w row)) := by
-  apply HornApplicationBounds.existsMany_congr 3
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
+  apply AtomicFieldCongruence.row 3 [_, _, _]
   exact ProofAllQueryBundles.logical_bundle_iff test _ _
 
 theorem theory_node_iff {m} {Γ : Context m} (test : Formula 1) (w row : Fin m) :
     Derives Γ ((ProofAllNodeSyntax.node test ObjectProofNode.theoryShape w row).iff (ProofTheoryNodeSyntax.node test w row)) := by
-  apply HornApplicationBounds.existsMany_congr 3
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
+  apply AtomicFieldCongruence.row 3 [_, _, _]
   exact ProofAllQueryBundles.theory_bundle_iff test _ _
 
 theorem mp_node_iff {m} {Γ : Context m} (test : Formula 1) (w row : Fin m) :
     Derives Γ ((ProofAllNodeSyntax.node test ObjectProofNode.mpShape w row).iff (ProofMPNodeSyntax.node w row)) := by
-  apply HornApplicationBounds.existsMany_congr 5
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
+  apply AtomicFieldCongruence.row 5 [_, _, _]
   exact ProofAllQueryBundles.mp_bundle_iff test _ _
 
 theorem forall_node_iff {m} {Γ : Context m} (test : Formula 1) (w row : Fin m) :
     Derives Γ ((ProofAllNodeSyntax.node test ObjectProofNode.forallShape w row).iff (ProofForallNodeSyntax.node w row)) := by
-  apply HornApplicationBounds.existsMany_congr 4
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
+  apply AtomicFieldCongruence.row 4 [_, _, _]
   exact ProofAllQueryBundles.forall_bundle_iff test _ _
 
 theorem strengthening_node_iff {m} {Γ : Context m} (test : Formula 1) (w row : Fin m) :
     Derives Γ ((ProofAllNodeSyntax.node test ObjectProofNode.strengtheningShape w row).iff (ProofStrengtheningNodeSyntax.node w row)) := by
-  apply HornApplicationBounds.existsMany_congr 4
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
+  apply AtomicFieldCongruence.row 4 [_, _, _]
   exact ProofAllQueryBundles.strengthening_bundle_iff test _ _
 
 theorem substitution_node_iff {m} {Γ : Context m} (test : Formula 1) (w row : Fin m) :
     Derives Γ ((ProofAllNodeSyntax.node test ObjectProofNode.substitutionShape w row).iff (ProofSubstitutionNodeSyntax.node w row)) := by
-  apply HornApplicationBounds.existsMany_congr 6
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
-  apply FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _)
+  apply AtomicFieldCongruence.row 6 [_, _, _]
   exact ProofAllQueryBundles.substitution_bundle_iff test _ _
 
 theorem raw_table_iff {m} {Γ : Context m} (test : Formula 1) (w row : Fin m) :

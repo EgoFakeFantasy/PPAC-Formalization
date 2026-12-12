@@ -1,17 +1,12 @@
 /- Object adaptation of pinned ForcingNames.lean:239-278 and Name.smul_pair.
 The literal two-element name uses the native pair constructor. Its evaluation
 and condition-map laws consume the accepted source recursions, not new ones. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingConditionAction
 
 namespace PPAC.Migration.ForcingPairName
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
+ppac_model M in_universe u qualified_project source_formulas
 set_option maxRecDepth 4096
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Literal unordered pair of the two original Kuratowski edges. -/
 def pairName {n : Nat} (t sigma tau output : Fin n) : Formula n :=
@@ -23,9 +18,8 @@ def PairName (t sigma tau output : M.Carrier .set) : Prop :=
   ∃ a b, PureKuratowski.Code M a sigma t ∧ PureKuratowski.Code M b tau t ∧
     PureKuratowski.Pair M output a b
 
-theorem pairName_semantics {n : Nat} (v : Fin n → M.Carrier .set) (t sigma tau output : Fin n) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (pairName t sigma tau output) ↔
-      PairName (v t) (v sigma) (v tau) (v output) := by
+source_readback pairName_semantics {n : Nat} (v : Fin n → M.Carrier .set) (t sigma tau output : Fin n)
+    pairName as_relation PairName in_model M at_env v on [t, sigma, tau, output] := by
   simp only [pairName, Formula.Realize, KuratowskiZF.source_code, KuratowskiZF.source_pair,
     Fin.lastCases_last, Fin.lastCases_castSucc, PairName]
   rfl
@@ -85,8 +79,7 @@ theorem isName (hM : FirstOrder.Theory.Models M nativeZF)
   · exact ⟨sigma, t, hCode, ht, hs⟩
   · exact ⟨tau, t, hCode, ht, hu⟩
 
-theorem map_pairName (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {f : Formula (n+2)} {params : Fin n → M.Carrier .set} (hf : ForcingMapConditions.IsFunction f params)
+model_theorem map_pairName ⟪binaryMapModelAssignment⟫ (hf : ForcingMapConditions.IsFunction f params)
     {t sigma tau name q x y output : M.Carrier .set} (h : PairName t sigma tau name)
     (ht : ForcingMapConditions.MapRel f params t q)
     (hs : ForcingMapConditions.Mapped f params sigma x)

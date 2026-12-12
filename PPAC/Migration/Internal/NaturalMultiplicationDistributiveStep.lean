@@ -49,13 +49,9 @@ theorem step_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p n 
   have hpW2 : Derives Ψ (.mem p.castSucc.castSucc w.castSucc.castSucc) := under (under hpW D) Q
   have hQ2 : Derives Ψ Q := .hyp (Or.inl rfl)
   have hr0 := add_exists hZ2 w.castSucc.castSucc p.castSucc.castSucc (Fin.last (m+1)) hw2 hpW2 (.conjL hQ2)
-  let R := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
-    (sum w.castSucc.castSucc.castSucc p.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)))
-  let Δ := Context.add R (Context.image Formula.raise Ψ)
-  change Derives Ψ (.ex R) at hr0
-  apply Derives.exE (p := R) hr0
+  with_zf hZ2 as hZ3 : obtain_object [change] R := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
+    (sum w.castSucc.castSucc.castSucc p.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2))) from hr0 in Δ : Ψ
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise.raise := under (under (under h D) Q) R
-  have hZ3 : ZFContext.Evidence Δ := ZFContext.under hZ2 R
   move_facts lift with [hw => hw3, hp => hp3 : product_rename, hi => hi3 : property_rename,
     hs => hs3 : successor_rename, hd => hd3 : sum_rename, hq => hq3 : product_rename, hr => hr3 : sum_rename]
   have hD : Derives Δ D.raise.raise := under (under (Derives.hyp (Γ := Ξ) (Or.inl rfl)) Q) R

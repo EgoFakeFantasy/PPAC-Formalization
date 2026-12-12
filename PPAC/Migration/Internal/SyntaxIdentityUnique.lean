@@ -10,10 +10,7 @@ theorem diagonal_edge {m} {Γ : Context m} (w a r i : Fin m)
     (hm : Derives Γ (indexMap w r a a)) (hd : Derives Γ (diagonal r))
     (hi : Derives Γ (.mem i a)) : Derives Γ (edge r i i) := by
   have he := Derives.impE (GraphSyntax.total_at r a i (.conjR (.conjL (.conjR hm)))) hi
-  let V := valueAt r.castSucc i.castSucc (Fin.last m)
-  let Δ := Context.add V (Context.image Formula.raise Γ)
-  change Derives Γ (.ex V) at he
-  apply Derives.exE he
+  obtain_object [change] V := valueAt r.castSucc i.castSucc (Fin.last m) from he in Δ : Γ
   have hd1 : Derives Δ (diagonal r.castSucc) := of_eq (diagonal_rename r Fin.castSucc) (under hd V)
   have hV : Derives Δ V := .hyp (Or.inl rfl)
   have hv := Derives.conjL hV
@@ -24,13 +21,11 @@ theorem diagonal_edge {m} {Γ : Context m} (w a r i : Fin m)
 theorem edge_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a r i j : Fin m)
     (hm : Derives Γ (indexMap w r a a)) (hd : Derives Γ (diagonal r)) :
     Derives Γ ((edge r i j).iff ((Formula.mem i a).conj (.equal i j))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    have he : Derives (Context.add (edge r i j) Γ) (edge r i j) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · have he : Derives (Context.add (edge r i j) Γ) (edge r i j) := .hyp (Or.inl rfl)
     exact .conjI (SyntaxIndexMapSyntax.edge_source (ZFContext.add hZ _) w r a a i j (add hm _) he)
       (diagonal_at r i j (add hd _) he)
-  · apply Derives.impI
-    have h : Derives (Context.add ((Formula.mem i a).conj (.equal i j)) Γ)
+  · have h : Derives (Context.add ((Formula.mem i a).conj (.equal i j)) Γ)
         ((Formula.mem i a).conj (.equal i j)) := .hyp (Or.inl rfl)
     exact GraphPointwiseSyntax.edge_subst_output r i i j (.conjR h)
       (diagonal_edge w a r i (add hm _) (add hd _) (.conjL h))
@@ -40,9 +35,7 @@ theorem to_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a r : Fin 
     Derives Γ (graph a r) := by
   apply Derives.conjI (.conjL (.conjR hm))
   simp only [RelationGraphSyntax.edgeLaw, matrix_rel]
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hm) ⇒ hm2 normalize [Formula.raise, indexMap_rename],
     (Derives.rename Fin.castSucc hd) ⇒ hd2 normalize [Formula.raise, diagonal_rename]]
   exact edge_iff (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc)
@@ -57,16 +50,11 @@ theorem map_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a r s : 
 theorem code_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a R T : Fin m)
     (hw : Derives Γ (omega w)) (hR : Derives Γ (identityCode w a R)) (hT : Derives Γ (identityCode w a T)) :
     Derives Γ (.equal R T) := by
-  let G := (encoded w.castSucc (Fin.last m) a.castSucc a.castSucc R.castSucc).conj
-    (diagonal (Fin.last m))
-  let Ξ := Context.add G (Context.image Formula.raise Γ)
-  apply Derives.exE (p := G) hR
+  obtain_object G := (encoded w.castSucc (Fin.last m) a.castSucc a.castSucc R.castSucc).conj
+    (diagonal (Fin.last m)) from hR in Ξ : Γ
   carry_facts Ξ via (under · G) with [hT ⇒ ht1 := (identityCode_rename w a T Fin.castSucc)]
-  let H := (encoded w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc a.castSucc.castSucc T.castSucc.castSucc).conj
-    (diagonal (Fin.last (m+1)))
-  let Δ := Context.add H (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := H) ht1
-  have hZ2 := ZFContext.under (ZFContext.under hZ G) H
+  with_zf (ZFContext.under hZ G) as hZ2 : obtain_object H := (encoded w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc a.castSucc.castSucc T.castSucc.castSucc).conj
+    (diagonal (Fin.last (m+1))) from ht1 in Δ : Ξ
   carry_facts Δ via (under · H) with [(under hw G) ⇒ hw2 normalize [Formula.raise, omega_rename]]
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
   carry_facts Δ via (under · H) with [hG ⇒ hg2 normalize [G, Formula.raise, Formula.rename, encoded_rename, diagonal_rename]]

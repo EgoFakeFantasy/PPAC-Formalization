@@ -1,5 +1,4 @@
 import PPAC.Migration.OriginalAxiomCodeTest
-import PPAC.Migration.Internal.PureQuotationTypedFormulas
 
 /-! Correctness against ORIGINAL Project/native quotation. External syntax
 indexes a proof scheme; each conclusion is an actual object derivation and
@@ -21,8 +20,7 @@ private def quotes {m} : (k : Nat) → (Fin k → Tree) → Fin m → (Fin k →
   | k+1, ts, w, env => (quotes k (fun i => ts i.castSucc) w (fun i => env i.castSucc)).conj
       (OriginalTreeQuotationSyntax.tree (ts (Fin.last k)) w (env (Fin.last k)))
 
-private theorem quotes_rename {m l} (k : Nat) (ts : Fin k → Tree) (w : Fin m) (env : Fin k → Fin m) (r : Fin m → Fin l) :
-    (quotes k ts w env).rename r = quotes k ts (r w) (fun i => r (env i)) := by
+derive_rename private quotes {m l} (k : Nat) (ts : Fin k → Tree) (w : Fin m) (env : Fin k → Fin m) (r : Fin m → Fin l) by
   induction k with
   | zero => rfl
   | succ k ih => simp only [quotes, Formula.rename, ih, OriginalTreeQuotationSyntax.tree_rename]
@@ -55,11 +53,8 @@ private theorem quote_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hZk := HornBinderRules.zf_body k hZ B
     have hwk := of_eq (omega_rename w (old k)) (HornBinderRules.under_body k hw B)
-    let C := (Source.Formula.mem (Fin.last (m+k)) (old k w).castSucc).conj
-      (OriginalTreeQuotationSyntax.tree (ts (Fin.last k)) (old k w).castSucc (Fin.last (m+k)))
-    let Ξ := Context.add C (Context.image Formula.raise Δ)
-    apply Derives.exE (p := C) (OriginalTreeQuotationExistence.tree_exists hZk (ts (Fin.last k)) (old k w) hwk)
-    have hC : Derives Ξ C := .hyp (Or.inl rfl)
+    obtain_object hC : C := (Source.Formula.mem (Fin.last (m+k)) (old k w).castSucc).conj
+      (OriginalTreeQuotationSyntax.tree (ts (Fin.last k)) (old k w).castSucc (Fin.last (m+k))) from (OriginalTreeQuotationExistence.tree_exists hZk (ts (Fin.last k)) (old k w) hwk) in Ξ : Δ
     let env : Fin (k+1) → Fin (m+k+1) := Fin.lastCases (Fin.last (m+k)) (fun i => (slot k i).castSucc)
     have hhead := of_eq (quotes_rename k ts0 (old k w) (slot k) Fin.castSucc) (under hB C)
     have hqs : Derives Ξ (quotes (k+1) ts (old k w).castSucc env) :=
@@ -193,11 +188,8 @@ private theorem single_correct (depth tag : Nat) (advance : Bool)
   intro m Γ w b z n q h
   cases advance
   · exact single_scoped depth tag false hs s t ih w b b z n q h h.scope (by intro he; cases he)
-  · let K := (Source.Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) b.castSucc)
-    let Δ := Context.add K (Context.image Formula.raise Γ)
-    have hb := SyntaxNumerals.range h.zf depth w b h.omega h.scope
-    apply Derives.exE (p := K) (.impE (OmegaSyntax.step_at w b (.conjL h.omega)) hb)
-    have hK : Derives Δ K := .hyp (Or.inl rfl)
+  · have hb := SyntaxNumerals.range h.zf depth w b h.omega h.scope
+    obtain_object hK : K := (Source.Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) b.castSucc) from (.impE (OmegaSyntax.step_at w b (.conjL h.omega)) hb) in Δ : Γ
     have hh := h.under K
     have hB := SyntaxNumeralSyntax.intro_succ depth (Fin.last m) b.castSucc hh.scope (.conjR hK)
     exact of_eq (ProjectCompilerCodeSyntax.compiled_rename w n b q Fin.castSucc).symm
@@ -257,8 +249,7 @@ private def atomTarget (kind : Fin 3) (i j : Nat) : Tree :=
 private theorem term_branch {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (depth i : Nat) (hi : i < depth)
     (w b x : Fin m) (hw : Derives Γ (omega w)) (hb : Derives Γ (SyntaxNumeralSyntax.numeral depth b))
     (hx : Derives Γ (OriginalTreeQuotationSyntax.tree (variableTree i) w x)) : Derives Γ (SyntaxTermSyntax.branch true w b x) := by
-  obtain_object hK : K from (SyntaxNumerals.exists_numeral hZ i w hw) in Δ : Γ
-  have hZ1 := ZFContext.under hZ K
+  with_zf hZ as hZ1 : obtain_object hK : K from (SyntaxNumerals.exists_numeral hZ i w hw) in Δ : Γ
   move_facts (under · K) with [hw => hw1, hb => hb1 : SyntaxNumeralSyntax.numeral_rename,
     hx => hx1 : OriginalTreeQuotationSyntax.tree_rename]
   have hc := OriginalQuotationVariableFields.variable_of_tree hZ1 true i w.castSucc (Fin.last m) x.castSucc hw1 (.conjR hK) hx1
@@ -271,9 +262,8 @@ private theorem shift_quotation {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     (hy : Derives Γ (OriginalTreeQuotationSyntax.tree (variableTree (i+1)) w y)) : Derives Γ (ProjectBoundShiftSyntax.shifted w x y) := by
   obtain_object hI : I from (SyntaxNumerals.exists_numeral hZ i w hw) in Ξ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw I)
-  obtain_object hJ : J := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
+  with_zf (ZFContext.under hZ I) as hZ2 : obtain_object hJ : J := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
     from (.impE (OmegaSyntax.step_at w.castSucc (Fin.last m) (.conjL hw1)) (.conjL hI)) in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ I) J
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise,omega_rename]) (under hw1 J)
   have hi2 := of_eq (SyntaxNumeralSyntax.numeral_rename i (Fin.last m) Fin.castSucc) (under (.conjR hI) J)
   have hj2 := SyntaxNumeralSyntax.intro_succ i (Fin.last (m+1)) (Fin.last m).castSucc hi2 (.conjR hJ)
@@ -545,8 +535,7 @@ theorem formula_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {depth : N
   have he := OriginalTreeQuotationExistence.tree_exists hZ (PureSyntaxQuotation.formulaTree (fo_formula input hc)) w hw
   apply Derives.conjI
   · assume_object E : ProjectCompilerCodeSyntax.compiled w n b q in_context Ξ := Γ
-    obtain_object hP : P from (add he E) in Δ : Ξ
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) P
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_object hP : P from (add he E) in Δ : Ξ
     have hw1 := of_eq (omega_rename w Fin.castSucc) (under (add hw E) P)
     have hb1 := of_eq (SyntaxNumeralSyntax.numeral_rename depth b Fin.castSucc) (under (add hb E) P)
     have hz1 := of_eq (empty_rename z Fin.castSucc) (under (add hz E) P)

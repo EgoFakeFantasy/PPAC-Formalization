@@ -1,5 +1,4 @@
 import PPAC.Migration.Internal.AbstractTopFormula
-import PPAC.Migration.Internal.SyntaxTopFormulaTyping
 
 /-! 实际首槽公式抽象与原mode1零深度运行等价；两张实际码表在对象EX中取得并消去。 -/
 namespace PPAC.Migration.Internal.AbstractTopFormulaOperation
@@ -24,10 +23,8 @@ theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode z P a 
     (hi : Derives Γ (SyntaxTopEnvironmentSyntax.abstractInput w a b A B))
     (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a B)) :
     Derives Γ ((OriginalTransformRowSyntax.run 3 w mode z P n q).iff (abstracted w a b A B n q)) := by
-  let D := raised_coords% SyntaxTopCodedEnvironmentSyntax.abstractCoded 2 (w a b A B) (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 D _ (SyntaxTopCodedEnvironmentExistence.abstract_exists hZ w a b A B hw hi)
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ D
+  with_zf hZ as hZ2 : obtain_objects 2, D := raised_coords% SyntaxTopCodedEnvironmentSyntax.abstractCoded 2 (w a b A B) (Fin.last m).castSucc (Fin.last (m+1)) in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 D _ (SyntaxTopCodedEnvironmentExistence.abstract_exists hZ w a b A B hw hi))
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw D)
   have hm2 : Derives Δ (SyntaxNumeralSyntax.numeral 1 mode.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 hm D)
   have hd2 : Derives Δ (OriginalTermTraceSyntax.metadata w.castSucc.castSucc z.castSucc.castSucc P.castSucc.castSucc) := of_eq (by simp only [Formula.raise, OriginalTermTraceSyntax.metadata_rename]) (SyntaxRenameBinders.under_2 hd D)

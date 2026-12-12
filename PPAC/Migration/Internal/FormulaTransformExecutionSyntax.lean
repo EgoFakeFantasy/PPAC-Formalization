@@ -8,9 +8,7 @@ def body {m} (w r s a b c d n q : Fin m) : Formula (m+1) :=
   (evaluation w.castSucc n.castSucc (Fin.last m)).conj
     (contains w.castSucc (Fin.last m) r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc q.castSucc)
 
-def executed {m} (w r s a b c d n q : Fin m) : Formula m := (Formula.mem n w).conj (.ex (body w r s a b c d n q))
+source_relation executed {m k} (w r s a b c d n q : Fin m) via ρ := (Formula.mem n w).conj (.ex (body w r s a b c d n q))
+  naturality_by simp only [executed, body, Formula.rename, evaluation_rename, contains_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-derive_rename executed {m k} (w r s a b c d n q) with ρ using
-  [body, Formula.rename, evaluation_rename, contains_rename, Formula.liftRen, Fin.lastCases_last,
-   Fin.lastCases_castSucc]
 end PPAC.Migration.Internal.FormulaTransformExecutionSyntax

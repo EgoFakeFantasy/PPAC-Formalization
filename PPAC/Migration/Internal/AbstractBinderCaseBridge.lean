@@ -5,6 +5,7 @@ namespace PPAC.Migration.Internal.AbstractBinderCaseBridge
 open Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
+formula_proofs AbstractBinderCaseBridge.modeProgram {
 source_theorem to_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool)
     (w n mode depth P a b c e R S h q : Fin m)
     ⟪abstractFormulaInductionFrame⟫
@@ -12,12 +13,11 @@ source_theorem to_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (uni
     (he : Derives Γ (OriginalFormulaCaseSyntax.binderCase (SyntaxLogicalSyntax.quantifierTag universal) w mode depth P n q)) :
     Derives Γ (FormulaTransformLogicalSyntax.single (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b c e n q) := by
   obtain_object hB : B from he in Δ : Γ
-  obtain_objects 2, C := OriginalFormulaCaseSyntax.unaryBody (SyntaxLogicalSyntax.quantifierTag universal) w.castSucc mode.castSucc (Fin.last m) P.castSucc n.castSucc q.castSucc
+  with_zf (ZFContext.under hZ B) as hZ2 : obtain_objects 2, C := OriginalFormulaCaseSyntax.unaryBody (SyntaxLogicalSyntax.quantifierTag universal) w.castSucc mode.castSucc (Fin.last m) P.castSucc n.castSucc q.castSucc
     from (.conjR hB) in Ξ : Δ
   let ρ : Fin m → Fin ((m+1)+2) := fun i => old 2 i.castSucc
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Ξ (p.rename ρ) :=
     of_eq (by simp only [Formula.raise, rename_comp]; rfl) (HornBinderRules.under_body 2 (under hp B) C)
-  have hZ2 : ZFContext.Evidence Ξ := HornBinderRules.zf_body 2 (ZFContext.under hZ B) C
   move_facts lift with [hw => hw2, hi => hi2 : AbstractUniformInductionSyntax.allFramesIH_rename,
     hf => hf2 : AbstractOperationFrameSyntax.frame_rename, hn => hn2,
     hg => hg2 : FormulaTransformRecursionSyntax.graph_rename]
@@ -38,10 +38,9 @@ source_theorem from_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (u
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     (he : Derives Γ (FormulaTransformLogicalSyntax.single (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b c e n q)) :
     Derives Γ (OriginalFormulaCaseSyntax.binderCase (SyntaxLogicalSyntax.quantifierTag universal) w mode depth P n q) := by
-  obtain_objects 2, C := FormulaTransformLogicalSyntax.singleBody (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b c e n q
+  with_zf hZ as hZ1 : obtain_objects 2, C := FormulaTransformLogicalSyntax.singleBody (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b c e n q
     from he in Ξ : Γ
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Ξ (p.rename (old 2)) := HornBinderRules.under_body 2 hp C
-  have hZ1 : ZFContext.Evidence Ξ := HornBinderRules.zf_body 2 hZ C
   move_facts lift with [hw => hw1, hi => hi1 : AbstractUniformInductionSyntax.allFramesIH_rename,
     hf => hf1 : AbstractOperationFrameSyntax.frame_rename, hn => hn1,
     hg => hg1 : FormulaTransformRecursionSyntax.graph_rename]
@@ -62,10 +61,9 @@ source_theorem quantified_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     : Derives Γ ((OriginalFormulaCaseSyntax.binderCase (SyntaxLogicalSyntax.quantifierTag universal) w mode depth P n q).iff
       (FormulaTransformLogicalSyntax.single (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b c e n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact to_program (ZFContext.add hZ _) universal w n mode depth P a b c e R S h q (add hw _) (add hi _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact from_program (ZFContext.add hZ _) universal w n mode depth P a b c e R S h q (add hw _) (add hi _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact to_program (ZFContext.add hZ _) universal w n mode depth P a b c e R S h q (add hw _) (add hi _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
+  · exact from_program (ZFContext.add hZ _) universal w n mode depth P a b c e R S h q (add hw _) (add hi _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
+}
 
 end PPAC.Migration.Internal.AbstractBinderCaseBridge

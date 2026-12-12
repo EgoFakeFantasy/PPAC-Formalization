@@ -1,8 +1,10 @@
 /- Pinned DirectLimits.height/cost:181/184. Construct the actual two
 quotient-descended function graphs by the accepted native function constructor.
 No new quotient or representative choice; source hρ/hε give well-definedness. -/
+import PPAC.Migration.DefinableOperation
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedWeightData
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionDirectedWeights
 ppac_model M in_universe u
@@ -61,31 +63,14 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     (hC : Representatives J Domains C) (hL : Carrier J E Domains F C L)
     (hP : Projection J E Domains F C projection) (hEq : EqualityLaw J E Domains F projection) :
     ∃ W, MapsTo L R W ∧ Graph J Domains Weights projection W := by
-  let schema : Project.BinarySchema 4 := {
-    body := value 2 3 4 5 1 0
-    freeClosed := value_freeClosed _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 := {
-    bound := Fin.cases J (Fin.cases Domains (Fin.cases Weights (fun _ => projection))), free := fun _ => J }
-  have he (a r) : schema.denote env a r ↔ Value J Domains Weights projection a r :=
-    value_semantics hM ((env.push a).push r) 2 3 4 5 1 0
-  obtain ⟨W,hW,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := L) (target := R) (by
-      intro a ha
-      obtain ⟨r,hr⟩ := value_total hWF hC hL hP ha
-      exact ⟨r,(he a r).mpr hr⟩) (by
-      intro a _ r s hr hs
-      exact value_unique hWF hStable hEq ((he a r).mp hr) ((he a s).mp hs)) (by
-      intro a r _ hr
-      exact value_range hWF ((he a r).mp hr))
-  refine ⟨W,(ForcingSupportSize.native_mapsTo hM L R W).mpr hW,fun a r => ?_⟩
-  constructor
-  · exact fun har => (he a r).mp ((hGraph a r).mp har).2
-  · intro hv
-    obtain ⟨i,x,Wi,hx,hWi,hxr,hpx⟩ := hv
-    have hpL := (hL a).mpr (by
-      obtain ⟨p,hcode,hpa⟩ := hpx
-      exact ⟨p,(hC p).mpr ⟨i,x,hx,hcode⟩,(hP p a).mp hpa |>.2⟩)
-    exact (hGraph a r).mpr ⟨hpL,(he a r).mpr ⟨i,x,Wi,hx,hWi,hxr,hpx⟩⟩
+  bind_model_schema schema env he := value [J, Domains, Weights, projection]
+    free_at J in_model M using hM (a r) => Value J Domains Weights projection a r
+  let op : DefinableOperation (M := M) L (Value J Domains Weights projection) :=
+    ⟨_,schema,env,he,fun _ => value_total hWF hC hL hP,fun _ _ _ _ => value_unique hWF hStable hEq⟩
+  obtain ⟨W,hW,edges⟩ := op.graph hM (fun _ _ _ => value_range hWF)
+  refine ⟨W,hW,fun a r => (edges a r).trans ⟨And.right,fun h => ⟨?_,h⟩⟩⟩
+  obtain ⟨i,x,Wi,hx,_,_,p,hcode,hpa⟩ := h
+  exact (hL a).mpr ⟨p,(hC p).mpr ⟨i,x,hx,hcode⟩,((hP p a).mp hpa).2⟩
 
 theorem projection_equation (hWF : WeightFamily J Domains R Weights)
     (hW : MapsTo L R W) (hGraph : Graph J Domains Weights projection W)

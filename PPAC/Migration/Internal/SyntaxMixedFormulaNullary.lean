@@ -32,23 +32,5 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool) 
     · exact SyntaxMixedFormulaCases.atomic_of_substituted hZ 1 0 w r s a b c d n q Fin.elim0 hw hc hr
   exact SyntaxConstructors.unique hZ 0 (nullaryTag truth) w Fin.elim0 q n hw (.conjR (.conjR hA)) hc
 
-theorem actual_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool) (w r s a b c d n : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (input w r s a b c d n))
-    (hc : Derives Γ (constructor 0 (nullaryTag truth) w Fin.elim0 n)) :
-    Derives Γ (fiber w r s a b c d n) := by
-  have hself := intro_self hZ truth w r s a b c d n hw hi hc
-  have hu : Derives Γ (uniqueOutput w r s a b c d n n) := by
-    assume_object [1] Q in_context Δ
-    carry_facts Δ via (under · Q) with [hw ⇒ hw1 := (omega_rename w Fin.castSucc),
-      hc ⇒ hc1 normalize [Formula.raise, constructor_rename, zero_map]]
-    exact unique (ZFContext.under hZ Q) truth _ _ _ _ _ _ _ _ (Fin.last m) hw1 hc1 (.hyp (Or.inl rfl))
-  exact intro_fiber w r s a b c d n n hself hu
-theorem property_all_parameters {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool) (w n : Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (constructor 0 (nullaryTag truth) w Fin.elim0 n)) :
-    Derives Γ (property w n) := by
-  assume_object [6] I in_context Δ
-  have hw6 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_6 hw I)
-  have hc6 : Derives Δ (constructor 0 (nullaryTag truth) w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc Fin.elim0 n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, constructor_rename, zero_map]) (under_6 hc I)
-  exact actual_fiber (zf_under_6 hZ I) truth w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc (Fin.last (m+4)).castSucc (Fin.last (m+5)) n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc hw6 (.hyp (Or.inl rfl)) hc6
+use_formula_proofs Nullary.actual_fiber []
 end PPAC.Migration.Internal.SyntaxMixedFormulaNullary

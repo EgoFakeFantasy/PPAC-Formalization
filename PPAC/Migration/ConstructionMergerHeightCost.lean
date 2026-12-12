@@ -34,17 +34,14 @@ model_theorem exists_weights (hM : FirstOrder.Theory.Models M nativeZF)
     ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u top)
+    ⟪ConstructionMergerFiniteWeights.finiteWeights⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hc : ForcingDiagramPoset.Conical D mul e)
     (hC : Representatives n D C) (hL : ConstructionMergerCopies.Copies n D mul P C L)
     (hp : MapsTo C L projection) (hProj : ConstructionMergerCopies.Projection n D mul P C projection)
     (hEq : ConstructionMergerCopies.EqualityLaw n D mul P projection)
     (hCopy : ConstructionMergerAction.CopyLaw D mul projection A)
     (hJ : Representatives n L J) (hCH : MapsTo J R CH) (hCC : MapsTo J R CC)
-    (hHeight : MapsTo D R Height) (hHB : ConstructionCutWeights.RangeBound top Height)
-    (hCost : MapsTo D R Cost) (hCB : ConstructionProbeGateCap.Bounds top Cost)
+    (hHeight : MapsTo D R Height) ⟪mergerHeightCostBounds⟫
     (hUniform : ConstructionProbeLetterIntervals.UniformMargins hM w Q D mul Height Cost)
     (hCoordH : ConstructionMergerCoordinates.Graph n L projection Height zero CH)
     (hCoordC : ConstructionMergerCoordinates.Graph n L projection Cost top CC) :
@@ -89,12 +86,9 @@ model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     (hP : ConstructionMergerRelations.Prescription n D P) (hValid : ConstructionMergerRelations.Valid n D mul P)
     (hQ : ConstructionFractionOrder.Carrier w Q)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u top)
+    ⟪ConstructionMergerFiniteWeights.finiteWeights⟫
     (hR : CutCarrier hM w Q R) (hHeight : MapsTo D R Height)
-    (hHB : ConstructionCutWeights.RangeBound top Height) (hCost : MapsTo D R Cost)
-    (hCB : ConstructionProbeGateCap.Bounds top Cost)
+    ⟪mergerHeightCostBounds⟫
     (hUniform : UniformMargins hM w Q D mul Height Cost) :
     ∃ C L projection K A W I T B H unit, (Representatives n D C ∧ MapsTo C L projection ∧
       ConstructionMergerCopies.Copies n D mul P C L ∧ ConstructionMergerCopies.Projection n D mul P C projection ∧

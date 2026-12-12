@@ -10,21 +10,17 @@ theorem shift_at_source {m} {Γ : Context m} (w n b r i j : Fin m)
     (hr : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w n b r)) (hi : Derives Γ (.mem i n)) :
     Derives Γ ((edge r i j).iff (successor j i)) := by
   have he := SyntaxFreeShiftGraph.edge_iff n r i j (SyntaxFreeShiftGraph.to_graph w n b r hr)
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .conjR (.impE (add (.conjL he) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (add (.conjR he) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .conjR (.impE (add (.conjL he) _) (.hyp (Or.inl rfl)))
+  · exact .impE (add (.conjR he) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))
 
 theorem double_at_source {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n b c r i j : Fin m)
     (hr : Derives Γ (SchemaDoubleShiftSyntax.map w n b c r)) (hi : Derives Γ (.mem i n)) :
     Derives Γ ((edge r i j).iff (SchemaDoubleShiftSyntax.displacement i j)) := by
   have he := SchemaDoubleShiftGraph.edge_iff hZ w n b c r i j hr
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .conjR (.impE (add (.conjL he) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (add (.conjR he) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .conjR (.impE (add (.conjL he) _) (.hyp (Or.inl rfl)))
+  · exact .impE (add (.conjR he) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))
 
 theorem collection_matrix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (image : Bool) (w n : Fin m)
     (scopes : Fin 4 → Fin m) (g : Fin m) (env : Fin 2 → Fin m) (i u I j v J : Fin m)
@@ -40,20 +36,16 @@ theorem collection_matrix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ima
     have h0 := SyntaxIndexLiftEdges.successor_iff hZ w (env 1) (scopes 0) (scopes 1) (scopes 1) (scopes 2) g I J u v hw (.conjR (.conjR hm)) huS hI hJ
     have h1 := SyntaxIndexLiftEdges.successor_iff hZ w (env 0) n (scopes 0) (scopes 0) (scopes 1) (env 1) u v i j hw (.conjL (.conjR hm)) hi hu hv
     have h2 := shift_at_source w n (scopes 0) (env 0) i j (.conjL hm) hi
-    apply Derives.conjI
-    · apply Derives.impI
-      exact .impE (add (.conjL h2) _) (.impE (add (.conjL h1) _) (.impE (add (.conjL h0) _) (.hyp (Or.inl rfl))))
-    · apply Derives.impI
-      exact .impE (add (.conjR h0) _) (.impE (add (.conjR h1) _) (.impE (add (.conjR h2) _) (.hyp (Or.inl rfl))))
+    apply Derives.conjImpI
+    · exact .impE (add (.conjL h2) _) (.impE (add (.conjL h1) _) (.impE (add (.conjL h0) _) (.hyp (Or.inl rfl))))
+    · exact .impE (add (.conjR h0) _) (.impE (add (.conjR h1) _) (.impE (add (.conjR h2) _) (.hyp (Or.inl rfl))))
   | true =>
     have h0 := SyntaxIndexLiftEdges.successor_iff hZ w (env 1) (scopes 0) (scopes 2) (scopes 1) (scopes 3) g I J u v hw (.conjR (.conjR hm)) huS hI hJ
     have h1 := SyntaxIndexLiftEdges.successor_iff hZ w (env 0) n (scopes 1) (scopes 0) (scopes 2) (env 1) u v i j hw (.conjL (.conjR hm)) hi hu hv
     have h2 := double_at_source hZ w n (scopes 0) (scopes 1) (env 0) i j (.conjL hm) hi
-    apply Derives.conjI
-    · apply Derives.impI
-      exact .impE (add (.conjL h2) _) (.impE (add (.conjL h1) _) (.impE (add (.conjL h0) _) (.hyp (Or.inl rfl))))
-    · apply Derives.impI
-      exact .impE (add (.conjR h0) _) (.impE (add (.conjR h1) _) (.impE (add (.conjR h2) _) (.hyp (Or.inl rfl))))
+    apply Derives.conjImpI
+    · exact .impE (add (.conjL h2) _) (.impE (add (.conjL h1) _) (.impE (add (.conjL h0) _) (.hyp (Or.inl rfl))))
+    · exact .impE (add (.conjR h0) _) (.impE (add (.conjR h1) _) (.impE (add (.conjR h2) _) (.hyp (Or.inl rfl))))
 
 theorem collection_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (image : Bool) (w n : Fin m)
     (scopes : Fin 4 → Fin m) (g i u I j v J : Fin m) (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w))

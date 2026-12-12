@@ -1,3 +1,4 @@
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.InternalProofConjunction
 import PPAC.Migration.ProjectCompilerQuotation
 import PPAC.Migration.Internal.NativeTopQuotationValue
@@ -224,11 +225,8 @@ private theorem logical_with_certificate {a n m} {Γ : Context m} (hZ : ZFContex
   let xs := SetLanguage.args3 (env scope) c F
   have hin := SyntaxForestSyntax.intro_inputs 3 w xs
     (fun i => Fin.cases hb (fun j => Fin.cases hcN (fun k => Fin.cases hFN (fun u => Fin.elim0 u) k) j) i)
-  let R := (Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxNodeSyntax.constructor 3 0 w.castSucc (fun i => (xs i).castSucc) (Fin.last m))
-  let Δ := Context.add R (Context.image Formula.raise Γ)
-  apply Derives.exE (p := R) (SyntaxConstructors.exists_constructor hZ 3 0 w xs hw hin)
-  have hR : Derives Δ R := .hyp (Or.inl rfl)
+  obtain_object hR : R := (Formula.mem (Fin.last m) w.castSucc).conj
+    (SyntaxNodeSyntax.constructor 3 0 w.castSucc (fun i => (xs i).castSucc) (Fin.last m)) from (SyntaxConstructors.exists_constructor hZ 3 0 w xs hw hin) in Δ : Γ
   let env1 := fun i => (env i).castSucc
   let es : Fin 3 → ObjectHorn.Expr a := Fin.cases (.var scope) (Fin.cases cert (fun _ => output))
   have hv : Derives Δ (graph (.var scope) w.castSucc env1 (env scope).castSucc) :=
@@ -259,11 +257,8 @@ private theorem logical_shape {a n m} {Γ : Context m} (hZ : ZFContext.Evidence 
     Derives Γ (InternalProofConjunction.proved test w z (env scope) F) := by
   let xs := fun i => env (args i)
   have hin := SyntaxForestSyntax.intro_inputs n w xs (fun i => environmentNat_at w env hn (args i))
-  let C := (Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxNodeSyntax.constructor n tag w.castSucc (fun i => (xs i).castSucc) (Fin.last m))
-  let Δ := Context.add C (Context.image Formula.raise Γ)
-  apply Derives.exE (p := C) (SyntaxConstructors.exists_constructor hZ n tag w xs hw hin)
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
+  obtain_object hC : C := (Formula.mem (Fin.last m) w.castSucc).conj
+    (SyntaxNodeSyntax.constructor n tag w.castSucc (fun i => (xs i).castSucc) (Fin.last m)) from (SyntaxConstructors.exists_constructor hZ n tag w xs hw hin) in Δ : Γ
   have out := logical_with_certificate (ZFContext.under hZ C) test tag scope args output queries hactual
     w.castSucc z.castSucc F.castSucc (Fin.last m) (fun i => (env i).castSucc)
     (of_eq (omega_rename w Fin.castSucc) (under hw C)) (of_eq (empty_rename z Fin.castSucc) (under hz C))
@@ -311,7 +306,7 @@ theorem environment_intro {m} {Γ : Context m} (n : Nat) (w : Fin m) (env : Fin 
 private def quotationInputs {n} (trees : Fin n → Tree) : Fin (n+1) → Tree :=
   Fin.cases (.node 0 []) trees
 
-private theorem quoted_shape {n k m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
+private model_theorem quoted_shape {n k m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (test : Formula 1) (tag : Nat)
     (args : Fin k → Fin (n+1)) (trees : Fin n → Tree) (t : Template (n+1))
     (queries : List (Bool × ObjectHorn.Expr (n+1)))
@@ -324,8 +319,7 @@ private theorem quoted_shape {n k m} {Γ : Context m} {free : PureSyntaxQuotatio
       (∀ i, Derives Δ (OriginalTreeQuotationSyntax.tree (trees i) w (fields i))) →
       Derives Δ (environmentNat (n+1) w (Fin.cases b fields)) →
       Derives Δ (LogicalStaticQueryList.listBundle queries w (Fin.cases b fields)))
-    (w z b F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    (w z b F : Fin m) ⟪omegaZeroAndFreeArity⟫
     (hF : Derives Γ (PureQuotationSyntax.formula φ w F)) :
     Derives Γ (InternalProofConjunction.proved test w z b F) := by
   apply ProjectCompilerQuotation.eliminate_quotations hZ n trees w hw (InternalProofConjunction.proved test w z b F)
@@ -347,14 +341,13 @@ private theorem quoted_shape {n k m} {Γ : Context m} {free : PureSyntaxQuotatio
       (queryBundle hZ1 (r w) (r z) (r b) fields hw1 hz1 hb1 hqs hn)
       (PureQuotationFormulaTyping.formula_type hZ1 φ (r w) (r z) (r b) (r F) hw1 hz1 hb1 hF1))
 
-private theorem quoted_propositional {n m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
+private model_theorem quoted_propositional {n m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (test : Formula 1) (tag : Fin ObjectLogicalAxiom.shapes.length)
     (forms : Fin n → PureSyntaxQuotation.Fm [] free) (t : Template (n+1))
     (horiginal : ObjectLogicalAxiom.shapes.get tag = ObjectLogicalAxiom.prop tag.val n t.expr)
     (hvars : 0 ∉ t.expr.variables) {φ : PureSyntaxQuotation.Fm [] free}
     (hplug : PureSyntaxQuotation.formulaTree φ = t.plug (quotationInputs (fun i => PureSyntaxQuotation.formulaTree (forms i))))
-    (w z b F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    (w z b F : Fin m) ⟪omegaZeroAndFreeArity⟫
     (hq : Derives Γ (PureQuotationSyntax.formula φ w F)) :
     Derives Γ (InternalProofConjunction.proved test w z b F) := by
   let shape := ObjectLogicalAxiom.prop tag.val n t.expr
@@ -419,8 +412,7 @@ theorem existential_introduction_axiom {m} {Γ : Context m}
     Derives Γ (InternalProofConjunction.proved test w z b I) := by
   let env : Fin 4 → Fin m := Fin.cases b (SetLanguage.args3 F t N)
   have hEnv := SyntaxTopFormulaTyping.instantiate_environment w z b A t F N hi
-  have hA := Derives.conjR hEnv
-  have ht := Derives.conjL hEnv
+  read_conjunction hEnv as ⟨ht, hA⟩
   have hF := SyntaxTopFormulaTyping.instantiate_source_type hZ w z b A t F N hw hi
   have hN := SyntaxTopFormulaTyping.instantiate_target_type w z b A t F N hi
   have hCtx := Derives.conjR (FormulaCodeProperties.guards w N z b hN)
@@ -445,11 +437,10 @@ theorem existential_introduction_axiom {m} {Γ : Context m}
       simp only [ObjectLogicalAxiom.shapes, List.mem_cons, true_or, or_true])
     w z I env hw hz hn h2 hqs hI
 
-private theorem instantiate_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
+private model_theorem instantiate_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (test : Formula 1) (universal : Bool)
     (body : PureSyntaxQuotation.Fm [.set] free) (term : PureSyntaxQuotation.Tm [] free SetSort.set)
-    (w z b F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    (w z b F : Fin m) ⟪omegaZeroAndFreeArity⟫
     (hq : Derives Γ (PureQuotationSyntax.formula (instantiationAxiom universal body term) w F)) :
     Derives Γ (InternalProofConjunction.proved test w z b F) := by
   let t : Template 4 :=
@@ -508,10 +499,9 @@ theorem reflexivity_at_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (t
     (.impE (.conjR (LogicalStaticQueries.bundle_iff hZ 1 true w z env hw hn hz)) types)
 
 
-private theorem reflexivity_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
+private model_theorem reflexivity_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (test : Formula 1) (term : PureSyntaxQuotation.Tm [] free SetSort.set)
-    (w z b F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    (w z b F : Fin m) ⟪omegaZeroAndFreeArity⟫
     (hq : Derives Γ (PureQuotationSyntax.formula (.equal term term) w F)) :
     Derives Γ (InternalProofConjunction.proved test w z b F) := by
   let t : Template 2 := .binary 3 (.hole 1) (.hole 1)
@@ -527,11 +517,10 @@ private theorem reflexivity_quotation {m} {Γ : Context m} {free : PureSyntaxQuo
   exact of_eq (LogicalStaticQueryList.original_bundle 1 true w env).symm
     (.impE (.conjR (LogicalStaticQueries.bundle_iff hZ1 1 true w z env hw1 hn hz1)) types)
 
-private theorem equality_substitution_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
+private model_theorem equality_substitution_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (test : Formula 1)
     (left right : PureSyntaxQuotation.Tm [] free SetSort.set) (body : PureSyntaxQuotation.Fm [.set] free)
-    (w z b F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    (w z b F : Fin m) ⟪omegaZeroAndFreeArity⟫
     (hq : Derives Γ (PureQuotationSyntax.formula
       (.imp (.equal left right) (.imp (body.instantiateTop left) (body.instantiateTop right))) w F)) :
     Derives Γ (InternalProofConjunction.proved test w z b F) := by
@@ -601,10 +590,9 @@ private theorem vacuous_body {free : PureSyntaxQuotation.Ctx} (body : PureSyntax
   rw [YesMetaZFC.Logic.FirstOrder.Formula.substituteMapped_of_bound_renaming]
   exact quotation_rename_indices _ _ (by intro sort v; cases v) (fun _ => rfl) body
 
-private theorem vacuous_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
+private model_theorem vacuous_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (test : Formula 1) (body : PureSyntaxQuotation.Fm [] free)
-    (w z b F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    (w z b F : Fin m) ⟪omegaZeroAndFreeArity⟫
     (hq : Derives Γ (PureQuotationSyntax.formula (.imp body ((body.weakenFree SetSort.set).forallFreeTop SetSort.set)) w F)) :
     Derives Γ (InternalProofConjunction.proved test w z b F) := by
   let t : Template 2 := implicationTemplate (.hole 1) (.unary 9 (.hole 1))
@@ -643,10 +631,9 @@ theorem eliminate_binder_scopes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   exact of_eq (rename_comp out r s).symm
     (use rs (s A) B hZ2 lift2 (of_eq (successor_rename A (r z) s) (move hA)) hB)
 
-private theorem forall_distribution_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
+private model_theorem forall_distribution_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (test : Formula 1) (left right : PureSyntaxQuotation.Fm [] (.set :: free))
-    (w z b F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    (w z b F : Fin m) ⟪omegaZeroAndFreeArity⟫
     (hq : Derives Γ (PureQuotationSyntax.formula
       (.imp ((left.imp right).forallFreeTop .set) (.imp (left.forallFreeTop .set) (right.forallFreeTop .set))) w F)) :
     Derives Γ (InternalProofConjunction.proved test w z b F) := by
@@ -716,9 +703,7 @@ theorem exists_elimination_axiom {m} {Γ : Context m} (hZ : ZFContext.Evidence �
   have hBody := SyntaxTopFormulaTyping.abstract_source_type hZ w z b A B Open Bound hw ha
   have hBound := SyntaxTopFormulaTyping.abstract_target_type w z b A B Open Bound ha
   have hEnv := SyntaxTopFormulaTyping.abstract_environment w z b A B Open Bound ha
-  have hA := Derives.conjL (.conjR hEnv)
-  have hB := Derives.conjR (.conjR hEnv)
-  have hCtx := Derives.conjL hEnv
+  read_conjunction hEnv as ⟨hCtx, hA, hB⟩
   have hCtxBound := Derives.conjR (FormulaCodeProperties.guards w Bound A b hBound)
   have hBranch := Derives.impE (.conjR (FormulaCodeKnownLogical.binary2_iff hZ w A b Bound Q Branch hw hcBranch))
     (.conjI hCtxBound (.conjI hBound hQBound))
@@ -753,11 +738,10 @@ theorem exists_elimination_axiom {m} {Γ : Context m} (hZ : ZFContext.Evidence �
       simp only [ObjectLogicalAxiom.shapes, List.mem_cons, true_or, or_true])
     w z Ax env hw hz hn h5 hqs hAx
 
-private theorem exists_elimination_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
+private model_theorem exists_elimination_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (test : Formula 1) (body : PureSyntaxQuotation.Fm [] (.set :: free))
     (conclusion : PureSyntaxQuotation.Fm [] free)
-    (w z b F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    (w z b F : Fin m) ⟪omegaZeroAndFreeArity⟫
     (hq : Derives Γ (PureQuotationSyntax.formula
       (.imp ((body.imp (conclusion.weakenFree SetSort.set)).forallFreeTop .set)
         (.imp (body.existsFreeTop .set) conclusion)) w F)) :
@@ -820,11 +804,10 @@ private def readRuleOutput {n} : ObjectHorn.Expr n → Option (Template n)
 private abbrev originalTemplate (s : ObjectLogicalAxiom.Shape) (h : (readRuleOutput s.head).isSome) : Template s.arity :=
   (readRuleOutput s.head).get h
 
-theorem from_logical_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
+model_theorem from_logical_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (test : Formula 1) {φ : PureSyntaxQuotation.Fm [] free}
     (cert : HilbertBaseAxiom YesMetaZFC.SetTheory.signature φ)
-    (w z b F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    (w z b F : Fin m) ⟪omegaZeroAndFreeArity⟫
     (hq : Derives Γ (PureQuotationSyntax.formula φ w F)) :
     Derives Γ (InternalProofConjunction.proved test w z b F) := by
   cases cert with

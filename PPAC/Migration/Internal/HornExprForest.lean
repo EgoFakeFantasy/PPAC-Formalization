@@ -14,11 +14,9 @@ theorem forest_graph {m n} {Γ : Context m} (k : Nat) (exprs : Fin k → Expr n)
   induction k generalizing m with
   | zero => simpa only [List.ofFn_zero, SyntaxForestSyntax.forest] using HornExprStructural.nil_graph w y env hy
   | succ k ih =>
-    let T := (Formula.mem (xs 0).castSucc w.castSucc).conj
+    obtain_object T := (Formula.mem (xs 0).castSucc w.castSucc).conj
       ((SyntaxForestSyntax.forest k w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m)).conj
-        (StructuralListSyntax.consCode w.castSucc (xs 0).castSucc (Fin.last m) y.castSucc))
-    let Δ := Context.add T (Context.image Formula.raise Γ)
-    apply Derives.exE (p := T) hy
+        (StructuralListSyntax.consCode w.castSucc (xs 0).castSucc (Fin.last m) y.castSucc)) from hy in Δ : Γ
     have hs1 (i : Fin (k+1)) : Derives Δ (graph (exprs i) w.castSucc (fun j => (env j).castSucc) (xs i).castSucc) :=
       of_eq (graph_rename (exprs i) w (xs i) env Fin.castSucc) (under (hs i) T)
     have hT : Derives Δ T := .hyp (Or.inl rfl)

@@ -111,12 +111,10 @@ theorem map_succ (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 
-def successorAt {m : Nat} (w Q R top D mul e mark H C zero one Schedule history F i j : Fin m) : Project.Formula 1 m :=
+model_formula successorAt {m : Nat} (w Q R top D mul e mark H C zero one Schedule history F i j : Fin m) : Project.Formula 1 m :=
   project_from SuccessorAt {m} (w Q R top D mul e mark H C zero one Schedule history F i j) atom_rules [Step ↦ (model_args% ConstructionRoundStepSyntax.step)]
-
-theorem successorAt_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one Schedule history F i j : Fin m) :
-    (successorAt w Q R top D mul e mark H C zero one Schedule history F i j).FreeClosed := by
-  simp -implicitDefEqProofs [successorAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionRoundStepSyntax.step_freeClosed,ConstructionRoundSelection.done_freeClosed,ConstructionRoundSource.provenance_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [successorAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionRoundStepSyntax.step_freeClosed,ConstructionRoundSelection.done_freeClosed,ConstructionRoundSource.provenance_freeClosed]
 
 model_theorem exists_tower ⟪constructibleOrderModel⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u lengthBound Schedule) :

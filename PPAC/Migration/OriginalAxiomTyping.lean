@@ -1,6 +1,5 @@
 import PPAC.Migration.OriginalAxiomCodeTest
 import PPAC.Migration.Internal.PureQuotationFormulaTyping
-import PPAC.Migration.Internal.ProofTheoryNode
 
 /-! Closed conclusion typing for the ACTUAL original ZF/U axiom test.
 Pinned dependencies: the original native axiom certificate table and
@@ -51,12 +50,9 @@ theorem query_typed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (target : Bool) (w c f : Fin m) (hw : Derives Γ (omega w))
     (h : Derives Γ (OriginalAxiomExprQuery.rowQuery (test target) 2 0 w (SetLanguage.args2 c f))) :
     Derives Γ (closedCode w f) := by
-  let B := (SyntaxNodeSyntax.constructor 2 0 w.castSucc
+  obtain_object hB : B := (SyntaxNodeSyntax.constructor 2 0 w.castSucc
     (SetLanguage.args2 c.castSucc f.castSucc) (Fin.last m)).conj
-      (AxiomTestSyntax.holds (test target) (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) h
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+      (AxiomTestSyntax.holds (test target) (Fin.last m)) from h in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hrow := Derives.impE (.conjL (test_iff_row (ZFContext.under hZ B) target
     w.castSucc (Fin.last m) hw1)) (.conjR hB)

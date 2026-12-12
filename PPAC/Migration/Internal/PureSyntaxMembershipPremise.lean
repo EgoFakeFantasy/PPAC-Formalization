@@ -14,8 +14,7 @@ theorem at_numeral {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R len : 
     (hl : Derives Γ (SyntaxNumeralSyntax.numeral 2 len)) (hs : Derives Γ (RestrictionSyntax.subset R w))
     (hc : Derives Γ (PureSyntaxTrace.closed w R)) (hp : Derives Γ (HornRuleSyntax.premise head w R env)) :
     Derives Γ (SyntaxMixedImageCodeSyntax.termList w len (env 0) (env 1) (env 2)) := by
-  obtain_object hB : B from hp in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from hp in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hl => hl1 : SyntaxNumeralSyntax.numeral_rename, hs => hs1 : RestrictionSyntax.subset_rename,
     hc => hc1 : PureSyntaxTrace.closed_rename]
@@ -33,8 +32,7 @@ theorem pair_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R : Fin
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
     (hs : Derives Γ (RestrictionSyntax.subset R w)) (hc : Derives Γ (PureSyntaxTrace.closed w R))
     (hp : Derives Γ (HornRuleSyntax.premise head w R env)) : Derives Γ (ArgumentPairOutput.output w (env 0) (env 1) (env 2)) := by
-  obtain_object hL : L from (SyntaxNumerals.exists_numeral hZ 2 w hw) in Δ : Γ
-  have hZ1 := ZFContext.under hZ L
+  with_zf hZ as hZ1 : obtain_object hL : L from (SyntaxNumerals.exists_numeral hZ 2 w hw) in Δ : Γ
   move_facts (under · L) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hs => hs1 : RestrictionSyntax.subset_rename, hc => hc1 : PureSyntaxTrace.closed_rename,
     hp => hp1 : HornRuleSyntax.premise_rename]

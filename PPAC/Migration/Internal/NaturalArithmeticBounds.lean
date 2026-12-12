@@ -12,13 +12,10 @@ theorem add_zero_left {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z n :
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hn : Derives Γ (.mem n w)) : Derives Γ (sum w z n n) := by
   have hall := NaturalAdditionZero.all_left_zero (ZFContext.arithmetic hZ) w z (ZFContext.recAdd hZ)
     (ZFContext.separation hZ NaturalAdditionZero.matrix) hw hz
-  have hi : Derives Γ ((Formula.mem n w).imp (sum w z n n)) := by
-    simpa only [Formula.instantiate, Formula.rename, sum_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.allE n hall
-  exact .impE hi hn
+  exact omega_instance% hn from hall with [sum_rename]
 
-theorem add_one {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a z e s : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hz : Derives Γ (empty z))
-    (he : Derives Γ (successor e z)) (hs : Derives Γ (successor s a)) : Derives Γ (sum w a e s) := by
+family_theorem add_one {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a z e s : Fin m)
+    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) ⟪zeroAndSuccessor [hA => he, A => e]⟫ (hs : Derives Γ (successor s a)) : Derives Γ (sum w a e s) := by
   have hzW := OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic hZ).base.extensionality hw hz
   exact add_succ_backward hZ w a z e a s hw ha hzW he (add_zero hZ w a z hw ha hz) hs
 
@@ -30,8 +27,7 @@ theorem unit_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e n : 
   have hd := OmegaStructureAlgebra.decomposition_at w n
     (OmegaStructureInduction.decomposition w (ZFContext.separation hZ OmegaStructureSyntax.splitMatrix) hw) hn
   have ht := OmegaStructureAlgebra.nonzero_predecessor w n hd hn0
-  obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (successor n.castSucc (Fin.last m)) from ht in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ T
+  with_zf hZ as hZ1 : obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (successor n.castSucc (Fin.last m)) from ht in Ξ : Γ
   move_facts (under · T) with [hw => hw1, hz => hz1 : empty_rename, he => he1 : successor_rename]
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
   have hze := add_zero_left hZ1 _ _ _ hw1 hz1 (under heW T)
@@ -55,17 +51,12 @@ theorem factor_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n p 
 theorem factor_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n p : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
     (hn0 : Derives Γ (empty n).neg) (hp : Derives Γ (product w a n p)) : Derives Γ (below a p) := by
-  let Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
-  let Ξ := Context.add Z (Context.image Formula.raise Γ)
-  have hz : Derives Γ (.ex Z) := .conjL (.conjL hw)
-  apply Derives.exE (p := Z) hz
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ Z
+  with_zf hZ as hZ1 : obtain_object Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m)) from (show Derives Γ (.ex Z) from .conjL (.conjL hw)) in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Z
   have hZero : Derives Ξ Z := .hyp (Or.inl rfl)
   have he := Derives.impE (step_at w.castSucc (Fin.last m) (.conjL hw1)) (.conjL hZero)
-  obtain_object [change] E := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
+  with_zf hZ1 as hZ2 : obtain_object [change] E := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
     from he in Δ : Ξ
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 E
   carry_facts Δ via (under · E) with [hw1 ⇒ hw2 normalize [Formula.raise, omega_rename],
     (under hn0 Z) ⇒ hn02 normalize [Formula.raise, Formula.neg, Formula.rename, empty_rename],
     (under hp Z) ⇒ hp2 normalize [Formula.raise, product_rename]]
@@ -99,9 +90,8 @@ theorem square_strict {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w))
     (hp : Derives Γ (product w a a p)) (hq : Derives Γ (product w b b q)) (hab : Derives Γ (.mem a b)) : Derives Γ (.mem p q) := by
   have hr := mul_exists hZ w a b hw ha hb
-  obtain_object [change] R := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc b.castSucc (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object [change] R := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc b.castSucc (Fin.last m))
     from hr in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ R
   move_facts (under · R) with [hw => hw1, hp => hp1 : product_rename, hq => hq1 : product_rename]
   have hab1 : Derives Ξ (.mem a.castSucc b.castSucc) := under hab R
   have hR : Derives Ξ R := .hyp (Or.inl rfl)

@@ -30,12 +30,9 @@ model_theorem representative_total ⟪modelWithDirectedChoice⟫ ⟪diagramAssig
     (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
     (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
     ⟪rankedRootCodes⟫
-    (hRank : ForcingRawRank.Rank (env selection) (env rankBound))
-    (hTable : ForcingOrdinalTable.Table hM (env labelSet) (env rankBound) (env tab))
-    (hd : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d))
+    ⟪assignedDensityTables⟫
     (hj : (Project.FirstOrderSemantics.reduct M).mem (env label) (env vertexLabels))
-    (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
-    (hResult : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env root) (env chain) (env K) (env zero) (env germGroup) (env quotient) (env projection) (env reps) (env nonidentity) (env detectorDomain) (env detector) (env detectorSites) (env high) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrier) (env patternOrder) (env selectorDomain) (env selector))
+    ⟪ordinalSelectorResult⟫
     ⟪diagramFibers⟫
     (hCount : RootCounts hM env rho I mul q w top selection r labelSet (env d))
     (hQuotient : ForcingOrbitQuotient.Classes (env (rho 0)) (env I) (env mul) (env q) (env vertices) (env orbitQuotient))
@@ -50,9 +47,7 @@ model_theorem representative_total ⟪modelWithDirectedChoice⟫ ⟪diagramAssig
       ForcingPowerName.Subset (env d) e ∧
       ForcingTailCodes.Entry (fun j => env (rho j)) (env G) (env F) (env bound) (env vertex) tau ∧
       OrbitAssignment hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder e (env vertex) (env label) tau := by
-  obtain ⟨chosenRoot,hChosenRoot,hChosenChain⟩ := hChains.2 (env orbitIndex) (env chain) hChainValue
-  have hRootEq := ForcingConditionGraphs.function_unique hReps.1.1 hChosenRoot hRep
-  have hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain) := hRootEq ▸ hChosenChain
+  have hChain := ForcingOrbitChains.chain_at_root hChains hReps.1.1 hRep hChainValue
   have hRoundTrip := ForcingOrbitRepresentatives.representative_roundtrip hM hm hJ hq hVertices hQuotient hProjection hReps
   have hLaws := ForcingOrbitQuotient.quotient_laws hM hm hJ hq hVertices hProjection
   have hOrbit := (hLaws (env root) (env vertex) (env orbitIndex) (env orbitIndex) (hRoundTrip _ _ hRep) hVertexIndex).1.mp rfl
@@ -66,16 +61,8 @@ model_theorem representative_total ⟪modelWithDirectedChoice⟫ ⟪diagramAssig
   let other : Fin (k+6) → M.Carrier .set := Fin.cases outer (Fin.cases g (Fin.cases act (Fin.cases ac (Fin.cases oldD (Fin.cases oldVertex env)))))
   let up : Fin k → Fin (k+6) := fun i => i.succ.succ.succ.succ.succ.succ
   have henv (i : Fin k) : other (up i) = env i := rfl
-  have hOtherRanks : ForcingOrdinalRanks.Ranks (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation (fun j => up (rho j)) (up I) (up G) (up F) (up mul) (up q) (up bound) (up labels) (up E) (up root) (up w) (up chain) (up codes) (up order)) id (up (rho 0)) (up I) (up (rho 2)) (up w)) other (env codes) (env order) (env (rho 6)) (env ranks) := by
-    simpa only [ForcingOrdinalRanks.Ranks,ForcingOrdinalRanks.PredEntry,
-      ForcingCohenSelection.mapRel_lift,ForcingCohenSelection.Lift,
-      ForcingCodeSelection.mapRel_relation hM,id_eq,ForcingCodeRanks.selected_reindex env other up henv,henv] using hRanks
-  have hOtherSelection : ForcingCollectedName.Collected
-      (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation (fun j => up (rho j)) (up I) (up G) (up F) (up mul) (up q) (up bound) (up labels) (up E) (up root) (up w) (up chain) (up codes) (up order)) id (up (rho 0)) (up I) (up (rho 2)) (up w))
-      other (env codes) (env ranks) (env (rho 6)) (env selection) := by
-    simpa only [ForcingCollectedName.Collected,ForcingCollectedName.Entry,ForcingCollectedName.Admissible,
-      ForcingCohenSelection.mapRel_lift,ForcingCohenSelection.Lift,
-      ForcingCodeSelection.mapRel_relation hM,id_eq,ForcingCodeRanks.selected_reindex env other up henv,henv] using hSelection
+  obtain ⟨hOtherRanks,hOtherSelection⟩ := ForcingOrbitDensity.reindex_ranked_selection hM env other up henv rho
+    I G F mul q bound labels E root w chain codes order ranks selection hRanks hSelection
   have hRootCount := (ForcingOrbitCounts.rootCounts_reindex hM env other up henv rho I mul q w top selection r labelSet (env d)).mpr hCount
   have hInverseCounts := ForcingOrbitCounts.inverseCounts_of_rootCounts hM other (fun j => up (rho j)) (up I) (up K) (up B) (up mul) (up q) (up w) (up top) (up selection) (up r) (up labelSet) (up root) (up germGroup) 1 3 (up d) 4 hp hq hResult.1.1 hg hgFix hCohen hdd hRootCount
   obtain ⟨e,tau,he,hde,hEntry,hAssignment⟩ := ForcingOrbitDensity.orbitAssignment_total_at hM hChoice other (fun j => up (rho j)) (up w) (up mu) (up history) (up kappa) (up one) (up mark) (up H) (up C) (up incoming) (up base) (up I) (up K) (up B) (up G) (up F) (up mul) (up labelMap) (up top) (up bit) (up labels) (up bound) (up E) (up q) (up Aq) (up Hq) (up zero) (up root) (up vertices) (up chain) (up names) (up vertex) (up codes) (up order) (up ranks) (up selection) (up group) (up r) (up rootIndex) (up rootU) (up rootA) (up rootH) (up rankBound) (up labelSet) (up tab) (up label) (up d) (up germGroup) (up quotient) (up projection) (up reps) (up nonidentity) (up detectorDomain) (up detector) (up detectorSites) (up high) (up patternCarrier) (up patternOrder) (up selectorDomain) (up selector) (up diagrams) (up objImage) (up objects) (up arrows) (up mapImage) (up maps) 0 1 2 3 4 5 (up vertexLabels)
@@ -90,11 +77,8 @@ model_theorem representative_onto ⟪modelWithDirectedChoice⟫ ⟪diagramAssign
     (hNames : ForcingPowerName.Candidates (fun j => env (rho j)) (env G) (env F) (env bound) (env names))
     (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
     ⟪rankedRootCodes⟫
-    (hRank : ForcingRawRank.Rank (env selection) (env rankBound))
-    (hTable : ForcingOrdinalTable.Table hM (env labelSet) (env rankBound) (env tab))
-    (hd : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d))
-    (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
-    (hResult : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env root) (env chain) (env K) (env zero) (env germGroup) (env quotient) (env projection) (env reps) (env nonidentity) (env detectorDomain) (env detector) (env detectorSites) (env high) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrier) (env patternOrder) (env selectorDomain) (env selector))
+    ⟪assignedDensityTables⟫
+    ⟪ordinalSelectorResult⟫
     ⟪diagramFibers⟫
     (hCount : RootCounts hM env rho I mul q w top selection r labelSet (env d))
     (hQuotient : ForcingOrbitQuotient.Classes (env (rho 0)) (env I) (env mul) (env q) (env vertices) (env orbitQuotient))
@@ -109,9 +93,7 @@ model_theorem representative_onto ⟪modelWithDirectedChoice⟫ ⟪diagramAssign
     ∃ e label, ForcingCohenConditions.Condition (env (rho 2)) (env w) e ∧
       ForcingPowerName.Subset (env d) e ∧ (Project.FirstOrderSemantics.reduct M).mem label (env I) ∧
       OrbitAssignment hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder e (env vertex) label (env tau) := by
-  obtain ⟨chosenRoot,hChosenRoot,hChosenChain⟩ := hChains.2 (env orbitIndex) (env chain) hChainValue
-  have hRootEq := ForcingConditionGraphs.function_unique hReps.1.1 hChosenRoot hRep
-  have hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain) := hRootEq ▸ hChosenChain
+  have hChain := ForcingOrbitChains.chain_at_root hChains hReps.1.1 hRep hChainValue
   have hRoundTrip := ForcingOrbitRepresentatives.representative_roundtrip hM hm hJ hq hVertices hQuotient hProjection hReps
   have hLaws := ForcingOrbitQuotient.quotient_laws hM hm hJ hq hVertices hProjection
   have hOrbit := (hLaws (env root) (env vertex) (env orbitIndex) (env orbitIndex) (hRoundTrip _ _ hRep) hVertexIndex).1.mp rfl
@@ -125,16 +107,8 @@ model_theorem representative_onto ⟪modelWithDirectedChoice⟫ ⟪diagramAssign
   let other : Fin (k+6) → M.Carrier .set := Fin.cases outer (Fin.cases g (Fin.cases act (Fin.cases ac (Fin.cases oldD (Fin.cases oldVertex env)))))
   let up : Fin k → Fin (k+6) := fun i => i.succ.succ.succ.succ.succ.succ
   have henv (i : Fin k) : other (up i) = env i := rfl
-  have hOtherRanks : ForcingOrdinalRanks.Ranks (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation (fun j => up (rho j)) (up I) (up G) (up F) (up mul) (up q) (up bound) (up labels) (up E) (up root) (up w) (up chain) (up codes) (up order)) id (up (rho 0)) (up I) (up (rho 2)) (up w)) other (env codes) (env order) (env (rho 6)) (env ranks) := by
-    simpa only [ForcingOrdinalRanks.Ranks,ForcingOrdinalRanks.PredEntry,
-      ForcingCohenSelection.mapRel_lift,ForcingCohenSelection.Lift,
-      ForcingCodeSelection.mapRel_relation hM,id_eq,ForcingCodeRanks.selected_reindex env other up henv,henv] using hRanks
-  have hOtherSelection : ForcingCollectedName.Collected
-      (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation (fun j => up (rho j)) (up I) (up G) (up F) (up mul) (up q) (up bound) (up labels) (up E) (up root) (up w) (up chain) (up codes) (up order)) id (up (rho 0)) (up I) (up (rho 2)) (up w))
-      other (env codes) (env ranks) (env (rho 6)) (env selection) := by
-    simpa only [ForcingCollectedName.Collected,ForcingCollectedName.Entry,ForcingCollectedName.Admissible,
-      ForcingCohenSelection.mapRel_lift,ForcingCohenSelection.Lift,
-      ForcingCodeSelection.mapRel_relation hM,id_eq,ForcingCodeRanks.selected_reindex env other up henv,henv] using hSelection
+  obtain ⟨hOtherRanks,hOtherSelection⟩ := ForcingOrbitDensity.reindex_ranked_selection hM env other up henv rho
+    I G F mul q bound labels E root w chain codes order ranks selection hRanks hSelection
   have hRootCount := (ForcingOrbitCounts.rootCounts_reindex hM env other up henv rho I mul q w top selection r labelSet (env d)).mpr hCount
   have hInverseCounts := ForcingOrbitCounts.inverseCounts_of_rootCounts hM other (fun j => up (rho j)) (up I) (up K) (up B) (up mul) (up q) (up w) (up top) (up selection) (up r) (up labelSet) (up root) (up germGroup) 1 3 (up d) 4 hp hq hResult.1.1 hg hgFix hCohen hdd hRootCount
   have hStableInput := (ForcingGermCorrectedStable.stable_reindex env other up henv rho G F mul bound labels E (env d) (env vertex) (env tau)).mpr hStable

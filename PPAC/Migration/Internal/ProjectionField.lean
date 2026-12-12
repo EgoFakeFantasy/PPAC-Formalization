@@ -8,10 +8,8 @@ open SyntaxRenameQuerySyntax (of_eq)
 theorem at_actual_set {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y V : Fin m)
     (hw : Derives Γ (omega w)) (hv : Derives Γ (ProjectionTraceSetSyntax.value w V))
     (hq : Derives Γ (ProjectionTraceSyntax.field w x i y)) : Derives Γ (RawCodeFieldSyntax.field w x i y) := by
-  let B := (ProjectionTraceSyntax.fieldRow w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m)).conj
-    (ProjectionTraceSyntax.condition w.castSucc (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hq
+  obtain_object B := (ProjectionTraceSyntax.fieldRow w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m)).conj
+    (ProjectionTraceSyntax.condition w.castSucc (Fin.last m)) from hq in Δ : Γ
   move_facts (under · B) with [hw => hw1, hv => hv1 : ProjectionTraceSetSyntax.value_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := ProjectionFieldCases.condition_sound (ZFContext.under hZ B) _ _ _ _ _ _ hw1 hv1 (.conjL hB) (.conjR hB)
@@ -27,10 +25,8 @@ theorem checked_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y
 theorem positive_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m)
     (hw : Derives Γ (omega w)) (hx : Derives Γ (.mem x w)) (hi : Derives Γ (.mem i w)) (hpos : Derives Γ (empty x).neg)
     (hy : Derives Γ (RawCodeFieldSyntax.field w x i y)) : Derives Γ (ProjectionTraceSyntax.field w x i y) := by
-  let B := StructuralNodeDecodeSyntax.witness w.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply StructuralNodeDecodeSyntax.eliminate_preimage w x _ (StructuralNodeDecodeExistence.preimage_exists hZ w x hw hx hpos)
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := StructuralNodeDecodeSyntax.witness w.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) in Δ : Γ
+    via (StructuralNodeDecodeSyntax.eliminate_preimage w x _ (StructuralNodeDecodeExistence.preimage_exists hZ w x hw hx hpos))
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have hi2 : Derives Δ (.mem i.castSucc.castSucc w.castSucc.castSucc) := SyntaxRenameBinders.under_2 hi B
   carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [hy ⇒ hy2 normalize [Formula.raise, RawCodeFieldSyntax.field_rename]]
@@ -53,13 +49,11 @@ theorem checked_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x 
 theorem checked_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ ((ProjectionTraceSyntax.field w x i y).iff
       ((Formula.mem x w).conj ((Formula.mem i w).conj (RawCodeFieldSyntax.field w x i y)))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    have hq : Derives (Context.add (ProjectionTraceSyntax.field w x i y) Γ) (ProjectionTraceSyntax.field w x i y) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · have hq : Derives (Context.add (ProjectionTraceSyntax.field w x i y) Γ) (ProjectionTraceSyntax.field w x i y) := .hyp (Or.inl rfl)
     exact .conjI (ProjectionNodeFields.field_natural_at (ZFContext.add hZ _) w x i y 0 (add hw _) hq)
       (.conjI (ProjectionNodeFields.field_natural_at (ZFContext.add hZ _) w x i y 1 (add hw _) hq) (checked_sound (ZFContext.add hZ _) w x i y (add hw _) hq))
-  · apply Derives.impI
-    have hB : Derives (Context.add ((Formula.mem x w).conj ((Formula.mem i w).conj (RawCodeFieldSyntax.field w x i y))) Γ)
+  · have hB : Derives (Context.add ((Formula.mem x w).conj ((Formula.mem i w).conj (RawCodeFieldSyntax.field w x i y))) Γ)
         ((Formula.mem x w).conj ((Formula.mem i w).conj (RawCodeFieldSyntax.field w x i y))) := .hyp (Or.inl rfl)
     exact checked_complete (ZFContext.add hZ _) w x i y (add hw _) (.conjL hB) (.conjL (.conjR hB)) (.conjR (.conjR hB))
 

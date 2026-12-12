@@ -29,12 +29,9 @@ model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     (hP : ConstructionMergerRelations.Prescription n D P) (hValid : ConstructionMergerRelations.Valid n D mul P)
     (hQ : ConstructionFractionOrder.Carrier w Q)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u top)
+    ⟪ConstructionMergerFiniteWeights.finiteWeights⟫
     (hR : CutCarrier hM w Q R) (hHeight : MapsTo D R Height)
-    (hHB : ConstructionCutWeights.RangeBound top Height) (hCost : MapsTo D R Cost)
-    (hCB : ConstructionProbeGateCap.Bounds top Cost)
+    ⟪mergerHeightCostBounds⟫
     (hUniform : UniformMargins hM w Q D mul Height Cost)
     (hmark : (Project.FirstOrderSemantics.reduct M).mem mark D) (hmarkNe : mark ≠ e) :
     ∃ C L projection K A W I T B H unit, (Representatives n D C ∧ MapsTo C L projection ∧

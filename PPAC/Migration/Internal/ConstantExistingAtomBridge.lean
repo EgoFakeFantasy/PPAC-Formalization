@@ -8,12 +8,10 @@ theorem constant_iff {m} {Γ : Context m} (truth : Bool) (w a b c d n q : Fin m)
     (hs : Derives Γ (SyntaxTermSyntax.contexts w a b)) (ht : Derives Γ (SyntaxTermSyntax.contexts w c d)) :
     Derives Γ ((OriginalFormulaLocalData.constant (SyntaxAtomSyntax.nullaryTag truth) w n q).iff
       (FormulaTransformAtomSyntax.nullary truth w a b c d n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    have he : Derives (Context.add (OriginalFormulaLocalData.constant (SyntaxAtomSyntax.nullaryTag truth) w n q) Γ) (OriginalFormulaLocalData.constant (SyntaxAtomSyntax.nullaryTag truth) w n q) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · have he : Derives (Context.add (OriginalFormulaLocalData.constant (SyntaxAtomSyntax.nullaryTag truth) w n q) Γ) (OriginalFormulaLocalData.constant (SyntaxAtomSyntax.nullaryTag truth) w n q) := .hyp (Or.inl rfl)
     exact .conjI (.conjI (add hs _) (.conjL he)) (.conjI (add ht _) (.conjR he))
-  · apply Derives.impI
-    have he : Derives (Context.add (FormulaTransformAtomSyntax.nullary truth w a b c d n q) Γ) (FormulaTransformAtomSyntax.nullary truth w a b c d n q) := .hyp (Or.inl rfl)
+  · have he : Derives (Context.add (FormulaTransformAtomSyntax.nullary truth w a b c d n q) Γ) (FormulaTransformAtomSyntax.nullary truth w a b c d n q) := .hyp (Or.inl rfl)
     exact .conjI (.conjR (.conjL he)) (.conjR (.conjR he))
 
 end PPAC.Migration.Internal.ConstantExistingAtomBridge

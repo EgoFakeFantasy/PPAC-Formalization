@@ -12,8 +12,7 @@ theorem runs_of_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Na
     (hh : Derives Γ (ArgumentProgramFieldSyntax.fields w R S l n q)) : Derives Γ (runs k w R S xs ys) := by
   apply intro_runs
   intro j
-  obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ j.val w hw) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ j.val w hw) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hl => hl1 : numeral_rename, hn => hn1 : forest_rename,
     hq => hq1 : forest_rename, hh => hh1 : ArgumentProgramFieldSyntax.fields_rename]
   have hIndex := SyntaxNumeralMembers.index_member hZ1 k j l.castSucc (Fin.last m) hl1 (.conjR hB)
@@ -47,11 +46,9 @@ theorem fields_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat)
     (w R S l n q : Fin m) (xs ys : Fin k → Fin m) (hw : Derives Γ (omega w))
     (hl : Derives Γ (numeral k l)) (hn : Derives Γ (forest k w xs n)) (hq : Derives Γ (forest k w ys q)) :
     Derives Γ ((ArgumentProgramFieldSyntax.fields w R S l n q).iff (runs k w R S xs ys)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact runs_of_fields (ZFContext.add hZ _) k w R S l n q xs ys (add hw _) (add hl _) (add hn _) (add hq _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact fields_of_runs (ZFContext.add hZ _) k w R S l n q xs ys (add hw _) (add hl _) (add hn _) (add hq _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact runs_of_fields (ZFContext.add hZ _) k w R S l n q xs ys (add hw _) (add hl _) (add hn _) (add hq _) (.hyp (Or.inl rfl))
+  · exact fields_of_runs (ZFContext.add hZ _) k w R S l n q xs ys (add hw _) (add hl _) (add hn _) (add hq _) (.hyp (Or.inl rfl))
 
 theorem mapped_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat)
     (w R S l c d n q : Fin m) (xs ys : Fin k → Fin m) (hw : Derives Γ (omega w))

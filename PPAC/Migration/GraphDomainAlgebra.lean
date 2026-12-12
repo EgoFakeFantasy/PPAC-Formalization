@@ -15,9 +15,7 @@ theorem union_unique {m} {Γ : Context m} (g h f : Fin m)
     simpa only [Formula.raise, unionOf_rename] using Derives.rename Fin.castSucc hh
   have hgm := union_at g.castSucc f.castSucc (Fin.last m) hg'
   have hhm := union_at h.castSucc f.castSucc (Fin.last m) hh'
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (.conjR (add hhm _)) (.impE (.conjL (add hgm _)) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (.conjR (add hgm _)) (.impE (.conjL (add hhm _)) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .impE (.conjR (add hhm _)) (.impE (.conjL (add hgm _)) (.hyp (Or.inl rfl)))
+  · exact .impE (.conjR (add hgm _)) (.impE (.conjL (add hhm _)) (.hyp (Or.inl rfl)))
 end PPAC.Migration.GraphDomainAlgebra

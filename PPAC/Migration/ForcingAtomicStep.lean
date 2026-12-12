@@ -4,20 +4,15 @@ is a formula with arbitrary parameters. A row stores ((sigma,tau),(mem,eq)).
 Only recursive queries to the three source predecessors occur. This constructs
 the concrete step, not a solution of its recursive equations. No forcing law,
 external well-foundedness, choice function, or rank bound is assumed. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.SymmetricModelHypotheses
 import PPAC.Migration.ForcingMapLaws
 
 namespace PPAC.Migration.ForcingAtomicStep
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ReplacementPredicates (paramsUp)
 open ForcingMapConditions (MapRel)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def row {m : Nat} (g x y a b : Fin m) : Formula m :=
   .ex (.ex ((PairSyntax.ordered (Fin.last m).castSucc x.castSucc.castSucc y.castSucc.castSucc).conj
@@ -28,9 +23,8 @@ def Row (g x y a b : M.Carrier .set) : Prop :=
   ∃ key value, PureKuratowski.Code M key x y ∧ PureKuratowski.Code M value a b ∧
     PureKuratowski.PairMember M key value g
 
-theorem row_semantics {m : Nat} (v : Fin m → M.Carrier .set) (g x y a b : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (row g x y a b) ↔
-      Row (v g) (v x) (v y) (v a) (v b) := by
+source_readback row_semantics {m : Nat} (v : Fin m → M.Carrier .set) (g x y a b : Fin m)
+    row as_relation Row in_model M at_env v on [g, x, y, a, b] := by
   simp only [row, Formula.Realize, KuratowskiZF.source_code, KuratowskiZF.source_edge,
     Fin.lastCases_last, Fin.lastCases_castSucc, Row]
   rfl
@@ -43,9 +37,8 @@ def query {m : Nat} (equality : Bool) (g x y p : Fin m) : Formula m :=
 def Query (equality : Bool) (g x y p : M.Carrier .set) : Prop :=
   ∃ a b, Row g x y a b ∧ (Definitional.Project.FirstOrderSemantics.reduct M).mem p (if equality then b else a)
 
-theorem query_semantics {m : Nat} (v : Fin m → M.Carrier .set) (equality : Bool) (g x y p : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (query equality g x y p) ↔
-      Query equality (v g) (v x) (v y) (v p) := by
+source_readback query_semantics {m : Nat} (v : Fin m → M.Carrier .set) (equality : Bool) (g x y p : Fin m)
+    query as_relation Query in_model M at_env v on [equality, g, x, y, p] := by
   cases equality <;> simp only [query, Query, Formula.Realize, row_semantics (M := M),
     Bool.false_eq_true, if_false, if_true, Fin.lastCases_last, Fin.lastCases_castSucc] <;> rfl
 
@@ -93,28 +86,25 @@ def eqBody {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (P g x y p : 
 def EqBody {n : Nat} (R : Formula (n+2)) (params : Fin n → M.Carrier .set)
     (P g x y p : M.Carrier .set) : Prop := EqHalf R params P g x y p ∧ EqHalf R params P g y x p
 
-theorem memBody_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (P g x y p : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (memBody R rho P g x y p) ↔
-      MemBody R (fun i => v (rho i)) (v P) (v g) (v x) (v y) (v p) := by
+source_readback memBody_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
+    (rho : Fin n → Fin m) (P g x y p : Fin m)
+    memBody as_relation MemBody in_model M at_env v on [R, rho, P, g, x, y, p] := by
   simp only [memBody, MemBody, Formula.Realize, KuratowskiZF.source_edge,
     ForcingMapConditions.rel_semantics (M := M), query_semantics (M := M), paramsUp,
     Fin.lastCases_last, Fin.lastCases_castSucc]
   rfl
 
-theorem eqHalf_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (P g x y p : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (eqHalf R rho P g x y p) ↔
-      EqHalf R (fun i => v (rho i)) (v P) (v g) (v x) (v y) (v p) := by
+source_readback eqHalf_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
+    (rho : Fin n → Fin m) (P g x y p : Fin m)
+    eqHalf as_relation EqHalf in_model M at_env v on [R, rho, P, g, x, y, p] := by
   simp only [eqHalf, EqHalf, Formula.Realize, KuratowskiZF.source_edge,
     ForcingMapConditions.rel_semantics (M := M), query_semantics (M := M),
     Fin.lastCases_last, Fin.lastCases_castSucc]
   rfl
 
-theorem eqBody_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (P g x y p : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (eqBody R rho P g x y p) ↔
-      EqBody R (fun i => v (rho i)) (v P) (v g) (v x) (v y) (v p) := by
+source_readback eqBody_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
+    (rho : Fin n → Fin m) (P g x y p : Fin m)
+    eqBody as_relation EqBody in_model M at_env v on [R, rho, P, g, x, y, p] := by
   simp only [eqBody, EqBody, Formula.Realize, eqHalf_semantics (M := M)]
 
 def equation {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (P g x y output : Fin m) : Formula m :=
@@ -138,10 +128,9 @@ def Equation {n : Nat} (R : Formula (n+2)) (params : Fin n → M.Carrier .set)
     (∀ p, (Definitional.Project.FirstOrderSemantics.reduct M).mem p b ↔
       (Definitional.Project.FirstOrderSemantics.reduct M).mem p P ∧ EqBody R params P g x y p)
 
-theorem equation_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (P g x y output : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (equation R rho P g x y output) ↔
-      Equation R (fun i => v (rho i)) (v P) (v g) (v x) (v y) (v output) := by
+source_readback equation_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
+    (rho : Fin n → Fin m) (P g x y output : Fin m)
+    equation as_relation Equation in_model M at_env v on [R, rho, P, g, x, y, output] := by
   simp only [equation, Equation, Source.Formula.iff, Formula.Realize, KuratowskiZF.source_code,
     memBody_semantics (M := M), eqBody_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
   constructor
@@ -150,8 +139,7 @@ theorem equation_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formu
   · rintro ⟨a,b,hc,ha,hb⟩
     exact ⟨a,b,hc,(fun p => ⟨(ha p).mp,(ha p).mpr⟩),(fun p => ⟨(hb p).mp,(hb p).mpr⟩)⟩
 
-theorem equation_exists (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (params : Fin n → M.Carrier .set) (P g x y : M.Carrier .set) :
+model_theorem equation_exists ⟪binaryRelationModelAssignment⟫ (P g x y : M.Carrier .set) :
     ∃ output, Equation R params P g x y output := by
   let E := (Definitional.Project.FirstOrderSemantics.reduct M).mem
   let inputs : Fin (n+4) → M.Carrier .set := Fin.lastCases y (Fin.lastCases x (Fin.lastCases g (Fin.lastCases P params)))

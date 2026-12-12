@@ -6,15 +6,9 @@ relation with the source multiset rank relation. -/
 import PPAC.Migration.ForcingCheckNameLaws
 
 namespace PPAC.Migration.ForcingPairInduction
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 4096
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def symmetric {n : Nat} (p : Formula (n+2)) : Formula (n+2) :=
   p.conj (ReplacementPredicates.rel p (fun i => i.castSucc.castSucc) (Fin.last (n+1)) (Fin.last n).castSucc)
@@ -33,8 +27,7 @@ theorem rightAll_semantics {n : Nat} (p : Formula (n+2)) (params : Fin n → M.C
   simp only [rightAll, Formula.Realize, symmetric_semantics (M := M)]
   rfl
 
-theorem formula_induction (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (p : Formula (n+2)) (params : Fin n → M.Carrier .set)
+family_theorem formula_induction ⟪binaryRelationModelAssignment [R => p]⟫
     (step : ∀ x y,
       (∀ z c, PureKuratowski.PairMember M z c x → MapRel p params z y) →
       (∀ z c, PureKuratowski.PairMember M z c y → MapRel p params x z) →

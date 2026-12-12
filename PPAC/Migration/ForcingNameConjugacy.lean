@@ -1,6 +1,7 @@
 /- Graph-coded form of stabilizer_smul_eq_stabilizer_map_conj, used by
 pinned ForcingNames.Name.HS.smul. Existing condition/name action laws supply
 composition and inverses; the fixed-name equivalence is proved, not assumed. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingStabilizer
 
 namespace PPAC.Migration.ForcingNameConjugacy
@@ -73,9 +74,8 @@ def conjugate {m : Nat} (P r i s t : Fin m) : Formula m :=
 def Conjugate (P r i s t : M.Carrier .set) : Prop :=
   ∃ mid, Endomap P mid ∧ CompositionGraph P s i mid ∧ CompositionGraph P r mid t
 
-theorem conjugate_semantics {m : Nat} (env : Fin m → M.Carrier .set) (P r i s t : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (conjugate P r i s t) ↔
-      Conjugate (env P) (env r) (env i) (env s) (env t) := by
+source_readback conjugate_semantics {m : Nat} (env : Fin m → M.Carrier .set) (P r i s t : Fin m)
+    conjugate as_relation Conjugate in_model M at_env env on [P, r, i, s, t] := by
   simp only [conjugate,Conjugate,Formula.Realize,ForcingConditionGraphs.endomap_semantics (M := M),
     ForcingConditionGraphs.compositionGraph_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl

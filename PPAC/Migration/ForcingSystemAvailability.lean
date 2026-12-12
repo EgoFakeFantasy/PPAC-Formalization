@@ -2,6 +2,7 @@
 available_join/availability:549-598, consumed by AvailableRecords.classAvailability.
 Availability is the literal preimage of the SAME internal restriction family.
 Reuse native Separation, existing Sub algebra, range intersections and ConeIdeal. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingEligibleSystem
 import PPAC.Migration.ConstructionComponentVertices
 
@@ -82,14 +83,12 @@ model_theorem available_lower (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨_,yn,heMN,heNR⟩ := (hcomp ym x).mp heym
   exact ⟨sn,On,zn,fn,yn,hSubn,hOn,hzn,hfn,hMN.2 ym yn heMN,heNR⟩
 
-model_theorem available_join (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem available_join (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e diagrams objImage objects S mapImage maps r Or x n m k : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e)
     ⟪diagramSystemMap⟫
     (hr : PureKuratowski.PairMember M r Or objects)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n D)
-    (hmD : (Project.FirstOrderSemantics.reduct M).mem m D)
-    (hk : (Project.FirstOrderSemantics.reduct M).mem k D) (hJoin : JoinProperty D mul n m k)
+    ⟪probeConeMembership [hx => hn, x => n, hy => hmD, y => m, hj => hk, j => k]⟫ (hJoin : JoinProperty D mul n m k)
     (hnAvail : Available D mul objects maps r x n) (hmAvail : Available D mul objects maps r x m) :
     Available D mul objects maps r x k := by
   have hrI := (hDiagrams r).mp (ForcingConditionGraphs.function_input hObj.1 hr)
@@ -139,33 +138,11 @@ model_theorem carrier_ideal (hM : FirstOrder.Theory.Models M nativeZF)
     exact (hU k).mpr ⟨hk,(hJoin a ha).mp ⟨hna,hma⟩,
       available_join hM hm hDiagrams hObj hS hMaps hSys hr hn hmD hk hJoin hnAvail hmAvail⟩
 
-def available {m : Nat} (D mul objects maps r x n : Fin m) : Formula m :=
-  let up : Fin m → Fin (m+5) := fun i => i.castSucc.castSucc.castSucc.castSucc.castSucc
-  let s := (Fin.last m).castSucc.castSucc.castSucc.castSucc
-  let Os := (Fin.last (m+1)).castSucc.castSucc.castSucc
-  let z := (Fin.last (m+2)).castSucc.castSucc
-  let f := (Fin.last (m+3)).castSucc
-  let y := (Fin.last (m+4))
-  .ex (.ex (.ex (.ex (.ex (((ForcingDiagramOrder.sub (up D) (up mul) (up r) (up n) s).conj ((Source.SetLanguage.edge (up objects) s Os).conj ((PairSyntax.ordered z s (up r)).conj ((Source.SetLanguage.edge (up maps) z f).conj ((Formula.mem y Os).conj (Source.SetLanguage.edge f y (up x))))))))))))
+source_model available {m} (D mul objects maps r x n) ↔ Available in_model M at_env env
+  using [ForcingDiagramOrder.sub_semantics (M := M), KuratowskiZF.source_edge, KuratowskiZF.source_code]
 
-theorem available_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul objects maps r x n : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (available D mul objects maps r x n) ↔
-      Available (env D) (env mul) (env objects) (env maps) (env r) (env x) (env n) := by
-  simp only [available,Available,Formula.Realize,ForcingDiagramOrder.sub_semantics (M := M),
-    KuratowskiZF.source_edge,KuratowskiZF.source_code,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def carrier {m : Nat} (D mul objects maps r x a U : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) U.castSucc).iff ((Formula.mem (Fin.last m) D.castSucc).conj
-    ((ConstructionBaseMonoid.divides D.castSucc mul.castSucc (Fin.last m) a.castSucc).conj
-      (available D.castSucc mul.castSucc objects.castSucc maps.castSucc r.castSucc x.castSucc (Fin.last m)))))
-
-theorem carrier_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul objects maps r x a U : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (carrier D mul objects maps r x a U) ↔
-      Carrier (env D) (env mul) (env objects) (env maps) (env r) (env x) (env a) (env U) := by
-  simp only [carrier,Carrier,Source.Formula.iff,Formula.Realize,ConstructionBaseMonoid.divides_semantics (M := M),
-    available_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h n => ⟨(h n).1,(h n).2⟩,fun h n => ⟨(h n).mp,(h n).mpr⟩⟩
+source_model carrier {m} (D mul objects maps r x a U) ↔ Carrier in_model M at_env env
+  using [ConstructionBaseMonoid.divides_semantics (M := M), available_semantics (M := M)]
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF)
     (D mul objects maps r x a : M.Carrier .set) : ∃ U, Carrier D mul objects maps r x a U := by

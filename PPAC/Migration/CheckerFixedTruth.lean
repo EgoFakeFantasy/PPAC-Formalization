@@ -123,14 +123,9 @@ private theorem binder {ctx w z a n c t Q B ne s} (all_ : Bool) (p : Fm (s :: ct
   obtain ⟨x,qx⟩ := HenkinQuotedShape.tree_exists hM (formulaTree p) ow
   let e : Fin 3 → (V).Domain := w ::: x ::: n ::: Fin.elim0
   have head := (HenkinExistential.quantified_at e all_ 0 1 2).mp (unary_head hM _ _ ow qn qx)
-  let v : Fin 3 → (V).Domain := w ::: a ::: next hM a ::: Fin.elim0
-  let Γ := SourceInterpretation.valuation (V).mem v
   have succ := next_spec hM a
-  have num : Source.Derives Γ (SyntaxNumeralSyntax.numeral ctx.length 1) := .hyp ((HenkinAssignment.num_at v _ 1).mpr na)
-  have ns := (HenkinAssignment.num_at v (ctx.length+1) 2).mp (SourceInterpretation.read v (SyntaxNumeralSyntax.intro_succ ctx.length 2 1 num
-    (.hyp ((HenkinRebase.succ_at hM v 2 1).mpr succ))))
-  have aw : (V).mem a w := SourceInterpretation.read v (SyntaxNumerals.range (SourceInterpretation.zf hM v) ctx.length 0 1
-    (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) num)
+  have ns := HenkinAssignment.numeral_successor hM na succ
+  have aw : (V).mem a w := HenkinAssignment.numeral_mem_omega hM ow na
   have point (X : (N Q B ne).Carrier s) {u} (up : SetTheory.Internal.Senv_update_d I t a X.val u) :=
     ih x ((quoted_tree p).mpr qx) (next hM a) ns X u (up.function_l I fn aw X.property) (by
       intro sort j

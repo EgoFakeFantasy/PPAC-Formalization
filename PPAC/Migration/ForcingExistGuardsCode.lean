@@ -16,13 +16,11 @@ def reverseOrder {n} (R : Source.Formula (n+2)) : Source.Formula (n+2) := R.rena
   (Fin.lastCases (Fin.last n).castSucc (Fin.lastCases (Fin.last (n+1)) (fun i => i.castSucc.castSucc)))
 
 
-private def data {n m} (R : Source.Formula (n+2)) (w A B f j Q : Fin m) (v : Fin 3 → Fin m) : Formula m :=
+source_relation private data {n m l} (R : Source.Formula (n+2)) (w A B f j Q : Fin m) (v : Fin 3 → Fin m) via r :=
   (SyntaxMixedImageHead.head w A f (v 0) (v 1)).conj
     ((ForcingGuardCode.compiled true (reverseOrder R) w A f (v 1) (v 2)).conj
       (ForcingConditionRebind.compiled w A f B j (v 2) Q))
-private theorem data_rename {n m l} (R : Source.Formula (n+2)) (w A B f j Q : Fin m) (v : Fin 3 → Fin m) (r : Fin m → Fin l) :
-    (data R w A B f j Q v).rename r = data R (r w) (r A) (r B) (r f) (r j) (r Q) (fun i => r (v i)) := by
-  simp only [data, Formula.rename, SyntaxMixedImageHead.head_rename, ForcingGuardCode.compiled_rename, ForcingConditionRebind.compiled_rename]
+  naturality_by simp only [data, Formula.rename, SyntaxMixedImageHead.head_rename, ForcingGuardCode.compiled_rename, ForcingConditionRebind.compiled_rename]
 private def body {n m} (R : Source.Formula (n+2)) (w A B f j Q : Fin m) : Formula (m+3) :=
   data R (old 3 w) (old 3 A) (old 3 B) (old 3 f) (old 3 j) (old 3 Q) (slot 3)
 /-- First R(p,q0), then rebind p to the new r0: exactly R(r0,q1). -/
@@ -33,8 +31,7 @@ derive_rename compiled {n m l} (R : Source.Formula (n+2)) (w A B f j Q : Fin m) 
 
 def existsCompiled {n m} (R : Source.Formula (n+2)) (w A B f j : Fin m) : Formula m := .ex
   (compiled R w.castSucc A.castSucc B.castSucc f.castSucc j.castSucc (Fin.last m))
-private theorem existsCompiled_rename {n m l} (R : Source.Formula (n+2)) (w A B f j : Fin m) (r : Fin m → Fin l) :
-    (existsCompiled R w A B f j).rename r = existsCompiled R (r w) (r A) (r B) (r f) (r j) := by
+derive_rename private existsCompiled {n m l} (R : Source.Formula (n+2)) (w A B f j : Fin m) (r : Fin m → Fin l) by
   simp only [existsCompiled, Formula.rename, compiled_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 private structure Inputs {m} (n : Nat) (Γ : Context m) (w a A B f j : Fin m) : Prop where
@@ -65,11 +62,8 @@ private theorem from_guard {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (hh : Derives Γ (SyntaxMixedImageHead.head w A f z x))
     (hT : Derives Γ (ForcingGuardCode.compiled true (reverseOrder R) w A f x T)) :
     Derives Γ (existsCompiled R w A B f j) := by
-  let P := raised_coords% ForcingConditionRebind.compiled 1 (w A f B j T) (Fin.last m)
-  let Δ := Context.add P (Context.image Formula.raise Γ)
-  apply Derives.exE (p := P) (ForcingConditionRebind.total hZ w A f B j T h.hw h.hB
-    (ForcingGuardCode.compiled_type true (reverseOrder R) w A f x T hT))
-  have hP : Derives Δ P := .hyp (Or.inl rfl)
+  obtain_object hP : P := raised_coords% ForcingConditionRebind.compiled 1 (w A f B j T) (Fin.last m) from (ForcingConditionRebind.total hZ w A f B j T h.hw h.hB
+    (ForcingGuardCode.compiled_type true (reverseOrder R) w A f x T hT)) in Δ : Γ
   have hh1 := of_eq (SyntaxMixedImageHead.head_rename w A f z x Fin.castSucc) (under hh P)
   have ht1 := of_eq (ForcingGuardCode.compiled_rename true (reverseOrder R) w A f x T Fin.castSucc) (under hT P)
   let v : Fin 3 → Fin (m+1) := Fin.cases z.castSucc (SetLanguage.args2 x.castSucc T.castSucc)
@@ -114,15 +108,13 @@ theorem compiled_type {n m} {Γ : Context m} (R : Source.Formula (n+2)) (w A B f
 private theorem guard_input_subst {n m} {Γ : Context m} (R : Source.Formula (n+2)) (w A f x y T : Fin m)
     (he : Derives Γ (.equal x y)) (h : Derives Γ (ForcingGuardCode.compiled true (reverseOrder R) w A f x T)) :
     Derives Γ (ForcingGuardCode.compiled true (reverseOrder R) w A f y T) := by
-  let P := ForcingGuardCode.compiled true (reverseOrder R) w.castSucc A.castSucc f.castSucc (Fin.last m) T.castSucc
-  exact of_eq (by simp only [P, Formula.instantiate, ForcingGuardCode.compiled_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (.eqSubst P he (of_eq (by simp only [P, Formula.instantiate, ForcingGuardCode.compiled_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) h))
+  subst_object he in h at_matrix
+    (ForcingGuardCode.compiled true (reverseOrder R) w.castSucc A.castSucc f.castSucc (Fin.last m) T.castSucc) via [ForcingGuardCode.compiled_rename]
 private theorem rebind_input_subst {m} {Γ : Context m} (w A B f j T U Q : Fin m)
     (he : Derives Γ (.equal T U)) (h : Derives Γ (ForcingConditionRebind.compiled w A f B j T Q)) :
     Derives Γ (ForcingConditionRebind.compiled w A f B j U Q) := by
-  let P := ForcingConditionRebind.compiled w.castSucc A.castSucc f.castSucc B.castSucc j.castSucc (Fin.last m) Q.castSucc
-  exact of_eq (by simp only [P, Formula.instantiate, ForcingConditionRebind.compiled_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (.eqSubst P he (of_eq (by simp only [P, Formula.instantiate, ForcingConditionRebind.compiled_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) h))
+  subst_object he in h at_matrix
+    (ForcingConditionRebind.compiled w.castSucc A.castSucc f.castSucc B.castSucc j.castSucc (Fin.last m) Q.castSucc) via [ForcingConditionRebind.compiled_rename]
 private theorem data_unique {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : Source.Formula (n+2))
     (w A B f j Q V : Fin m) (xs ys : Fin 3 → Fin m) (hw : Derives Γ (omega w))
     (hx : Derives Γ (data R w A B f j Q xs)) (hy : Derives Γ (data R w A B f j V ys)) : Derives Γ (.equal Q V) := by

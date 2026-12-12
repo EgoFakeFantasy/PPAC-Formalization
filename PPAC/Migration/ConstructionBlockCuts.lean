@@ -188,33 +188,9 @@ theorem actual_ends (hM : FirstOrder.Theory.Models M nativeZF)
     ∃ J last, Ends traces i J last ∧ (Project.FirstOrderSemantics.reduct M).IsOrdinal J ∧
       (Project.FirstOrderSemantics.reduct M).SuccessorOf J last ∧ Empty (M := M) zero ∧
       (Project.FirstOrderSemantics.reduct M).mem zero J := by
-  obtain ⟨J,Schedule,last,inner,Finner,Steps,Events,Roots,L,hRow⟩ := ConstructionBlockTraces.family_row hM hf hi
-  have hEnds : Ends traces i J last := ⟨Schedule,inner,Finner,Steps,Events,Roots,L,hRow⟩
-  obtain ⟨code,hcode,hPack⟩ := hRow
-  have hAt := ((hf.2 i code).mp hcode).2.1
-  obtain ⟨j,raw,Requests,N,mulN,eN,markN,HN,CN,L0,f,W,G,unitW,markW,HW,CW,NewOut,baseW,O,
-    _,_,_,_,_,_,_,_,hTrace⟩ := hAt
-  obtain ⟨u,A0,I,indexTop,default,oldSchedule,oldPlace,r,order,J',collapse,inverse,Schedule',Place,last',
-    inner',P,Finner',Steps',Events',Roots',L',hPack',hCtx,hSchedule,_⟩ := hTrace
-  have eqs := ConstructionRoundSelection.pack_injective hPack hPack'
-  have eqJ := eqs.1
-  have eqLast := eqs.2.2.1
-  subst J' last'
-  obtain ⟨_,_,_,_,_,_,_,hz,_,hJ,_,_⟩ := hCtx
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,hl,_,_,hs,_⟩ := hSchedule
-  have hSucc : (Project.FirstOrderSemantics.reduct M).SuccessorOf J last := by
-    intro x
-    constructor
-    · intro hx
-      rcases (hs x).mp hx with h | e
-      · exact Or.inl h
-      · subst x
-        exact Or.inr (fun _ => Iff.rfl)
-    · rintro (h | e)
-      · exact (hs x).mpr (Or.inl h)
-      · exact (hs x).mpr (Or.inr ((ModelTransfer.extensionality hM).eq_of_same_members x last e))
-  exact ⟨J,last,hEnds,hJ,hSucc,hz,SetTheory.Structure.IsOrdinal.empty_mem_of_nonempty
-    (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) hJ ⟨last,hl⟩ hz⟩
+  obtain ⟨J,Schedule,last,inner,Finner,Steps,Events,Roots,L,hRow,hBounds⟩ :=
+    ConstructionBlockTraces.family_row_with_bounds hM hf hi
+  exact ⟨J,last,⟨Schedule,inner,Finner,Steps,Events,Roots,L,hRow⟩,hBounds⟩
 
 theorem ends_index (hM : FirstOrder.Theory.Models M nativeZF)
     {kappa traces Indices A r I R i J last : M.Carrier .set}

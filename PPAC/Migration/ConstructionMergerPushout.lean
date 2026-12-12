@@ -2,7 +2,6 @@
 mergerSimulation_root/mergerSimulation_pushout. Consumer: ConservativeCells and
 CellReorder. Build the actual induced homomorphism from the existing literal
 Merger presentations; no universal property or target conservation is assumed. -/
-import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerPresentedLift
 import PPAC.Migration.ConstructionMergerPrescriptionMapSyntax
 import PPAC.Migration.ConstructionPushoutIdentification

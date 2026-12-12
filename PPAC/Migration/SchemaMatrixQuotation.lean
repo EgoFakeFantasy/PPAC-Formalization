@@ -19,9 +19,8 @@ private def graphPoints {m source target} (site : Fin 3) (f : Fin source → Fin
     (NativeIndexFormulaQuotation.points (fo_bound_context source).length
       (fun j => (ProjectNativeRenaming.nativeVariable f (NativeTopQuotationIndices.entryAt (fo_bound_context source) j)).index) (Fin.last m)))
 
-private theorem graphPoints_rename {m l source target} (site : Fin 3) (f : Fin source → Fin target)
-    (w count : Fin m) (scopes : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (graphPoints site f w count scopes).rename r = graphPoints site f (r w) (r count) (fun i => r (scopes i)) := by
+derive_rename private graphPoints {m l source target} (site : Fin 3) (f : Fin source → Fin target)
+    (w count : Fin m) (scopes : Fin 4 → Fin m) (r : Fin m → Fin l) by
   simp only [graphPoints,Formula.rename,SchemaIndexSyntax.graph_rename,NativeIndexFormulaQuotation.points_rename,
     Formula.liftRen,Fin.lastCases_last,Fin.lastCases_castSucc]
 
@@ -62,8 +61,7 @@ private theorem renamed_forward {m source target} {Γ : Context m} (hZ : ZFConte
     (hm : Derives Γ (SchemaAxiomCompilation.renamedMatrix site w count z scopes a out)) :
     Derives Γ (PureQuotationSyntax.formula (fo_formula (input.rename f)
       ((YesMetaZFC.SetTheory.Definitional.Formula.freeClosed_rename f input).mpr hc)) w out) := by
-  obtain_objects 3, hB : B := SchemaAxiomCompilation.renamedBody site w count z scopes a out from hm in Δ : Γ
-  have hZ3 := HornBinderRules.zf_body 3 hZ B
+  with_zf hZ as hZ3 : obtain_objects 3, hB : B := SchemaAxiomCompilation.renamedBody site w count z scopes a out from hm in Δ : Γ
   have hSys := Derives.conjL hB
   have hCoded := Derives.conjL hSys
   have hGraph := Derives.conjR (Derives.conjL hCoded)
@@ -72,14 +70,9 @@ private theorem renamed_forward {m source target} {Γ : Context m} (hZ : ZFConte
   move_facts (HornBinderRules.under_body 3 · B) with [hw => hw3, hz => hz3 : empty_rename,
     hs => hs3 : SyntaxNumeralSyntax.numeral_rename, ht => ht3 : SyntaxNumeralSyntax.numeral_rename, hp => hp3]
   have hPoints := graphPoints_at site f (old 3 w) (old 3 count) (slot 3 0) (fun i => old 3 (scopes i)) hp3 hGraph
-  have ha3 : Derives Δ (PureQuotationSyntax.formula (fo_formula input hc) (old 3 w) (old 3 a)) :=
-    of_eq (PureQuotationSyntax.formula_rename _ w a (old 3)) (HornBinderRules.under_body 3 ha B)
-  let D := (SyntaxMapCodeSyntax.encoded (old 3 w).castSucc (Fin.last (m+3)) (old 3 z).castSucc
-    (old 3 z).castSucc (slot 3 2).castSucc).conj (SyntaxRenameTermIdentity.diagonal (Fin.last (m+3)))
-  let Ξ := Context.add D (Context.image Formula.raise Δ)
-  apply Derives.exE (p := D) hId
-  have hD : Derives Ξ D := .hyp (Or.inl rfl)
-  have hZ4 := ZFContext.under hZ3 D
+  move_facts (HornBinderRules.under_body 3 · B) with [ha => ha3 : PureQuotationSyntax.formula_rename]
+  with_zf hZ3 as hZ4 : obtain_object hD : D := (SyntaxMapCodeSyntax.encoded (old 3 w).castSucc (Fin.last (m+3)) (old 3 z).castSucc
+    (old 3 z).castSucc (slot 3 2).castSucc).conj (SyntaxRenameTermIdentity.diagonal (Fin.last (m+3))) from hId in Ξ : Δ
   carry_facts Ξ via (under · D) with [hw3 ⇒ hw4 : (omega (old 3 w).castSucc) := (omega_rename _ Fin.castSucc),
     hz3 ⇒ hz4 : (SyntaxNumeralSyntax.numeral 0 (old 3 z).castSucc) := (by simp only [Formula.raise,empty_rename,SyntaxNumeralSyntax.numeral]),
     hs3 ⇒ hs4 : (SyntaxNumeralSyntax.numeral (fo_bound_context source).length (old 3 (sourceScope site scopes)).castSucc) by_simp [Formula.raise,SyntaxNumeralSyntax.numeral_rename,fo_bound_context,List.length_replicate] ,
@@ -111,8 +104,7 @@ private theorem compiled_forward {m source target} {Γ : Context m} (hZ : ZFCont
     (hm : Derives Γ (SchemaAxiomCompilation.compiledMatrix site w count z body out scopes)) :
     Derives Γ (PureQuotationSyntax.formula (fo_formula (input.rename f)
       ((YesMetaZFC.SetTheory.Definitional.Formula.freeClosed_rename f input).mpr hc)) w out) := by
-  obtain_object hC : C from hm in Δ : Γ
-  have hZ1 := ZFContext.under hZ C
+  with_zf hZ as hZ1 : obtain_object hC : C from hm in Δ : Γ
   move_facts (under · C) with [hw => hw1, hz => hz1 : empty_rename]
   have hs1 : Derives Δ (SyntaxNumeralSyntax.numeral source (sourceScope site (fun i => (scopes i).castSucc))) :=
     of_eq (by simp only [Formula.raise,SyntaxNumeralSyntax.numeral_rename,sourceScope_map]) (under hs C)
@@ -142,21 +134,16 @@ private theorem compiled_iff {m parameterCount source target} {Γ : Context m} (
     Derives Γ ((SchemaAxiomCompilation.compiledMatrix site w count z body out scopes).iff
       (PureQuotationSyntax.formula (fo_formula (input.rename f)
         ((YesMetaZFC.SetTheory.Definitional.Formula.freeClosed_rename f input).mpr hc)) w out)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact compiled_forward (ZFContext.add hZ _) site input hc f w count z body out scopes
+  apply Derives.conjImpI
+  · exact compiled_forward (ZFContext.add hZ _) site input hc f w count z body out scopes
       (add hw _) (add hz _) (add hs _) (add ht _) (add hp _) (add hBody _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    let output := fo_formula (input.rename f) ((YesMetaZFC.SetTheory.Definitional.Formula.freeClosed_rename f input).mpr hc)
+  · let output := fo_formula (input.rename f) ((YesMetaZFC.SetTheory.Definitional.Formula.freeClosed_rename f input).mpr hc)
     let E := PureQuotationSyntax.formula output w out
-    let P := (Source.Formula.mem (Fin.last m) w.castSucc).conj
-      (SchemaAxiomCompilation.compiledMatrix site w.castSucc count.castSucc z.castSucc body.castSucc (Fin.last m) (fun i => (scopes i).castSucc))
-    let Δ := Context.add P (Context.image Formula.raise (Context.add E Γ))
     have he := SchemaAxiomCompilation.exists_compiled hZ site w count z body scopes hw
       (SyntaxNumerals.range hZ parameterCount w count hw hn) hz hChain hValid
-    apply Derives.exE (p := P) (add he E)
-    have hP : Derives Δ P := .hyp (Or.inl rfl)
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) P
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_objects 1, P := (Source.Formula.mem (Fin.last m) w.castSucc).conj
+      (SchemaAxiomCompilation.compiledMatrix site w.castSucc count.castSucc z.castSucc body.castSucc (Fin.last m) (fun i => (scopes i).castSucc)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := P) (add he E)) recording hP
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add hw E) P)
     have hz1 : Derives Δ (empty z.castSucc) := of_eq (empty_rename z Fin.castSucc) (under (add hz E) P)
     have hs1 : Derives Δ (SyntaxNumeralSyntax.numeral source (sourceScope site (fun i => (scopes i).castSucc))) :=
@@ -190,13 +177,16 @@ private theorem scope_numerals {m n} {Γ : Context m} (count : Fin m) (scopes : 
   intro i
   exact Fin.cases h0 (fun j => Fin.cases h1 (fun k => Fin.cases h2 (fun l => Fin.cases h3 (fun i => Fin.elim0 i) l) k) j) i
 
+model_hypotheses SchemaMatrixQuotation.schemaScopes :=
+  (w count z body out : Fin m) (scopes : Fin 4 → Fin m)
+  (hw : Derives Γ (omega w)) (hn : Derives Γ (SyntaxNumeralSyntax.numeral n count))
+  (hz : Derives Γ (empty z)) (hChain : Derives Γ (chain count scopes))
+
 /-- Exact original site 0: actual raw compilation and original renamed matrix,
 with all compiler/map/code/output witnesses constructed or internally bound. -/
-theorem separation_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+model_theorem separation_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (input : YesMetaZFC.SetTheory.Definitional.Project.Formula 1 (n+1)) (hc : input.FreeClosed)
-    (w count z body out : Fin m) (scopes : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (SyntaxNumeralSyntax.numeral n count))
-    (hz : Derives Γ (empty z)) (hChain : Derives Γ (chain count scopes))
+    ⟪SchemaMatrixQuotation.schemaScopes⟫
     (hBody : Derives Γ (OriginalTreeQuotationSyntax.tree
       (YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ProjectEncode.formula input) w body))
     (hValid : Derives Γ (ProjectSourceCodeSyntax.sourceCode w body (sourceScope 0 scopes) z)) :
@@ -213,11 +203,9 @@ theorem separation_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 
 /-- Exact original site 1: actual raw compilation and original renamed matrix,
 with all compiler/map/code/output witnesses constructed or internally bound. -/
-theorem collection_one_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+model_theorem collection_one_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (input : YesMetaZFC.SetTheory.Definitional.Project.Formula 1 (n+2)) (hc : input.FreeClosed)
-    (w count z body out : Fin m) (scopes : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (SyntaxNumeralSyntax.numeral n count))
-    (hz : Derives Γ (empty z)) (hChain : Derives Γ (chain count scopes))
+    ⟪SchemaMatrixQuotation.schemaScopes⟫
     (hBody : Derives Γ (OriginalTreeQuotationSyntax.tree
       (YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ProjectEncode.formula input) w body))
     (hValid : Derives Γ (ProjectSourceCodeSyntax.sourceCode w body (sourceScope 1 scopes) z)) :
@@ -234,11 +222,9 @@ theorem collection_one_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 
 /-- Exact original site 2: actual raw compilation and original renamed matrix,
 with all compiler/map/code/output witnesses constructed or internally bound. -/
-theorem collection_two_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+model_theorem collection_two_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (input : YesMetaZFC.SetTheory.Definitional.Project.Formula 1 (n+2)) (hc : input.FreeClosed)
-    (w count z body out : Fin m) (scopes : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (SyntaxNumeralSyntax.numeral n count))
-    (hz : Derives Γ (empty z)) (hChain : Derives Γ (chain count scopes))
+    ⟪SchemaMatrixQuotation.schemaScopes⟫
     (hBody : Derives Γ (OriginalTreeQuotationSyntax.tree
       (YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ProjectEncode.formula input) w body))
     (hValid : Derives Γ (ProjectSourceCodeSyntax.sourceCode w body (sourceScope 2 scopes) z)) :

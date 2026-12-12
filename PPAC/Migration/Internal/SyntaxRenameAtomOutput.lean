@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.WitnessScope
 import PPAC.Migration.Internal.SyntaxRenameAtomConstruct
 
 /-! membership/equality 的实际唯一输出纤维；消去所有映射图见证，六参数全部在对象层量化。 -/
@@ -14,9 +15,8 @@ theorem equality_unique_at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence 
   have h2 := SyntaxRenameActualGraphs.atomic_of_renamed hZ 3 2 w R S r s a b c d n v (two x y) hw hr hs hc hv
   exact SyntaxRenameAtomUnique.equality_unique hZ w r s a b c d n q v hw h1 h2
 
-theorem equality_fiber_at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a b c d n x y : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (input w R S a b c d n))
-    (hr : Derives Γ (encoded w r a c R)) (hs : Derives Γ (encoded w s b d S))
+model_theorem equality_fiber_at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a b c d n x y : Fin m)
+    (hw : Derives Γ (omega w)) ⟪typedRenamingInput⟫ (hs : Derives Γ (encoded w s b d S))
     (hc : Derives Γ (equalCode w x y n)) : Derives Γ (fiber w R S a b c d n) := by
   have he := SyntaxRenameAtomConstruct.equality_exists_at_graphs hZ w R S r s a b c d n x y hw hi hr hs hc
   obtain_object hQ : Q from he in Ξ : Γ
@@ -35,18 +35,12 @@ theorem equality_fiber_at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence �
 theorem equality_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d n x y : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (input w R S a b c d n))
     (hc : Derives Γ (equalCode w x y n)) : Derives Γ (fiber w R S a b c d n) := by
-  obtain_object G from (Derives.conjL (.conjR hi)) in Ξ : Γ
-  carry_facts Ξ via (under · G) with [(Derives.conjR (.conjR hi)) ⇒ hs1 := (mapCode_rename w b d S Fin.castSucc)]
-  obtain_object H from hs1 in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ G) H
-  carry_facts Δ via (under · H) with [(under (hw) G) ⇒ hw2 normalize [Formula.raise, omega_rename],
-    (under (hi) G) ⇒ hi2 normalize [Formula.raise, input_rename],
-    (under (hc) G) ⇒ hc2 normalize [Formula.raise, equalCode_rename]]
-  have hG : Derives Ξ G := .hyp (Or.inl rfl)
-  have hr2 : Derives Δ (encoded w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc R.castSucc.castSucc) :=
-    of_eq (encoded_rename _ _ _ _ _ Fin.castSucc) (under hG H)
-  have ho := equality_fiber_at_graphs hZ2 w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc hw2 hi2 hr2 (.hyp (Or.inl rfl)) hc2
-  exact of_eq (by simp only [Formula.raise, fiber_rename]) ho
+  have hs := Derives.conjR (.conjR hi)
+  obtain_zf hZ ⟨r, hr⟩ from (Derives.conjL (.conjR hi))
+    lifting [w R S a b c d n x y] keeping [hw, hi, hc, hs]
+  obtain_zf hZ ⟨s, hs⟩ from hs
+    lifting [w R S a b c d n x y r] keeping [hw, hi, hc, hr]
+  close_raised [fiber_rename] from equality_fiber_at_graphs hZ w R S r s a b c d n x y hw hi hr hs hc
 
 theorem equality_property_all_parameters {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n x y : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (equalCode w x y n)) : Derives Γ (property w n) := by
@@ -64,9 +58,8 @@ theorem membership_unique_at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidenc
   have h2 := SyntaxRenameActualGraphs.atomic_of_renamed hZ 2 3 w R S r s a b c d n v (three z x y) hw hr hs hc hv
   exact SyntaxRenameAtomUnique.membership_unique hZ w r s a b c d n q v hw h1 h2
 
-theorem membership_fiber_at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a b c d n z x y : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (input w R S a b c d n))
-    (hr : Derives Γ (encoded w r a c R)) (hs : Derives Γ (encoded w s b d S))
+model_theorem membership_fiber_at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a b c d n z x y : Fin m)
+    (hw : Derives Γ (omega w)) ⟪typedRenamingInput⟫ (hs : Derives Γ (encoded w s b d S))
     (hc : Derives Γ (memberCode w z x y n)) : Derives Γ (fiber w R S a b c d n) := by
   have he := SyntaxRenameAtomConstruct.membership_exists_at_graphs hZ w R S r s a b c d n z x y hw hi hr hs hc
   obtain_object hQ : Q from he in Ξ : Γ
@@ -85,18 +78,12 @@ theorem membership_fiber_at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence
 theorem membership_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d n z x y : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (input w R S a b c d n))
     (hc : Derives Γ (memberCode w z x y n)) : Derives Γ (fiber w R S a b c d n) := by
-  obtain_object G from (Derives.conjL (.conjR hi)) in Ξ : Γ
-  carry_facts Ξ via (under · G) with [(Derives.conjR (.conjR hi)) ⇒ hs1 := (mapCode_rename w b d S Fin.castSucc)]
-  obtain_object H from hs1 in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ G) H
-  carry_facts Δ via (under · H) with [(under (hw) G) ⇒ hw2 normalize [Formula.raise, omega_rename],
-    (under (hi) G) ⇒ hi2 normalize [Formula.raise, input_rename],
-    (under (hc) G) ⇒ hc2 normalize [Formula.raise, memberCode_rename]]
-  have hG : Derives Ξ G := .hyp (Or.inl rfl)
-  have hr2 : Derives Δ (encoded w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc R.castSucc.castSucc) :=
-    of_eq (encoded_rename _ _ _ _ _ Fin.castSucc) (under hG H)
-  have ho := membership_fiber_at_graphs hZ2 w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc z.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc hw2 hi2 hr2 (.hyp (Or.inl rfl)) hc2
-  exact of_eq (by simp only [Formula.raise, fiber_rename]) ho
+  have hs := Derives.conjR (.conjR hi)
+  obtain_zf hZ ⟨r, hr⟩ from (Derives.conjL (.conjR hi))
+    lifting [w R S a b c d n z x y] keeping [hw, hi, hc, hs]
+  obtain_zf hZ ⟨s, hs⟩ from hs
+    lifting [w R S a b c d n z x y r] keeping [hw, hi, hc, hr]
+  close_raised [fiber_rename] from membership_fiber_at_graphs hZ w R S r s a b c d n z x y hw hi hr hs hc
 
 theorem membership_property_all_parameters {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n z x y : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (memberCode w z x y n)) : Derives Γ (property w n) := by

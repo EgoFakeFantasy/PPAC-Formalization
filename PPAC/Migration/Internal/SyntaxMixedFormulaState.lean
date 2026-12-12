@@ -27,20 +27,5 @@ theorem legal_inputs {m} {Γ : Context m} (w r s a b c d q : Fin m) (hl : Derive
   · exact .conjR hcd
   · exact hq
 
-theorem natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c d q h : Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (cell w r s a b c d q h)) : Derives Γ (.mem h w) :=
-  SyntaxForests.range hZ 7 w (seven r s a b c d q) h hw hc
-
-theorem same_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h r s a b c d q r1 s1 a1 b1 c1 d1 q1 : Fin m) (j : Fin 7)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (cell w r s a b c d q h))
-    (hd : Derives Γ (cell w r1 s1 a1 b1 c1 d1 q1 h)) :
-    Derives Γ (.equal (seven r s a b c d q j) (seven r1 s1 a1 b1 c1 d1 q1 j)) :=
-  SyntaxForestInjective.input_eq hZ 7 w _ _ h j hw hc hd
-
-theorem same_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h r s a b c d q r1 s1 a1 b1 c1 d1 q1 : Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (cell w r s a b c d q h))
-    (hd : Derives Γ (cell w r1 s1 a1 b1 c1 d1 q1 h)) :
-    Derives Γ (equalParams r s a b c d q r1 s1 a1 b1 c1 d1 q1) := by
-  have he (j : Fin 7) := same_field hZ w h r s a b c d q r1 s1 a1 b1 c1 d1 q1 j hw hc hd
-  exact .conjI (he 0) (.conjI (he 1) (.conjI (he 2) (.conjI (he 3) (.conjI (he 4) (.conjI (he 5) (he 6))))))
+use_formula_proofs State.natural []
 end PPAC.Migration.Internal.SyntaxMixedFormulaState

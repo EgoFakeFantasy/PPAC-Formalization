@@ -83,10 +83,7 @@ theorem exists_row (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   have hn := (ForcingSupportSize.native_injection hM (v 0) I r).mp hr
   obtain ⟨A,hA⟩ := ZF.exists_range_of_setFunction (ModelTransfer.project_models_iff.mp hM)
     (KuratowskiZF.interpretation hM) hn.1.1 hn.1.2.1
-  have hRange : Range (v 0) r A := fun z => ⟨fun hz => by
-    obtain ⟨x,hxz⟩ := (hA z).mp hz
-    exact ⟨x,ForcingConditionGraphs.function_input hr.1.1 hxz,hxz⟩,
-    fun ⟨x,_,hxz⟩ => (hA z).mpr ⟨x,hxz⟩⟩
+  have hRange : Range (v 0) r A := SetFunctionRange.read hn.1 hA
   obtain ⟨fixing,hFix⟩ := ForcingLabelPermutations.exists_fixing hM G A
   obtain ⟨X,hX⟩ := ForcingLocalNames.exists_carrier hM v G F nameBound fixing
   obtain ⟨Q,pr,hpr,hQ,hPr⟩ := ForcingLocalQuotient.exists_quotient hM R env (v 6) g r X
@@ -116,8 +113,7 @@ theorem exists_row (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨O,A,fixing,X,Q,pr,hRange,hFix,hX,hpr,hQ,hPr,
     fun x => (hO x).trans (and_congr Iff.rfl (ht x))⟩
 
-model_theorem data_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E r A H X Q pr O A' H' X' Q' pr' P : M.Carrier .set}
+model_theorem data_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} ⟪assignmentAndSevenParameters⟫ {G F mul g q nameBound labels E r A H X Q pr O A' H' X' Q' pr' P : M.Carrier .set}
     (hO : Data R Hdom env v G F mul g q nameBound labels E r A H X Q pr O)
     (hP : Data R Hdom env v G F mul g q nameBound labels E r A' H' X' Q' pr' P) :
     A = A' ∧ H = H' ∧ X = X' ∧ Q = Q' ∧ pr = pr' ∧ O = P := by
@@ -142,8 +138,7 @@ model_theorem data_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env :
   exact ⟨rfl,rfl,rfl,rfl,rfl,(ModelTransfer.extensionality hM).eq_of_same_members O P
     (fun x => (hO x).trans (hP x).symm)⟩
 
-model_theorem row_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E r O P : M.Carrier .set}
+model_theorem row_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} ⟪assignmentAndSevenParameters⟫ {G F mul g q nameBound labels E r O P : M.Carrier .set}
     (hO : Row R Hdom env v G F mul g q nameBound labels E r O)
     (hP : Row R Hdom env v G F mul g q nameBound labels E r P) : O = P := by
   obtain ⟨A,H,X,Q,pr,hO⟩ := hO

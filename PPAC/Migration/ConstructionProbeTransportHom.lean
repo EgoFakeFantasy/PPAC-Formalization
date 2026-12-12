@@ -2,7 +2,7 @@
 Use the existing literal Word graph, reduction laws and pure Raw induction. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeWordTransport
-import PPAC.Migration.ConstructionProbeWordMonoidSyntax
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeTransportHom
 ppac_model M in_universe u
@@ -85,14 +85,8 @@ model_theorem eval_transport (hM : FirstOrder.Theory.Models M nativeZF)
     (hSim : SimulationLaws w D N S SN zero mul mulN A AN f H)
     (hRed : ReductionLaws w D N S SN zero mul mulN A AN b fb W WN E EN f g H) :
     ∀ q, Raw w D S q → EvalMapAt hM w D N S SN zero mul mulN A AN b fb W WN E EN H q := by
-  let schema : Project.UnarySchema 17 := {
-    body := evalMapAt 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 0
-    freeClosed := evalMapAt_freeClosed _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 17 :=
-    { bound := Fin.cases w (Fin.cases D (Fin.cases N (Fin.cases S (Fin.cases SN (Fin.cases zero (Fin.cases mul (Fin.cases mulN (Fin.cases A (Fin.cases AN (Fin.cases b (Fin.cases fb (Fin.cases W (Fin.cases WN (Fin.cases E (Fin.cases EN (fun _ => H)))))))))))))))),
-      free := fun _ => w }
-  have he (q) : schema.denote env q ↔ EvalMapAt hM w D N S SN zero mul mulN A AN b fb W WN E EN H q :=
-    evalMapAt_semantics hM (env.push q) 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 0
+  bind_model_schema schema env he := evalMapAt [w, D, N, S, SN, zero, mul, mulN, A, AN, b, fb, W, WN, E, EN, H]
+    free_at w in_model M using hM (q) => EvalMapAt hM w D N S SN zero mul mulN A AN b fb W WN E EN H q
   have hAll : ∀ q, Raw w D S q → schema.denote env q := by
     apply ConstructionProbeEvaluationLaws.raw_induction hM env schema hw hz hzw
     · intro x q hOld

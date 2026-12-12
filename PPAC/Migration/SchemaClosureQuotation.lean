@@ -27,18 +27,11 @@ theorem construct {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (count : Nat
     have hv := SyntaxUnaryIterationLaws.zero_value hZ 9 w a n hw (OriginalTreeQuotationProperties.tree_range hZ input w a hw ha) hn
     exact SyntaxUnaryIterationSyntax.output_subst 9 w a n a y he hv
   | succ count ih =>
-    let N := (SyntaxNumeralSyntax.numeral count (Fin.last m)).conj (successor n.castSucc (Fin.last m))
-    let Ξ := Context.add N (Context.image Formula.raise Γ)
-    apply SyntaxNumeralSyntax.eliminate_succ count n _ hn
-    have hN : Derives Ξ N := .hyp (Or.inl rfl)
-    have hZ1 := ZFContext.under hZ N
+    with_zf hZ as hZ1 : obtain_objects 1, N := (SyntaxNumeralSyntax.numeral count (Fin.last m)).conj (successor n.castSucc (Fin.last m)) in Ξ : Γ
+      via (SyntaxNumeralSyntax.eliminate_succ count n _ hn) recording hN
     have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw N)
-    let X := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-      (OriginalTreeQuotationSyntax.tree (wrapped count input) w.castSucc.castSucc (Fin.last (m+1)))
-    let Δ := Context.add X (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := X) (OriginalTreeQuotationExistence.tree_exists hZ1 (wrapped count input) w.castSucc hw1)
-    have hX : Derives Δ X := .hyp (Or.inl rfl)
-    have hZ2 := ZFContext.under hZ1 X
+    with_zf hZ1 as hZ2 : obtain_object hX : X := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+      (OriginalTreeQuotationSyntax.tree (wrapped count input) w.castSucc.castSucc (Fin.last (m+1))) from (OriginalTreeQuotationExistence.tree_exists hZ1 (wrapped count input) w.castSucc hw1) in Δ : Ξ
     have hw2 := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 X)
     have hn2 := of_eq (SyntaxNumeralSyntax.numeral_rename count (Fin.last m) Fin.castSucc) (under (.conjL hN) X)
     have hs2 := of_eq (successor_rename n.castSucc (Fin.last m) Fin.castSucc) (under (.conjR hN) X)
@@ -61,12 +54,8 @@ theorem tree_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (count : Nat)
   have he := OriginalTreeQuotationExistence.tree_exists hZ (wrapped count input) w hw
   apply Derives.conjI
   · assume_object E : SyntaxUnaryIterationSyntax.forallClosure w a n y in_context Ξ := Γ
-    let P := (Source.Formula.mem (Fin.last m) w.castSucc).conj
-      (OriginalTreeQuotationSyntax.tree (wrapped count input) w.castSucc (Fin.last m))
-    let Δ := Context.add P (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := P) (add he E)
-    have hP : Derives Δ P := .hyp (Or.inl rfl)
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) P
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_object hP : P := (Source.Formula.mem (Fin.last m) w.castSucc).conj
+      (OriginalTreeQuotationSyntax.tree (wrapped count input) w.castSucc (Fin.last m)) from (add he E) in Δ : Ξ
     have hw1 := of_eq (omega_rename w Fin.castSucc) (under (add hw E) P)
     have hn1 := of_eq (SyntaxNumeralSyntax.numeral_rename count n Fin.castSucc) (under (add hn E) P)
     have ha1 := of_eq (OriginalTreeQuotationSyntax.tree_rename input w a Fin.castSucc) (under (add ha E) P)

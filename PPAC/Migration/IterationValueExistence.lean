@@ -13,10 +13,8 @@ theorem track_at {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (n z a
 
 theorem from_track {m} {Γ : Context m} (n z a : Fin m) (hf : Derives Γ (existsTrack n z a)) :
     Derives Γ (valueExists n z a) := by
-  let B := witness (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc
-  let Γb := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply IterationExistence.eliminate_track n z a _ hf
-  have hB : Derives Γb B := .hyp (Or.inl rfl)
+  obtain_objects 2, B := witness (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc in Γb : Γ
+    via (IterationExistence.eliminate_track n z a _ hf) recording hB
   have hn := InsertLogic.new_member (Fin.last m).castSucc n.castSucc.castSucc n.castSucc.castSucc (.conjL hB)
   have he := GraphProperties.output_exists (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc (.conjL (.conjR hB)) hn
   let R := edge (Fin.last (m+1)).castSucc n.castSucc.castSucc.castSucc (Fin.last (m+2))
@@ -29,8 +27,7 @@ theorem from_track {m} {Γ : Context m} (n z a : Fin m) (hf : Derives Γ (exists
   have hv := intro_value (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc
     n.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc (Fin.last (m+2)) hBR hR
   have hr : Derives Γr (valueExists n.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc) := by
-    apply Derives.exI (Fin.last (m+2))
-    simpa only [Formula.instantiate, value_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hv
+    supply_objects [(Fin.last (m+2))] by_matrix [value_rename] using hv
   simpa only [Formula.raise, IterationValueSyntax.valueExists_rename] using hr
 
 theorem exists_at {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (n z a w : Fin m)

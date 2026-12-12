@@ -11,9 +11,10 @@ def shiftBody {m} (r a i j : Fin m) : Formula (m+2) :=
       ((successor i.castSucc.castSucc (Fin.last m).castSucc).conj
         (successor j.castSucc.castSucc (Fin.last (m+1))))
 
-def shifted {m} (r a i j : Fin m) : Formula m := .ex (.ex (shiftBody r a i j))
+source_relation shifted {m k} (r a i j : Fin m) via ρ := .ex (.ex (shiftBody r a i j))
+  naturality_by simp only [shifted, shiftBody, Formula.rename, edge_rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def value {m} (r a i j : Fin m) : Formula m := ((empty i).conj (empty j)).disj (shifted r a i j)
+source_relation value {m k} (r a i j : Fin m) via ρ := ⟪(empty(i) ∧ empty(j)) ∨ shifted(r, a, i, j)⟫
 
 def matrix : Formula 4 := value 0 1 2 3
 
@@ -23,12 +24,6 @@ def lifted {m} (w r a c u v g : Fin m) : Formula m :=
 
 def existsLift {m} (w r a c u v : Fin m) : Formula m := .ex
   (lifted w.castSucc r.castSucc a.castSucc c.castSucc u.castSucc v.castSucc (Fin.last m))
-
-derive_rename shifted {m k} (r a i j) with ρ using
-  [shiftBody, Formula.rename, edge_rename, successor_rename, Formula.liftRen, Fin.lastCases_last,
-   Fin.lastCases_castSucc]
-
-derive_rename value {m k} (r a i j) with ρ using [Formula.rename, empty_rename, shifted_rename]
 
 theorem matrix_rel {m} (ρ : Fin 2 → Fin m) (i j : Fin m) :
     rel matrix ρ i j = value (ρ 0) (ρ 1) i j := by
@@ -45,8 +40,7 @@ derive_rename existsLift {m k} (w r a c u v) with ρ using
 theorem intro_shifted {m} {Γ : Context m} (r a i j k l : Fin m)
     (hk : Derives Γ (.mem k a)) (he : Derives Γ (edge r k l))
     (hi : Derives Γ (successor i k)) (hj : Derives Γ (successor j l)) : Derives Γ (shifted r a i j) := by
-  apply Derives.exI k
-  apply Derives.exI l
+  supply_objects [k, l]
   simp only [shiftBody, Formula.instantiate, Formula.rename, edge_rename, successor_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI (.conjI hk he) (.conjI hi hj)
@@ -57,8 +51,5 @@ theorem eliminate_shifted {m} {Γ : Context m} (r a i j : Fin m) (Q : Formula m)
       Q.raise.raise) : Derives Γ Q := by
   apply Derives.exE he
   apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro p (hp | ⟨q, hq, hh⟩)
-  · exact Or.inl hp
-  · exact Or.inr ⟨q, Or.inr hq, hh⟩
+  weaken_witnesses 1 using hc
 end PPAC.Migration.Internal.SyntaxIndexLiftSyntax

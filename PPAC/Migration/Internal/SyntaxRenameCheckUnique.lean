@@ -11,10 +11,8 @@ theorem target_type {m} {Γ : Context m} (advance : Bool) (w x r s a b c d q : F
   cases advance
   · exact SyntaxRenameJudgment.target_type w r s a b c d x q hc
   · change Derives Γ (FormulaCodeRecursiveSyntax.advancedCode w q c d)
-    let B := SyntaxRenameRecursiveSyntax.advancedBody w x r s a b c d q
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-    apply SyntaxRenameAdvancedKnown.eliminate_advanced w x r s a b c d q _ hc
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
+    obtain_objects 3, B := SyntaxRenameRecursiveSyntax.advancedBody w x r s a b c d q in Δ : Γ
+      via (SyntaxRenameAdvancedKnown.eliminate_advanced w x r s a b c d q _ hc) recording hB
     have hs := SyntaxMapLiftParameters.successors _ _ _ _ _ _ _ (.conjL hB)
     have ht := SyntaxRenameJudgment.target_type _ _ _ _ _ _ _ _ _ (.conjR hB)
     have ho := raised_coords% FormulaCodeRecursiveSyntax.intro_advanced 3 (w q c d) (Fin.last (m+1)).castSucc (.conjR hs) ht
@@ -24,10 +22,8 @@ theorem natural {m} {Γ : Context m} (advance : Bool) (w x r s a b c d q : Fin m
     (hc : Derives Γ (SyntaxRenameRecursiveSyntax.check advance w x r s a b c d q)) : Derives Γ (.mem q w) := by
   cases advance
   · exact SyntaxRenameOutput.output_natural w r s a b c d x q hc
-  · let B := SyntaxRenameRecursiveSyntax.advancedBody w x r s a b c d q
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-    apply SyntaxRenameAdvancedKnown.eliminate_advanced w x r s a b c d q _ hc
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
+  · obtain_objects 3, B := SyntaxRenameRecursiveSyntax.advancedBody w x r s a b c d q in Δ : Γ
+      via (SyntaxRenameAdvancedKnown.eliminate_advanced w x r s a b c d q _ hc) recording hB
     exact SyntaxRenameOutput.output_natural _ _ _ _ _ _ _ _ _ (.conjR hB)
 
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (advance : Bool) (w x r s a b c d q v : Fin m)
@@ -37,10 +33,8 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (advance : Bool
   cases advance
   · exact SyntaxRenameFiberUnique.property_unique hZ w r s a b c d x q v hw hp hq hv
   · change Derives Γ (SyntaxRenameRecursiveSyntax.advanced w x r s a b c d v) at hv
-    let B := SyntaxRenameRecursiveSyntax.advancedBody w x r s a b c d q
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-    apply SyntaxRenameAdvancedKnown.eliminate_advanced w x r s a b c d q _ hq
-    have hZ3 := SyntaxAtomLogic.zf_under_three hZ B
+    with_zf hZ as hZ3 : obtain_objects 3, B := SyntaxRenameRecursiveSyntax.advancedBody w x r s a b c d q in Δ : Γ
+      via (SyntaxRenameAdvancedKnown.eliminate_advanced w x r s a b c d q _ hq)
     have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxAtomLogic.under_three hw B)
     have hp3 : Derives Δ (property w.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, property_rename]) (SyntaxAtomLogic.under_three hp B)
     have hv3 : Derives Δ (raised_coords% SyntaxRenameRecursiveSyntax.advanced 3 (w x r s a b c d v)) :=

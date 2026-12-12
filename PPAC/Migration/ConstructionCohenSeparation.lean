@@ -42,15 +42,9 @@ theorem exists_levels (hM : FirstOrder.Theory.Models M nativeZF)
   have hu : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z p → ∀ k l,
       schema.denote env z k → schema.denote env z l → k = l :=
     fun z _ k l hk hl => level_unique ((he z k).mp hk) ((he z l).mp hl)
-  obtain ⟨L,hL⟩ := ZF.exists_functionalImageOn hZF schema env p ht hu
-  obtain ⟨f,hf,hEdge⟩ := ZF.exists_setFunctionFromTo_of_denote hZF P schema env ht hu
-    (fun z k hz hk => (hL k).mpr ⟨z,hz,hk⟩)
-  have hSmall := ExistingOrdinalImage.ordinal_image_bound_l P hZF
-    (ExistingCardinalBounds.omega_cardinal_l P hZF hw).1
-    ((ForcingSupportSize.native_small hM p w).mp hp.2.2) hf (by
-      intro k hk
-      obtain ⟨z,hz,hzk⟩ := (hL k).mp hk
-      exact ⟨z,hz,(hEdge z k).mpr ⟨hz,hzk⟩⟩)
+  obtain ⟨L,f,hL,hf,hEdge,hOnto⟩ := DefinableOperation.schema_image_graph hM schema env p ht hu
+  have hSmall := ExistingOrdinalImage.ordinal_image_bound_l P hZF (hw.isOrdinal hZF)
+    ((ForcingSupportSize.native_small hM p w).mp hp.2.2) hf hOnto
   refine ⟨L,(ForcingSupportSize.native_small hM L w).mpr hSmall,?_⟩
   intro k
   constructor

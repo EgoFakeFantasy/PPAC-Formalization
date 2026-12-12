@@ -52,16 +52,14 @@ theorem equations {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence 
     (p : Formula (n+3)) (ρ : Fin n → Fin m) (g c a : Fin m)
     (ha : Derives Γ (ordinal a)) (hr : Derives Γ (range p ρ c a))
     (hu : Derives Γ (unionOf g c)) (hcomp : Derives Γ (GraphFamilySyntax.compatible c)) : Derives Γ (OrdinalRecursionSyntax.equations p ρ g a) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   have hA' := OrdinalRecursionContext.rename hA Fin.castSucc
   carry_facts Δ via (Derives.rename Fin.castSucc) with [ha ⇒ ha' normalize [Formula.raise, ordinal_rename],
     hr ⇒ hr' : (range p (paramsUp ρ) c.castSucc a.castSucc) by_simp [Formula.raise, range_rename],
     hu ⇒ hu' normalize [Formula.raise, unionOf_rename],
     hcomp ⇒ hcomp' normalize [Formula.raise, GraphFamilySyntax.compatible_rename]]
   assume_object M : Formula.mem (Fin.last m) a.castSucc in_context Γx := Δ
-  apply Derives.allI
-  let Γy := Context.image Formula.raise Γx
+  open_universals 1 in Γy : Γx
   have hAY := OrdinalRecursionContext.rename (OrdinalRecursionContext.add hA' M) Fin.castSucc
   carry_facts Γy via (Derives.rename Fin.castSucc) with [(add ha' M) ⇒ haY normalize [Formula.raise, ordinal_rename],
     (add hr' M) ⇒ hrY : (range p (paramsUp (paramsUp ρ)) c.castSucc.castSucc a.castSucc.castSucc) by_simp [Formula.raise, range_rename],
@@ -92,7 +90,6 @@ theorem exists_union {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Eviden
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
   have hRec := recursor hAG p (paramsUp ρ) (Fin.last m) c.castSucc a.castSucc hdetG haG hFG hG
   have hout : Derives Ξ (recursorExists p (paramsUp ρ) a.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, recursor_rename, paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hRec
+    supply_objects [(Fin.last m)] by_matrix [recursor_rename, paramsUp] using hRec
   simpa only [Formula.raise, recursorExists_rename] using hout
 end PPAC.Migration.OrdinalRecursionUnion

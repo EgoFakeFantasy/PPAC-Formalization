@@ -19,17 +19,12 @@ theorem monotone {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y 
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
     (hx : Derives Γ (product w a n x)) (hy : Derives Γ (product w b n y)) (hl : Derives Γ (below a b)) : Derives Γ (below x y) := by
   have hd := NaturalDifference.exists_of_below hZ w a b hw ha hb hl
-  obtain_object [change] D := witness w.castSucc a.castSucc b.castSucc (Fin.last m) from hd in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ D
+  with_zf hZ as hZ1 : obtain_object [change] D := witness w.castSucc a.castSucc b.castSucc (Fin.last m) from hd in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw D
   have hD1 : Derives Ξ D := .hyp (Or.inl rfl)
   have hz := mul_exists hZ1 w.castSucc (Fin.last m) n.castSucc hw1 (.conjL hD1) (under hn D)
-  let Z := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (product w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (Fin.last (m+1)))
-  let Δ := Context.add Z (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex Z) at hz
-  apply Derives.exE (p := Z) hz
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 Z
+  with_zf hZ1 as hZ2 : obtain_object [change] Z := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (product w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (Fin.last (m+1))) from hz in Δ : Ξ
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 Z
   have hx2 : Derives Δ (raised_coords% product 2 (w a n x)) := by simpa only [Formula.raise, product_rename] using under (under hx D) Z
   have hy2 : Derives Δ (raised_coords% product 2 (w b n y)) := by simpa only [Formula.raise, product_rename] using under (under hy D) Z
@@ -47,17 +42,12 @@ theorem strict_monotone {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b
     (hn0 : Derives Γ (empty n).neg) (hx : Derives Γ (product w a n x)) (hy : Derives Γ (product w b n y))
     (hl : Derives Γ (.mem a b)) : Derives Γ (.mem x y) := by
   have hd := NaturalDifferencePositive.positive_of_member hZ w a b hw ha hb hl
-  obtain_object [change] D := positiveWitness w.castSucc a.castSucc b.castSucc (Fin.last m) from hd in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ D
+  with_zf hZ as hZ1 : obtain_object [change] D := positiveWitness w.castSucc a.castSucc b.castSucc (Fin.last m) from hd in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw D
   have hD1 : Derives Ξ D := .hyp (Or.inl rfl)
   have hz := mul_exists hZ1 w.castSucc (Fin.last m) n.castSucc hw1 (.conjL (.conjL hD1)) (under hn D)
-  let Z := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (product w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (Fin.last (m+1)))
-  let Δ := Context.add Z (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex Z) at hz
-  apply Derives.exE (p := Z) hz
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 Z
+  with_zf hZ1 as hZ2 : obtain_object [change] Z := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (product w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (Fin.last (m+1))) from hz in Δ : Ξ
   carry_facts Δ via (under · Z) with [hw1 ⇒ hw2 normalize [Formula.raise, omega_rename],
     (under hx D) ⇒ hx2 normalize [Formula.raise, product_rename],
     (under hy D) ⇒ hy2 normalize [Formula.raise, product_rename],

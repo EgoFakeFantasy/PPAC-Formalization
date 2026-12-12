@@ -12,12 +12,11 @@ source_theorem to_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (thr
     (he : Derives Γ (OriginalFormulaCaseSyntax.binderCase (SyntaxLogicalSyntax.quantifierTag universal) w mode depth (OriginalOperationFrameSyntax.parameter three P S) n q)) :
     Derives Γ (FormulaTransformLogicalSyntax.single (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b a c n q) := by
   obtain_object hB : B from he in Δ : Γ
-  obtain_objects 2, C := OriginalFormulaCaseSyntax.unaryBody (SyntaxLogicalSyntax.quantifierTag universal) w.castSucc mode.castSucc (Fin.last m) (OriginalOperationFrameSyntax.parameter three P S).castSucc n.castSucc q.castSucc
+  with_zf (ZFContext.under hZ B) as hZ2 : obtain_objects 2, C := OriginalFormulaCaseSyntax.unaryBody (SyntaxLogicalSyntax.quantifierTag universal) w.castSucc mode.castSucc (Fin.last m) (OriginalOperationFrameSyntax.parameter three P S).castSucc n.castSucc q.castSucc
     from (.conjR hB) in Ξ : Δ
   let ρ : Fin m → Fin ((m+1)+2) := fun i => old 2 i.castSucc
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Ξ (p.rename ρ) :=
     of_eq (by simp only [Formula.raise, rename_comp]; rfl) (HornBinderRules.under_body 2 (under hp B) C)
-  have hZ2 : ZFContext.Evidence Ξ := HornBinderRules.zf_body 2 (ZFContext.under hZ B) C
   move_facts lift with [hw => hw2, hi => hi2 : OriginalUniformInductionSyntax.allFramesIH_rename,
     hf => hf2 : OriginalOperationFrameSyntax.frame_rename, hn => hn2,
     hg => hg2 : FormulaTransformRecursionSyntax.graph_rename]
@@ -38,10 +37,9 @@ source_theorem from_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (t
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     (he : Derives Γ (FormulaTransformLogicalSyntax.single (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b a c n q)) :
     Derives Γ (OriginalFormulaCaseSyntax.binderCase (SyntaxLogicalSyntax.quantifierTag universal) w mode depth (OriginalOperationFrameSyntax.parameter three P S) n q) := by
-  obtain_objects 2, C := FormulaTransformLogicalSyntax.singleBody (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b a c n q
+  with_zf hZ as hZ1 : obtain_objects 2, C := FormulaTransformLogicalSyntax.singleBody (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b a c n q
     from he in Ξ : Γ
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Ξ (p.rename (old 2)) := HornBinderRules.under_body 2 hp C
-  have hZ1 : ZFContext.Evidence Ξ := HornBinderRules.zf_body 2 hZ C
   move_facts lift with [hw => hw1, hi => hi1 : OriginalUniformInductionSyntax.allFramesIH_rename,
     hf => hf1 : OriginalOperationFrameSyntax.frame_rename, hn => hn1,
     hg => hg1 : FormulaTransformRecursionSyntax.graph_rename]
@@ -62,10 +60,8 @@ source_theorem quantified_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     : Derives Γ ((OriginalFormulaCaseSyntax.binderCase (SyntaxLogicalSyntax.quantifierTag universal) w mode depth (OriginalOperationFrameSyntax.parameter three P S) n q).iff
       (FormulaTransformLogicalSyntax.single (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b a c n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact to_program (ZFContext.add hZ _) three universal w n mode depth P a b c I J R S h q (add hw _) (add hi _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact from_program (ZFContext.add hZ _) three universal w n mode depth P a b c I J R S h q (add hw _) (add hi _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact to_program (ZFContext.add hZ _) three universal w n mode depth P a b c I J R S h q (add hw _) (add hi _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
+  · exact from_program (ZFContext.add hZ _) three universal w n mode depth P a b c I J R S h q (add hw _) (add hi _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.OriginalBinderCaseBridge

@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.OriginalArgumentsNilValue
+import PPAC.Migration.Internal.SmallModeArgumentsNil
 
 /-! 给定真实原五字段候选行，nil/cons局部矩阵精确判定全部输入/输出候选的结构与子轨迹。 -/
 namespace PPAC.Migration.Internal.OriginalArgumentsRowCases
@@ -9,19 +9,9 @@ theorem nil_at_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bo
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
     (hm : Derives Γ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) (env 0)))
     (hc : Derives Γ (OriginalTransformRowSyntax.row 2 w (env 0) (env 1) (env 2) n q r)) :
-    Derives Γ ((tracedMatrix nilArguments w r env).iff ((StructuralListSyntax.nilCode w n).conj (StructuralListSyntax.nilCode w q))) := by
-  apply Derives.conjI
-  · assume_object E : tracedMatrix nilArguments w r env with_fact hE
-    have hZ0 := ZFContext.add hZ E
-    have hh := Derives.conjL hE
-    rw [OriginalArgumentsExpr.actual_nil_head] at hh
-    have hfirst := HornRowFields.field_graph hZ0 2 OriginalArgumentsExpr.nilFields w r env (HornRowFields.five (env 0) (env 1) (env 2) n q) 3 (add hw E) (add hn E) hh (add hc E)
-    have hsecond := HornRowFields.field_graph hZ0 2 OriginalArgumentsExpr.nilFields w r env (HornRowFields.five (env 0) (env 1) (env 2) n q) 4 (add hw E) (add hn E) hh (add hc E)
-    exact .conjI (.impE (.conjL (OriginalArgumentsNilValue.nil_iff hZ0 w n env (add hw E) (add hn E))) hfirst)
-      (.impE (.conjL (OriginalArgumentsNilValue.nil_iff hZ0 w q env (add hw E) (add hn E))) hsecond)
-  · assume_object E : (StructuralListSyntax.nilCode w n).conj (StructuralListSyntax.nilCode w q) with_fact hE
-    have he := OriginalArgumentsRuleMatrix.nil_matrix_iff (ZFContext.add hZ E) three w n q r env (add hw E) (add hn E) (add hm E) (.conjL hE) (.conjR hE)
-    exact .impE (.conjR he) (add hc E)
+    Derives Γ ((tracedMatrix nilArguments w r env).iff ((StructuralListSyntax.nilCode w n).conj (StructuralListSyntax.nilCode w q))) :=
+  SmallModeArgumentsNil.nil_at_row hZ (OriginalScalarClasses.mode three) (OriginalScalarClasses.mode_lt_four three)
+    w n q r env hw hn hm hc
 
 theorem cons_at_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n q r : Fin m) (env : Fin 7 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 7 w env))

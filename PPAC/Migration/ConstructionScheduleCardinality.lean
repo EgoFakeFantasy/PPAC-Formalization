@@ -2,7 +2,7 @@
 Consume the SAME actual WithTop singleton carrier and canonical collapse;
 the ordinal, all places, schedule values and last stage remain unchanged.
 Existing native injection/product/union constructors; no new order backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.SmallCardinalBounds
 import PPAC.Migration.ConstructionOrdinalScheduleSyntax
 import PPAC.Migration.ConstructionRequestCardinality
 
@@ -51,11 +51,9 @@ theorem tagged_injective (hM : FirstOrder.Theory.Models M nativeZF)
     subst q
     exact ForcingWithTopCarrier.single_unique hM hs ht
 
-theorem index_small (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem index_small (hM : FirstOrder.Theory.Models M nativeZF)
     {w mu A I : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hA : Small A mu) (hI : ForcingWithTopCarrier.Carrier A I) : Small I mu := by
+    ⟪wordCardinalBound [hD => hA, D => A]⟫ (hI : ForcingWithTopCarrier.Carrier A I) : Small I mu := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let P := KuratowskiZF.interpretation hM
   obtain ⟨zero,hzero,hzw⟩ := hw.1.1
@@ -91,11 +89,9 @@ theorem index_small (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨bound,hBound⟩ := hRawSmall
   exact (ForcingSupportSize.native_small hM I mu).mpr (ZF.exists_compositionInjection hZF P hF hBound)
 
-theorem bounds (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w mu Requests K A I top base Schedule Place r R ordinal collapse inverse ordSchedule ordPlace last : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hRequests : Small Requests mu) (hK : Small K mu)
+    ⟪wordCardinalBound [hD => hRequests, D => Requests]⟫ (hK : Small K mu)
     (hd : ConstructionOrdinalSchedule.Data hM Requests K A I top base Schedule Place r R ordinal collapse inverse ordSchedule ordPlace last) :
     Small A mu ∧ Small I mu ∧ Small ordinal mu ∧ Small last mu := by
   have hZF := ModelTransfer.project_models_iff.mp hM
@@ -105,10 +101,7 @@ theorem bounds (hM : FirstOrder.Theory.Models M nativeZF)
     intro p
     exact (hOrdered.1.1 p).trans ⟨fun ⟨q,k,hq,hk,hcode⟩ => ⟨q,hq,k,hk,hcode⟩,
       fun ⟨q,hq,k,hk,hcode⟩ => ⟨q,k,hq,hk,hcode⟩⟩
-  have hASmall := (ForcingSupportSize.native_small hM A mu).mpr
-    (ExistingCardinalBounds.infinite_product_l P hZF hw hmu
-      ((ForcingSupportSize.native_small hM Requests mu).mp hRequests)
-      ((ForcingSupportSize.native_small hM K mu).mp hK) hProduct)
+  have hASmall := SmallCardinalBounds.product hM hw hmu hRequests hK hProduct
   have hISmall := index_small hM hw hmu hASmall hOrdered.1.2.1
   obtain ⟨F,hF⟩ := (ForcingSupportSize.native_small hM I mu).mp hISmall
   have hOrdinal := (ForcingSupportSize.native_small hM ordinal mu).mpr
@@ -117,15 +110,14 @@ theorem bounds (hM : FirstOrder.Theory.Models M nativeZF)
     (fun x hx => (hLastMembers x).mpr (Or.inl hx)) hOrdinal
   exact ⟨hASmall,hISmall,hOrdinal,hLast⟩
 
-theorem exists_bounded_system (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem exists_bounded_system (hM : FirstOrder.Theory.Models M nativeZF)
     (hc : ConstructionDirectedCardinality.Choice (M := M))
     {w D mul e zero one Requests K base mu : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
     (hpow : (Project.FirstOrderSemantics.reduct M).IsCardinalExponentiation (KuratowskiZF.interpretation hM) mu mu w)
     (hD : Small D mu) (hKSmall : Small K mu)
-    (hz : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
+    ⟪twoOmegaMembers [hx => hz, x => zero, hy => ho, y => one]⟫
     (hne : zero ≠ one) (hR : ConstructionRequestCarrier.Carrier w D mul e zero one Requests)
     (hbase : (Project.FirstOrderSemantics.reduct M).mem base Requests)
     (hK : ∃ k, (Project.FirstOrderSemantics.reduct M).mem k K) :

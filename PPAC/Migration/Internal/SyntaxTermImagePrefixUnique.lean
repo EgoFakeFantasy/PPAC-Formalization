@@ -15,10 +15,8 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c d z i 
     have he := SyntaxTermImagePrefixPoint.zero_iff f a z i v (.conjL hZp)
     exact eq_trans (.conjR hZp) (eq_symm (.impE (.conjL he) (add hv Z)))
   · let V := shifted f a i q
-    let B := shiftedBody f a i q
-    let Δ := Context.add B (Context.image Formula.raise (Context.add V Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
-    have hZ1 := ZFContext.under (ZFContext.add hZ V) B
+    with_zf (ZFContext.add hZ V) as hZ1 : obtain_objects 1, B := shiftedBody f a i q in Δ : (Context.add V Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add hw V) B)
     have hf1 : Derives Δ (imageMap w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc) := of_eq (imageMap_rename w f a c d Fin.castSucc) (under (add hf V) B)
     have hv1 : Derives Δ (value f.castSucc a.castSucc z.castSucc i.castSucc v.castSucc) := of_eq (value_rename f a z i v Fin.castSucc) (under (add hv V) B)

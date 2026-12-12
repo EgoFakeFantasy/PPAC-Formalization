@@ -133,9 +133,8 @@ theorem rebase_head (k : Fin 4) {w a b x y n B X Y N} (ow : ConstructibleParamet
   have start : Links hM k w a b x y n b := ⟨x,y,n,HenkinRebase.rebase_start hM ow tx,
     HenkinRebase.rebase_start hM ow ty,HenkinRebase.rebase_start hM ow tn,head⟩
   have all := hw.induction (fun d => b = d ∨ (V).mem b d → Links hM k w a b x y n d) (by
-    obtain ⟨S,cut⟩ := ZF.separation_exists_d zf φ env w
-    refine ⟨S,fun d => (cut d).trans (and_congr Iff.rfl ?_)⟩
-    simp only [φ,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_mem_iff,
+    refine ExactSeparation.restrict zf φ env w (fun d => ?_)
+    simp only [Project.UnarySchema.denote,φ,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_mem_iff,
       Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),links_at hM]
     rfl) (by
     intro e empty edge

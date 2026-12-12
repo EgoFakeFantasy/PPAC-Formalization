@@ -10,10 +10,8 @@ theorem local_cases {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w I J R S
     (hw : Derives Γ (omega w)) (he : Derives Γ (IndexTermImageCodeSyntax.environment w I J R S a b c d))
     (hi : Derives Γ (earlier w n)) (hl : Derives Γ (SyntaxRenameRecursiveSyntax.localRename w I J a b c d n q)) :
     Derives Γ (SyntaxMixedFormulaRecursiveSyntax.cases w R S a b c d n q) := by
-  let B := SyntaxRenameRecursiveSyntax.localRenameBody w I J a b c d n q
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_2 B _ hl
-  have hZ2 := zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := SyntaxRenameRecursiveSyntax.localRenameBody w I J a b c d n q in Δ : Γ
+    via (eliminate_2 B _ hl)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_2 hw B)
   have he2 : Derives Δ (raised_coords% IndexTermImageCodeSyntax.environment 2 (w I J R S a b c d)) := of_eq (by simp only [Formula.raise, IndexTermImageCodeSyntax.environment_rename]) (under_2 he B)
   have hi2 : Derives Δ (earlier w.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (under_2 hi B)

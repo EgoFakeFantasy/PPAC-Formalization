@@ -16,10 +16,8 @@ theorem constructor_field_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence 
 theorem get_natural_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m) (j : Fin 3)
     (hw : Derives Γ (omega w)) (hq : Derives Γ (ProjectionTraceSyntax.get w x i y)) :
     Derives Γ (.mem ((SyntaxAtomSyntax.three x i y) j) w) := by
-  let B := (ProjectionTraceSyntax.getRow w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m)).conj
-    (ProjectionTraceSyntax.condition w.castSucc (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hq
+  obtain_object B := (ProjectionTraceSyntax.getRow w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m)).conj
+    (ProjectionTraceSyntax.condition w.castSucc (Fin.last m)) from hq in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := constructor_field_natural (ZFContext.under hZ B) 3 1 w.castSucc (Fin.last m) (SyntaxAtomSyntax.three x.castSucc i.castSucc y.castSucc) j hw1 (.conjL hB)
@@ -28,10 +26,8 @@ theorem get_natural_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i 
 theorem field_natural_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m) (j : Fin 3)
     (hw : Derives Γ (omega w)) (hq : Derives Γ (ProjectionTraceSyntax.field w x i y)) :
     Derives Γ (.mem ((SyntaxAtomSyntax.three x i y) j) w) := by
-  let B := (ProjectionTraceSyntax.fieldRow w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m)).conj
-    (ProjectionTraceSyntax.condition w.castSucc (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hq
+  obtain_object B := (ProjectionTraceSyntax.fieldRow w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m)).conj
+    (ProjectionTraceSyntax.condition w.castSucc (Fin.last m)) from hq in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := constructor_field_natural (ZFContext.under hZ B) 3 2 w.castSucc (Fin.last m) (SyntaxAtomSyntax.three x.castSucc i.castSucc y.castSucc) j hw1 (.conjL hB)

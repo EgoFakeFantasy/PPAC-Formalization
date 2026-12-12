@@ -12,11 +12,8 @@ theorem single_valued {m} {Γ : Context m} (g f x y z : Fin m)
   obtain_object [change] H := (Formula.mem (Fin.last m) f.castSucc).conj (edge (Fin.last m) x.castSucc y.castSucc)
     from heY in Γh : Γ
   move_facts (under · H) with [hc => hcH : compatible_rename, heZ => heZH : memberEdge_rename]
-  let K := (Formula.mem (Fin.last (m+1)) f.castSucc.castSucc).conj
-    (edge (Fin.last (m+1)) x.castSucc.castSucc z.castSucc.castSucc)
-  let Γk := Context.add K (Context.image Formula.raise Γh)
-  change Derives Γh (.ex K) at heZH
-  apply Derives.exE (p := K) heZH
+  obtain_object [change] K := (Formula.mem (Fin.last (m+1)) f.castSucc.castSucc).conj
+    (edge (Fin.last (m+1)) x.castSucc.castSucc z.castSucc.castSucc) from heZH in Γk : Γh
   carry_facts Γk via (under · K) with [hcH ⇒ hcK normalize [Formula.raise, compatible_rename]]
   have hH : Derives Γh H := .hyp (Or.inl rfl)
   have hHK : Derives Γk ((Formula.mem (Fin.last m).castSucc f.castSucc.castSucc).conj

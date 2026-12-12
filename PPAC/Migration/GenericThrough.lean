@@ -1,5 +1,4 @@
 import PPAC.Migration.ExistingIndexedChoice
-import PPAC.Migration.KuratowskiZF
 import PPAC.Companion.YesMetaZFC.SetTheory.RelationChain
 
 namespace PPAC.Migration.GenericThrough
@@ -59,9 +58,7 @@ private theorem least_candidate (zf : M.Models ZF) {w P R D J i p}
     ∃ q, Select I P R D J i p q := by
   let ρ : Env M 6 := (((((⟨fun _ => P,fun _ => P⟩ : Env M 1).push R).push D).push J).push i).push p
   let φ : UnarySchema 6 := {body := rank_m 𝒞 (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  obtain ⟨K,hK⟩ := ZF.separation_exists_d zf φ ρ w
-  have read (k : M.Domain) : M.mem k K ↔ M.mem k w ∧ Rank I P R D J i p k :=
-    (hK k).trans (and_congr Iff.rfl (rank_sat I (ρ.push k) ..))
+  obtain ⟨K,read⟩ := ExactSeparation.restrict (Q := Rank I P R D J i p) zf φ ρ w (fun k => rank_sat I (ρ.push k) ..)
   obtain ⟨q,hq⟩ := dense
   obtain ⟨k,hkw,hqk⟩ := inj.1.2.2 q hq.1
   obtain ⟨j,hj,min⟩ := KP.mem_minimal_exists_d (ZF.modelsKP zf) ⟨k,(read k).mpr ⟨hkw,q,hq,hqk⟩⟩
@@ -146,8 +143,7 @@ theorem generic_through (zf : M.Models ZF) {w P R D J base}
     simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I]
     rfl
-  obtain ⟨G,hG⟩ := ZF.separation_exists_d zf φ ρ P
-  have read p := (hG p).trans (and_congr Iff.rfl (closure p))
+  obtain ⟨G,read⟩ := ExactSeparation.restrict zf φ ρ P closure
   have member {i x} (atI : M.PairMember I i x H) : M.mem x G := by
     have hx := graph.output_mem_of_pairMember atI
     exact (read x).mpr ⟨hx,i,x,atI,pre.1 x hx⟩

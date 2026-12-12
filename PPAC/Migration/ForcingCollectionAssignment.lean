@@ -1,6 +1,4 @@
 import PPAC.Migration.ForcingCollectionFields
-import PPAC.Migration.Internal.TypedArgumentListConstruction
-import PPAC.Migration.Internal.SyntaxMixedFormulaOutputInduction
 
 /-! The two Collection holes contain the same ordered pair of names. The
 second hole also binds the image name between that pair and the source set. -/

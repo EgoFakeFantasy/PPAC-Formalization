@@ -13,9 +13,8 @@ theorem raw_zero_unselected {m} {Γ : Context m} (head : Bool) (w x : Fin m)
     (hx : Derives Γ (empty x)) : Derives Γ (hasSelected true head w x).neg := by
   apply Derives.impI
   let E := hasSelected true head w x
-  let B := selected true head w.castSucc x.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-  apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+  obtain_objects 1, B := selected true head w.castSucc x.castSucc (Fin.last m) in Δ : (Context.add E Γ)
+    via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
   have hx1 : Derives Δ (empty x.castSucc) := by simpa only [Formula.raise, empty_rename] using under (add hx E) B
   exact .impE (raw_selected_positive head _ _ _ (.hyp (Or.inl rfl))) hx1
 

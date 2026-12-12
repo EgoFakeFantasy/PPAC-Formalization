@@ -10,10 +10,8 @@ theorem no_predecessor_at_empty {m} {Γ : Context m} (w z : Fin m) (hz : Derives
     Derives Γ (OmegaStructureSyntax.predecessor w z).neg := by
   apply Derives.impI
   let P := OmegaStructureSyntax.predecessor w z
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (successor z.castSucc (Fin.last m))
-  let Ξ := Context.add T (Context.image Formula.raise (Context.add P Γ))
-  have hp : Derives (Context.add P Γ) (.ex T) := .hyp (Or.inl rfl)
-  apply Derives.exE (p := T) hp
+  obtain_objects 1, T := (Formula.mem (Fin.last m) w.castSucc).conj (successor z.castSucc (Fin.last m)) in Ξ : (Context.add P Γ)
+    via (Derives.exE (p := T) (show Derives (Context.add P Γ) (.ex T) from .hyp (Or.inl rfl)))
   carry_facts Ξ via (under · T) with [(add hz P) ⇒ hzT normalize [Formula.raise, empty_rename]]
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
   exact .impE (empty_at z.castSucc (Fin.last m) hzT) (InsertLogic.new_member z.castSucc (Fin.last m) (Fin.last m) (.conjR hT))
@@ -32,9 +30,8 @@ theorem operation_successor {n m} {Γ : Context m} (hA : SequenceContext.Evidenc
     Derives Γ (rel p ρ u y) := by
   apply Derives.disjE hy
   · let P := stepAt p ρ w s h y
-    let W := stepWitness p ρ w s h y
-    let Ξ := Context.add W (Context.image Formula.raise (Context.image Formula.raise (Context.add P Γ)))
-    apply eliminate_step p ρ w s h y _ (Derives.hyp (Or.inl rfl))
+    obtain_objects 2, W := stepWitness p ρ w s h y in Ξ : (Context.add P Γ)
+      via (eliminate_step p ρ w s h y _ (Derives.hyp (Or.inl rfl)))
     have hAW := SequenceContext.add (SequenceContext.rename (SequenceContext.rename (SequenceContext.add hA P) Fin.castSucc) Fin.castSucc) W
     have hsepW : Derives Ξ ((Source.SetLanguage.separation OmegaStructureSyntax.transitiveMatrix).rename Fin.elim0) := by
       simpa only [Formula.raise, closed_rename] using OrderedPairElimination.under_two (add hsep P) W
@@ -61,11 +58,8 @@ theorem recursor_zero {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n →
     (hy : Derives Γ (edge f z y)) : Derives Γ (.equal y a) := by
   have hzd := InsertLogic.new_member d z z hs
   have hh := Derives.impE (Derives.impE (OrdinalRecursionSyntax.equations_at (matrix p) (extend ρ w a) f d z y (.conjR hf)) hzd) hy
-  let H := (RestrictionSyntax.restrict (Fin.last m) f.castSucc z.castSucc).conj
-    (OrdinalRecursionSyntax.operator (matrix p) (paramsUp (extend ρ w a)) z.castSucc (Fin.last m) y.castSucc)
-  let Ξ := Context.add H (Context.image Formula.raise Γ)
-  change Derives Γ (.ex H) at hh
-  apply Derives.exE (p := H) hh
+  obtain_object [change] H := (RestrictionSyntax.restrict (Fin.last m) f.castSucc z.castSucc).conj
+    (OrdinalRecursionSyntax.operator (matrix p) (paramsUp (extend ρ w a)) z.castSucc (Fin.last m) y.castSucc) from hh in Ξ : Γ
   carry_facts Ξ via (under · H) with [hz ⇒ hzH normalize [Formula.raise, empty_rename]]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
   have hop : Derives Ξ (operation p (paramsUp ρ) w.castSucc a.castSucc z.castSucc (Fin.last m) y.castSucc) := by
@@ -74,9 +68,8 @@ theorem recursor_zero {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n →
 
 theorem evaluation_zero {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a z y : Fin m)
     (hz : Derives Γ (empty z)) (hy : Derives Γ (evaluation p ρ w a z y)) : Derives Γ (.equal y a) := by
-  let Y := witness p ρ w a z y
-  let Ξ := Context.add Y (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_evaluation p ρ w a z y _ hy
+  obtain_objects 2, Y := witness p ρ w a z y in Ξ : Γ
+    via (eliminate_evaluation p ρ w a z y _ hy)
   carry_facts Ξ via (OrderedPairElimination.under_two · Y) with [hz ⇒ hzY normalize [Formula.raise, empty_rename]]
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   exact recursor_zero p (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc z.castSucc.castSucc

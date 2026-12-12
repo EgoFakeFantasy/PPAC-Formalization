@@ -7,26 +7,20 @@ open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Automation.ObjectSyntaxTransform (freeWeaken varCode)
 
-theorem trace_shifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w r idx : Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 (xs 0)))
+model_theorem trace_shifted ⟪originalFreeTraceContext⟫ (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (ht : Derives Γ (HornLookupConditionSyntax.condition w r)) : Derives Γ (FreeWeakenValueSyntax.shifted w idx (xs 4)) := by
-  obtain_object hB : B from ht in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from ht in Δ : Γ
   move_facts (under · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hm => hm1 : SyntaxNumeralSyntax.numeral_rename, hv => hv1 : SyntaxVariableSyntax.code_rename]
   have ha := OriginalVariableDispatch.closed_member_application hZ1 false false _ _ _ _ _ hw1 hc1 hm1 hv1 (.conjR (.conjR hB)) (.conjL (.conjR hB))
   have ho := OriginalFreeWeakenSound.application_shifted hZ1 _ _ _ _ _ hw1 hc1 hv1 ha
   exact of_eq (FreeWeakenValueSyntax.shifted_rename w idx (xs 4) Fin.castSucc).symm ho
 
-theorem shifted_trace {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w r idx : Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 (xs 0)))
+model_theorem shifted_trace ⟪originalFreeTraceContext⟫ (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (he : Derives Γ (FreeWeakenValueSyntax.shifted w idx (xs 4))) : Derives Γ (HornLookupConditionSyntax.condition w r) := by
-  obtain_object hB : B from he in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from he in Δ : Γ
   move_facts (under · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hm => hm1 : SyntaxNumeralSyntax.numeral_rename, hv => hv1 : SyntaxVariableSyntax.code_rename]
   let env := OriginalLookupExpr.rowFields (xs 1).castSucc (xs 2).castSucc idx.castSucc
@@ -48,15 +42,11 @@ theorem shifted_trace {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have ho := OriginalScalarPositive.free_zero hZ1 _ _ env hw1 henv hh
   exact of_eq (HornLookupConditionSyntax.condition_rename w r Fin.castSucc).symm ho
 
-theorem trace_iff_shifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w r idx : Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 (xs 0)))
+model_theorem trace_iff_shifted ⟪originalFreeTraceContext⟫ (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3))) :
     Derives Γ ((HornLookupConditionSyntax.condition w r).iff (FreeWeakenValueSyntax.shifted w idx (xs 4))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact trace_shifted (ZFContext.add hZ _) w r idx xs (add hw _) (add hc _) (add hm _) (add hv _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact shifted_trace (ZFContext.add hZ _) w r idx xs (add hw _) (add hc _) (add hm _) (add hv _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact trace_shifted (ZFContext.add hZ _) w r idx xs (add hw _) (add hc _) (add hm _) (add hv _) (.hyp (Or.inl rfl))
+  · exact shifted_trace (ZFContext.add hZ _) w r idx xs (add hw _) (add hc _) (add hm _) (add hv _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.OriginalFreeWeaken

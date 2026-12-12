@@ -10,10 +10,9 @@ theorem range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w : F
   cases k with
   | zero => exact StructuralNil.range hZ w n hw hn
   | succ k =>
-    let C := (Formula.mem (xs 0).castSucc w.castSucc).conj
-      ((forest k w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m)).conj (consCode w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc))
-    let Δ := Context.add C (Context.image Formula.raise Γ)
-    apply eliminate_cons k w xs n _ hn
+    obtain_objects 1, C := (Formula.mem (xs 0).castSucc w.castSucc).conj
+      ((forest k w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m)).conj (consCode w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc)) in Δ : Γ
+      via (eliminate_cons k w xs n _ hn)
     have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw C
     have hC : Derives Δ C := .hyp (Or.inl rfl)
     exact StructuralConsCore.range (ZFContext.under hZ C) _ _ _ _ hw1 (.conjR (.conjR hC))
@@ -33,9 +32,8 @@ theorem exists_forest {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat
     close_raised [existsForest_rename] from intro_exists 0 w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) _ hn hc
   | succ k ih =>
     have ht := ih hZ w (fun i => xs i.succ) hw (.conjR hi)
-    obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (forest k w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m))
+    with_zf hZ as hZ1 : obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (forest k w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m))
       from ht in Ξ : Γ
-    have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ T
     have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw T
     have hh1 : Derives Ξ (.mem (xs 0).castSucc w.castSucc) := under (.conjL hi) T
     have hT : Derives Ξ T := .hyp (Or.inl rfl)
@@ -55,17 +53,14 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w : 
   induction k generalizing m with
   | zero => exact StructuralNil.unique hZ w n r hw hn hr
   | succ k ih =>
-    let N := (Formula.mem (xs 0).castSucc w.castSucc).conj
-      ((forest k w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m)).conj (consCode w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc))
-    let Ξ := Context.add N (Context.image Formula.raise Γ)
-    apply eliminate_cons k w xs n _ hn
+    obtain_objects 1, N := (Formula.mem (xs 0).castSucc w.castSucc).conj
+      ((forest k w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m)).conj (consCode w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc)) in Ξ : Γ
+      via (eliminate_cons k w xs n _ hn)
     have hr1 : Derives Ξ (forest (k+1) w.castSucc (fun i => (xs i).castSucc) r.castSucc) := by simpa only [Formula.raise, forest_rename] using under hr N
-    let R := (Formula.mem (xs 0).castSucc.castSucc w.castSucc.castSucc).conj
+    with_zf (ZFContext.under hZ N) as hZ2 : obtain_objects 1, R := (Formula.mem (xs 0).castSucc.castSucc w.castSucc.castSucc).conj
       ((forest k w.castSucc.castSucc (fun i => (xs i.succ).castSucc.castSucc) (Fin.last (m+1))).conj
-        (consCode w.castSucc.castSucc (xs 0).castSucc.castSucc (Fin.last (m+1)) r.castSucc.castSucc))
-    let Δ := Context.add R (Context.image Formula.raise Ξ)
-    apply eliminate_cons k w.castSucc (fun i => (xs i).castSucc) r.castSucc _ hr1
-    have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ N) R
+        (consCode w.castSucc.castSucc (xs 0).castSucc.castSucc (Fin.last (m+1)) r.castSucc.castSucc)) in Δ : Ξ
+      via (eliminate_cons k w.castSucc (fun i => (xs i).castSucc) r.castSucc _ hr1)
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw N) R
     have hN : Derives Ξ N := .hyp (Or.inl rfl)
     have hN2 : Derives Δ ((Formula.mem (xs 0).castSucc.castSucc w.castSucc.castSucc).conj
@@ -82,11 +77,9 @@ theorem entry_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat)
   induction k generalizing m with
   | zero => exact Fin.elim0 i
   | succ k ih =>
-    let C := (Formula.mem (xs 0).castSucc w.castSucc).conj
-      ((forest k w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m)).conj (consCode w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc))
-    let Δ := Context.add C (Context.image Formula.raise Γ)
-    apply eliminate_cons k w xs n _ hn
-    have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ C
+    with_zf hZ as hZ1 : obtain_objects 1, C := (Formula.mem (xs 0).castSucc w.castSucc).conj
+      ((forest k w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m)).conj (consCode w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc)) in Δ : Γ
+      via (eliminate_cons k w xs n _ hn)
     have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw C
     have hC : Derives Δ C := .hyp (Or.inl rfl)
     have ht := range hZ1 _ _ _ _ hw1 (.conjL (.conjR hC))

@@ -45,31 +45,33 @@ theorem cohen_inverse {D I K B w C S X Y P W pi inv ac ai d e : M.Carrier .set}
   exact (hai e d).mpr ⟨he,hd,ForcingCohenOrderAction.reverse_image ht htiInv
     ((hp.2.2.1 d).mp hd).1 hImage⟩
 
+/-- Bring a stronger Cohen condition back along the chosen coordinate action.
+The returned edge belongs to the same inverse action as the starting edge. -/
+theorem pull_refinement {D I K B w C S X Y P W pi inv ac fc d oldD f : M.Carrier .set}
+    (hp : ForcingProductFamily.Presentation D I K B w C S X Y P W)
+    (inverse : ForcingConditionGraphs.InverseGraph pi inv)
+    (back : ForcingLocalTransport.CohenPart C S X inv ac) (forward : ForcingLocalTransport.CohenPart C S X pi fc)
+    (old : PureKuratowski.PairMember M d oldD ac) (hf : ForcingCohenConditions.Condition S w f)
+    (stronger : ForcingPowerName.Subset oldD f) :
+    ∃ e, ForcingCohenConditions.Condition S w e ∧ ForcingPowerName.Subset d e ∧ PureKuratowski.PairMember M e f ac := by
+  have perm := ForcingLocalTransport.part_permutation forward
+  obtain ⟨e,edge,_⟩ := perm.1.1.2 f ((hp.2.2.1 f).mpr hf)
+  have rev : ForcingConditionGraphs.InverseGraph inv pi := fun x y => (inverse y x).symm
+  have start := cohen_inverse hp rev back forward old
+  have order := ForcingLocalTransport.part_order hp.2.2.1 forward
+  exact ⟨e,(hp.2.2.1 e).mp (perm.1.2 f e edge),(order f oldD e d edge start).mpr stronger,
+    cohen_inverse hp inverse forward back edge⟩
+
 model_theorem preliminaryPoint_invariant ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order group r idx U ranks selection rankBound labelSet tab ac d movedD vertex movedVertex tau movedTau label diagrams objImage objects maps movedLabel : Fin k)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
+    ⟪ForcingWorksCovariance.covarianceSystem⟫
     ⟪omegaAndHartogsCardinal⟫
     ⟪smallDiagramAndOmega⟫
     ⟪mergersAndRows⟫
     ⟪boundedLabels⟫
     ⟪stabilizerSupport⟫
-    (hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
-    (hCarrier : ForcingTailCodes.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) (env codes))
-    (hGroup : ForcingTailGroup.TailGroup (env w) (env (rho 0)) (env G) (env chain) (env group))
-    (hpiGroup : (Project.FirstOrderSemantics.reduct M).mem (env pi) (env group))
-    (hc : ForcingLocalTransport.CohenPart (env (rho 1)) (env (rho 2)) (env (rho 3)) (env pi) (env ac))
-    (hdd : PureKuratowski.PairMember M (env d) (env movedD) (env ac))
-    (hRoot : ConstructionComponentCarrier.Code (env root) (env r) (env idx) (env U))
-    (hFamily : ForcingOrdinalFixed.FixedFamily (fun j => env (rho j)) (env G) (env F) (env group) (env codes) (env ranks))
-    (hType : ForcingOrdinalFixed.Fixed (fun j => env (rho j)) (env G) (env F) (env group) (env selection))
-    (hMove : ForcingComponentMove.Move (env (rho 0)) (env I) (env mul) (env q) (env pi) (env vertex) (env movedVertex))
-    (hTau : ForcingStabilizer.Action (env (rho 6)) (env act) (env tau) (env movedTau))
-    (hDiagrams : ForcingDiagramCarrier.Carrier (env (rho 0)) (env I) (env diagrams))
-    (hObj : MapsTo (env diagrams) (env objImage) (env objects))
-    (hObjects : ForcingLabelSystem.Objects (env (rho 0)) (env diagrams) (env objects))
-    (hCommon : ForcingConcreteLabels.CommonFibers (env (rho 0)) (env I) (env mul) (env objects) (env maps))
+    ⟪ForcingGermCovariance.germTransport⟫
+    ⟪ForcingAssignmentCovariance.diagramFibers⟫
     (hRootFiber : VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) (env root) (env labelSet))
     (hLabelMove : PureKuratowski.PairMember M (env label) (env movedLabel) (env pi))
     (hTauName : ForcingNames.IsName (env (rho 6)) (env tau)) :

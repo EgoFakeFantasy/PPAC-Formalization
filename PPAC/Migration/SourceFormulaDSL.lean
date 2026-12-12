@@ -6,7 +6,7 @@ import PPAC.Migration.SourceSyntax
 the source AST's final slot. Relation applications use only the naturality
 lemmas of the relations actually mentioned. -/
 namespace PPAC.Migration.SourceFormulaDSL
-open Lean Parser.Term
+open Lean Parser.Term PPAC.Migration.Renaming
 
 declare_syntax_cat sourceArg
 syntax ident : sourceArg
@@ -130,11 +130,11 @@ private partial def lower (ambientDim : Term) (slots : List Slot) (d : Nat)
 
 /-- The final two context parameters are the source arity and its renamed
 arity. Formula coordinates and coordinate families are read from the telescope. -/
-syntax (name := sourceRelation) "source_relation " ident " {" ident+ "} "
+syntax (name := sourceRelation) "source_relation " (sourceDeclVisibility)? ident " {" ident+ "} "
     bracketedBinder+ &"via" ident " := " "⟪" sourceRel "⟫" (&"using" "[" ident,* "]")? : command
 
 macro_rules
-  | `(source_relation $name:ident {$dims:ident*} $bs:bracketedBinder* via $r:ident := ⟪$body:sourceRel⟫ $[using [$ruleNames:ident,*]]?) => do
+  | `(source_relation $[$visibility:sourceDeclVisibility]? $name:ident {$dims:ident*} $bs:bracketedBinder* via $r:ident := ⟪$body:sourceRel⟫ $[using [$ruleNames:ident,*]]?) => do
     let some n := dims.back? | Macro.throwError "expected a target context"
     let sourceDims := dims.pop
     let some m := sourceDims.back? | Macro.throwError "expected a source context"
@@ -161,8 +161,27 @@ macro_rules
       ← `(term| Fin.lastCases_last), ← `(term| Fin.lastCases_castSucc)]
     let lemmas ← terms.mapM fun t => `(Parser.Tactic.simpLemma| $t:term)
     let proof := Lean.Elab.Tactic.setSimpParams (← `(tactic| simp only)) (lemmas.map (·.raw))
-    let declaration ← `(command| def $name:ident {$sourceDims:ident*} $bs:bracketedBinder* : Source.Formula $m := $value)
-    let naturality ← `(command| derive_rename $name {$dims:ident*} $bs:bracketedBinder* ($r : Fin $m → Fin $n) by $proof:tactic)
+    let declaration ← if visibility.isSome then
+      `(command| private def $name:ident {$sourceDims:ident*} $bs:bracketedBinder* : Source.Formula $m := $value)
+    else `(command| def $name:ident {$sourceDims:ident*} $bs:bracketedBinder* : Source.Formula $m := $value)
+    let naturality ← `(command| derive_rename $[$visibility:sourceDeclVisibility]? $name:ident {$dims:ident*} $bs:bracketedBinder* ($r : Fin $m → Fin $n) by $proof:tactic)
     return mkNullNode #[declaration.raw, naturality.raw]
+
+/-- State naturality next to a matrix whose existing named operators or
+coordinate lifts must stay visible to downstream simplification. -/
+syntax "source_relation " (sourceDeclVisibility)? ident " {" ident+ "} " bracketedBinder+ &"via" ident
+    " := " term " naturality_by " tacticSeq : command
+
+macro_rules
+  | `(source_relation $[$visibility:sourceDeclVisibility]? $f:ident {$dims:ident*} $bs:bracketedBinder* via $r:ident :=
+      $body:term naturality_by $proof:tacticSeq) => do
+    let source := dims.pop
+    let some n := dims.back? | Macro.throwError "expected target arity"
+    let some m := source.back? | Macro.throwError "expected source arity"
+    let matrix ← if visibility.isSome then
+      `(command| private def $f {$source:ident*} $bs* : Source.Formula $m := $body)
+    else `(command| def $f {$source:ident*} $bs* : Source.Formula $m := $body)
+    let law ← `(command| derive_rename $[$visibility:sourceDeclVisibility]? $f:ident {$dims:ident*} $bs* ($r : Fin $m → Fin $n) by $proof:tacticSeq)
+    return mkNullNode #[matrix.raw, law.raw]
 
 end PPAC.Migration.SourceFormulaDSL

@@ -10,19 +10,12 @@ theorem five_map {m k} (a b c d e : Fin m) (ρ : Fin m → Fin k) :
   funext i
   refine Fin.cases rfl (fun j => Fin.cases rfl (fun l => Fin.cases rfl (fun t => Fin.cases rfl (fun _ => rfl) t) l) j) i
 
-def root {m} (w d p x y r : Fin m) : Formula m := .ex
+source_relation root {m k} (w d p x y r : Fin m) via ρ := .ex
   ((SyntaxNumeralSyntax.numeral 0 (Fin.last m)).conj
     (SyntaxNodeSyntax.constructor 5 1 w.castSucc (HornRowFields.five (Fin.last m) d.castSucc p.castSucc x.castSucc y.castSucc) r.castSucc))
+  naturality_by simp only [root, Formula.rename, SyntaxNumeralSyntax.numeral_rename, SyntaxNodeSyntax.constructor_rename, five_map, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def existsRoot {m} (w d p x y : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (root w.castSucc d.castSucc p.castSucc x.castSucc y.castSucc (Fin.last m)))
-
-derive_rename root {m k} (w d p x y r) with ρ using
-  [Formula.rename, SyntaxNumeralSyntax.numeral_rename, SyntaxNodeSyntax.constructor_rename, five_map,
-   Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsRoot {m k} (w d p x y) with ρ using
-  [Formula.rename, root_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsRoot {m k} (w d p x y : Fin m) via ρ := ⟪∃ z, (z ∈ w ∧ root(w, d, p, x, y, z))⟫
 
 theorem intro_root {m} {Γ : Context m} (w d p x y r mode : Fin m)
     (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 mode))

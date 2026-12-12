@@ -18,6 +18,12 @@ model_theorem corrected_reindex (hM : FirstOrder.Theory.Models M nativeZF) ⟪as
   simp only [Corrected,ForcingGermCorrected.Shift,he,
     ForcingAssignmentInvariant.preliminary_reindex hM env other base he]
 
+model_hypotheses assignedEqualityTables :=
+  (hRanks : ForcingOrdinalRanks.Ranks (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation rho I G F mul q bound labels E root w chain codes order) id (rho 0) I (rho 2) w) env (env codes) (env order) (env (rho 6)) (env ranks))
+  (hTable : ForcingOrdinalTable.Table hM (env labelSet) (env rankBound) (env tab))
+  (hCode : ConstructionComponentCarrier.Code (env vertex) (env localRoot) (env index) (env U))
+  (hSigmaName : ForcingNames.IsName (env (rho 6)) (env sigma))
+
 model_theorem corrected_eq_iff ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab d vertex tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector localRoot index U otherLabel sigma : Fin k)
     ⟪diagramActionAndFilter⟫
     ⟪omegaAndHartogsCardinal⟫
@@ -25,10 +31,7 @@ model_theorem corrected_eq_iff ⟪modelWithDirectedChoice⟫ ⟪diagramAssignmen
     ⟪mergersAndRows⟫
     ⟪boundedLabels⟫
     ⟪supportedChainSelector⟫
-    (hRanks : ForcingOrdinalRanks.Ranks (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation rho I G F mul q bound labels E root w chain codes order) id (rho 0) I (rho 2) w) env (env codes) (env order) (env (rho 6)) (env ranks))
-    (hTable : ForcingOrdinalTable.Table hM (env labelSet) (env rankBound) (env tab))
-    (hCode : ConstructionComponentCarrier.Code (env vertex) (env localRoot) (env index) (env U))
-    (hSigmaName : ForcingNames.IsName (env (rho 6)) (env sigma))
+    ⟪assignedEqualityTables⟫
     (hA : Corrected hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder (env d) (env vertex) (env label) (env tau))
     (hB : Corrected hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder (env d) (env vertex) (env otherLabel) (env sigma)) :
     ForcingPrincipalFilter.EqF (ForcingProductSymmetry.orderFormula (rho 0) mul) env (env (rho 6)) (env d) (env localRoot) (env tau) (env sigma) ↔ env label = env otherLabel := by

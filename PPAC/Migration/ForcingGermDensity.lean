@@ -84,9 +84,7 @@ model_theorem total_at ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq zero root vertices chain names codes order ranks selection group r rootIndex rootU rootA rootH labelSet : Fin k)
     (rankBound tab vertex label d : M.Carrier .set)
     ⟪assignedDiagramAndLabels⟫
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
-    (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
-    (hChain : Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
+    ⟪linkedCodeChain⟫
     ⟪rankedRootCodes⟫
     (hRank : ForcingRawRank.Rank (env selection) rankBound)
     (hTable : ForcingOrdinalTable.Table hM (env labelSet) rankBound tab)

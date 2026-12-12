@@ -157,12 +157,15 @@ theorem conical_laws (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨ConstructionDirectedLimitCarrier.of_map hE hT hEq hik hxx hxa (hex.symm ▸ hUw),
     ConstructionDirectedLimitCarrier.of_map hE hT hEq hik hyy hyb (hey.symm ▸ hUw)⟩
 
-theorem stage_hom (hFam : Family J Domains Muls Units) (hGraph : Graph J Domains Muls projection G)
+model_hypotheses directedStageCarrier :=
+  (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
+  (hD : PureKuratowski.PairMember M i D Domains) (hm : PureKuratowski.PairMember M i mul Muls)
+  (he : PureKuratowski.PairMember M i e Units)
+
+model_theorem stage_hom (hFam : Family J Domains Muls Units) (hGraph : Graph J Domains Muls projection G)
     (hImage : UnitImage J Domains Units projection unit)
     {i D mul e f : M.Carrier .set}
-    (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hD : PureKuratowski.PairMember M i D Domains) (hm : PureKuratowski.PairMember M i mul Muls)
-    (he : PureKuratowski.PairMember M i e Units)
+    ⟪directedStageCarrier⟫
     (hf : ∀ x z, PureKuratowski.PairMember M x z f ↔
       (Project.FirstOrderSemantics.reduct M).mem x D ∧ Product projection i x z) :
     ConstructionProbeLiftHom.PreservesProducts mul G f ∧ PureKuratowski.PairMember M e unit f := by
@@ -177,11 +180,7 @@ theorem stage_hom (hFam : Family J Domains Muls Units) (hGraph : Graph J Domains
 /-- Execute the original direct-limit monoid construction from its actual
 stage tables. All old carrier objects are produced by the SAME accepted
 constructor. Conical/injective conclusions stay conditional exactly as source. -/
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
-    (J E Domains F Muls Units : M.Carrier .set)
-    (hne : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hFam : Family J Domains Muls Units) (hHom : HomLaws J E Domains F Muls Units) :
+model_theorem exists_system ⟪directedTransitionFamily⟫ (hHom : HomLaws J E Domains F Muls Units) :
     ∃ C L projection B G unit, Representatives J Domains C ∧ MapsTo C L projection ∧ Carrier J E Domains F C L ∧
       Projection J E Domains F C projection ∧ EqualityLaw J E Domains F projection ∧
       ConstructionProbeLetters.Representatives L L B ∧ MapsTo B L G ∧ Graph J Domains Muls projection G ∧

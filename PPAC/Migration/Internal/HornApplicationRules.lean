@@ -23,6 +23,23 @@ theorem eliminate_application {m} {Γ : Context m} (rule : Rule) (w row trace : 
     (hc : Derives (Context.add (body rule w row trace) (raisedContext rule.arity Γ)) (p.rename (old rule.arity))) :
     Derives Γ p := HornBinderRules.eliminate_many rule.arity (body rule w row trace) p he hc
 
+/-- Eliminate the original bounded witness block with its natural guards and rule matrix. -/
+theorem with_matrix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
+    (w row trace : Fin m) {p : Formula m} (hw : Derives Γ (omega w)) (ha : Derives Γ (application rule w row trace))
+    (step : (fun (Δ : Context (m+rule.arity)) =>
+      ZFContext.Evidence Δ → Derives Δ (omega (old rule.arity w)) →
+      (∀ {q : Formula m}, Derives Γ q → Derives Δ (q.rename (old rule.arity))) →
+      Derives Δ (environmentNat rule.arity (old rule.arity w) (slot rule.arity)) →
+      Derives Δ (matrix rule (old rule.arity w) (old rule.arity row) (old rule.arity trace) (slot rule.arity)) → Derives Δ (p.rename (old rule.arity))) (Context.add (body rule w row trace) (raisedContext rule.arity Γ))) :
+    Derives Γ p := by
+  let B := body rule w row trace
+  let Δ := Context.add B (raisedContext rule.arity Γ)
+  apply eliminate_application rule w row trace _ ha
+  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  exact step (HornBinderRules.zf_body rule.arity hZ B)
+    (of_eq (omega_rename w _) (HornBinderRules.under_body rule.arity hw B))
+    (fun {_} h => HornBinderRules.under_body rule.arity h B) (.conjL hB) (.conjR (.conjR hB))
+
 theorem lookup_head_intro {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w row trace : Fin m) (env : Fin 2 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 2 w env))
     (hm : Derives Γ (matrix YesMetaZFC.Automation.ObjectSyntaxTransform.lookupHead w row trace env)) :

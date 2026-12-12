@@ -4,6 +4,7 @@ multiplication graphs using the existing native constructors. Do not assume
 Choice or that an ordinary supremum is already a conservative subobject. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionIntermediate
+import PPAC.Migration.DefinableOperation
 
 namespace PPAC.Migration.ConstructionFutureFamily
 ppac_model M in_universe u
@@ -214,19 +215,9 @@ theorem exists_cuts (hM : FirstOrder.Theory.Models M nativeZF)
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {bound := Fin.cases retained (fun _ => S),free := fun _ => I}
   have he i x : schema.denote env i x ↔ CutAt retained S i x :=
     cutAt_semantics hM ((env.push i).push x) 2 3 1 0
-  have ht : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i I → ∃ x, schema.denote env i x := by
-    intro i hi
-    obtain ⟨x,hx⟩ := cut_exists hM hS hi
-    exact ⟨x,(he i x).mpr hx⟩
-  have hu : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i I → ∀ x y,
-      schema.denote env i x → schema.denote env i y → x = y :=
-    fun _ _ _ _ hx hy => cut_unique hM hS ((he _ _).mp hx) ((he _ _).mp hy)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨images,himages⟩ := ZF.exists_functionalImageOn hZF schema env I ht hu
-  obtain ⟨graph,hg,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (KuratowskiZF.interpretation hM)
-    schema env ht hu (fun i x hi hx => (himages x).mpr ⟨i,hi,hx⟩)
-  exact ⟨graph,((ForcingSupportSize.native_mapsTo hM I images graph).mpr hg).1,
-    fun i x => (hgraph i x).trans (and_congr_right fun _ => he i x)⟩
+  let op : DefinableOperation (M := M) I (CutAt retained S) :=
+    ⟨_,schema,env,he,fun _ hi => cut_exists hM hS hi,fun _ _ _ _ => cut_unique hM hS⟩
+  exact op.graph_on hM
 
 theorem exists_suprema (hM : FirstOrder.Theory.Models M nativeZF)
     {I V GV e A PA GA ia Cuts : M.Carrier .set}
@@ -236,19 +227,9 @@ theorem exists_suprema (hM : FirstOrder.Theory.Models M nativeZF)
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 5 := {bound := Fin.cases V (Fin.cases GV (Fin.cases e (Fin.cases A (fun _ => Cuts)))),free := fun _ => I}
   have he i x : schema.denote env i x ↔ SupAt V GV e A Cuts i x :=
     supAt_semantics hM ((env.push i).push x) 2 3 4 5 6 1 0
-  have ht : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i I → ∃ x, schema.denote env i x := by
-    intro i hi
-    obtain ⟨x,hx⟩ := supAt_exists hM hv hc hJ hA hCuts hStages hi
-    exact ⟨x,(he i x).mpr hx⟩
-  have hu : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i I → ∀ x y,
-      schema.denote env i x → schema.denote env i y → x = y :=
-    fun _ _ _ _ hx hy => supAt_unique hM hCuts ((he _ _).mp hx) ((he _ _).mp hy)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨images,himages⟩ := ZF.exists_functionalImageOn hZF schema env I ht hu
-  obtain ⟨graph,hg,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (KuratowskiZF.interpretation hM)
-    schema env ht hu (fun i x hi hx => (himages x).mpr ⟨i,hi,hx⟩)
-  exact ⟨graph,((ForcingSupportSize.native_mapsTo hM I images graph).mpr hg).1,
-    fun i x => (hgraph i x).trans (and_congr_right fun _ => he i x)⟩
+  let op : DefinableOperation (M := M) I (SupAt V GV e A Cuts) :=
+    ⟨_,schema,env,he,fun _ hi => supAt_exists hM hv hc hJ hA hCuts hStages hi,fun _ _ _ _ => supAt_unique hM hCuts⟩
+  exact op.graph_on hM
 
 theorem exists_products (hM : FirstOrder.Theory.Models M nativeZF)
     {I V GV e Domains : M.Carrier .set}
@@ -258,19 +239,9 @@ theorem exists_products (hM : FirstOrder.Theory.Models M nativeZF)
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {bound := Fin.cases GV (fun _ => Domains),free := fun _ => I}
   have he i x : schema.denote env i x ↔ MulAt GV Domains i x :=
     mulAt_semantics hM ((env.push i).push x) 2 3 1 0
-  have ht : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i I → ∃ x, schema.denote env i x := by
-    intro i hi
-    obtain ⟨x,hx⟩ := mulAt_exists hM hv hD hSub hi
-    exact ⟨x,(he i x).mpr hx⟩
-  have hu : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i I → ∀ x y,
-      schema.denote env i x → schema.denote env i y → x = y :=
-    fun _ _ _ _ hx hy => mulAt_unique hM hD ((he _ _).mp hx) ((he _ _).mp hy)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨images,himages⟩ := ZF.exists_functionalImageOn hZF schema env I ht hu
-  obtain ⟨graph,hg,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (KuratowskiZF.interpretation hM)
-    schema env ht hu (fun i x hi hx => (himages x).mpr ⟨i,hi,hx⟩)
-  exact ⟨graph,((ForcingSupportSize.native_mapsTo hM I images graph).mpr hg).1,
-    fun i x => (hgraph i x).trans (and_congr_right fun _ => he i x)⟩
+  let op : DefinableOperation (M := M) I (MulAt GV Domains) :=
+    ⟨_,schema,env,he,fun _ hi => mulAt_exists hM hv hD hSub hi,fun _ _ _ _ => mulAt_unique hM hD⟩
+  exact op.graph_on hM
 
 theorem cuts_stages {I V GV e S retained CutsGraph : M.Carrier .set}
     (hCuts : Cuts I retained S CutsGraph) (hS : Stages V GV e S) (hRet : Closure V GV e retained) :

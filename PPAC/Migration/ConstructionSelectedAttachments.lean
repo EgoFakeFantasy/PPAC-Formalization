@@ -90,21 +90,24 @@ def At (hM : FirstOrder.Theory.Models M nativeZF)
     ∧ PureKuratowski.PairMember M i leg Out ∧ PureKuratowski.PairMember M j nextLeg Out ∧ Range N leg A0 ∧ Range W nextLeg A1 ∧
     Attached hM w zero one request N mulN eN markN f W G unitW O roots V GV unitV leg nextLeg A0 A1
 
-theorem of_selected (hM : FirstOrder.Theory.Models M nativeZF)
+model_hypotheses ConstructionSelectedAttachments.selectedSuccessor :=
+  (hCtx : Context hM w Q R top D mul e mark H C zero one u J Schedule)
+  (hRec : Recursive hM w Q R top D mul e mark H C zero one J Schedule J history)
+  (hMatrix : ConstructionTowerTransitions.Matrix J history zero P F)
+  (hChart : Chart 0 J history Domains)
+  (hLast : (Project.FirstOrderSemantics.reduct M).SuccessorOf J last)
+  (hRowLast : Row history last T GT eT markT HT CT L baseT last)
+  (hV : ObjectFields hM w Q R top V GV unitV markV HV CV)
+  (hAfter : MapFields hM w Q T V GT GV eT unitV markT markV HT CT HV CV after)
+  (hBlock : ConstructionBlockStages.Result J E Domains F L after V Out Images)
+  (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
+  (hj : (Project.FirstOrderSemantics.reduct M).mem j J)
+  (hs : (Project.FirstOrderSemantics.reduct M).SuccessorOf j i)
+
+model_theorem of_selected (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one u J Schedule history P F E Domains
       last T GT eT markT HT CT L baseT V GV unitV markV HV CV after Out Images i j raw A0 A1 : M.Carrier .set}
-    (hCtx : Context hM w Q R top D mul e mark H C zero one u J Schedule)
-    (hRec : Recursive hM w Q R top D mul e mark H C zero one J Schedule J history)
-    (hMatrix : ConstructionTowerTransitions.Matrix J history zero P F)
-    (hChart : Chart 0 J history Domains)
-    (hLast : (Project.FirstOrderSemantics.reduct M).SuccessorOf J last)
-    (hRowLast : Row history last T GT eT markT HT CT L baseT last)
-    (hV : ObjectFields hM w Q R top V GV unitV markV HV CV)
-    (hAfter : MapFields hM w Q T V GT GV eT unitV markT markV HT CT HV CV after)
-    (hBlock : ConstructionBlockStages.Result J E Domains F L after V Out Images)
-    (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hj : (Project.FirstOrderSemantics.reduct M).mem j J)
-    (hs : (Project.FirstOrderSemantics.reduct M).SuccessorOf j i)
+    ⟪ConstructionSelectedAttachments.selectedSuccessor⟫
     (hSelected : SelectedAt hM w Q R top D mul e mark H C zero one Schedule history F i j raw)
     (hA0 : PureKuratowski.PairMember M i A0 Images) (hA1 : PureKuratowski.PairMember M j A1 Images) :
     At hM w Q R top D mul e mark H C zero one Schedule history F i j raw V GV unitV Out A0 A1 := by
@@ -150,21 +153,10 @@ theorem of_selected (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨request,N,mulN,eN,markN,HN,CN,K,f,W,G,unitW,markW,HL,LC,NewOut,base,O,roots,leg,nextLeg,
     hRequest,hRowI,hRowJ,hPicked,hRaw,hStep,hDone,hProd,hSource,hleg,hnextLeg,hR0,hR1,hAttached⟩
 
-theorem map_succ (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem map_succ (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one u J Schedule history P F E Domains
       last T GT eT markT HT CT L baseT V GV unitV markV HV CV after Out Images i j A0 A1 : M.Carrier .set}
-    (hCtx : Context hM w Q R top D mul e mark H C zero one u J Schedule)
-    (hRec : Recursive hM w Q R top D mul e mark H C zero one J Schedule J history)
-    (hMatrix : ConstructionTowerTransitions.Matrix J history zero P F)
-    (hChart : Chart 0 J history Domains)
-    (hLast : (Project.FirstOrderSemantics.reduct M).SuccessorOf J last)
-    (hRowLast : Row history last T GT eT markT HT CT L baseT last)
-    (hV : ObjectFields hM w Q R top V GV unitV markV HV CV)
-    (hAfter : MapFields hM w Q T V GT GV eT unitV markT markV HT CT HV CV after)
-    (hBlock : ConstructionBlockStages.Result J E Domains F L after V Out Images)
-    (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hj : (Project.FirstOrderSemantics.reduct M).mem j J)
-    (hs : (Project.FirstOrderSemantics.reduct M).SuccessorOf j i)
+    ⟪ConstructionSelectedAttachments.selectedSuccessor⟫
     (hA0 : PureKuratowski.PairMember M i A0 Images) (hA1 : PureKuratowski.PairMember M j A1 Images) :
     ∃ raw, SelectedAt hM w Q R top D mul e mark H C zero one Schedule history F i j raw ∧
       At hM w Q R top D mul e mark H C zero one Schedule history F i j raw V GV unitV Out A0 A1 := by

@@ -5,9 +5,8 @@ namespace PPAC.Migration.OrdinalLeastExistence
 open Source SourceAlgebra SourceLogic OrdinalLeastSyntax
 open ReplacementPredicates (paramsUp)
 
-theorem exists_least {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
+family_theorem exists_least {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m)
+    ⟪extensionalityAndFoundation [hfoundation => hf]⟫
     (hs : Derives Γ ((Source.SetLanguage.separation OrdinalDifference.outsideMatrix).rename Fin.elim0))
     (hmsep : Derives Γ ((Source.SetLanguage.separation (matrix p).neg.neg).rename Fin.elim0))
     (htc : Derives Γ (ObjectTransitiveCover.coverSentence.rename Fin.elim0))

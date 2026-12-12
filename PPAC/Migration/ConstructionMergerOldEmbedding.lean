@@ -4,9 +4,7 @@ Construct actual old graph on SAME Merger Word. Reuse existing Conservative,
 HasOldGates, product preservation and profile mapping, not Probe's special laws.
 Consumer: original MergerData.inclusion / no_new_old_divisors / preserves_profile. -/
 import PPAC.Migration.ConstructionMergerWordCones
-import PPAC.Migration.ConstructionProbeConservativeSyntax
 import PPAC.Migration.ConstructionPersistentProfiles
-import PPAC.Migration.ConstructionProbeLiftHomSyntax
 
 namespace PPAC.Migration.ConstructionMergerOldEmbedding
 ppac_model M in_universe u
@@ -28,25 +26,8 @@ theorem exists_old_graph (hM : FirstOrder.Theory.Models M nativeZF)
     (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
     (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
     (hW : Carrier w D L W) : ∃ O, Injection D W O ∧ OldGraph zero D O := by
-  let schema : Project.BinarySchema 2 := {
-    body := ConstructionProbeRaw.old 2 3 1 0,freeClosed := ConstructionProbeRaw.old_freeClosed _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {
-    bound := Fin.cases zero (fun _ => D),free := fun _ => zero }
-  have he (x q : M.Carrier .set) : schema.denote env x q ↔ Old zero D x q :=
-    ConstructionProbeRaw.old_semantics hM ((env.push x).push q) 2 3 1 0
-  obtain ⟨O,hO,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := D) (target := W) (by
-      intro x hx
-      obtain ⟨q,hq⟩ := ConstructionProbeRaw.exists_old hM hx (zero := zero)
-      exact ⟨q,(he x q).mpr hq⟩) (by
-      intro x _ q r hq hr
-      exact ConstructionProbeRaw.old_unique hM ((he x q).mp hq) ((he x r).mp hr)) (by
-      intro x q _ hq
-      exact (hW q).mpr (ConstructionProbeRaw.old_raw hM hz hzw ((he x q).mp hq)))
-  have hg : OldGraph zero D O := fun x q => (hgraph x q).trans
-    ⟨fun h => (he x q).mp h.2,fun h => ⟨h.1,(he x q).mpr h⟩⟩
-  exact ⟨O,⟨(ForcingSupportSize.native_mapsTo hM D W O).mpr hO,
-    fun x y q hx hy => ConstructionProbeRaw.old_injective ((hg x q).mp hx) ((hg y q).mp hy)⟩,hg⟩
+  exact ConstructionProbeOldEmbedding.old_graph_on hM
+    (fun _ q h => (hW q).mpr (ConstructionProbeRaw.old_raw hM hz hzw h))
 
 theorem preserves_products {w D L zero mul A T H O : M.Carrier .set}
     (hO : OldGraph zero D O) (hTable : ActionTable w D L zero mul A T)

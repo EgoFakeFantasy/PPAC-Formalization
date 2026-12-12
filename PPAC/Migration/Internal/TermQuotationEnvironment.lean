@@ -6,21 +6,18 @@ open Source SourceAlgebra SourceLogic OmegaSyntax TermQuotationEnvironmentSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem exists_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
-    (bs fs : List (PureSyntaxQuotation.Tm bound free)) (w a b c d : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bs.length a)) (hb : Derives Γ (SyntaxNumeralSyntax.numeral fs.length b))
+family_theorem exists_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+    (bs fs : List (PureSyntaxQuotation.Tm bound free)) (w a b c d : Fin m) ⟪omegaBoundQuotation [bound => bs]⟫ (hb : Derives Γ (SyntaxNumeralSyntax.numeral fs.length b))
     (hc : Derives Γ (SyntaxNumeralSyntax.numeral bound.length c)) (hd : Derives Γ (SyntaxNumeralSyntax.numeral free.length d)) :
     Derives Γ (existsEnvironment bs fs w a b c d) := by
   have he1 := TermImageQuotationFields.exists_images hZ bs w hw
-  obtain_object hP : P := (Formula.mem (Fin.last m) w.castSucc).conj (TermImageQuotationSyntax.images bs w.castSucc (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object hP : P := (Formula.mem (Fin.last m) w.castSucc).conj (TermImageQuotationSyntax.images bs w.castSucc (Fin.last m))
     from he1 in Δ : Γ
-  have hZ1 := ZFContext.under hZ P
   move_facts (under · P) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename,
     hb => hb1 : SyntaxNumeralSyntax.numeral_rename, hc => hc1 : SyntaxNumeralSyntax.numeral_rename,
     hd => hd1 : SyntaxNumeralSyntax.numeral_rename]
   have he2 := TermImageQuotationFields.exists_images hZ1 fs w.castSucc hw1
-  obtain_object hQ : Q from he2 in Ξ : Δ
-  have hZ2 := ZFContext.under hZ1 Q
+  with_zf hZ1 as hZ2 : obtain_object hQ : Q from he2 in Ξ : Δ
   move_facts (under · Q) with [hw1 => hw2, ha1 => ha2 : SyntaxNumeralSyntax.numeral_rename,
     hb1 => hb2 : SyntaxNumeralSyntax.numeral_rename, hc1 => hc2 : SyntaxNumeralSyntax.numeral_rename,
     hd1 => hd2 : SyntaxNumeralSyntax.numeral_rename]

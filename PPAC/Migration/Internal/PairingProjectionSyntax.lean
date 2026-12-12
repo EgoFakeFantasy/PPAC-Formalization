@@ -39,17 +39,14 @@ derive_rename hasStep {m k} (raw head : Bool) (w x : Fin m) (r : Fin m → Fin k
 
 theorem intro_selected {m} {Γ : Context m} (raw head : Bool) (w x y a : Fin m)
     (hb : Derives Γ (body raw head w x y a)) : Derives Γ (selected raw head w x y) := by
-  apply Derives.exI a
-  simpa only [Formula.instantiate, body_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hb
+  supply_objects [a] by_matrix [body_rename] using hb
 
 theorem intro_hasSelected {m} {Γ : Context m} (raw head : Bool) (w x y : Fin m)
     (hy : Derives Γ (selected raw head w x y)) : Derives Γ (hasSelected raw head w x) := by
-  apply Derives.exI y
-  simpa only [Formula.instantiate, selected_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
+  supply_objects [y] by_matrix [selected_rename] using hy
 
 theorem intro_value {m} {Γ : Context m} (raw head : Bool) (w x y : Fin m)
     (hy : Derives Γ (step raw head w x y)) : Derives Γ (hasStep raw head w x) := by
-  apply Derives.exI y
-  simpa only [Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
+  supply_objects [y] by_matrix [step_rename] using hy
 
 end PPAC.Migration.Internal.PairingProjectionSyntax

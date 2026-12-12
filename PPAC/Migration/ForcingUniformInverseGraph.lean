@@ -121,10 +121,8 @@ theorem relation_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin
       f.castSucc.castSucc.castSucc top.castSucc.castSucc.castSucc
       (Fin.last k).castSucc.castSucc (Fin.last (k+1)).castSucc (Fin.last (k+2))
 
-model_theorem relation_moves (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F H mul X f top : Fin k)
-    (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
+family_theorem relation_moves (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F H mul X f top : Fin k)
+    ⟪coveringPresentation [hPres => hp]⟫
     (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
     (hH : ForcingConjugationGraph.Subgroup (env I) (env G) (env H))
     (ht : ForcingWithTopCarrier.Empty (env top))
@@ -166,30 +164,31 @@ theorem regular {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin 
   intro p x y _ _ _ hd
   apply (relation_semantics env rho mul X f top p x y).mpr
   apply ForcingUniformInverse.relation_regular hpre
-  intro q hq hqp
-  obtain ⟨r,hr,hrq,hh⟩ := hd q hq hqp
-  exact ⟨r,hr,hrq,(relation_semantics env rho mul X f top r x y).mp hh⟩
+  exact ForcingAtomicBasic.DenseBelow.map hd (fun r hr hh => (relation_semantics env rho mul X f top r x y).mp hh)
+
+model_hypotheses uniformInverseEnvironment :=
+  (p : M.Carrier .set)
+  (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
+    (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+  (hG : ForcingLabelPermutations.Carrier (env I) (env G))
+  (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+  (hH : ForcingConjugationGraph.Subgroup (env I) (env G) (env H))
+  (hHF : (Project.FirstOrderSemantics.reduct M).mem (env H) (env F))
+  (ht : ForcingWithTopCarrier.Empty (env top))
+  (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
+  (hNames : ForcingLocalNames.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env H) (env names))
+  (hAlpha : ForcingRawRank.Ordinal (env alpha))
+  (hEnum : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo
+    (KuratowskiZF.interpretation hM) (env enum) (env alpha) (env names))
+  (hList : ForcingCollectedName.Collected ForcingPowerName.trueTest Fin.elim0 (env alpha) (env enum) (env (rho 6)) (env list))
+  (hChecked : ForcingCheckName.Checked (env top) (env alpha) (env nalpha))
+  (hY : ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
 
 /-- Pinned uniformSubsetInverse_injection. Construct the actual HS graph
 using its literal least-value relation; consume membership in the SAME list.
 For Y = list the subset premise is reflexive (uniformRangeInverse_injection). -/
 model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
-    (I K B w G F H mul top bound names alpha enum list nalpha Y : Fin k) (p : M.Carrier .set)
-    (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
-    (hH : ForcingConjugationGraph.Subgroup (env I) (env G) (env H))
-    (hHF : (Project.FirstOrderSemantics.reduct M).mem (env H) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hNames : ForcingLocalNames.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env H) (env names))
-    (hAlpha : ForcingRawRank.Ordinal (env alpha))
-    (hEnum : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo
-      (KuratowskiZF.interpretation hM) (env enum) (env alpha) (env names))
-    (hList : ForcingCollectedName.Collected ForcingPowerName.trueTest Fin.elim0 (env alpha) (env enum) (env (rho 6)) (env list))
-    (hChecked : ForcingCheckName.Checked (env top) (env alpha) (env nalpha))
-    (hY : ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
+    (I K B w G F H mul top bound names alpha enum list nalpha Y : Fin k) ⟪uniformInverseEnvironment⟫
     (hfixY : ForcingSupportedNames.Supported (fun j => env (rho j)) (env H) (env Y))
     (hpW : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
     (hsub : ∀ x, ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) x →
@@ -265,22 +264,7 @@ model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAss
 /-- Pinned outside_uniformRange:282-311, specialized to the actual local list.
 The constructed inverse graph discharges the no-injection contradiction. -/
 model_theorem outside_localList (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
-    (I K B w G F H mul top bound names alpha enum list nalpha Y : Fin k) (p : M.Carrier .set)
-    (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
-    (hH : ForcingConjugationGraph.Subgroup (env I) (env G) (env H))
-    (hHF : (Project.FirstOrderSemantics.reduct M).mem (env H) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hNames : ForcingLocalNames.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env H) (env names))
-    (hAlpha : ForcingRawRank.Ordinal (env alpha))
-    (hEnum : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo
-      (KuratowskiZF.interpretation hM) (env enum) (env alpha) (env names))
-    (hList : ForcingCollectedName.Collected ForcingPowerName.trueTest Fin.elim0 (env alpha) (env enum) (env (rho 6)) (env list))
-    (hChecked : ForcingCheckName.Checked (env top) (env alpha) (env nalpha))
-    (hY : ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
+    (I K B w G F H mul top bound names alpha enum list nalpha Y : Fin k) ⟪uniformInverseEnvironment⟫
     (hfixY : ForcingSupportedNames.Supported (fun j => env (rho j)) (env H) (env Y))
     (hpW : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
     (hnot : ForcingFormula.Force (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env

@@ -7,6 +7,7 @@ open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 attribute [local irreducible] AbstractOperationFrameSyntax.frame AbstractUniformInductionSyntax.allFramesIH
 
+formula_proofs AbstractBinderAdvance.modeProgram {
 source_theorem forward_at_bounds {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool)
     (w n mode depth P a b c e R S h x X D A C : Fin m)
     ⟪abstractQuantifierHistory⟫ (hd : Derives Γ (successor D depth))
@@ -14,9 +15,8 @@ source_theorem forward_at_bounds {m} {Γ : Context m} (hZ : ZFContext.Evidence �
     (hA : Derives Γ (successor A a)) (hC : Derives Γ (successor C c)) :
     Derives Γ (FormulaTransformHistorySyntax.advanced w h x R S a b c e X) := by
   have hLists := AbstractOperationFrameSyntax.term_lists w mode depth P a b c e R S hf
-  obtain_objects 2, B := raised_coords% SyntaxCodedMixedBinderSyntax.lifted 2 (w R S a b c e A C) (Fin.last m).castSucc (Fin.last (m+1))
+  with_zf hZ as hZ2 : obtain_objects 2, B := raised_coords% SyntaxCodedMixedBinderSyntax.lifted 2 (w R S a b c e A C) (Fin.last m).castSucc (Fin.last (m+1))
     from (SyntaxCodedMixedBinderExistence.exists_pair hZ w R S a b c e A C hw (.conjI hLists (.conjI hA hC))) in Δ : Γ
-  have hZ2 := HornBinderRules.zf_body 2 hZ B
   move_facts (OrderedPairElimination.under_two · B) with [hw => hw2,
     hi => hi2 : AbstractUniformInductionSyntax.allFramesIH_rename,
     hf => hf2 : AbstractOperationFrameSyntax.frame_rename, hn => hn2,
@@ -38,8 +38,7 @@ source_theorem forward_at_depth {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   obtain_object E from (OriginalBinderStepSyntax.successor_exists w a hw ha) in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw E)
   have hc1 : Derives Ξ (.mem c.castSucc w.castSucc) := under hcNat E
-  obtain_object hF : F from (OriginalBinderStepSyntax.successor_exists w.castSucc c.castSucc hw1 hc1) in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ E) F
+  with_zf (ZFContext.under hZ E) as hZ2 : obtain_object hF : F from (OriginalBinderStepSyntax.successor_exists w.castSucc c.castSucc hw1 hc1) in Δ : Ξ
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw E) F)
   have hi2 : Derives Δ (AbstractUniformInductionSyntax.allFramesIH w.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, AbstractUniformInductionSyntax.allFramesIH_rename]) (under (under hi E) F)
   have hf2 : Derives Δ (raised_coords% AbstractOperationFrameSyntax.frame 2 (w mode depth P a b c e R S)) := of_eq (by simp only [Formula.raise, AbstractOperationFrameSyntax.frame_rename]) (under (under hf E) F)
@@ -62,11 +61,10 @@ source_theorem to_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (univer
   have hw1 : Derives Ξ (omega (old 4 w)) := of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw C)
   have hf1 : Derives Ξ (mapped_coords% AbstractOperationFrameSyntax.frame [old 4] (w mode depth P a b c e R S)) := of_eq (AbstractOperationFrameSyntax.frame_rename w mode depth P a b c e R S (old 4)) (HornBinderRules.under_body 4 hf C)
   have hmeta := mapped_coords% AbstractOperationFrameSyntax.metadata [old 4] (w mode depth P a b c e R S) hf1
-  obtain_object hB : B from (OriginalBinderStepSyntax.successor_exists (old 4 w) (old 4 depth) hw1 (.conjL hmeta)) in Δ : Ξ
+  with_zf (HornBinderRules.zf_body 4 hZ C) as hZ2 : obtain_object hB : B from (OriginalBinderStepSyntax.successor_exists (old 4 w) (old 4 depth) hw1 (.conjL hmeta)) in Δ : Ξ
   let ρ : Fin m → Fin ((m+4)+1) := fun i => (old 4 i).castSucc
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ (p.rename ρ) :=
     of_eq (by simp only [Formula.raise, rename_comp]; rfl) (under (HornBinderRules.under_body 4 hp C) B)
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (HornBinderRules.zf_body 4 hZ C) B
   move_facts lift with [hw => hw2, hi => hi2 : AbstractUniformInductionSyntax.allFramesIH_rename,
     hf => hf2 : AbstractOperationFrameSyntax.frame_rename, hn => hn2,
     hc => hc2 : SyntaxLogicalSyntax.singleCode_rename, hg => hg2 : FormulaTransformRecursionSyntax.graph_rename]
@@ -79,5 +77,6 @@ source_theorem to_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (univer
   have hRun := Derives.impE (.conjR he) hRead
   have ho := OriginalBinderStepSyntax.intro_step (ρ w) (ρ mode) (ρ depth) (ρ P) (ρ x) (ρ X) (Fin.last (m+4)) (.conjR hB) hRun
   exact of_eq (by simp only [Formula.raise, OriginalBinderStepSyntax.step_rename]; rfl) ho
+}
 
 end PPAC.Migration.Internal.AbstractBinderAdvance

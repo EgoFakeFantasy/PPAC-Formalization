@@ -1,9 +1,11 @@
 /- Pinned ProbeMargins.OldMinimum/gateCap. Use the existing old-gate
 profile, native definable functions and exact actual old cost, never the
 cost of an arbitrary larger old multiple. All quantifiers are internal. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionPersistentProfiles
 import PPAC.Migration.ConstructionCutProduct
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeGateCap
 ppac_model M in_universe u
@@ -147,25 +149,11 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e) (hO : MapsTo D N O) (hC : MapsTo D R C)
     (hu : (Project.FirstOrderSemantics.reduct M).mem unit R) :
     ∃ Cap, MapsTo N R Cap ∧ Graph D N mul G O C unit Cap := by
-  let schema : Project.BinarySchema 7 := {
-    body := value 2 3 4 5 6 7 8 1 0
-    freeClosed := value_freeClosed _ _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 7 := {
-    bound := Fin.cases D (Fin.cases N (Fin.cases mul (Fin.cases G (Fin.cases O (Fin.cases C (fun _ => unit))))))
-    free := fun _ => D }
-  have he (q c : M.Carrier .set) : schema.denote env q c ↔ Value D N mul G O C unit q c :=
-    value_semantics hM ((env.push q).push c) 2 3 4 5 6 7 8 1 0
-  obtain ⟨Cap,hCap,hg⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := N) (target := R) (by
-      intro q _
-      obtain ⟨c,_,hv⟩ := value_total hC hu q
-      exact ⟨c,(he q c).mpr hv⟩) (by
-      intro q _ c d hc' hd
-      exact value_unique hm hc hO hC ((he q c).mp hc') ((he q d).mp hd)) (by
-      intro q c _ hv
-      exact value_range hC hu ((he q c).mp hv))
-  exact ⟨Cap,(ForcingSupportSize.native_mapsTo hM N R Cap).mpr hCap,
-    fun q c => (hg q c).trans (and_congr_right (fun _ => he q c))⟩
+  bind_model_schema schema env he := value [D, N, mul, G, O, C, unit]
+    free_at D in_model M using hM (q c) => Value D N mul G O C unit q c
+  exact ConstructionValueGraphs.of_typed (D := N) (B := R) hM schema env he
+    (fun q _ => value_total hC hu q)
+    (fun _ _ _ _ => value_unique hm hc hO hC)
 
 theorem graph_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {D N mul G O C unit R Cap K : M.Carrier .set}

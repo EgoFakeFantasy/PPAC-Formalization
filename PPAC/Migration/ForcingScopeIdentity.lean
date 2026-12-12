@@ -1,3 +1,5 @@
+import PPAC.Migration.Internal.BoundedInductionRules
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.ForcingBinderFormula
 import PPAC.Migration.Internal.SyntaxFreeShiftFiber
 
@@ -15,14 +17,6 @@ open FormulaCodeRecursiveSyntax SyntaxLogicalSyntax
 set_option maxRecDepth 32768
 set_option maxHeartbeats 2500000
 attribute [local irreducible] NaturalRecursionSyntax.matrix
-
-/-- Same actual diagonal graph, with independently typed source/target scopes.
-This does not require those scopes to be equal. -/
-def diagonalCode {m} (w a c R : Fin m) : Formula m := .ex
-  ((encoded w.castSucc (Fin.last m) a.castSucc c.castSucc R.castSucc).conj (diagonal (Fin.last m)))
-
-derive_rename diagonalCode {m l} (w a c R) with ρ using
-  [Formula.rename, encoded_rename, diagonal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem map_code {m} {Γ : Context m} (w a c R : Fin m) (hi : Derives Γ (diagonalCode w a c R)) :
     Derives Γ (mapCode w a c R) := by
@@ -54,21 +48,17 @@ private theorem lift_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a
       Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]; rfl) (.conjI (.conjR (.conjR hE)) hg)
   exact of_eq (by simp only [Formula.raise, diagonalCode_rename]; rfl) ho
 
-private def self {m} (w R S a b c d n : Fin m) : Formula m :=
+source_relation private self {m l} (w R S a b c d n : Fin m) via ρ :=
   SyntaxRenameJudgmentSyntax.renamed w R S a b c d n n
-
-private theorem self_rename {m l} (w R S a b c d n : Fin m) (ρ : Fin m → Fin l) :
-    (self w R S a b c d n).rename ρ = self (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) :=
-  SyntaxRenameJudgmentSyntax.renamed_rename w R S a b c d n n ρ
+  naturality_by exact SyntaxRenameJudgmentSyntax.renamed_rename w R S a b c d n n ρ
 
 namespace Atomic
 private theorem equality {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a b c d n : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (encoded w r a c R)) (hs : Derives Γ (encoded w s b d S))
     (dr : Derives Γ (diagonal r)) (ds : Derives Γ (diagonal s))
     (hc : Derives Γ (equality w a b n)) : Derives Γ (self w R S a b c d n) := by
-  let B := equalBody w a b n
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Γ)))
-  apply SyntaxAtomLogic.eliminate_equality w a b n _ hc
+  obtain_objects 2, B := equalBody w a b n in Δ : Γ
+    via (SyntaxAtomLogic.eliminate_equality w a b n _ hc)
   carry_facts Δ via (under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename] ,
     hr ⇒ hr2 normalize [Formula.raise, encoded_rename] , hs ⇒ hs2 normalize [Formula.raise, encoded_rename] ,
     dr ⇒ dr2 normalize [Formula.raise, diagonal_rename] , ds ⇒ ds2 normalize [Formula.raise, diagonal_rename]]
@@ -82,9 +72,8 @@ private theorem membership {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
     (hw : Derives Γ (omega w)) (hr : Derives Γ (encoded w r a c R)) (hs : Derives Γ (encoded w s b d S))
     (dr : Derives Γ (diagonal r)) (ds : Derives Γ (diagonal s))
     (hc : Derives Γ (membership w a b n)) : Derives Γ (self w R S a b c d n) := by
-  let B := memberBody w a b n
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Γ))))
-  apply SyntaxAtomLogic.eliminate_member w a b n _ hc
+  obtain_objects 3, B := memberBody w a b n in Δ : Γ
+    via (SyntaxAtomLogic.eliminate_member w a b n _ hc)
   have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxAtomLogic.under_three hw B)
   have hr3 : Derives Δ (raised_coords% encoded 3 (w r a c R)) := of_eq (by simp only [Formula.raise, encoded_rename]) (SyntaxAtomLogic.under_three hr B)
   have hs3 : Derives Δ (raised_coords% encoded 3 (w s b d S)) := of_eq (by simp only [Formula.raise, encoded_rename]) (SyntaxAtomLogic.under_three hs B)
@@ -129,26 +118,16 @@ private theorem at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R 
   exact of_eq (by simp only [Formula.raise, self_rename]) ho
 
 end Atomic
-private def input {m} (w R S a b c d n : Fin m) : Formula m :=
-  (formulaCode w n a b).conj ((diagonalCode w a c R).conj (diagonalCode w b d S))
-
-private theorem input_rename {m l} (w R S a b c d n : Fin m) (ρ : Fin m → Fin l) :
-    (input w R S a b c d n).rename ρ = input (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [input, Formula.rename, formulaCode_rename, diagonalCode_rename]
+source_relation private input {m l} (w R S a b c d n : Fin m) via ρ :=
+  ⟪formulaCode(w, n, a, b) ∧ (diagonalCode(w, a, c, R) ∧ diagonalCode(w, b, d, S))⟫
 
 private def propertyBody {m} (w n : Fin m) : Formula (m+6) :=
   (input (old 6 w) (slot 6 0) (slot 6 1) (slot 6 2) (slot 6 3) (slot 6 4) (slot 6 5) (old 6 n)).imp
     (self (old 6 w) (slot 6 0) (slot 6 1) (slot 6 2) (slot 6 3) (slot 6 4) (slot 6 5) (old 6 n))
-private def property {m} (w n : Fin m) : Formula m := OriginalUniversalBlock.allMany 6 (propertyBody w n)
-private theorem property_rename {m l} (w n : Fin m) (ρ : Fin m → Fin l) :
-    (property w n).rename ρ = property (ρ w) (ρ n) := by
-  simp only [property, OriginalUniversalBlock.allMany_rename, propertyBody, Formula.rename, input_rename, self_rename, lift_old, lift_slot]
+source_relation private property {m l} (w n : Fin m) via ρ := OriginalUniversalBlock.allMany 6 (propertyBody w n)
+  naturality_by simp only [property, OriginalUniversalBlock.allMany_rename, propertyBody, Formula.rename, input_rename, self_rename, lift_old, lift_slot]
 
-private def earlier {m} (w n : Fin m) : Formula m := .all
-  (((Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)).imp (property w.castSucc (Fin.last m)))
-private theorem earlier_rename {m l} (w n : Fin m) (ρ : Fin m → Fin l) :
-    (earlier w n).rename ρ = earlier (ρ w) (ρ n) := by
-  simp only [earlier, Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation private earlier {m l} (w n : Fin m) via ρ := ⟪∀ x, ((x ∈ w ∧ x ∈ n) → property(w, x))⟫
 
 private theorem property_at {m} {Γ : Context m} (w n R S a b c d : Fin m) (hp : Derives Γ (property w n)) :
     Derives Γ ((input w R S a b c d n).imp (self w R S a b c d n)) := by
@@ -170,49 +149,32 @@ private theorem child {m} {Γ : Context m} (w n x R S a b c d : Fin m) (he : Der
   .impE (property_at w x R S a b c d (earlier_at w n x he (.conjL (FormulaCodeProperties.guards w x a b hc)) hx))
     (.conjI hc (.conjI hr hs))
 
-private def qInput {m} (universal : Bool) (w R S a b c d n x : Fin m) : Formula m :=
+source_relation private qInput {m l} (universal : Bool) (w R S a b c d n x : Fin m) via ρ :=
   (omega w).conj ((earlier w n).conj ((diagonalCode w a c R).conj ((diagonalCode w b d S).conj
     ((singleCode (quantifierTag universal) w x n).conj ((Formula.mem x n).conj (advancedCode w x a b))))))
-
-private theorem qInput_rename {m l} (universal : Bool) (w R S a b c d n x : Fin m) (ρ : Fin m → Fin l) :
-    (qInput universal w R S a b c d n x).rename ρ =
-      qInput universal (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ x) := by
-  simp only [qInput, Formula.rename, omega_rename, earlier_rename, diagonalCode_rename, singleCode_rename, advancedCode_rename]
+  naturality_by simp only [qInput, Formula.rename, omega_rename, earlier_rename, diagonalCode_rename, singleCode_rename, advancedCode_rename]
 
 private theorem quantified {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool)
     (w R S a b c d n x : Fin m) (hi : Derives Γ (qInput universal w R S a b c d n x)) :
     Derives Γ (self w R S a b c d n) := by
-  obtain_object hU : U from (Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hi)))))) in Δ1 : Γ
+  with_zf hZ as hZ1 : obtain_object hU : U from (Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hi)))))) in Δ1 : Γ
   have h1 := of_eq (qInput_rename universal w R S a b c d n x Fin.castSucc) (under hi U)
-  have hZ1 := ZFContext.under hZ U
-  have hw1 := Derives.conjL h1
-  have hr1 := Derives.conjL (.conjR (.conjR h1))
+  read_conjunction h1 as ⟨hw1, _, hr1, _⟩
   have hc1 := Derives.conjR (SyntaxMapCodeDecode.contexts w.castSucc a.castSucc c.castSucc R.castSucc
     (map_code w.castSucc a.castSucc c.castSucc R.castSucc hr1))
   have hv := Derives.impE (step_at w.castSucc c.castSucc (.conjL hw1)) hc1
-  obtain_object hV : V from hv in Δ2 : Δ1
+  with_zf hZ1 as hZ2 : obtain_object hV : V from hv in Δ2 : Δ1
   have h2 := of_eq (raised_coords% (qInput_rename universal) 1 (w R S a b c d n x) Fin.castSucc) (under h1 V)
   have hU2 : Derives Δ2 ((successor (Fin.last m).castSucc (old 2 a)).conj
       (formulaCode (old 2 w) (old 2 x) (Fin.last m).castSucc (old 2 b))) :=
     of_eq (by simp only [U, Formula.raise, Formula.rename, successor_rename, formulaCode_rename]; rfl) (under hU V)
-  have hZ2 := ZFContext.under hZ1 V
-  have hw2 := Derives.conjL h2
-  have hr2 := Derives.conjL (.conjR (.conjR h2))
+  read_conjunction h2 as ⟨hw2, _, hr2, _⟩
   have hl := SyntaxMapLift.exists_code hZ2 (old 2 w) (old 2 a) (old 2 c) (old 2 R)
     (Fin.last m).castSucc (Fin.last (m+1)) hw2 (map_code _ _ _ _ hr2) (.conjL hU2) (.conjR hV)
-  let L := SyntaxMapLiftSyntax.codedLift (old 3 w) (old 3 a) (old 3 c) (old 3 R)
-    (old 2 (Fin.last m)) (Fin.last (m+1)).castSucc (Fin.last (m+2))
-  let Δ3 := Context.add L (Context.image Formula.raise Δ2)
-  apply Derives.exE (p := L) hl
-  have hL : Derives Δ3 L := .hyp (Or.inl rfl)
+  with_zf hZ2 as hZ3 : obtain_object hL : L := SyntaxMapLiftSyntax.codedLift (old 3 w) (old 3 a) (old 3 c) (old 3 R)
+    (old 2 (Fin.last m)) (Fin.last (m+1)).castSucc (Fin.last (m+2)) from hl in Δ3 : Δ2
   have h3 := of_eq (mapped_coords% (qInput_rename universal) [old 2] (w R S a b c d n x) Fin.castSucc) (under h2 L)
-  have hZ3 := ZFContext.under hZ2 L
-  have hw3 := Derives.conjL h3
-  have hr3 := Derives.conjL (.conjR (.conjR h3))
-  have hs3 := Derives.conjL (.conjR (.conjR (.conjR h3)))
-  have he3 := Derives.conjL (.conjR h3)
-  have hCtor := Derives.conjL (.conjR (.conjR (.conjR (.conjR h3))))
-  have hx3 := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR h3)))))
+  read_conjunction h3 as ⟨hw3, he3, hr3, hs3, hCtor, hx3, _⟩
   have ht3 : Derives Δ3 (formulaCode (old 3 w) (old 3 x) (old 2 (Fin.last m)) (old 3 b)) :=
     of_eq (by simp only [formulaCode_rename]; rfl) (under (.conjR hU2) L)
   have hd := lift_code hZ3 (old 3 w) (old 3 a) (old 3 c) (old 3 R)
@@ -250,9 +212,8 @@ private theorem single_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (t
     (w R S a b c d n : Fin m) (hw : Derives Γ (omega w)) (he : Derives Γ (earlier w n))
     (hr : Derives Γ (diagonalCode w a c R)) (hs : Derives Γ (diagonalCode w b d S))
     (hc : Derives Γ (singleCase tag advance w a b n)) : Derives Γ (self w R S a b c d n) := by
-  let B := singleCaseBody tag advance w a b n
-  let Δ := Context.add B (Context.image Formula.raise (Γ))
-  apply eliminate_single tag advance w a b n _ hc
+  obtain_objects 1, B := singleCaseBody tag advance w a b n in Δ : Γ
+    via (eliminate_single tag advance w a b n _ hc)
   move_facts (under · B) with [hw => hw1, he => he1 : earlier_rename, hr => hr1 : diagonalCode_rename,
     hs => hs1 : diagonalCode_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -263,9 +224,8 @@ private theorem binary_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k
     (w R S a b c d n : Fin m) (hw : Derives Γ (omega w)) (he : Derives Γ (earlier w n))
     (hr : Derives Γ (diagonalCode w a c R)) (hs : Derives Γ (diagonalCode w b d S))
     (hc : Derives Γ (binaryCase kind w a b n)) : Derives Γ (self w R S a b c d n) := by
-  let B := binaryCaseBody kind w a b n
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Γ)))
-  apply eliminate_binary kind w a b n _ hc
+  obtain_objects 2, B := binaryCaseBody kind w a b n in Δ : Γ
+    via (eliminate_binary kind w a b n _ hc)
   carry_facts Δ via (under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename] ,
     he ⇒ he2 normalize [Formula.raise, earlier_rename] , hr ⇒ hr2 normalize [Formula.raise, diagonalCode_rename] ,
     hs ⇒ hs2 normalize [Formula.raise, diagonalCode_rename]]
@@ -278,25 +238,12 @@ private theorem from_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R
     (hr : Derives Γ (diagonalCode w a c R)) (hs : Derives Γ (diagonalCode w b d S))
     (hc : Derives Γ (FormulaCodeSyntax.formulaCode w n a b)) : Derives Γ (self w R S a b c d n) := by
   have hrule := FormulaCodeRecursive.recursive_iff hZ w n a b hw
-  have hcases : Derives Γ ((allCases w n a b).imp (self w R S a b c d n)) := by
-    apply FormulaCodeCaseLogic.all_imp w n a b (self w R S a b c d n)
-    · apply Derives.impI
-      exact Atomic.at_codes (ZFContext.add hZ _) w R S a b c d n (add hw _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact single_case (ZFContext.add hZ _) 4 false (Or.inl ⟨rfl,rfl⟩) w R S a b c d n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case (ZFContext.add hZ _) 0 w R S a b c d n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case (ZFContext.add hZ _) 1 w R S a b c d n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case (ZFContext.add hZ _) 2 w R S a b c d n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case (ZFContext.add hZ _) 3 w R S a b c d n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact single_case (ZFContext.add hZ _) 9 true (Or.inr (Or.inl ⟨rfl,rfl⟩)) w R S a b c d n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact single_case (ZFContext.add hZ _) 10 true (Or.inr (Or.inr ⟨rfl,rfl⟩)) w R S a b c d n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-  exact .impE hcases (.conjR (.impE (.conjL hrule) hc))
+  apply FormulaCodeCaseLogic.eliminate w n a b (self w R S a b c d n) (.conjR (.impE (.conjL hrule) hc))
+  · exact Atomic.at_codes (ZFContext.add hZ _) w R S a b c d n (add hw _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
+  · intro tag advance valid
+    exact single_case (ZFContext.add hZ _) tag advance valid w R S a b c d n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
+  · intro kind
+    exact binary_case (ZFContext.add hZ _) kind w R S a b c d n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
 
 /-- Six metadata coordinates are bound in the OBJECT formula. This reuses
 the original finite binder block, Foundation/Separation and case proofs. -/
@@ -311,45 +258,20 @@ private theorem property_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evide
 open ReplacementPredicates (paramsUp)
 private def matrix : Formula 2 := property (0 : Fin 1).castSucc (Fin.last 1)
 
-private def curried {m} (w n : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp (property w.castSucc (Fin.last m))))
-
 private theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) x := by
   simp only [matrix, MinimalPredicates.pred, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-private theorem curried_rename {m k} (w n : Fin m) (ρ : Fin m → Fin k) :
-    (curried w n).rename ρ = curried (ρ w) (ρ n) := by
-  simp only [curried, Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-private theorem earlier_of_curried {m} {Γ : Context m} (w n : Fin m) (hc : Derives Γ (curried w n)) : Derives Γ (earlier w n) := by
-  assume_object [1] C in_context Δ with_fact hC
-  have hc1 : Derives Δ (curried w.castSucc n.castSucc) := of_eq (curried_rename w n Fin.castSucc) (under hc C)
-  have hh : Derives Δ ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp (property w.castSucc (Fin.last m)))) :=
-    of_eq (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.allE (Fin.last m) hc1)
-  exact .impE (.impE hh (.conjL hC)) (.conjR hC)
 
 private theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (BoundedInduction.progressive matrix (fun _ : Fin 1 => w) w) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, matrix_pred, paramsUp]
-  assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
-  assume_object I in_context Δ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (add (add (Derives.rename Fin.castSucc hw) M) I)
-  have he := earlier_of_curried w.castSucc (Fin.last m) (Derives.hyp (Or.inl rfl) : Derives Δ I)
-  exact property_from_earlier hZ1 w.castSucc (Fin.last m) hw1 he
-
-private theorem all_properties {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
-    Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (property w.castSucc (Fin.last m)))) := by
-  have hh := BoundedInduction.induction_on_set matrix (fun _ : Fin 1 => w) w
-    (ZFContext.separation hZ matrix.neg) (ZFContext.arithmetic hZ).base.foundation (progressive hZ w hw)
-  exact of_eq (by simp only [BoundedInduction.holds, matrix_pred, paramsUp]) hh
+  apply BoundedInductionRules.step hZ
+  intro Δ hZ1 carry member prior
+  move_facts carry with [hw => hw1 : omega_rename]
+  exact property_from_earlier hZ1 w.castSucc (Fin.last m) hw1 (BoundedInductionRules.join_guards prior)
 
 private theorem at_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) : Derives Γ (property w n) := by
-  have hp : Derives Γ ((Formula.mem n w).imp (property w n)) := of_eq
-    (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (Derives.allE n (all_properties hZ w hw))
-  exact .impE hp hn
+  simpa only [matrix_pred] using BoundedInductionRules.member hZ (progressive hZ w hw) hn
 
 
 /-- Scope-polymorphic specialization of the existing diagonal identity
@@ -380,20 +302,15 @@ theorem empty_diagonal_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
   apply Derives.exI (Fin.last m)
   have hd1 := of_eq (diagonal_rename z Fin.castSucc) (under hd B)
   have h : Derives Δ (diagonalCode w.castSucc z.castSucc a.castSucc (Fin.last m)) := by
-    apply Derives.exI z.castSucc
-    simpa only [Formula.instantiate, Formula.rename, encoded_rename, diagonal_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hB hd1
+    supply_objects [z.castSucc] by_matrix [Formula.rename, encoded_rename, diagonal_rename] using Derives.conjI hB hd1
   simpa only [Formula.raise, Formula.instantiate, Formula.rename, diagonalCode_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
 
 private theorem empty_shift {m} {Γ : Context m} (w z A I : Fin m)
     (hz : Derives Γ (empty z)) (hI : Derives Γ (SyntaxFreeShiftSyntax.shiftCode w z A I)) :
     Derives Γ (diagonalCode w z A I) := by
-  let E := (encoded w.castSucc (Fin.last m) z.castSucc A.castSucc I.castSucc).conj
-    (SyntaxFreeShiftSyntax.shiftMap w.castSucc z.castSucc A.castSucc (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) hI
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := (encoded w.castSucc (Fin.last m) z.castSucc A.castSucc I.castSucc).conj
+    (SyntaxFreeShiftSyntax.shiftMap w.castSucc z.castSucc A.castSucc (Fin.last m)) from hI in Δ : Γ
   have hd : Derives Δ (diagonal (Fin.last m)) := by
     assume_object [2] K in_context Ξ with_fact hK
     have hm := of_eq (SyntaxFreeShiftSyntax.shiftMap_rename w.castSucc z.castSucc A.castSucc (Fin.last m) (old 2))
@@ -436,12 +353,10 @@ theorem promote {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z b A G : F
     (hA : Derives Γ (successor A z)) (hG : Derives Γ (formulaCode w G z b)) :
     Derives Γ (promoted w z b A G) := by
   have hctx := Derives.conjR (FormulaCodeProperties.guards w G z b hG)
-  obtain_object hE0 : E0 from (SyntaxFreeShiftCode.exists_code hZ w z A hw (.conjL hctx) hA) in Δ1 : Γ
-  have hZ1 := ZFContext.under hZ E0
+  with_zf hZ as hZ1 : obtain_object hE0 : E0 from (SyntaxFreeShiftCode.exists_code hZ w z A hw (.conjL hctx) hA) in Δ1 : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw E0)
   have hb1 : Derives Δ1 (.mem b.castSucc w.castSucc) := under (.conjR hctx) E0
-  obtain_object hE1 : E1 from (SyntaxIdentityCode.exists_code hZ1 w.castSucc b.castSucc hw1 hb1) in Δ2 : Δ1
-  have hZ2 := ZFContext.under hZ1 E1
+  with_zf hZ1 as hZ2 : obtain_object hE1 : E1 from (SyntaxIdentityCode.exists_code hZ1 w.castSucc b.castSucc hw1 hb1) in Δ2 : Δ1
   have hw2 := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 E1)
   have hz2 : Derives Δ2 (empty (old 2 z)) := of_eq
     (by simp only [Formula.raise, empty_rename]; rfl) (under (under hz E0) E1)
@@ -454,11 +369,8 @@ theorem promote {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z b A G : F
   have hi := reflexive hZ2 (old 2 w) (Fin.last m).castSucc (Fin.last (m+1)) (old 2 z) (old 2 b) (old 2 A) (old 2 b) (old 2 G) hw2 hr hs hG2
   have he := IndexTermImageEnvironment.exists_environment hZ2 (old 2 w) (Fin.last m).castSucc (Fin.last (m+1))
     (old 2 z) (old 2 b) (old 2 A) (old 2 b) hw2 (map_code _ _ _ _ hr) (map_code _ _ _ _ hs)
-  let E2 := IndexTermImageCodeSyntax.environment (old 4 w) (old 3 (Fin.last m)) (old 2 (Fin.last (m+1)))
-    (slot 2 0) (slot 2 1) (old 4 z) (old 4 b) (old 4 A) (old 4 b)
-  let Δ4 := Context.add E2 (raisedContext 2 Δ2)
-  apply HornBinderRules.eliminate_many 2 E2 _ he
-  have hE2 : Derives Δ4 E2 := .hyp (Or.inl rfl)
+  obtain_objects 2, hE2 : E2 := IndexTermImageCodeSyntax.environment (old 4 w) (old 3 (Fin.last m)) (old 2 (Fin.last (m+1)))
+    (slot 2 0) (slot 2 1) (old 4 z) (old 4 b) (old 4 A) (old 4 b) from he in Δ4 : Δ2
   have hw4 := of_eq (omega_rename (old 2 w) (old 2)) (HornBinderRules.under_body 2 hw2 E2)
   have hi4 : Derives Δ4 (SyntaxRenameJudgmentSyntax.renamed (old 4 w) (old 3 (Fin.last m)) (old 2 (Fin.last (m+1)))
       (old 4 z) (old 4 b) (old 4 A) (old 4 b) (old 4 G) (old 4 G)) :=
@@ -480,38 +392,6 @@ theorem promote {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z b A G : F
       (.conjI hI4 (.conjI hJ4 (.conjI hE2 (.conjI hm ht))))
   exact of_eq (by simp only [Formula.raise, promoted_rename]; rfl) ho
 
-private theorem identity_term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w a b c d I J R S x u : Fin m) (hw : Derives Γ (omega w))
-    (hI : Derives Γ (diagonalCode w a c I))
-    (hJ : Derives Γ (diagonalCode w b d J))
-    (he : Derives Γ (IndexTermImageCodeSyntax.environment w I J R S a b c d))
-    (hq : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w R S a b c d x u)) :
-    Derives Γ (.equal x u) := by
-  let B := (SyntaxMapCodeSyntax.encoded w.castSucc (Fin.last m) a.castSucc c.castSucc I.castSucc).conj
-    (SyntaxRenameTermIdentity.diagonal (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hI
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hJ1 := of_eq (diagonalCode_rename w b d J Fin.castSucc) (under hJ B)
-  let E := (SyntaxMapCodeSyntax.encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc d.castSucc.castSucc J.castSucc.castSucc).conj
-    (SyntaxRenameTermIdentity.diagonal (Fin.last (m+1)))
-  let Ξ := Context.add E (Context.image Formula.raise Δ)
-  apply Derives.exE (p := E) hJ1
-  have hE : Derives Ξ E := .hyp (Or.inl rfl)
-  have hB2 : Derives Ξ ((SyntaxMapCodeSyntax.encoded w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc I.castSucc.castSucc).conj
-    (SyntaxRenameTermIdentity.diagonal (Fin.last m).castSucc)) := of_eq
-    (by simp only [B, Formula.raise, Formula.rename, SyntaxMapCodeSyntax.encoded_rename, SyntaxRenameTermIdentity.diagonal_rename]) (under hB E)
-  have hZ2 := ZFContext.under (ZFContext.under hZ B) E
-  have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw B) E)
-  have he2 : Derives Ξ (raised_coords% IndexTermImageCodeSyntax.environment 2 (w I J R S a b c d)) := of_eq (by simp only [Formula.raise, IndexTermImageCodeSyntax.environment_rename]) (under (under he B) E)
-  have hq2 : Derives Ξ (raised_coords% SyntaxCodedMixedTermSyntax.substituted 2 (w R S a b c d x u)) := of_eq (by simp only [Formula.raise, SyntaxCodedMixedTermSyntax.substituted_rename]) (under (under hq B) E)
-  have hp := Derives.impE (Derives.conjR (raised_coords% (TermTransformProgramCorrectness.checked_iff hZ2) 2 (w R S a b c d x u) hw2)) hq2
-  have hr := Derives.impE (Derives.conjL (raised_coords% (IndexTermImageEnvironment.term_program_iff hZ2) 2 (w I J R S a b c d)
-    (Fin.last m).castSucc (Fin.last (m+1)) x.castSucc.castSucc u.castSucc.castSucc hw2 he2 (Derives.conjL hB2) (Derives.conjL hE))) hp
-  exact SyntaxRenameTermIdentity.identity hZ2 w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc x.castSucc.castSucc u.castSucc.castSucc
-    hw2 (Derives.conjR hB2) (Derives.conjR hE) hr
-
 
 /-- The DIRECT promoted leg on arbitrary actual term candidates. Reuse the
 existing raw term identity and actual index/mixed environment, not a second
@@ -522,7 +402,7 @@ theorem promoted_term_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hv : Derives Γ (promotedData w z b A G v))
     (hq : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w (v 2) (v 3) z b A b x q)) :
     Derives Γ (.equal x q) :=
-  identity_term hZ w z b A b (v 0) (v 1) (v 2) (v 3) x q hw
+  diagonal_substitution hZ w z b A b (v 0) (v 1) (v 2) (v 3) x q hw
     (empty_shift w z A (v 0) hz (.conjL hv)) (.conjL (.conjR hv))
     (.conjL (.conjR (.conjR hv))) hq
 

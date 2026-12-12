@@ -15,9 +15,8 @@ theorem head_term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w k a b h t
     (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
     (hc : Derives Γ (StructuralListSyntax.consCode w h t n))
     (hell : Derives Γ (.mem ell w)) (hs : Derives Γ (successor k ell)) : Derives Γ (SyntaxTermSyntax.term w a b h) := by
-  obtain_object Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
     from (.conjL (.conjL hw)) in Δ : Γ
-  have hZ1 := ZFContext.under hZ Z
   move_facts (under · Z) with [hw => hw1, hL => hL1 : SyntaxMixedImageCodeSyntax.termList_rename, hc => hc1,
     hs => hs1 : successor_rename]
   have hZ : Derives Δ Z := .hyp (Or.inl rfl)
@@ -38,8 +37,7 @@ theorem tail_typed_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w k
     hs => hs2 : successor_rename]
   have hi := StructuralListTraceOrder.member_member hZ2 w.castSucc.castSucc (Fin.last m).castSucc ell.castSucc.castSucc hw2 (lift hell) (.conjL hA)
   have he := InsertExistence.exists_insert (Fin.last m).castSucc (Fin.last m).castSucc (ZFContext.arithmetic hZ2).base.pairing (ZFContext.arithmetic hZ2).base.union
-  obtain_object hS : S from he in Ξ : Δ
-  have hZ3 := ZFContext.under hZ2 S
+  with_zf hZ2 as hZ3 : obtain_object hS : S from he in Ξ : Δ
   move_facts (under · S) with [hw2 => hw3, hL2 => hL3 : SyntaxMixedImageCodeSyntax.termList_rename, hc2 => hc3,
     hs2 => hs3 : successor_rename]
   have hf3 : Derives Ξ (StructuralListFieldSyntax.field w.castSucc.castSucc.castSucc t.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc) := of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ Fin.castSucc) (under (.conjR hA) S)
@@ -62,8 +60,7 @@ theorem cons_parts {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w k a b h 
     (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
     (hc : Derives Γ (StructuralListSyntax.consCode w h t n)) : Derives Γ (consParts w k a b h t) := by
   have hex := StructuralListLengthRules.cons_predecessor hZ w h t n k hw hh ht hc (.conjR (.conjL (.conjR (.conjR hL))))
-  obtain_object hB : B from hex in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from hex in Δ : Γ
   move_facts (under · B) with [hw => hw1, hL => hL1 : SyntaxMixedImageCodeSyntax.termList_rename, hc => hc1]
   have hp := raised_coords% (head_term hZ1) 1 (w k a b h t n) (Fin.last m) hw1 hL1 (under hh B) (under ht B) hc1 (.conjL (.conjL hB)) (.conjR (.conjL hB))
   have htail := raised_coords% (tail_list hZ1) 1 (w k a b h t n) (Fin.last m) hw1 hL1 (under hh B) (under ht B) hc1 (.conjL (.conjL hB)) (.conjR (.conjL hB)) (.conjR hB)

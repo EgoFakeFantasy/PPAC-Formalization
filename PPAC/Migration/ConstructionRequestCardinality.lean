@@ -74,13 +74,12 @@ theorem encoding_unique (hM : FirstOrder.Theory.Models M nativeZF)
     subst g
     exact ConstructionRequestSchedule.merger_code_unique hM hx hy
 
-theorem encoding_injective (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem encoding_injective (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e WW Options zero one Requests x y code : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hne : zero ≠ one) (hR : Carrier w D mul e zero one Requests)
     (hWW : (Project.FirstOrderSemantics.reduct M).IsCartesianProduct (KuratowskiZF.interpretation hM) WW w w)
-    (hxR : (Project.FirstOrderSemantics.reduct M).mem x Requests)
-    (hyR : (Project.FirstOrderSemantics.reduct M).mem y Requests)
+    ⟪twoOmegaMembers [hx => hxR, w => Requests, hy => hyR]⟫
     (hx : Encoding WW Options zero one x code) (hy : Encoding WW Options zero one y code) : x = y := by
   rcases hx with ⟨a,b,node,hp,hx⟩ | ⟨n,P,f,hp,hf,hPad,hx⟩ <;>
     rcases hy with ⟨a',b',node',hp',hy⟩ | ⟨n',Q,g,hp',hg,hPad',hy⟩
@@ -97,23 +96,19 @@ theorem encoding_injective (hM : FirstOrder.Theory.Models M nativeZF)
     subst Q
     exact ConstructionRequestSchedule.merger_code_unique hM hp hp'
 
-theorem data_cardinal_le (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem data_cardinal_le (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e zero one Requests mu : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
     (hpow : (Project.FirstOrderSemantics.reduct M).IsCardinalExponentiation (KuratowskiZF.interpretation hM) mu mu w)
     (hD : Small D mu)
-    (hz : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
+    ⟪twoOmegaMembers [hx => hz, x => zero, hy => ho, y => one]⟫
     (hne : zero ≠ one) (hR : Carrier w D mul e zero one Requests) : Small Requests mu := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let I := KuratowskiZF.interpretation hM
   have hDsmall := (ForcingSupportSize.native_small hM D mu).mp hD
-  have hSelf := (Structure.Equinumerous.refl hZF I w)
-  obtain ⟨wId,hWId⟩ := hSelf
-  have hWsmall : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual I w w := ⟨wId,hWId.1⟩
-  have hWInfinite : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal I w w :=
-    ⟨ExistingCardinalBounds.omega_cardinal_l I hZF hw,hWsmall⟩
+  have hWInfinite := ExistingCardinalBounds.omega_infinite_l I hZF hw
+  have hWsmall := hWInfinite.2
   obtain ⟨WW,hWW⟩ := ZF.exists_cartesianProduct hZF I w w
   have hWWsmall := ExistingCardinalBounds.infinite_product_l I hZF hw hWInfinite hWsmall hWsmall hWW
   obtain ⟨DD,hDD⟩ := ZF.exists_cartesianProduct hZF I D D

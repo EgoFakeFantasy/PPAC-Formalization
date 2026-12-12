@@ -5,9 +5,8 @@ namespace PPAC.Migration.IterationInduction
 open Source SourceAlgebra SourceLogic OmegaSyntax OmegaStructureSyntax IterationSyntax OmegaInductionSyntax
 open ReplacementPredicates (paramsUp)
 
-theorem agreement_base {m} {Γ : Context m} (f g d e z a : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hz : Derives Γ (empty z)) (hf : Derives Γ (track f d z a)) (hg : Derives Γ (track g e z a)) :
+model_theorem agreement_base {m} {Γ : Context m} (f g d e z a : Fin m)
+    ⟪extensionalityAndEmptySet⟫ (hf : Derives Γ (track f d z a)) (hg : Derives Γ (track g e z a)) :
     Derives Γ (base agreementMatrix (args4 f g d e)) := by
   simp only [base, agreement_pred, paramsUp]
   change Derives Γ (.all ((empty (Fin.last m)).imp
@@ -38,19 +37,9 @@ theorem agreement_step {m} {Γ : Context m} (f g d e z a w : Fin m)
     ((raised_coords% commonAt 2 (f g d e) (Fin.last m).castSucc).imp
       ((successor (Fin.last (m+1)) (Fin.last m).castSucc).imp
         (raised_coords% commonAt 2 (f g d e) (Fin.last (m+1))))))))
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc he)
-  have hf' : Derives Δ (raised_coords% track 2 (f d z a)) := by
-    simpa only [Formula.raise, track_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hf)
-  have hg' : Derives Δ (raised_coords% track 2 (g e z a)) := by
-    simpa only [Formula.raise, track_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hg)
-  have hd' : Derives Δ (transitive d.castSucc.castSucc) := by
-    simpa only [Formula.raise, transitive_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hd)
-  have hc' : Derives Δ (transitive e.castSucc.castSucc) := by
-    simpa only [Formula.raise, transitive_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hc)
+  open_universals 2 in Δ : Γ
+  raise_facts 2 with [he => he' : closed_rename, hf => hf' : track_rename, hg => hg' : track_rename,
+    hd => hd' : transitive_rename, hc => hc' : transitive_rename]
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI
@@ -73,8 +62,5 @@ theorem common_at {m} {Γ : Context m} (f g d e w x : Fin m)
     (hh : Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp
       (commonAt f.castSucc g.castSucc d.castSucc e.castSucc (Fin.last m)))))
     (hx : Derives Γ (.mem x w)) : Derives Γ (commonAt f g d e x) := by
-  have hi := Derives.allE x hh
-  have hr : Derives Γ ((Formula.mem x w).imp (commonAt f g d e x)) := by
-    simpa only [Formula.instantiate, Formula.rename, commonAt_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
-  exact .impE hr hx
+  exact omega_instance% hx from hh with [commonAt_rename]
 end PPAC.Migration.IterationInduction

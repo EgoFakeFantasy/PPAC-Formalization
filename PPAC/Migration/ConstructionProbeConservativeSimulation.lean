@@ -25,8 +25,7 @@ model_theorem transport_conservative (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
     ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : Injection W WN H) (hGraph : WordGraph w D S SN f g W H) (hMul : PreservesProducts G GN H)
-    (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
-    (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
+    ⟪conservativeComparison⟫ :
     Conservative W WN G GN H := by
   have hFactors := ConstructionProbeTransportFactors.factor_conservation hM hw hz hzw hm hmN hAlpha hAlphaN
     hf hPres hAlphabet hb hW hWN hG hGN hUnit hUnitN hH hGraph hMul hO hON hJ hA hC
@@ -62,8 +61,7 @@ model_theorem exists_transport_conservative (hM : FirstOrder.Theory.Models M nat
     (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hGN : MultiplicationGraph hM w N SN zero mulN AN fb WN EN GN)
     (hUnit : Old zero D e unit) (hUnitN : Old zero N eN unitN)
-    (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
-    (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
+    ⟪conservativeComparison⟫ :
     ∃ H, WordGraph w D S SN f g W H ∧ PreservesProducts G GN H ∧
       PureKuratowski.PairMember M unit unitN H ∧ Conservative W WN G GN H := by
   obtain ⟨H,hH,hGraph,hMul,hOneH,_⟩ := ConstructionProbeTransportHom.exists_transport_hom hM hw hz hzw hm hmN hAlpha hAlphaN

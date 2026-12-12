@@ -5,16 +5,10 @@ exactly these preimages. No action law or union law is assumed as a field. -/
 import PPAC.Migration.ForcingUnionName
 
 namespace PPAC.Migration.ForcingUnionAction
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel IsFunction Mapped mapping)
 open ForcingUnionName (UnionName Entry)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 4096
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Source's two membership directions, reusing both exact edge equations. -/
 theorem map_unionName_restricted (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}

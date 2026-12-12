@@ -42,9 +42,8 @@ theorem source_existsEmpty : Derives (assumptions.at 0) existsEmptySentence := b
   have hZ : Derives Γz Z := .hyp (Or.inl rfl)
   have ho := OrdinalEmpty.ordinal (Fin.last 0) hfZ hZ
   have hr : Derives Γz (emptyOrdinalExists 1) := by
-    apply Derives.exI (Fin.last 0)
-    simpa only [Formula.instantiate, Formula.rename, OmegaSyntax.empty_rename, ordinal_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hZ ho
+    supply_objects [(Fin.last 0)] by_matrix [Formula.rename, OmegaSyntax.empty_rename, ordinal_rename] using
+      Derives.conjI hZ ho
   simpa only [existsEmptySentence, Formula.raise, emptyOrdinalExists_rename] using hr
 
 theorem native_replay {free : Syntax.Ctx}

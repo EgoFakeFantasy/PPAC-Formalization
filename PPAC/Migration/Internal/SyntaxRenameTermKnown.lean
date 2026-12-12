@@ -8,9 +8,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem branch_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w r a n q i j : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (code bound w i n)) (hq : Derives Γ (code bound w j q)) :
     Derives Γ ((branch bound w r a n q).iff ((Formula.mem i a).conj (edge r i j))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let R := branch bound w r a n q
+  apply Derives.conjImpI
+  · let R := branch bound w r a n q
     let B := branchBody bound w r a n q
     let Ξ := Context.add R Γ
     let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Ξ))
@@ -26,8 +25,7 @@ theorem branch_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bo
       hieq (.conjL (.conjR hB))
     have he2 := GraphPointwiseSyntax.edge_subst_output _ _ _ _ hjeq he1
     close_raised [Formula.rename, edge_rename] from Derives.conjI (mem_subst hieq (.conjL hB)) he2
-  · apply Derives.impI
-    have hB : Derives (Context.add ((Formula.mem i a).conj (edge r i j)) Γ) ((Formula.mem i a).conj (edge r i j)) := .hyp (Or.inl rfl)
+  · have hB : Derives (Context.add ((Formula.mem i a).conj (edge r i j)) Γ) ((Formula.mem i a).conj (edge r i j)) := .hyp (Or.inl rfl)
     exact intro_branch bound w r a n q i j (.conjL hB) (.conjR hB) (add hn _) (add hq _)
 
 theorem known_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool)

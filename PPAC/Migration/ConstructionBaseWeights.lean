@@ -3,7 +3,6 @@ Reuse the positive-denominator existence/uniqueness argument in the pinned
 YesMetaZFC Descriptive/Dyadic donor. Fractions here are pairs of internal
 naturals; no identification with a complete real field or margin is claimed. -/
 import PPAC.Migration.SymmetricModelHypotheses
-import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionBaseMonoid
 
 namespace PPAC.Migration.ConstructionBaseWeights
@@ -32,11 +31,14 @@ model_formula_contract denominator {m} (w two offset n p) ↔ Denominator hM
         (ModelTransfer.extensionality hM),Project.Term.eval_bound]
     rfl
 
-theorem denominator_exists (hM : FirstOrder.Theory.Models M nativeZF) {w two offset n : M.Carrier .set}
+model_hypotheses probeConeMembership :=
+  (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
+  (hy : (Project.FirstOrderSemantics.reduct M).mem y D)
+  (hj : (Project.FirstOrderSemantics.reduct M).mem j D)
+
+family_theorem denominator_exists (hM : FirstOrder.Theory.Models M nativeZF) {w two offset n : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ht : (Project.FirstOrderSemantics.reduct M).mem two w)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem offset w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) : ∃ p, Denominator hM w two offset n p := by
+    ⟪probeConeMembership [hx => ht, x => two, D => w, hy => ho, y => offset, hj => hn, j => n]⟫ : ∃ p, Denominator hM w two offset n p := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let I := KuratowskiZF.interpretation hM
   have ord := hw.members_areOrdinals hZF
@@ -45,10 +47,13 @@ theorem denominator_exists (hM : FirstOrder.Theory.Models M nativeZF) {w two off
   obtain ⟨p,hp,_⟩ := ZF.ordinalExponentiation_existsUnique hZF I (ord two ht) (ord k hkw)
   exact ⟨p,k,hkw,ZF.ordinalExponentiation_mem_omega hZF I hw ht hkw hp,hk,hp⟩
 
-theorem denominator_unique (hM : FirstOrder.Theory.Models M nativeZF) {w two offset n p q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ht : (Project.FirstOrderSemantics.reduct M).mem two w)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem offset w)
+model_hypotheses baseHeightUnits :=
+  (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
+  (ht : (Project.FirstOrderSemantics.reduct M).mem two w)
+  (ho : (Project.FirstOrderSemantics.reduct M).mem offset w)
+
+model_theorem denominator_unique (hM : FirstOrder.Theory.Models M nativeZF) {w two offset n p q : M.Carrier .set}
+    ⟪baseHeightUnits⟫
     (hp : Denominator hM w two offset n p) (hq : Denominator hM w two offset n q) : p = q := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   obtain ⟨k,hkw,_,hk,hp⟩ := hp
@@ -101,13 +106,10 @@ model_theorem weight_semantics ⟪modelFormulaEnvironment⟫
     KuratowskiZF.code_correct hM,Project.Term.eval_bound] <;>
     exact ⟨fun ⟨p,a,hp,ha,hn,hq⟩ => ⟨p,hp,a,ha,hn,hq⟩,fun ⟨p,hp,a,ha,hn,hq⟩ => ⟨p,a,hp,ha,hn,hq⟩⟩
 
-theorem weight_exists (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
-    {w one two offset n : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hone : (Project.FirstOrderSemantics.reduct M).mem one w)
-    (ht : (Project.FirstOrderSemantics.reduct M).mem two w)
+family_theorem weight_exists (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
+    {w one two offset n : M.Carrier .set} ⟪baseHeightUnits [ht => hone, two => one, ho => ht, offset => two]⟫
     (htn : ∃ a, (Project.FirstOrderSemantics.reduct M).mem a two)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem offset w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) : ∃ q, Weight hM height w one two offset n q := by
+    ⟪twoOmegaMembers [hx => ho, x => offset, hy => hn, y => n]⟫ : ∃ q, Weight hM height w one two offset n q := by
   obtain ⟨p,hp⟩ := denominator_exists hM hw ht ho hn
   cases height
   · obtain ⟨q,hq⟩ := KuratowskiZF.exists_code hM one p
@@ -120,10 +122,8 @@ theorem weight_exists (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
     obtain ⟨q,hq⟩ := KuratowskiZF.exists_code hM a p
     exact ⟨q,p,hp,a,ha,hpa,hq⟩
 
-theorem weight_unique (hM : FirstOrder.Theory.Models M nativeZF) {height : Bool}
-    {w one two offset n q r : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ht : (Project.FirstOrderSemantics.reduct M).mem two w)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem offset w)
+model_theorem weight_unique (hM : FirstOrder.Theory.Models M nativeZF) {height : Bool}
+    {w one two offset n q r : M.Carrier .set} ⟪baseHeightUnits⟫
     (hq : Weight hM height w one two offset n q) (hr : Weight hM height w one two offset n r) : q = r := by
   obtain ⟨p,hp,a,ha,hpa,hq⟩ := hq
   obtain ⟨p',hp',a',ha',hpa',hr⟩ := hr
@@ -153,10 +153,8 @@ def Graph (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
   ∀ n q, PureKuratowski.PairMember M n q f ↔
     (Project.FirstOrderSemantics.reduct M).mem n w ∧ Weight hM height w one two offset n q
 
-theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
-    {w one two offset : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hone : (Project.FirstOrderSemantics.reduct M).mem one w)
-    (ht : (Project.FirstOrderSemantics.reduct M).mem two w)
+family_theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
+    {w one two offset : M.Carrier .set} ⟪baseHeightUnits [ht => hone, two => one, ho => ht, offset => two]⟫
     (htn : ∃ a, (Project.FirstOrderSemantics.reduct M).mem a two)
     (ho : (Project.FirstOrderSemantics.reduct M).mem offset w) : ∃ f, Graph hM height w one two offset f := by
   have hZF := ModelTransfer.project_models_iff.mp hM
@@ -195,8 +193,7 @@ theorem digits_exists {w : M.Carrier .set} (hw : (Project.FirstOrderSemantics.re
   obtain ⟨three,hthree,hthw⟩ := hw.1.2 two htw
   exact ⟨one,two,three,how,htw,hthw,⟨zero,hz,hone⟩,htwo,hthree⟩
 
-theorem exists_weights (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
+model_theorem exists_weights ⟪modelOmega⟫ :
     ∃ one two three height cost, Digits w one two three ∧
       Graph hM true w one two one height ∧ Graph hM false w one two three cost := by
   obtain ⟨one,two,three,hd⟩ := digits_exists hw

@@ -6,16 +6,10 @@ import PPAC.Migration.ForcingAtomicGraphs
 import YesMetaZFC.SetTheory.Collection
 
 namespace PPAC.Migration.ForcingAtomicRecursion
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingAtomicGraphs (Lookup Covered Good Value)
 open ForcingAtomicStep (Equation)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem lookup_union {family U : M.Carrier .set}
     (hU : ∀ z, (Definitional.Project.FirstOrderSemantics.reduct M).mem z U ↔
@@ -97,8 +91,7 @@ theorem witness_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formul
   rfl
 
 /-- Collection gathers witnesses; Separation removes its possible junk elements. -/
-theorem collect_branch (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (params : Fin n → M.Carrier .set) (P parent other : M.Carrier .set) (swap : Bool)
+model_theorem collect_branch ⟪binaryRelationModelAssignment⟫ (P parent other : M.Carrier .set) (swap : Bool)
     (ih : ∀ nu r, PureKuratowski.PairMember M nu r parent →
       ∃ output, Value R params P (if swap then nu else other) (if swap then other else nu) output) :
     ∃ family, (∀ part, (Definitional.Project.FirstOrderSemantics.reduct M).mem part family → Good R params P part) ∧
@@ -146,8 +139,7 @@ theorem collect_branch (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   obtain ⟨hg,hout⟩ := (hm z part).mp ((hRel z part).mp hw)
   exact ⟨part,(hfiltered part).mpr ⟨hpart,(hq part).mpr hg⟩,hout⟩
 
-theorem collect_children (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (params : Fin n → M.Carrier .set) (P x y : M.Carrier .set)
+model_theorem collect_children ⟪binaryRelationModelAssignment⟫ (P x y : M.Carrier .set)
     (il : ∀ nu r, PureKuratowski.PairMember M nu r x → ∃ output, Value R params P nu y output)
     (ir : ∀ nu r, PureKuratowski.PairMember M nu r y → ∃ output, Value R params P x nu output)
     (isw : ∀ nu r, PureKuratowski.PairMember M nu r y → ∃ output, Value R params P nu x output) :
@@ -256,8 +248,7 @@ model_theorem extend_good ⟪modelRelation⟫ {params : Fin n → M.Carrier .set
     subst v
     exact transfer x y output hc hs
 
-theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (params : Fin n → M.Carrier .set) (P x y : M.Carrier .set) :
+model_theorem exists_value ⟪binaryRelationModelAssignment⟫ (P x y : M.Carrier .set) :
     ∃ output, Value R params P x y output := by
   let p : Formula (n+3) := .ex (ForcingAtomicGraphs.value R (fun i => i.castSucc.castSucc.castSucc.castSucc)
     (Fin.last n).castSucc.castSucc.castSucc (Fin.last (n+1)).castSucc.castSucc

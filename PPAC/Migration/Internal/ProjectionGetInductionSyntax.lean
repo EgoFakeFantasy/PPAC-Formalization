@@ -23,11 +23,6 @@ theorem at_value {m} {Γ : Context m} (w i x y : Fin m) (hc : Derives Γ (correc
   simpa only [correct, Formula.instantiate, Formula.rename, point_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h1
 
-theorem index_subst {m} {Γ : Context m} (w i j : Fin m) (he : Derives Γ (.equal i j))
-    (hi : Derives Γ (correct w i)) : Derives Γ (correct w j) := by
-  have hin : Derives Γ ((correct w.castSucc (Fin.last m)).instantiate i) := by
-    simpa only [Formula.instantiate, correct_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
-  have ho := Derives.eqSubst (correct w.castSucc (Fin.last m)) he hin
-  simpa only [Formula.instantiate, correct_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+object_subst_rule index_subst for correct () [w i] along i => j using he hi
 
 end PPAC.Migration.Internal.ProjectionGetInductionSyntax

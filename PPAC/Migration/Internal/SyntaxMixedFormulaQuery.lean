@@ -8,11 +8,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem contains_legal {m} {Γ : Context m} (w v r s a b c d q : Fin m)
     (hc : Derives Γ (contains w v r s a b c d q)) : Derives Γ (legal w r s a b c d q) := by
-  let B := (Formula.mem (Fin.last m) v.castSucc).conj
-    (raised_coords% state 1 (w r s a b c d q) (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hc
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := (Formula.mem (Fin.last m) v.castSucc).conj
+    (raised_coords% state 1 (w r s a b c d q) (Fin.last m)) from hc in Δ : Γ
   exact of_eq (legal_rename w r s a b c d q Fin.castSucc).symm (.conjR (.conjR hB))
 
 end PPAC.Migration.Internal.SyntaxMixedFormulaQuery

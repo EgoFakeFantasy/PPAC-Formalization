@@ -1,13 +1,17 @@
+import PPAC.Migration.ModelHypothesisParameters
 import PPAC.Migration.GraphInsertSyntax
 
 /-! 原Pairing/Union/Extensionality内实际构造新点图扩展。 -/
 namespace PPAC.Migration.GraphInsertExistence
 open Source SourceAlgebra SourceLogic PairSyntax GraphSyntax InsertSyntax GraphInsertSyntax
 
-theorem exists_extension {m} {Γ : Context m} (f d x y : Fin m)
-    (hpair : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
-    (hunion : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
-    (hext : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
+model_hypotheses iterationAxioms :=
+  (hp : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
+  (hu : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
+  (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
+
+family_theorem exists_extension {m} {Γ : Context m} (f d x y : Fin m)
+    ⟪iterationAxioms [hp => hpair, hu => hunion, he => hext]⟫
     (hf : Derives Γ (functionOn f d)) (hn : Derives Γ (Formula.mem x d).neg) :
     Derives Γ (existsExtension f d x y) := by
   have hp := OrderedPairExistence.exists_pair x y hpair

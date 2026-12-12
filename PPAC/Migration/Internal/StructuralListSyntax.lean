@@ -6,36 +6,26 @@ open Source SourceAlgebra SourceLogic OmegaSyntax StructuralNodeSyntax
 
 def nilWitness {m} (w n : Fin m) : Formula (m+1) :=
   (empty (Fin.last m)).conj (raw w.castSucc (Fin.last m) (Fin.last m) n.castSucc)
-def nilCode {m} (w n : Fin m) : Formula m := .ex (nilWitness w n)
+source_relation nilCode {m k} (w n : Fin m) via r := .ex (nilWitness w n)
+  naturality_by simp only [nilCode, nilWitness, Formula.rename, empty_rename, raw_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 def consAtWitness {m} (w e h t n : Fin m) : Formula (m+1) :=
   (GodelPairSyntax.code w.castSucc h.castSucc t.castSucc (Fin.last m)).conj
     (raw w.castSucc e.castSucc (Fin.last m) n.castSucc)
-def consAt {m} (w e h t n : Fin m) : Formula m := .ex (consAtWitness w e h t n)
+source_relation consAt {m k} (w e h t n : Fin m) via r := .ex (consAtWitness w e h t n)
+  naturality_by simp only [consAt, consAtWitness, Formula.rename, GodelPairSyntax.code_rename, raw_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 def consUnits {m} (w h t n : Fin m) : Formula (m+2) :=
   (empty (Fin.last m).castSucc).conj ((successor (Fin.last (m+1)) (Fin.last m).castSucc).conj
     (consAt w.castSucc.castSucc (Fin.last (m+1)) h.castSucc.castSucc t.castSucc.castSucc n.castSucc.castSucc))
-def consCode {m} (w h t n : Fin m) : Formula m := .ex (.ex (consUnits w h t n))
-def fiberNil {m} (w : Fin m) : Formula m := .ex
+source_relation consCode {m k} (w h t n : Fin m) via r := .ex (.ex (consUnits w h t n))
+  naturality_by simp only [consCode, consUnits, Formula.rename, empty_rename, successor_rename, consAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation fiberNil {m k} (w : Fin m) via r := .ex
   (((Formula.mem (Fin.last m) w.castSucc).conj (nilCode w.castSucc (Fin.last m))).conj (.all
     ((nilCode w.castSucc.castSucc (Fin.last (m+1))).imp (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
-def existsCons {m} (w h t : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (consCode w.castSucc h.castSucc t.castSucc (Fin.last m)))
+  naturality_by simp only [fiberNil, Formula.rename, nilCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsCons {m k} (w h t : Fin m) via r := ⟪∃ x, (x ∈ w ∧ consCode(w, h, t, x))⟫
 def unitWitness (m : Nat) : Formula (m+2) :=
   (empty (Fin.last m).castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
 def units (m : Nat) : Formula m := .ex (.ex (unitWitness m))
-
-theorem nilCode_rename {m k} (w n : Fin m) (r : Fin m → Fin k) : (nilCode w n).rename r = nilCode (r w) (r n) := by
-  simp only [nilCode, nilWitness, Formula.rename, empty_rename, raw_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem consAt_rename {m k} (w e h t n : Fin m) (r : Fin m → Fin k) :
-    (consAt w e h t n).rename r = consAt (r w) (r e) (r h) (r t) (r n) := by
-  simp only [consAt, consAtWitness, Formula.rename, GodelPairSyntax.code_rename, raw_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem consCode_rename {m k} (w h t n : Fin m) (r : Fin m → Fin k) :
-    (consCode w h t n).rename r = consCode (r w) (r h) (r t) (r n) := by
-  simp only [consCode, consUnits, Formula.rename, empty_rename, successor_rename, consAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem fiberNil_rename {m k} (w : Fin m) (r : Fin m → Fin k) : (fiberNil w).rename r = fiberNil (r w) := by
-  simp only [fiberNil, Formula.rename, nilCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-derive_rename existsCons {m k} (w h t) with r using
-  [Formula.rename, consCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_nil {m} {Γ : Context m} (w n z : Fin m) (hz : Derives Γ (empty z))
     (hn : Derives Γ (raw w z z n)) : Derives Γ (nilCode w n) := by
@@ -49,10 +39,8 @@ theorem intro_consAt {m} {Γ : Context m} (w e h t n q : Fin m) (hq : Derives Γ
   simp only [Formula.instantiate, consAtWitness, Formula.rename, GodelPairSyntax.code_rename, raw_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI hq hn
 
-theorem intro_cons {m} {Γ : Context m} (w z e h t n : Fin m) (hz : Derives Γ (empty z))
-    (he : Derives Γ (successor e z)) (hn : Derives Γ (consAt w e h t n)) : Derives Γ (consCode w h t n) := by
-  apply Derives.exI z
-  apply Derives.exI e
+family_theorem intro_cons {m} {Γ : Context m} (w z e h t n : Fin m) ⟪zeroAndSuccessor [hA => he, A => e]⟫ (hn : Derives Γ (consAt w e h t n)) : Derives Γ (consCode w h t n) := by
+  supply_objects [z, e]
   simp only [Formula.instantiate, consUnits, Formula.rename, empty_rename, successor_rename, consAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI hz (.conjI he hn)
 
@@ -67,15 +55,10 @@ theorem eliminate_cons {m} {Γ : Context m} (w h t n : Fin m) (r : Formula m) (h
   change Derives Γ (.ex (.ex _)) at hn
   apply Derives.exE hn
   apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro r (hr | ⟨s, hs, he⟩)
-  · exact Or.inl hr
-  · exact Or.inr ⟨s, Or.inr hs, he⟩
+  weaken_witnesses 1 using hc
 
 theorem consAt_tag_subst {m} {Γ : Context m} (w e f h t n : Fin m) (he : Derives Γ (.equal e f))
     (hn : Derives Γ (consAt w e h t n)) : Derives Γ (consAt w f h t n) := by
-  have hi : Derives Γ ((consAt w.castSucc (Fin.last m) h.castSucc t.castSucc n.castSucc).instantiate e) := by
-    simpa only [Formula.instantiate, consAt_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hn
-  have ho := Derives.eqSubst (consAt w.castSucc (Fin.last m) h.castSucc t.castSucc n.castSucc) he hi
-  simpa only [Formula.instantiate, consAt_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hn at_matrix
+    (consAt w.castSucc (Fin.last m) h.castSucc t.castSucc n.castSucc) via [consAt_rename]
 end PPAC.Migration.Internal.StructuralListSyntax

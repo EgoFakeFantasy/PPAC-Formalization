@@ -5,7 +5,6 @@ existing fresh rows, countable supports, restriction and Cohen union. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCohenCompatibility
 import PPAC.Migration.ConstructionCompatiblePlacement
-import PPAC.Migration.ConstructibleSource
 
 namespace PPAC.Migration.ForcingProbeDensity
 ppac_model M in_universe u

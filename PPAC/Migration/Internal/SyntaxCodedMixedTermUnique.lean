@@ -8,10 +8,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d n q v : Fin m)
     (hw : Derives Γ (omega w)) (hq : Derives Γ (substituted w R S a b c d n q))
     (hv : Derives Γ (substituted w R S a b c d n v)) : Derives Γ (.equal q v) := by
-  let B := body w R S a b c d n q
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ hq
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := body w R S a b c d n q in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ hq)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have hv2 : Derives Δ (raised_coords% substituted 2 (w R S a b c d n v)) := of_eq (by simp only [Formula.raise, substituted_rename]) (SyntaxRenameBinders.under_2 hv B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)

@@ -1,3 +1,5 @@
+import PPAC.Migration.Internal.WitnessScope
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.InternalProofQuantifier
 import PPAC.Migration.InternalProofBackground
@@ -15,6 +17,7 @@ open SyntaxRenameQuerySyntax (of_eq)
 open FormulaCodeSyntax (formulaCode formulaCode_rename)
 open InternalProofConjunction (proved proved_rename)
 open YesMetaZFC.Automation
+open InternalProofBackground (implication_witness)
 set_option maxRecDepth 32768
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
@@ -73,18 +76,9 @@ private theorem distribution_at_row {m} {Γ : Context m} (hZ : ZFContext.Evidenc
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 2 21 w (SyntaxAtomSyntax.two F H) c))
     (hr : Derives Γ (SyntaxNodeSyntax.constructor 3 0 w (SetLanguage.args3 b c I) row)) :
     Derives Γ (proved test w z b I) := by
-  have hAF := Derives.conjL hd
-  have hAH := Derives.conjL (.conjR hd)
-  have hK := Derives.conjL (.conjR (.conjR hd))
-  have hX := Derives.conjL (.conjR (.conjR (.conjR hd)))
-  have hV := Derives.conjL (.conjR (.conjR (.conjR (.conjR hd))))
-  have hU := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR hd)))))
-  have hL := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hd))))))
-  have hI := Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hd))))))
+  read_conjunction hd as ⟨hAF, hAH, hK, hX, hV, hU, hL, hI⟩
   have hEnv := SyntaxTopFormulaTyping.abstract_environment w z b A B F G hAF
-  have hctx := Derives.conjL hEnv
-  have hA := Derives.conjL (.conjR hEnv)
-  have hB := Derives.conjR (.conjR hEnv)
+  read_conjunction hEnv as ⟨hctx, hA, hB⟩
   have hFt := SyntaxTopFormulaTyping.abstract_source_type hZ w z b A B F G hw hAF
   have hHt := SyntaxTopFormulaTyping.abstract_source_type hZ w z b A B H J hw hAH
   have hGt := SyntaxTopFormulaTyping.abstract_target_type w z b A B F G hAF
@@ -133,11 +127,8 @@ private theorem distribution_at_certificate {m} {Γ : Context m} (hZ : ZFContext
   have hcN := ProofTreeConstructorFacts.range hZ 2 21 w c (SyntaxAtomSyntax.two F H) hw hc
   have he := SyntaxConstructors.exists_constructor hZ 3 0 w (SetLanguage.args3 b c I) hw
     (.conjI hb (.conjI hcN (.conjI hIN (.eqRefl w))))
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxNodeSyntax.constructor 3 0 w.castSucc (SetLanguage.args3 b.castSucc c.castSucc I.castSucc) (Fin.last m))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Q) he
-  have hQ : Derives Δ Q := .hyp (Or.inl rfl)
+  obtain_object hQ : Q := (Formula.mem (Fin.last m) w.castSucc).conj
+    (SyntaxNodeSyntax.constructor 3 0 w.castSucc (SetLanguage.args3 b.castSucc c.castSucc I.castSucc) (Fin.last m)) from he in Δ : Γ
   have hp := distribution_at_row (ZFContext.under hZ Q) test
     w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc F.castSucc H.castSucc G.castSucc J.castSucc K.castSucc X.castSucc V.castSucc U.castSucc L.castSucc I.castSucc c.castSucc (Fin.last m)
     (of_eq (omega_rename w Fin.castSucc) (under hw Q)) (of_eq (empty_rename z Fin.castSucc) (under hz Q))
@@ -156,11 +147,8 @@ theorem distribution_axiom {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (te
   have hFN := SyntaxTopFormulaTyping.abstract_source_natural w z b A B F G (.conjL hd)
   have hHN := SyntaxTopFormulaTyping.abstract_source_natural w z b A B H J (.conjL (.conjR hd))
   have he := SyntaxConstructors.exists_constructor hZ 2 21 w (SyntaxAtomSyntax.two F H) hw (.conjI hFN (.conjI hHN (.eqRefl w)))
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxNodeSyntax.constructor 2 21 w.castSucc (SyntaxAtomSyntax.two F.castSucc H.castSucc) (Fin.last m))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Q) he
-  have hQ : Derives Δ Q := .hyp (Or.inl rfl)
+  obtain_object hQ : Q := (Formula.mem (Fin.last m) w.castSucc).conj
+    (SyntaxNodeSyntax.constructor 2 21 w.castSucc (SyntaxAtomSyntax.two F.castSucc H.castSucc) (Fin.last m)) from he in Δ : Γ
   have hp := distribution_at_certificate (ZFContext.under hZ Q) test
     w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc F.castSucc H.castSucc G.castSucc J.castSucc K.castSucc X.castSucc V.castSucc U.castSucc L.castSucc I.castSucc (Fin.last m)
     (of_eq (omega_rename w Fin.castSucc) (under hw Q)) (of_eq (empty_rename z Fin.castSucc) (under hz Q))
@@ -183,11 +171,7 @@ private theorem vacuity_at_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 1 22 w (fun _ => G) c))
     (hr : Derives Γ (SyntaxNodeSyntax.constructor 3 0 w (SetLanguage.args3 b c I) row)) :
     Derives Γ (proved test w z b I) := by
-  have hA := Derives.conjL hd
-  have hG0 := Derives.conjL (.conjR hd)
-  have hGt := Derives.conjL (.conjR (.conjR hd))
-  have hV := Derives.conjL (.conjR (.conjR (.conjR hd)))
-  have hI := Derives.conjR (.conjR (.conjR (.conjR hd)))
+  read_conjunction hd as ⟨hA, hG0, hGt, hV, hI⟩
   have hVt := all_type hZ w z b A G V hw (.conjR (FormulaCodeProperties.guards w G z b hG0)) hA hGt hV
   have hIt := imp_type hZ w z b G V I hw hG0 hVt hI
   let env := SyntaxAtomSyntax.two b G
@@ -224,11 +208,8 @@ private theorem vacuity_at_certificate {m} {Γ : Context m} (hZ : ZFContext.Evid
   have hcN := ProofTreeConstructorFacts.range hZ 1 22 w c (fun _ => G) hw hc
   have he := SyntaxConstructors.exists_constructor hZ 3 0 w (SetLanguage.args3 b c I) hw
     (.conjI hb (.conjI hcN (.conjI hIN (.eqRefl w))))
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxNodeSyntax.constructor 3 0 w.castSucc (SetLanguage.args3 b.castSucc c.castSucc I.castSucc) (Fin.last m))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Q) he
-  have hQ : Derives Δ Q := .hyp (Or.inl rfl)
+  obtain_object hQ : Q := (Formula.mem (Fin.last m) w.castSucc).conj
+    (SyntaxNodeSyntax.constructor 3 0 w.castSucc (SetLanguage.args3 b.castSucc c.castSucc I.castSucc) (Fin.last m)) from he in Δ : Γ
   have hp := vacuity_at_row (ZFContext.under hZ Q) test
     w.castSucc z.castSucc b.castSucc A.castSucc G.castSucc V.castSucc I.castSucc c.castSucc (Fin.last m)
     (of_eq (omega_rename w Fin.castSucc) (under hw Q)) (of_eq (empty_rename z Fin.castSucc) (under hz Q))
@@ -279,11 +260,8 @@ private theorem generalize_at_child {m} {Γ : Context m} (hZ : ZFContext.Evidenc
     (hpn : Derives Γ (.mem p w)) (hp : Derives Γ (InternalMPProof.annotated test w z B F p)) :
     Derives Γ (allProved test w z b J) := by
   have he := InternalProofOperations.forall_produce hZ test w z b A B F J p hw hz (.conjI ha (.conjI hpn hp))
-  let Q := (SyntaxNodeSyntax.constructor 1 9 w.castSucc (fun _ : Fin 1 => J.castSucc) (Fin.last m)).conj
-    (InternalProofOperations.existsResult test 3 w.castSucc z.castSucc (SetLanguage.args3 b.castSucc (Fin.last m) p.castSucc))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Q) he
-  have hQ : Derives Δ Q := .hyp (Or.inl rfl)
+  obtain_object hQ : Q := (SyntaxNodeSyntax.constructor 1 9 w.castSucc (fun _ : Fin 1 => J.castSucc) (Fin.last m)).conj
+    (InternalProofOperations.existsResult test 3 w.castSucc z.castSucc (SetLanguage.args3 b.castSucc (Fin.last m) p.castSucc)) from he in Δ : Γ
   have hpU := forall_proof test w.castSucc z.castSucc b.castSucc (Fin.last m) p.castSucc (.conjR hQ)
   have hout : Derives Δ (allProved test w.castSucc z.castSucc b.castSucc J.castSucc) := by
     apply Derives.exI (Fin.last m)
@@ -300,12 +278,9 @@ theorem generalize {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : For
     (w z b A B F J : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (ha : Derives Γ (SyntaxTopFormulaSyntax.abstracted w z b A B F J))
     (hp : Derives Γ (proved test w z B F)) : Derives Γ (allProved test w z b J) := by
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj
+  obtain_object hQ : Q := (Formula.mem (Fin.last m) w.castSucc).conj
     ((InternalMPProof.annotated test w.castSucc z.castSucc B.castSucc F.castSucc (Fin.last m)).conj
-      ((empty B.castSucc).imp (ProofTreeEntrySyntax.root test w.castSucc (Fin.last m) F.castSucc)))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Q) hp
-  have hQ : Derives Δ Q := .hyp (Or.inl rfl)
+      ((empty B.castSucc).imp (ProofTreeEntrySyntax.root test w.castSucc (Fin.last m) F.castSucc))) from hp in Δ : Γ
   have hout := generalize_at_child (ZFContext.under hZ Q) test
     w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc F.castSucc J.castSucc (Fin.last m)
     (of_eq (omega_rename w Fin.castSucc) (under hw Q)) (of_eq (empty_rename z Fin.castSucc) (under hz Q))
@@ -331,70 +306,57 @@ proved. All runtime scopes and codes remain arbitrary internal/nonstandard. -/
 theorem guarded_generalize {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
     (w z b A B G W F J I : Fin m) (h : Derives Γ (input test w z b A B G W F J I)) :
     Derives Γ (guarded test w z b G J) := by
-  have tag2 : SyntaxLogicalSyntax.binaryTag (2 : Fin 4) = 7 := rfl
-  have hw := Derives.conjL h
-  have hz := Derives.conjL (.conjR h)
-  have hG0 := Derives.conjL (.conjR (.conjR h))
-  have hAW := Derives.conjL (.conjR (.conjR (.conjR h)))
-  have hAF := Derives.conjL (.conjR (.conjR (.conjR (.conjR h))))
-  have hCI := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR h)))))
-  have hpI := Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h)))))
+  read_conjunction h as ⟨hw, hz, hG0, hAW, hAF, hCI, hpI⟩
   have hEnv := SyntaxTopFormulaTyping.abstract_environment w z b A B W G hAW
-  have hctx := Derives.conjL hEnv
-  have hA := Derives.conjL (.conjR hEnv)
+  read_conjunction hEnv as ⟨hctx, hA, _⟩
   have hWt := SyntaxTopFormulaTyping.abstract_source_type hZ w z b A B W G hw hAW
   have hFt := SyntaxTopFormulaTyping.abstract_source_type hZ w z b A B F J hw hAF
   have hGt := SyntaxTopFormulaTyping.abstract_target_type w z b A B W G hAW
   have hJt := SyntaxTopFormulaTyping.abstract_target_type w z b A B F J hAF
   have hIt := imp_type hZ w z B W F I hw hWt hFt hCI
-  obtain_object hQ0 : Q0 := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two G.castSucc J.castSucc) (Fin.last m))
-    from (SyntaxConstructors.exists_constructor hZ 2 7 w (SyntaxAtomSyntax.two G J) hw (.conjI (.conjL (FormulaCodeProperties.guards w G A b hGt)) (.conjI (.conjL (FormulaCodeProperties.guards w J A b hJt)) (.eqRefl w)))) in Δ1 : Γ
-  have hcK : Derives Δ1 (SyntaxLogicalSyntax.binaryCode 2 w.castSucc G.castSucc J.castSucc (Fin.last m)) := .conjR hQ0
-  have htK := imp_type (ZFContext.under hZ Q0) w.castSucc A.castSucc b.castSucc G.castSucc J.castSucc (Fin.last m) (by simpa only [Formula.raise, omega_rename] using (under hw Q0)) (by simpa only [Formula.raise, formulaCode_rename] using (under hGt Q0)) (by simpa only [Formula.raise, formulaCode_rename] using (under hJt Q0)) hcK
-  have hAbsI := Derives.impE (.conjR (SyntaxTopFormulaLogicalEndpoints.abstract_binary_iff (ZFContext.under hZ Q0) 2 w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc I.castSucc (Fin.last m) W.castSucc F.castSucc G.castSucc J.castSucc (by simpa only [Formula.raise, omega_rename] using (under hw Q0)) (.conjI (by simpa only [Formula.raise, SyntaxTopEnvironmentSyntax.abstractInput_rename] using (under hEnv Q0)) (by simpa only [Formula.raise, formulaCode_rename] using (under hIt Q0))) (by simpa only [Formula.raise, SyntaxLogicalSyntax.binaryCode_rename] using (under hCI Q0)) hcK)) (.conjI (by simpa only [Formula.raise, SyntaxTopFormulaSyntax.abstracted_rename] using (under hAW Q0)) (by simpa only [Formula.raise, SyntaxTopFormulaSyntax.abstracted_rename] using (under hAF Q0)))
-  obtain_object hQ1 : Q1 := (SyntaxLogicalSyntax.singleCode 9 w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).conj (proved test w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1)))
-    from (generalize (ZFContext.under hZ Q0) test w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc I.castSucc (Fin.last m) (by simpa only [Formula.raise, omega_rename] using (under hw Q0)) (by simpa only [Formula.raise, empty_rename] using (under hz Q0)) hAbsI (by simpa only [Formula.raise, proved_rename] using (under hpI Q0))) in Δ2 : Δ1
-  have hcX := Derives.conjL hQ1
-  have hpX := Derives.conjR hQ1
-  have htX := all_type (ZFContext.under (ZFContext.under hZ Q0) Q1) w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (by simpa only [Formula.raise, omega_rename] using (under (under hw Q0) Q1)) (by simpa only [Formula.raise, SyntaxTermSyntax.contexts_rename] using (under (under hctx Q0) Q1)) (by simpa only [Formula.raise, successor_rename] using (under (under hA Q0) Q1)) (by simpa only [Formula.raise, formulaCode_rename] using (under htK Q1)) hcX
-  obtain_object hQ2 : Q2 := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj (SyntaxNodeSyntax.constructor 1 9 w.castSucc.castSucc.castSucc (fun _ => G.castSucc.castSucc.castSucc) (Fin.last (m+2)))
-    from (SyntaxConstructors.exists_constructor (ZFContext.under (ZFContext.under hZ Q0) Q1) 1 9 w.castSucc.castSucc (fun _ => G.castSucc.castSucc) (by simpa only [Formula.raise, omega_rename] using (under (under hw Q0) Q1)) (.conjI (.conjL (raised_coords% FormulaCodeProperties.guards 2 (w G A b) (by simpa only [Formula.raise, formulaCode_rename] using (under (under hGt Q0) Q1)))) (.eqRefl w.castSucc.castSucc))) in Δ3 : Δ2
-  have hcV : Derives Δ3 (SyntaxLogicalSyntax.singleCode 9 w.castSucc.castSucc.castSucc G.castSucc.castSucc.castSucc (Fin.last (m+2))) := .conjR hQ2
-  have htV := all_type (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) w.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc G.castSucc.castSucc.castSucc (Fin.last (m+2)) (by simpa only [Formula.raise, omega_rename] using (under (under (under hw Q0) Q1) Q2)) (by simpa only [Formula.raise, SyntaxTermSyntax.contexts_rename] using (under (under (under hctx Q0) Q1) Q2)) (by simpa only [Formula.raise, successor_rename] using (under (under (under hA Q0) Q1) Q2)) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under hGt Q0) Q1) Q2)) hcV
-  obtain_object hQ3 : Q3 := (Formula.mem (Fin.last (m+3)) w.castSucc.castSucc.castSucc.castSucc).conj (SyntaxNodeSyntax.constructor 1 9 w.castSucc.castSucc.castSucc.castSucc (fun _ => J.castSucc.castSucc.castSucc.castSucc) (Fin.last (m+3)))
-    from (SyntaxConstructors.exists_constructor (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) 1 9 w.castSucc.castSucc.castSucc (fun _ => J.castSucc.castSucc.castSucc) (by simpa only [Formula.raise, omega_rename] using (under (under (under hw Q0) Q1) Q2)) (.conjI (.conjL (raised_coords% FormulaCodeProperties.guards 3 (w J A b) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under hJt Q0) Q1) Q2)))) (.eqRefl w.castSucc.castSucc.castSucc))) in Δ4 : Δ3
-  have hcU : Derives Δ4 (SyntaxLogicalSyntax.singleCode 9 w.castSucc.castSucc.castSucc.castSucc J.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3))) := .conjR hQ3
-  have htU := all_type (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) Q3) w.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc J.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)) (by simpa only [Formula.raise, omega_rename] using (under (under (under (under hw Q0) Q1) Q2) Q3)) (by simpa only [Formula.raise, SyntaxTermSyntax.contexts_rename] using (under (under (under (under hctx Q0) Q1) Q2) Q3)) (by simpa only [Formula.raise, successor_rename] using (under (under (under (under hA Q0) Q1) Q2) Q3)) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under (under hJt Q0) Q1) Q2) Q3)) hcU
-  obtain_object hQ4 : Q4 := (Formula.mem (Fin.last (m+4)) w.castSucc.castSucc.castSucc.castSucc.castSucc).conj (SyntaxNodeSyntax.constructor 2 7 w.castSucc.castSucc.castSucc.castSucc.castSucc (SyntaxAtomSyntax.two (Fin.last (m+2)).castSucc.castSucc (Fin.last (m+3)).castSucc) (Fin.last (m+4)))
-    from (SyntaxConstructors.exists_constructor (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) Q3) 2 7 w.castSucc.castSucc.castSucc.castSucc (SyntaxAtomSyntax.two (Fin.last (m+2)).castSucc (Fin.last (m+3))) (by simpa only [Formula.raise, omega_rename] using (under (under (under (under hw Q0) Q1) Q2) Q3)) (.conjI (.conjL (FormulaCodeProperties.guards w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc z.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc (by simpa only [Formula.raise, formulaCode_rename] using (under htV Q3)))) (.conjI (.conjL (FormulaCodeProperties.guards w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)) z.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc htU)) (.eqRefl w.castSucc.castSucc.castSucc.castSucc)))) in Δ5 : Δ4
-  have hcL : Derives Δ5 (SyntaxLogicalSyntax.binaryCode 2 w.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc (Fin.last (m+3)).castSucc (Fin.last (m+4))) := .conjR hQ4
-  have htL := imp_type (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) Q3) Q4) w.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc (Fin.last (m+3)).castSucc (Fin.last (m+4)) (by simpa only [Formula.raise, omega_rename] using (under (under (under (under (under hw Q0) Q1) Q2) Q3) Q4)) (by simpa only [Formula.raise, formulaCode_rename] using (under (under htV Q3) Q4)) (by simpa only [Formula.raise, formulaCode_rename] using (under htU Q4)) hcL
-  obtain_object hQ5 : Q5 := (Formula.mem (Fin.last (m+5)) w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc).conj (SyntaxNodeSyntax.constructor 2 7 w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (SyntaxAtomSyntax.two (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+4)).castSucc) (Fin.last (m+5)))
-    from (SyntaxConstructors.exists_constructor (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) Q3) Q4) 2 7 w.castSucc.castSucc.castSucc.castSucc.castSucc (SyntaxAtomSyntax.two (Fin.last (m+1)).castSucc.castSucc.castSucc (Fin.last (m+4))) (by simpa only [Formula.raise, omega_rename] using (under (under (under (under (under hw Q0) Q1) Q2) Q3) Q4)) (.conjI (.conjL (FormulaCodeProperties.guards w.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under htX Q2) Q3) Q4)))) (.conjI (.conjL (FormulaCodeProperties.guards w.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+4)) z.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc htL)) (.eqRefl w.castSucc.castSucc.castSucc.castSucc.castSucc)))) in Δ6 : Δ5
-  have hcAx : Derives Δ6 (SyntaxLogicalSyntax.binaryCode 2 w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+4)).castSucc (Fin.last (m+5))) := .conjR hQ5
-  have htAx := imp_type (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) Q3) Q4) Q5) w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+4)).castSucc (Fin.last (m+5)) (by simpa only [Formula.raise, omega_rename] using (under (under (under (under (under (under hw Q0) Q1) Q2) Q3) Q4) Q5)) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under (under htX Q2) Q3) Q4) Q5)) (by simpa only [Formula.raise, formulaCode_rename] using (under htL Q5)) hcAx
-  obtain_object hQ6 : Q6 := (Formula.mem (Fin.last (m+6)) w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc).conj (SyntaxNodeSyntax.constructor 2 7 w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (SyntaxAtomSyntax.two G.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc.castSucc) (Fin.last (m+6)))
-    from (SyntaxConstructors.exists_constructor (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) Q3) Q4) Q5) 2 7 w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (SyntaxAtomSyntax.two G.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc) (by simpa only [Formula.raise, omega_rename] using (under (under (under (under (under (under hw Q0) Q1) Q2) Q3) Q4) Q5)) (.conjI (.conjL (raised_coords% FormulaCodeProperties.guards 6 (w G z b) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under (under (under (under hG0 Q0) Q1) Q2) Q3) Q4) Q5)))) (.conjI (.conjL (FormulaCodeProperties.guards w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under htV Q3) Q4) Q5)))) (.eqRefl w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc)))) in Δ7 : Δ6
-  have hcVac : Derives Δ7 (SyntaxLogicalSyntax.binaryCode 2 w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc G.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+6))) := .conjR hQ6
-  have htVac := imp_type (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) Q3) Q4) Q5) Q6) w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc G.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+6)) (by simpa only [Formula.raise, omega_rename] using (under (under (under (under (under (under (under hw Q0) Q1) Q2) Q3) Q4) Q5) Q6)) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under (under (under (under (under hG0 Q0) Q1) Q2) Q3) Q4) Q5) Q6)) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under (under htV Q3) Q4) Q5) Q6)) hcVac
-  obtain_object hQ7 : Q7 := (Formula.mem (Fin.last (m+7)) w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc).conj (SyntaxNodeSyntax.constructor 2 7 w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (SyntaxAtomSyntax.two G.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc.castSucc) (Fin.last (m+7)))
-    from (SyntaxConstructors.exists_constructor (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) Q3) Q4) Q5) Q6) 2 7 w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (SyntaxAtomSyntax.two G.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc) (by simpa only [Formula.raise, omega_rename] using (under (under (under (under (under (under (under hw Q0) Q1) Q2) Q3) Q4) Q5) Q6)) (.conjI (.conjL (raised_coords% FormulaCodeProperties.guards 7 (w G z b) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under (under (under (under (under hG0 Q0) Q1) Q2) Q3) Q4) Q5) Q6)))) (.conjI (.conjL (FormulaCodeProperties.guards w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under htU Q4) Q5) Q6)))) (.eqRefl w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc)))) in Δ8 : Δ7
-  have hcOut : Derives Δ8 (SyntaxLogicalSyntax.binaryCode 2 w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc G.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+7))) := .conjR hQ7
-  have htOut := imp_type (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7) w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc G.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+7)) (by simpa only [Formula.raise, omega_rename] using (under (under (under (under (under (under (under (under hw Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under (under (under (under (under (under hG0 Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under (under htU Q4) Q5) Q6) Q7)) hcOut
-  have hDist : Derives Δ8 (raised_coords% distributionData 8 (w z b A B W F G J) (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+4)).castSucc.castSucc.castSucc (Fin.last (m+5)).castSucc.castSucc) := .conjI (by simpa only [Formula.raise, SyntaxTopFormulaSyntax.abstracted_rename] using (under (under (under (under (under (under (under (under hAW Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (.conjI (by simpa only [Formula.raise, SyntaxTopFormulaSyntax.abstracted_rename] using (under (under (under (under (under (under (under (under hAF Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (.conjI (by simpa only [Formula.raise, SyntaxLogicalSyntax.binaryCode_rename] using (under (under (under (under (under (under (under hcK Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (.conjI (by simpa only [Formula.raise, SyntaxLogicalSyntax.singleCode_rename] using (under (under (under (under (under (under hcX Q2) Q3) Q4) Q5) Q6) Q7)) (.conjI (by simpa only [Formula.raise, SyntaxLogicalSyntax.singleCode_rename] using (under (under (under (under (under hcV Q3) Q4) Q5) Q6) Q7)) (.conjI (by simpa only [Formula.raise, SyntaxLogicalSyntax.singleCode_rename] using (under (under (under (under hcU Q4) Q5) Q6) Q7)) (.conjI (by simpa only [Formula.raise, SyntaxLogicalSyntax.binaryCode_rename] using (under (under (under hcL Q5) Q6) Q7)) (by simpa only [Formula.raise, SyntaxLogicalSyntax.binaryCode_rename] using (under (under hcAx Q6) Q7))))))))
-  have hpAx := distribution_axiom (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7) test w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc B.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc W.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc F.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc G.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc J.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+4)).castSucc.castSucc.castSucc (Fin.last (m+5)).castSucc.castSucc (by simpa only [Formula.raise, omega_rename] using (under (under (under (under (under (under (under (under hw Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (by simpa only [Formula.raise, empty_rename] using (under (under (under (under (under (under (under (under hz Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) hDist
-  have hpL := InternalProofConjunction.modus_ponens (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7) test w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+4)).castSucc.castSucc.castSucc (Fin.last (m+5)).castSucc.castSucc (by simpa only [Formula.raise, omega_rename] using (under (under (under (under (under (under (under (under hw Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (by simpa only [Formula.raise, empty_rename] using (under (under (under (under (under (under (under (under hz Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under (under (under (under htX Q2) Q3) Q4) Q5) Q6) Q7)) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under htL Q5) Q6) Q7)) (by simpa only [Formula.raise, SyntaxLogicalSyntax.binaryCode_rename, SyntaxLogicalSyntax.binaryCode, tag2, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map] using (under (under hcAx Q6) Q7)) (by simpa only [Formula.raise, proved_rename] using (under (under (under (under (under (under hpX Q2) Q3) Q4) Q5) Q6) Q7)) hpAx
-  have hVac : Derives Δ8 (raised_coords% vacuityData 8 (w z b A G) (Fin.last (m+2)).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+6)).castSucc) := .conjI (by simpa only [Formula.raise, successor_rename] using (under (under (under (under (under (under (under (under hA Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (.conjI (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under (under (under (under (under (under hG0 Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (.conjI (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under (under (under (under (under (under hGt Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (.conjI (by simpa only [Formula.raise, SyntaxLogicalSyntax.singleCode_rename] using (under (under (under (under (under hcV Q3) Q4) Q5) Q6) Q7)) (by simpa only [Formula.raise, SyntaxLogicalSyntax.binaryCode_rename] using (under hcVac Q7)))))
-  have hpVac := vacuity_axiom (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7) test w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc G.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+6)).castSucc (by simpa only [Formula.raise, omega_rename] using (under (under (under (under (under (under (under (under hw Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (by simpa only [Formula.raise, empty_rename] using (under (under (under (under (under (under (under (under hz Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) hVac
-  have hpOut := InternalProofImplication.compose (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under (ZFContext.under hZ Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7) test w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc G.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+6)).castSucc (Fin.last (m+4)).castSucc.castSucc.castSucc (Fin.last (m+7)) (by simpa only [Formula.raise, omega_rename] using (under (under (under (under (under (under (under (under hw Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (by simpa only [Formula.raise, empty_rename] using (under (under (under (under (under (under (under (under hz Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under (under (under (under (under (under hG0 Q0) Q1) Q2) Q3) Q4) Q5) Q6) Q7)) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under (under (under htV Q3) Q4) Q5) Q6) Q7)) (by simpa only [Formula.raise, formulaCode_rename] using (under (under (under (under htU Q4) Q5) Q6) Q7)) (by simpa only [Formula.raise, SyntaxLogicalSyntax.binaryCode_rename, SyntaxLogicalSyntax.binaryCode, tag2, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map] using (under hcVac Q7)) (by simpa only [Formula.raise, SyntaxLogicalSyntax.binaryCode_rename, SyntaxLogicalSyntax.binaryCode, tag2, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map] using (under (under (under hcL Q5) Q6) Q7)) hcOut hpVac hpL
-  have hImp : Derives Δ8 (raised_coords% (InternalProofBackground.implication test) 8 (w z b G) (Fin.last (m+3)).castSucc.castSucc.castSucc.castSucc) := by
-    apply Derives.exI (Fin.last (m+7))
-    have hPair : Derives Δ8 ((SyntaxNodeSyntax.constructor 2 7 w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (SyntaxAtomSyntax.two G.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc.castSucc) (Fin.last (m+7))).conj (proved test w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+7)))) := .conjI hcOut hpOut
-    exact of_eq (by simp only [Formula.instantiate, Formula.rename, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map, proved_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hPair
-  have hout : Derives Δ8 (raised_coords% (guarded test) 8 (w z b G J)) := by
-    apply Derives.exI (Fin.last (m+3)).castSucc.castSucc.castSucc.castSucc
-    have hPair : Derives Δ8 ((SyntaxLogicalSyntax.singleCode 9 w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc J.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc.castSucc).conj (raised_coords% (InternalProofBackground.implication test) 8 (w z b G) (Fin.last (m+3)).castSucc.castSucc.castSucc.castSucc)) := .conjI (by simpa only [Formula.raise, SyntaxLogicalSyntax.singleCode_rename] using (under (under (under (under hcU Q4) Q5) Q6) Q7)) hImp
-    exact of_eq (by simp only [Formula.instantiate, Formula.rename, SyntaxLogicalSyntax.singleCode_rename, InternalProofBackground.implication_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hPair
-  exact of_eq (by simp only [Formula.raise, guarded_rename]) hout
+  -- Abstract the implication, then generalize its actual proof.
+  obtain_zf hZ ⟨K, hK⟩ from (implication_witness hZ hw hGt hJt)
+    lifting [w z b A B G W F J I] keeping [hw, hz, hG0, hAW, hAF, hCI, hpI, hEnv, hctx, hA, hGt, hJt, hIt]
+  read_conjunction hK as ⟨_, hcK, htK⟩
+  have hAbsI := Derives.impE (.conjR (SyntaxTopFormulaLogicalEndpoints.abstract_binary_iff hZ 2
+    w z b A B I K W F G J hw (.conjI hEnv hIt) hCI hcK)) (.conjI hAW hAF)
+  obtain_zf hZ ⟨X, hX⟩ from (generalize hZ test w z b A B I K hw hz hAbsI hpI)
+    lifting [w z b A B G W F J K] keeping [hw, hz, hG0, hAW, hAF, hctx, hA, hGt, hJt, hcK, htK]
+  read_conjunction hX as ⟨hcX, hpX⟩
+  have htX := all_type hZ w z b A K X hw hctx hA htK hcX
+  -- V and U are the two quantified codes occurring in the distribution axiom.
+  have ng := Derives.conjL (FormulaCodeProperties.guards w G A b hGt)
+  obtain_zf hZ ⟨V, hV⟩ from (SyntaxConstructors.exists_constructor hZ 1 9 w (fun _ => G) hw (.conjI ng (.eqRefl w)))
+    lifting [w z b A B G W F J K X] keeping [hw, hz, hG0, hAW, hAF, hctx, hA, hGt, hJt, hcK, hcX, hpX, htX]
+  have hcV := Derives.conjR hV
+  have htV := all_type hZ w z b A G V hw hctx hA hGt hcV
+  have nj := Derives.conjL (FormulaCodeProperties.guards w J A b hJt)
+  obtain_zf hZ ⟨U, hU⟩ from (SyntaxConstructors.exists_constructor hZ 1 9 w (fun _ => J) hw (.conjI nj (.eqRefl w)))
+    lifting [w z b A B G W F J K X V] keeping [hw, hz, hG0, hAW, hAF, hctx, hA, hGt, hJt, hcK, hcX, hpX, htX, hcV, htV]
+  have hcU := Derives.conjR hU
+  have htU := all_type hZ w z b A J U hw hctx hA hJt hcU
+  obtain_zf hZ ⟨L, hL⟩ from (implication_witness hZ hw htV htU)
+    lifting [w z b A B G W F J K X V U] keeping [hw, hz, hG0, hAW, hAF, hA, hGt, hcK, hcX, hpX, htX, hcV, htV, hcU, htU]
+  read_conjunction hL as ⟨_, hcL, htL⟩
+  obtain_zf hZ ⟨Ax, hAx⟩ from (implication_witness hZ hw htX htL)
+    lifting [w z b A B G W F J K X V U L] keeping [hw, hz, hG0, hAW, hAF, hA, hGt, hcK, hcX, hpX, htX, hcV, htV, hcU, htU, hcL, htL]
+  have hcAx := Derives.conjL (.conjR hAx)
+  have hpAx := distribution_axiom hZ test w z b A B W F G J K X V U L Ax hw hz
+    (.conjI hAW (.conjI hAF (.conjI hcK (.conjI hcX (.conjI hcV (.conjI hcU (.conjI hcL hcAx)))))))
+  have hpL := InternalProofConjunction.modus_ponens hZ test w z b X L Ax hw hz htX htL hcAx hpX hpAx
+  -- Vacuity supplies G → V. Composition with V → U gives the requested guard.
+  obtain_zf hZ ⟨Vac, hVac⟩ from (implication_witness hZ hw hG0 htV)
+    lifting [w z b A G V U L] keeping [hw, hz, hG0, hA, hGt, hcV, htV, hcU, htU, hcL, hpL]
+  have hcVac := Derives.conjL (.conjR hVac)
+  have hpVac := vacuity_axiom hZ test w z b A G V Vac hw hz (.conjI hA (.conjI hG0 (.conjI hGt (.conjI hcV hcVac))))
+  obtain_zf hZ ⟨Out, hOut⟩ from (implication_witness hZ hw hG0 htU)
+    lifting [w z b G V U Vac L] keeping [hw, hz, hG0, htV, hcU, htU, hcVac, hcL, hpVac, hpL]
+  have hcOut := Derives.conjL (.conjR hOut)
+  have hpOut := InternalProofImplication.compose hZ test w z b G V U Vac L Out hw hz hG0 htV htU hcVac hcL hcOut hpVac hpL
+  have hImp := InternalProofBackground.implication_of_proved hcOut hpOut
+  conv => arg 2; simp only [Formula.raise, guarded_rename]
+  apply Derives.exI U
+  exact of_eq (by simp only [Formula.instantiate, Formula.rename, SyntaxLogicalSyntax.singleCode_rename,
+    InternalProofBackground.implication_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] <;> rfl) (.conjI hcU hImp)
 
 end PPAC.Migration.InternalProofUniversal

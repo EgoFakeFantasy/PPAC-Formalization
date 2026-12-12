@@ -14,10 +14,8 @@ def matrix : Formula 4 := value 2 0 1 3
 
 theorem intro_value {m} {Γ : Context m} (f d n z a r : Fin m)
     (hf : Derives Γ (witness f d n z a)) (hr : Derives Γ (edge f n r)) : Derives Γ (value n z a r) := by
-  apply Derives.exI d
-  apply Derives.exI f
-  simpa only [Formula.instantiate, Formula.rename, witness_rename, edge_rename, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hf hr
+  supply_objects [d, f] by_matrix [Formula.rename, witness_rename, edge_rename, Formula.liftRen] using
+    Derives.conjI hf hr
 
 def witnesses {m} (n z a r : Fin m) : Formula (m+2) :=
   (witness (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc).conj
@@ -30,10 +28,7 @@ theorem eliminate_value {m} {Γ : Context m} (n z a r : Fin m) (q : Formula m)
   change Derives Γ (.ex (.ex (witnesses n z a r))) at h
   apply Derives.exE h
   apply Derives.exE (Derives.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro p (hp | ⟨t, ht, het⟩)
-  · exact Or.inl hp
-  · exact Or.inr ⟨t, Or.inr ht, het⟩
+  weaken_witnesses 1 using hc
 
 theorem matrix_rel {m} (ρ : Fin 2 → Fin m) (n r : Fin m) :
     ReplacementPredicates.rel matrix ρ n r = value n (ρ 0) (ρ 1) r := by

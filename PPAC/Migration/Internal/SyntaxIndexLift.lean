@@ -21,11 +21,7 @@ theorem exists_lift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c u
   have ht := SyntaxIndexLiftExistence.total hZ ρ w c u hw hm hu
   have hb := SyntaxIndexLiftExistence.outputs hZ ρ w c u v hw hm hv
   have he := RelationGraphFunction.exists_graph hZ SyntaxIndexLiftSyntax.matrix ρ u ht
-  let G := RelationGraphSyntax.functionGraph SyntaxIndexLiftSyntax.matrix (paramsUp ρ) u.castSucc (Fin.last m)
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  change Derives Γ (.ex G) at he
-  apply Derives.exE he
-  have hZ1 := ZFContext.under hZ G
+  with_zf hZ as hZ1 : obtain_object [change] G := RelationGraphSyntax.functionGraph SyntaxIndexLiftSyntax.matrix (paramsUp ρ) u.castSucc (Fin.last m) from he in Δ : Γ
   move_facts (under · G) with [hw => hw1, hm => hm1 : indexMap_rename, hu => hu1 : successor_rename,
     hv => hv1 : successor_rename]
   have hb1 : Derives Δ (RelationGraph.outputsInto SyntaxIndexLiftSyntax.matrix (paramsUp ρ) u.castSucc v.castSucc) := by
@@ -37,8 +33,7 @@ theorem exists_lift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c u
   have hL : Derives Δ (raised_coords% lifted 1 (w r a c u v) (Fin.last m)) :=
     .conjI hm1 (.conjI hu1 (.conjI hv1 (.conjI (.conjI (.conjI huNat hvNat) hs) (.conjR hG))))
   have ho : Derives Δ (raised_coords% existsLift 1 (w r a c u v)) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hL
+    supply_objects [(Fin.last m)] by_matrix [lifted_rename] using hL
   simpa only [Formula.raise, existsLift_rename] using ho
 
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c u v g h : Fin m)

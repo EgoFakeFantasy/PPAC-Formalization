@@ -15,10 +15,8 @@ source_theorem bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode d
   · exact AbstractFrameLiftPoint.fresh (ZFContext.add hZ _) w depth D R S a b c e A C K H U V z n i X q
       (add hw _) (add (.conjL (metadata w mode depth P a b c e R S hF)) _) (add hD _) (add hl _) (add hU _) (add hV _) (add hHead _) (add hi _) (.hyp (Or.inl rfl)) (add hX _)
   · let E := OmegaStructureSyntax.predecessor w i
-    let B := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) B
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_objects 1, B := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add hw E) B)
     have hF1 : Derives Δ (raised_coords% frame 1 (w mode depth P a b c e R S)) := of_eq (frame_rename w mode depth P a b c e R S Fin.castSucc) (under (add hF E) B)
     have hD1 : Derives Δ (successor D.castSucc depth.castSucc) := of_eq (successor_rename D depth Fin.castSucc) (under (add hD E) B)

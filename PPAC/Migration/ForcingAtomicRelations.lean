@@ -3,21 +3,16 @@ Conditions are internal codes in P, with a formula-defined order R. Identificati
 with the source condition presentation is a later adapter; no arbitrary external
 class condition domain is claimed. The graph witnesses have been constructed,
 not assumed. Every name is an arbitrary internal set, without a rank bound. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingAtomicRecursion
 
 namespace PPAC.Migration.ForcingAtomicRelations
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingAtomicGraphs (Lookup Good Value)
 open ForcingAtomicStep (Query)
 open ForcingMapConditions (MapRel)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def forces {n m : Nat} (equality : Bool) (R : Formula (n+2)) (rho : Fin n → Fin m) (P x y p : Fin m) : Formula m :=
   .ex ((ForcingAtomicGraphs.good R (paramsUp rho) P.castSucc (Fin.last m)).conj
@@ -26,10 +21,9 @@ def forces {n m : Nat} (equality : Bool) (R : Formula (n+2)) (rho : Fin n → Fi
 def Forces {n : Nat} (equality : Bool) (R : Formula (n+2)) (params : Fin n → M.Carrier .set)
     (P x y p : M.Carrier .set) : Prop := ∃ g, Good R params P g ∧ Query equality g x y p
 
-theorem forces_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (equality : Bool) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (P x y p : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (forces equality R rho P x y p) ↔
-      Forces equality R (fun i => v (rho i)) (v P) (v x) (v y) (v p) := by
+source_readback forces_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (equality : Bool) (R : Formula (n+2))
+    (rho : Fin n → Fin m) (P x y p : Fin m)
+    forces as_relation Forces in_model M at_env v on [equality, R, rho, P, x, y, p] := by
   simp only [forces,Forces,Formula.Realize,ForcingAtomicGraphs.good_semantics (M := M),
     ForcingAtomicStep.query_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
@@ -110,8 +104,7 @@ model_theorem eqHalf_iff ⟪modelRelation⟫ {params : Fin n → M.Carrier .set}
   · intro h nu r hr hx q hq hqp hqr
     exact (query_iff_forces hM hg (hc nu r hx) false).mpr (h nu r hr hx q hq hqp hqr)
 
-theorem mem_iff (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (params : Fin n → M.Carrier .set) (P x y p : M.Carrier .set) :
+model_theorem mem_iff ⟪binaryRelationModelAssignment⟫ (P x y p : M.Carrier .set) :
     Forces false R params P x y p ↔
       (Definitional.Project.FirstOrderSemantics.reduct M).mem p P ∧ MemClause R params P x y p := by
   obtain ⟨output,g,hg,hv⟩ := ForcingAtomicRecursion.exists_value hM R params P x y
@@ -119,8 +112,7 @@ theorem mem_iff (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   exact (query_iff_forces hM hg ⟨output,hv⟩ false).symm.trans
     ((query_at_value hM hg hv hcode false).trans ((ha p).trans (and_congr Iff.rfl (memBody_iff hM hg hc.2.1))))
 
-theorem eq_iff (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (params : Fin n → M.Carrier .set) (P x y p : M.Carrier .set) :
+model_theorem eq_iff ⟪binaryRelationModelAssignment⟫ (P x y p : M.Carrier .set) :
     Forces true R params P x y p ↔
       (Definitional.Project.FirstOrderSemantics.reduct M).mem p P ∧
         EqHalf R params P x y p ∧ EqHalf R params P y x p := by

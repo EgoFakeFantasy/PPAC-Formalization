@@ -51,13 +51,10 @@ theorem value_at {m} {Γ : Context m} (f n b i : Fin m)
 theorem appended_bounded {m} {Γ : Context m} (g f n y b : Fin m)
     (hf : Derives Γ (bounded f b)) (hy : Derives Γ (.mem y b))
     (hl : Derives Γ (GraphInsertSyntax.edgeLaw g f n y)) : Derives Γ (bounded g b) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hf) ⇒ hf' normalize [Formula.raise, bounded_rename]]
   have hy' : Derives Δ (.mem y.castSucc.castSucc b.castSucc.castSucc) := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hy)
-  have hl' : Derives Δ (raised_coords% GraphInsertSyntax.edgeLaw 2 (g f n y)) := by
-    simpa only [Formula.raise, GraphInsertSyntax.edgeLaw_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hl)
+  raise_facts 2 with [hl => hl' : GraphInsertSyntax.edgeLaw_rename]
   apply Derives.impI
   let E := edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
   have hc := Derives.impE (.conjL (raised_coords% law_at 2 (g f n y)

@@ -86,10 +86,9 @@ def Data (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Actual Base data: the completed full margin is retained, and both old
 probe order/margin inputs are now conclusions rather than assumptions. -/
-theorem exists_base (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
-    ∃ mul zero one two three Q R H C unitCode unit, Data hM w mul zero one two three Q R H C unitCode unit := by
-  obtain ⟨mul,hMul⟩ := ConstructionBaseMonoid.exists_additionGraph hM hw
+model_theorem base_for_addition ⟪modelOmega⟫ {mul : M.Carrier .set}
+    (hMul : AdditionGraph hM w mul) :
+    ∃ zero one two three Q R H C unitCode unit, Data hM w mul zero one two three Q R H C unitCode unit := by
   obtain ⟨zero,hZero,hZeroW⟩ := hw.1.1
   obtain ⟨one,two,three,hd⟩ := ConstructionBaseWeights.digits_exists hw
   obtain ⟨Q,hQ⟩ := ConstructionFractionOrder.exists_carrier hM w
@@ -116,11 +115,16 @@ theorem exists_base (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .s
     intro he
     obtain ⟨z,hz⟩ := hOneNE
     exact hZero z (he ▸ hz)
-  exact ⟨mul,zero,one,two,three,Q,R,H,C,unitCode,unit,hMul,hZero,
+  exact ⟨zero,one,two,three,Q,R,H,C,unitCode,unit,hMul,hZero,
     ConstructionBaseMonoid.leftCancelMonoid hM hw hMul hZero hZeroW,ConstructionBaseMonoid.conical hM hw hMul hZero,
     hNE,ConstructionBaseMonoid.joins hM hw hMul,hd,hQ,hR,hH,hC,hHM,hCM,hUnitCoord,hUnit,hUnitR,hHB,hCB,
     base_height_order hM hw hd hQ hMul hH hHM hHB,ConstructionBasePointBound.base_point_bound hM hw hd hQ hMul hH hC,
     (fun _ _ _ _ _ hxh hyh hxc hxy => ConstructionBaseHeightGap.source_margin hM hw hd hQ hH hC hxh hyh hxc hxy),
     base_uniform hM hw hd hQ hR hMul hH hC hHM⟩
+
+model_theorem exists_base ⟪modelOmega⟫ :
+    ∃ mul zero one two three Q R H C unitCode unit, Data hM w mul zero one two three Q R H C unitCode unit := by
+  obtain ⟨mul,hg⟩ := ConstructionBaseMonoid.exists_additionGraph hM hw
+  exact ⟨mul,base_for_addition hM hw hg⟩
 
 end PPAC.Migration.ConstructionBaseUniformMargin

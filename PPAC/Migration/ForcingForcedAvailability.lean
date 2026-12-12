@@ -48,18 +48,19 @@ theorem available_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Na
     ForcingPrincipalFilter.eqF_semantics hM]
   rfl
 
+model_hypotheses ForcingForcedAvailability.forcedAvailability :=
+  (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
+  (hSmall : ForcingSupportSize.Small (env (rho 0)) mu)
+  (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
+  (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) one mark H C incoming base kappa)
+  (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
+
 model_theorem actual_available_iff ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq
       d g oi objects S mi maps r a Ar Hr X Q pr Or tau x n : M.Carrier .set}
     ⟪infiniteOmegaCardinal⟫
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
-    (hSmall : ForcingSupportSize.Small (env (rho 0)) mu)
-    (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
-    (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) one mark H C incoming base kappa)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
+    ⟪ForcingForcedAvailability.forcedAvailability⟫
+    ⟪forcedProductPresentation⟫ (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
     (hLabelMap : ForcingConditionGraphs.FunctionOn K labelMap) (hTop : ForcingWithTopCarrier.Empty top)
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K labelMap top bit labels)
     (hq : Injection (env (rho 0)) I q) (hAq : ForcingSupportedNames.Range (env (rho 0)) q Aq)
@@ -67,13 +68,7 @@ model_theorem actual_available_iff ⟪modelWithDirectedChoice⟫ ⟪diagramAssig
     (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) Hq E)
     (hd : (Project.FirstOrderSemantics.reduct M).mem d (env (rho 3)))
     (hg : ForcingPrincipalFilter.Principal (env (rho 3)) d g)
-    (hObjMap : MapsTo (env (rho 4)) oi objects)
-    (hObj : ForcingEligibleFamily.Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
-      (fun j => env (rho j)) (env G) (env F) (env mul) g q bound labels E (env (rho 4)) objects)
-    (hS : ForcingEligibleMapFamily.Arrows (env (rho 0)) (env mul) (env (rho 4)) S)
-    (hMap : MapsTo S mi maps)
-    (hMaps : ForcingEligibleMapFamily.Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
-      (fun j => env (rho j)) (env G) (env F) (env mul) g q bound labels E S maps)
+    ⟪forcedAvailabilityMaps⟫
     (hSys : ForcingEligibleSystem.System (env (rho 0)) objects maps)
     (hr : PureKuratowski.PairMember M r Or objects)
     (hDr : ForcingEligibleFamily.Data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
@@ -182,14 +177,8 @@ model_theorem exists_fiber_principal ⟪modelWithDirectedChoice⟫ ⟪diagramAss
     {w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq
       d g oi objects S mi maps r a Ar Hr X Q pr Or tau U z : M.Carrier .set}
     ⟪infiniteOmegaCardinal⟫
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
-    (hSmall : ForcingSupportSize.Small (env (rho 0)) mu)
-    (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
-    (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) one mark H C incoming base kappa)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
+    ⟪ForcingForcedAvailability.forcedAvailability⟫
+    ⟪forcedProductPresentation⟫ (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
     (hLabelMap : ForcingConditionGraphs.FunctionOn K labelMap) (hTop : ForcingWithTopCarrier.Empty top)
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K labelMap top bit labels)
     (hq : Injection (env (rho 0)) I q) (hAq : ForcingSupportedNames.Range (env (rho 0)) q Aq)
@@ -197,13 +186,7 @@ model_theorem exists_fiber_principal ⟪modelWithDirectedChoice⟫ ⟪diagramAss
     (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) Hq E)
     (hd : (Project.FirstOrderSemantics.reduct M).mem d (env (rho 3)))
     (hg : ForcingPrincipalFilter.Principal (env (rho 3)) d g)
-    (hObjMap : MapsTo (env (rho 4)) oi objects)
-    (hObj : ForcingEligibleFamily.Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
-      (fun j => env (rho j)) (env G) (env F) (env mul) g q bound labels E (env (rho 4)) objects)
-    (hS : ForcingEligibleMapFamily.Arrows (env (rho 0)) (env mul) (env (rho 4)) S)
-    (hMap : MapsTo S mi maps)
-    (hMaps : ForcingEligibleMapFamily.Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
-      (fun j => env (rho j)) (env G) (env F) (env mul) g q bound labels E S maps)
+    ⟪forcedAvailabilityMaps⟫
     (hr : PureKuratowski.PairMember M r Or objects)
     (hDr : ForcingEligibleFamily.Data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
       (fun j => env (rho j)) (env G) (env F) (env mul) g q bound labels E r Ar Hr X Q pr Or)

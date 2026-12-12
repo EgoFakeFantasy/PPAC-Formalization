@@ -72,7 +72,7 @@ model_theorem eval_letterAct (hM : FirstOrder.Theory.Models M nativeZF)
     exact eval_oldAct hM hw hz hzw hJ hMul hF hQ hAssoc hPres hEq hact huv hfz hzy
   · exact (eval_cons_iff hM hw hJ hMul hF hQ hcons).mpr ⟨v,hv,qs,hqs,hy⟩
 
-def multiplicative {m : Nat} (w D S zero mul A b W E N mulN F Q q : Fin m) : Project.Formula 1 m :=
+model_formula multiplicative {m : Nat} (w D S zero mul A b W E N mulN F Q q : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ConstructionProbeEvaluationSyntax.eval
     w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ S.succ.succ.succ.succ.succ
     zero.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ A.succ.succ.succ.succ.succ
@@ -87,11 +87,9 @@ def multiplicative {m : Nat} (w D S zero mul A b W E N mulN F Q q : Fin m) : Pro
     (ConstructionProbeHomEvaluationSyntax.eval w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ
     S.succ.succ.succ.succ.succ N.succ.succ.succ.succ.succ mulN.succ.succ.succ.succ.succ
     F.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ 3 0))))))))))
-
-theorem multiplicative_freeClosed {m : Nat} (w D S zero mul A b W E N mulN F Q q : Fin m) :
-    (multiplicative w D S zero mul A b W E N mulN F Q q).FreeClosed := by
-  simp -implicitDefEqProofs [multiplicative,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionProbeEvaluationSyntax.eval_freeClosed,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [multiplicative,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      ConstructionProbeEvaluationSyntax.eval_freeClosed,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
 
 model_theorem multiplicative_semantics ⟪modelFormulaEnvironment⟫ (w D S zero mul A b W E N mulN F Q q : Fin m) :
     Project.Formula.satisfies env (multiplicative w D S zero mul A b W E N mulN F Q q) ↔

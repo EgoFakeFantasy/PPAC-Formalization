@@ -115,10 +115,8 @@ private theorem at_codes {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R 
 def body {n m} (R : Source.Formula (n+2)) (i : Fin 3) (w z t A f N G : Fin m) : Formula (m+5) :=
   data R i (old 5 w) (old 5 z) (old 5 t) (old 5 A) (old 5 f) (old 5 N) (old 5 G) (slot 5 0) (fun j => slot 5 j.succ)
 
-def produced {n m} (R : Source.Formula (n+2)) (i : Fin 3) (w z t A f N G : Fin m) : Formula m := existsMany 5 (body R i w z t A f N G)
-
-derive_rename produced {n m l} (R : Source.Formula (n+2)) (i : Fin 3) (w z t A f N G : Fin m) (ρ : Fin m → Fin l) by
-  simp only [produced, existsMany_rename, body, data_rename, lift_old, lift_slot]
+source_relation produced {n m l} (R : Source.Formula (n+2)) (i : Fin 3) (w z t A f N G : Fin m) via ρ := existsMany 5 (body R i w z t A f N G)
+  naturality_by simp only [produced, existsMany_rename, body, data_rename, lift_old, lift_slot]
 
 private structure Inputs {n m} (Γ : Context m) (R : Source.Formula (n+2)) (i : Fin 3) (w z t A f N G : Fin m) : Prop where
   zf : ZFContext.Evidence Γ
@@ -214,11 +212,9 @@ source_relation guardData {n m l} (R : Source.Formula (n+2)) (i : Fin 3) (w z A 
 def guardBody {n m} (R : Source.Formula (n+2)) (i : Fin 3) (w z A f a head q N : Fin m) : Formula (m+4) :=
   guardData R i (old 4 w) (old 4 z) (old 4 A) (old 4 f) (old 4 a) (old 4 head) (old 4 q) (old 4 N) (slot 4)
 
-def guardResult {n m} (R : Source.Formula (n+2)) (i : Fin 3) (w z A f a head q N : Fin m) : Formula m :=
+source_relation guardResult {n m l} (R : Source.Formula (n+2)) (i : Fin 3) (w z A f a head q N : Fin m) via ρ :=
   existsMany 4 (guardBody R i w z A f a head q N)
-
-derive_rename guardResult {n m l} (R : Source.Formula (n+2)) (i : Fin 3) (w z A f a head q N : Fin m) (ρ : Fin m → Fin l) by
-  simp only [guardResult, existsMany_rename, guardBody, guardData_rename, lift_old, lift_slot]
+  naturality_by simp only [guardResult, existsMany_rename, guardBody, guardData_rename, lift_old, lift_slot]
 
 /-- Consume the ACTUAL original guard compilation and raw preorder quotation.
 All four compiler witnesses and five common-source witnesses are object
@@ -232,8 +228,7 @@ theorem from_compiled {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : S
     (hr : Derives Γ (ForcingPreorderCode.rawData R w z A1 A2 A3 f v))
     (hc : Derives Γ (ForcingGuardCode.compiled true R w a f head q)) :
     Derives Γ (guardResult R i w z A3 f a head q (v (rawSlot i))) := by
-  obtain_objects 4, hE : E := ForcingGuardCode.body true R w a f head q from hc in Δ : Γ
-  have hZ4 := HornBinderRules.zf_body 4 hZ E
+  with_zf hZ as hZ4 : obtain_objects 4, hE : E := ForcingGuardCode.body true R w a f head q from hc in Δ : Γ
   move_facts (HornBinderRules.under_body 4 · E) with [hw => hw4, hz => hz4 : SyntaxNumeralSyntax.numeral_rename,
     h3 => h34 : SyntaxNumeralSyntax.numeral_rename, hf => hf4 : SyntaxNumeralSyntax.numeral_rename,
     hr => hr4 : ForcingPreorderCode.rawData_rename]

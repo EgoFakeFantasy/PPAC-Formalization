@@ -35,32 +35,10 @@ theorem snoc_operation (hM : FirstOrder.Theory.Models M nativeZF)
       Project.Formula.satisfies_conj_iff,KuratowskiZF.code_correct hM,
       GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M)]
     rfl
-  obtain ⟨op,hOp,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote
-    (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM) schema env
-    (source := J) (target := N) (by
-      intro p hp
-      obtain ⟨x,y,hx,hy,hp⟩ := (hJ p).mp hp
-      obtain ⟨z,_,hz⟩ := projected hM hJ hMul hy hx
-      exact ⟨z,(he p z).mpr ⟨x,y,hp,hz⟩⟩) (by
-      intro p _ z t hz ht
-      obtain ⟨x,y,hp,hz⟩ := (he p z).mp hz
-      obtain ⟨x',y',hp',ht⟩ := (he p t).mp ht
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-      exact product_unique hM hMul hz ht) (by
-      intro p z _ hz
-      obtain ⟨x,y,_,hz⟩ := (he p z).mp hz
-      exact projected_range hMul hz)
-  refine ⟨op,(ForcingSupportSize.native_mapsTo hM J N op).mpr hOp,?_⟩
-  intro x y z
-  constructor
-  · rintro ⟨p,hp,hpz⟩
-    obtain ⟨x',y',hp',hz⟩ := (he p z).mp ((hGraph p z).mp hpz).2
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-    exact hz
-  · intro hz
-    obtain ⟨hy,hx⟩ := projected_indices hJ hMul hz
-    obtain ⟨p,hp⟩ := KuratowskiZF.exists_code hM x y
-    exact ⟨p,hp,(hGraph p z).mpr ⟨(hJ p).mpr ⟨x,y,hx,hy,hp⟩,(he p z).mpr ⟨x,y,hp,hz⟩⟩⟩
+  exact DefinableOperation.binary_graph hM schema env he hJ
+    (fun _ _ hx hy => (projected hM hJ hMul hy hx).imp fun _ h => h.2)
+    (fun _ _ _ _ hz ht => product_unique hM hMul hz ht)
+    (fun _ _ _ hz => ⟨(projected_indices hJ hMul hz).2,(projected_indices hJ hMul hz).1,projected_range hMul hz⟩)
 
 def EvaluationLaws (w D S zero mulN f g F : M.Carrier .set) : Prop :=
   (∀ x q y, Old zero D x q → (PureKuratowski.PairMember M q y F ↔ PureKuratowski.PairMember M x y f)) ∧
@@ -76,28 +54,9 @@ model_theorem exists_evaluation (hM : FirstOrder.Theory.Models M nativeZF)
     (hf : MapsTo D N f) (hg : MapsTo S N g) :
     ∃ F, MapsTo W N F ∧ EvaluationLaws w D S zero mulN f g F := by
   obtain ⟨op,hOp,hSwap⟩ := snoc_operation hM hJ hMul
-  let schema : Project.BinarySchema 7 := {
-    body := ConstructionProbeHomEvaluationSyntax.eval 2 3 4 5 6 7 8 1 0
-    freeClosed := ConstructionProbeHomEvaluationSyntax.eval_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 7 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases S (Fin.cases N (Fin.cases op (Fin.cases f (fun _ => g)))))),
-    free := fun _ => w }
-  have he q y : schema.denote env q y ↔ Eval hM w D S N op f g q y :=
-    ConstructionProbeHomEvaluationSyntax.eval_semantics hM (env.push q |>.push y) 2 3 4 5 6 7 8 1 0
-  obtain ⟨F,hF,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote
-    (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM) schema env
-    (source := W) (target := N) (by
-      intro q hq
-      obtain ⟨y,hy⟩ := ConstructionProbeHomEvaluation.eval_total hM hw hJ hOp hf hg ((hW q).mp hq)
-      exact ⟨y,(he q y).mpr hy⟩) (by
-      intro q _ y z hy hzv
-      exact ConstructionProbeHomEvaluation.eval_unique hM hw hJ hOp hf hg ((he q y).mp hy) ((he q z).mp hzv)) (by
-      intro q y _ hy
-      exact ConstructionProbeHomEvaluation.eval_range hM ((he q y).mp hy))
-  have hGraph' q y : PureKuratowski.PairMember M q y F ↔
-      (Project.FirstOrderSemantics.reduct M).mem q W ∧ Eval hM w D S N op f g q y :=
-    (hGraph q y).trans (and_congr_right fun _ => he q y)
-  refine ⟨F,(ForcingSupportSize.native_mapsTo hM W N F).mpr hF,?_,?_⟩
+  obtain ⟨F,hF,hGraph'⟩ := ConstructionProbeHomEvaluationSyntax.lift_graph_on_raw hM hw hJ hOp hf hg
+    (fun q => (hW q).mp)
+  refine ⟨F,hF,?_,?_⟩
   · intro x q y hOld
     have hq := (hW q).mpr (ConstructionProbeRaw.old_raw hM hz hzw hOld)
     exact (hGraph' q y).trans ((and_iff_right hq).trans
@@ -202,38 +161,17 @@ model_theorem evaluation_unique (hM : FirstOrder.Theory.Models M nativeZF)
     (hW : Carrier w D S W) (hMul : MapsTo J N mulN) (hf : MapsTo D N f) (hg : MapsTo S N g)
     (hF : MapsTo W N F) (hK : MapsTo W N K)
     (hL : EvaluationLaws w D S zero mulN f g F) (hL' : EvaluationLaws w D S zero mulN f g K) : F = K := by
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := ⟨Fin.cases F (fun _ => K),fun _ => w⟩
-  let p : Project.UnarySchema 2 := {
-    body := ConstructionProbeHomExt.agreeAt 0 1 2,freeClosed := ConstructionProbeHomExt.agreeAt_freeClosed .. }
-  have he q : p.denote env q ↔ ConstructionProbeHomExt.AgreeAt q F K :=
-    ConstructionProbeHomExt.agreeAt_semantics hM (env.push q) 0 1 2
-  have hAll := ConstructionProbeEvaluationLaws.raw_induction hM env p hw hz hzw (by
-    intro x q hOld
-    apply (he q).mpr
-    intro y z hy hzv
-    exact function_unique hf.1 ((hL.1 x q y hOld).mp hy) ((hL'.1 x q z hOld).mp hzv)) (by
-    intro s t q hCons ih
-    apply (he q).mpr
-    intro y z hy hzv
+  apply ConstructionProbeHomExt.eq_of_agreement hM hF hK
+  refine ConstructionProbeHomExt.agreement_induction hM hw hz hzw (fun q => (hW q).mp) ?_ ?_
+  · intro x q hOld _ y z hy hzv
+    exact function_unique hf.1 ((hL.1 x q y hOld).mp hy) ((hL'.1 x q z hOld).mp hzv)
+  · intro s t q hCons ih _ y z hy hzv
     obtain ⟨v,gs,hv,hgs,hvy⟩ := (hL.2 s t q y hCons).mp hy
     obtain ⟨v',gs',hv',hgs',hvz⟩ := (hL'.2 s t q z hCons).mp hzv
-    have ev := (he t).mp ih v v' hv hv'
+    have ev := ih ((hW t).mpr (ConstructionProbeRaw.cons_raw hCons).1) v v' hv hv'
     have es := function_unique hg.1 hgs hgs'
     subst v'; subst gs'
-    exact product_unique hM hMul hvy hvz)
-  apply SetTheory.Structure.IsSetRelation.eq_of_pairMember_iff (ModelTransfer.extensionality hM)
-    ((ForcingSupportSize.native_mapsTo hM W N F).mp hF).1.1
-    ((ForcingSupportSize.native_mapsTo hM W N K).mp hK).1.1
-  intro q y
-  constructor
-  · intro hy
-    have hq := function_input hF.1 hy
-    obtain ⟨z,hzv,_⟩ := hK.1.2 q hq
-    exact ((he q).mp (hAll q ((hW q).mp hq)) y z hy hzv).symm ▸ hzv
-  · intro hy
-    have hq := function_input hK.1 hy
-    obtain ⟨z,hzv,_⟩ := hF.1.2 q hq
-    exact ((he q).mp (hAll q ((hW q).mp hq)) z y hzv hy) ▸ hzv
+    exact product_unique hM hMul hvy hvz
 
 /-- Agreement on the source old elements and literal single-letter words. -/
 def Boundary (w D S zero unit f g F : M.Carrier .set) : Prop :=

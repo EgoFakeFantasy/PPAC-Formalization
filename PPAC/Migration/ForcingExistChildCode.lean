@@ -1,6 +1,4 @@
 import PPAC.Migration.ForcingConditionRebind
-import PPAC.Migration.Internal.SyntaxMixedImageLiftUnique
-import PPAC.Migration.Internal.SyntaxMixedImageCodeUnique
 
 /-! The actual existential-child environment for pinned Force.ex. Source
 scope A=a+1 has the new name at bound0. Target C=a+3 has name0, r1, q2,
@@ -11,11 +9,7 @@ open Internal Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax HornBinde
 open SyntaxRenameQuerySyntax (of_eq)
 set_option maxRecDepth 32768
 
-private def keepsHead {m} (K z t : Fin m) : Formula m := .all
-  ((edge K.castSucc z.castSucc (Fin.last m)).iff (.equal (Fin.last m) t.castSucc))
-private theorem keepsHead_rename {m l} (K z t : Fin m) (r : Fin m → Fin l) :
-    (keepsHead K z t).rename r = keepsHead (r K) (r z) (r t) := by
-  simp only [keepsHead, Formula.iff, Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation private keepsHead {m l} (K z t : Fin m) via r := ⟪∀ x, (edge(K, z, x) ↔ x = t)⟫
 
 private structure Inputs {m} (Γ : Context m) (w a A B C f N : Fin m) : Prop where
   hw : Derives Γ (omega w)
@@ -51,13 +45,8 @@ private theorem context_B {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {w a
   .conjI (natural_B hZ h) (.conjR (context_A h))
 
 
-private def conditionFlow {m} (w R I B C f t H j : Fin m) : Formula m := (Formula.mem j f).imp (.all
-  ((edge H.castSucc j.castSucc (Fin.last m)).iff
-    (SyntaxRenameTermSyntax.renamed w.castSucc R.castSucc I.castSucc B.castSucc f.castSucc C.castSucc f.castSucc t.castSucc (Fin.last m))))
-private theorem conditionFlow_rename {m l} (w R I B C f t H j : Fin m) (r : Fin m → Fin l) :
-    (conditionFlow w R I B C f t H j).rename r = conditionFlow (r w) (r R) (r I) (r B) (r C) (r f) (r t) (r H) (r j) := by
-  simp only [conditionFlow, Formula.iff, Formula.rename, edge_rename, SyntaxRenameTermSyntax.renamed_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation private conditionFlow {m l} (w R I B C f t H j : Fin m) via r :=
+  ⟪j ∈ f → (∀ x, (edge(H, j, x) ↔ SyntaxRenameTermSyntax.renamed(w, R, I, B, f, C, f, t, x)))⟫
 
 private theorem selected_edge {m} {Γ : Context m} (w j t f B D : Fin m)
     (hd : Derives Γ (ForcingConditionRebind.mapped w j t f B D)) (hj : Derives Γ (.mem j f)) :
@@ -97,8 +86,7 @@ def compiled {m} (w a A B C f j N Q : Fin m) : Formula m := existsMany 12 (body 
 derive_rename compiled {m l} (w a A B C f j N Q) with r using [existsMany_rename, body, data_rename, lift_old, lift_slot]
 def existsCompiled {m} (w a A B C f j N : Fin m) : Formula m := .ex
   (compiled w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc (Fin.last m))
-private theorem existsCompiled_rename {m l} (w a A B C f j N : Fin m) (r : Fin m → Fin l) :
-    (existsCompiled w a A B C f j N).rename r = existsCompiled (r w) (r a) (r A) (r B) (r C) (r f) (r j) (r N) := by
+derive_rename private existsCompiled {m l} (w a A B C f j N : Fin m) (r : Fin m → Fin l) by
   simp only [existsCompiled, Formula.rename, compiled_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 private theorem keeps_head {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)

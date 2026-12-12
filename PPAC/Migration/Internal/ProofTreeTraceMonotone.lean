@@ -12,11 +12,7 @@ theorem step {m} {Γ : Context m} (test : Formula 1) (w r R S : Fin m)
 
 theorem row_subst {m} {Γ : Context m} (test : Formula 1) (w r s R : Fin m) (he : Derives Γ (.equal r s))
     (hr : Derives Γ (ProofTreeTraceSyntax.step test w r R)) : Derives Γ (ProofTreeTraceSyntax.step test w s R) := by
-  let P := ProofTreeTraceSyntax.step test w.castSucc (Fin.last m) R.castSucc
-  have h0 : P.instantiate r = ProofTreeTraceSyntax.step test w r R := by
-    simp only [P, Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate s = ProofTreeTraceSyntax.step test w s R := by
-    simp only [P, Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hr))
+  subst_object he in hr at_matrix
+    (ProofTreeTraceSyntax.step test w.castSucc (Fin.last m) R.castSucc) via [step_rename]
 
 end PPAC.Migration.Internal.ProofTreeTraceMonotone

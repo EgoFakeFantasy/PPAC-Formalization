@@ -12,21 +12,14 @@ open Internal Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-private theorem at_child {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
-    (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
-    (w R S a b c d n x Q X : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (SyntaxMixedFormulaOutputSyntax.input w R S a b c d n))
+private family_theorem at_child ⟪mixedLogicalUniqueness [q => x, v => Q, x => X]⟫ (hi : Derives Γ (SyntaxMixedFormulaOutputSyntax.input w R S a b c d n))
     (hc : Derives Γ (SyntaxLogicalSyntax.singleCode tag w x n))
     (hn : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w R S a b c d n Q))
     (hX : Derives Γ (.mem X w))
     (hx : Derives Γ (SyntaxMixedFormulaRecursiveSyntax.check advance w x R S a b c d X)) :
     Derives Γ (SyntaxLogicalSyntax.singleCode tag w X Q) := by
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxLogicalSyntax.singleCode tag w.castSucc X.castSucc (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
   have he := SyntaxConstructors.exists_constructor hZ 1 tag w (fun _ => X) hw (.conjI hX (.eqRefl w))
-  have hex : Derives Γ (.ex E) := of_eq (by simp only [E, SyntaxNodeSyntax.existsConstructor, SyntaxLogicalSyntax.singleCode]) he
-  apply Derives.exE (p := E) hex
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxLogicalSyntax.singleCode tag w.castSucc X.castSucc (Fin.last m)) from (show Derives Γ (.ex E) from of_eq (by simp only [E, SyntaxNodeSyntax.existsConstructor, SyntaxLogicalSyntax.singleCode]) he) in Δ : Γ
   move_facts (under · E) with [hw => hw1, hi => hi1 : SyntaxMixedFormulaOutputSyntax.input_rename,
     hc => hc1 : SyntaxLogicalSyntax.singleCode_rename,
     hn => hn1 : SyntaxMixedFormulaJudgmentSyntax.substituted_rename,
@@ -90,8 +83,7 @@ theorem single_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : N
     (hn : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w R S a b c d n Q)) :
     Derives Γ (singleOutput tag advance w R S a b c d x Q) := by
   have hs := SyntaxMixedFormulaLogicalKnown.single_of_substituted hZ tag advance valid w R S a b c d n Q x hw hc hn
-  obtain_objects 2, hE : E := SyntaxMixedFormulaRecursiveSyntax.singleBody tag advance w R S a b c d n Q from hs in Δ : Γ
-  have hZ2 := HornBinderRules.zf_body 2 hZ E
+  with_zf hZ as hZ2 : obtain_objects 2, hE : E := SyntaxMixedFormulaRecursiveSyntax.singleBody tag advance w R S a b c d n Q from hs in Δ : Γ
   move_facts (HornBinderRules.under_body 2 · E) with [hw => hw2, hc => hc2 : SyntaxLogicalSyntax.singleCode_rename]
   have es := SyntaxLogicalFields.single_fields hZ2 tag (HornBinderSyntax.old 2 w) (HornBinderSyntax.slot 2 0) (HornBinderSyntax.old 2 x) (HornBinderSyntax.old 2 n) hw2 (.conjL hE) hc2
   have hchild := SyntaxMixedFormulaLogicalSubst.check_source advance (HornBinderSyntax.old 2 w) (HornBinderSyntax.slot 2 0)

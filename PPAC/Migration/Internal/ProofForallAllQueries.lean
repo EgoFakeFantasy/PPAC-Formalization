@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.FormulaProofFamily
 import PPAC.Migration.Internal.ProofForallQueries
 
 /-! 全部四查询按原顺序；实际绑定界与自由后继界均取得并在对象EX消去。 -/
@@ -5,9 +6,8 @@ namespace PPAC.Migration.Internal.ProofForallAllQueries
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax ProofForallSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem at_successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z A B : Fin m) (env : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) (hz : Derives Γ (empty z))
-    (hA : Derives Γ (successor A z)) (hs : Derives Γ (successor B (env 0))) : Derives Γ ((bundle w env).iff (atSuccessor w z A B env)) := by
+model_theorem at_successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z A B : Fin m) (env : Fin 4 → Fin m)
+    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) ⟪zeroAndSuccessor⟫ (hs : Derives Γ (successor B (env 0))) : Derives Γ ((bundle w env).iff (atSuccessor w z A B env)) := by
   have hF := ProofForallQueries.formula_iff hZ w z B env hw hn hz hs
   have hP := ProofForallQueries.free_iff_at_successor hZ w z B env hw hn hz hs
   have hQ := ProofForallQueries.predecessorFormula_iff hZ w env hw hn
@@ -28,18 +28,17 @@ theorem at_successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z 
       (.conjI (.impE (add (.conjR hQ) E) (.conjL (.conjR (.conjR hE))))
         (.impE (.conjR hT) (.conjR (.conjR (.conjR hE))))))
 
+formula_proofs ProofForallAllQueries.at_one_bundle_iff {
 theorem at_one_bundle_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z A : Fin m) (env : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) (hz : Derives Γ (empty z))
     (hA : Derives Γ (successor A z)) :
     Derives Γ ((bundle w env).iff (atOneSpecification w z A env)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := bundle w env
-    let B := successor (Fin.last m) (env 0).castSucc
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
+  apply Derives.conjImpI
+  · let E := bundle w env
     have he := InsertExistence.exists_insert (env 0) (env 0) (ZFContext.arithmetic (ZFContext.add hZ E)).base.pairing
       (ZFContext.arithmetic (ZFContext.add hZ E)).base.union
-    apply Derives.exE (p := B) he
+    obtain_objects 1, B := successor (Fin.last m) (env 0).castSucc in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) he)
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename,
       hA => hA1 : successor_rename]
@@ -49,29 +48,27 @@ theorem at_one_bundle_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z
     have ha := Derives.impE (.conjL (at_successor_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ _ hw1 hn1 hz1 hA1 hs)) hE
     have ho := intro_atOneSpecification _ _ _ _ _ hs ha
     exact of_eq (atOneSpecification_rename w z A env Fin.castSucc).symm ho
-  · apply Derives.impI
-    let E := atOneSpecification w z A env
-    let B := (successor (Fin.last m) (env 0).castSucc).conj (atSuccessor w.castSucc z.castSucc A.castSucc (Fin.last m) (fun j => (env j).castSucc))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+  · let E := atOneSpecification w z A env
+    obtain_objects 1, B := (successor (Fin.last m) (env 0).castSucc).conj (atSuccessor w.castSucc z.castSucc A.castSucc (Fin.last m) (fun j => (env j).castSucc)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename,
       hA => hA1 : successor_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have ho := Derives.impE (.conjR (at_successor_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ _ hw1 hn1 hz1 hA1 (.conjL hB))) (.conjR hB)
     exact of_eq (bundle_rename w env Fin.castSucc).symm ho
+}
 
+formula_proofs ProofForallAllQueries.bundle_iff {
 theorem bundle_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m) (env : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) (hz : Derives Γ (empty z)) :
     Derives Γ ((bundle w env).iff (specification w z env)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := bundle w env
-    let B := successor (Fin.last m) z.castSucc
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
+  apply Derives.conjImpI
+  · let E := bundle w env
     have he := InsertExistence.exists_insert z z (ZFContext.arithmetic (ZFContext.add hZ E)).base.pairing
       (ZFContext.arithmetic (ZFContext.add hZ E)).base.union
-    apply Derives.exE (p := B) he
+    obtain_objects 1, B := successor (Fin.last m) z.castSucc in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) he)
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hs : Derives Δ B := .hyp (Or.inl rfl)
@@ -80,15 +77,14 @@ theorem bundle_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin 
     have ha := Derives.impE (.conjL (at_one_bundle_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ hw1 hn1 hz1 hs)) hE
     have ho := intro_specification _ _ _ _ hs ha
     exact of_eq (specification_rename w z env Fin.castSucc).symm ho
-  · apply Derives.impI
-    let E := specification w z env
-    let B := (successor (Fin.last m) z.castSucc).conj (atOneSpecification w.castSucc z.castSucc (Fin.last m) (fun j => (env j).castSucc))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+  · let E := specification w z env
+    obtain_objects 1, B := (successor (Fin.last m) z.castSucc).conj (atOneSpecification w.castSucc z.castSucc (Fin.last m) (fun j => (env j).castSucc)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have ho := Derives.impE (.conjR (at_one_bundle_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ hw1 hn1 hz1 (.conjL hB))) (.conjR hB)
     exact of_eq (bundle_rename w env Fin.castSucc).symm ho
+}
 
 end PPAC.Migration.Internal.ProofForallAllQueries

@@ -1,6 +1,8 @@
 /- Pinned ProbeWords.Path.target/target_letter/target_act, on actual quotient letters. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeAction
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeTarget
 ppac_model M in_universe u
@@ -87,34 +89,20 @@ infer_project_model target {m} (D mul projection T c z) ↔ Target
 def TargetGraph (D mul projection T K : M.Carrier .set) : Prop := ∀ c z,
   PureKuratowski.PairMember M c z K ↔ Target D mul projection T c z
 
-theorem exists_target (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_target (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e zero a node F C L projection T : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hF : FactorTable w D mul node F)
-    (hC : Representatives w D C) (hL : Letters w D mul F C L)
-    (hp : MapsTo C L projection) (hProjection : Projection w D mul F C projection)
-    (hE : EqualityLaw w D mul F projection) (hT : MapsTo w D T)
+    ⟪probeActionProjection⟫ (hT : MapsTo w D T)
     (hTable : TableLaws w mul e zero a node F T) :
     ∃ K, MapsTo L D K ∧ TargetGraph D mul projection T K := by
-  let schema : Project.BinarySchema 4 := { body := target 2 3 4 5 1 0, freeClosed := target_freeClosed _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 :=
-    { bound := Fin.cases D (Fin.cases mul (Fin.cases projection (fun _ => T))), free := fun _ => D }
-  have he : ∀ c z, schema.denote env c z ↔ Target D mul projection T c z :=
-    fun c z => target_semantics hM ((env.push c).push z) 2 3 4 5 1 0
-  obtain ⟨K,hK,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := L) (target := D) (by
-      intro c hc
-      obtain ⟨z,_,hz⟩ := target_total hm hC hL hProjection hT hc
-      exact ⟨z,(he c z).mpr hz⟩) (by
-      intro c _ z v hz hv
-      exact target_unique hm hF hE hT hTable ((he c z).mp hz) ((he c v).mp hv)) (by
-      intro c z _ hz
-      obtain ⟨i,x,t,hx,_,ht,hxt⟩ := (he c z).mp hz
-      exact product_closed hm hx (hT.2 i t ht) hxt)
-  refine ⟨K,(ForcingSupportSize.native_mapsTo hM L D K).mpr hK,fun c z => ?_⟩
-  refine (hgraph c z).trans ⟨fun h => (he c z).mp h.2,fun h => ?_⟩
-  have hcopy := h
-  obtain ⟨i,x,_,_,hxc,_,_⟩ := hcopy
-  exact ⟨ConstructionProbeAction.projected_range hp hxc,(he c z).mpr h⟩
+  bind_model_schema schema env he := target [D, mul, projection, T]
+    free_at D in_model M using hM (c z) => Target D mul projection T c z
+  obtain ⟨K,hK,edges⟩ := ConstructionValueGraphs.of_typed (D := L) (B := D) hM schema env he
+    (fun _ => target_total hm hC hL hProjection hT)
+    (fun _ _ _ _ => target_unique hm hF hE hT hTable)
+  refine ⟨K,hK,fun c z => (edges c z).trans ⟨And.right,fun h => ⟨?_,h⟩⟩⟩
+  obtain ⟨i,x,t,_,hxc,_,_⟩ := h
+  exact ConstructionProbeAction.projected_range hp hxc
 
 def TargetLaws (mul projection T A K : M.Carrier .set) : Prop :=
   (∀ i x t c z, Product projection i x c → PureKuratowski.PairMember M i t T →

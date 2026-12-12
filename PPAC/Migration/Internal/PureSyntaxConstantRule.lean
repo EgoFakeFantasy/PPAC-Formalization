@@ -67,24 +67,20 @@ theorem application_nullary_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence 
     (hw : Derives Γ (omega w)) (hr : Derives Γ (PureSyntaxTrace.formulaRow w b f n r))
     (ha : Derives Γ (HornApplicationSyntax.application (ObjectFormulaSyntax.constantRule (SyntaxAtomSyntax.nullaryTag truth)) w r R)) :
     Derives Γ (SyntaxAtomSyntax.nullary truth w b f n) := by
-  let B := HornApplicationSyntax.body (ObjectFormulaSyntax.constantRule (SyntaxAtomSyntax.nullaryTag truth)) w r R
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornApplicationRules.eliminate_application (ObjectFormulaSyntax.constantRule (SyntaxAtomSyntax.nullaryTag truth)) w r R _ ha
-  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw1, hr => hr1 : PureSyntaxTrace.formulaRow_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ht := matrix_nullary (HornBinderRules.zf_body 2 hZ B) truth _ _ _ _ _ _ (slot 2) hw1 (.conjL hB) hr1 (.conjR (.conjR hB))
+  apply HornApplicationRules.with_matrix hZ (ObjectFormulaSyntax.constantRule (SyntaxAtomSyntax.nullaryTag truth)) w r R hw ha
+  intro hZ1 hw1 lift hnEnv hmatrix
+  move_facts lift with [hr => hr1 : PureSyntaxTrace.formulaRow_rename]
+  have ht := matrix_nullary hZ1 truth _ _ _ _ _ _ (slot 2) hw1 hnEnv hr1 hmatrix
   exact of_eq (SyntaxAtomSyntax.nullary_rename truth w b f n (old 2)).symm ht
 
 theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool) (w b f n r R : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (PureSyntaxTrace.formulaRow w b f n r))
     (ha : Derives Γ (HornApplicationSyntax.application (ObjectFormulaSyntax.constantRule (SyntaxAtomSyntax.nullaryTag truth)) w r R)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w n b f) := by
-  let B := HornApplicationSyntax.body (ObjectFormulaSyntax.constantRule (SyntaxAtomSyntax.nullaryTag truth)) w r R
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornApplicationRules.eliminate_application (ObjectFormulaSyntax.constantRule (SyntaxAtomSyntax.nullaryTag truth)) w r R _ ha
-  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw1, hr => hr1 : PureSyntaxTrace.formulaRow_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ht := matrix_sound (HornBinderRules.zf_body 2 hZ B) truth _ _ _ _ _ _ (slot 2) hw1 (.conjL hB) hr1 (.conjR (.conjR hB))
+  apply HornApplicationRules.with_matrix hZ (ObjectFormulaSyntax.constantRule (SyntaxAtomSyntax.nullaryTag truth)) w r R hw ha
+  intro hZ1 hw1 lift hnEnv hmatrix
+  move_facts lift with [hr => hr1 : PureSyntaxTrace.formulaRow_rename]
+  have ht := matrix_sound hZ1 truth _ _ _ _ _ _ (slot 2) hw1 hnEnv hr1 hmatrix
   exact of_eq (FormulaCodeSyntax.formulaCode_rename w n b f (old 2)).symm ht
 
 end PPAC.Migration.Internal.PureSyntaxConstantRule

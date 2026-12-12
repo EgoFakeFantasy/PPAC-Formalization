@@ -19,10 +19,7 @@ set_option maxRecDepth 8192
 model_theorem eligibleName_reflect ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {w mu history kappa e mark H C incoming base I K B p s g A fixing labels E sigma : M.Carrier .set}
     ⟪activeDiagramSystem⟫ (hs : Injection (env (rho 0)) I s)
-    (hsp : ForcingDiagramOrder.Le (env (rho 0)) (env mul) s p)
-    (hRange : Range (env (rho 0)) p A)
-    (hFix : ForcingLabelPermutations.Fixing (env G) A fixing)
-    (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
+    ⟪ForcingLocalInjectivity.restrictedMap⟫
 
     (hSigma : Supported (fun i => env (rho i)) fixing sigma)
     (hLabels : Supported (fun i => env (rho i)) fixing labels)
@@ -47,10 +44,7 @@ model_theorem eligibleName_reflect ⟪modelWithDirectedChoice⟫ ⟪diagramAssig
 model_theorem eligible_restrict_iff ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {w mu history kappa e mark H C incoming base I K B p s g A fixing c t b labels E nameBound X Y pr ps f x y : M.Carrier .set}
     ⟪activeDiagramSystem⟫ (hs : Injection (env (rho 0)) I s)
-    (hsp : ForcingDiagramOrder.Le (env (rho 0)) (env mul) s p)
-    (hRange : Range (env (rho 0)) p A)
-    (hFix : ForcingLabelPermutations.Fixing (env G) A fixing)
-    (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
+    ⟪ForcingLocalInjectivity.restrictedMap⟫
 
     (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c t b labels)

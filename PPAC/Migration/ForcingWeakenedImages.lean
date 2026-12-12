@@ -1,3 +1,4 @@
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingReindexedImages
 import PPAC.Migration.ForcingFreshBackground
@@ -67,10 +68,7 @@ private theorem at_operations {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (produced w a b c d D R S) := by
   have hm : Derives Γ (SyntaxIndexMapSyntax.maps w I J c d c D) :=
     .conjI (.conjR (.conjL (.conjR (.conjR hp)))) (.conjR (.conjR (.conjR (.conjR hp))))
-  let E := mapped_coords% ForcingReindexedImages.data [old 6] (w a b c d c D R S I J) (slot 6)
-  let Δ := Context.add E (raisedContext 6 Γ)
-  apply HornBinderRules.eliminate_many 6 E _
-    (ForcingReindexedImages.produce hZ w a b c d c D R S I J (.conjL hi) hm (.conjR (.conjR hi)))
+  obtain_objects 6, E := mapped_coords% ForcingReindexedImages.data [old 6] (w a b c d c D R S I J) (slot 6) from (ForcingReindexedImages.produce hZ w a b c d c D R S I J (.conjL hi) hm (.conjR (.conjR hi))) in Δ : Γ
   move_facts (HornBinderRules.under_body 6 · E) with [hi => hi6 : input_rename, hp => hp6 : operations_rename]
   let v : Fin 10 → Fin (m+6) := Fin.cases (old 6 Ib) (Fin.cases (old 6 Jb) (Fin.cases (old 6 I) (Fin.cases (old 6 J) (slot 6))))
   have hd : Derives Δ (mapped_coords% data [old 6] (w a b c d D R S) v) :=
@@ -85,11 +83,8 @@ private theorem at_identity_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence 
     (hIb : Derives Γ (SyntaxIdentityMapSyntax.identityCode w c Ib))
     (hJb : Derives Γ (SyntaxFreeShiftSyntax.shiftCode w d D Jb))
     (hI : Derives Γ (SyntaxMapCodeSyntax.encoded w I c c Ib)) : Derives Γ (produced w a b c d D R S) := by
-  let E := (SyntaxMapCodeSyntax.encoded w.castSucc (Fin.last m) d.castSucc D.castSucc Jb.castSucc).conj
-    (SyntaxFreeShiftSyntax.shiftMap w.castSucc d.castSucc D.castSucc (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) hJb
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := (SyntaxMapCodeSyntax.encoded w.castSucc (Fin.last m) d.castSucc D.castSucc Jb.castSucc).conj
+    (SyntaxFreeShiftSyntax.shiftMap w.castSucc d.castSucc D.castSucc (Fin.last m)) from hJb in Δ : Γ
   have hp : Derives Δ (raised_coords% operations 1 (w c d D Ib Jb I) (Fin.last m)) :=
     .conjI (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w c Ib Fin.castSucc) (under hIb E))
       (.conjI (of_eq (SyntaxFreeShiftSyntax.shiftCode_rename w d D Jb Fin.castSucc) (under hJb E))
@@ -103,11 +98,8 @@ private theorem at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a b c d D R S Ib Jb : Fin m) (hi : Derives Γ (input w a b c d D R S))
     (hIb : Derives Γ (SyntaxIdentityMapSyntax.identityCode w c Ib))
     (hJb : Derives Γ (SyntaxFreeShiftSyntax.shiftCode w d D Jb)) : Derives Γ (produced w a b c d D R S) := by
-  let E := (SyntaxMapCodeSyntax.encoded w.castSucc (Fin.last m) c.castSucc c.castSucc Ib.castSucc).conj
-    (SyntaxRenameTermIdentity.diagonal (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) hIb
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := (SyntaxMapCodeSyntax.encoded w.castSucc (Fin.last m) c.castSucc c.castSucc Ib.castSucc).conj
+    (SyntaxRenameTermIdentity.diagonal (Fin.last m)) from hIb in Δ : Γ
   have ho := at_identity_graph (ZFContext.under hZ E) w.castSucc a.castSucc b.castSucc c.castSucc d.castSucc D.castSucc R.castSucc S.castSucc
     Ib.castSucc Jb.castSucc (Fin.last m)
     (of_eq (input_rename w a b c d D R S Fin.castSucc) (under hi E))
@@ -119,14 +111,8 @@ private theorem at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 no expected new images, covariance law or formula output is supplied. -/
 theorem produce {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b c d D R S : Fin m)
     (hi : Derives Γ (input w a b c d D R S)) : Derives Γ (produced w a b c d D R S) := by
-  have ht := Derives.conjR (.conjR hi)
-  have hc := Derives.conjL (.conjL (.conjR (.conjL ht)))
-  have hd := Derives.conjR (.conjL (.conjR (.conjL ht)))
-  let E := SyntaxWeakenFreeLogicalInternal.codeBody w c d D
-  let Δ := Context.add E (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 E _
-    (SyntaxWeakenFreeLogicalInternal.actual_codes_exists hZ w c d D (.conjL hi) hc hd (.conjL (.conjR hi)))
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  read_conjunction hi as ⟨_, _, ht @ ⟨⟨_, ⟨hc, hd⟩, _⟩, _⟩⟩
+  obtain_objects 2, hE : E := SyntaxWeakenFreeLogicalInternal.codeBody w c d D from (SyntaxWeakenFreeLogicalInternal.actual_codes_exists hZ w c d D (.conjL hi) hc hd (.conjL (.conjR hi))) in Δ : Γ
   have ho := at_codes (HornBinderRules.zf_body 2 hZ E) (old 2 w) (old 2 a) (old 2 b) (old 2 c) (old 2 d)
     (old 2 D) (old 2 R) (old 2 S) (slot 2 0) (slot 2 1)
     (of_eq (input_rename w a b c d D R S (old 2)) (HornBinderRules.under_body 2 hi E)) (.conjL hE) (.conjR hE)
@@ -141,16 +127,12 @@ private theorem at_realization {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (he : Derives Γ (IndexTermImageCodeSyntax.environment w (v 0) (v 1) P Q c d c D))
     (hr : Derives Γ (IndexTermRenameTransportSyntax.realization w (v 2) (v 3) F G c d c D P Q)) :
     Derives Γ (SyntaxWeakenFreeSyntax.weakened w c d D u o) := by
-  have hData := Derives.conjL hi
-  have hw := Derives.conjL (.conjL hData)
-  have hOps := Derives.conjL (.conjR hData)
-  have hOld := Derives.conjL (.conjR hi)
+  read_conjunction hi as ⟨hData @ ⟨⟨hw, _⟩, hOps, _⟩, hOld, _⟩
   have ht := SyntaxMixedFormulaJudgment.target_type w R S a b c d n u hOld
   have hx := SyntaxRenameOutputInduction.actual_exists hZ w (v 0) (v 1) c d c D u hw
     (.conjI ht (.conjI (SyntaxIdentityCode.map_code _ _ _ (.conjL hOps))
       (SyntaxFreeShiftCode.map_code _ _ _ _ (.conjL (.conjR hOps)))))
-  obtain_object hE : E from hx in Δ : Γ
-  have hZ1 := ZFContext.under hZ E
+  with_zf hZ as hZ1 : obtain_object hE : E from hx in Δ : Γ
   move_facts (under · E) with [hi => h1 : queryInput_rename, hw => hw1,
     he => he1 : IndexTermImageCodeSyntax.environment_rename,
     hr => hr1 : IndexTermRenameTransportSyntax.realization_rename]
@@ -173,12 +155,9 @@ private theorem at_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (he : Derives Γ (IndexTermImageCodeSyntax.environment w (v 0) (v 1) P Q c d c D)) :
     Derives Γ (SyntaxWeakenFreeSyntax.weakened w c d D u o) := by
   have hOps := Derives.conjL (.conjR (.conjL hi))
-  let E := IndexTermRenameTransportSyntax.realization (old 2 w) (old 2 (v 2)) (old 2 (v 3)) (slot 2 0) (slot 2 1)
-    (old 2 c) (old 2 d) (old 2 c) (old 2 D) (old 2 P) (old 2 Q)
-  let Δ := Context.add E (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 E _
-    (IndexTermImageEnvironment.realization_exists hZ w (v 0) (v 1) P Q c d c D (v 2) (v 3) he
-      (.conjL (.conjR (.conjR hOps))) (.conjR (.conjR (.conjR hOps))))
+  obtain_objects 2, E := IndexTermRenameTransportSyntax.realization (old 2 w) (old 2 (v 2)) (old 2 (v 3)) (slot 2 0) (slot 2 1)
+    (old 2 c) (old 2 d) (old 2 c) (old 2 D) (old 2 P) (old 2 Q) from (IndexTermImageEnvironment.realization_exists hZ w (v 0) (v 1) P Q c d c D (v 2) (v 3) he
+      (.conjL (.conjR (.conjR hOps))) (.conjR (.conjR (.conjR hOps)))) in Δ : Γ
   have ho := at_realization (HornBinderRules.zf_body 2 hZ E)
     (old 2 w) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 D) (old 2 R) (old 2 S)
     (old 2 n) (old 2 u) (old 2 o) (old 2 P) (old 2 Q) (slot 2 0) (slot 2 1) (fun i => old 2 (v i))
@@ -195,15 +174,11 @@ theorem from_queries {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a b c d D R S n u o : Fin m) (v : Fin 10 → Fin m)
     (hi : Derives Γ (queryInput w a b c d D R S n u o v)) :
     Derives Γ (SyntaxWeakenFreeSyntax.weakened w c d D u o) := by
-  have hOps := Derives.conjL (.conjR (.conjL hi))
-  have hw := Derives.conjL (.conjL (.conjL hi))
-  let E := IndexTermImageCodeSyntax.environment (old 2 w) (old 2 (v 0)) (old 2 (v 1)) (slot 2 0) (slot 2 1)
-    (old 2 c) (old 2 d) (old 2 c) (old 2 D)
-  let Δ := Context.add E (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 E _
-    (IndexTermImageEnvironment.exists_environment hZ w (v 0) (v 1) c d c D hw
+  read_conjunction hi as ⟨⟨⟨hw, _⟩, hOps, _⟩, _⟩
+  obtain_objects 2, E := IndexTermImageCodeSyntax.environment (old 2 w) (old 2 (v 0)) (old 2 (v 1)) (slot 2 0) (slot 2 1)
+    (old 2 c) (old 2 d) (old 2 c) (old 2 D) from (IndexTermImageEnvironment.exists_environment hZ w (v 0) (v 1) c d c D hw
       (SyntaxIdentityCode.map_code _ _ _ (.conjL hOps))
-      (SyntaxFreeShiftCode.map_code _ _ _ _ (.conjL (.conjR hOps))))
+      (SyntaxFreeShiftCode.map_code _ _ _ _ (.conjL (.conjR hOps)))) in Δ : Γ
   have ho := at_environment (HornBinderRules.zf_body 2 hZ E)
     (old 2 w) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 D) (old 2 R) (old 2 S)
     (old 2 n) (old 2 u) (old 2 o) (slot 2 0) (slot 2 1) (fun i => old 2 (v i))
@@ -240,36 +215,25 @@ theorem rebase_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hv : Derives Γ (data w a0 f c d D R S v))
     (ht : Derives Γ (SyntaxMixedImageCodeSyntax.termList w a c d T)) :
     Derives Γ (boundRebased w a f c d D T S v) := by
-  let E := SyntaxMixedImageCodeSyntax.encoded (old 1 w) (slot 1 0)
-    (old 1 a) (old 1 c) (old 1 d) (old 1 T)
-  let Γ1 := Context.add E (raisedContext 1 Γ)
   have hw := Derives.conjL (.conjL hv)
-  apply HornBinderRules.eliminate_many 1 E _ (SyntaxMixedImageCodeExistence.exists_graph hZ w a c d T hw ht)
-  have hE : Derives Γ1 E := .hyp (Or.inl rfl)
-  have hZ1 := HornBinderRules.zf_body 1 hZ E
+  with_zf hZ as hZ1 : obtain_objects 1, hE : E := SyntaxMixedImageCodeSyntax.encoded (old 1 w) (slot 1 0)
+    (old 1 a) (old 1 c) (old 1 d) (old 1 T) from (SyntaxMixedImageCodeExistence.exists_graph hZ w a c d T hw ht) in Γ1 : Γ
   have hw1 := of_eq (omega_rename w (old 1)) (HornBinderRules.under_body 1 hw E)
   have ops := Derives.conjL (.conjR hv)
   have maps : Derives Γ (SyntaxIndexMapSyntax.maps w (v 2) (v 3) c d c D) :=
     .conjI (.conjR (.conjL (.conjR (.conjR ops)))) (.conjR (.conjR (.conjR (.conjR ops))))
   have maps1 := of_eq (SyntaxIndexMapSyntax.maps_rename w (v 2) (v 3) c d c D (old 1))
     (HornBinderRules.under_body 1 maps E)
-  let P := SyntaxTermImagePushSyntax.pushed (old 1 (old 1 w)) (old 1 (old 1 (v 2))) (old 1 (old 1 (v 3)))
+  with_zf hZ1 as hZ2 : obtain_objects 1, hP : P := SyntaxTermImagePushSyntax.pushed (old 1 (old 1 w)) (old 1 (old 1 (v 2))) (old 1 (old 1 (v 3)))
     (old 1 (old 1 c)) (old 1 (old 1 d)) (old 1 (old 1 c)) (old 1 (old 1 D))
-    (old 1 (slot 1 0)) (old 1 (old 1 a)) (slot 1 0)
-  let Γ2 := Context.add P (raisedContext 1 Γ1)
-  apply HornBinderRules.eliminate_many 1 P _ (SyntaxTermImagePushGraph.exists_push hZ1
+    (old 1 (slot 1 0)) (old 1 (old 1 a)) (slot 1 0) from (SyntaxTermImagePushGraph.exists_push hZ1
     (old 1 w) (old 1 (v 2)) (old 1 (v 3)) (old 1 c) (old 1 d) (old 1 c) (old 1 D)
-    (slot 1 0) (old 1 a) hw1 (.conjL hE) maps1)
-  have hP : Derives Γ2 P := .hyp (Or.inl rfl)
-  have hZ2 := HornBinderRules.zf_body 1 hZ1 P
+    (slot 1 0) (old 1 a) hw1 (.conjL hE) maps1) in Γ2 : Γ1
   let rho2 := fun i : Fin m => old 1 (old 1 i)
   have hw2 := of_eq (omega_rename (old 1 w) (old 1)) (HornBinderRules.under_body 1 hw1 P)
-  let C := SyntaxMixedImageCodeSyntax.encoded (old 1 (rho2 w)) (old 1 (slot 1 0))
-    (old 1 (rho2 a)) (old 1 (rho2 c)) (old 1 (rho2 D)) (slot 1 0)
-  let Γ3 := Context.add C (raisedContext 1 Γ2)
-  apply HornBinderRules.eliminate_many 1 C _ (SyntaxMixedImageCodeExistence.exists_code hZ2
-    (rho2 w) (slot 1 0) (rho2 a) (rho2 c) (rho2 D) hw2 (.conjL (.conjR (.conjR hP))))
-  have hC : Derives Γ3 C := .hyp (Or.inl rfl)
+  obtain_objects 1, hC : C := SyntaxMixedImageCodeSyntax.encoded (old 1 (rho2 w)) (old 1 (slot 1 0))
+    (old 1 (rho2 a)) (old 1 (rho2 c)) (old 1 (rho2 D)) (slot 1 0) from (SyntaxMixedImageCodeExistence.exists_code hZ2
+    (rho2 w) (slot 1 0) (rho2 a) (rho2 c) (rho2 D) hw2 (.conjL (.conjR (.conjR hP)))) in Γ3 : Γ2
   let rho := fun i : Fin m => old 1 (rho2 i)
   let vv := fun i => rho (v i)
   let r : Fin (((m+1)+1)+1) := old 1 (old 1 (slot 1 0))
@@ -289,8 +253,7 @@ theorem rebase_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       HornBinderRules.under_body 1 hP C
   have data' : Derives Γ3 (data (rho w) (rho a) (rho f) (rho c) (rho d) (rho D) (rho T) (rho S)
       (withBound vv r g T')) := by
-    have inp := Derives.conjL base
-    have reindexed := Derives.conjR (.conjR base)
+    read_conjunction base as ⟨inp, _, reindexed⟩
     exact .conjI
       (.conjI (.conjL inp) (.conjI (.conjL (.conjR inp)) (.conjI t (.conjR (.conjR (.conjR inp))))))
       (.conjI (.conjL (.conjR base))
@@ -304,15 +267,8 @@ theorem rebase_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 
 open StructuralListFieldSyntax (field field_rename)
 
-private theorem encoding_at_equal_code {m} {Γ : Context m}
-    (w r a c u v : Fin m) (e : Derives Γ (.equal u v))
-    (h : Derives Γ (SyntaxMapCodeSyntax.encoded w r a c u)) :
-    Derives Γ (SyntaxMapCodeSyntax.encoded w r a c v) := by
-  let P := SyntaxMapCodeSyntax.encoded w.castSucc r.castSucc a.castSucc c.castSucc (Fin.last m)
-  have eval (x : Fin m) : P.instantiate x = SyntaxMapCodeSyntax.encoded w r a c x := by
-    simp only [P, Formula.instantiate, SyntaxMapCodeSyntax.encoded_rename,
-      Fin.lastCases_castSucc, Fin.lastCases_last, id_eq]
-  exact of_eq (eval v) (.eqSubst P e (of_eq (eval u).symm h))
+object_subst_rule private encoding_at_equal_code for SyntaxMapCodeSyntax.encoded ()
+    [w r a c u] along u => v using e h
 
 private theorem reindexed_at_equal_maps {m} {Γ : Context m}
     (w a f z b d R S I J I' J' : Fin m) (v : Fin 6 → Fin m)
@@ -348,13 +304,11 @@ private theorem compare_bound_tail_field {m} {Γ : Context m} (hZ : ZFContext.Ev
   have prefixImage := ForcingReindexedImages.field_iff hZ true w A parentFree z b z d Prefix S' I J s x y u hu
     (.conjI hsA hOldField)
   have hCons := StructuralListFieldCons.successor_iff hZ w q' K (u 4) i s y hw hq' hK hiW hs hNew
-  apply Derives.conjI
-  · apply Derives.impI
-    have hImage := Derives.impE (add (.conjL oldImage) _)
+  apply Derives.conjImpI
+  · have hImage := Derives.impE (add (.conjL oldImage) _)
       (.conjI (add hi _) (.hyp (Or.inl rfl)))
     exact .impE (add (.conjL hCons) _) (.conjR (.impE (add (.conjR prefixImage) _) hImage))
-  · apply Derives.impI
-    have hField := Derives.impE (add (.conjR hCons) _) (.hyp (Or.inl rfl))
+  · have hField := Derives.impE (add (.conjR hCons) _) (.hyp (Or.inl rfl))
     have hImage := Derives.impE (add (.conjL prefixImage) _) (.conjI (add hsA _) hField)
     exact .conjR (.impE (add (.conjR oldImage) _) hImage)
 
@@ -412,9 +366,7 @@ theorem bound_tail_agrees_with_free_arities {m} {Γ : Context m} (hZ : ZFContext
     (hNew : Derives Γ (StructuralListSyntax.consCode w q' K (u 8)))
     (hv : Derives Γ (data w a f z b d R S v))
     (hu : Derives Γ (data w A parentFree z b d Prefix S' u)) : Derives Γ (.equal (v 8) K) := by
-  have hw := Derives.conjL (.conjL hv)
-  have hR := Derives.conjL (.conjR (.conjR (.conjL hv)))
-  have vOps := Derives.conjL (.conjR hv)
+  read_conjunction hv as ⟨⟨hw, _, hR, _⟩, vOps, _⟩
   have uOps := Derives.conjL (.conjR hu)
   have eId := SyntaxIdentityUnique.code_unique hZ w z (u 0) (v 0) hw (.conjL uOps) (.conjL vOps)
   have eShift := SyntaxFreeShiftCode.unique hZ w b d (u 1) (v 1) hw

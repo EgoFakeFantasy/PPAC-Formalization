@@ -14,10 +14,8 @@ theorem branch_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Boo
   apply Derives.conjI
   · apply Derives.impI
     let E := branch bound w r a n q
-    let B := branchBody bound w r a n q
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.add E Γ)))
-    apply eliminate_branch bound w r a n q _ (.hyp (Or.inl rfl))
-    have hZ2 := ZFContext.under_two (ZFContext.add hZ E) B
+    with_zf (ZFContext.add hZ E) as hZ2 : obtain_objects 2, B := branchBody bound w r a n q in Δ : (Context.add E Γ)
+      via (eliminate_branch bound w r a n q _ (.hyp (Or.inl rfl)))
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (OrderedPairElimination.under_two (add hw E) B)
     have hr2 : Derives Δ (functionOn r.castSucc.castSucc a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, functionOn_rename]) (OrderedPairElimination.under_two (add hr E) B)
     have he2 : Derives Δ (edge r.castSucc.castSucc i.castSucc.castSucc j.castSucc.castSucc) := of_eq (by simp only [Formula.raise, edge_rename]) (OrderedPairElimination.under_two (add he E) B)

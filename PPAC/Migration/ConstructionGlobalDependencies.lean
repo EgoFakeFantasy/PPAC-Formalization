@@ -1,8 +1,8 @@
 /- Pinned CellTowers.dependencies/dependencies_countable/dependencies_at.
 Use the SAME first-appearance index, selected cell family and local coefficient
 rows. This is a global internal set function on the original terminal monoid. -/
-import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionStepCellSelection
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionGlobalDependencies
 ppac_model M in_universe u
@@ -108,15 +108,8 @@ theorem assembly (hM : FirstOrder.Theory.Models M nativeZF)
     (hCells : ConstructionStepCellSelection.Graph hM w zero one V GV unitV I R S cells)
     (hNew : ConstructionStepCellSelection.AtNew hM w zero one V GV unitV I R S cells) :
     ∃ deps, Graph zero V I R bottom S index cells deps ∧ Dependencies w V deps := by
-  let schema : Project.BinarySchema 7 := {
-    body := value 2 3 4 5 6 7 8 1 0
-    freeClosed := value_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 7 := {
-    bound := Fin.cases zero (Fin.cases I (Fin.cases R (Fin.cases bottom
-      (Fin.cases S (Fin.cases index (fun _ => cells))))))
-    free := fun _ => zero }
-  have he x Y : schema.denote env x Y ↔ Value zero I R bottom S index cells x Y :=
-    value_semantics hM ((env.push x).push Y) 2 3 4 5 6 7 8 1 0
+  bind_model_schema schema env he := value [zero, I, R, bottom, S, index, cells]
+    free_at zero in_model M using hM (x Y) => Value zero I R bottom S index cells x Y
   have ht : ∀ x, (Project.FirstOrderSemantics.reduct M).mem x V → ∃ Y, schema.denote env x Y := by
     intro x hx
     obtain ⟨Y,hY⟩ := value_total hM hT hIndex hNew hx
@@ -124,11 +117,7 @@ theorem assembly (hM : FirstOrder.Theory.Models M nativeZF)
   have hu : ∀ x, (Project.FirstOrderSemantics.reduct M).mem x V → ∀ Y Z,
       schema.denote env x Y → schema.denote env x Z → Y = Z :=
     fun _ _ _ _ hy hz => value_unique hM hT hIndex hCells.1 hNew ((he _ _).mp hy) ((he _ _).mp hz)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨A,hA⟩ := ZF.exists_functionalImageOn hZF schema env V ht hu
-  obtain ⟨deps,hDeps,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF
-    (KuratowskiZF.interpretation hM) schema env ht hu
-    (fun x Y hx hY => (hA Y).mpr ⟨x,hx,hY⟩)
+  obtain ⟨A,deps,_,hDeps,hGraph,_⟩ := DefinableOperation.schema_image_graph hM schema env V ht hu
   have hg : Graph zero V I R bottom S index cells deps :=
     ⟨((ForcingSupportSize.native_mapsTo hM V A deps).mpr hDeps).1,
       fun x Y => (hGraph x Y).trans (and_congr_right fun _ => he x Y)⟩

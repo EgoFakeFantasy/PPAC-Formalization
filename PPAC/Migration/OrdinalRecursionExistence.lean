@@ -22,8 +22,7 @@ theorem step_from_predecessors {n m} {Γ : Context m} (hA : OrdinalRecursionCont
 theorem predecessors_from_below {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m)
     (ha : Derives Γ (ordinal a))
     (hb : Derives Γ (SetInductionSyntax.below (existenceMatrix p) ρ a)) : Derives Γ (predecessors p ρ a) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [ha ⇒ ha' normalize [Formula.raise, ordinal_rename],
     hb ⇒ hb' : (SetInductionSyntax.below (existenceMatrix p) (paramsUp ρ) a.castSucc) by_simp [Formula.raise, SetInductionSyntax.below_rename]]
   assume_object M : Formula.mem (Fin.last m) a.castSucc in_context Ξ := Δ with_fact hx
@@ -44,12 +43,8 @@ theorem progressive {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidenc
   rw [existence_pred]
   let Δ := Context.image Formula.raise Γ
   have hA' := OrdinalRecursionContext.rename hA Fin.castSucc
-  have hr' : Derives Δ ((Source.SetLanguage.replacement (OrdinalRecursionSuccessorUnique.successorMatrix p)).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hr
-  have ht' : Derives Δ (total p (paramsUp ρ)) := by
-    simpa only [Formula.raise, total_rename] using Derives.rename Fin.castSucc ht
-  have hdet' : Derives Δ (deterministic p (paramsUp ρ)) := by
-    simpa only [Formula.raise, deterministic_rename] using Derives.rename Fin.castSucc hdet
+  raise_facts 1 with [hr => hr' : closed_rename, ht => ht' : total_rename,
+    hdet => hdet' : deterministic_rename]
   apply Derives.impI
   apply Derives.impI
   let B := SetInductionSyntax.below (existenceMatrix p) (paramsUp ρ) (Fin.last m)

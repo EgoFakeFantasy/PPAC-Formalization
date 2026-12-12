@@ -33,8 +33,7 @@ theorem atSet_semantics {k m : Nat} (env : Fin m → M.Carrier .set) (A : Formul
     paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-theorem check_hs (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (A : Formula (k+2)) (params : Fin k → M.Carrier .set) (G P F t : M.Carrier .set)
+family_theorem check_hs ⟪binaryRelationModelAssignment [n => k, R => A]⟫ (G P F t : M.Carrier .set)
     (htop : (Definitional.Project.FirstOrderSemantics.reduct M).mem G F)
     (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
     (hAction : ∀ g, (Definitional.Project.FirstOrderSemantics.reduct M).mem g G →

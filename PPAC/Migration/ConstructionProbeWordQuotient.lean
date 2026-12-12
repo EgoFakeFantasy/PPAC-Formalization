@@ -1,6 +1,5 @@
 /- Pinned ProbeWords.Word.quotient: the unique internal preimage under oldAct.
 The valid input domain is a separated subset of D x Word. No object choice. -/
-import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeWord
 
 namespace PPAC.Migration.ConstructionProbeWordQuotient
@@ -28,11 +27,9 @@ model_theorem quotient_total (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨r,hr,hact⟩ := (ConstructionProbeWord.headDiv_iff hM hw hz hzw hW ha hq).mp hHead
   exact ⟨r,hq,hr,hact⟩
 
-theorem quotient_unique (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem quotient_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A W e a q r r' : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hm : LeftCancelMonoid D mul e) (hALaws : ActionLaws mul e S A)
+    ⟪mappedProbeMonoid⟫ (hALaws : ActionLaws mul e S A)
     (hr : QuotientValue w D S zero mul A W a q r)
     (hr' : QuotientValue w D S zero mul A W a q r') : r = r' :=
   oldAct_injective hM hw hz hm hALaws hr.2.2 hr'.2.2

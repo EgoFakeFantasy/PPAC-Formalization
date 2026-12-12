@@ -8,15 +8,11 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 def tagBranch {m} (kind : Fin 11) (w R S a b c d n q : Fin m) : Formula m :=
   SyntaxMixedFormulaAtomicCases.branchForTag kind w R S a b c d n q
 
-theorem filter {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 11) (arity : Nat)
-    (w R S a b c d n q : Fin m) (xs : Fin arity → Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (constructor arity kind.val w xs n))
+model_theorem filter {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 11) ⟪mixedAtomicInput⟫ (hc : Derives Γ (constructor arity kind.val w xs n))
     (hr : Derives Γ (SyntaxMixedFormulaRecursiveSyntax.cases w R S a b c d n q)) : Derives Γ (tagBranch kind w R S a b c d n q) :=
   SyntaxMixedFormulaAtomicCases.filter_tag hZ kind arity w R S a b c d n q xs hw hc hr
 
-theorem of_substituted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 11) (arity : Nat)
-    (w R S a b c d n q : Fin m) (xs : Fin arity → Fin m)
-    (hw : Derives Γ (omega w))
+model_theorem of_substituted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 11) ⟪mixedAtomicInput⟫
     (hc : Derives Γ (constructor arity kind.val w xs n))
     (hr : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w R S a b c d n q)) :
     Derives Γ (tagBranch kind w R S a b c d n q) :=

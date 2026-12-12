@@ -8,11 +8,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem reflexive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) : Derives Γ (existsDifference w a a) := by
-  let Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
-  let Ξ := Context.add Z (Context.image Formula.raise Γ)
-  have hz : Derives Γ (.ex Z) := .conjL (.conjL hw)
-  apply Derives.exE (p := Z) hz
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ Z
+  with_zf hZ as hZ1 : obtain_object Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m)) from (show Derives Γ (.ex Z) from .conjL (.conjL hw)) in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Z
   have hZero : Derives Ξ Z := .hyp (Or.inl rfl)
   have hs := add_zero hZ1 w.castSucc a.castSucc (Fin.last m) hw1 (under ha Z) (.conjR hZero)
@@ -36,8 +32,7 @@ theorem advance {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b s d : F
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hd : Derives Γ (.mem d w))
     (hs : Derives Γ (successor s b)) (hSum : Derives Γ (sum w a d b)) : Derives Γ (existsDifference w a s) := by
   have he := Derives.impE (step_at w d (.conjL hw)) hd
-  obtain_object [change] E := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) d.castSucc) from he in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ E
+  with_zf hZ as hZ1 : obtain_object [change] E := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) d.castSucc) from he in Ξ : Γ
   move_facts (under · E) with [hw => hw1, hs => hs1 : successor_rename, hSum => hSum1 : sum_rename]
   have hE : Derives Ξ E := .hyp (Or.inl rfl)
   have hNew := add_succ_backward hZ1 w.castSucc a.castSucc d.castSucc (Fin.last m) b.castSucc s.castSucc hw1 (under ha E) (under hd E) (.conjR hE) hSum1 hs1
@@ -52,8 +47,7 @@ theorem step_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b s : 
     let Γm := Context.add M Γ
     have hprev := NaturalOrderBasic.member_successor a b s (add hs M) (Derives.hyp (Γ := Γm) (Or.inl rfl))
     have hOld : Derives Γm (existsDifference w a b) := .impE (add hi M) hprev
-    obtain_object [change] D := witness w.castSucc a.castSucc b.castSucc (Fin.last m) from hOld in Ξ : Γm
-    have hZ1 : ZFContext.Evidence Ξ := ZFContext.under (ZFContext.add hZ M) D
+    with_zf (ZFContext.add hZ M) as hZ1 : obtain_object [change] D := witness w.castSucc a.castSucc b.castSucc (Fin.last m) from hOld in Ξ : Γm
     have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw M) D
     have hs1 : Derives Ξ (successor s.castSucc b.castSucc) := by simpa only [Formula.raise, successor_rename] using under (add hs M) D
     have hD : Derives Ξ D := .hyp (Or.inl rfl)

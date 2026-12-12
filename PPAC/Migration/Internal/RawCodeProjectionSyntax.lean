@@ -1,7 +1,7 @@
+import PPAC.Migration.Internal.FormulaProofFamily
 import PPAC.Migration.MatrixCoordinates
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.PairingProjectionNatural
-import PPAC.Migration.Internal.NaturalEvaluationStep
 
 /-! 原head/tail：先解任意原始节点的载荷，再解裸配数；不要求规范Cons标签。 -/
 namespace PPAC.Migration.Internal.RawCodeProjectionSyntax
@@ -31,12 +31,9 @@ theorem intro_value {m} {Γ : Context m} (head : Bool) (w x y : Fin m)
   apply Derives.exI y
   simpa only [Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
 
-theorem output_subst {m} {Γ : Context m} (head : Bool) (w x y z : Fin m)
-    (he : Derives Γ (.equal y z)) (hy : Derives Γ (step head w x y)) : Derives Γ (step head w x z) := by
-  have hi : Derives Γ ((step head w.castSucc x.castSucc (Fin.last m)).instantiate y) := by
-    simpa only [Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
-  have ho := Derives.eqSubst (step head w.castSucc x.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+formula_proofs RawCodeProjectionSyntax.output_subst {
+object_subst_rule output_subst (head : Bool) for step (head) [w x y] along y => z using he hy
+}
 
 def params {m} (w : Fin m) : Fin 1 → Fin m := fun _ => w
 

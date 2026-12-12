@@ -22,11 +22,8 @@ theorem layer_of_edge {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidenc
     (OrdinalTransitivity.subset_of_member a.castSucc b.castSucc (.conjL haS) hbS)
   have hg := OrdinalRecursionRestriction.exists_restricted PowerUnionSyntax.matrix Fin.elim0
     h.castSucc (Fin.last m) a.castSucc hsepS (.conjL hOrdS) hsub hhS
-  let G := (restrict (Fin.last (m+1)) h.castSucc.castSucc (Fin.last m).castSucc).conj
-    (graph (Fin.last (m+1)) (Fin.last m).castSucc)
-  let Ξ := Context.add G (Context.image Formula.raise Γs)
-  change Derives Γs (.ex G) at hg
-  apply Derives.exE (p := G) hg
+  obtain_object [change] G := (restrict (Fin.last (m+1)) h.castSucc.castSucc (Fin.last m).castSucc).conj
+    (graph (Fin.last (m+1)) (Fin.last m).castSucc) from hg in Ξ : Γs
   carry_facts Ξ via (under · G) with [hS ⇒ hSG normalize [Formula.raise, S, OmegaSyntax.successor_rename],
     hvS ⇒ hvG normalize [Formula.raise, edge_rename]]
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
@@ -55,9 +52,8 @@ theorem edge_of_layer {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidenc
     (hd : Derives Γ (OrdinalRecursionDeterminism.deterministic PowerUnionSyntax.matrix Fin.elim0))
     (ha : Derives Γ (ordinal a)) (hh : Derives Γ (graph h a))
     (hb : Derives Γ (.mem b a)) (hv : Derives Γ (layer b v)) : Derives Γ (edge h b v) := by
-  let W := witnesses b v
-  let Ξ := Context.add W (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_layer b v _ hv
+  obtain_objects 2, W := witnesses b v in Ξ : Γ
+    via (eliminate_layer b v _ hv)
   have hAW := OrdinalRecursionContext.under_two hA W
   have hdW : Derives Ξ (OrdinalRecursionDeterminism.deterministic PowerUnionSyntax.matrix Fin.elim0) := by
     simpa only [Formula.raise, OrdinalRecursionDeterminism.deterministic_rename, empty_parameters] using OrderedPairElimination.under_two hd W

@@ -26,14 +26,8 @@ theorem member_restriction {m} {Γ : Context m} (g c h d : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
     (hu : Derives Γ (unionOf g c)) (hc : Derives Γ (compatible c)) (hm : Derives Γ (.mem h c))
     (hf : Derives Γ (functionOn h d)) : Derives Γ (restrict h g d) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
-  have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc he
-  have hu' : Derives Δ (unionOf g.castSucc c.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using Derives.rename Fin.castSucc hu
-  have hc' : Derives Δ (compatible c.castSucc) := by
-    simpa only [Formula.raise, compatible_rename] using Derives.rename Fin.castSucc hc
+  open_universals 1 in Δ : Γ
+  raise_facts 1 with [he => he' : closed_rename, hu => hu' : unionOf_rename, hc => hc' : compatible_rename]
   have hm' : Derives Δ (.mem h.castSucc c.castSucc) := Derives.rename Fin.castSucc hm
   carry_facts Δ via (Derives.rename Fin.castSucc) with [hf ⇒ hf' normalize [Formula.raise, functionOn_rename]]
   apply Derives.conjI

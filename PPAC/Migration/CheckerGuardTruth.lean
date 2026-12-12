@@ -55,14 +55,8 @@ private theorem source_at {N : FirstOrder.Structure.{0,0,0,0} ℒ} {n} (values :
 
 include hM in
 private theorem field_unique {w D j x y n} (ow : ConstructibleParameters.omegaValue (V).mem w)
-    (nj : Num (M := M) n j) (lx : Field (M := M) w D j x) (ly : Field (M := M) w D j y) : x = y := by
-  let v := w ::: D ::: j ::: x ::: y ::: Fin.elim0
-  let Γ := SourceInterpretation.valuation (V).mem v
-  let zf := SourceInterpretation.zf hM v
-  have omega : Source.Derives Γ (OmegaSyntax.omega 0) := .hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)
-  exact SourceInterpretation.read v (StructuralListFieldValues.unique zf 0 1 2 3 4 omega
-    (SyntaxNumerals.range zf n 0 2 omega (.hyp ((num_at v n 2).mpr nj)))
-    (.hyp ((field_at v 0 1 2 3).mpr lx)) (.hyp ((field_at v 0 1 2 4).mpr ly)))
+    (nj : Num (M := M) n j) (lx : Field (M := M) w D j x) (ly : Field (M := M) w D j y) : x = y :=
+  HenkinAssignment.field_unique hM ow (HenkinAssignment.numeral_mem_omega hM ow nj) lx ly
 
 include hM in
 private theorem route {m} (v : Fin m → (V).Domain) (src dst : Nat) (w D L : Fin m) (t : (V).Domain)

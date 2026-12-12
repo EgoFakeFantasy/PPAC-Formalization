@@ -136,18 +136,14 @@ theorem relation_mono {k : Nat} {R : Formula (k+2)} {lp : Fin k → M.Carrier .s
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R lp q p)
     (h : Holds R lp P X f top p x y) : Holds R lp P X f top q x y := by
-  intro r hr hrq
-  exact h r hr (hpre.2 r q p hr hq hp hrq hqp)
+  exact ForcingAtomicBasic.DenseBelow.restrict hpre hp hq hqp h
 
 theorem relation_regular {k : Nat} {R : Formula (k+2)} {lp : Fin k → M.Carrier .set}
     {P X f top p x y : M.Carrier .set} (hpre : PreorderOn R lp P)
     (h : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel R lp q p →
       ∃ r, (Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R lp r q ∧ Holds R lp P X f top r x y) :
     Holds R lp P X f top p x y := by
-  intro q hq hqp
-  obtain ⟨r,hr,hrq,hh⟩ := h q hq hqp
-  obtain ⟨s,hs,hsr,rest⟩ := hh r hr (hpre.1 r hr)
-  exact ⟨s,hs,hpre.2 s r q hs hr hq hsr hrq,rest⟩
+  exact ForcingAtomicBasic.DenseBelow.flatten hpre h
 
 model_theorem relation_one ⟪modelRelationArity⟫ {lp : Fin k → M.Carrier .set} {P X f top p x y z : M.Carrier .set}
     (hpre : PreorderOn R lp P) (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
@@ -212,8 +208,7 @@ theorem possible_semantics {k n : Nat} (env : Fin n → M.Carrier .set)
 
 /-- Source relation_total's least-index step, using the existing object
 ordinal minimum schema. Every stronger internal condition is included. -/
-theorem dense_least (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (R : Formula (k+2)) (lp : Fin k → M.Carrier .set) (P X f q x : M.Carrier .set)
+family_theorem dense_least ⟪binaryRelationModelAssignment [n => k, params => lp]⟫ (P X f q x : M.Carrier .set)
     (hpre : PreorderOn R lp P) (hq : (Project.FirstOrderSemantics.reduct M).mem q P)
     (hX : Ordinal X)
     (hne : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i X ∧
@@ -262,8 +257,7 @@ theorem dense_least (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- Pinned UniformInverse.relation_total: the actual SAME collected local
 list supplies candidates; the internal ordinal minimum supplies least ones. -/
-theorem relation_total (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (R : Formula (k+2)) (lp : Fin k → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
+family_theorem relation_total ⟪binaryRelationModelAssignment [n => k, params => lp]⟫ (v : Fin 7 → M.Carrier .set)
     {G F bound H names alpha enum list top nalpha p x : M.Carrier .set}
     (hpre : PreorderOn R lp (v 6))
     (ht : (Project.FirstOrderSemantics.reduct M).mem top (v 6))

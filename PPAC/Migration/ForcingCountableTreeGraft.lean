@@ -106,10 +106,8 @@ theorem graft_exists (hZF : M.Models ZF) {w S A z R C H a : M.Domain}
     simp only [φ, UnarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_exists_iff, shift_semantics I hZF.1]
     rfl
-  obtain ⟨T, hT⟩ := ZF.separation_exists_d hZF φ ρ S
-  have hn t : M.mem t T ↔ t = z ∨ ∃ s G, Shift I z H t s G := by
-    refine (hT t).trans ⟨fun h => (hφ t).mp h.2, fun h => ⟨?_, (hφ t).mpr h⟩⟩
-    exact h.elim (fun e => e.symm ▸ hzS) (fun ⟨_, _, h⟩ => (shift_type I hZF hw hS hz hC hH h).1)
+  obtain ⟨T,hn⟩ := ExactSeparation.bounded hZF φ ρ S hφ (fun _ h =>
+    h.elim (fun e => e.symm ▸ hzS) (fun ⟨_, _, h⟩ => (shift_type I hZF hw hS hz hC hH h).1))
   obtain ⟨SA, hSA⟩ := ZF.exists_cartesianProduct hZF I S A
   let ψ : UnarySchema 3 := {body := .existsE (.existsE (.conj (𝒞.code (.bound 2) (.bound 1) .newest)
     (.disj (.conj (Formula.extensionalEq (.bound 1) (.bound 5)) (Formula.extensionalEq .newest (.bound 3)))
@@ -236,12 +234,15 @@ theorem graft_wellFounded (hZF : M.Models ZF) {w S A z R C H a T F : M.Domain}
     have eb : b = z := Classical.byContradiction (fun e => h ⟨b, hb, e⟩)
     exact tree_step_not_empty_l I hz (eb ▸ ((hR.2 b t).mp he).2.2)
 
+model_hypotheses countableHullClosure :=
+  (hw : M.IsOmega w) (hS : ExistingFiniteSequenceBounds.Fseq_space_d I w w S)
+  (hz : ∀ p, ¬ M.mem p z) (hzw : M.mem z w) (hR : Edges I w S R)
+  (hC : Carrier I w S A z R C)
+
 /-- Every shifted labelled node has exactly ALL its old natural children;
 the new root has one subtree for every internal natural index. -/
-theorem graft_full (hZF : M.Models ZF) {w S A z R C H a T F : M.Domain}
-    (hw : M.IsOmega w) (hS : ExistingFiniteSequenceBounds.Fseq_space_d I w w S)
-    (hz : ∀ p, ¬ M.mem p z) (hzw : M.mem z w) (hR : Edges I w S R)
-    (hC : Carrier I w S A z R C) (hH : M.IsSetFunctionFromTo I H w C) (hG : Graft I z H a T F) :
+model_theorem graft_full (hZF : M.Models ZF) {w S A z R C H a T F : M.Domain}
+    ⟪countableHullClosure⟫ (hH : M.IsSetFunctionFromTo I H w C) (hG : Graft I z H a T F) :
     ∀ t, M.mem t T → ∀ v, M.mem v S → Step_d I w t v →
       (M.mem v T ↔ ∃ x, M.PairMember I t x F) := by
   intro t ht v hv htv
@@ -278,10 +279,8 @@ theorem graft_full (hZF : M.Models ZF) {w S A z R C H a T F : M.Domain}
         have hrU := (hU.2.2.2.2.2.2 s hs r hr hsr).mpr ⟨x, hsx⟩
         exact (hG.1 v).mpr (Or.inr ⟨r, G, i, U, hc, hrU, hrv⟩)
 
-theorem graft_tree (hZF : M.Models ZF) {w S A z R C H a T F : M.Domain}
-    (hw : M.IsOmega w) (hS : ExistingFiniteSequenceBounds.Fseq_space_d I w w S)
-    (hz : ∀ p, ¬ M.mem p z) (hzw : M.mem z w) (hR : Edges I w S R)
-    (hC : Carrier I w S A z R C) (hH : M.IsSetFunctionFromTo I H w C)
+model_theorem graft_tree (hZF : M.Models ZF) {w S A z R C H a T F : M.Domain}
+    ⟪countableHullClosure⟫ (hH : M.IsSetFunctionFromTo I H w C)
     (ha : M.mem a A) (hG : Graft I z H a T F) : Tree I w S A z R T F := by
   have nodes := graft_nodes I hZF hw hS hz hzw hC hH hG
   have hfun : M.IsSetFunction I F := by
@@ -300,10 +299,8 @@ theorem graft_tree (hZF : M.Models ZF) {w S A z R C H a T F : M.Domain}
     obtain ⟨i, U, hc, _, _⟩ := hsG
     exact ((sub_valid I hC hH hc).2.2.2.2.2.2.1 s x hxG).2
 
-theorem closed (hZF : M.Models ZF) {w S A z R C H a : M.Domain}
-    (hw : M.IsOmega w) (hS : ExistingFiniteSequenceBounds.Fseq_space_d I w w S)
-    (hz : ∀ p, ¬ M.mem p z) (hzw : M.mem z w) (hR : Edges I w S R)
-    (hC : Carrier I w S A z R C) (hH : M.IsSetFunctionFromTo I H w C) (ha : M.mem a A) :
+model_theorem closed (hZF : M.Models ZF) {w S A z R C H a : M.Domain}
+    ⟪countableHullClosure⟫ (hH : M.IsSetFunctionFromTo I H w C) (ha : M.mem a A) :
     ∃ T F c, Graft I z H a T F ∧ I.Codes c T F ∧ M.mem c C := by
   obtain ⟨T, F, hG⟩ := graft_exists I hZF hw hS hz hzw hC hH ha
   obtain ⟨c, hc⟩ := I.total T F

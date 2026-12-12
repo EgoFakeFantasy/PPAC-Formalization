@@ -11,25 +11,31 @@ open ForcingPersistentWorks (Bundle Represented Works)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
 
+model_hypotheses ForcingWorksCovariance.covarianceSystem :=
+  (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
+  (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
+  (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
+
+model_hypotheses ForcingWorksCovariance.representedCovariance :=
+  (hBound : ForcingSupportedNames.Supported (fun j => env (rho j)) (env G) (env bound))
+  (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
+  (hA : ForcingSupportedNames.Range (env (rho 0)) (env q) (env A))
+  (hHq : ForcingLabelPermutations.Fixing (env G) (env A) (env Hq))
+  (hpiHq : (Project.FirstOrderSemantics.reduct M).mem (env pi) (env Hq))
+  (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
+  (hFix : ForcingConditionGraphs.CompositionGraph (env (rho 0)) (env pi) (env q) (env q))
+  (hRoot : ForcingComponentMove.Move (env (rho 0)) (env I) (env mul) (env q) (env pi) (env root) rootT)
+  (hStab : ConstructionComponentCofinal.EncodedCommon (env (rho 0)) (env I) (env mul) (env q) (env root) rootT)
+  (hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
+
 model_theorem represented_covariance_at ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names : Fin k) (rootT code : M.Carrier .set)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
+    ⟪ForcingWorksCovariance.covarianceSystem⟫
     ⟪omegaAndHartogsCardinal⟫
     ⟪smallDiagramAndOmega⟫
     ⟪mergersAndRows⟫
     ⟪boundedLabels⟫
-    (hBound : ForcingSupportedNames.Supported (fun j => env (rho j)) (env G) (env bound))
-    (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
-    (hA : ForcingSupportedNames.Range (env (rho 0)) (env q) (env A))
-    (hHq : ForcingLabelPermutations.Fixing (env G) (env A) (env Hq))
-    (hpiHq : (Project.FirstOrderSemantics.reduct M).mem (env pi) (env Hq))
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
-    (hFix : ForcingConditionGraphs.CompositionGraph (env (rho 0)) (env pi) (env q) (env q))
-    (hRoot : ForcingComponentMove.Move (env (rho 0)) (env I) (env mul) (env q) (env pi) (env root) rootT)
-    (hStab : ConstructionComponentCofinal.EncodedCommon (env (rho 0)) (env I) (env mul) (env q) (env root) rootT)
-    (hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
+    ⟪ForcingWorksCovariance.representedCovariance⟫
     (hCode : ForcingTailCodes.ChainCode (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) code)
     (hTail : ForcingTailCovariance.TailFixes (env w) (env (rho 0)) (env pi) (env chain))
     {ac d dT : M.Carrier .set}
@@ -44,9 +50,7 @@ model_theorem represented_covariance_at ⟪modelWithDirectedChoice⟫ ⟪diagram
   have hac := ForcingLocalTransport.part_permutation hc
   have hd := ForcingConditionGraphs.function_input hac.1.1 hdd
   have hdT := hac.1.2 d dT hdd
-  have ho : ForcingCohenOrderAction.OrderPreserving ac := by
-    obtain ⟨f,t,_,_,ht,_,_,hGraph⟩ := hc
-    exact ForcingCohenOrderAction.graph_order hp.2.2.1 ht hGraph
+  have ho := ForcingLocalTransport.part_order hp.2.2.1 hc
   obtain ⟨g,oi,objects,S,mi,maps,P,Q,pr,hg,hB⟩ := ForcingPersistentWorks.assemble_principal hM env rho
     I K B w one G F mul q bound labels E root hm hp hd
   obtain ⟨gT,oiT,targets,ST,miT,targetMaps,PT,Z,prT,hgT,hBT⟩ := ForcingPersistentWorks.assemble_principal hM env rho
@@ -101,23 +105,12 @@ model_theorem represented_covariance_at ⟪modelWithDirectedChoice⟫ ⟪diagram
 
 model_theorem works_covariance_at ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names : Fin k) (rootT code : M.Carrier .set)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
+    ⟪ForcingWorksCovariance.covarianceSystem⟫
     ⟪omegaAndHartogsCardinal⟫
     ⟪smallDiagramAndOmega⟫
     ⟪mergersAndRows⟫
     ⟪boundedLabels⟫
-    (hBound : ForcingSupportedNames.Supported (fun j => env (rho j)) (env G) (env bound))
-    (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
-    (hA : ForcingSupportedNames.Range (env (rho 0)) (env q) (env A))
-    (hHq : ForcingLabelPermutations.Fixing (env G) (env A) (env Hq))
-    (hpiHq : (Project.FirstOrderSemantics.reduct M).mem (env pi) (env Hq))
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
-    (hFix : ForcingConditionGraphs.CompositionGraph (env (rho 0)) (env pi) (env q) (env q))
-    (hRoot : ForcingComponentMove.Move (env (rho 0)) (env I) (env mul) (env q) (env pi) (env root) rootT)
-    (hStab : ConstructionComponentCofinal.EncodedCommon (env (rho 0)) (env I) (env mul) (env q) (env root) rootT)
-    (hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
+    ⟪ForcingWorksCovariance.representedCovariance⟫
     (hCode : ForcingTailCodes.ChainCode (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) code)
     (hTail : ForcingTailCovariance.TailFixes (env w) (env (rho 0)) (env pi) (env chain))
     {ac d dT : M.Carrier .set}
@@ -126,9 +119,7 @@ model_theorem works_covariance_at ⟪modelWithDirectedChoice⟫ ⟪diagramAssign
     Works (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j)) (env I) (env G) (env F) (env mul) (env q) (env bound) (env labels) (env E) (env root) (env w) (env chain) dT code ↔
       Works (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j)) (env I) (env G) (env F) (env mul) (env q) (env bound) (env labels) (env E) (env root) (env w) (env chain) d code := by
   have hac := ForcingLocalTransport.part_permutation hc
-  have ho : ForcingCohenOrderAction.OrderPreserving ac := by
-    obtain ⟨f,t,_,_,ht,_,_,hGraph⟩ := hc
-    exact ForcingCohenOrderAction.graph_order hData.1.2.2.1 ht hGraph
+  have ho := ForcingLocalTransport.part_order hData.1.2.2.1 hc
   have transfer := fun (e eT : M.Carrier .set) (heeT : PureKuratowski.PairMember M e eT ac) =>
     represented_covariance_at hM hChoice env rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names rootT code hm hJ hData hw hMu hI hSmallD hSmall hMergers hRow hLabelMap hTop hLabels hLabelBound hBound hq hA hHq hpiHq hE hFix hRoot hStab hChain hCode hTail hc heeT
   constructor
@@ -173,23 +164,12 @@ theorem selected_of_covariance
 
 model_theorem selected_covariance_at ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order : Fin k) (rootT code : M.Carrier .set)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
+    ⟪ForcingWorksCovariance.covarianceSystem⟫
     ⟪omegaAndHartogsCardinal⟫
     ⟪smallDiagramAndOmega⟫
     ⟪mergersAndRows⟫
     ⟪boundedLabels⟫
-    (hBound : ForcingSupportedNames.Supported (fun j => env (rho j)) (env G) (env bound))
-    (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
-    (hA : ForcingSupportedNames.Range (env (rho 0)) (env q) (env A))
-    (hHq : ForcingLabelPermutations.Fixing (env G) (env A) (env Hq))
-    (hpiHq : (Project.FirstOrderSemantics.reduct M).mem (env pi) (env Hq))
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
-    (hFix : ForcingConditionGraphs.CompositionGraph (env (rho 0)) (env pi) (env q) (env q))
-    (hRoot : ForcingComponentMove.Move (env (rho 0)) (env I) (env mul) (env q) (env pi) (env root) rootT)
-    (hStab : ConstructionComponentCofinal.EncodedCommon (env (rho 0)) (env I) (env mul) (env q) (env root) rootT)
-    (hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
+    ⟪ForcingWorksCovariance.representedCovariance⟫
     (hCarrier : ForcingTailCodes.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) (env codes))
     (hCodeMem : (Project.FirstOrderSemantics.reduct M).mem code (env codes))
     (hTail : ForcingTailCovariance.TailFixes (env w) (env (rho 0)) (env pi) (env chain))
@@ -201,9 +181,7 @@ model_theorem selected_covariance_at ⟪modelWithDirectedChoice⟫ ⟪diagramAss
     ForcingPersistentSelection.Selected (fun p q => ForcingPowerName.Subset q p)
       (Works (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j)) (env I) (env G) (env F) (env mul) (env q) (env bound) (env labels) (env E) (env root) (env w) (env chain)) (ForcingPersistentCodes.Same (orderFormula (rho 0) mul) env (env (rho 6)) (env w) (env chain)) (env (rho 3)) (env codes) (env order) code d := by
   have hac := ForcingLocalTransport.part_permutation hc
-  have ho : ForcingCohenOrderAction.OrderPreserving ac := by
-    obtain ⟨f,t,_,_,ht,_,_,hGraph⟩ := hc
-    exact ForcingCohenOrderAction.graph_order hData.1.2.2.1 ht hGraph
+  have ho := ForcingLocalTransport.part_order hData.1.2.2.1 hc
   apply selected_of_covariance hac ho
   · intro p pT a hpp ha
     exact works_covariance_at hM hChoice env rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names rootT a hm hJ hData hw hMu hI hSmallD hSmall hMergers hRow hLabelMap hTop hLabels hLabelBound hBound hq hA hHq hpiHq hE hFix hRoot hStab hChain ((hCarrier a).mp ha) hTail hc hpp

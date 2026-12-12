@@ -29,14 +29,9 @@ theorem abstract_data_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
 theorem instantiate_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A t f g F G : Fin m)
      (h1 : Derives Γ (instantiateEnv w a b A t f g)) (h2 : Derives Γ (instantiateEnv w a b A t F G)) :
     Derives Γ ((Formula.equal f F).conj (.equal g G)) := by
-  let D := instantiateBody w a b A t f g
-  let Ξ := Context.add D (Context.image Formula.raise (Γ))
-  apply Derives.exE (p := D) h1
+  obtain_object D := instantiateBody w a b A t f g from h1 in Ξ : Γ
   have h2k : Derives Ξ (raised_coords% instantiateEnv 1 (w a b A t F G)) := of_eq (by simp only [Formula.raise, instantiateEnv_rename]) (under h2 D)
-  let E := raised_coords% instantiateBody 1 (w a b A t F G)
-  let Δ := Context.add E (Context.image Formula.raise (Ξ))
-  apply Derives.exE (p := E) h2k
-  have hZk := ZFContext.under (ZFContext.under hZ D) E
+  with_zf (ZFContext.under hZ D) as hZk : obtain_object E := raised_coords% instantiateBody 1 (w a b A t F G) from h2k in Δ : Ξ
   have hD : Derives Ξ D := .hyp (Or.inl rfl)
   carry_facts Δ via (under · E) with [hD ⇒ hd normalize [D, instantiateBody, Formula.raise, instantiateData_rename]]
   have hE : Derives Δ E := .hyp (Or.inl rfl)
@@ -45,9 +40,8 @@ theorem instantiate_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
 theorem abstract_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B f g F G : Fin m)
      (hw : Derives Γ (omega w)) (h1 : Derives Γ (abstractEnv w a b A B f g)) (h2 : Derives Γ (abstractEnv w a b A B F G)) :
     Derives Γ ((Formula.equal f F).conj (.equal g G)) := by
-  let D := abstractBody w a b A B f g
-  let Ξ := Context.add D (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Γ))))
-  apply eliminate_abstract w a b A B f g _ h1
+  obtain_objects 3, D := abstractBody w a b A B f g in Ξ : Γ
+    via (eliminate_abstract w a b A B f g _ h1)
   have h2k : Derives Ξ (raised_coords% abstractEnv 3 (w a b A B F G)) := of_eq (by simp only [Formula.raise, abstractEnv_rename]) (SyntaxAtomLogic.under_three h2 D)
   let E := raised_coords% abstractBody 3 (w a b A B F G)
   let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Ξ))))

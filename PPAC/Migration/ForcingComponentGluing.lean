@@ -3,8 +3,11 @@ The quotient uses the actual Matches relation on the entire chosen component.
 Only existing native Separation/functional image/set-function constructors are
 used. Consumers: ConcreteSystem.gluedLabel_cardinal, QuotientTransport and
 CodeLinks; no host Quotient replaces the internal construction. -/
+import PPAC.Migration.ClassQuotient
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingComponentMatches
+import PPAC.Migration.ModelRelationSchema
+import PPAC.Migration.DefinableOperation
 
 namespace PPAC.Migration.ForcingComponentGluing
 ppac_model M in_universe u
@@ -44,17 +47,9 @@ theorem class_eq_iff (hM : FirstOrder.Theory.Models M nativeZF)
     (hr : (Project.FirstOrderSemantics.reduct M).mem r P)
     (hC : Class D I mul q objects maps P p C) (hE : Class D I mul q objects maps P r E) :
     C = E ↔ Matches D I mul q objects maps p r := by
-  constructor
-  · intro he
-    have hself := (hE r).mpr ⟨hr,hL.1 r ((hP r).mp hr).1⟩
-    exact ((hC r).mp (he.symm ▸ hself)).2
-  · intro h
-    apply (ModelTransfer.extensionality hM).eq_of_same_members
-    intro s
-    rw [hC s,hE s]
-    exact and_congr_right fun _ => ⟨
-      fun hs => hL.2.2.1 r p s (hL.2.1 p r h) hs,
-      fun hs => hL.2.2.1 p r s h hs⟩
+  exact ClassQuotient.eq_iff hM (R := Matches D I mul q objects maps) hr
+    (hL.1 r ((hP r).mp hr).1) (fun {_a _b} h => hL.2.1 _ _ h)
+    (fun {_a _b _c} h g => hL.2.2.1 _ _ _ h g) hC hE
 
 theorem common_between (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e q root v w : M.Carrier .set}
@@ -110,47 +105,24 @@ theorem exists_component (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul q objects maps root A : M.Carrier .set}
     (hA : ForcingComponentMatches.Carrier D I mul q objects maps A) :
     ∃ P, Component D I mul q objects maps root P := by
-  let schema : Project.UnarySchema 7 := { body := componentPoint 1 2 3 4 5 6 7 0, freeClosed := componentPoint_freeClosed _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 7 := {
-    bound := Fin.cases D (Fin.cases I (Fin.cases mul (Fin.cases q (Fin.cases objects (Fin.cases maps (fun _ => root)))))), free := fun _ => A }
-  have he p : schema.denote env p ↔ ComponentPoint D I mul q objects maps root p := componentPoint_semantics hM (env.push p) 1 2 3 4 5 6 7 0
-  obtain ⟨P,hP⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env A
-  exact ⟨P,fun p => ⟨fun hp => (he p).mp ((hP p).mp hp).2,
-    fun hp => (hP p).mpr ⟨(hA p).mpr hp.1,(he p).mpr hp⟩⟩⟩
+  bind_model_schema schema env he := componentPoint [D, I, mul, q, objects, maps, root]
+    free_at A in_model M using hM (p) => ComponentPoint D I mul q objects maps root p
+  exact ExactSeparation.bounded (ModelTransfer.project_models_iff.mp hM) schema env A he (fun p hp => (hA p).mpr hp.1)
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF)
     (D I mul q objects maps P p : M.Carrier .set) : ∃ C, Class D I mul q objects maps P p C := by
-  let schema : Project.UnarySchema 7 := {
-    body := ForcingComponentMatches.matching 1 2 3 4 5 6 7 0
-    freeClosed := ForcingComponentMatches.matching_freeClosed _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 7 := {
-    bound := Fin.cases D (Fin.cases I (Fin.cases mul (Fin.cases q (Fin.cases objects (Fin.cases maps (fun _ => p)))))), free := fun _ => P }
-  have he r : schema.denote env r ↔ Matches D I mul q objects maps p r := ForcingComponentMatches.matching_semantics hM (env.push r) 1 2 3 4 5 6 7 0
-  obtain ⟨C,hC⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env P
-  exact ⟨C,fun r => (hC r).trans (and_congr Iff.rfl (he r))⟩
+  bind_model_schema schema env he := ForcingComponentMatches.matching [D, I, mul, q, objects, maps, p]
+    free_at P in_model M using hM (r) => Matches D I mul q objects maps p r
+  exact ClassQuotient.separate hM (R := Matches D I mul q objects maps) schema env he
 
 theorem exists_quotient (hM : FirstOrder.Theory.Models M nativeZF)
     (D I mul q objects maps P : M.Carrier .set) :
     ∃ Q pr, MapsTo P Q pr ∧ Classes D I mul q objects maps P Q ∧ Projection D I mul q objects maps P pr := by
-  let schema : Project.BinarySchema 7 := { body := eqClass 2 3 4 5 6 7 8 1 0, freeClosed := eqClass_freeClosed _ _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 7 := {
-    bound := Fin.cases D (Fin.cases I (Fin.cases mul (Fin.cases q (Fin.cases objects (Fin.cases maps (fun _ => P)))))), free := fun _ => P }
-  have he p C : schema.denote env p C ↔ Class D I mul q objects maps P p C := eqClass_semantics hM ((env.push p).push C) 2 3 4 5 6 7 8 1 0
-  have ht : ∀ p, (Project.FirstOrderSemantics.reduct M).mem p P → ∃ C, schema.denote env p C := by
-    intro p _
-    obtain ⟨C,hC⟩ := exists_class hM D I mul q objects maps P p
-    exact ⟨C,(he p C).mpr hC⟩
-  have hu : ∀ p C E, schema.denote env p C → schema.denote env p E → C = E :=
-    fun p C E hC hE => class_unique hM ((he p C).mp hC) ((he p E).mp hE)
-  obtain ⟨Q,hQ⟩ := ZF.exists_functionalImage (ModelTransfer.project_models_iff.mp hM) schema env P ht hu
-  obtain ⟨pr,hpr,hEdge⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env ht (fun p _ C E hC hE => hu p C E hC hE)
-    (fun p C hp hC => (hQ C).mpr ⟨p,hp,hC⟩)
-  refine ⟨Q,pr,(ForcingSupportSize.native_mapsTo hM P Q pr).mpr hpr,?_,?_⟩
-  · intro C
-    exact (hQ C).trans ⟨fun ⟨p,hp,hC⟩ => ⟨p,hp,(he p C).mp hC⟩,
-      fun ⟨p,hp,hC⟩ => ⟨p,hp,(he p C).mpr hC⟩⟩
-  · exact fun p C => (hEdge p C).trans (and_congr Iff.rfl (he p C))
+  bind_model_schema schema env he := eqClass [D, I, mul, q, objects, maps, P]
+    free_at P in_model M using hM (p C) => Class D I mul q objects maps P p C
+  let op : DefinableOperation (M := M) P (Class D I mul q objects maps P) :=
+    ⟨_,schema,env,he,fun x _ => exists_class hM D I mul q objects maps P x,fun _ _ _ _ => class_unique hM⟩
+  exact op.image_graph hM
 
 theorem point_mem {D I mul q objects maps root P w X x p : M.Carrier .set}
     (hP : Component D I mul q objects maps root P) (hw : EncodedCommon D I mul q root w)

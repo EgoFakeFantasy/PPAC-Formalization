@@ -1,3 +1,4 @@
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProofSubstitutionProjection
 import PPAC.Migration.Internal.RawCodeFieldAtConstructor
@@ -25,11 +26,7 @@ theorem bundle_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin 
   have hproj := ProofSubstitutionProjection.projections_iff hZ w z env hw hn hz
   apply Derives.conjI
   · assume_object E : bundle w env with_fact hE
-    have hf := Derives.conjL hE
-    have ha := Derives.conjL (.conjR hE)
-    have hp0 := Derives.conjL (.conjR (.conjR hE))
-    have hp1 := Derives.conjL (.conjR (.conjR (.conjR hE)))
-    have ht := Derives.conjR (.conjR (.conjR (.conjR hE)))
+    read_conjunction hE as ⟨hf, ha, hp0, hp1, ht⟩
     exact .conjI (.impE (add (.conjL hthree) E) (.conjI hf (.conjI ha ht)))
       (.impE (add (.conjL hproj) E) (.conjI hp0 hp1))
   · assume_object E : specification w z env with_fact hE

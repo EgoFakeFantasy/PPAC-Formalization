@@ -25,40 +25,19 @@ theorem under_four {m} {Γ : Context m} {q : Formula m} (h : Derives Γ q) :
     Derives (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
       q.raise.raise.raise.raise := .rename Fin.castSucc (.rename Fin.castSucc (.rename Fin.castSucc (.rename Fin.castSucc h)))
 
-theorem next_preserved {m} {Γ : Context m} (g f n s r v : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (functionOn f s)) (hnext : Derives Γ (next f))
-    (hn : Derives Γ (transitive n)) (ht : Derives Γ (transitive s))
-    (hno : Derives Γ (Formula.mem n n).neg) (hsno : Derives Γ (Formula.mem s s).neg)
-    (hsn : Derives Γ (successor s n)) (hr : Derives Γ (edge f n r)) (hv : Derives Γ (unionOf v r))
+family_theorem next_preserved {m} {Γ : Context m} (g f n s r v : Fin m)
+    ⟪extensionalFunctionGraph [d => s]⟫ (hnext : Derives Γ (next f))
+    ⟪extensionPreservation⟫ (hr : Derives Γ (edge f n r)) (hv : Derives Γ (unionOf v r))
     (hl : Derives Γ (GraphInsertSyntax.edgeLaw g f s v)) : Derives Γ (next g) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-  have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under_four he
-  have hf' : Derives Δ (functionOn f.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using under_four hf
-  have hnext' : Derives Δ (next f.castSucc.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, next_rename] using under_four hnext
-  have hn' : Derives Δ (transitive n.castSucc.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, transitive_rename] using under_four hn
-  have ht' : Derives Δ (transitive s.castSucc.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, transitive_rename] using under_four ht
+  open_universals 4 in Δ : Γ
+  move_facts under_four with [he => he' : closed_rename, hf => hf' : functionOn_rename,
+    hnext => hnext' : next_rename, hn => hn' : transitive_rename, ht => ht' : transitive_rename]
   have hno' : Derives Δ ((Formula.mem n.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc).neg) := by
     simpa only [Formula.raise, Formula.neg, Formula.rename] using under_four hno
   have hsno' : Derives Δ ((Formula.mem s.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc).neg) := by
     simpa only [Formula.raise, Formula.neg, Formula.rename] using under_four hsno
-  have hsn' : Derives Δ (successor s.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using under_four hsn
-  have hr' : Derives Δ (edge f.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, edge_rename] using under_four hr
-  have hv' : Derives Δ (unionOf v.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using under_four hv
-  have hl' : Derives Δ (raised_coords% GraphInsertSyntax.edgeLaw 4 (g f s v)) := by
-    simpa only [Formula.raise, GraphInsertSyntax.edgeLaw_rename] using under_four hl
+  move_facts under_four with [hsn => hsn' : successor_rename, hr => hr' : edge_rename, hv => hv' : unionOf_rename,
+    hl => hl' : GraphInsertSyntax.edgeLaw_rename]
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI
@@ -73,12 +52,10 @@ theorem next_preserved {m} {Γ : Context m} (g f n s r v : Fin m)
     (add (add (add he' _) _) _) (add (add (add hf' _) _) _) (add (add (add hnext' _) _) _) (add (add (add hn' _) _) _) (add (add (add ht' _) _) _) (add (add (add hno' _) _) _) (add (add (add hsno' _) _) _) (add (add (add hsn' _) _) _) (add (add (add hr' _) _) _) (add (add (add hv' _) _) _)
     (.hyp (Or.inr (Or.inr (Or.inl rfl)))) hI hK
 
-theorem witness_preserved {m} {Γ : Context m} (g e p f n s r v z a : Fin m)
+model_theorem witness_preserved {m} {Γ : Context m} (g e p f n s r v z a : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
     (hf : Derives Γ (track f s z a))
-    (hn : Derives Γ (transitive n)) (ht : Derives Γ (transitive s))
-    (hno : Derives Γ (Formula.mem n n).neg) (hsno : Derives Γ (Formula.mem s s).neg)
-    (hsn : Derives Γ (successor s n)) (hr : Derives Γ (edge f n r)) (hv : Derives Γ (unionOf v r))
+    ⟪extensionPreservation⟫ (hr : Derives Γ (edge f n r)) (hv : Derives Γ (unionOf v r))
     (hw : Derives Γ (GraphInsertSyntax.witness g e p f s s v)) :
     Derives Γ (FiniteIterationSyntax.witness g e s z a) := by
   have hl := Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hw)))

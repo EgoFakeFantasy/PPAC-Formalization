@@ -1,6 +1,8 @@
+import PPAC.Migration.DefinableBinaryOperation
 /- Pinned ProbeWords.Path.act: actual quotient action, not representative-only laws. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeLetters
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeAction
 ppac_model M in_universe u
@@ -135,58 +137,35 @@ model_theorem actPair_semantics ⟪modelFormulaEnvironment⟫ (D mul projection 
 def ActionTable (D mul projection A : M.Carrier .set) : Prop := ∀ b c d,
   Product A b c d ↔ Act D mul projection b c d
 
-theorem exists_action (hM : FirstOrder.Theory.Models M nativeZF)
+model_hypotheses probeActionProjection :=
+  (hC : Representatives w D C) (hL : Letters w D mul F C L)
+  (hp : MapsTo C L projection) (hProjection : Projection w D mul F C projection)
+  (hE : EqualityLaw w D mul F projection)
+
+model_theorem exists_action (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e node F C L projection : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hF : FactorTable w D mul node F)
-    (hC : Representatives w D C) (hL : Letters w D mul F C L)
-    (hp : MapsTo C L projection) (hProjection : Projection w D mul F C projection)
-    (hE : EqualityLaw w D mul F projection) :
+    ⟪probeActionProjection⟫ :
     ∃ I A, Representatives D L I ∧ MapsTo I L A ∧ ActionTable D mul projection A := by
   obtain ⟨I,hI⟩ := exists_representatives hM D L
-  let schema : Project.BinarySchema 3 := { body := actPair 2 3 4 1 0, freeClosed := actPair_freeClosed _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 :=
-    { bound := Fin.cases D (Fin.cases mul (fun _ => projection)), free := fun _ => D }
-  have he : ∀ p d, schema.denote env p d ↔ ∃ b c, PureKuratowski.Code M p b c ∧ Act D mul projection b c d :=
-    fun p d => actPair_semantics hM ((env.push p).push d) 2 3 4 1 0
-  obtain ⟨A,hA,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := I) (target := L) (by
-      intro p hpi
-      obtain ⟨b,c,hb,hc,hcode⟩ := (hI p).mp hpi
-      obtain ⟨d,_,hact⟩ := act_total hM hm hC hL hp hProjection hb hc
-      exact ⟨d,(he p d).mpr ⟨b,c,hcode,hact⟩⟩) (by
-      intro p _ d f hd hf
-      obtain ⟨b,c,hcode,hd⟩ := (he p d).mp hd
-      obtain ⟨b',c',hcode',hf⟩ := (he p f).mp hf
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-      exact act_unique hm hF hE hd hf) (by
-      intro p d _ hd
-      obtain ⟨b,c,_,_,i,x,bx,_,_,_,hbd⟩ := (he p d).mp hd
-      exact projected_range hp hbd)
-  refine ⟨I,A,hI,(ForcingSupportSize.native_mapsTo hM I L A).mpr hA,fun b c d => ?_⟩
-  constructor
-  · rintro ⟨p,hcode,hpad⟩
-    obtain ⟨_,hval⟩ := (hgraph p d).mp hpad
-    obtain ⟨b',c',hcode',hact⟩ := (he p d).mp hval
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-    exact hact
-  · intro hact
-    have hcopy := hact
-    obtain ⟨hb,i,x,bx,_,hxc,_,_⟩ := hcopy
-    obtain ⟨p,hcode⟩ := KuratowskiZF.exists_code hM b c
-    exact ⟨p,hcode,(hgraph p d).mpr ⟨(hI p).mpr ⟨b,c,hb,projected_range hp hxc,hcode⟩,
-      (he p d).mpr ⟨b,c,hcode,hact⟩⟩⟩
+  bind_model_schema schema env he := actPair [D, mul, projection]
+    free_at D in_model M using hM (p d) => ∃ b c, PureKuratowski.Code M p b c ∧ Act D mul projection b c d
+  obtain ⟨A,hA,table⟩ := DefinableOperation.binary_graph hM schema env he hI (by
+    intro b c hb hc
+    obtain ⟨d,_,hd⟩ := act_total hM hm hC hL hp hProjection hb hc
+    exact ⟨d,hd⟩) (fun _ _ _ _ => act_unique hm hF hE)
+    (fun _ _ _ ⟨hb,_,_,_,_,hxc,_,hbd⟩ => ⟨hb,projected_range hp hxc,projected_range hp hbd⟩)
+  exact ⟨I,A,hI,hA,table⟩
 
 def ActionLaws (mul e L A : M.Carrier .set) : Prop :=
   (∀ c, (Project.FirstOrderSemantics.reduct M).mem c L → Product A e c c) ∧
   (∀ b a ba c d f, Product mul b a ba → Product A a c d → Product A b d f → Product A ba c f) ∧
   (∀ b c d z, Product A b c z → Product A b d z → c = d)
 
-theorem action_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem action_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e node F C L projection A : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hF : FactorTable w D mul node F)
-    (hC : Representatives w D C) (hL : Letters w D mul F C L)
-    (hp : MapsTo C L projection) (hProjection : Projection w D mul F C projection)
-    (hE : EqualityLaw w D mul F projection) (hA : ActionTable D mul projection A) : ActionLaws mul e L A := by
+    ⟪probeActionProjection⟫ (hA : ActionTable D mul projection A) : ActionLaws mul e L A := by
   exact ⟨fun c hc => (hA e c c).mpr (act_one hm hC hL hProjection hc),
     fun b a ba c d f hba hac hbd => (hA ba c f).mpr
       (act_mul hM hm hF hC hp hE hba ((hA a c d).mp hac) ((hA b d f).mp hbd)),

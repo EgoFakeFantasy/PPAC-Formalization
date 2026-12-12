@@ -37,13 +37,8 @@ theorem exists_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y : 
     fun j => Fin.cases hn (fun k => Fin.cases hi (fun _ => hy) k) j
   exact SyntaxConstructors.exists_constructor hZ 3 0 w _ hw (SyntaxForestSyntax.intro_inputs 3 w _ hs)
 
-theorem execution_value_subst {m} {Γ : Context m} (w n i y z : Fin m)
-    (he : Derives Γ (.equal y z)) (hy : Derives Γ (LookupTableExecutionSyntax.executed w n i y)) :
-    Derives Γ (LookupTableExecutionSyntax.executed w n i z) := by
-  let P := LookupTableExecutionSyntax.executed w.castSucc n.castSucc i.castSucc (Fin.last m)
-  have h0 : P.instantiate y = LookupTableExecutionSyntax.executed w n i y := by simp only [P, Formula.instantiate, LookupTableExecutionSyntax.executed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate z = LookupTableExecutionSyntax.executed w n i z := by simp only [P, Formula.instantiate, LookupTableExecutionSyntax.executed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hy))
+object_subst_rule execution_value_subst for LookupTableExecutionSyntax.executed ()
+    [w n i y] along y => z using he hy
 
 theorem successor_output_subst {m} {Γ : Context m} (i s j : Fin m)
     (he : Derives Γ (.equal i s)) (hs : Derives Γ (successor s j)) : Derives Γ (successor i j) := by

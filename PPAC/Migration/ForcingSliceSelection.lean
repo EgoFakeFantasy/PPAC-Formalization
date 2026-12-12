@@ -73,8 +73,7 @@ theorem edge_selected (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       (testFormula_semantics env R Q P X i p).mpr ⟨child,c,hcode,hm,hq⟩⟩
 
 /-- Source select and select_fixed, using the same actual support. -/
-model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (Q : Formula (k+2)) (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+family_theorem construct ⟪binaryRelationModelAssignment [n => k, R => Q, params => env]⟫ (rho : Fin 7 → Fin k)
     (I K B w G F S mul X : Fin k)
     ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
@@ -138,30 +137,9 @@ theorem mem_selected (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
         ∃ c, (Project.FirstOrderSemantics.reduct M).mem c P ∧ MapRel R env c b ∧ MapRel Q env c x) → MapRel Q env a x)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P) :
     Forces false R env P nu name p ↔ Forces false R env P nu X p ∧ MapRel Q env p nu := by
-  constructor
-  · intro h
-    have hd : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p →
-        ∃ r, (Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R env r q ∧
-          Forces false R env P nu X r ∧ MapRel Q env r nu := by
-      intro q hq hqp
-      obtain ⟨r,child,c,hr,hrq,hc,he,hrc,heq⟩ := ((ForcingAtomicRelations.mem_iff hM R env P nu name p).mp h).2 q hq hqp
-      obtain ⟨⟨d,heX⟩,_,hm,hRel⟩ := (hName child c).mp he
-      exact ⟨r,hr,hrq,(ForcingAtomicLaws.mem_congr_left hM hpre heq).mpr
-        (ForcingAtomicBasic.mem_mono hM hpre hr hrc hm),
-        (hCongr r nu child hNu (hChild child d heX) heq).mpr (hMono c r child hc hr hrc (hChild child d heX) hRel)⟩
-    exact ⟨ForcingAtomicBasic.mem_of_dense hM hpre hp (fun q hq hqp => by
-      obtain ⟨r,hr,hrq,hm,_⟩ := hd q hq hqp; exact ⟨r,hr,hrq,hm⟩),
-      hRegular p nu hp hNu (fun q hq hqp => by
-        obtain ⟨r,hr,hrq,_,hRel⟩ := hd q hq hqp; exact ⟨r,hr,hrq,hRel⟩)⟩
-  · rintro ⟨hm,hRel⟩
-    apply (ForcingAtomicRelations.mem_iff hM R env P nu name p).mpr
-    refine ⟨hp,?_⟩
-    intro q hq hqp
-    obtain ⟨r,child,c,hr,hrq,hc,he,hrc,heq⟩ := ((ForcingAtomicRelations.mem_iff hM R env P nu X p).mp hm).2 q hq hqp
-    have hMem := ForcingAtomicBasic.mem_of_edge_eq hM hpre hc hrc he (ForcingAtomicBasic.eq_refl hM hpre child r hr)
-    have hRel' := (hCongr r nu child hNu (hChild child c he) heq).mp
-      (hMono p r nu hp hr (hpre.2 r q p hr hq hp hrq hqp) hNu hRel)
-    exact ⟨r,child,r,hr,hrq,hr,(hName child r).mpr ⟨⟨c,he⟩,hr,hMem,hRel'⟩,hpre.1 r hr,heq⟩
+  exact ForcingSeparationAxiom.mem_filtered (R := R) (env := env) (P := P) (X := X) (name := name)
+    (nu := nu) (p := p) (admissible := Predicate H env) (test := MapRel Q env)
+    hM hpre hp (fun x a => hName x a) hChild hNu hMono hCongr (hRegular p nu hp hNu)
 
 /-- Reuse the existing class_unique raw-edge extensionality proof verbatim.
 This is literal equality of genuine names, needed for internal parameter
@@ -171,16 +149,8 @@ theorem unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     {P X name name' : M.Carrier .set}
     (hn : ForcingNames.IsName P name) (hn' : ForcingNames.IsName P name')
     (hc : Selected R Q env P X name) (hc' : Selected R Q env P X name') : name = name'  := by
-  have hsub {a b : M.Carrier .set} (ha : ForcingNames.IsName P a)
-      (he : ∀ child p, PureKuratowski.PairMember M child p a → PureKuratowski.PairMember M child p b) :
-      ForcingPowerName.Subset a b := by
-    intro z hz
-    obtain ⟨child,p,hcode,_,_⟩ := ForcingNames.edges ha z hz
-    obtain ⟨z',hcode',hz'⟩ := he child p ⟨z,hcode,hz⟩
-    exact (KuratowskiZF.code_unique hM hcode hcode').symm ▸ hz'
-  exact (ModelTransfer.extensionality hM).eq_of_same_members name name' (fun z =>
-    ⟨hsub hn (fun child p he => (hc' child p).mpr ((hc child p).mp he)) z,
-      hsub hn' (fun child p he => (hc child p).mpr ((hc' child p).mp he)) z⟩)
+  exact ForcingNames.eq_of_edges hM hn hn' (fun child p =>
+    (hc child p).trans (hc' child p).symm)
 
 
 def selected {k m : Nat} (R Q : Formula (k+2)) (base : Fin k → Fin m)

@@ -38,13 +38,11 @@ theorem nil_matrix_iff_head {m} {Γ : Context m} (w r : Fin m) (env : Fin 3 → 
 theorem cons_matrix_iff_graphs {m} {Γ : Context m} (w r : Fin m) (env : Fin 7 → Fin m) :
     Derives Γ ((tracedMatrix consArguments w r env).iff
       ((graph consArguments.head w env r).conj ((tracedPremise OriginalArgumentsTraceRules.headPremise w env).conj (tracedPremise OriginalArgumentsTraceRules.tailPremise w env)))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    have hE : Derives (Context.add (tracedMatrix consArguments w r env) Γ) (tracedMatrix consArguments w r env) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · have hE : Derives (Context.add (tracedMatrix consArguments w r env) Γ) (tracedMatrix consArguments w r env) := .hyp (Or.inl rfl)
     have hp := Derives.conjR (Derives.conjR hE)
     exact .conjI (.conjL hE) (.conjI (.conjL hp) (.conjL (.conjR hp)))
-  · apply Derives.impI
-    have hE : Derives (Context.add ((graph consArguments.head w env r).conj ((tracedPremise OriginalArgumentsTraceRules.headPremise w env).conj (tracedPremise OriginalArgumentsTraceRules.tailPremise w env))) Γ)
+  · have hE : Derives (Context.add ((graph consArguments.head w env r).conj ((tracedPremise OriginalArgumentsTraceRules.headPremise w env).conj (tracedPremise OriginalArgumentsTraceRules.tailPremise w env))) Γ)
       ((graph consArguments.head w env r).conj ((tracedPremise OriginalArgumentsTraceRules.headPremise w env).conj (tracedPremise OriginalArgumentsTraceRules.tailPremise w env))) := .hyp (Or.inl rfl)
     exact .conjI (.conjL hE) (.conjI HornRuleSyntax.truth_proved (.conjI (.conjL (.conjR hE)) (.conjI (.conjR (.conjR hE)) HornRuleSyntax.truth_proved)))
 

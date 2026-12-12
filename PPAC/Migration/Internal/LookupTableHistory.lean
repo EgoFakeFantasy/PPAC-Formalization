@@ -17,14 +17,10 @@ theorem from_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w s f n y :
     (hn : Derives Γ (ordinal n)) (hy : Derives Γ (data w s f n y)) : Derives Γ (stepHistory w n y) := by
   have hhist := Derives.impE (Derives.impE (OrdinalRecursionSyntax.equations_at matrix (one w) f s n y
     (.conjR (.conjL (.conjR hy)))) (InsertLogic.new_member s n n (.conjL hy))) (.conjR (.conjR hy))
-  let H := (RestrictionSyntax.restrict (Fin.last m) f.castSucc n.castSucc).conj
-    (value w.castSucc n.castSucc (Fin.last m) y.castSucc)
-  let Δ := Context.add H (Context.image Formula.raise Γ)
   have h0 : one w 0 = w := rfl
-  have hh : Derives Γ (.ex H) := by
-    exact SyntaxRenameQuerySyntax.of_eq (by simp only [H, OrdinalRecursionSyntax.history, matrix_operator, paramsUp, h0]) (hhist)
-  apply Derives.exE (p := H) hh
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ H
+  with_zf hZ as hZ1 : obtain_object H := (RestrictionSyntax.restrict (Fin.last m) f.castSucc n.castSucc).conj
+    (value w.castSucc n.castSucc (Fin.last m) y.castSucc) from (show Derives Γ (.ex H) from by
+    exact SyntaxRenameQuerySyntax.of_eq (by simp only [H, OrdinalRecursionSyntax.history, matrix_operator, paramsUp, h0]) (hhist)) in Δ : Γ
   move_facts (under · H) with [hn => hn1 : ordinal_rename, hy => hy1 : data_rename]
   have hSOrd := OrdinalSuccessor.ordinal s.castSucc n.castSucc (ZFContext.arithmetic hZ1).base.foundation (.conjL hy1) hn1
   have hsub := OrdinalTransitivity.subset_of_member s.castSucc n.castSucc (.conjL hSOrd) (InsertLogic.new_member _ _ _ (.conjL hy1))
@@ -41,9 +37,8 @@ theorem from_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w s f n y :
 
 theorem from_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n y : Fin m)
     (hn : Derives Γ (ordinal n)) (hy : Derives Γ (evaluation w n y)) : Derives Γ (stepHistory w n y) := by
-  let D := witnesses w n y
-  let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_value w n y _ hy
+  obtain_objects 2, D := witnesses w n y in Δ : Γ
+    via (eliminate_value w n y _ hy)
   have hn2 : Derives Δ (ordinal n.castSucc.castSucc) := by exact SyntaxRenameQuerySyntax.of_eq (by simp only [Formula.raise, ordinal_rename]) (OrderedPairElimination.under_two hn D)
   have hD : Derives Δ D := .hyp (Or.inl rfl)
   have hout := from_data (ZFContext.under_two hZ D) _ _ _ _ _ hn2 hD

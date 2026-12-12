@@ -5,15 +5,12 @@ namespace PPAC.Migration.Internal.PureSyntaxMembershipComplete
 open Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem at_forest {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f s x y args n : Fin m)
-    (hw : Derives Γ (omega w)) (hs : Derives Γ (SyntaxAtomSyntax.zeroScalar w s))
-    (hc : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
-    (ht : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w b f (SyntaxAtomSyntax.two x y)))
+family_theorem at_forest {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f s x y args n : Fin m)
+    (hw : Derives Γ (omega w)) ⟪atomReplacementTables [hn => hc, hT => ht, a => b, b => f]⟫
     (hf : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) args)) :
     Derives Γ (PureSyntaxTrace.formula w b f n) := by
   have hd := Derives.impE (.conjR (PureSyntaxMembershipType.at_forest_iff hZ w s x y args n hw hs hf)) hc
-  obtain_object hL : L from (SyntaxNumerals.exists_numeral hZ 2 w hw) in Δ : Γ
-  have hZ1 := ZFContext.under hZ L
+  with_zf hZ as hZ1 : obtain_object hL : L from (SyntaxNumerals.exists_numeral hZ 2 w hw) in Δ : Γ
   move_facts (under · L) with [hw => hw1, hd => hd1 : PureSyntaxMembershipInput.data_rename]
   carry_facts Δ via (under · L) with [ht ⇒ ht1 normalize [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map] ,
     hf ⇒ hf1 normalize [Formula.raise, SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map]]
@@ -32,11 +29,7 @@ theorem checked_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f s x 
     (fun i => Fin.cases hx (fun j => Fin.cases hy (fun z => Fin.elim0 z) j) i)
   have hi := SyntaxForestSyntax.intro_inputs 2 w (SyntaxAtomSyntax.two x y)
     (fun i => Fin.cases hxn (fun j => Fin.cases hyn (fun z => Fin.elim0 z) j) i)
-  let A := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxForestSyntax.forest 2 w.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc) (Fin.last m))
-  let Δ := Context.add A (Context.image Formula.raise Γ)
-  have he : Derives Γ (.ex A) := of_eq (by simp only [A, SyntaxForestSyntax.existsForest, SyntaxAtomSyntax.two_map]) (SyntaxForests.exists_forest hZ 2 w (SyntaxAtomSyntax.two x y) hw hi)
-  apply Derives.exE (p := A) he
-  have hZ1 := ZFContext.under hZ A
+  with_zf hZ as hZ1 : obtain_object A := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxForestSyntax.forest 2 w.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc) (Fin.last m)) from (show Derives Γ (.ex A) from of_eq (by simp only [A, SyntaxForestSyntax.existsForest, SyntaxAtomSyntax.two_map]) (SyntaxForests.exists_forest hZ 2 w (SyntaxAtomSyntax.two x y) hw hi)) in Δ : Γ
   move_facts (under · A) with [hw => hw1, hs => hs1 : SyntaxAtomSyntax.zeroScalar_rename,
     hc => hc1 : SyntaxAtomSyntax.memberCode_rename]
   carry_facts Δ via (under · A) with [ht ⇒ ht1 normalize [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]]

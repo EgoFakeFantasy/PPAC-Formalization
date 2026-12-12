@@ -1,6 +1,5 @@
 import PPAC.Migration.ForcingReplacementAxiom
 import PPAC.Migration.ConstructibleSource
-import PPAC.Migration.ForcingTupleStabilizer
 
 namespace PPAC.Migration.ForcingCollectionBound
 open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory

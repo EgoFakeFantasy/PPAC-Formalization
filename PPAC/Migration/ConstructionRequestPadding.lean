@@ -4,7 +4,6 @@ Option tags distinguish missing rows from actual starts, INCLUDING diagonals.
 Consumer: ConstructionRequestCardinality, not a byte/reader backend. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRequestCarrier
-import PPAC.Migration.ExistingCardinalBounds
 import YesMetaZFC.SetTheory.Card.Arithmetic.Basic
 
 namespace PPAC.Migration.ConstructionRequestPadding
@@ -134,11 +133,9 @@ theorem recover_edge (hM : FirstOrder.Theory.Models M nativeZF)
     exact he.symm ▸ hab'
   · exact False.elim (hne (PureKuratowski.code_injective hc hout).1)
 
-theorem padding_injective (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem padding_injective (hM : FirstOrder.Theory.Models M nativeZF)
     {w n m D WW zero one P Q f : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
-    (hm : (Project.FirstOrderSemantics.reduct M).mem m w)
+    ⟪baseHeightUnits [ht => hn, two => n, ho => hm, offset => m]⟫
     (hne : zero ≠ one)
     (hWW : (Project.FirstOrderSemantics.reduct M).IsCartesianProduct (KuratowskiZF.interpretation hM) WW w w)
     (hWellP : WellFormed n D P) (hWellQ : WellFormed m D Q)

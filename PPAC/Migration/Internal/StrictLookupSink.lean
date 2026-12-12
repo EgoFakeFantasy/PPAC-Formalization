@@ -36,9 +36,8 @@ theorem no_cons_empty {m} {Γ : Context m} (head : Bool) (w n : Fin m)
     (hn : Derives Γ (empty n)) : Derives Γ (hasCons head w n).neg := by
   apply Derives.impI
   let C := hasCons head w n
-  let B := selected head w.castSucc n.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise (Context.add C Γ))
-  apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+  obtain_objects 1, B := selected head w.castSucc n.castSucc (Fin.last m) in Δ : (Context.add C Γ)
+    via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
   have hn1 : Derives Δ (empty n.castSucc) := of_eq (empty_rename n Fin.castSucc) (under (add hn C) B)
   exact selected_empty_absurd head w.castSucc n.castSucc (Fin.last m) hn1 (.hyp (Or.inl rfl))
 
@@ -65,8 +64,7 @@ theorem successor_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r
     (hp : Derives Γ (property w n r)) (hn : Derives Γ (empty n))
     (hy : Derives Γ (iteration false w n s y)) : Derives Γ (empty y) := by
   have hx := StructuralListIterationTransport.exists_value hZ false w n r hw hr
-  obtain_object hU : U from hx in Δ : Γ
-  have hZ1 := ZFContext.under hZ U
+  with_zf hZ as hZ1 : obtain_object hU : U from hx in Δ : Γ
   move_facts (under · U) with [hw => hw1, hs => hs1 : successor_rename, hp => hp1 : property_rename,
     hn => hn1 : empty_rename, hy => hy1 : iteration_rename]
   have hz := at_value w.castSucc n.castSucc r.castSucc (Fin.last m) hp1 hn1 hU

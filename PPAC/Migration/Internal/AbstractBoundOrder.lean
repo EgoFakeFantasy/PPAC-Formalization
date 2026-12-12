@@ -18,10 +18,9 @@ theorem above_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d i j x y
     · exact .botE (NaturalOrderBasic.below_not_reverse (ZFContext.add (ZFContext.add hZ E) _) w d i
         (add (add hw E) _) (add (add hd E) _) (add (add hle E) _) (.conjL (.hyp (Or.inl rfl))))
     · let F := boundShifted w d i y
-      let B := (successor (Fin.last m) i.castSucc).conj ((Formula.mem d.castSucc (Fin.last m)).conj
-        (SyntaxVariableSyntax.code true w.castSucc (Fin.last m) y.castSucc))
-      let Δ := Context.add B (Context.image Formula.raise (Context.add F (Context.add E Γ)))
-      apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+      obtain_objects 1, B := (successor (Fin.last m) i.castSucc).conj ((Formula.mem d.castSucc (Fin.last m)).conj
+        (SyntaxVariableSyntax.code true w.castSucc (Fin.last m) y.castSucc)) in Δ : (Context.add F (Context.add E Γ))
+        via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
       have hj1 := of_eq (successor_rename j i Fin.castSucc) (under (add (add hj E) F) B)
       have hB : Derives Δ B := .hyp (Or.inl rfl)
       have he := OmegaUniversal.successor_unique (Fin.last m) j.castSucc i.castSucc
@@ -34,12 +33,10 @@ theorem successor_threshold_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     (hw : Derives Γ (omega w)) (hd : Derives Γ (.mem d w)) (hi : Derives Γ (.mem i w))
     (hD : Derives Γ (successor D d)) (hI : Derives Γ (successor I i)) :
     Derives Γ ((Formula.mem I D).iff (.mem i d)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact SyntaxIndexLiftOrder.predecessor_member (ZFContext.add hZ _) w d D I i
+  apply Derives.conjImpI
+  · exact SyntaxIndexLiftOrder.predecessor_member (ZFContext.add hZ _) w d D I i
       (add hw _) (add hd _) (add hD _) (.hyp (Or.inl rfl)) (add hI _)
-  · apply Derives.impI
-    exact SyntaxIndexLiftOrder.successor_member (ZFContext.add hZ _) w i d I D
+  · exact SyntaxIndexLiftOrder.successor_member (ZFContext.add hZ _) w i d I D
       (add hw _) (add hi _) (add hd _) (.hyp (Or.inl rfl)) (add hI _) (add hD _)
 
 theorem above_successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d i D I J x y : Fin m)

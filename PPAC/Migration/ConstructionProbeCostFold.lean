@@ -1,6 +1,8 @@
 /- The actual pinned Word.cost graph. Existing Raw evalHom folds internal
 (word,cost) states; formula-indexed Raw induction verifies the word component.
 The total-extension default is therefore absent from the source equations. -/
+import PPAC.Migration.ModelRelationSchema
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeCostOperation
 
@@ -119,29 +121,20 @@ theorem exists_projection (hM : FirstOrder.Theory.Models M nativeZF) {W R T LS :
     (hCorrect : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q W →
       ∀ z, PureKuratowski.PairMember M q z LS → ∃ c, PureKuratowski.Code M z q c) :
     ∃ C, MapsTo W R C ∧ Graph W LS C := by
-  let schema : Project.BinarySchema 1 := { body := projected 2 1 0, freeClosed := projected_freeClosed _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 1 := { bound := fun _ => LS, free := fun _ => W }
-  have he (q c : M.Carrier .set) : schema.denote env q c ↔ Projected LS q c :=
-    projected_semantics hM ((env.push q).push c) 2 1 0
-  obtain ⟨C,hC,hg⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := W) (target := R) (by
+  bind_model_schema schema env he := projected [LS]
+    free_at W in_model M using hM (q c) => Projected LS q c
+  exact ConstructionValueGraphs.of_typed (D := W) (B := R) hM schema env he
+    (by
       intro q hq
       obtain ⟨z,hz,_⟩ := hLS.1.2 q hq
       obtain ⟨c,hc⟩ := hCorrect q hq z hz
-      exact ⟨c,(he q c).mpr ⟨z,hz,hc⟩⟩) (by
-      intro q _ c d hc hd
-      obtain ⟨z,hz,hzc⟩ := (he q c).mp hc
-      obtain ⟨z',hz',hzd⟩ := (he q d).mp hd
-      have he := ForcingConditionGraphs.function_unique hLS.1 hz hz'
-      subst z'
-      exact (PureKuratowski.code_injective hzc hzd).2) (by
-      intro q c _ hc
-      obtain ⟨z,hz,hzc⟩ := (he q c).mp hc
-      obtain ⟨q',c',_,hc',hzc'⟩ := (hT z).mp (hLS.2 q z hz)
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hzc hzc'
-      exact hc')
-  exact ⟨C,(ForcingSupportSize.native_mapsTo hM W R C).mpr hC,
-    fun q c => (hg q c).trans (and_congr_right (fun _ => he q c))⟩
+      refine ⟨c,?_,z,hz,hc⟩
+      obtain ⟨q',c',_,hc',hCode⟩ := (hT z).mp (hLS.2 q z hz)
+      exact (PureKuratowski.code_injective hCode hc).2 ▸ hc')
+    (by
+      rintro q _ c d ⟨z,hz,hzc⟩ ⟨z',hz',hzd⟩
+      obtain rfl := ForcingConditionGraphs.function_unique hLS.1 hz hz'
+      exact (PureKuratowski.code_injective hzc hzd).2)
 
 def Laws (hM : FirstOrder.Theory.Models M nativeZF) (w D S zero W Q C V Cap LC : M.Carrier .set) : Prop :=
   (∀ x q c, Old zero D x q → (PureKuratowski.PairMember M q c LC ↔ PureKuratowski.PairMember M x c C)) ∧
@@ -231,43 +224,18 @@ model_theorem cost_unique (hM : FirstOrder.Theory.Models M nativeZF)
     (hW : WordCarrier w D S mul A b W) (hC : MapsTo D R C) (hV : MapsTo S R V) (hCap : MapsTo W R Cap)
     (hLC : MapsTo W R LC) (hKC : MapsTo W R KC)
     (hl : Laws hM w D S zero W Q C V Cap LC) (hk : Laws hM w D S zero W Q C V Cap KC) : LC = KC := by
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
-    bound := Fin.cases W (Fin.cases LC (fun _ => KC)), free := fun _ => w }
-  let p : Project.UnarySchema 3 := {
-    body := ConstructionProbeHomExt.agreement 1 2 3 0
-    freeClosed := ConstructionProbeHomExt.agreement_freeClosed _ _ _ _ }
-  have he (q : M.Carrier .set) : p.denote env q ↔
-      ((Project.FirstOrderSemantics.reduct M).mem q W → ConstructionProbeHomExt.AgreeAt q LC KC) :=
-    ConstructionProbeHomExt.agreement_semantics hM (env.push q) 1 2 3 0
   have hWords := ConstructionProbeWord.word_laws hM hw hz hzw hW
-  have hAll := ConstructionProbeEvaluationLaws.raw_induction hM env p hw hz hzw (by
-    intro x q hOldQ
-    apply (he q).mpr
-    intro _ c d hc hd
-    exact ForcingConditionGraphs.function_unique hC.1 ((hl.1 x q c hOldQ).mp hc) ((hk.1 x q d hOldQ).mp hd)) (by
-    intro s t q hCons ih
-    apply (he q).mpr
-    intro hq c d hc hd
+  apply ConstructionProbeHomExt.eq_of_agreement hM hLC hKC
+  refine ConstructionProbeHomExt.agreement_induction hM hw hz hzw (fun _ => ConstructionProbeWord.word_raw hW) ?_ ?_
+  · intro x q hOldQ _ c d hc hd
+    exact ForcingConditionGraphs.function_unique hC.1 ((hl.1 x q c hOldQ).mp hc) ((hk.1 x q d hOldQ).mp hd)
+  · intro s t q hCons ih hq c d hc hd
     have ht := ((hWords.2.1 s t q hCons).mp hq).1
     obtain ⟨v,hv,hup⟩ := (hl.2 s t q c hCons hq).mp hc
     obtain ⟨v',hv',hup'⟩ := (hk.2 s t q d hCons hq).mp hd
-    have he := (he t).mp ih ht v v' hv hv'
+    have he := ih ht v v' hv hv'
     subst v'
-    exact ConstructionProbeCostOperation.update_unique hM hCap hV hup hup')
-  have hAgree := fun q hq => (he q).mp (hAll q (ConstructionProbeWord.word_raw hW hq)) hq
-  apply SetTheory.Structure.IsSetRelation.eq_of_pairMember_iff (ModelTransfer.extensionality hM)
-    ((ForcingSupportSize.native_mapsTo hM W R LC).mp hLC).1.1
-    ((ForcingSupportSize.native_mapsTo hM W R KC).mp hKC).1.1
-  intro q c
-  constructor
-  · intro hc
-    have hq := ForcingConditionGraphs.function_input hLC.1 hc
-    obtain ⟨d,hd,_⟩ := hKC.1.2 q hq
-    exact (hAgree q hq c d hc hd).symm ▸ hd
-  · intro hc
-    have hq := ForcingConditionGraphs.function_input hKC.1 hc
-    obtain ⟨d,hd,_⟩ := hLC.1.2 q hq
-    exact (hAgree q hq d c hd hc) ▸ hd
+    exact ConstructionProbeCostOperation.update_unique hM hCap hV hup hup'
 
 /-- The source min cap argument gives the non-strict cost bound without
 assuming a multiplier upper bound or rebuilding a real-field library. -/

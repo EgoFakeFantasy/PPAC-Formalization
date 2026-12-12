@@ -18,12 +18,10 @@ set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
 
 /-- Actual label permutation on the actual fibers; no assumed fiber action. -/
-theorem label_move (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem label_move (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul one q diagrams objImage objects S mapImage maps pi v V X Y x y : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul one) (hp : Permutation I pi)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams)
-    (hObj : MapsTo diagrams objImage objects) (hObjects : ForcingLabelSystem.Objects D diagrams objects)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S) (hMaps : MapsTo S mapImage maps)
+    ⟪diagramLabelMove⟫
     (hMapFamily : ForcingLabelSystem.Maps objects S maps) (hSys : ForcingEligibleSystem.System D objects maps)
     (hMove : ForcingComponentMove.Move D I mul q pi v V)
     (hX : VertexFiber D mul objects maps v X) (hY : VertexFiber D mul objects maps V Y)
@@ -90,20 +88,20 @@ theorem inverseCounts_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : 
     ForcingGermDensity.ordinalCount_semantics hM]
   rfl
 
+model_hypotheses assignedDensityTables :=
+  (hRank : ForcingRawRank.Rank (env selection) (env rankBound))
+  (hTable : ForcingOrdinalTable.Table hM (env labelSet) (env rankBound) (env tab))
+  (hd : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d))
+
 model_theorem corrected_total ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq zero root vertices chain names vertex codes order ranks selection group r rootIndex rootU rootA rootH rankBound labelSet tab label d germGroup quotient projection reps nonidentity detectorDomain detector detectorSites high patternCarrier patternOrder selectorDomain selector diagrams objImage objects arrows mapImage maps : Fin k)
     ⟪assignedDiagramAndLabels⟫
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
-    (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
-    (hChain : Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
+    ⟪linkedCodeChain⟫
     ⟪rankedRootCodes⟫
-    (hRank : ForcingRawRank.Rank (env selection) (env rankBound))
-    (hTable : ForcingOrdinalTable.Table hM (env labelSet) (env rankBound) (env tab))
-    (hd : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d))
+    ⟪assignedDensityTables⟫
     (hCommon : EncodedCommon (env (rho 0)) (env I) (env mul) (env q) (env root) (env vertex))
     (hj : (Project.FirstOrderSemantics.reduct M).mem (env label) (env labelSet))
-    (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
-    (hResult : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env root) (env chain) (env K) (env zero) (env germGroup) (env quotient) (env projection) (env reps) (env nonidentity) (env detectorDomain) (env detector) (env detectorSites) (env high) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrier) (env patternOrder) (env selectorDomain) (env selector))
+    ⟪ordinalSelectorResult⟫
     ⟪diagramFibers⟫
     (hCount : InverseCounts hM env rho I mul w top selection r labelSet germGroup (env d)) :
     ∃ e tau, ForcingCohenConditions.Condition (env (rho 2)) (env w) e ∧
@@ -119,22 +117,9 @@ model_theorem corrected_total ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment
   obtain ⟨forward,hForward⟩ := ForcingProductFamily.exists_action hM hp hStab.1
   obtain ⟨ac,hCohen⟩ := ForcingLocalTransport.part_of_action hAct
   obtain ⟨fc,hForwardCohen⟩ := ForcingLocalTransport.part_of_action hForward
-  have hac := ForcingLocalTransport.part_permutation hCohen
-  have hfc := ForcingLocalTransport.part_permutation hForwardCohen
-  obtain ⟨oldD,hdd,_⟩ := hac.1.1.2 (env d) ((hp.2.2.1 (env d)).mpr hd)
-  obtain ⟨oldE,hee,_⟩ := hac.1.1.2 e ((hp.2.2.1 e).mpr he)
-  have hInverseOrder : ForcingCohenOrderAction.OrderPreserving ac := by
-    obtain ⟨_,_,_,_,ht,_,_,hGraph⟩ := hCohen
-    exact ForcingCohenOrderAction.graph_order hp.2.2.1 ht hGraph
-  have hOldDE := (hInverseOrder e (env d) oldE oldD hee hdd).mpr hde
-  have hOldE := (hp.2.2.1 oldE).mp (hac.1.2 e oldE hee)
-  have hVertex : ConstructionComponentCarrier.EncodedVertex (env (rho 0)) (env I) (env mul) (env q) (env vertex) := by
-    obtain ⟨_,_,_,s,b,V,_,hv,_,hs,_⟩ := hCommon
-    exact ⟨s,b,V,hv,hs⟩
-  obtain ⟨oldVertex,hMove⟩ := ForcingComponentMove.exists_move hM hInv hInvStab.2.1 hVertex
-  obtain ⟨movedRoot,hMoveRoot,hRootCommon⟩ := hInvStab.2.2
-  have hMovedCommon := ForcingComponentMove.move_common hM hInv hInvStab.2.1 hMoveRoot hMove hCommon
-  have hOldCommon := (ForcingComponentRebase.common_iff hM hm hJ hRootCommon).mpr hMovedCommon
+  obtain ⟨oldD,oldE,hdd,hee,hOldDE,hOldE⟩ := ForcingLocalTransport.move_refinement hp.2.2.1 hCohen hd he hde
+  obtain ⟨oldVertex,movedRoot,hMove,hMoveRoot,hRootCommon,hOldCommon⟩ :=
+    ConstructionGermSeparation.move_in_component hM hm hJ hInvStab hCommon
   have hLabelI : (Project.FirstOrderSemantics.reduct M).mem (env label) (env I) := by
     obtain ⟨s,a,U,Os,hCode,hs,hFiber⟩ := hRootFiber
     obtain ⟨n,_,hn⟩ := (((hObjects s Os).mp hs).2 (env label)).mp ((hFiber (env label)).mp hj).1
@@ -149,38 +134,20 @@ model_theorem corrected_total ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment
     intro f hf hef
     exact hCount pi inv ac oldD hpi hInv hInverse hCohen hdd f hf (fun x hx => hef x (hOldDE x hx))
   obtain ⟨f,tau,hf,hef,hEntry,hPreliminary⟩ := ForcingGermDensity.total_at hM hChoice env rho w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq zero root vertices chain names codes order ranks selection group r rootIndex rootU rootA rootH labelSet (env rankBound) (env tab) oldVertex oldLabel oldE hw hMu hI hSmall hMergers hRow hm hJ hp hG hF hLabelMap hTop hLabels hLabelBound hq hAq hHq hE hVertices hChain hCarrier hRoot hRootA hRootH hIncl hOrder hRanks hSelection hFamily hType hRank hTable hOldE hOldCommon hOldLabel hCountE
-  obtain ⟨g,hfg,_⟩ := hfc.1.1.2 f ((hp.2.2.1 f).mpr hf)
-  have hg := (hp.2.2.1 g).mp (hfc.1.2 f g hfg)
   have hReverse : ForcingConditionGraphs.InverseGraph inv pi := fun x y => (hInverse y x).symm
-  have hBackE := ForcingAssignmentInvariant.cohen_inverse hp hReverse hCohen hForwardCohen hee
-  have hForwardOrder : ForcingCohenOrderAction.OrderPreserving fc := by
-    obtain ⟨_,_,_,_,ht,_,_,hGraph⟩ := hForwardCohen
-    exact ForcingCohenOrderAction.graph_order hp.2.2.1 ht hGraph
-  have heg := (hForwardOrder f oldE g e hfg hBackE).mpr hef
-  have hBackG := ForcingAssignmentInvariant.cohen_inverse hp hInverse hForwardCohen hCohen hfg
+  obtain ⟨g,hg,heg,hBackG⟩ := ForcingAssignmentInvariant.pull_refinement hp hInverse hCohen hForwardCohen hee hf hef
   have hBackMove := ForcingComponentMove.move_inverse hInv hReverse hMove
-  obtain ⟨s,a,U,A,Hfix,hCode,hRange,hFixing,hLocal⟩ := hEntry
   obtain ⟨sigma,hTau⟩ := ForcingNameConjugacy.exists_action hM (ForcingProductFamily.action_permutation hForward).1 tau
   obtain ⟨conj,hConjPerm,hConj⟩ := ForcingConjugationGraph.exists_graph hM hG hStab.1 hInv hInverse
   have hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) pi inv conj forward act :=
     ⟨hp,hG,hStab.1,hInv,hInverse,hConjPerm,hConj,hForward,hAct,hF⟩
-  have hNormal := ForcingNormalFilter.is_normal hM hw hMu hG hF
-  have hOmegaSmall := (ForcingSupportSize.native_small hM (env w) (env mu)).mpr hMu.2
-  obtain ⟨hLabelsHS,hLabelsFix⟩ := ForcingLabelSet.HS_and_fixed hM (fun j => env (rho j)) hp hG hNormal hF hw hOmegaSmall hLabelMap hTop hLabels
-  have hBound := ForcingLocalNameTransport.bound_supported hM hp hG hLabelsHS hLabelsFix ((ForcingLabelBound.bound_iff hM hLabels).mpr hLabelBound)
-  obtain ⟨s0,a0,U0,R,hCode0,hNewCode,hs,hR,hComp⟩ := hBackMove
-  obtain ⟨es,ea,eU⟩ := ConstructionComponentCarrier.code_injective hCode hCode0
-  subst s0; subst a0; subst U0
-  obtain ⟨newRange,hImage,_⟩ := ForcingLabelConjugacy.exists_image hM hStab.1.1 (J := A)
-  obtain ⟨newFix,hNewFix⟩ := ForcingLabelPermutations.exists_fixing hM (env G) newRange
-  have hNewRange := ForcingLocalNameTransport.range_image hRange hComp hImage
-  have hNewLocal := ForcingLocalNameTransport.local_name_move hM hData hBound (ForcingTailGroup.range_subset hs.1 hRange) hImage hFixing hNewFix hLocal hTau
-  have hInverseAction := ForcingProductCovariance.inverse hM hp hStab.1 hInverse hForward hAct
-  have hBackTau := ForcingNameConjugacy.inverse_action hM (ForcingProductFamily.action_permutation hForward).1 (ForcingProductFamily.action_permutation hAct).1 hInverseAction (ForcingHS.isName hLocal.1.1) hTau
+  obtain ⟨_,_,hBound⟩ := ForcingGermCorrectedStable.label_support hM (fun j => env (rho j))
+    hp hG hF hw hMu hLabelMap hTop hLabels hLabelBound
+  obtain ⟨newEntry,hBackTau⟩ := ForcingStableAt.transport_entry hM hData hBound hBackMove hTau hEntry
   obtain ⟨hGerm,_,_,hX,hDet,_,_,_,_,hZero,hHigh,hBits,hCoords,hS,hCover,hWO,_,_⟩ := hResult
   have hSelectedG := ConstructionGermSelected.selected_mono hM hGerm.1 hDet.1 hX hCoords hS hK hCover hWO hZero hHigh hBits he hg heg hSelected
   exact ⟨g,sigma,hg,(fun x hx => heg x (hde x hx)),
-    ⟨R,a,U,newRange,newFix,hNewCode,hNewRange,hNewFix,hNewLocal⟩,
+    newEntry,
     pi,cls,hpi,hClass,hSelectedG,inv,act,ac,f,oldVertex,oldLabel,tau,
     hStab.1,hInv,hInverse,hAct,hCohen,hBackG,hMove,hLabel,hBackTau,hPreliminary⟩
 

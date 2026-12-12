@@ -4,12 +4,10 @@ import PPAC.Migration.Internal.InstantiateBinderVariablePoint
 namespace PPAC.Migration.Internal.InstantiateBinderVariable
 open Source SourceAlgebra SourceLogic OmegaSyntax InstantiateVariableValueSyntax
 
-theorem bound_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d P a i D I U V c e C x X t q : Fin m)
-    (hw : Derives Γ (omega w)) (hd : Derives Γ (.mem d w))
-    (ha : Derives Γ (successor a d)) (hi : Derives Γ (.mem i a))
+family_theorem bound_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d P a i D I U V c e C x X t q : Fin m)
+    ⟪omegaDepthSuccessor [hD => ha, D => a]⟫ (hi : Derives Γ (.mem i a))
     (hD : Derives Γ (successor D d)) (hI : Derives Γ (successor I i))
-    (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U)) (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w e V))
-    (ht : Derives Γ (SyntaxTermSyntax.term w c e t))
+    ⟪shiftIdentityAndTerm⟫
     (hx : Derives Γ (SyntaxVariableSyntax.code true w i x)) (hX : Derives Γ (SyntaxVariableSyntax.code true w I X))
     (hp : Derives Γ (InstantiateOperationFrameSyntax.closedParameter w e P)) (hv : Derives Γ (boundValue w d P i x t)) :
     Derives Γ ((boundValue w D P I X q).iff (SyntaxRenameTermSyntax.renamed w U V c e C e t q)) := by
@@ -26,10 +24,9 @@ theorem bound_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d P a i D
     exact InstantiateBinderVariablePoint.at_point (ZFContext.add hZ E) w d P i D I U V c e C X t q
       (add hw E) (add hD E) (add hI E) hE (add hU E) (add hV E) (add hp E) htp
 
-theorem free_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i U V c e C X t q : Fin m)
+model_theorem free_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i U V c e C X t q : Fin m)
     (hw : Derives Γ (omega w))
-    (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U)) (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w e V))
-    (ht : Derives Γ (SyntaxTermSyntax.term w c e t)) (hx : Derives Γ (SyntaxVariableSyntax.code false w i X))
+    ⟪shiftIdentityAndTerm⟫ (hx : Derives Γ (SyntaxVariableSyntax.code false w i X))
     (hv : Derives Γ (.equal t X)) :
     Derives Γ ((Formula.equal q X).iff (SyntaxRenameTermSyntax.renamed w U V c e C e t q)) := by
   have hc := Derives.impE (.conjR (AbstractBinderRename.code_iff_equal hZ false w i X t hw hx)) hv

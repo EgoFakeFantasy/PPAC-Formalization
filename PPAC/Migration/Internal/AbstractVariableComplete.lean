@@ -11,9 +11,7 @@ theorem field_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : F
   StructuralListTraceOrder.member_member hZ w (xs i) r hw (SyntaxNodeInjective.constructor_range hZ 5 1 w xs r hw hc)
     (SyntaxConstructors.child_member hZ 5 1 w xs r i hw hc)
 
-theorem bound_preserved {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r idx : Fin m)
-    (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral 1 (xs 0))) (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
+model_theorem bound_preserved ⟪abstractVariableFrame⟫ (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (hlt : Derives Γ (.mem idx (xs 1))) (he : Derives Γ (.equal (xs 4) (xs 3))) : Derives Γ (HornLookupConditionSyntax.condition w r) := by
   let env : Fin 3 → Fin m := Fin.cases (xs 1) (Fin.cases (xs 2) (fun _ => idx))
   have hi := SyntaxVariableDecode.index_natural true w idx (xs 3) hv
@@ -50,9 +48,7 @@ theorem bound_shifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r idx
   have hh := Derives.impE (.conjR (HornExprConstructor.constructor_iff hZ 5 1 boundAbstractFields w r env xs hw hn hfields)) hc
   exact OriginalAbstractPositive.bound_shifted hZ w r s env hw hn hh hs hlt
 
-theorem free_head {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r idx : Fin m)
-    (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral 1 (xs 0))) (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
+model_theorem free_head ⟪abstractVariableFrame⟫ (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (hz : Derives Γ (empty idx)) (hy : Derives Γ (SyntaxVariableSyntax.code true w (xs 1) (xs 4))) : Derives Γ (HornLookupConditionSyntax.condition w r) := by
   let env : Fin 2 → Fin m := SetLanguage.args2 (xs 1) (xs 2)
   have hn : Derives Γ (environmentNat 2 w env) := HornApplicationRules.intro_nat w env

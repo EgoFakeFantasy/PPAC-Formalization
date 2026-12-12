@@ -33,6 +33,26 @@ theorem part_permutation {C S X pi ac : M.Carrier .set} (h : CohenPart C S X pi 
   obtain ⟨_,_,_,_,_,_,h,_⟩ := h
   exact h
 
+/-- The Cohen component of the action preserves and reflects strengthening. -/
+theorem part_order {C S w X pi ac : M.Carrier .set}
+    (conditions : ForcingCohenConditions.Carrier S w X) (part : CohenPart C S X pi ac) :
+    ForcingCohenOrderAction.OrderPreserving ac := by
+  obtain ⟨_,_,_,_,ht,_,_,graph⟩ := part
+  exact ForcingCohenOrderAction.graph_order conditions ht graph
+
+/-- Move a condition and a strengthening by the same action. -/
+theorem move_refinement {C S w X pi ac d e : M.Carrier .set}
+    (conditions : ForcingCohenConditions.Carrier S w X) (part : CohenPart C S X pi ac)
+    (hd : ForcingCohenConditions.Condition S w d) (he : ForcingCohenConditions.Condition S w e)
+    (stronger : ForcingPowerName.Subset d e) :
+    ∃ d' e', PureKuratowski.PairMember M d d' ac ∧ PureKuratowski.PairMember M e e' ac ∧
+      ForcingPowerName.Subset d' e' ∧ ForcingCohenConditions.Condition S w e' := by
+  have perm := part_permutation part
+  obtain ⟨d',dd,_⟩ := perm.1.1.2 d ((conditions d).mpr hd)
+  obtain ⟨e',ee,_⟩ := perm.1.1.2 e ((conditions e).mpr he)
+  exact ⟨d',e',dd,ee,(part_order conditions part e d e' d' ee dd).mpr stronger,
+    (conditions e').mp (perm.1.2 e e' ee)⟩
+
 theorem filter_image {X ac g g' : M.Carrier .set} (hac : Permutation X ac)
     (ho : ForcingCohenOrderAction.OrderPreserving ac) (hg : CohenFilter X g) (hIm : Image ac g g') :
     CohenFilter X g' := by
@@ -121,9 +141,8 @@ def cohenPart {m : Nat} (C S X pi ac : Fin m) : Formula m :=
           ((ForcingConditionGraphs.permutation (up X) (up ac)).conj
             (ForcingCohenOrderAction.actionGraph (up X) t (up ac))))))))
 
-theorem cohenPart_semantics {m : Nat} (env : Fin m → M.Carrier .set) (C S X pi ac : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (cohenPart C S X pi ac) ↔
-      CohenPart (env C) (env S) (env X) (env pi) (env ac) := by
+source_readback cohenPart_semantics {m : Nat} (env : Fin m → M.Carrier .set) (C S X pi ac : Fin m)
+    cohenPart as_relation CohenPart in_model M at_env env on [C, S, X, pi, ac] := by
   simp only [cohenPart,CohenPart,Formula.Realize,ForcingConditionGraphs.permutation_semantics (M := M),
     ForcingCohenCoordinates.graph_semantics (M := M),ForcingCohenOrderAction.actionGraph_semantics (M := M),
     Fin.lastCases_last,Fin.lastCases_castSucc]

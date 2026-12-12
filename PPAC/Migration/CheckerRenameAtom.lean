@@ -70,8 +70,7 @@ theorem equality_reading {w z a n Q B c t x y p q X Y}
   have hw : Source.Derives Γ (OmegaSyntax.omega 0) := .hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)
   have typed : Source.Derives Γ (FormulaCodeSyntax.formulaCode 0 3 2 1) := .hyp ((HenkinRebase.typed_at v 0 2 1 3).mpr ty)
   have scopes := Source.Derives.conjR (FormulaCodeProperties.guards 0 3 2 1 typed)
-  have sum := (sum_at v 0 1 2 2).mp (SourceInterpretation.read v (ZFArithmetic.add_commute zf 0 2 1 2 hw
-    (.conjL scopes) (.conjR scopes) (ZFArithmetic.add_zero zf 0 2 1 hw (.conjL scopes) (.hyp ez))))
+  have sum := HenkinIndex.sum_zero_left_of_typed hM ow ez ty
   have each (bit : Bool) (hit : Source.Formula.Realize (V).mem v (CheckerBinary.reads bit 0 1 2 1 3 4 5)) :
       if bit then X = Y else X ≠ Y := by
     obtain ⟨code,run,result⟩ := CheckerAtomReading.reading hM v true bit 0 1 2 1 3 4 5 (SyntaxAtomSyntax.two 6 7)

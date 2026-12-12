@@ -17,13 +17,10 @@ theorem variableStep_rename {m l} (bound : Bool) (w r : Fin m) (ρ : Fin m → F
     (variableStep bound w r).rename ρ = variableStep bound (ρ w) (ρ r) :=
   HornStepSyntax.step_rename (variableSelected bound) w r w ρ
 
-theorem variable_condition_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool)
-    (w r idx : Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 2 (xs 0)))
+family_theorem variable_condition_iff ⟪originalIdentityTrace [three => bound]⟫ (hm : Derives Γ (SyntaxNumeralSyntax.numeral 2 (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code bound w idx (xs 3))) :
     Derives Γ ((HornLookupConditionSyntax.condition w r).iff (variableStep bound w r)) := by
-  obtain_object hB : B from (HornUniversalTraceValue.exists_value hZ w) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from (HornUniversalTraceValue.exists_value hZ w) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hm => hm1 : SyntaxNumeralSyntax.numeral_rename, hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hr := SyntaxNodeInjective.constructor_range hZ1 5 1 _ _ _ hw1 hc1

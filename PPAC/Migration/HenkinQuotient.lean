@@ -27,9 +27,7 @@ theorem minimum {w z F H P T X E R} {x} (d : Data hM w z F H P T X E R) (hx : (V
   have zf := ModelTransfer.project_models_iff.mp hM
   let env : Env V 2 := (⟨fun _ => E,fun _ => E⟩ : Env V 1).push x
   let φ : Project.UnarySchema 2 := ⟨edge 2 1 0,edge_closed ..⟩
-  obtain ⟨C,hC⟩ := ZF.separation_exists_d zf φ env X
-  have cut (t) : (V).mem t C ↔ (V).mem t X ∧ (V).PairMember I x t E := (hC t).trans
-    (and_congr Iff.rfl (edge_at hM (env.push t) 2 1 0))
+  obtain ⟨C,cut⟩ := ExactSeparation.restrict zf φ env X (fun t => edge_at hM (env.push t) 2 1 0)
   obtain ⟨r,rc,least⟩ := KP.mem_minimal_exists_d (ZF.modelsKP zf) ⟨x,(cut x).mpr ⟨hx,HenkinCongruence.refl hM d hx⟩⟩
   obtain ⟨hr,xr⟩ := (cut r).mp rc
   refine ⟨r,hr,xr,?_⟩

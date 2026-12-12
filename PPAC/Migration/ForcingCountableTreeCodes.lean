@@ -112,16 +112,15 @@ theorem carrier_exists (hZF : M.Models ZF) (w S A z R : M.Domain) :
     simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.satisfies_code_iff, tree_semantics I hZF.1]
     rfl
-  obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ B
-  refine ⟨C, fun c => ⟨fun hc => (hφ c).mp ((hC c).mp hc).2, ?_⟩⟩
-  intro h
+  apply ExactSeparation.bounded hZF φ ρ B hφ
+  intro c h
   obtain ⟨T, labels, hc, ht⟩ := h
   have hlPF : M.mem labels PF := (hPF labels).mpr (by
     intro p hp
     obtain ⟨s, a, hpa⟩ := ht.2.2.2.2.1.1 p hp
     have hsa := ht.2.2.2.2.2.1 s a ⟨p, hpa, hp⟩
     exact (hSA p).mpr ⟨s, ht.1 s hsa.1, a, hsa.2, hpa⟩)
-  exact (hC c).mpr ⟨(hB c).mpr ⟨T, (hPS T).mpr ht.1, labels, hlPF, hc⟩, (hφ c).mpr ⟨T, labels, hc, ht⟩⟩
+  exact (hB c).mpr ⟨T, (hPS T).mpr ht.1, labels, hlPF, hc⟩
 
 /-- Existing donor proof that no direct child address is the empty sequence. -/
 theorem tree_step_not_empty_l {ω s e : M.Domain} (he : ∀ p, ¬ M.mem p e) : ¬ Step_d I ω s e := by

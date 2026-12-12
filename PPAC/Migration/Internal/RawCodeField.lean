@@ -6,20 +6,16 @@ open Source SourceAlgebra SourceLogic OmegaSyntax RawCodeFieldSyntax
 theorem at_payload_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x p i y : Fin m)
     (hw : Derives Γ (omega w)) (hp : Derives Γ (PairingProjectionSyntax.step true false w x p)) :
     Derives Γ ((field w x i y).iff (RawCodeGetSyntax.get w p i y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := field w x i y
-    let B := body w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m)
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) B
+  apply Derives.conjImpI
+  · let E := field w x i y
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_objects 1, B := body w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     carry_facts Δ via (under · B) with [(add hw E) ⇒ hw1 normalize [Formula.raise, omega_rename],
       (add hp E) ⇒ hp1 normalize [Formula.raise, PairingProjectionSyntax.step_rename]]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have he := PairingProjection.functional_point hZ1 true false _ _ _ _ hw1 (.conjL hB) hp1
     close_raised [RawCodeGetSyntax.get_rename] from get_input_subst _ _ _ _ _ he (.conjR hB)
-  · apply Derives.impI
-    exact intro_field w x i y p (add hp _) (.hyp (Or.inl rfl))
+  · exact intro_field w x i y p (add hp _) (.hyp (Or.inl rfl))
 
 theorem on_raw_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w tag p x i y : Fin m)
     (hw : Derives Γ (omega w)) (ht : Derives Γ (.mem tag w)) (hp : Derives Γ (.mem p w))
@@ -33,10 +29,8 @@ theorem zero_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fi
   have hp : Derives Γ (PairingProjectionSyntax.step true false w x x) := .disjR (.conjI (PairingProjectionNatural.raw_zero_unselected false w x hx) hx)
   have hf := at_payload_iff hZ w x x i y hw hp
   have hz := RawCodeGetZero.checked_iff hZ w x i y hw hx hi
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjL hz) _) (.impE (add (.conjL hf) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (add (.conjR hf) _) (.impE (add (.conjR hz) _) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .impE (add (.conjL hz) _) (.impE (add (.conjL hf) _) (.hyp (Or.inl rfl)))
+  · exact .impE (add (.conjR hf) _) (.impE (add (.conjR hz) _) (.hyp (Or.inl rfl)))
 
 end PPAC.Migration.Internal.RawCodeField

@@ -18,9 +18,8 @@ theorem successor_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e 
     (hw : Derives Γ (omega w)) (hp : Derives Γ (.mem p w)) (hs : Derives Γ (successor l p))
     (ht : Derives Γ (trace w z e l d f n)) : Derives Γ (decomposition w n) := by
   have hr := StructuralListTraceSyntax.links_at w l f p (links_at_trace _ _ _ _ _ _ _ ht) (InsertLogic.new_member l p p hs)
-  let R := rowWitness w f p
-  let Δ := Context.add R (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-  apply eliminate_row w f p _ hr
+  obtain_objects 3, R := rowWitness w f p in Δ : Γ
+    via (eliminate_row w f p _ hr)
   have hZ3 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc) R
   have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise.raise := GraphInsertElimination.under_three hq R
   move_facts lift with [hw => hw3, hs => hs3 : successor_rename, ht => ht3 : trace_rename]
@@ -43,11 +42,7 @@ theorem trace_decomposition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
   · exact .disjL (zero_case (ZFContext.add hZ _) _ _ _ _ _ _ _ (add ht _) (.hyp (Or.inl rfl)))
   · let P := OmegaStructureSyntax.predecessor w l
     let Γp := Context.add P Γ
-    let Q := (Formula.mem (Fin.last m) w.castSucc).conj (successor l.castSucc (Fin.last m))
-    let Δ := Context.add Q (Context.image Formula.raise Γp)
-    have hq : Derives Γp (.ex Q) := .hyp (Or.inl rfl)
-    apply Derives.exE (p := Q) hq
-    have hZ1 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.add hZ P) Q
+    with_zf (ZFContext.add hZ P) as hZ1 : obtain_object Q := (Formula.mem (Fin.last m) w.castSucc).conj (successor l.castSucc (Fin.last m)) from (show Derives Γp (.ex Q) from .hyp (Or.inl rfl)) in Δ : Γp
     have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw P) Q
     have ht1 : Derives Δ (raised_coords% trace 1 (w z e l d f n)) := by simpa only [Formula.raise, trace_rename] using under (add ht P) Q
     have hQ : Derives Δ Q := .hyp (Or.inl rfl)
@@ -55,10 +50,8 @@ theorem trace_decomposition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
 
 theorem valid_decomposition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (valid w n)) : Derives Γ (decomposition w n) := by
-  let V := validBody w n
-  let Δ := Context.add V (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))))
-  apply eliminate_valid w n _ hn
-  have hZ5 : ZFContext.Evidence Δ := zf_under_five hZ V
+  with_zf hZ as hZ5 : obtain_objects 5, V := validBody w n in Δ : Γ
+    via (eliminate_valid w n _ hn)
   have hw5 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under_five hw V
   have hV : Derives Δ V := .hyp (Or.inl rfl)
   close_raised [decomposition_rename] from trace_decomposition hZ5 _ _ _ _ _ _ _ hw5 hV

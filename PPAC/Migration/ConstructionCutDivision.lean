@@ -14,11 +14,10 @@ def Value (hM : FirstOrder.Theory.Models M nativeZF) (w Q n a c : M.Carrier .set
   (Project.FirstOrderSemantics.reduct M).mem q c ↔ (Project.FirstOrderSemantics.reduct M).mem q Q ∧
     ∃ r, Times hM w n q r ∧ (Project.FirstOrderSemantics.reduct M).mem r a
 
-def scaledMember {m : Nat} (w n a q : Fin m) : Project.Formula 1 m :=
+model_formula scaledMember {m : Nat} (w n a q : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (times w.succ n.succ q.succ 0) (.mem (.bound 0) (.bound a.succ)))
-
-theorem scaledMember_freeClosed {m : Nat} (w n a q : Fin m) : (scaledMember w n a q).FreeClosed := by
-  simp -implicitDefEqProofs [scaledMember,Definitional.Formula.FreeClosed,times_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [scaledMember,Definitional.Formula.FreeClosed,times_freeClosed]
 
 model_theorem scaledMember_semantics ⟪modelFormulaEnvironment⟫ (w n a q : Fin m) :
     Project.Formula.satisfies env (scaledMember w n a q) ↔ ∃ r,
@@ -40,8 +39,7 @@ theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF) (w Q n a : M.Car
   let schema : Project.UnarySchema 3 := { body := scaledMember 1 2 3 0, freeClosed := scaledMember_freeClosed _ _ _ _ }
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
     bound := Fin.cases w (Fin.cases n (fun _ => a)), free := fun _ => w }
-  obtain ⟨c,hc⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env Q
-  exact ⟨c,fun q => (hc q).trans (and_congr_right (fun _ => scaledMember_semantics hM (env.push q) 1 2 3 0))⟩
+  exact ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) schema env Q (fun q => scaledMember_semantics hM (env.push q) 1 2 3 0)
 
 theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF) {w Q n a c d : M.Carrier .set}
     (hc : Value hM w Q n a c) (hd : Value hM w Q n a d) : c = d :=

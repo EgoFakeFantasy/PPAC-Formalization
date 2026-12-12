@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.LogicalHeadContracts
 import PPAC.Migration.Internal.ProofMPSyntax
 
 /-! 原MP六查询的对象对应；最后一投影实际构造／消去蕴含码见证。 -/
@@ -38,12 +39,8 @@ theorem rightFree_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : F
 
 theorem implication_graph_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w q : Fin m) (env : Fin 5 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 5 w env)) :
-    Derives Γ ((graph implicationExpr w env q).iff (SyntaxNodeSyntax.constructor 2 7 w (SetLanguage.args2 (env 4) (env 1)) q)) := by
-  have hv (j : Fin 5) : Derives Γ (graph (.var j) w env (env j)) := .conjI (environmentNat_at w env hn j) (.eqRefl _)
-  have hs : ∀ j, Derives Γ (graph (implicationFields j) w env (SetLanguage.args2 (env 4) (env 1) j)) :=
-    Fin.cases (hv 4) (Fin.cases (hv 1) (fun z => Fin.elim0 z))
-  rw [actual_implication]
-  exact HornExprConstructor.constructor_iff hZ 2 7 implicationFields w q env (SetLanguage.args2 (env 4) (env 1)) hw hn hs
+    Derives Γ ((graph implicationExpr w env q).iff (SyntaxNodeSyntax.constructor 2 7 w (SetLanguage.args2 (env 4) (env 1)) q)) :=
+  (logical_head_program% implicationExpr : LogicalHeadNormalization.Program 5 0 0).head_iff hZ w q env hw hn
 
 theorem rightImplication_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w q : Fin m) (env : Fin 5 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 5 w env))
@@ -56,16 +53,14 @@ theorem rightImplication_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
 theorem rightImplication_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (env : Fin 5 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 5 w env)) :
     Derives Γ ((ProjectionExprQuery.query rightImplicationQuery w env).iff (implicationRead w (env 3) (env 4) (env 1))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := ProjectionExprQuery.query rightImplicationQuery w env
+  apply Derives.conjImpI
+  · let E := ProjectionExprQuery.query rightImplicationQuery w env
     have hi := SyntaxForestSyntax.intro_inputs 2 w (SetLanguage.args2 (env 4) (env 1))
       (Fin.cases (environmentNat_at w env hn 4) (Fin.cases (environmentNat_at w env hn 1) (fun z => Fin.elim0 z)))
     have he := SyntaxConstructors.exists_constructor (ZFContext.add hZ E) 2 7 w (SetLanguage.args2 (env 4) (env 1)) (add hw E) (add hi E)
-    let B := (Formula.mem (Fin.last m) w.castSucc).conj
-      (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SetLanguage.args2 (env 4).castSucc (env 1).castSucc) (Fin.last m))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) he
+    obtain_objects 1, B := (Formula.mem (Fin.last m) w.castSucc).conj
+      (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SetLanguage.args2 (env 4).castSucc (env 1).castSucc) (Fin.last m)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) he)
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hq : Derives Δ (ProjectionExprQuery.query rightImplicationQuery w.castSucc (fun j => (env j).castSucc)) :=
@@ -74,12 +69,10 @@ theorem rightImplication_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     have hp := Derives.impE (.conjL (rightImplication_at (ZFContext.under (ZFContext.add hZ E) B) _ _ _ hw1 hn1 (.conjR hB))) hq
     have hout := intro_implicationRead _ _ _ _ _ (.conjR hB) hp
     exact of_eq (implicationRead_rename w (env 3) (env 4) (env 1) Fin.castSucc).symm hout
-  · apply Derives.impI
-    let E := implicationRead w (env 3) (env 4) (env 1)
-    let B := (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SetLanguage.args2 (env 4).castSucc (env 1).castSucc) (Fin.last m)).conj
-      (atOne w.castSucc (env 3).castSucc (Fin.last m))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+  · let E := implicationRead w (env 3) (env 4) (env 1)
+    obtain_objects 1, B := (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SetLanguage.args2 (env 4).castSucc (env 1).castSucc) (Fin.last m)).conj
+      (atOne w.castSucc (env 3).castSucc (Fin.last m)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)

@@ -19,9 +19,7 @@ open ForcingComponentFibers (VertexFiber ArrowMap)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
 
-private theorem join (hM : FirstOrder.Theory.Models M nativeZF) {w n l : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hl : (Project.FirstOrderSemantics.reduct M).mem l w) :
+private model_theorem join ⟪codeLinkOmega⟫ (hl : (Project.FirstOrderSemantics.reduct M).mem l w) :
     ∃ j, (Project.FirstOrderSemantics.reduct M).mem j w ∧ NatLe n j ∧ NatLe l j := by
   rcases ConstructionFractionOrder.nat_compare hM hw hn hl with he | hnl | hln
   · exact ⟨l,hl,Or.inl he,Or.inl rfl⟩

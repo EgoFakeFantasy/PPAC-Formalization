@@ -4,29 +4,25 @@ import PPAC.Migration.OmegaSyntax
 namespace PPAC.Migration.OmegaUniversal
 open Source SourceAlgebra SourceLogic PairSyntax OmegaSyntax
 
-theorem empty_unique {m} {Γ : Context m} (z t : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hz : Derives Γ (empty z)) (ht : Derives Γ (empty t)) : Derives Γ (.equal z t) := by
+model_theorem empty_unique {m} {Γ : Context m} (z t : Fin m)
+    ⟪extensionalityAndEmptySet⟫ (ht : Derives Γ (empty t)) : Derives Γ (.equal z t) := by
   apply Derives.impE (extensionality_instance z t he)
   apply Derives.allI
   have hz' : Derives (Context.image Formula.raise Γ) (empty z.castSucc) := by
     simpa only [Formula.raise, empty_rename] using Derives.rename Fin.castSucc hz
   have ht' : Derives (Context.image Formula.raise Γ) (empty t.castSucc) := by
     simpa only [Formula.raise, empty_rename] using Derives.rename Fin.castSucc ht
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .botE (.impE (add (empty_at z.castSucc (Fin.last m) hz') _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .botE (.impE (add (empty_at t.castSucc (Fin.last m) ht') _) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .botE (.impE (add (empty_at z.castSucc (Fin.last m) hz') _) (.hyp (Or.inl rfl)))
+  · exact .botE (.impE (add (empty_at t.castSucc (Fin.last m) ht') _) (.hyp (Or.inl rfl)))
 
 theorem successor_unique {m} {Γ : Context m} (s t x : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
     (hs : Derives Γ (successor s x)) (ht : Derives Γ (successor t x)) : Derives Γ (.equal s t) :=
   InsertLogic.unique s t x x he hs ht
 
-theorem empty_member {m} {Γ : Context m} (z i : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hz : Derives Γ (empty z)) (hi : Derives Γ (isInductive i)) : Derives Γ (.mem z i) := by
+model_theorem empty_member {m} {Γ : Context m} (z i : Fin m)
+    ⟪extensionalityAndEmptySet⟫ (hi : Derives Γ (isInductive i)) : Derives Γ (.mem z i) := by
   have hzero := Derives.conjL hi
   obtain_object [change] Z := (Formula.mem (Fin.last m) i.castSucc).conj (empty (Fin.last m)) from hzero in Γz : Γ
   move_facts (under · Z) with [he => heZ : closed_rename, hz => hzZ : empty_rename]

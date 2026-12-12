@@ -6,10 +6,9 @@ open Source SourceAlgebra SourceLogic OmegaSyntax NativeSubstitutionSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem instantiate_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+model_theorem instantiate_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (replacement : PureSyntaxQuotation.Tm bound free) (entry : YesMetaZFC.Logic.FirstOrder.Variable (YesMetaZFC.SetTheory.SetSort.set :: bound) YesMetaZFC.SetTheory.SetSort.set)
-    (w a b A t R S i q : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bound.length a))
+    (w a b A t R S i q : Fin m) ⟪omegaBoundQuotation⟫
     (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w a b A t R S))
     (ht : Derives Γ (PureQuotationSyntax.term replacement w t))
     (hi : Derives Γ (SyntaxNumeralSyntax.numeral entry.index i)) :
@@ -21,10 +20,8 @@ theorem instantiate_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bou
     have hquote := OriginalQuotationValue.at_value hZ (PureSyntaxQuotation.termTree replacement) w t q hw ht
     exact SyntaxTypeLocalTransfer.iff_trans hold (.conjI (.conjR hquote) (.conjL hquote))
   | there entry =>
-    let P := (SyntaxNumeralSyntax.numeral entry.index (Fin.last m)).conj (successor i.castSucc (Fin.last m))
-    let Δ := Context.add P (Context.image Formula.raise Γ)
-    apply SyntaxNumeralSyntax.eliminate_succ entry.index i _ hi
-    have hZ1 := ZFContext.under hZ P
+    with_zf hZ as hZ1 : obtain_objects 1, P := (SyntaxNumeralSyntax.numeral entry.index (Fin.last m)).conj (successor i.castSucc (Fin.last m)) in Δ : Γ
+      via (SyntaxNumeralSyntax.eliminate_succ entry.index i _ hi)
     move_facts (under · P) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename, he => he1]
     have hP : Derives Δ P := .hyp (Or.inl rfl)
     have hm := SyntaxNumerals.less hZ1 entry.index bound.length entry.index_lt_length (Fin.last m) a.castSucc (.conjL hP) ha1
@@ -45,17 +42,15 @@ theorem instantiate_free {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {boun
   have hquote := OriginalQuotationVariableFields.variable_iff hZ false entry.index w i q hw hi
   exact SyntaxTypeLocalTransfer.iff_trans hold (.conjI (.conjR hquote) (.conjL hquote))
 
-theorem abstract_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
-    (entry : YesMetaZFC.Logic.FirstOrder.Variable bound YesMetaZFC.SetTheory.SetSort.set) (w a b A B R S i q : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bound.length a))
+model_theorem abstract_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+    (entry : YesMetaZFC.Logic.FirstOrder.Variable bound YesMetaZFC.SetTheory.SetSort.set) (w a b A B R S i q : Fin m) ⟪omegaBoundQuotation⟫
     (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.abstractCoded w a b A B R S))
     (hi : Derives Γ (SyntaxNumeralSyntax.numeral entry.index i)) :
     Derives Γ (((Formula.mem i a).conj (StructuralListFieldSyntax.field w R i q)).iff
       (PureQuotationSyntax.term ((NativeTopQuotationIndices.abstractBound : Mapping bound (YesMetaZFC.SetTheory.SetSort.set :: bound) free) entry) w q)) := by
   have hm := SyntaxNumerals.less hZ entry.index bound.length entry.index_lt_length i a hi ha
   have hex := InsertExistence.exists_insert i i (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union
-  obtain_object hP : P from hex in Δ : Γ
-  have hZ1 := ZFContext.under hZ P
+  with_zf hZ as hZ1 : obtain_object hP : P from hex in Δ : Γ
   move_facts (under · P) with [hw => hw1, he => he1, hi => hi1 : SyntaxNumeralSyntax.numeral_rename]
   have hm1 : Derives Δ (.mem i.castSucc a.castSucc) := under hm P
   have hj := SyntaxNumeralSyntax.intro_succ entry.index (Fin.last m) i.castSucc hi1 hP
@@ -77,10 +72,8 @@ theorem abstract_free {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound f
     have hquote := OriginalQuotationVariableFields.variable_iff hZ true 0 w i q hw hi
     exact SyntaxTypeLocalTransfer.iff_trans hold (.conjI (.conjR hquote) (.conjL hquote))
   | there entry =>
-    let P := (SyntaxNumeralSyntax.numeral entry.index (Fin.last m)).conj (successor i.castSucc (Fin.last m))
-    let Δ := Context.add P (Context.image Formula.raise Γ)
-    apply SyntaxNumeralSyntax.eliminate_succ entry.index i _ hi
-    have hZ1 := ZFContext.under hZ P
+    with_zf hZ as hZ1 : obtain_objects 1, P := (SyntaxNumeralSyntax.numeral entry.index (Fin.last m)).conj (successor i.castSucc (Fin.last m)) in Δ : Γ
+      via (SyntaxNumeralSyntax.eliminate_succ entry.index i _ hi)
     move_facts (under · P) with [hw => hw1, hb => hb1 : SyntaxNumeralSyntax.numeral_rename, he => he1]
     have hP : Derives Δ P := .hyp (Or.inl rfl)
     have hm := SyntaxNumerals.less hZ1 entry.index free.length entry.index_lt_length (Fin.last m) b.castSucc (.conjL hP) hb1

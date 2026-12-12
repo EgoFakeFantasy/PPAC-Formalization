@@ -25,14 +25,7 @@ theorem at_field {m} {Γ : Context m} (w r n i y : Fin m) (hp : Derives Γ (prop
     (Derives.allE y (Derives.allE i (Derives.allE n hp)))
   exact .impE (.impE hh hl) hi
 
-theorem returned_output_subst {m} {Γ : Context m} (w n i y z : Fin m)
-    (he : Derives Γ (.equal y z)) (hy : Derives Γ (returned w n i y)) : Derives Γ (returned w n i z) := by
-  let P := returned w.castSucc n.castSucc i.castSucc (Fin.last m)
-  have e0 : P.instantiate y = returned w n i y := by
-    simp only [P, Formula.instantiate, returned_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate z = returned w n i z := by
-    simp only [P, Formula.instantiate, returned_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hy))
+object_subst_rule returned_output_subst for returned () [w n i y] along y => z using he hy
 
 theorem returned_field {m} {Γ : Context m} (w n i y : Fin m) (hy : Derives Γ (returned w n i y)) :
     Derives Γ (StructuralListFieldSyntax.field w n i y) := by

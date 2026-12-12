@@ -16,10 +16,8 @@ theorem at_unit {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e : Fin m
 theorem value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e n : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (he : Derives Γ (successor e z))
     (hn : Derives Γ (nilCode w n)) : Derives Γ (.equal n e) := by
-  let N := nilWitness w n
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  apply eliminate_nil w n _ hn
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ N
+  with_zf hZ as hZ1 : obtain_objects 1, N := nilWitness w n in Δ : Γ
+    via (eliminate_nil w n _ hn)
   move_facts (under · N) with [hw => hw1, hz => hz1 : empty_rename, he => he1 : successor_rename]
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   have hzs := OmegaUniversal.empty_unique z.castSucc (Fin.last m) (ZFContext.arithmetic hZ1).base.extensionality hz1 (.conjL hN)
@@ -29,10 +27,8 @@ theorem value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e n : Fin m
 
 theorem range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (nilCode w n)) : Derives Γ (.mem n w) := by
-  let N := nilWitness w n
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  apply eliminate_nil w n _ hn
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ N
+  with_zf hZ as hZ1 : obtain_objects 1, N := nilWitness w n in Δ : Γ
+    via (eliminate_nil w n _ hn)
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw N
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   exact StructuralNodeProperties.range hZ1 _ _ _ _ hw1 (.conjR hN)

@@ -1,9 +1,7 @@
 /- Pinned Models/OrdinalChoice.ground_family_choice_dense / forces_ACwo.
 Reuse actual family choice, support extraction/coverage and ordinal decision.
 All conditions, name supports, ground index sets and choice graphs are internal. -/
-import PPAC.Migration.ForcingGroundFamilyChoice
-import PPAC.Migration.ForcingOrdinalDecision
-import PPAC.Migration.ConstructionDiagramCoverage
+import PPAC.Migration.ForcingConditionPreparation
 
 namespace PPAC.Migration.ForcingActualOrdinalChoice
 ppac_model M in_universe u
@@ -35,72 +33,23 @@ model_theorem ground_family_choice_dense ⟪modelWithDirectedChoice⟫ ⟪diagra
         ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) graph ∧
         Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 graph checkedX family)
           (env (rho 6)) out (Source.SetLanguage.choiceForFamily 0 1 2) := by
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  let pair := KuratowskiZF.interpretation hM
   let R := orderFormula (rho 0) mul
   let Hdom := domain rho G F
   let v7 : Fin 7 → M.Carrier .set := fun j => env (rho j)
   let W := env (rho 6)
   have hpre := ForcingProductPoset.preorder env (rho 0) mul (rho 6) hm
     hPres.2.2.2.2.1 hPres.2.2.2.1 hPres.2.2.2.2.2
-  have hLarge : ¬ Small (env I) (env mu) := fun h => hI.not_cardinalLessOrEqual (ZF.modelsKP hZF)
-    ((ForcingSupportSize.native_small hM _ _).mp h)
-  obtain ⟨idMu,hIdMu⟩ := ZF.exists_inclusionInjection hZF pair (fun _ h => h :
-    (Project.FirstOrderSemantics.reduct M).MemberSubset (env mu) (env mu))
-  have hMuI := (hI.2 (env mu) hMu.1.1).mpr ⟨idMu,hIdMu⟩
-  obtain ⟨muToI,hMuToI⟩ := ZF.exists_inclusionInjection hZF pair
-    (fun x hx => hI.1.transitive (env mu) hMuI x hx)
-  obtain ⟨toMu,hToMu⟩ := (ForcingSupportSize.native_small hM _ _).mp hD
-  obtain ⟨root,hRoot⟩ := ZF.exists_compositionInjection hZF pair hToMu hMuToI
-  have hRoot' := (ForcingSupportSize.native_injection hM _ _ root).mpr hRoot
-  obtain ⟨d,s,z,hDcond,hS,hZ,hZStart⟩ := ForcingLabelDensity.exists_condition_below hM hPres hm hRoot' hStart
-  have hZW := ForcingSupportingRoot.code_mem hPres hDcond hS hZ
-  have hZStart' := (orderFormula_semantics env (rho 0) mul z start).mpr hZStart
   obtain ⟨stabilizer,hStabilizer,hStabilizerF⟩ := ForcingHS.symmetric_of_hs hFamily
-  obtain ⟨_,J,HJ,hJI,hJSmall,hFixJ,hIncluded⟩ := (hFilter stabilizer).mp hStabilizerF
-  have hFamilyJ : Supported v7 HJ family := by
+  obtain ⟨d,p,q,Jp,Hp,Jq,Hq,zp,zq,prepared⟩ :=
+    ForcingUniformMaximum.prepare hM hChoice env rho w mu unit mark I K B G F mul
+      hw hMu hI hD hCard hm hPres hG hFilter hMark hStabilizerF hStart
+  obtain ⟨hDcond,hp,hq,hQp,hJp,hHp,hJq,hHq,hIncluded,hDq,hZp,hZq,hZpW,hZqW,
+    hZpStart,hZqStart,_,_⟩ := prepared
+  have hFamilyP : Supported v7 Hp family := by
     intro pi hpi act hAct
     obtain ⟨a,ha,hFixed⟩ := ((hStabilizer pi).mp (hIncluded pi hpi)).2
     have eq := ForcingProductFamily.unique hM ((mapRel_action _ _ _).mp ha) ((mapRel_action _ _ _).mp hAct)
     exact eq ▸ hFixed
-  obtain ⟨V,hV,hVI,hVSmall⟩ := ConstructionCohenCompatibility.exists_support hM hw hPres.1 hPres.2.1 hDcond
-  have hVSmallMu : Small V (env mu) := by
-    obtain ⟨toW,hToW⟩ := (ForcingSupportSize.native_small hM _ _).mp hVSmall
-    obtain ⟨omegaToMu,hOmegaToMu⟩ := hMu.2
-    exact (ForcingSupportSize.native_small hM _ _).mpr (ZF.exists_compositionInjection hZF pair hToW hOmegaToMu)
-  obtain ⟨U,hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) J V
-  have hUI : (Project.FirstOrderSemantics.reduct M).MemberSubset U (env I) :=
-    fun x hx => ((hU x).mp hx).elim (hJI x) (hVI x)
-  have hUSmall : Small U (env mu) := (ForcingSupportSize.native_small hM _ _).mpr
-    (ExistingCardinalBounds.infinite_union_two_l pair hZF hw hMu
-      ((ForcingSupportSize.native_small hM _ _).mp hJSmall) ((ForcingSupportSize.native_small hM _ _).mp hVSmallMu) hU)
-  obtain ⟨p,hp,hPs,hCover⟩ := ConstructionDiagramCoverage.extend_through hM hChoice hw hMu hLarge hCard
-    (hm.2.1 (env mark) hMark) hS hUI hUSmall
-  obtain ⟨empty,hEmpty⟩ := ForcingWithTopCarrier.exists_empty hM
-  obtain ⟨q,hq,hQp,_⟩ := ConstructionDiagramCoverage.extend_through hM hChoice hw hMu hLarge hCard
-    (hm.2.1 (env mark) hMark) hp (fun x hx => (hEmpty x hx).elim) (ForcingSupportSize.small_empty hM (env mu) hEmpty)
-  have hqp : ForcingDiagramOrder.Le (env (rho 0)) (env mul) q p := ⟨env mark,hMark,hQp⟩
-  have hps : ForcingDiagramOrder.Le (env (rho 0)) (env mul) p s := ⟨env mark,hMark,hPs⟩
-  obtain ⟨Jp,hJp,_,_⟩ := ConstructionDescentPlacement.diagram_range hM hMu.1.1 hp hD
-  obtain ⟨Hp,hHp⟩ := ForcingLabelPermutations.exists_fixing hM (env G) Jp
-  obtain ⟨Jq,hJq,_,_⟩ := ConstructionDescentPlacement.diagram_range hM hMu.1.1 hq hD
-  obtain ⟨Hq,hHq⟩ := ForcingLabelPermutations.exists_fixing hM (env G) Jq
-  have hFamilyP : Supported v7 Hp family := ForcingSupportedNames.supported_mono hFixJ hHp
-    (fun x hx => (hJp x).mpr (hCover x ((hU x).mpr (Or.inl hx)))) hFamilyJ
-  have hDq : ForcingLocalRecordPullback.Supported (env (rho 0)) q d := by
-    intro i coordinate bit he
-    have hiV := (hV i).mpr ⟨coordinate,bit,he⟩
-    exact ConstructionDescentPlacement.range_antitone hqp (hCover i ((hU i).mpr (Or.inr hiV)))
-  obtain ⟨zp,hZp⟩ := ForcingSupportingRoot.exists_code hM d p
-  obtain ⟨zq,hZq⟩ := ForcingSupportingRoot.exists_code hM d q
-  have hZpW := ForcingSupportingRoot.code_mem hPres hDcond hp hZp
-  have hZqW := ForcingSupportingRoot.code_mem hPres hDcond hq hZq
-  have hZpz := (orderFormula_semantics env (rho 0) mul zp z).mpr
-    ((ForcingSupportingRoot.code_le hZp hZ).mpr ⟨fun _ h => h,hps⟩)
-  have hZpStart := hpre.2 zp z start hZpW hZW hStart hZpz hZStart'
-  have hZqp := (orderFormula_semantics env (rho 0) mul zq zp).mpr
-    ((ForcingSupportingRoot.code_le hZq hZp).mpr ⟨fun _ h => h,hqp⟩)
-  have hZqStart := hpre.2 zq zp start hZqW hZpW hStart hZqp hZpStart
   let other : Fin (k+12) → M.Carrier .set := Fin.cases zq (Fin.cases zp (Fin.cases Hq (Fin.cases Jq
     (Fin.cases Hp (Fin.cases Jp (Fin.cases q (Fin.cases p (Fin.cases d (Fin.cases X (Fin.cases checkedX (Fin.cases family env)))))))))))
   let up : Fin k → Fin (k+12) := fun j => j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
@@ -138,13 +87,8 @@ model_theorem dense_choice ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
   have hTopLe : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q W → MapRel R env q (env top) :=
     fun q _ => (orderFormula_semantics env (rho 0) mul q (env top)).mpr (Or.inl ht)
   have hCheck : ∀ x nx, Checked (env top) x nx → ForcingClassEvaluation.Predicate Hdom env nx := by
-    intro x nx hnx
-    apply (domain_semantics env rho G F nx).mpr
-    apply ForcingHSCheck.check_hs hM actionFormula v7 (env G) W (env F) (env top) hNormal.1 htW ?_ x nx hnx
-    intro pi hpi
-    obtain ⟨act,ha⟩ := ForcingProductFamily.exists_action hM hPres ((hG pi).mp hpi)
-    exact ⟨act,(mapRel_action v7 pi act).mpr ha,(ForcingProductFamily.action_permutation ha).1,
-      Or.inl ⟨htW,ForcingProductFamily.top_fixed hPres ht ha⟩⟩
+    exact fun x nx hnx => (domain_semantics env rho G F nx).mpr
+      (ForcingLabelNames.checked_hs hM v7 hPres hG hNormal ht hnx)
   intro p hp eta hEta family hFamily ho hf
   obtain ⟨rank,hRank⟩ := ForcingRawRank.exists_rank hM eta
   obtain ⟨q,hq,hqp,beta,_,_,checkedBeta,hCheckedBeta,hEq⟩ := ForcingOrdinalDecision.forces_ordinal_decide hM

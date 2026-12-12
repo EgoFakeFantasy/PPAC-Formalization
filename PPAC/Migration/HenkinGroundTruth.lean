@@ -129,9 +129,8 @@ private theorem successor_on_path {w z F P H T X E R base D b next B}
     simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,label_m]⟩
   have all := hw.induction (fun i => ∀ s tick k G, (V).PairMember I i s H →
     Label (M := M) s tick k G → ¬ (V).mem b k) (by
-    obtain ⟨S,cut⟩ := ZF.separation_exists_d zf φ env w
-    refine ⟨S,fun i => (cut i).trans (and_congr Iff.rfl ?_)⟩
-    simp only [φ,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
+    refine ExactSeparation.restrict zf φ env w (fun i => ?_)
+    simp only [Project.UnarySchema.denote,φ,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
       Project.Formula.satisfies_orderedPairMem_iff I,label_at hM,Project.Formula.satisfies_neg_iff,
       Project.Formula.satisfies_mem_iff]
     rfl) (by
@@ -169,8 +168,7 @@ theorem all_scopes {w z F P H T X E R base D}
   let φ : Project.UnarySchema 1 := ⟨reached_m 1 0,by
     simp -implicitDefEqProofs [reached_m,label_m,Definitional.Formula.FreeClosed]⟩
   apply hw.induction (fun b => Reached hM H b)
-  · obtain ⟨S,cut⟩ := ZF.separation_exists_d zf φ env w
-    exact ⟨S,fun b => (cut b).trans (and_congr Iff.rfl (reached_at hM (env.push b) 1 0))⟩
+  · exact ExactSeparation.restrict zf φ env w (fun b => reached_at hM (env.push b) 1 0)
   · intro e empty
     obtain rfl := zf.1.eq_of_same_members e z (fun x => ⟨fun h => False.elim (empty x h),fun h => False.elim (d.zero x h)⟩)
     exact rz

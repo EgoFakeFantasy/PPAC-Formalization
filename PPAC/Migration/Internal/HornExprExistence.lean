@@ -14,13 +14,11 @@ theorem exists_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e : Ex
   | var i => exact intro_existsValue (.var i) w (env i) env (environmentNat_at w env hn i) (.conjI (environmentNat_at w env hn i) (.eqRefl (env i)))
   | succ e ih =>
     have hx := ih hZ w env hw hn
-    obtain_object hX : X := (Formula.mem (Fin.last m) w.castSucc).conj (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m))
+    with_zf hZ as hZ1 : obtain_object hX : X := (Formula.mem (Fin.last m) w.castSucc).conj (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m))
       from hx in Δ : Γ
-    have hZ1 := ZFContext.under hZ X
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw X)
     have hs := InsertExistence.exists_insert (Fin.last m) (Fin.last m) (ZFContext.arithmetic hZ1).base.pairing (ZFContext.arithmetic hZ1).base.union
-    obtain_object hS : S from hs in Ξ : Δ
-    have hZ2 := ZFContext.under hZ1 S
+    with_zf hZ1 as hZ2 : obtain_object hS : S from hs in Ξ : Δ
     have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 S)
     have hX2 : Derives Ξ ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj (graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last m).castSucc)) := of_eq
       (by simp only [X, Formula.raise, Formula.rename, graph_rename]) (under hX S)
@@ -29,14 +27,12 @@ theorem exists_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e : Ex
       (fun i => (env i).castSucc.castSucc) hy (intro_succ e _ _ _ _ (.conjR hX2) hS)
   | pair e f ihe ihf =>
     have hx := ihe hZ w env hw hn
-    obtain_object hX : X := (Formula.mem (Fin.last m) w.castSucc).conj (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m))
+    with_zf hZ as hZ1 : obtain_object hX : X := (Formula.mem (Fin.last m) w.castSucc).conj (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m))
       from hx in Δ : Γ
-    have hZ1 := ZFContext.under hZ X
     move_facts (under · X) with [hw => hw1, hn => hn1 : environmentNat_rename]
     have ht := ihf hZ1 w.castSucc (fun i => (env i).castSucc) hw1 hn1
-    obtain_object hY : Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (graph f w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last (m+1)))
+    with_zf hZ1 as hZ2 : obtain_object hY : Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (graph f w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last (m+1)))
       from ht in Ξ : Δ
-    have hZ2 := ZFContext.under hZ1 Y
     have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 Y)
     have hX2 : Derives Ξ ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj (graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last m).castSucc)) := of_eq
       (by simp only [X, Formula.raise, Formula.rename, graph_rename]) (under hX Y)

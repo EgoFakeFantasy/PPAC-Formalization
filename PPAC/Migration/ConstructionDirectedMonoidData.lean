@@ -141,7 +141,7 @@ theorem product_conical {J Domains Muls Units i x y e : M.Carrier .set}
   obtain ⟨hx,hy,_,hp'⟩ := product_data hF hD hm hp
   exact hCon i D mul e he.1.1 hD hm he' x y hx hy hp'
 
-def family {m : Nat} (J Domains Muls Units : Fin m) : Project.Formula 1 m :=
+model_formula family {m : Nat} (J Domains Muls Units : Fin m) : Project.Formula 1 m :=
   (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn Domains J)) (.conj (ProjectSyntax.encode
   id (Source.SetLanguage.functionOn Muls J)) (.conj (ProjectSyntax.encode id
   (Source.SetLanguage.functionOn Units J)) (.forallE (.forallE (.forallE (.forallE (.imp
@@ -152,9 +152,8 @@ def family {m : Nat} (J Domains Muls Units : Fin m) : Project.Formula 1 m :=
   ((((Units).succ).succ).succ).succ ((((0 : Fin (m+1))).succ).succ).succ (0 : Fin (m+4))))
   (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (((0 : Fin (m+2))).succ).succ ((0 : Fin
   (m+3))).succ (0 : Fin (m+4))))))))))))))
-
-theorem family_freeClosed {m : Nat} (J Domains Muls Units : Fin m) : (family J Domains Muls Units).FreeClosed := by
-  simp -implicitDefEqProofs [family,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [family,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
 def productAt {m : Nat} (J Domains Muls i x y z : Fin m) : Project.Formula 1 m :=
   (.conj (ConstructionDirectedSystem.atStage J Domains i x) (.conj (ConstructionDirectedSystem.atStage J
@@ -173,7 +172,7 @@ def unitAt {m : Nat} (J Domains Units i e : Fin m) : Project.Formula 1 m :=
 certify_project_model unitAt {m} (J Domains Units i e) ↔ UnitAt
   using [source_encoding, source_edge, ConstructionDirectedSystem.atStage]
 
-def homLaws {m : Nat} (J E Domains F Muls Units : Fin m) : Project.Formula 1 m :=
+model_formula homLaws {m : Nat} (J E Domains F Muls Units : Fin m) : Project.Formula 1 m :=
   (.conj (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp
   (ProjectSyntax.encode id (Source.SetLanguage.edge
   ((((((((E).succ).succ).succ).succ).succ).succ).succ).succ ((((((((0 : Fin
@@ -214,11 +213,10 @@ def homLaws {m : Nat} (J E Domains F Muls Units : Fin m) : Project.Formula 1 m :
   (((0 : Fin (m+2))).succ).succ ((0 : Fin (m+3))).succ (0 : Fin (m+4))) (unitAt
   ((((J).succ).succ).succ).succ ((((Domains).succ).succ).succ).succ ((((Units).succ).succ).succ).succ
   (((0 : Fin (m+2))).succ).succ (0 : Fin (m+4)))))))))))
+  closed_by by
+    simp -implicitDefEqProofs [homLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,productAt_freeClosed,unitAt_freeClosed,ConstructionDirectedSystem.transition_freeClosed]
 
-theorem homLaws_freeClosed {m : Nat} (J E Domains F Muls Units : Fin m) : (homLaws J E Domains F Muls Units).FreeClosed := by
-  simp -implicitDefEqProofs [homLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,productAt_freeClosed,unitAt_freeClosed,ConstructionDirectedSystem.transition_freeClosed]
-
-def conicalFamily {m : Nat} (J Domains Muls Units : Fin m) : Project.Formula 1 m :=
+model_formula conicalFamily {m : Nat} (J Domains Muls Units : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound ((((0 : Fin (m+1))).succ).succ).succ) (.bound
   ((((J).succ).succ).succ).succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
   ((((Domains).succ).succ).succ).succ ((((0 : Fin (m+1))).succ).succ).succ (((0 : Fin
@@ -227,8 +225,7 @@ def conicalFamily {m : Nat} (J Domains Muls Units : Fin m) : Project.Formula 1 m
   (ProjectSyntax.encode id (Source.SetLanguage.edge ((((Units).succ).succ).succ).succ ((((0 : Fin
   (m+1))).succ).succ).succ (0 : Fin (m+4)))) (ProjectSyntax.encode id (ForcingDiagramPoset.conical (((0 :
   Fin (m+2))).succ).succ ((0 : Fin (m+3))).succ (0 : Fin (m+4))))))))))))
-
-theorem conicalFamily_freeClosed {m : Nat} (J Domains Muls Units : Fin m) : (conicalFamily J Domains Muls Units).FreeClosed := by
-  simp -implicitDefEqProofs [conicalFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [conicalFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
 end PPAC.Migration.ConstructionDirectedMonoidData

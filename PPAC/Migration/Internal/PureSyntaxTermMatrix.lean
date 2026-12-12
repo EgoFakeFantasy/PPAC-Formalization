@@ -85,12 +85,10 @@ theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bou
     (hr : Derives Γ (PureSyntaxTrace.termRow w b f n r))
     (ha : Derives Γ (HornApplicationSyntax.application (ObjectTermSyntax.variableRule (!bound)) w r R)) :
     Derives Γ (SyntaxTermSyntax.term w b f n) := by
-  let B := HornApplicationSyntax.body (ObjectTermSyntax.variableRule (!bound)) w r R
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornApplicationRules.eliminate_application (ObjectTermSyntax.variableRule (!bound)) w r R _ ha
-  move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hr => hr1 : PureSyntaxTrace.termRow_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ht := matrix_sound (HornBinderRules.zf_body 3 hZ B) bound (old 3 w) (old 3 b) (old 3 f) (old 3 n) (old 3 r) (old 3 R) (slot 3) hw1 (.conjL hB) hr1 (.conjR (.conjR hB))
+  apply HornApplicationRules.with_matrix hZ (ObjectTermSyntax.variableRule (!bound)) w r R hw ha
+  intro hZ1 hw1 lift hnEnv hmatrix
+  move_facts lift with [hr => hr1 : PureSyntaxTrace.termRow_rename]
+  have ht := matrix_sound hZ1 bound (old 3 w) (old 3 b) (old 3 f) (old 3 n) (old 3 r) (old 3 R) (slot 3) hw1 hnEnv hr1 hmatrix
   exact of_eq (SyntaxTermSyntax.term_rename w b f n (old 3)).symm ht
 
 theorem nonterm_imp {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rules : List Rule)

@@ -6,6 +6,7 @@ supplied only inside the existing L interpretation. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermBestCoset
 import PPAC.Migration.ConstructionScheduleOrder
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionGermPatternOrder
 ppac_model M in_universe u
@@ -56,11 +57,8 @@ project_model covers {m} (w N B K O) ↔ Covers
 theorem exists_cover (hM : FirstOrder.Theory.Models M nativeZF)
     {w : M.Carrier .set} (N B K : M.Carrier .set)
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) : ∃ O, Covers w N B K O := by
-  let schema : Project.BinarySchema 3 := { body := patternSpace 2 3 4 1 0, freeClosed := patternSpace_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
-    bound := Fin.cases w (Fin.cases N (fun _ => B)), free := fun _ => K }
-  have he alpha T : schema.denote env alpha T ↔ PatternSpace w N B alpha T :=
-    patternSpace_semantics hM ((env.push alpha).push T) 2 3 4 1 0
+  bind_model_schema schema env he := patternSpace [w, N, B]
+    free_at K in_model M using hM (alpha T) => PatternSpace w N B alpha T
   obtain ⟨family,hFamily⟩ := ZF.collection_exists_d (ModelTransfer.project_models_iff.mp hM) schema env K (by
     intro alpha _
     obtain ⟨T,hT⟩ := exists_pattern_space hM N B alpha hw

@@ -82,10 +82,13 @@ theorem eqF_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     ForcingSupportingRoot.code_semantics (M := M),ForcingAtomicRelations.forces_semantics (M := M)]
   rfl
 
-model_theorem eqG_principal (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
-    {I K B w e d g r sigma tau : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+model_hypotheses codeLinkMonoid :=
+  (mul : Fin k)
+  {I K B w one d r s sigma tau : M.Carrier .set}
+  (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
+  (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+
+family_theorem eqG_principal (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ ⟪codeLinkMonoid [one => e, r => g, s => r]⟫
     (hd : (Project.FirstOrderSemantics.reduct M).mem d (env (rho 3)))
     (hr : ForcingSupportSize.Injection (env (rho 0)) I r)
     (hg : Principal (env (rho 3)) d g) :
@@ -131,10 +134,7 @@ model_theorem eqF_symm ⟪modelRelationArity⟫ {env : Fin k → M.Carrier .set}
   obtain ⟨z,hz,he⟩ := h
   exact ⟨z,hz,ForcingAtomicBasic.eq_symm hM he⟩
 
-model_theorem eqF_trans (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
-    {I K B w e d r sigma tau upsilon : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+family_theorem eqF_trans (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ ⟪codeLinkMonoid [one => e, s => sigma, sigma => tau, tau => upsilon]⟫
     (hd : (Project.FirstOrderSemantics.reduct M).mem d (env (rho 3)))
     (hr : ForcingSupportSize.Injection (env (rho 0)) I r)
     (ha : EqF (orderFormula (rho 0) mul) env (env (rho 6)) d r sigma tau)
@@ -146,10 +146,7 @@ model_theorem eqF_trans (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAss
       ((eqG_principal hM env rho mul hm hp hd hr hg).mpr ha)
       ((eqG_principal hM env rho mul hm hp hd hr hg).mpr hb))
 
-model_theorem eqF_mono (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
-    {I K B w one d e r sigma tau : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+family_theorem eqF_mono (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ ⟪codeLinkMonoid [r => e, s => r]⟫
     (he : (Project.FirstOrderSemantics.reduct M).mem e (env (rho 3)))
     (hr : ForcingSupportSize.Injection (env (rho 0)) I r) (hde : Subset d e)
     (h : EqF (orderFormula (rho 0) mul) env (env (rho 6)) d r sigma tau) :

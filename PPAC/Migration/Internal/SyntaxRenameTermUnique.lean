@@ -20,9 +20,8 @@ theorem branch_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound :
     (hw : Derives Γ (omega w)) (hr : Derives Γ (functionOn r a))
     (hq : Derives Γ (branch bound w r a n q)) (hv : Derives Γ (branch bound w r a n v)) :
     Derives Γ (.equal q v) := by
-  let Q := branchBody bound w r a n q
-  let Ξ := Context.add Q (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_branch bound w r a n q _ hq
+  obtain_objects 2, Q := branchBody bound w r a n q in Ξ : Γ
+    via (eliminate_branch bound w r a n q _ hq)
   carry_facts Ξ via (OrderedPairElimination.under_two · Q) with [hv ⇒ hv2 normalize [Formula.raise, branch_rename]]
   let V := raised_coords% (branchBody bound) 2 (w r a n v)
   let Δ := Context.add V (Context.image Formula.raise (Context.image Formula.raise Ξ))

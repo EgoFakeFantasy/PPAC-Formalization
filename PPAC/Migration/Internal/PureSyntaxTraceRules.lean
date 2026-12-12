@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.FormulaProofFamily
 import PPAC.Migration.Internal.PureSyntaxTrace
 
 /-! 纯检查图的原规则引入和实际单点闭轨迹；不通过类型结论定义接受关系。 -/
@@ -11,21 +12,20 @@ theorem step_mem {m} {Γ : Context m} (rules : List Rule) (rule : Rule) (hr : ru
     Derives Γ (HornStepSyntax.step rules w r R) :=
   HornStepSyntax.rule_intro rules rule hr w r R ha
 
+formula_proofs PureSyntaxTraceRules.step_subst_row {
 theorem step_subst_row {m} {Γ : Context m} (w r s R : Fin m)
     (he : Derives Γ (.equal r s)) (hs : Derives Γ (HornStepSyntax.step PureSyntaxRules.rules w r R)) :
     Derives Γ (HornStepSyntax.step PureSyntaxRules.rules w s R) := by
-  let P := HornStepSyntax.step PureSyntaxRules.rules w.castSucc (Fin.last m) R.castSucc
-  have h0 : P.instantiate r = HornStepSyntax.step PureSyntaxRules.rules w r R := by
-    simp only [P, Formula.instantiate, HornStepSyntax.step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate s = HornStepSyntax.step PureSyntaxRules.rules w s R := by
-    simp only [P, Formula.instantiate, HornStepSyntax.step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hs))
+  subst_object he in hs at_matrix
+    (HornStepSyntax.step PureSyntaxRules.rules w.castSucc (Fin.last m) R.castSucc) via [HornStepSyntax.step_rename]
+}
 
 theorem premise_free_eq {m} (rule : Rule) (hn : rule.premises = []) (w r R S : Fin m) :
     HornApplicationSyntax.application rule w r R = HornApplicationSyntax.application rule w r S := by
   simp only [HornApplicationSyntax.application, HornApplicationSyntax.body, HornApplicationSyntax.boundedMatrix,
     HornRuleSyntax.matrix, hn, HornRuleSyntax.premises]
 
+formula_proofs PureSyntaxTraceRules.singleton_subset {
 theorem singleton_subset {m} {Γ : Context m} (w r R : Fin m)
     (hr : Derives Γ (.mem r w)) (hp : Derives Γ (PairSyntax.pair R r r)) :
     Derives Γ (RestrictionSyntax.subset R w) := by
@@ -36,7 +36,9 @@ theorem singleton_subset {m} {Γ : Context m} (w r R : Fin m)
   apply Derives.disjE hc
   · exact mem_subst (eq_symm (.hyp (Or.inl rfl))) (add hr1 _)
   · exact mem_subst (eq_symm (.hyp (Or.inl rfl))) (add hr1 _)
+}
 
+formula_proofs PureSyntaxTraceRules.singleton_closed {
 theorem singleton_closed {m} {Γ : Context m} (w r R : Fin m)
     (hp : Derives Γ (PairSyntax.pair R r r))
     (hs : Derives Γ (HornStepSyntax.step PureSyntaxRules.rules w r R)) : Derives Γ (PureSyntaxTrace.closed w R) := by
@@ -46,7 +48,9 @@ theorem singleton_closed {m} {Γ : Context m} (w r R : Fin m)
   apply Derives.disjE hc
   · exact step_subst_row w.castSucc r.castSucc (Fin.last m) R.castSucc (eq_symm (.hyp (Or.inl rfl))) (add hs1 _)
   · exact step_subst_row w.castSucc r.castSucc (Fin.last m) R.castSucc (eq_symm (.hyp (Or.inl rfl))) (add hs1 _)
+}
 
+formula_proofs PureSyntaxTraceRules.premise_free_condition {
 theorem premise_free_condition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
     (hmem : rule ∈ PureSyntaxRules.rules) (hn : rule.premises = []) (w r : Fin m)
     (hr : Derives Γ (.mem r w)) (ha : Derives Γ (HornApplicationSyntax.application rule w r w)) :
@@ -61,5 +65,6 @@ theorem premise_free_condition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (.conjI (singleton_subset w.castSucc r.castSucc (Fin.last m) hr1 hP)
       (.conjI (UnorderedPairLogic.member_left (Fin.last m) r.castSucc r.castSucc hP) hc))
   exact of_eq (PureSyntaxTrace.condition_rename w r Fin.castSucc).symm hw
+}
 
 end PPAC.Migration.Internal.PureSyntaxTraceRules

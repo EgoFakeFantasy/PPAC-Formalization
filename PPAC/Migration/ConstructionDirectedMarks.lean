@@ -60,20 +60,16 @@ theorem exists_mark (hM : FirstOrder.Theory.Models M nativeZF)
   exact hmo.symm ▸ hpb
 
 
-def markFamily {m : Nat} (J Domains Units Marks : Fin m) : Project.Formula 1 m :=
+model_formula markFamily {m : Nat} (J Domains Units Marks : Fin m) : Project.Formula 1 m :=
   project_from MarkFamily {m} (J Domains Units Marks) atom_rules []
-
-theorem markFamily_freeClosed {m : Nat} (J Domains Units Marks : Fin m) :
-    (markFamily J Domains Units Marks).FreeClosed := by
-  simp -implicitDefEqProofs [markFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq]
+  closed_by by
+    simp -implicitDefEqProofs [markFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq]
 
 
-def stable {m : Nat} (J E Domains F Marks : Fin m) : Project.Formula 1 m :=
+model_formula stable {m : Nat} (J E Domains F Marks : Fin m) : Project.Formula 1 m :=
   project_from Stable {m} (J E Domains F Marks) atom_rules [Transition ↦ (model_args% ConstructionDirectedSystem.transition)]
-
-theorem stable_freeClosed {m : Nat} (J E Domains F Marks : Fin m) :
-    (stable J E Domains F Marks).FreeClosed := by
-  simp -implicitDefEqProofs [stable,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedSystem.transition_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [stable,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedSystem.transition_freeClosed]
 
 
 def markImage {m : Nat} (J Marks projection mark : Fin m) : Project.Formula 1 m :=

@@ -11,37 +11,8 @@ theorem plain {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c h n x b f :
   ProjectSourceTypeJudgment.read_iff hZ w c h n x b f (NaturalOrderBasic.ordinal hZ w n hw hn) hx
     (StructuralListTraceOrder.member_member hZ w x n hw hn hx) hg
 
-theorem advanced {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c h n x b f : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hx : Derives Γ (.mem x n))
-    (hg : Derives Γ (graph w c h n)) :
-    Derives Γ ((SyntaxContextReadSyntax.advanced h x b f).iff (advancedTyped w c x b f)) := by
-  apply Derives.conjI
-  · assume_object P : SyntaxContextReadSyntax.advanced h x b f in_context Ξ := Γ
-    obtain_object hK : K := (successor (Fin.last m) b.castSucc).conj (read h.castSucc x.castSucc (Fin.last m) f.castSucc)
-      from (.hyp (Or.inl rfl)) in Δ : Ξ
-    have hZ1 := ZFContext.under (ZFContext.add hZ P) K
-    carry_facts Δ via (under · K) with [(add hw P) ⇒ hw1 normalize [Formula.raise, omega_rename] ,
-      (add hg P) ⇒ hg1 normalize [Formula.raise, graph_rename]]
-    have hh := plain hZ1 w.castSucc c.castSucc h.castSucc n.castSucc x.castSucc (Fin.last m) f.castSucc
-      hw1 (under (add hn P) K) (under (add hx P) K) hg1
-    have ht := Derives.impE (.conjL hh) (.conjR hK)
-    close_raised [advancedTyped_rename] from ProjectSourceTypeRecursiveSyntax.intro_advanced _ _ _ _ _ (Fin.last m) (.conjL hK) ht
-  · assume_object P : advancedTyped w c x b f in_context Ξ := Γ
-    obtain_object hK : K := (successor (Fin.last m) b.castSucc).conj (typed w.castSucc c.castSucc x.castSucc (Fin.last m) f.castSucc)
-      from (.hyp (Or.inl rfl)) in Δ : Ξ
-    have hZ1 := ZFContext.under (ZFContext.add hZ P) K
-    carry_facts Δ via (under · K) with [(add hw P) ⇒ hw1 normalize [Formula.raise, omega_rename] ,
-      (add hg P) ⇒ hg1 normalize [Formula.raise, graph_rename]]
-    have hh := plain hZ1 w.castSucc c.castSucc h.castSucc n.castSucc x.castSucc (Fin.last m) f.castSucc
-      hw1 (under (add hn P) K) (under (add hx P) K) hg1
-    have hr := Derives.impE (.conjR hh) (.conjR hK)
-    close_raised [advanced_rename] from SyntaxContextReadSyntax.intro_advanced _ _ _ _ (Fin.last m) (.conjL hK) hr
+use_formula_proofs SyntaxTypeReadTransfer.advanced [
+  SyntaxTypeRecursiveSyntax => ProjectSourceTypeRecursiveSyntax]
 
-theorem check_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (advance : Bool) (w c h n x b f : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hx : Derives Γ (.mem x n))
-    (hg : Derives Γ (graph w c h n)) :
-    Derives Γ ((check advance h x b f).iff (stepCheck advance w c x b f)) := by
-  cases advance with
-  | false => exact plain hZ w c h n x b f hw hn hx hg
-  | true => exact advanced hZ w c h n x b f hw hn hx hg
+use_formula_proofs SyntaxTypeReadTransfer.check_iff []
 end PPAC.Migration.Internal.ProjectSourceTypeReadTransfer

@@ -1,3 +1,4 @@
+import PPAC.Migration.ForcingSubstitutionComposition
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingRelationImages
 import PPAC.Migration.ForcingBinderFormula
@@ -14,111 +15,36 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 1200000
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-private def four {m} (a b c d : Fin m) : Fin 4 → Fin m :=
-  Fin.cases a (Fin.cases b (Fin.cases c (fun _ => d)))
-
 source_relation path {m l} (w z f t c d B F V K B0 D n u v y : Fin m) via ρ :=
   ⟪SyntaxMixedFormulaJudgmentSyntax.substituted(w, B, F, z, f, t, f, n, u)
     ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, V, K, t, f, c, d, u, v)
     ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, B0, D, z, f, c, d, n, y)⟫
 
-private theorem compare_with_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z f t g c d B F V K B0 D I J IB IF n u v y : Fin m)
-    (hw : Derives Γ (omega w))
-    (hI : Derives Γ (SyntaxIdentityMapSyntax.identityCode w z I))
-    (hJ : Derives Γ (SyntaxIdentityMapSyntax.identityCode w f J))
-    (he : Derives Γ (IndexTermImageCodeSyntax.environment w I J IB IF z f z f))
-    (h0 : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w B F z f t g n u))
-    (h1 : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w V K t g c d u v))
-    (h2 : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w B0 D z f c d n y))
-    (compare : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
-      (∀ {A : Formula m}, Derives Γ A → Derives Δ (A.rename r)) →
-      ∀ x p q a : Fin l,
-      Derives Δ (SyntaxCodedMixedTermSyntax.substituted (r w) (r B) (r F) (r z) (r f) (r t) (r g) x p) →
-      Derives Δ (SyntaxCodedMixedTermSyntax.substituted (r w) (r V) (r K) (r t) (r g) (r c) (r d) p q) →
-      Derives Δ (SyntaxCodedMixedTermSyntax.substituted (r w) (r B0) (r D) (r z) (r f) (r c) (r d) x a) →
-      Derives Δ (.equal q a)) :
-    Derives Γ (.equal v y) := by
-  let bounds := four z z t c
-  let bs := four f f g d
-  let rs := four IB B V B0
-  let ss := four IF F K D
-  have diagram : Derives Γ (ForcingTermDiagram.diagram w bounds bs rs ss) := by
-    apply OriginalUniversalBlock.intro_many 5
-    assume_object E in_context Δ with_fact hE
-    have hZ5 := HornBinderRules.zf_body 5 hZ E
-    have lift {P : Formula m} (h : Derives Γ P) := HornBinderRules.under_body 5 h E
-    have hEq := mapped_coords% (ForcingBinderFormula.identity_term_output hZ5) [old 5] (w z f I J IB IF) (slot 5 0) (slot 5 1)
-      (of_eq (omega_rename w (old 5)) (lift hw))
-      (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w z I (old 5)) (lift hI))
-      (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w f J (old 5)) (lift hJ))
-      (of_eq (IndexTermImageCodeSyntax.environment_rename w I J IB IF z f z f (old 5)) (lift he))
-      (.conjL hE)
-    have hNative := mapped_coords% SyntaxMixedFormulaAtomicSubst.term_source [old 5] (w B F z f t g) (slot 5 1) (slot 5 2) (slot 5 0)
-      (eq_symm hEq) (.conjL (.conjR hE))
-    exact compare (old 5) hZ5 lift (slot 5 0) (slot 5 2) (slot 5 3) (slot 5 4)
-      hNative (.conjL (.conjR (.conjR hE))) (.conjR (.conjR (.conjR hE)))
-  have ht := SyntaxMixedFormulaJudgmentTyping.source_type hZ w B F z f t g n u hw h0
-  have hi := SyntaxIdentityInduction.reflexive hZ w I J z f n hw hI hJ ht
-  have hId := Derives.impE (.conjL (IndexFormulaRenameBridge.rename_iff hZ w I J IB IF z f z f n n hw he)) hi
-  exact ForcingFormulaInduction.cancel hZ w bounds bs rs ss n n u v y hw diagram hId h0
-    h1 h2
+model_hypotheses guardSubstitutionComparison :=
+  (h0 : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w B F z f t g n u))
+  (h1 : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w V K t g c d u v))
+  (h2 : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w B0 D z f c d n y))
+  (compare : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+    (∀ {A : Formula m}, Derives Γ A → Derives Δ (A.rename r)) →
+    ∀ x p q a : Fin l,
+    Derives Δ (SyntaxCodedMixedTermSyntax.substituted (r w) (r B) (r F) (r z) (r f) (r t) (r g) x p) →
+    Derives Δ (SyntaxCodedMixedTermSyntax.substituted (r w) (r V) (r K) (r t) (r g) (r c) (r d) p q) →
+    Derives Δ (SyntaxCodedMixedTermSyntax.substituted (r w) (r B0) (r D) (r z) (r f) (r c) (r d) x a) →
+    Derives Δ (.equal q a))
 
 
 /-- Compare an actual two-step mixed substitution against a direct one.
 The intermediate scopes may differ from the source scopes. The existing
 formula cancellation consumes the three actual queries and the term proof. -/
-theorem compare_queries {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+model_theorem compare_queries {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z f t g c d B F V K B0 D n u v y : Fin m)
     (hw : Derives Γ (omega w)) (hzW : Derives Γ (.mem z w)) (hf : Derives Γ (.mem f w))
-    (h0 : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w B F z f t g n u))
-    (h1 : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w V K t g c d u v))
-    (h2 : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w B0 D z f c d n y))
-    (compare : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
-      (∀ {A : Formula m}, Derives Γ A → Derives Δ (A.rename r)) →
-      ∀ x p q a : Fin l,
-      Derives Δ (SyntaxCodedMixedTermSyntax.substituted (r w) (r B) (r F) (r z) (r f) (r t) (r g) x p) →
-      Derives Δ (SyntaxCodedMixedTermSyntax.substituted (r w) (r V) (r K) (r t) (r g) (r c) (r d) p q) →
-      Derives Δ (SyntaxCodedMixedTermSyntax.substituted (r w) (r B0) (r D) (r z) (r f) (r c) (r d) x a) →
-      Derives Δ (.equal q a)) :
+    ⟪guardSubstitutionComparison⟫ :
     Derives Γ (.equal v y) := by
-  let out := Formula.equal v y
-  refine NativeProofQuotation.eliminate_objects hZ 1
-    (fun r x => SyntaxIdentityMapSyntax.identityCode (r w) (r z) (x 0))
-    (SyntaxIdentityCode.exists_code hZ w z hw hzW) out ?_
-  intro l Δ r x hZ1 lift hI
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have hf1 : Derives Δ (.mem (r f) (r w)) := lift hf
-  refine NativeProofQuotation.eliminate_objects hZ1 1
-    (fun s xs => SyntaxIdentityMapSyntax.identityCode (s (r w)) (s (r f)) (xs 0))
-    (SyntaxIdentityCode.exists_code hZ1 (r w) (r f) hw1 hf1) (out.rename r) ?_
-  intro l' Δ' s ys hZ2 lift2 hJ
-  let ρ := s ∘ r
-  have hw2 := of_eq (omega_rename (r w) s) (lift2 hw1)
-  have hI2 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename (r w) (r z) (x 0) s) (lift2 hI)
-  have env := IndexTermImageEnvironment.exists_environment hZ2 (ρ w) (s (x 0)) (ys 0)
-    (ρ z) (ρ f) (ρ z) (ρ f) hw2
-    (SyntaxIdentityCode.map_code (ρ w) (ρ z) (s (x 0)) hI2)
-    (SyntaxIdentityCode.map_code (ρ w) (ρ f) (ys 0) hJ)
-  refine NativeProofQuotation.eliminate_objects hZ2 2 (fun a q =>
-    IndexTermImageCodeSyntax.environment (a (ρ w)) (a (s (x 0))) (a (ys 0))
-      (q 0) (q 1) (a (ρ z)) (a (ρ f)) (a (ρ z)) (a (ρ f))) env ((out.rename r).rename s) ?_
-  intro l'' Δ'' a q hZ3 lift3 hEnv
-  let σ := a ∘ ρ
-  have carry {P : Formula m} (h : Derives Γ P) : Derives Δ'' (P.rename σ) := by
-    simpa only [σ, ρ, SourceAlgebra.rename_comp, Function.comp_def] using lift3 (lift2 (lift h))
-  have hI3 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename (ρ w) (ρ z) (s (x 0)) a) (lift3 hI2)
-  have hJ3 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename (ρ w) (ρ f) (ys 0) a) (lift3 hJ)
-  have result := compare_with_identity hZ3 (σ w) (σ z) (σ f) (σ t) (σ g) (σ c) (σ d)
-    (σ B) (σ F) (σ V) (σ K) (σ B0) (σ D) (a (s (x 0))) (a (ys 0)) (q 0) (q 1)
-    (σ n) (σ u) (σ v) (σ y) (of_eq (omega_rename w σ) (carry hw)) hI3 hJ3 hEnv
-    (of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename w B F z f t g n u σ) (carry h0))
-    (of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename w V K t g c d u v σ) (carry h1))
-    (of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename w B0 D z f c d n y σ) (carry h2)) (by
-      intro l3 Δ3 r3 hZ4 lift4 x0 p0 q0 a0 h0 h1 h2
-      exact compare (r3 ∘ σ) hZ4
-        (fun h => of_eq (SourceAlgebra.rename_comp _ σ r3) (lift4 (carry h))) x0 p0 q0 a0 h0 h1 h2)
-  simpa only [out, σ, ρ, Formula.rename, SourceAlgebra.rename_comp, Function.comp_def] using result
+  apply ForcingQueryComposition.cancel_two_instantiation_steps hZ w d z f t g c B F V K B0 D
+    n u v y hw h0 h1 h2
+  intro l Δ r x p q a zf carry first second direct
+  exact compare r zf carry x p q a first second direct
 
 private theorem compare_paths {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z f t c d B F V K B0 D n u v y : Fin m)

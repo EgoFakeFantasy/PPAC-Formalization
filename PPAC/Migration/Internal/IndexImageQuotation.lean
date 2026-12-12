@@ -1,5 +1,4 @@
 import PPAC.Migration.Internal.SchemaIndexQuotation
-import PPAC.Migration.Internal.NativeSubstitutionEnvironment
 import PPAC.Migration.Internal.NativeTopQuotationIndices
 
 /-! Identify the ACTUAL index-to-variable-image conversion with native term
@@ -24,8 +23,7 @@ private theorem same_field_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hmem : Derives Γ (.mem i a)) (hi : Derives Γ (SyntaxNumeralSyntax.numeral j.val i))
     (hp : Derives Γ (SchemaIndexQuotation.value j.val (indices j) r)) :
     Derives Γ ((field w T i q).iff (field w L i q)) := by
-  obtain_object hP : P from (SyntaxNumerals.exists_numeral hZ (indices j) w hw) in Δ : Γ
-  have hZ1 := ZFContext.under hZ P
+  with_zf hZ as hZ1 : obtain_object hP : P from (SyntaxNumerals.exists_numeral hZ (indices j) w hw) in Δ : Γ
   move_facts (under · P) with [hw => hw1, hc => hc1 : converted_rename]
   carry_facts Δ via (under · P) with [hr ⇒ hr1 normalize [Formula.raise,SyntaxMapCodeSyntax.encoded_rename,SyntaxTermSyntax.limit_map]]
   move_facts (under · P) with [hL => hL1 : TermImageQuotationSyntax.images_rename,
@@ -40,31 +38,27 @@ private theorem same_field_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hFCode := SyntaxTypeLocalTransfer.iff_trans hTree hV
   have hm : Derives Δ (.mem i.castSucc a.castSucc) := under hmem P
   have ho : Derives Δ ((field w.castSucc T.castSucc i.castSucc q.castSucc).iff (field w.castSucc L.castSucc i.castSucc q.castSucc)) := by
-    apply Derives.conjI
-    · apply Derives.impI
-      have code := Derives.impE (add (.conjL hT) _) (.conjI (add hm _) (.hyp (Or.inl rfl)))
+    apply Derives.conjImpI
+    · have code := Derives.impE (add (.conjL hT) _) (.conjI (add hm _) (.hyp (Or.inl rfl)))
       exact Derives.impE (add (.conjR hFCode) _) code
-    · apply Derives.impI
-      have code := Derives.impE (add (.conjL hFCode) _) (.hyp (Or.inl rfl))
+    · have code := Derives.impE (add (.conjL hFCode) _) (.hyp (Or.inl rfl))
       exact .conjR (Derives.impE (add (.conjR hT) _) code)
   exact of_eq (by simp only [Formula.raise,Formula.iff,Formula.rename,field_rename]) ho
 
 /-- Every actual converted list is the exact native image quotation, once the
 ACTUAL original index graph has its quoted native values. All fields and
 candidate lists are internal, including arbitrary internal decoder witnesses. -/
-theorem converted_images {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+family_theorem converted_images {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     {tb tf : PureSyntaxQuotation.Ctx} (values : List (PureSyntaxQuotation.Tm tb tf))
     (bound : Bool) (indices : Fin values.length → Nat)
     (shape : ∀ j, PureSyntaxQuotation.termTree (values.get j) = .node (SyntaxVariableSyntax.tag bound) [leaf (indices j)])
-    (w I T a c d r : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral values.length a))
+    (w I T a c d r : Fin m) ⟪omegaBoundQuotation [bound => values]⟫
     (hc : Derives Γ (converted bound w I T a c d))
     (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a (SyntaxTermSyntax.limit bound c d) I))
     (hp : ∀ j, Derives Γ (SchemaIndexQuotation.value j.val (indices j) r)) :
     Derives Γ (TermImageQuotationSyntax.images values w T) := by
-  obtain_object hP : P := (Source.Formula.mem (Fin.last m) w.castSucc).conj (TermImageQuotationSyntax.images values w.castSucc (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object hP : P := (Source.Formula.mem (Fin.last m) w.castSucc).conj (TermImageQuotationSyntax.images values w.castSucc (Fin.last m))
     from (TermImageQuotationFields.exists_images hZ values w hw) in Δ : Γ
-  have hZ1 := ZFContext.under hZ P
   move_facts (under · P) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename,
     hc => hc1 : converted_rename]
   carry_facts Δ via (under · P) with [hr ⇒ hr1 normalize [Formula.raise,SyntaxMapCodeSyntax.encoded_rename,SyntaxTermSyntax.limit_map]]
@@ -101,13 +95,11 @@ theorem converted_images {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 /-- Identify both ACTUAL converted lists with the ORIGINAL native variable
 substitution environment. The existing conversion environment is consumed;
 no quotation environment is assumed as an extra correctness oracle. -/
-theorem renaming_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+family_theorem renaming_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     {sb sf tb tf : PureSyntaxQuotation.Ctx}
     (ρ : ∀ {sort}, YesMetaZFC.Logic.FirstOrder.Variable sb sort → YesMetaZFC.Logic.FirstOrder.Variable tb sort)
     (τ : ∀ {sort}, YesMetaZFC.Logic.FirstOrder.Variable sf sort → YesMetaZFC.Logic.FirstOrder.Variable tf sort)
-    (w I J R S a b c d r s : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral sb.length a))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral sf.length b))
+    (w I J R S a b c d r s : Fin m) ⟪quotationCorrespondence [bound => sb, free => sf]⟫
     (he : Derives Γ (IndexTermImageCodeSyntax.environment w I J R S a b c d))
     (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a c I))
     (hs : Derives Γ (SyntaxMapCodeSyntax.encoded w s b d J))

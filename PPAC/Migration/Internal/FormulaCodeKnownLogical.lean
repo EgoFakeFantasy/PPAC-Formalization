@@ -20,9 +20,8 @@ private theorem known_connective {m} {Γ : Context m} (hZ : ZFContext.Evidence �
     Derives Γ ((formulaCode w n b f).iff (connective i w n b f)) := by
   have hr := FormulaCodeRecursive.recursive_iff hZ w n b f hw
   let F := formulaCode w n b f
-  apply Derives.conjI
-  · apply Derives.impI
-    let Ξ := Context.add F Γ
+  apply Derives.conjImpI
+  · let Ξ := Context.add F Γ
     have hall : Derives Ξ (allCases w n b f) := .conjR (.impE (add (.conjL hr) F) (.hyp (Or.inl rfl)))
     let choose := SourceLogic.select_tag (Γ := Ξ) (fun j => connective j w n b f) i
     apply Derives.impE (all_imp w n b f _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_) hall
@@ -50,8 +49,7 @@ private theorem known_connective {m} {Γ : Context m} (hZ : ZFContext.Evidence �
     · exact choose 6 fun hne hp =>
         FormulaCodeBranchReject.single_conflict (ZFContext.add (ZFContext.add hZ F) _) 10 true
           arity (4 + i.val) (by omega) w b f n xs (add (add hw F) _) (add (add hc F) _) hp
-  · apply Derives.impI
-    apply Derives.impE (add (.conjR hr) _)
+  · apply Derives.impE (add (.conjR hr) _)
     apply Derives.conjI (add (SyntaxNodeInjective.constructor_range hZ arity (4 + i.val) w xs n hw hc) _)
     have cases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 := by omega
     rcases cases with rfl | rfl | rfl | rfl | rfl | rfl | rfl

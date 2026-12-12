@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.FormulaProofFamily
 import PPAC.Migration.Internal.SyntaxRenameAtomicCases
 
 /-! 原假/真空原子的实际自重命名及所有内部候选上的唯一输出；量词仍遍历全部内部集合。 -/
@@ -46,9 +47,8 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool) 
     (hr : Derives Γ (renamed w r s a b c d n q)) : Derives Γ (.equal q n) := by
   have hk := Derives.impE (.conjL (SyntaxRenameRecursive.recursive_iff hZ w r s a b c d n q hw)) hr
   have hl := Derives.conjR (.conjR (.conjR hk))
-  let B := SyntaxRenameRecursiveSyntax.localRenameBody w r s a b c d n q
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_2 B _ hl
+  obtain_objects 2, B := SyntaxRenameRecursiveSyntax.localRenameBody w r s a b c d n q in Δ : Γ
+    via (eliminate_2 B _ hl)
   carry_facts Δ via (under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename],
     hc ⇒ hc2 normalize [Formula.raise, constructor_rename, zero_map]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -58,23 +58,25 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool) 
     · exact SyntaxRenameAtomicCases.filter (zf_under_2 hZ B) 1 0 _ _ _ _ _ _ _ _ _ _ _ Fin.elim0 hw2 hc2 (.conjR (.conjR hB))
   exact SyntaxConstructors.unique (zf_under_2 hZ B) 0 (nullaryTag truth) w.castSucc.castSucc Fin.elim0 q.castSucc.castSucc n.castSucc.castSucc hw2 (.conjR (.conjR hA)) hc2
 
-theorem actual_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool) (w r s a b c d n : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (input w r s a b c d n))
-    (hc : Derives Γ (constructor 0 (nullaryTag truth) w Fin.elim0 n)) :
-    Derives Γ (fiber w r s a b c d n) := by
-  have hself := intro_self hZ truth w r s a b c d n hw hi hc
-  have hu : Derives Γ (uniqueOutput w r s a b c d n n) := by
-    assume_object [1] Q in_context Δ
-    carry_facts Δ via (under · Q) with [hw ⇒ hw1 := (omega_rename w Fin.castSucc),
-      hc ⇒ hc1 normalize [Formula.raise, constructor_rename, zero_map]]
-    exact unique (ZFContext.under hZ Q) truth _ _ _ _ _ _ _ _ (Fin.last m) hw1 hc1 (.hyp (Or.inl rfl))
-  exact intro_fiber w r s a b c d n n hself hu
-theorem property_all_parameters {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool) (w n : Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (constructor 0 (nullaryTag truth) w Fin.elim0 n)) :
-    Derives Γ (property w n) := by
-  assume_object [6] I in_context Δ
-  have hw6 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_6 hw I)
-  have hc6 : Derives Δ (constructor 0 (nullaryTag truth) w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc Fin.elim0 n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, constructor_rename, zero_map]) (under_6 hc I)
-  exact actual_fiber (zf_under_6 hZ I) truth w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc (Fin.last (m+4)).castSucc (Fin.last (m+5)) n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc hw6 (.hyp (Or.inl rfl)) hc6
+formula_proofs Nullary.actual_fiber {
+  theorem actual_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool) (w r s a b c d n : Fin m)
+      (hw : Derives Γ (omega w)) (hi : Derives Γ (input w r s a b c d n))
+      (hc : Derives Γ (constructor 0 (nullaryTag truth) w Fin.elim0 n)) :
+      Derives Γ (fiber w r s a b c d n) := by
+    have hself := intro_self hZ truth w r s a b c d n hw hi hc
+    have hu : Derives Γ (uniqueOutput w r s a b c d n n) := by
+      assume_object [1] Q in_context Δ
+      carry_facts Δ via (under · Q) with [hw ⇒ hw1 := (omega_rename w Fin.castSucc),
+        hc ⇒ hc1 normalize [Formula.raise, constructor_rename, zero_map]]
+      exact unique (ZFContext.under hZ Q) truth _ _ _ _ _ _ _ _ (Fin.last m) hw1 hc1 (.hyp (Or.inl rfl))
+    exact intro_fiber w r s a b c d n n hself hu
+  theorem property_all_parameters {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool) (w n : Fin m)
+      (hw : Derives Γ (omega w)) (hc : Derives Γ (constructor 0 (nullaryTag truth) w Fin.elim0 n)) :
+      Derives Γ (property w n) := by
+    assume_object [6] I in_context Δ
+    have hw6 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_6 hw I)
+    have hc6 : Derives Δ (constructor 0 (nullaryTag truth) w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc Fin.elim0 n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) :=
+      of_eq (by simp only [Formula.raise, constructor_rename, zero_map]) (under_6 hc I)
+    exact actual_fiber (zf_under_6 hZ I) truth w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc (Fin.last (m+4)).castSucc (Fin.last (m+5)) n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc hw6 (.hyp (Or.inl rfl)) hc6
+}
 end PPAC.Migration.Internal.SyntaxRenameNullary

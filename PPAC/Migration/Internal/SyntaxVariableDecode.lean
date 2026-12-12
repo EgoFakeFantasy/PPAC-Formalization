@@ -7,22 +7,17 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem index_natural {m} {Γ : Context m} (bound : Bool) (w i n : Fin m)
     (hc : Derives Γ (code bound w i n)) : Derives Γ (.mem i w) := by
-  let C := codeBody bound w i n
-  let Δ := Context.add C (Context.image Formula.raise Γ)
-  apply eliminate_code bound w i n _ hc
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
+  obtain_objects 1, C := codeBody bound w i n in Δ : Γ
+    via (eliminate_code bound w i n _ hc) recording hC
   exact SyntaxNodeInjective.tag_natural 0 _ _ Fin.elim0 _ (.conjL hC)
 
 theorem index_eq {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w i j n : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (code bound w i n)) (hj : Derives Γ (code bound w j n)) : Derives Γ (.equal i j) := by
-  let I := codeBody bound w i n
-  let Ξ := Context.add I (Context.image Formula.raise Γ)
-  apply eliminate_code bound w i n _ hi
+  obtain_objects 1, I := codeBody bound w i n in Ξ : Γ
+    via (eliminate_code bound w i n _ hi)
   have hj1 : Derives Ξ (code bound w.castSucc j.castSucc n.castSucc) := by simpa only [Formula.raise, code_rename] using under hj I
-  let J := codeBody bound w.castSucc j.castSucc n.castSucc
-  let Δ := Context.add J (Context.image Formula.raise Ξ)
-  apply eliminate_code bound w.castSucc j.castSucc n.castSucc _ hj1
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ I) J
+  with_zf (ZFContext.under hZ I) as hZ2 : obtain_objects 1, J := codeBody bound w.castSucc j.castSucc n.castSucc in Δ : Ξ
+    via (eliminate_code bound w.castSucc j.castSucc n.castSucc _ hj1)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw I) J
   have hI : Derives Ξ I := .hyp (Or.inl rfl)
   have hI2 : Derives Δ ((scalar w.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc).conj
@@ -35,9 +30,8 @@ theorem index_eq {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool
 
 theorem range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w i n : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (code bound w i n)) : Derives Γ (.mem n w) := by
-  let C := codeBody bound w i n
-  let Δ := Context.add C (Context.image Formula.raise Γ)
-  apply eliminate_code bound w i n _ hc
+  obtain_objects 1, C := codeBody bound w i n in Δ : Γ
+    via (eliminate_code bound w i n _ hc)
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw C
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   exact SyntaxNodeInjective.constructor_range (ZFContext.under hZ C) 1 (tag bound) _ _ _ hw1 (.conjR hC)

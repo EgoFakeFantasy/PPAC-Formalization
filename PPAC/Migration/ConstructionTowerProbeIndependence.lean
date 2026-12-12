@@ -27,16 +27,10 @@ def Independent (Inputs V GV Family baseV a markV : M.Carrier .set) : Prop :=
 
 /-- One proof supplies both original ordered conclusions. The earlier probe is
 first read at the later execution stage, exactly as in the fixed source. -/
-theorem independent_of_lt (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem independent_of_lt (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one u J Schedule history P F Steps Events Roots
       request a b node k V GV unitV markV HV CV KV baseV Inputs Family i j pi pj : M.Carrier .set}
-    (hCtx : Context hM w Q R top D mul e mark H C zero one u J Schedule)
-    (hRec : Recursive hM w Q R top D mul e mark H C zero one J Schedule J history)
-    (hF : Matrix J history zero P F) (hSteps : StepSet J Steps)
-    (hEvents : ConstructionTowerExecution.Graph hM w Q R top D mul e mark H C zero one Schedule history F J Steps Events)
-    (hRoots : Chart 8 Steps Events Roots)
-    (hCode : ConstructionRequestSchedule.ProbeCode zero a b node request)
-    (hk : (Project.FirstOrderSemantics.reduct M).mem k J)
+    ⟪ConstructionTowerProbeFamily.towerFamily⟫
     (hCut : Row history k V GV unitV markV HV CV KV baseV k)
     (hPositions : Positions J Steps Schedule request k Inputs)
     (hGraph : ∀ t p, PureKuratowski.PairMember M t p Family ↔
@@ -117,16 +111,10 @@ theorem independent_of_lt (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Internal ordinal comparison yields both source family injectivity and
 the exact common-exit cone for every pair of different execution positions. -/
-theorem independent (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem independent (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one u J Schedule history P F Steps Events Roots
       request a b node k V GV unitV markV HV CV KV baseV Inputs Family : M.Carrier .set}
-    (hCtx : Context hM w Q R top D mul e mark H C zero one u J Schedule)
-    (hRec : Recursive hM w Q R top D mul e mark H C zero one J Schedule J history)
-    (hF : Matrix J history zero P F) (hSteps : StepSet J Steps)
-    (hEvents : ConstructionTowerExecution.Graph hM w Q R top D mul e mark H C zero one Schedule history F J Steps Events)
-    (hRoots : Chart 8 Steps Events Roots)
-    (hCode : ConstructionRequestSchedule.ProbeCode zero a b node request)
-    (hk : (Project.FirstOrderSemantics.reduct M).mem k J)
+    ⟪ConstructionTowerProbeFamily.towerFamily⟫
     (hCut : Row history k V GV unitV markV HV CV KV baseV k)
     (hPositions : Positions J Steps Schedule request k Inputs) (hMap : MapsTo Inputs V Family)
     (hGraph : ∀ t p, PureKuratowski.PairMember M t p Family ↔
@@ -160,16 +148,10 @@ theorem independent (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Strengthen the ACTUAL family producer; no injective/independent family
 is supplied as input. All previous graph and profile conclusions survive. -/
-theorem exists_independent_family (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_independent_family (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one u J Schedule history P F Steps Events Roots
       request a b node k V GV unitV markV HV CV KV baseV : M.Carrier .set}
-    (hCtx : Context hM w Q R top D mul e mark H C zero one u J Schedule)
-    (hRec : Recursive hM w Q R top D mul e mark H C zero one J Schedule J history)
-    (hF : Matrix J history zero P F) (hSteps : StepSet J Steps)
-    (hEvents : ConstructionTowerExecution.Graph hM w Q R top D mul e mark H C zero one Schedule history F J Steps Events)
-    (hRoots : Chart 8 Steps Events Roots)
-    (hCode : ConstructionRequestSchedule.ProbeCode zero a b node request)
-    (hk : (Project.FirstOrderSemantics.reduct M).mem k J)
+    ⟪ConstructionTowerProbeFamily.towerFamily⟫
     (hCut : Row history k V GV unitV markV HV CV KV baseV k) :
     ∃ Inputs Family, Positions J Steps Schedule request k Inputs ∧ MapsTo Inputs V Family ∧
       (∀ i p, PureKuratowski.PairMember M i p Family ↔

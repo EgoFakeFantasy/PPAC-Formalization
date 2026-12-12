@@ -32,11 +32,6 @@ theorem root_rename {m l} (test : Formula 1) (w code conclusion : Fin m) (ρ : F
 theorem node_subst {m} {Γ : Context m} (test : Formula 1) (w x y : Fin m)
     (he : Derives Γ (.equal x y)) (hx : Derives Γ (ProofTreeEntrySyntax.node test w x)) :
     Derives Γ (ProofTreeEntrySyntax.node test w y) := by
-  let P := ProofTreeEntrySyntax.node test w.castSucc (Fin.last m)
-  have h0 : P.instantiate x = ProofTreeEntrySyntax.node test w x := by
-    simp only [P, Formula.instantiate, node_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate y = ProofTreeEntrySyntax.node test w y := by
-    simp only [P, Formula.instantiate, node_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hx))
+  subst_object he in hx at_matrix (ProofTreeEntrySyntax.node test w.castSucc (Fin.last m)) via [node_rename]
 
 end PPAC.Migration.Internal.ProofTreeEntryFacts

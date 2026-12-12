@@ -11,18 +11,15 @@ open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 attribute [local implicit_reducible] YesMetaZFC.SetTheory.signature
 
-private theorem separation_forward {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_forward {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (schema : YesMetaZFC.SetTheory.Definitional.Project.UnarySchema n)
-    (w count z body out : Fin m) (scopes : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (SyntaxNumeralSyntax.numeral n count))
-    (hz : Derives Γ (empty z)) (hChain : Derives Γ (chain count scopes))
+    ⟪SchemaMatrixQuotation.schemaScopes⟫
     (hBody : Derives Γ (OriginalTreeQuotationSyntax.tree
       (YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ProjectEncode.formula schema.body) w body))
     (hValid : Derives Γ (ProjectSourceCodeSyntax.sourceCode w body (sourceScope 0 scopes) z))
     (hm : Derives Γ (SchemaAxiomCompilation.schemaResult false w count z body out scopes)) :
     Derives Γ (PureQuotationSyntax.formula (NativeAxiomCertificateData.sentence (.separation schema)) w out) := by
-  obtain_objects 2, hB : B := SchemaAxiomCompilation.schemaBody false w count z body out scopes from hm in Δ : Γ
-  have hZ2 := HornBinderRules.zf_body 2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, hB : B := SchemaAxiomCompilation.schemaBody false w count z body out scopes from hm in Δ : Γ
   move_facts (HornBinderRules.under_body 2 · B) with [hw => hw2, hn => hn2 : SyntaxNumeralSyntax.numeral_rename,
     hz => hz2 : empty_rename, hChain => hc2 : chain_rename, hBody => hb2 : OriginalTreeQuotationSyntax.tree_rename]
   have hv2 : Derives Δ (ProjectSourceCodeSyntax.sourceCode (old 2 w) (old 2 body)
@@ -43,18 +40,15 @@ private theorem separation_forward {m n} {Γ : Context m} (hZ : ZFContext.Eviden
   have ho := Derives.impE (.conjL (SchemaTemplateQuotation.separation_iff hZ2 schema (old 2 w) (old 2 count) (old 2 out) env hw2 hn2 hEnv)) hAsm
   exact of_eq (PureQuotationSyntax.formula_rename _ w out (old 2)).symm ho
 
-private theorem collection_forward {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem collection_forward {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (schema : YesMetaZFC.SetTheory.Definitional.Project.BinarySchema n)
-    (w count z body out : Fin m) (scopes : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (SyntaxNumeralSyntax.numeral n count))
-    (hz : Derives Γ (empty z)) (hChain : Derives Γ (chain count scopes))
+    ⟪SchemaMatrixQuotation.schemaScopes⟫
     (hBody : Derives Γ (OriginalTreeQuotationSyntax.tree
       (YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ProjectEncode.formula schema.body) w body))
     (hValid : Derives Γ (ProjectSourceCodeSyntax.sourceCode w body (sourceScope 1 scopes) z))
     (hm : Derives Γ (SchemaAxiomCompilation.schemaResult true w count z body out scopes)) :
     Derives Γ (PureQuotationSyntax.formula (NativeAxiomCertificateData.sentence (.collection schema)) w out) := by
-  obtain_objects 2, hB : B := SchemaAxiomCompilation.schemaBody true w count z body out scopes from hm in Δ : Γ
-  have hZ2 := HornBinderRules.zf_body 2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, hB : B := SchemaAxiomCompilation.schemaBody true w count z body out scopes from hm in Δ : Γ
   move_facts (HornBinderRules.under_body 2 · B) with [hw => hw2, hn => hn2 : SyntaxNumeralSyntax.numeral_rename,
     hz => hz2 : empty_rename, hChain => hc2 : chain_rename, hBody => hb2 : OriginalTreeQuotationSyntax.tree_rename]
   have hv2 : Derives Δ (ProjectSourceCodeSyntax.sourceCode (old 2 w) (old 2 body)
@@ -95,20 +89,15 @@ private theorem result_iff {m parameterCount source} {Γ : Context m} (hZ : ZFCo
     (hValid : Derives Γ (ProjectSourceCodeSyntax.sourceCode w body (sourceScope (SchemaAxiomCompilation.firstSite collection) scopes) z)) :
     Derives Γ ((SchemaAxiomCompilation.schemaResult collection w count z body out scopes).iff
       (PureQuotationSyntax.formula output w out)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact forward (ZFContext.add hZ _) w count z body out scopes
+  apply Derives.conjImpI
+  · exact forward (ZFContext.add hZ _) w count z body out scopes
       (add hw _) (add hn _) (add hz _) (add hChain _) (add hBody _) (add hValid _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    let E := PureQuotationSyntax.formula output w out
-    let P := (Source.Formula.mem (Fin.last m) w.castSucc).conj
-      (SchemaAxiomCompilation.schemaResult collection w.castSucc count.castSucc z.castSucc body.castSucc (Fin.last m) (fun i => (scopes i).castSucc))
-    let Δ := Context.add P (Context.image Formula.raise (Context.add E Γ))
+  · let E := PureQuotationSyntax.formula output w out
     have he := SchemaAxiomCompilation.schema_output_exists hZ collection w count z body scopes hw
       (SyntaxNumerals.range hZ parameterCount w count hw hn) hz hChain hValid
-    apply Derives.exE (p := P) (add he E)
-    have hP : Derives Δ P := .hyp (Or.inl rfl)
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) P
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_objects 1, P := (Source.Formula.mem (Fin.last m) w.castSucc).conj
+      (SchemaAxiomCompilation.schemaResult collection w.castSucc count.castSucc z.castSucc body.castSucc (Fin.last m) (fun i => (scopes i).castSucc)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := P) (add he E)) recording hP
     carry_facts Δ via (under · P) with [(add hw E) ⇒ hw1 := (omega_rename w Fin.castSucc),
       (add hn E) ⇒ hn1 : (SyntaxNumeralSyntax.numeral parameterCount count.castSucc) := (SyntaxNumeralSyntax.numeral_rename _ count Fin.castSucc),
       (add hz E) ⇒ hz1 := (empty_rename z Fin.castSucc),
@@ -133,11 +122,9 @@ private theorem result_iff {m parameterCount source} {Γ : Context m} (hZ : ZFCo
 
 /-- Whole ORIGINAL raw-schema pipeline, with no given intermediate matrix
 quotation, is exactly the ORIGINAL native separation sentence quotation. -/
-theorem separation_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+model_theorem separation_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (schema : YesMetaZFC.SetTheory.Definitional.Project.UnarySchema n)
-    (w count z body out : Fin m) (scopes : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (SyntaxNumeralSyntax.numeral n count))
-    (hz : Derives Γ (empty z)) (hChain : Derives Γ (chain count scopes))
+    ⟪SchemaMatrixQuotation.schemaScopes⟫
     (hBody : Derives Γ (OriginalTreeQuotationSyntax.tree
       (YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ProjectEncode.formula schema.body) w body))
     (hValid : Derives Γ (ProjectSourceCodeSyntax.sourceCode w body (sourceScope 0 scopes) z)) :
@@ -150,11 +137,9 @@ theorem separation_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 
 /-- Whole ORIGINAL raw-schema pipeline, with no given intermediate matrix
 quotation, is exactly the ORIGINAL native collection sentence quotation. -/
-theorem collection_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+model_theorem collection_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (schema : YesMetaZFC.SetTheory.Definitional.Project.BinarySchema n)
-    (w count z body out : Fin m) (scopes : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (SyntaxNumeralSyntax.numeral n count))
-    (hz : Derives Γ (empty z)) (hChain : Derives Γ (chain count scopes))
+    ⟪SchemaMatrixQuotation.schemaScopes⟫
     (hBody : Derives Γ (OriginalTreeQuotationSyntax.tree
       (YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ProjectEncode.formula schema.body) w body))
     (hValid : Derives Γ (ProjectSourceCodeSyntax.sourceCode w body (sourceScope 1 scopes) z)) :

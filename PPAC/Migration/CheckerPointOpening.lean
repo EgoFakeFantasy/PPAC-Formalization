@@ -135,10 +135,8 @@ def Value (expr : Expr 3) (w : (V).Domain) (xs : Fin 3 → (V).Domain) (n : (V).
 theorem value_at {m} (v : Fin m → (V).Domain) (expr : Expr 3) (w : Fin m) (xs : Fin 3 → Fin m) (n : Fin m) :
     Source.Formula.Realize (V).mem v (HornExprSyntax.graph expr w xs n) ↔ Value (M := M) expr (v w) (v ∘ xs) (v n) := by
   let r : Fin 5 → Fin m := w ::: n ::: xs
-  have e := HornExprSyntax.graph_rename expr (0 : Fin 5) 1 (fun i : Fin 3 => i.succ.succ) r
-  change _ = HornExprSyntax.graph expr w xs n at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Value,map_cons,Function.comp_def]
+  simpa only [r,Value,map_cons,Function.comp_def] using!
+    DefinableMinimaChoice.realize_coordinates (V).mem v r (HornExprSyntax.graph_rename expr (0 : Fin 5) 1 (fun i : Fin 3 => i.succ.succ) r)
 
 private theorem inputs {m} (v : Fin m → (V).Domain) (w : Fin m) (xs : Fin 3 → Fin m)
     (nat : ∀ i, (V).mem (v (xs i)) (v w)) :

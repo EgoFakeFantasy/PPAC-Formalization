@@ -17,11 +17,7 @@ def Frame (w m depth p a b c d R S : (V).Domain) := Source.Formula.Realize (V).m
 theorem frame_at {n} (v : Fin n → (V).Domain) (w m depth p a b c d R S : Fin n) :
     Source.Formula.Realize (V).mem v (InstantiateOperationFrameSyntax.frame w m depth p a b c d R S) ↔
       Frame (M := M) (v w) (v m) (v depth) (v p) (v a) (v b) (v c) (v d) (v R) (v S) := by
-  let r : Fin 10 → Fin n := w ::: m ::: depth ::: p ::: a ::: b ::: c ::: d ::: R ::: S ::: Fin.elim0
-  have e := InstantiateOperationFrameSyntax.frame_rename (0 : Fin 10) 1 2 3 4 5 6 7 8 9 r
-  change _ = InstantiateOperationFrameSyntax.frame w m depth p a b c d R S at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Frame,map_cons,map_nil]
+  read_tuple Frame ((V).mem, v) [w m depth p a b c d R S] using InstantiateOperationFrameSyntax.frame_rename
 
 def Lift (w R S a b c d A C K H : (V).Domain) := Source.Formula.Realize (V).mem
   (w ::: R ::: S ::: a ::: b ::: c ::: d ::: A ::: C ::: K ::: H ::: Fin.elim0) (SyntaxCodedMixedBinderSyntax.lifted 0 1 2 3 4 5 6 7 8 9 10)
@@ -29,11 +25,7 @@ def Lift (w R S a b c d A C K H : (V).Domain) := Source.Formula.Realize (V).mem
 theorem lift_at {n} (v : Fin n → (V).Domain) (w R S a b c d A C K H : Fin n) :
     Source.Formula.Realize (V).mem v (SyntaxCodedMixedBinderSyntax.lifted w R S a b c d A C K H) ↔
       Lift (M := M) (v w) (v R) (v S) (v a) (v b) (v c) (v d) (v A) (v C) (v K) (v H) := by
-  let r : Fin 11 → Fin n := w ::: R ::: S ::: a ::: b ::: c ::: d ::: A ::: C ::: K ::: H ::: Fin.elim0
-  have e := SyntaxCodedMixedBinderSyntax.lifted_rename (0 : Fin 11) 1 2 3 4 5 6 7 8 9 10 r
-  change _ = SyntaxCodedMixedBinderSyntax.lifted w R S a b c d A C K H at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Lift,map_cons,map_nil]
+  read_tuple Lift ((V).mem, v) [w R S a b c d A C K H] using SyntaxCodedMixedBinderSyntax.lifted_rename
 
 def MixedTerm (w R S a b c d x y : (V).Domain) := Source.Formula.Realize (V).mem
   (w ::: R ::: S ::: a ::: b ::: c ::: d ::: x ::: y ::: Fin.elim0) (SyntaxCodedMixedTermSyntax.substituted 0 1 2 3 4 5 6 7 8)
@@ -41,11 +33,7 @@ def MixedTerm (w R S a b c d x y : (V).Domain) := Source.Formula.Realize (V).mem
 theorem mixedTerm_at {n} (v : Fin n → (V).Domain) (w R S a b c d x y : Fin n) :
     Source.Formula.Realize (V).mem v (SyntaxCodedMixedTermSyntax.substituted w R S a b c d x y) ↔
       MixedTerm (M := M) (v w) (v R) (v S) (v a) (v b) (v c) (v d) (v x) (v y) := by
-  let r : Fin 9 → Fin n := w ::: R ::: S ::: a ::: b ::: c ::: d ::: x ::: y ::: Fin.elim0
-  have e := SyntaxCodedMixedTermSyntax.substituted_rename (0 : Fin 9) 1 2 3 4 5 6 7 8 r
-  change _ = SyntaxCodedMixedTermSyntax.substituted w R S a b c d x y at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,MixedTerm,map_cons,map_nil]
+  read_tuple MixedTerm ((V).mem, v) [w R S a b c d x y] using SyntaxCodedMixedTermSyntax.substituted_rename
 
 include hM
 theorem root {w z b a t x y} (ow : ConstructibleParameters.omegaValue (V).mem w) (ez : ∀ u, ¬ (V).mem u z)

@@ -113,48 +113,17 @@ private model_theorem above ⟪orderedModelWithDirectedChoice⟫ ⟪diagramAssig
     (hq : Injection (env (rho 0)) (env I) (env q))
     ⟪supportedRange⟫
     (hObjFields : ConstructionRoundFields.ObjectFields hM (env w) (env Q) (env values) (env groundTop) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C))
-    (hMark : (Project.FirstOrderSemantics.reduct M).mem (env mark) (env (rho 0)))
-    (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
-    (hd0 : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d0))
-    (hz0 : ForcingSupportingRoot.Code (env z0) (env d0) (env q))
-    (hEHS : ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env E))
-    (hName : ForcingQuotientName.Quotient env rho G F mul I K labelMap top bit labels E (env name))
-    (hUncountable : ¬ ForcingSupportSize.Small (env K) (env w))
-    (hCoding : Injection (env K) (env groundValues) (env labelMap))
-    (hLo : (Project.FirstOrderSemantics.reduct M).mem (env lo) (env B))
-    (hBit : (Project.FirstOrderSemantics.reduct M).mem (env bit) (env B))
+    ⟪ForcingAssignedGraphBijection.graphCardinality⟫
     (hBitSuccessor : (Project.FirstOrderSemantics.reduct M).SuccessorOf (env B) (env high))
     (hBits : env lo ≠ env bit)
-    (hpI : Injection (env (rho 0)) (env I) (env p))
-    (hSubq : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env q) (env mark) (env p))
-    (hAp : ForcingSupportedNames.Range (env (rho 0)) (env p) (env Ap))
-    (hHp : ForcingLabelPermutations.Fixing (env G) (env Ap) (env Hp))
-    (hXP : ForcingLocalNames.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env Hp) (env XP))
-    (hb : (Project.FirstOrderSemantics.reduct M).mem (env b) (env (rho 0)))
-    (hEnum : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo (KuratowskiZF.interpretation hM) (env enum) (env ordinal) (env XP))
-    (hList : ForcingCollectedName.Collected ForcingPowerName.trueTest Fin.elim0 (env ordinal) (env enum) (env (rho 6)) (env list))
-    (hTwo : ∃ o, (Project.FirstOrderSemantics.reduct M).IsOrdinalOne o ∧ (Project.FirstOrderSemantics.reduct M).SuccessorOf (env B) o)
-    (hKLeMu : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) (env K) (env mu))
-    (hParameters : ConstructionConcreteCardinals.Parameters hM (env w) (env Power) (env continuum) (env mu))
+    ⟪ForcingConcreteQuotientBijection.quotientBound⟫
     (hAllIdeals : ConstructionIdealProbes.AllIdeals (env mu) (env history) (env K))
-    (hbNe : env b ≠ env one)
-    (hEf : ForcingSupportedNames.Supported (fun i => env (rho i)) (env Hp) (env E))
-    (hs : Injection (env (rho 0)) (env I) (env s))
-    (hSub : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env s) (env b) (env p))
-    (hd : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d))
-    (hSupp : ForcingLocalRecordPullback.Supported (env (rho 0)) (env s) (env d))
-    (hRestr : ConstructionCohenCompatibility.Restricted (env Ap) (env d) (env d0))
-    (hz : ForcingSupportingRoot.Code (env z) (env d) (env s))
-    (hj : ConstructionPlacementTriple.ImageAt (env s) (env (rho 0)) (env j))
+    ⟪ForcingConcreteQuotientBijection.boundWitnesses⟫
     (hSigma : ForcingRelationClassMove.Value (orderFormula (rho 0) mul) (domain rho G F) env (fun i => env (rho i))
       (env G) (env F) (env I) (env K) (env labelMap) (env top) (env bit) (env labels) (env E) (env j) (env sigma))
     (hOut : ForcingOutsideLocal.Outside (orderFormula (rho 0) mul) env (env (rho 6)) (env z) (env sigma) (env list))
     (hBound : ForcingSupportedNames.Supported (fun j => env (rho j)) (env G) (env bound))
-    (hctx : ConstructionSaturationIterationCases.Context hM (env w) (env Q) (env values) (env groundTop) (env w) (env seedMul) (env seedUnit) (env seedMark) (env seedH) (env seedC) (env zero) (env ordinalOne) (env u) (env seedK) (env mu) (env stageBound))
-    (hrec : ConstructionSaturationIteration.Recursive hM (env w) (env Q) (env values) (env groundTop) (env w) (env seedMul) (env seedUnit) (env seedMark) (env seedH) (env seedC) (env zero) (env ordinalOne) (env seedK) (env mu) (env stageBound) (env stageBound) (env history))
-    (hindex : ConstructionSaturationIndex.Data hM (env w) (env mu) (env K) (env stageBound))
-    (hf : ConstructionTowerTransitions.Matrix (env stageBound) (env history) (env zero) (env P) (env outerF))
-    (hHigh : (Project.FirstOrderSemantics.reduct M).SuccessorOf (env high) (env zero))
+    ⟪ForcingOrbitParameterRecord.highOrbit⟫
     (hCoords : ForcingCohenCoordinates.Cartesian (env I) (env K) (env (rho 1)))
     (hSpace : ForcingCohenCoordinates.Cartesian (env (rho 1)) (env B) (env (rho 2))) :
     ∃ graph, ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) graph ∧
@@ -225,11 +194,7 @@ model_theorem nonwellorderable ⟪orderedModelWithDirectedChoice⟫ ⟪diagramAs
     (hParameters : ConstructionConcreteCardinals.Parameters hM (env w) (env Power) (env continuum) (env mu))
     (hAllIdeals : ConstructionIdealProbes.AllIdeals (env mu) (env history) (env K))
     (hBound : ForcingSupportedNames.Supported (fun j => env (rho j)) (env G) (env bound))
-    (hctx : ConstructionSaturationIterationCases.Context hM (env w) (env Q) (env values) (env groundTop) (env w) (env seedMul) (env seedUnit) (env seedMark) (env seedH) (env seedC) (env zero) (env ordinalOne) (env u) (env seedK) (env mu) (env stageBound))
-    (hrec : ConstructionSaturationIteration.Recursive hM (env w) (env Q) (env values) (env groundTop) (env w) (env seedMul) (env seedUnit) (env seedMark) (env seedH) (env seedC) (env zero) (env ordinalOne) (env seedK) (env mu) (env stageBound) (env stageBound) (env history))
-    (hindex : ConstructionSaturationIndex.Data hM (env w) (env mu) (env K) (env stageBound))
-    (hf : ConstructionTowerTransitions.Matrix (env stageBound) (env history) (env zero) (env P) (env outerF))
-    (hHigh : (Project.FirstOrderSemantics.reduct M).SuccessorOf (env high) (env zero))
+    ⟪ForcingOrbitParameterRecord.highOrbit⟫
     (hCoords : ForcingCohenCoordinates.Cartesian (env I) (env K) (env (rho 1)))
     (hSpace : ForcingCohenCoordinates.Cartesian (env (rho 1)) (env B) (env (rho 2)))
     (hInitial : (Project.FirstOrderSemantics.reduct M).mem (env initial) (env (rho 6)))
@@ -391,7 +356,7 @@ model_theorem nonwellorderable ⟪orderedModelWithDirectedChoice⟫ ⟪diagramAs
     hK hm hJ hp hG hF hw hMu hI hSmallD hMergers hRow hLabelMap hTop hLabels hLabelBound hq hAq hHq hEq hObjFields hMark hCard hdR hrCode hEHS hYAfter hUncountable hCoding hLo hBit hBitSuccessor hBits hpI hSubq hAp hHp hXP hb hEnum hList hTwo hKLeMu hParameters hAllIdeals hbNe hEp hs hSub hd hSupported hRestricted hz hjImage hSigmaAfter hOutsideAfter hBound hctx hrec hindex hf hHigh hCoords hSpace
   exact ⟨r,hrW,hrInitial,graph,hGraphHS,(ForcingSeparation.force_congr hRAfter hHAfter _ _ _ _).mp hBijection⟩
 
-def result {k : Nat} (rho : Fin 7 → Fin k) (G F mul labels name initial : Fin k) : Project.Formula 1 k :=
+model_formula result {k : Nat} (rho : Fin 7 → Fin k) (G F mul labels name initial : Fin k) : Project.Formula 1 k :=
   .existsE (.conj (.mem (.bound 0) (.bound (rho 6).succ))
     (.conj (ProjectSyntax.encode id (ReplacementPredicates.rel (orderFormula (rho 0) mul) Fin.succ 0 initial.succ))
       (.existsE (.conj
@@ -399,10 +364,8 @@ def result {k : Nat} (rho : Fin 7 → Fin k) (G F mul labels name initial : Fin 
         (ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F)
           (fun j => j.succ.succ) (Source.SetLanguage.args3 0 labels.succ.succ name.succ.succ) (rho 6).succ.succ 1
           ((Source.SetLanguage.surjection 0 1 2).conj (Source.SetLanguage.injection 0 1 2))))))))
-
-theorem result_freeClosed {k : Nat} (rho : Fin 7 → Fin k) (G F mul labels name initial : Fin k) :
-    (result rho G F mul labels name initial).FreeClosed := by
-  simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
 
 

@@ -31,11 +31,7 @@ theorem minimum_of_gate {w D S zero mul A W G Emb q s g : M.Carrier .set}
 model_theorem cost_le_gate (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Emb C V Cap LC e G unit q s g c cg : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hW : WordCarrier w D S mul A b W) (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
-    (hCon : ForcingDiagramPoset.Conical D mul e) (hEmb : MapsTo D W Emb)
-    (hOld : ConstructionProbeOldEmbedding.OldGraph zero D Emb) (hC : MapsTo D R C) (hCap : MapsTo W R Cap)
-    (hCapG : ConstructionProbeGateCap.Graph D W mul G Emb C unit Cap)
-    (hL : ConstructionProbeCostFold.Laws hM w D S zero W Q C V Cap LC)
+    ⟪ConstructionProbeOldCostFactors.costFactors⟫
     (hDiv : Reflection D W mul G Emb)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q W)
     (hg : (Project.FirstOrderSemantics.reduct M).mem g D)
@@ -48,11 +44,7 @@ model_theorem cost_le_gate (hM : FirstOrder.Theory.Models M nativeZF)
 model_theorem cost_other_block_factor (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Emb C V Cap LC e G unit unitW q z s c : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hW : WordCarrier w D S mul A b W) (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
-    (hCon : ForcingDiagramPoset.Conical D mul e) (hEmb : MapsTo D W Emb)
-    (hOld : ConstructionProbeOldEmbedding.OldGraph zero D Emb) (hC : MapsTo D R C) (hCap : MapsTo W R Cap)
-    (hCapG : ConstructionProbeGateCap.Graph D W mul G Emb C unit Cap)
-    (hL : ConstructionProbeCostFold.Laws hM w D S zero W Q C V Cap LC)
+    ⟪ConstructionProbeOldCostFactors.costFactors⟫
     (hEmbed : ConstructionProbeOldEmbeddingSyntax.EmbeddingLaws w D S zero mul A W G e unitW Emb)
     (hExit : ConstructionProbeConditionalJoins.ExitGates w D S zero mul A W G)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q W)

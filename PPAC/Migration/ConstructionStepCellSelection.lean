@@ -1,8 +1,9 @@
+import PPAC.Migration.DefinableOperation
 /- Pinned CellTowers.stepCell: a single complete cell at each active stage,
 independent of the queried word. Consumer: global dependencies and restrictions.
 Reuse the existing internal Jensen least-element and functional-image proofs. -/
-import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionStepCell
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionStepCellSelection
 ppac_model M in_universe u
@@ -66,61 +67,27 @@ def atNew {m : Nat} (w zero one V GV unitV I R S cells : Fin m) : Project.Formul
 
 model_theorem picked_unique ⟪constructibleOrderModel⟫
     {w zero one V GV unitV I R S i x y : M.Carrier .set}
-    (hx : Picked hM w zero one V GV unitV I R S i x) (hy : Picked hM w zero one V GV unitV I R S i y) : x = y := by
-  rcases hx with ⟨hx,hxmin⟩ | ⟨hnx,rfl⟩
-  · rcases hy with ⟨hy,hymin⟩ | ⟨hny,_⟩
-    · rcases hOrder.2.2.1 x y with he | hxy | hyx
-      · exact he
-      · exact False.elim (hymin x hx hxy)
-      · exact False.elim (hxmin y hy hyx)
-    · exact False.elim (hny ⟨x,hx⟩)
-  · rcases hy with ⟨hy,_⟩ | ⟨_,rfl⟩
-    · exact False.elim (hnx ⟨y,hy⟩)
-    · rfl
+    (hx : Picked hM w zero one V GV unitV I R S i x) (hy : Picked hM w zero one V GV unitV I R S i y) : x = y :=
+  ConstructionRoundSelection.leastOrDefault_unique (P := Candidate hM w zero one V GV unitV I R S i) (fallback := zero) hOrder.2.2.1 hx hy
 
 model_theorem picked_total ⟪constructibleOrderModel⟫
     (w zero one V GV unitV I R S i : M.Carrier .set) : ∃ cell, Picked hM w zero one V GV unitV I R S i cell := by
-  classical
-  let schema : Project.UnarySchema 10 := {
-    body := candidate 1 2 3 4 5 6 7 8 9 10 0
-    freeClosed := candidate_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 10 := {
-    bound := (Fin.cases w (Fin.cases zero (Fin.cases one (Fin.cases V (Fin.cases GV (Fin.cases unitV (Fin.cases I (Fin.cases R (Fin.cases S (fun _ => i))))))))))
-    free := fun _ => zero }
-  have he cell : schema.denote env cell ↔ Candidate hM w zero one V GV unitV I R S i cell :=
-    candidate_semantics hM (env.push cell) 1 2 3 4 5 6 7 8 9 10 0
-  by_cases hn : ∃ cell, Candidate hM w zero one V GV unitV I R S i cell
-  · obtain ⟨cell,hCell,hMin⟩ := ConstructionRoundSelection.least_denote hM hOrder schema env
-      (by obtain ⟨cell,hCell⟩ := hn; exact ⟨cell,(he cell).mpr hCell⟩)
-    exact ⟨cell,Or.inl ⟨(he cell).mp hCell,fun other hOther => hMin other ((he other).mpr hOther)⟩⟩
-  · exact ⟨zero,Or.inr ⟨hn,rfl⟩⟩
+  bind_model_schema schema env read := candidate [w, zero, one, V, GV, unitV, I, R, S, i]
+    free_at zero in_model M using hM (x) => Candidate hM w zero one V GV unitV I R S i x
+  obtain ⟨x, hx, _⟩ := ConstructionRoundSelection.leastOrDefault_total hM hOrder schema env zero read
+  exact ⟨x, hx⟩
 
 model_theorem exists_graph ⟪constructibleOrderModel⟫
     (w zero one V GV unitV I R S : M.Carrier .set) :
     ∃ cells, Graph hM w zero one V GV unitV I R S cells := by
-  let schema : Project.BinarySchema 9 := {
-    body := picked 2 3 4 5 6 7 8 9 10 1 0
-    freeClosed := picked_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 9 := {
-    bound := Fin.cases w (Fin.cases zero (Fin.cases one (Fin.cases V (Fin.cases GV
-      (Fin.cases unitV (Fin.cases I (Fin.cases R (fun _ => S))))))))
-    free := fun _ => zero }
-  have he i cell : schema.denote env i cell ↔ Picked hM w zero one V GV unitV I R S i cell :=
-    picked_semantics hM ((env.push i).push cell) 2 3 4 5 6 7 8 9 10 1 0
-  have ht : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i I → ∃ cell, schema.denote env i cell := by
-    intro i _
-    obtain ⟨cell,hCell⟩ := picked_total hM hOrder w zero one V GV unitV I R S i
-    exact ⟨cell,(he i cell).mpr hCell⟩
-  have hu : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i I → ∀ a b,
-      schema.denote env i a → schema.denote env i b → a = b :=
-    fun _ _ _ _ ha hb => picked_unique hM hOrder ((he _ _).mp ha) ((he _ _).mp hb)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨A,hA⟩ := ZF.exists_functionalImageOn hZF schema env I ht hu
-  obtain ⟨cells,hCells,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF
-    (KuratowskiZF.interpretation hM) schema env ht hu
-    (fun i cell hi hc => (hA cell).mpr ⟨i,hi,hc⟩)
-  exact ⟨cells,((ForcingSupportSize.native_mapsTo hM I A cells).mpr hCells).1,
-    fun i cell => (hGraph i cell).trans (and_congr_right fun _ => he i cell)⟩
+  bind_model_schema schema env he := picked [w, zero, one, V, GV, unitV, I, R, S]
+    free_at zero in_model M using hM (i cell) => Picked hM w zero one V GV unitV I R S i cell
+  let op : DefinableOperation (M := M) I (Picked hM w zero one V GV unitV I R S) := by
+    refine ⟨_,schema,env,he,?_,?_⟩
+    · intro i _
+      exact picked_total hM hOrder w zero one V GV unitV I R S i
+    · exact fun _ _ _ _ ha hb => picked_unique hM hOrder ha hb
+  exact op.graph_on hM
 
 /-- Read the already selected record; no choice depending on x. -/
 theorem at_new (hM : FirstOrder.Theory.Models M nativeZF)
@@ -180,11 +147,7 @@ model_theorem assembly ⟪constructibleOrderModel⟫
 model_theorem construction ⟪orderedModelWithDirectedChoice⟫
     {w Q values top D mul e mark H C zero one u K mu B history P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV : M.Carrier .set}
-    (hctx : ConstructionSaturationIterationCases.Context hM w Q values top D mul e mark H C zero one u K mu B)
-    (hrec : ConstructionSaturationIteration.Recursive hM w Q values top D mul e mark H C zero one K mu B B history)
-    (hindex : ConstructionSaturationIndex.Data hM w mu kappa B)
-    (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
-    (hr : Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa) :
+    ⟪recursiveTowerRow⟫ :
     ∃ traces Indices A r I R S ODomains OE OImages bottom cells,
       ConstructionBlockTraces.Family hM w Q values top zero one K mu history outerF kappa traces ∧
       ConstructionBlockIndex.Data hM kappa traces Indices A r I R ∧

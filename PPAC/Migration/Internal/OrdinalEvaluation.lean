@@ -35,9 +35,7 @@ theorem exists_graph (d : Fin m) (hf : Derives Γ (fiber p ρ d)) : Derives Γ (
   apply Derives.exE (p := F) hf
   have hF : Derives (Context.add F (Context.image Formula.raise Γ)) F := .hyp (Or.inl rfl)
   have g : Derives (Context.add F (Context.image Formula.raise Γ)) (recursorExists p (paramsUp ρ) d.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, recursor_rename, paramsUp,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjL hF
+    supply_objects [(Fin.last m)] by_matrix [recursor_rename, paramsUp] using Derives.conjL hF
   simpa only [Formula.raise, recursorExists_rename, paramsUp] using g
 
 end
@@ -72,24 +70,19 @@ theorem existsValue_rename (n : Fin m) (r : Fin m → Fin l) :
 
 theorem intro_value (s f n y : Fin m) (hs : Derives Γ (successor s n))
     (hf : Derives Γ (recursor p ρ f s)) (hy : Derives Γ (edge f n y)) : Derives Γ (evaluation p ρ n y) := by
-  apply Derives.exI s
-  apply Derives.exI f
+  supply_objects [s, f]
   simp only [Formula.instantiate, data_rename, Formula.liftRen, paramsUp,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI hs (.conjI hf hy)
 
 theorem intro_exists (n y : Fin m) (hy : Derives Γ (evaluation p ρ n y)) : Derives Γ (existsValue p ρ n) := by
-  apply Derives.exI y
-  simpa only [Formula.instantiate, evaluation_rename, paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
+  supply_objects [y] by_matrix [evaluation_rename, paramsUp] using hy
 
 /-- Extract the value from an actual graph inside the object theory. -/
 theorem exists_value (hZ : ZFContext.Evidence Γ) (n : Fin m) (hn : Derives Γ (ordinal n))
     (hall : Derives Γ (allUnique p ρ)) : Derives Γ (existsValue p ρ n) := by
-  let S := successor (Fin.last m) n.castSucc
-  let Δ := Context.add S (Context.image Formula.raise Γ)
   have ar := (ZFContext.arithmetic hZ).base
-  apply Derives.exE (p := S) (InsertExistence.exists_insert n n ar.pairing ar.union)
-  have hs : Derives Δ S := .hyp (Or.inl rfl)
+  obtain_object hs : S := successor (Fin.last m) n.castSucc from (InsertExistence.exists_insert n n ar.pairing ar.union) in Δ : Γ
   have hn' : Derives Δ (ordinal n.castSucc) := by simpa only [Formula.raise, ordinal_rename] using under hn S
   have hall' : Derives Δ (allUnique p (paramsUp ρ)) := by simpa only [Formula.raise, allUnique_rename, paramsUp] using under hall S
   have hd := OrdinalSuccessor.ordinal _ _ (ZFContext.arithmetic (ZFContext.under hZ S)).base.foundation hs hn'
@@ -99,8 +92,7 @@ theorem exists_value (hZ : ZFContext.Evidence Γ) (n : Fin m) (hn : Derives Γ (
   have hf : Derives Δf F := .hyp (Or.inl rfl)
   obtain_object Y := edge (Fin.last (m+1)).castSucc n.castSucc.castSucc.castSucc (Fin.last (m+2))
     from (GraphProperties.output_exists _ _ _ (.conjL hf) (InsertLogic.new_member _ _ _ sf)) in Δy : Δf
-  have sy : Derives Δy (successor (Fin.last m).castSucc.castSucc n.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using under sf Y
+  move_facts (under · Y) with [sf => sy : successor_rename]
   have fy : Derives Δy (recursor p (paramsUp (paramsUp (paramsUp ρ))) (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc) := by
     simpa only [F, Formula.raise, recursor_rename, paramsUp] using under hf Y
   have edgeY : Derives Δy Y := .hyp (Or.inl rfl)
@@ -137,9 +129,8 @@ theorem against_value (hZ : ZFContext.Evidence Γ) (det : Derives Γ (OrdinalRec
     (n y u s f : Fin m) (hn : Derives Γ (ordinal n))
     (hy : Derives Γ (data p ρ s f n y)) (hu : Derives Γ (evaluation p ρ n u)) : Derives Γ (.equal y u) := by
   let env := paramsUp (paramsUp ρ)
-  let D := data p env (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc u.castSucc.castSucc
-  let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_value p ρ n u _ hu
+  obtain_objects 2, D := data p env (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc u.castSucc.castSucc in Δ : Γ
+    via (eliminate_value p ρ n u _ hu)
   carry_facts Δ via (OrderedPairElimination.under_two · D) with [hn ⇒ hn' normalize [Formula.raise, ordinal_rename],
     det ⇒ det' normalize [env, paramsUp, Formula.raise, OrdinalRecursionDeterminism.deterministic_rename],
     hy ⇒ data' normalize [env, paramsUp, Formula.raise, data_rename]]
@@ -150,14 +141,61 @@ theorem unique (hZ : ZFContext.Evidence Γ) (det : Derives Γ (OrdinalRecursionD
     (n y u : Fin m) (hn : Derives Γ (ordinal n))
     (hy : Derives Γ (evaluation p ρ n y)) (hu : Derives Γ (evaluation p ρ n u)) : Derives Γ (.equal y u) := by
   let env := paramsUp (paramsUp ρ)
-  let D := data p env (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc y.castSucc.castSucc
-  let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_value p ρ n y _ hy
+  obtain_objects 2, D := data p env (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc y.castSucc.castSucc in Δ : Γ
+    via (eliminate_value p ρ n y _ hy)
   carry_facts Δ via (OrderedPairElimination.under_two · D) with [hn ⇒ hn' normalize [Formula.raise, ordinal_rename],
     det ⇒ det' normalize [env, paramsUp, Formula.raise, OrdinalRecursionDeterminism.deterministic_rename],
     hu ⇒ hu' normalize [env, paramsUp, Formula.raise, evaluation_rename]]
   have hd : Derives Δ D := .hyp (Or.inl rfl)
   exact against_value p env (ZFContext.under_two hZ D) det' _ _ _ _ _ hn' hd hu'
+
+/-- A value witnessed on the successor of an index occurs in every recursion
+graph whose ordinal domain contains that index. -/
+theorem edge_of_data (hZ : ZFContext.Evidence Γ)
+    (det : Derives Γ (OrdinalRecursionDeterminism.deterministic p ρ)) (f d n y s g : Fin m)
+    (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (recursor p ρ f d))
+    (hy : Derives Γ (data p ρ s g n y)) : Derives Γ (edge f n y) := by
+  let ar := (ZFContext.arithmetic hZ).base
+  have hs := OrdinalSuccessor.ordinal s n ar.foundation (.conjL hy) (OrdinalRestriction.member d n hd hn)
+  have hsub := OmegaElementary.successor_subset s n d (.conjL hy) hn (OrdinalTransitivity.subset_of_member d n (.conjL hd) hn)
+  have hc := OrdinalRecursionCompatibility.compatible p ρ g f s d ar.extensionality ar.foundation
+    (ZFContext.separation hZ IterationSyntax.agreementMatrix.neg) det hs hd (.conjL (.conjR hy)) hf
+  exact GraphPointwise.transfer_edge g f s d n y ar.extensionality
+    (.conjL (.conjL (.conjR hy))) (.conjL hf) hsub hc (.conjR (.conjR hy))
+
+theorem edge_of_value (hZ : ZFContext.Evidence Γ)
+    (det : Derives Γ (OrdinalRecursionDeterminism.deterministic p ρ)) (f d n y : Fin m)
+    (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (recursor p ρ f d))
+    (hy : Derives Γ (evaluation p ρ n y)) : Derives Γ (edge f n y) := by
+  let env := paramsUp (paramsUp ρ)
+  obtain_objects 2, D := data p env (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc y.castSucc.castSucc in Δ : Γ
+    via (eliminate_value p ρ n y _ hy)
+  carry_facts Δ via (OrderedPairElimination.under_two · D) with [hd ⇒ hd' normalize [Formula.raise, ordinal_rename],
+    det ⇒ det' normalize [env, paramsUp, Formula.raise, OrdinalRecursionDeterminism.deterministic_rename],
+    hf ⇒ hf' normalize [env, paramsUp, Formula.raise, recursor_rename]]
+  have hD : Derives Δ D := .hyp (Or.inl rfl)
+  close_raised [edge_rename] from edge_of_data p env (ZFContext.under_two hZ D) det' _ _ _ _ _ _
+    hd' (OrderedPairElimination.under_two hn D) hf' hD
+
+/-- Existence supplies a witness at the requested index. Its edge in the given
+graph identifies the witness with the requested output by single-valuedness. -/
+theorem value_of_edge (hZ : ZFContext.Evidence Γ)
+    (det : Derives Γ (OrdinalRecursionDeterminism.deterministic p ρ)) (f d n y : Fin m)
+    (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (recursor p ρ f d))
+    (hy : Derives Γ (edge f n y)) (hv : Derives Γ (existsValue p ρ n)) : Derives Γ (evaluation p ρ n y) := by
+  let env := paramsUp ρ
+  obtain_object [change] hU : U := evaluation p env n.castSucc (Fin.last m) from hv in Δ : Γ
+  carry_facts Δ via (under · U) with [hd ⇒ hd' normalize [Formula.raise, ordinal_rename],
+    det ⇒ det' normalize [env, paramsUp, Formula.raise, OrdinalRecursionDeterminism.deterministic_rename],
+    hf ⇒ hf' normalize [env, paramsUp, Formula.raise, recursor_rename], hy ⇒ hy' normalize [Formula.raise, edge_rename]]
+  have hZ' := ZFContext.under hZ U
+  have he := edge_of_value p env hZ' det' _ _ _ _ hd' (under hn U) hf' hU
+  have eqOut := GraphProperties.single_valued _ _ _ _ _ (ZFContext.arithmetic hZ').base.extensionality (.conjL hf') he hy'
+  let Q := evaluation p (paramsUp env) n.castSucc.castSucc (Fin.last (m+1))
+  have hi : Derives Δ (Q.instantiate (Fin.last m)) := by
+    simpa only [Q, U, Formula.instantiate, evaluation_rename, paramsUp, Fin.lastCases_castSucc, Fin.lastCases_last, id_eq] using hU
+  simpa only [Q, env, Formula.raise, Formula.instantiate, evaluation_rename, paramsUp, Fin.lastCases_castSucc,
+    Fin.lastCases_last, id_eq] using Derives.eqSubst Q eqOut hi
 end
 
 end PPAC.Migration.Internal.OrdinalEvaluation

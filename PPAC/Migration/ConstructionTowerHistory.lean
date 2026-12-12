@@ -1,3 +1,4 @@
+import PPAC.Migration.DefinableOperation
 /- Pinned MonoidTowers.ConstructionIteration.structureWithTime and
 MonoidRounds.Round.fromBase_naturality: extract the ACTUAL nine field tables
 from a set-coded history of the accepted stage packets. No new codec,
@@ -138,8 +139,9 @@ theorem chart_semantics (hM : FirstOrder.Theory.Models M nativeZF) (k : Fin 9) {
 infer_project_model charts {m} (J S Domains Muls Units Marks Heights Costs Incoming Origins Times) ↔ Charts
 
 
-theorem exists_chart (hM : FirstOrder.Theory.Models M nativeZF) (k : Fin 9)
-    {J S : M.Carrier .set} (hS : Records J S) :
+theorem exists_chart_of_total (hM : FirstOrder.Theory.Models M nativeZF) (k : Fin 9)
+    {J S : M.Carrier .set} (hS : FunctionOn J S)
+    (total : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i J → ∃ x, Field k S i x) :
     ∃ graph, Chart k J S graph := by
   let schema : Project.BinarySchema 1 := {
     body := field k 2 1 0
@@ -149,21 +151,14 @@ theorem exists_chart (hM : FirstOrder.Theory.Models M nativeZF) (k : Fin 9)
     free := fun _ => J }
   have he (i value) : schema.denote env i value ↔ Field k S i value :=
     field_semantics hM k ((env.push i).push value) 2 1 0
-  have ht : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i J →
-      ∃ value, schema.denote env i value := by
-    intro i hi
-    obtain ⟨value,hv⟩ := field_total k hS hi
-    exact ⟨value,(he i value).mpr hv⟩
-  have hu : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i J → ∀ x y,
-      schema.denote env i x → schema.denote env i y → x = y :=
-    fun _ _ _ _ hx hy => field_unique k hS.1 ((he _ _).mp hx) ((he _ _).mp hy)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨A,hA⟩ := ZF.exists_functionalImageOn hZF schema env J ht hu
-  obtain ⟨graph,hg,hG⟩ := ZF.exists_setFunctionFromTo_of_denote hZF
-    (KuratowskiZF.interpretation hM) schema env ht hu
-    (fun i value hi hv => (hA value).mpr ⟨i,hi,hv⟩)
-  exact ⟨graph,((ForcingSupportSize.native_mapsTo hM J A graph).mpr hg).1,
-    fun i value => (hG i value).trans (and_congr_right fun _ => he i value)⟩
+  let op : DefinableOperation (M := M) J (Field k S) := by
+    exact ⟨_,schema,env,he,total,fun _ _ _ _ hx hy => field_unique k hS hx hy⟩
+  exact op.graph_on hM
+
+theorem exists_chart (hM : FirstOrder.Theory.Models M nativeZF) (k : Fin 9)
+    {J S : M.Carrier .set} (hS : Records J S) :
+    ∃ graph, Chart k J S graph :=
+  exists_chart_of_total hM k hS.1 (fun _ hi => field_total k hS hi)
 
 theorem chart_unique (hM : FirstOrder.Theory.Models M nativeZF) (k : Fin 9)
     {J S graph graph' : M.Carrier .set}
@@ -175,6 +170,16 @@ theorem chart_unique (hM : FirstOrder.Theory.Models M nativeZF) (k : Fin 9)
     exact ⟨x,y,hc⟩
   exact SetTheory.Structure.IsSetRelation.eq_of_pairMember_iff (ModelTransfer.extensionality hM)
     (rel hg.1) (rel hg'.1) (fun i value => (hg.2 i value).trans (hg'.2 i value).symm)
+
+theorem charts_unique (hM : FirstOrder.Theory.Models M nativeZF)
+    {J S D m e a H C K b t D' m' e' a' H' C' K' b' t' : M.Carrier .set}
+    (first : Charts J S D m e a H C K b t) (second : Charts J S D' m' e' a' H' C' K' b' t') :
+    D = D' ∧ m = m' ∧ e = e' ∧ a = a' ∧ H = H' ∧ C = C' ∧ K = K' ∧ b = b' ∧ t = t' := by
+  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8⟩ := first
+  obtain ⟨k0,k1,k2,k3,k4,k5,k6,k7,k8⟩ := second
+  exact ⟨chart_unique hM 0 h0 k0,chart_unique hM 1 h1 k1,chart_unique hM 2 h2 k2,
+    chart_unique hM 3 h3 k3,chart_unique hM 4 h4 k4,chart_unique hM 5 h5 k5,
+    chart_unique hM 6 h6 k6,chart_unique hM 7 h7 k7,chart_unique hM 8 h8 k8⟩
 
 theorem time_identity {J S Times : M.Carrier .set}
     (hS : Records J S) (ht : Chart 8 J S Times) :

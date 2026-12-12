@@ -56,17 +56,10 @@ theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF) {D mul C R x y 
     freeClosed := costMember_freeClosed _ _ _ _ _ _ }
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 5 := {
     bound := Fin.cases D (Fin.cases mul (Fin.cases C (Fin.cases x (fun _ => y)))), free := fun _ => D }
-  obtain ⟨f,hf⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env R
-  have he : ∀ cd, Project.Formula.satisfies (env.push cd) schema.body ↔ CostMember D mul C x y cd :=
-    fun cd => costMember_semantics hM (env.push cd) 1 2 3 4 5 0
-  refine ⟨f,?_,fun cd hcd => ((hf cd).mp hcd).1⟩
-  intro cd
-  constructor
-  · exact fun hcd => (he cd).mp ((hf cd).mp hcd).2
-  · intro hcd
-    have hcdCopy := hcd
-    obtain ⟨d,_,hd,_,_⟩ := hcdCopy
-    exact (hf cd).mpr ⟨hC.2 d cd hd,(he cd).mpr hcd⟩
+  apply ExactSeparation.bounded_subset (ModelTransfer.project_models_iff.mp hM) schema env R
+    (fun cd => costMember_semantics hM (env.push cd) 1 2 3 4 5 0)
+  rintro cd ⟨d,_,hd,_,_⟩
+  exact hC.2 d cd hd
 
 /-- The old arbitrary uniform bound can be replaced by its actual missed-cost
 supremum, retaining the strict gap and every missed-cost estimate. -/

@@ -53,9 +53,7 @@ theorem subsetF_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
     paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-theorem forces_subset (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set} {P p : M.Carrier .set}
-    (hpre : PreorderOn R env P) (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
+family_theorem forces_subset ⟪basicForcePreorder [params => env]⟫ (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (v : Fin n → M.Carrier .set) (a b : Fin n) :
     Force R H env v P p (Source.SetLanguage.subset a b) ↔ SubsetF R H env P p (v a) (v b) := by
   unfold Source.SetLanguage.subset
@@ -254,8 +252,7 @@ model_theorem exists_normalize (hM : FirstOrder.Theory.Models M nativeZF) ⟪dia
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hs : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) sigma)
-    (hnu : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) nu)
+    ⟪symmetricNamesForPower⟫
     (hb : Bound (env (rho 6)) sigma bound) :
     ∃ name, HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) name ∧ Subset name bound ∧
       ∀ child p, (Definitional.Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)) →
@@ -333,21 +330,17 @@ model_theorem exists_power (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
 
 
 /-- Transport only parameter slots; the internal relation and HS domain stay equal. -/
-theorem subset_relation_congr {k l : Nat} {R : Formula (k+2)} {H : Formula (k+1)}
-    {S : Formula (l+2)} {J : Formula (l+1)}
-    {env : Fin k → M.Carrier .set} {ext : Fin l → M.Carrier .set}
-    (hR : ∀ x y, MapRel R env x y ↔ MapRel S ext x y)
-    (hH : ∀ x, Predicate H env x ↔ Predicate J ext x)
+family_theorem subset_relation_congr {k l : Nat} {R : Formula (k+2)} {H : Formula (k+1)}
+    {S : Formula (l+2)} ⟪classCoverReindexing [other => ext]⟫
     (P p sigma tau : M.Carrier .set) :
     SubsetF R H env P p sigma tau ↔ SubsetF S J ext P p sigma tau := by
   simp only [SubsetF,← hH,← hR,← ForcingSeparation.atomic_congr hR false]
 
 /-- The source normalization equality, with no rank condition on nu. -/
-model_theorem normalize_eq (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
+family_theorem normalize_eq (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {sigma nu name p : M.Carrier .set}
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hn : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) nu)
-    (hm : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) name)
+    ⟪symmetricNamesForPower [hs => hn, sigma => nu, hnu => hm, nu => name]⟫
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
     (hmem : ∀ child q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q (env (rho 6)) →
       (Forces false (orderFormula (rho 0) mul) env (env (rho 6)) child name q ↔
@@ -360,15 +353,17 @@ model_theorem normalize_eq (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
   rw [hmem child q hq]
   exact ⟨fun h => ⟨hsub child ((domain_semantics env rho G F child).mpr hc) q hq hqp h,h⟩,And.right⟩
 
+model_hypotheses indexedFailurePresentation :=
+  (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3))
+    (env (rho 4)) (env (rho 5)) (env (rho 6)))
+  (hG : ForcingLabelPermutations.Carrier I (env G))
+
 /-- Exact source mem_power: quantification includes every internal HS name. -/
 model_theorem mem_power (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w sigma bound name nu p : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedFailurePresentation⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hs : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) sigma)
-    (hnu : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) nu)
+    ⟪symmetricNamesForPower⟫
     (hb : Bound (env (rho 6)) sigma bound)
     (he : ∀ child q, PureKuratowski.PairMember M child q name ↔
       HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) child ∧

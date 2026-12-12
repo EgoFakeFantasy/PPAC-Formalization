@@ -3,7 +3,6 @@ import PPAC.Migration.ForcingFilterAssignment
 import PPAC.Migration.ForcingCollectionAntecedent
 import PPAC.Migration.Internal.LogicalRule18Head
 import PPAC.Migration.Internal.LogicalRule19Head
-import PPAC.Migration.Internal.AtomicProgramAlignment
 
 namespace PPAC.Migration.ForcingCollectionPoint
 open Internal Source SourceLogic SourceAlgebra OmegaSyntax HornExprSyntax
@@ -25,9 +24,8 @@ private def iffDirection (back : Bool) : Template 3 :=
 
 /-- Original rules 18 and 19 extract the forward and reverse implications
 from the same internally coded biconditional. -/
-theorem biconditional_direction {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence Γ) (back : Bool)
-    (w z b A B E I : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (ha : Derives Γ (formulaCode w A z b)) (hb : Derives Γ (formulaCode w B z b))
+family_theorem biconditional_direction {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence Γ) (back : Bool)
+    (w z b A B E I : Fin m) ⟪omegaZeroAndFormulaCode [hg => ha, G => A]⟫ (hb : Derives Γ (formulaCode w B z b))
     (eqn : Derives Γ (binaryCode 3 w A B E))
     (arr : Derives Γ (binaryCode 2 w (if back then B else A) (if back then A else B) I)) :
     Derives Γ (implication test w z b E I) := by
@@ -67,36 +65,12 @@ theorem biconditional_direction {m : Nat} {Γ : Context m} (zf : ZFContext.Evide
   apply ForcingDensityGuards.implication_intro _ _ _ _ _ _ _ proof
   move_facts lift with [eqn => eqn' : binaryCode_rename, arr => arr' : binaryCode_rename]
   cases back
-  · have pair : LogicalRule18Head.fields1 env' = SyntaxAtomSyntax.two (r A) (r B) := by
-      funext i
-      exact Fin.cases rfl (fun j => Fin.cases rfl (fun e => Fin.elim0 e) j) i
-    have pair₂ : LogicalRule18Head.fields2 env' = SyntaxAtomSyntax.two (r A) (r B) := by
-      funext i
-      exact Fin.cases rfl (fun j => Fin.cases rfl (fun e => Fin.elim0 e) j) i
-    have left := Derives.impE (.conjR (LogicalRule18Head.node1_iff zf₁ _ _ env' hω hn'))
-      (of_eq (congrArg (fun f => SyntaxNodeSyntax.constructor 2 8 (r w) f (r E)) pair).symm eqn')
-    have right := Derives.impE (.conjR (LogicalRule18Head.node2_iff zf₁ _ _ env' hω hn'))
-      (of_eq (congrArg (fun f => SyntaxNodeSyntax.constructor 2 7 (r w) f (r I)) pair₂).symm arr')
-    have fields : LogicalRule18Head.fields3 env' (r E) (r I) = SyntaxAtomSyntax.two (r E) (r I) := by
-      funext i
-      exact Fin.cases rfl (fun j => Fin.cases rfl (fun e => Fin.elim0 e) j) i
-    exact of_eq (congrArg (fun f => SyntaxNodeSyntax.constructor 2 7 (r w) f (v 0)) fields)
-      (.impE (.conjL (LogicalRule18Head.node3_iff zf₁ _ _ _ _ env' hω hn' left right)) (.conjR ax))
-  · have pair : LogicalRule19Head.fields1 env' = SyntaxAtomSyntax.two (r A) (r B) := by
-      funext i
-      exact Fin.cases rfl (fun j => Fin.cases rfl (fun e => Fin.elim0 e) j) i
-    have pair₂ : LogicalRule19Head.fields2 env' = SyntaxAtomSyntax.two (r B) (r A) := by
-      funext i
-      exact Fin.cases rfl (fun j => Fin.cases rfl (fun e => Fin.elim0 e) j) i
-    have left := Derives.impE (.conjR (LogicalRule19Head.node1_iff zf₁ _ _ env' hω hn'))
-      (of_eq (congrArg (fun f => SyntaxNodeSyntax.constructor 2 8 (r w) f (r E)) pair).symm eqn')
-    have right := Derives.impE (.conjR (LogicalRule19Head.node2_iff zf₁ _ _ env' hω hn'))
-      (of_eq (congrArg (fun f => SyntaxNodeSyntax.constructor 2 7 (r w) f (r I)) pair₂).symm arr')
-    have fields : LogicalRule19Head.fields3 env' (r E) (r I) = SyntaxAtomSyntax.two (r E) (r I) := by
-      funext i
-      exact Fin.cases rfl (fun j => Fin.cases rfl (fun e => Fin.elim0 e) j) i
-    exact of_eq (congrArg (fun f => SyntaxNodeSyntax.constructor 2 7 (r w) f (v 0)) fields)
-      (.impE (.conjL (LogicalRule19Head.node3_iff zf₁ _ _ _ _ env' hω hn' left right)) (.conjR ax))
+  · have left := Derives.impE (.conjR (LogicalRule18Head.node1_iff zf₁ (r w) (r E) env' hω hn')) eqn'
+    have right := Derives.impE (.conjR (LogicalRule18Head.node2_iff zf₁ (r w) (r I) env' hω hn')) arr'
+    exact Derives.impE (.conjL (LogicalRule18Head.node3_iff zf₁ (r w) (v 0) (r E) (r I) env' hω hn' left right)) (.conjR ax)
+  · have left := Derives.impE (.conjR (LogicalRule19Head.node1_iff zf₁ (r w) (r E) env' hω hn')) eqn'
+    have right := Derives.impE (.conjR (LogicalRule19Head.node2_iff zf₁ (r w) (r I) env' hω hn')) arr'
+    exact Derives.impE (.conjL (LogicalRule19Head.node3_iff zf₁ (r w) (v 0) (r E) (r I) env' hω hn' left right)) (.conjR ax)
 
 def leftOf (expr : ObjectHorn.Expr 3) : ObjectHorn.Expr 3 :=
   match expr with
@@ -110,10 +84,7 @@ def rightOf (expr : ObjectHorn.Expr 3) : ObjectHorn.Expr 3 :=
 
 structure Reading {m : Nat} (Γ : Context m) (kind : Fin 4) (expr : ObjectHorn.Expr 3)
     (env : Fin 3 → Fin m) (w z b a T S parent result : Fin m) where
-  leftRaw : Fin m
-  rightRaw : Fin m
-  left : Fin m
-  right : Fin m
+  (leftRaw rightRaw left right : Fin m)
   leftExpr : Derives Γ (graph (leftOf expr) w env leftRaw)
   rightExpr : Derives Γ (graph (rightOf expr) w env rightRaw)
   head : Derives Γ (binaryCode kind w leftRaw rightRaw parent)

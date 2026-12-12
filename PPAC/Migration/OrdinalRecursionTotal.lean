@@ -5,20 +5,14 @@ namespace PPAC.Migration.OrdinalRecursionTotal
 open Source SourceAlgebra SourceLogic GraphSyntax OrdinalSyntax OrdinalRecursionSyntax
 open ReplacementPredicates (paramsUp)
 
-def hasValue {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h : Fin m) : Formula m := .ex
+source_relation hasValue {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h : Fin m) via r := .ex
   (operator p (paramsUp ρ) x.castSucc h.castSucc (Fin.last m))
+  naturality_by simp only [hasValue, Formula.rename, operator_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def total {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) : Formula m := .all (.all
+source_relation total {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) via r := .all (.all
   (((ordinal (Fin.last m).castSucc).conj (functionOn (Fin.last (m+1)) (Fin.last m).castSucc)).imp
     (hasValue p (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)))))
-
-derive_rename hasValue {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h : Fin m) (r : Fin m → Fin k) by
-  simp only [hasValue, Formula.rename, operator_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename total {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
-  simp only [total, Formula.rename, ordinal_rename, functionOn_rename, hasValue_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+  naturality_by simp only [total, Formula.rename, ordinal_rename, functionOn_rename, hasValue_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem total_at {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h : Fin m)
     (ht : Derives Γ (total p ρ)) : Derives Γ (((ordinal x).conj (functionOn h x)).imp (hasValue p ρ x h)) := by

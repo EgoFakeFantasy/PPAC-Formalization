@@ -5,12 +5,14 @@ import PPAC.Migration.ObjectTransfiniteRecursion
 namespace PPAC.Migration.Internal.NaturalRecursionSyntax
 open Source SourceAlgebra SourceLogic GraphSyntax OmegaSyntax ReplacementPredicates
 
-def relationTotal {n m} (p : Formula (n+2)) (ρ : Fin n → Fin m) : Formula m := .all (.ex
+source_relation relationTotal {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) via r := .all (.ex
   (rel p (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1))))
-def relationFunctional {n m} (p : Formula (n+2)) (ρ : Fin n → Fin m) : Formula m := .all (.all (.all
+  naturality_by simp only [relationTotal, Formula.rename, rel_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation relationFunctional {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) via r := .all (.all (.all
   ((rel p (paramsUp (paramsUp (paramsUp ρ))) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc).imp
     ((rel p (paramsUp (paramsUp (paramsUp ρ))) (Fin.last m).castSucc.castSucc (Fin.last (m+2))).imp
       (.equal (Fin.last (m+1)).castSucc (Fin.last (m+2)))))))
+  naturality_by simp only [relationFunctional, Formula.rename, rel_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 def stepWitness {n m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w x h y : Fin m) : Formula (m+2) :=
   ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj (successor x.castSucc.castSucc (Fin.last m).castSucc)).conj
@@ -27,10 +29,6 @@ def matrix {n} (p : Formula (n+2)) : Formula (n+5) := operation p
   (Fin.last n).castSucc.castSucc.castSucc.castSucc (Fin.last (n+1)).castSucc.castSucc.castSucc
   (Fin.last (n+2)).castSucc.castSucc (Fin.last (n+3)).castSucc (Fin.last (n+4))
 
-derive_rename relationTotal {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
-  simp only [relationTotal, Formula.rename, rel_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-derive_rename relationFunctional {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
-  simp only [relationFunctional, Formula.rename, rel_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem stepWitness_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w x h y : Fin m) (r : Fin m → Fin k) :
     (stepWitness p ρ w x h y).rename (Formula.liftRen (Formula.liftRen r)) = stepWitness p (fun i => r (ρ i)) (r w) (r x) (r h) (r y) := by
   simp only [stepWitness, Formula.rename, successor_rename, edge_rename, rel_rename, paramsUp,
@@ -72,8 +70,7 @@ theorem functional_at {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n →
 theorem intro_step {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w x h y t u : Fin m)
     (ht : Derives Γ (.mem t w)) (hs : Derives Γ (successor x t))
     (hu : Derives Γ (edge h t u)) (hr : Derives Γ (rel p ρ u y)) : Derives Γ (stepAt p ρ w x h y) := by
-  apply Derives.exI t
-  apply Derives.exI u
+  supply_objects [t, u]
   simp only [Formula.instantiate, stepWitness, Formula.rename, successor_rename, edge_rename, rel_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI (.conjI ht hs) (.conjI hu hr)
@@ -85,8 +82,5 @@ theorem eliminate_step {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n �
   change Derives Γ (.ex (.ex (stepWitness p ρ w x h y))) at hs
   apply Derives.exE hs
   apply Derives.exE (p := stepWitness p ρ w x h y) (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro r (hr | ⟨s, hs, he⟩)
-  · exact Or.inl hr
-  · exact Or.inr ⟨s, Or.inr hs, he⟩
+  weaken_witnesses 1 using hc
 end PPAC.Migration.Internal.NaturalRecursionSyntax

@@ -26,20 +26,12 @@ def joined {m} (w z b f base n front width T : Fin m) : Formula m :=
 derive_rename joined {m l} (w z b f base n front width T) with r using
   [Formula.rename, sum_rename, termList_rename, iteration_rename, agree_rename]
 
-private def result {m} (w z b f base n front : Fin m) : Formula m :=
+source_relation private result {m l} (w z b f base n front : Fin m) via r :=
   existsMany 2 (joined (old 2 w) (old 2 z) (old 2 b) (old 2 f) (old 2 base) (old 2 n) (old 2 front) (slot 2 0) (slot 2 1))
+  naturality_by simp only [result, existsMany_rename, joined_rename, lift_old, lift_slot]
 
-private theorem result_rename {m l} (w z b f base n front : Fin m) (r : Fin m → Fin l) :
-    (result w z b f base n front).rename r = result (r w) (r z) (r b) (r f) (r base) (r n) (r front) := by
-  simp only [result, existsMany_rename, joined_rename, lift_old, lift_slot]
-
-private def property {m} (w z b f base n : Fin m) : Formula m := .all
-  ((termList w.castSucc n.castSucc z.castSucc b.castSucc (Fin.last m)).imp
-    (result w.castSucc z.castSucc b.castSucc f.castSucc base.castSucc n.castSucc (Fin.last m)))
-
-private theorem property_rename {m l} (w z b f base n : Fin m) (r : Fin m → Fin l) :
-    (property w z b f base n).rename r = property (r w) (r z) (r b) (r f) (r base) (r n) := by
-  simp only [property, Formula.rename, termList_rename, result_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation private property {m l} (w z b f base n : Fin m) via r :=
+  ⟪∀ x, (termList(w, n, z, b, x) → result(w, z, b, f, base, n, x))⟫
 
 
 open SyntaxMixedFormulaJudgmentSyntax (substituted substituted_rename)
@@ -158,12 +150,7 @@ namespace ParameterClosure
 /-- The ground schema is specialized in one fixed runtime scope, over its
 actual tuple. Only the remaining closure and consumed suffix change. -/
 structure Frame (m : Nat) where
-  w : Fin m
-  z : Fin m
-  b : Fin m
-  count : Fin m
-  D : Fin m
-  nil : Fin m
+  (w z b count D nil : Fin m)
   core : Fin m
 
 def Frame.map {m l} (p : Frame m) (r : Fin m → Fin l) : Frame l :=
@@ -185,8 +172,7 @@ private def input {m} (p : Frame m) (k a R body Q : Fin m) : Formula m :=
   (SyntaxUnaryIterationSyntax.forallClosure p.w p.core k body).conj
     ((parameterState p.w p.z p.b p.count p.D p.nil k body Q a R).conj (proved test p.w p.z p.b Q))
 
-private theorem input_rename {m l} (p : Frame m) (k a R body Q : Fin m) (r : Fin m → Fin l) :
-    (input p k a R body Q).rename r = input (p.map r) (r k) (r a) (r R) (r body) (r Q) := by
+derive_rename private input {m l} (p : Frame m) (k a R body Q : Fin m) (r : Fin m → Fin l) reindex [p := p.map r] by
   simp only [input, Frame.map, Formula.rename, SyntaxUnaryIterationSyntax.forallClosure_rename,
     parameterState_rename, proved_rename]
 
@@ -194,8 +180,7 @@ private def property {m} (p : Frame m) (k : Fin m) : Formula m := OriginalUniver
   ((input (p.map (old 4)) (old 4 k) (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3)).imp
     (specialized (p.map (old 4))))
 
-private theorem property_rename {m l} (p : Frame m) (k : Fin m) (r : Fin m → Fin l) :
-    (property p k).rename r = property (p.map r) (r k) := by
+derive_rename private property {m l} (p : Frame m) (k : Fin m) (r : Fin m → Fin l) reindex [p := p.map r] by
   simp only [property, OriginalUniversalBlock.allMany_rename, Formula.rename, input_rename,
     specialized_rename, Frame.map, lift_old, lift_slot]
 
@@ -346,23 +331,16 @@ theorem finish {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (p : Frame m) (
       (of_eq (empty_rename _ r) (move ez)) (of_eq (termList_rename _ _ _ _ _ e) (pass table)) row
   have advance : Derives Γ (OmegaInductionSyntax.step matrix id p.w) := by
     simp only [OmegaInductionSyntax.step, eval, ReplacementPredicates.paramsUp]
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    apply Derives.impI
-    apply Derives.impI
     let r := old (m := m) 2
     let a0 := slot (m := m) 2 0
     let a1 := slot (m := m) 2 1
     let E := Formula.mem a0 (r p.w)
     let H := property (p.map r) a0
     let S := successor a1 a0
-    let Δ := Context.add S (Context.add H (Context.add E (raisedContext 2 Γ)))
-    have zf : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (HornBinderRules.zf_many 2 hZ) E) H) S
-    have lift {F : Formula m} (pr : Derives Γ F) := add (add (add (HornBinderRules.under_many 2 pr) E) H) S
-    have hn : Derives Δ E := .hyp (Or.inr (Or.inr (Or.inl rfl)))
-    have ih : Derives Δ H := .hyp (Or.inr (Or.inl rfl))
-    have nxt : Derives Δ S := .hyp (Or.inl rfl)
+    apply ZFContext.successor_clause hZ
+    intro Δ zf carry hn ih nxt
+    have lift {F : Formula m} (pr : Derives Γ F) : Derives Δ (F.rename r) :=
+      of_eq (rename_comp F Fin.castSucc Fin.castSucc) (carry pr)
     apply intro_rows zf (p.map r) a1
     intro l Ξ t a R bodyCode query zf₁ move row
     let e := t ∘ r
@@ -373,14 +351,12 @@ theorem finish {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (p : Frame m) (
     exact at_successor zf₁ (p.map e) (t a0) (t a1) a R bodyCode query (of_eq (omega_rename _ e) (pass hw))
       (of_eq (empty_rename _ e) (pass hz)) (pass coreNat) (of_eq (termList_rename _ _ _ _ _ e) (pass table))
       (move (F := E) hn) next previous row
-  have all := ZFArithmetic.induction hZ matrix id p.w hw start advance
-  have atCount : Derives Γ ((Formula.mem p.count p.w).imp (property p p.count)) := by
-    simpa only [OmegaInductionSyntax.holds, eval, ReplacementPredicates.paramsUp, Formula.instantiate,
-      Formula.rename, property_rename, Frame.map, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.allE p.count all
+  have atCount : Derives Γ (property p p.count) := by
+    simpa only [eval, Frame.map, id_eq] using ZFArithmetic.induction_at hZ hw start advance (.conjL table)
   have nilType := Derives.conjL (.conjL (SyntaxMixedFormulaJudgment.legal _ _ _ _ _ _ _ _ _ parent))
   have endList := at_full_length hZ p.w p.z p.D p.count p.nil hw hz
     (.conjR (.conjL (.conjR (.conjR table)))) (.conjR (.conjL (.conjR (.conjR nilType))))
-  exact at_row p p.count p.z p.nil full full (.impE atCount (.conjL table))
+  exact at_row p p.count p.z p.nil full full atCount
     (.conjI closure (.conjI (.conjI (ZFArithmetic.add_zero hZ _ _ _ hw (.conjL table) hz)
       (.conjI endList parent)) root))
 
@@ -391,10 +367,7 @@ end ParameterClosure
 /-- The checked separation template after all its ground parameters have
 been supplied. The proof and the substitution refer to the same query. -/
 structure GroundInstance {m} (Γ : Context m) (w z b count raw full D nil : Fin m) (scopes : Fin 4 → Fin m) where
-  matrix : Fin m
-  copy : Fin m
-  core : Fin m
-  query : Fin m
+  (matrix copy core query : Fin m)
   matrixRow : Derives Γ (SchemaAxiomCompilation.compiledMatrix 0 w count z raw matrix scopes)
   sameMatrix : Derives Γ (.equal copy matrix)
   template : Derives Γ (HornExprSyntax.graph (SchemaAxiomAssembly.coreProgram false) w
@@ -519,8 +492,7 @@ open InternalProofBackground (implication implication_rename)
 open FormulaCodeSyntax (formulaCode formulaCode_rename)
 
 structure OpenGuard {m} (Γ : Context m) (w z b B G body : Fin m) where
-  extra : Fin m
-  localGuard : Fin m
+  (extra localGuard : Fin m)
   weakened : Derives Γ (SyntaxWeakenFreeSyntax.weakened w z b B G extra)
   joined : Derives Γ (SyntaxLogicalSyntax.binaryCode 0 w extra body localGuard)
   typed : Derives Γ (formulaCode w localGuard z B)
@@ -599,22 +571,9 @@ theorem with_ground_instance {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 /-- The name binder opened by the negative universal compiler. Its raw body
 contains the name-domain guard and the other conjunct of the counterexample. -/
 structure ParentGuard {m} (Γ : Context m) (Dom : Formula 41) (w z f j b base parent G : Fin m) where
-  oldScope : Fin m
-  scope : Fin m
-  oldFree : Fin m
-  freshBound : Fin m
-  boundBefore : Fin m
-  freeBefore : Fin m
-  quantified : Fin m
-  body : Fin m
-  parentValue : Fin m
-  condition : Fin m
-  zeroIndex : Fin m
-  variableCode : Fin m
-  domainCode : Fin m
-  tailCode : Fin m
-  prior : Fin m
-  previous : Fin m
+  (oldScope scope oldFree freshBound boundBefore freeBefore : Fin m)
+  (quantified body parentValue condition zeroIndex variableCode : Fin m)
+  (domainCode tailCode prior previous : Fin m)
   tables : Fin 10 → Fin m
   outputs : Fin 9 → Fin m
   opening : Derives Γ (ForcingFreshParentOpening.quantifiedData false w z oldScope f scope oldFree

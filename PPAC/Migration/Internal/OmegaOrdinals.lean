@@ -1,5 +1,4 @@
 import PPAC.Migration.Internal.CheckedSequence
-import PPAC.Migration.ObjectOrdinalBasic
 
 /-! 全部内部ω成员满足原完整序数定义；用于已证对象超限递归的自然数实例。 -/
 namespace PPAC.Migration.Internal.OmegaOrdinals
@@ -15,11 +14,9 @@ theorem matrix_pred {m} (ρ : Fin 0 → Fin m) (x : Fin m) : MinimalPredicates.p
 theorem base {m} {Γ : Context m} (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0)) :
     Derives Γ (OmegaInductionSyntax.base matrix (Fin.elim0 : Fin 0 → Fin m)) := by
   simp only [OmegaInductionSyntax.base, matrix_pred]
-  apply Derives.allI
-  have hf' : Derives (Context.image Formula.raise Γ) (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hf
-  apply Derives.impI
-  exact OrdinalEmpty.ordinal (Fin.last m) (add hf' _) (.hyp (Or.inl rfl))
+  refine OmegaInduction.zero_case fun carry zero => ?_
+  move_facts carry with [hf => hf' : closed_rename]
+  exact OrdinalEmpty.ordinal (Fin.last m) hf' zero
 
 theorem step {m} {Γ : Context m} (w : Fin m) (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0)) :
     Derives Γ (OmegaInductionSyntax.step matrix Fin.elim0 w) := by
@@ -44,9 +41,5 @@ theorem elements {m} {Γ : Context m} (w : Fin m)
 theorem at_member {m} {Γ : Context m} (w x : Fin m)
     (hh : Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (ordinal (Fin.last m)))))
     (hx : Derives Γ (.mem x w)) : Derives Γ (ordinal x) := by
-  have hi := Derives.allE x hh
-  have hi' : Derives Γ ((Formula.mem x w).imp (ordinal x)) := by
-    simpa only [Formula.instantiate, Formula.rename, ordinal_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
-  exact .impE hi' hx
+  exact omega_instance% hx from hh with [ordinal_rename]
 end PPAC.Migration.Internal.OmegaOrdinals

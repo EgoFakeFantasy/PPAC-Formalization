@@ -3,6 +3,7 @@ whole germ quotient. Descend the existing permutation composition through
 Same; construct its actual bijection graph without choosing representatives. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermRowCovariance
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionGermLeftAction
 ppac_model M in_universe u
@@ -129,11 +130,8 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
     (hChain : Chain w D I mul q zero root vertices chain)
     (hH : Carrier D I mul q root H) (hG : Classes w D chain H G)
     (hpi : (Project.FirstOrderSemantics.reduct M).mem pi H) : ∃ f, Action w D I chain H G pi f := by
-  let schema : Project.BinarySchema 6 := { body := atFormula 2 3 4 5 6 7 1 0, freeClosed := atFormula_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 6 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases I (Fin.cases chain (Fin.cases H (fun _ => pi))))), free := fun _ => w }
-  have he C E : schema.denote env C E ↔ At w D I chain H pi C E :=
-    atFormula_semantics hM ((env.push C).push E) 2 3 4 5 6 7 1 0
+  bind_model_schema schema env he := atFormula [w, D, I, chain, H, pi]
+    free_at w in_model M using hM (C E) => At w D I chain H pi C E
   obtain ⟨f,hf,hEdge⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
     (KuratowskiZF.interpretation hM) schema env (source := G) (target := G) (by
       intro C hC

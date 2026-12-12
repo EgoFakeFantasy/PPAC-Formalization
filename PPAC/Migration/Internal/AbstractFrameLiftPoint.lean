@@ -5,11 +5,10 @@ import PPAC.Migration.Internal.SyntaxCodedMixedBinderFields
 namespace PPAC.Migration.Internal.AbstractFrameLiftPoint
 open Source SourceAlgebra SourceLogic OmegaSyntax AbstractOperationFrameSyntax AbstractVariableValueSyntax
 
-theorem fresh {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w depth D R S a b c e A C K H U V z n i X q : Fin m)
+family_theorem fresh {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w depth D R S a b c e A C K H U V z n i X q : Fin m)
     (hw : Derives Γ (omega w)) (hd : Derives Γ (.mem depth w)) (hD : Derives Γ (successor D depth))
     (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a b c e A C K H))
-    (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U)) (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w e V))
-    (hHead : Derives Γ (SyntaxMixedImageHead.head w C e z n))
+    ⟪shiftIdentityAndMixedHead [d => e]⟫
     (hi : Derives Γ (.mem i A)) (hiz : Derives Γ (empty i)) (hX : Derives Γ (SyntaxVariableSyntax.code true w i X)) :
     Derives Γ ((boundValue w D i X q).iff (StructuralListFieldSyntax.field w K i q)) := by
   have hDn := OmegaStructureAlgebra.successor_member w D depth (ZFContext.arithmetic hZ).base.extensionality hw hd hD

@@ -5,21 +5,5 @@ namespace PPAC.Migration.Internal.ProjectSourceLocal
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxTermSyntax ProjectSourceLocalSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem context {m} {Γ : Context m} (w b f h n : Fin m)
-    (ht : Derives Γ (localType w b f h n)) : Derives Γ (contexts w b f) := by
-  apply Derives.disjE ht
-  · exact ProjectSourceAtoms.context w b f n (.hyp (Or.inl rfl))
-  · apply Derives.disjE (.hyp (Or.inl rfl))
-    · exact .conjL (.hyp (Or.inl rfl))
-    · apply Derives.disjE (.hyp (Or.inl rfl))
-      · exact .conjL (.hyp (Or.inl rfl))
-      · apply Derives.disjE (.hyp (Or.inl rfl))
-        · exact .conjL (.hyp (Or.inl rfl))
-        · apply Derives.disjE (.hyp (Or.inl rfl))
-          · exact .conjL (.hyp (Or.inl rfl))
-          · apply Derives.disjE (.hyp (Or.inl rfl))
-            · exact .conjL (.hyp (Or.inl rfl))
-            · apply Derives.disjE (.hyp (Or.inl rfl))
-              · exact .conjL (.hyp (Or.inl rfl))
-              · exact .conjL (.hyp (Or.inl rfl))
+use_formula_proofs SyntaxFormulaLocal.context [SyntaxAtomCases => ProjectSourceAtoms]
 end PPAC.Migration.Internal.ProjectSourceLocal

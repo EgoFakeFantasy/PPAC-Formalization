@@ -63,24 +63,6 @@ derive_rename closedPayload {m l} (w code conclusion : Fin m) (ρ : Fin m → Fi
 derive_rename normalized {m l} (test : Formula 1) (w code conclusion : Fin m) (ρ : Fin m → Fin l) by
   simp only [normalized, Formula.rename, ProofTreeEntryFacts.node_rename, closedPayload_rename]
 
-theorem disjoin_intro {m} {Γ : Context m} (ps : List (Formula m)) (p : Formula m) (hp : p ∈ ps) (h : Derives Γ p) :
-    Derives Γ (LogicalAllPatterns.disjoin ps) := by
-  induction ps with
-  | nil => simp only [List.not_mem_nil] at hp
-  | cons a ps ih =>
-    rcases List.mem_cons.mp hp with rfl | hp
-    · exact .disjL h
-    · exact .disjR (ih hp)
-
-theorem disjoin_elim {m} {Γ : Context m} (ps : List (Formula m)) (p : Formula m)
-    (he : Derives Γ (LogicalAllPatterns.disjoin ps)) (hc : ∀ q, q ∈ ps → Derives Γ (q.imp p)) : Derives Γ p := by
-  induction ps generalizing Γ with
-  | nil => exact .botE he
-  | cons q ps ih =>
-    apply Derives.disjE he
-    · exact .impE (add (hc q List.mem_cons_self) _) (.hyp (Or.inl rfl))
-    · exact ih (.hyp (Or.inl rfl)) (fun a ha => add (hc a (List.mem_cons_of_mem q ha)) _)
-
 theorem intro_closedPayload {m} {Γ : Context m} (kind : Fin 6) (w code conclusion : Fin m)
     (env : Fin ((shape kind).extra+2) → Fin m) (hm : Derives Γ (matrix kind w code conclusion env)) :
     Derives Γ (closedPayload w code conclusion) := by

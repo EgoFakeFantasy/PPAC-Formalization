@@ -43,36 +43,9 @@ model_theorem active_equal ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     {w mu history kappa e mark H C incoming base I K B p s0 s1 v alpha beta sa sb
       d A0 A1 fixing0 fixing1 delta da db za zb z r sigma0 sigma1 actA actB x y : M.Carrier .set}
     ⟪activeDiagramSystem⟫ (hs0 : Injection (env (rho 0)) I s0)
-    (hs1 : Injection (env (rho 0)) I s1) (hv : Injection (env (rho 0)) I v)
-    (hInter : ConstructionDiagramPlacements.RangeIntersection (env (rho 0)) s0 s1 p)
-    (hv0 : ForcingDiagramOrder.Le (env (rho 0)) (env mul) v s0)
-    (hv1 : ForcingDiagramOrder.Le (env (rho 0)) (env mul) v s1)
-    (hRange0 : Range (env (rho 0)) s0 A0) (hRange1 : Range (env (rho 0)) s1 A1)
-    (hFix0 : ForcingLabelPermutations.Fixing (env G) A0 fixing0)
-    (hFix1 : ForcingLabelPermutations.Fixing (env G) A1 fixing1)
-    (hn0 : ForcingNames.IsName (env (rho 6)) sigma0) (hn1 : ForcingNames.IsName (env (rho 6)) sigma1)
-    (hsup0 : Supported (fun i => env (rho i)) fixing0 sigma0)
-    (hsup1 : Supported (fun i => env (rho i)) fixing1 sigma1)
-    (hd : Condition (env (rho 2)) w d) (hdRange : WithinRange (env (rho 0)) v d)
-    (hz : Code z d v)
-    (heq : Forces true (orderFormula (rho 0) mul) env (env (rho 6)) sigma0 sigma1 z)
-    (ha : Permutation I alpha) (hb : Permutation I beta)
-    (hfa : ConstructionDiagramPlacements.FixesRange (env (rho 0)) p alpha)
-    (hfb : ConstructionDiagramPlacements.FixesRange (env (rho 0)) p beta)
-    (hsa : Injection (env (rho 0)) I sa) (hsb : Injection (env (rho 0)) I sb)
-    (hsaComp : CompositionGraph (env (rho 0)) alpha s0 sa)
-    (hsbComp : CompositionGraph (env (rho 0)) beta s0 sb)
+    ⟪ForcingActiveIndependent.activeIntersection⟫
     (hs0p : ForcingDiagramOrder.Le (env (rho 0)) (env mul) s0 p)
-    (hRestr : Restricted A0 d delta)
-    (hda : ActualMoved (env (rho 1)) (env (rho 2)) w alpha delta da)
-    (hdb : ActualMoved (env (rho 1)) (env (rho 2)) w beta delta db)
-    (hza : Code za da sa) (hzb : Code zb db sb)
-    (hr : (Project.FirstOrderSemantics.reduct M).mem r (env (rho 6)))
-    (hra : ForcingWithTopAction.Le (env (rho 0)) (env mul) r za)
-    (hrb : ForcingWithTopAction.Le (env (rho 0)) (env mul) r zb)
-    (hActA : MapRel actionFormula (fun i => env (rho i)) alpha actA)
-    (hActB : MapRel actionFormula (fun i => env (rho i)) beta actB)
-    (hx : Action (env (rho 6)) actA sigma0 x) (hy : Action (env (rho 6)) actB sigma0 y) :
+    ⟪restrictedActiveEquality⟫ (hy : Action (env (rho 6)) actB sigma0 y) :
     Forces true (orderFormula (rho 0) mul) env (env (rho 6)) x y r := by
   have hpre := ForcingProductPoset.preorder env (rho 0) mul (rho 6) hm
     hpres.2.2.2.2.1 hpres.2.2.2.1 hpres.2.2.2.2.2

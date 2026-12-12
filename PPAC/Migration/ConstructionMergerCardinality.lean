@@ -20,16 +20,9 @@ theorem copies_cardinal_le (hM : FirstOrder.Theory.Models M nativeZF)
     (hProjection : ConstructionMergerCopies.Projection n D mul P C projection) : Small L mu := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   have hnSmall : Small n mu := ForcingSupportSize.small_subset hM
-    (fun i hi => (hw.isOrdinal hZF).transitive n hn i hi) ((ForcingSupportSize.native_small hM w mu).mpr hmu.2)
-  have hprod : (Project.FirstOrderSemantics.reduct M).IsCartesianProduct (KuratowskiZF.interpretation hM) C n D := by
-    intro p
-    exact (hC p).trans ⟨fun ⟨i,x,hi,hx,hcode⟩ => ⟨i,hi,x,hx,hcode⟩,
-      fun ⟨i,hi,x,hx,hcode⟩ => ⟨i,x,hi,hx,hcode⟩⟩
-  have hBound := ExistingCardinalBounds.infinite_product_l (KuratowskiZF.interpretation hM)
-    hZF hw hmu ((ForcingSupportSize.native_small hM n mu).mp hnSmall)
-    ((ForcingSupportSize.native_small hM D mu).mp hD) hprod
+    ((hw.isOrdinal hZF).transitive n hn) ((ForcingSupportSize.native_small hM w mu).mpr hmu.2)
   exact ConstructionProbeCardinality.indexed_quotient_bound hM hmu.1.1
-    ((ForcingSupportSize.native_small hM C mu).mpr hBound) hp
+    (ConstructionProbeCardinality.representatives_bound hM hw hmu ((ForcingSupportSize.native_small hM n mu).mp hnSmall) hD hC) hp
     (fun _ hc => ConstructionMergerCopies.projection_onto hL hProjection hc)
 
 /-- Source bound on the SAME actual Merger Word; no new carrier/encoding. -/

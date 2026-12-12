@@ -29,4 +29,9 @@ theorem source_ZF (m : Nat) : Evidence (Source.SetLanguage.ZF.at m) :=
     .hyp ⟨_, Source.SetLanguage.IsZFAxiom.separation OmegaOrdinals.matrix, rfl⟩,
     .hyp ⟨_, Source.SetLanguage.IsZFAxiom.separation OmegaStructureSyntax.transitiveMatrix, rfl⟩,
     .hyp ⟨_, Source.SetLanguage.IsZFAxiom.separation RestrictionSyntax.matrix, rfl⟩⟩
+/-- Enter a successor-step clause with the current context's actual evidence. -/
+abbrev successor_clause {m} {Γ : Context m} {M I S R : Formula (m+2)} :=
+  SourceLogic.two_variable_clause (Γ := Γ) (M := M) (I := I) (S := S) (R := R)
+    (E := @Evidence) (fun e => rename e Fin.castSucc) (fun e p => add e p)
+
 end PPAC.Migration.Internal.ArithmeticContext

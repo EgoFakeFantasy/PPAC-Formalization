@@ -1,7 +1,7 @@
+import PPAC.Migration.ObtainObject
+import PPAC.Migration.ContextFrames
 import PPAC.Migration.ContextTransport
-import PPAC.Migration.MoveFacts
 import PPAC.Migration.ReplacementPredicates
-import PPAC.Migration.DerivationTransport
 
 /-! 收集界到精确像的逻辑核心。源证书最后可直接编译为原Hilbert核Derives。 -/
 namespace PPAC.Migration.ExactImage
@@ -12,20 +12,14 @@ theorem bounded_output {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n �
     (x y w : Fin m) (hf : Derives Γ (fiber p ρ x))
     (hb : Derives Γ (boundFiber p ρ w x)) (hxy : Derives Γ (rel p ρ x y)) :
     Derives Γ (.mem y w) := by
-  let U : Formula (m+1) := (rel p (paramsUp ρ) x.castSucc (Fin.last m)).conj
-    (unique p (paramsUp ρ) x.castSucc (Fin.last m))
-  let Γu := Context.add U (Context.image Formula.raise Γ)
-  change Derives Γ (.ex U) at hf
-  apply Derives.exE (p := U) hf
+  obtain_object [change] U := ((rel p (paramsUp ρ) x.castSucc (Fin.last m)).conj
+    (unique p (paramsUp ρ) x.castSucc (Fin.last m)) : Formula (m+1)) from hf in Γu : Γ
   change Derives Γu (.mem y.castSucc w.castSucc)
   have hu : Derives Γu (unique p (paramsUp ρ) x.castSucc (Fin.last m)) :=
     .conjR (.hyp (Or.inl rfl))
   move_facts (under · U) with [hb => hb' : boundFiber_rename, hxy => hxy' : rel_rename]
-  let Z : Formula (m+2) := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (rel p (paramsUp (paramsUp ρ)) x.castSucc.castSucc (Fin.last (m+1)))
-  let Γz := Context.add Z (Context.image Formula.raise Γu)
-  change Derives Γu (.ex Z) at hb'
-  apply Derives.exE (p := Z) hb'
+  obtain_object [change] Z := ((Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (rel p (paramsUp (paramsUp ρ)) x.castSucc.castSucc (Fin.last (m+1))) : Formula (m+2)) from hb' in Γz : Γu
   change Derives Γz (.mem y.castSucc.castSucc w.castSucc.castSucc)
   move_facts (under · Z) with [hu => hu' : unique_rename, hxy' => hxy'' : rel_rename]
   have hz : Derives Γz Z := .hyp (Or.inl rfl)
@@ -41,11 +35,8 @@ theorem bounded_output {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n �
 theorem image_bounded {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m)
     (a w y : Fin m) (ht : Derives Γ (total p ρ a)) (hb : Derives Γ (covered p ρ a w))
     (hi : Derives Γ (image p ρ a y)) : Derives Γ (.mem y w) := by
-  let X : Formula (m+1) := (Formula.mem (Fin.last m) a.castSucc).conj
-    (rel p (paramsUp ρ) (Fin.last m) y.castSucc)
-  let Γx := Context.add X (Context.image Formula.raise Γ)
-  change Derives Γ (.ex X) at hi
-  apply Derives.exE (p := X) hi
+  obtain_object [change] X := ((Formula.mem (Fin.last m) a.castSucc).conj
+    (rel p (paramsUp ρ) (Fin.last m) y.castSucc) : Formula (m+1)) from hi in Γx : Γ
   change Derives Γx (.mem y.castSucc w.castSucc)
   move_facts (under · X) with [ht => ht' : total_rename, hb => hb' : covered_rename]
   have hx : Derives Γx X := .hyp (Or.inl rfl)
@@ -58,17 +49,14 @@ theorem image_bounded {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n →
 theorem exact_image {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m)
     (a w c : Fin m) (ht : Derives Γ (total p ρ a)) (hb : Derives Γ (covered p ρ a w))
     (hs : Derives Γ (separated p ρ a w c)) : Derives Γ (exactImage p ρ a c) := by
-  apply Derives.allI
-  let Γ' := Context.image Formula.raise Γ
+  open_universals 1 in Γ' : Γ
   carry_facts Γ' via (Derives.rename Fin.castSucc) with [ht ⇒ ht' : (total p (paramsUp ρ) a.castSucc) by_simp [Formula.raise, total_rename],
     hb ⇒ hb' : (covered p (paramsUp ρ) a.castSucc w.castSucc) by_simp [Formula.raise, covered_rename],
     hs ⇒ hs' : (separated p (paramsUp ρ) a.castSucc w.castSucc c.castSucc) by_simp [Formula.raise, separated_rename]]
   have hsep := specialize_separated p (paramsUp ρ) a.castSucc w.castSucc c.castSucc (Fin.last m) hs'
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .conjR (.impE (.conjL (add hsep _)) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    have hI : Derives (Context.add (image p (paramsUp ρ) a.castSucc (Fin.last m)) Γ')
+  apply Derives.conjImpI
+  · exact .conjR (.impE (.conjL (add hsep _)) (.hyp (Or.inl rfl)))
+  · have hI : Derives (Context.add (image p (paramsUp ρ) a.castSucc (Fin.last m)) Γ')
         (image p (paramsUp ρ) a.castSucc (Fin.last m)) := .hyp (Or.inl rfl)
     have hW := image_bounded p (paramsUp ρ) a.castSucc w.castSucc (Fin.last m)
       (add ht' _) (add hb' _) hI

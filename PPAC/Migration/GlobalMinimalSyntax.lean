@@ -8,15 +8,12 @@ open ReplacementPredicates (paramsUp)
 def has {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) : Formula m :=
   .ex (pred p (paramsUp ρ) (Fin.last m))
 
-def minimal {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x : Fin m) : Formula m :=
+source_relation minimal {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x : Fin m) via r :=
   (pred p ρ x).conj (SetInductionSyntax.below p.neg ρ x)
+  naturality_by simp only [minimal, Formula.rename, pred_rename, SetInductionSyntax.below_rename]
 
-def minimalExists {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) : Formula m :=
+source_relation minimalExists {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) via r :=
   .ex (minimal p (paramsUp ρ) (Fin.last m))
+  naturality_by simp only [minimalExists, Formula.rename, minimal_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-derive_rename minimal {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x : Fin m) (r : Fin m → Fin k) by
-  simp only [minimal, Formula.rename, pred_rename, SetInductionSyntax.below_rename]
-
-derive_rename minimalExists {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
-  simp only [minimalExists, Formula.rename, minimal_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 end PPAC.Migration.GlobalMinimalSyntax

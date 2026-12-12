@@ -13,20 +13,14 @@ theorem history_outputs {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n �
     (hf : Derives Γ (functionOn f d)) (hg : Derives Γ (functionOn g e))
     (hb : Derives Γ (belowAgreement f g d e x))
     (hu : Derives Γ (history p ρ f x u)) (hv : Derives Γ (history p ρ g x v)) : Derives Γ (.equal u v) := by
-  let H := (restrict (Fin.last m) f.castSucc x.castSucc).conj
-    (operator p (paramsUp ρ) x.castSucc (Fin.last m) u.castSucc)
-  let Ξ := Context.add H (Context.image Formula.raise Γ)
-  change Derives Γ (.ex H) at hu
-  apply Derives.exE (p := H) hu
+  obtain_object [change] H := (restrict (Fin.last m) f.castSucc x.castSucc).conj
+    (operator p (paramsUp ρ) x.castSucc (Fin.last m) u.castSucc) from hu in Ξ : Γ
   move_facts (under · H) with [he => he1 : closed_rename, hdet => hdet1 : deterministic_rename,
     ho => ho1 : ordinal_rename, hd => hd1 : subset_rename, hc => hc1 : subset_rename, hf => hf1 : functionOn_rename,
     hg => hg1 : functionOn_rename, hb => hb1 : belowAgreement_rename, hv => hv1 : history_rename]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
-  let K := (restrict (Fin.last (m+1)) g.castSucc.castSucc x.castSucc.castSucc).conj
-    (operator p (paramsUp (paramsUp ρ)) x.castSucc.castSucc (Fin.last (m+1)) v.castSucc.castSucc)
-  let Ψ := Context.add K (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex K) at hv1
-  apply Derives.exE (p := K) hv1
+  obtain_object [change] K := (restrict (Fin.last (m+1)) g.castSucc.castSucc x.castSucc.castSucc).conj
+    (operator p (paramsUp (paramsUp ρ)) x.castSucc.castSucc (Fin.last (m+1)) v.castSucc.castSucc) from hv1 in Ψ : Ξ
   move_facts (under · K) with [he1 => he2 : closed_rename, hdet1 => hdet2 : deterministic_rename,
     ho1 => ho2 : ordinal_rename, hd1 => hd2 : subset_rename, hc1 => hc2 : subset_rename,
     hf1 => hf2 : functionOn_rename, hg1 => hg2 : functionOn_rename, hb1 => hb2 : belowAgreement_rename]

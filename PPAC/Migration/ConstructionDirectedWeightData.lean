@@ -62,36 +62,28 @@ def stable {m : Nat} (J E Domains F Weights : Fin m) : Project.Formula 1 m :=
 infer_project_contract stable {m} (J E Domains F Weights) ↔ Stable
 
 
-def heightBounds {m : Nat} (J Heights top : Fin m) : Project.Formula 1 m :=
+model_formula heightBounds {m : Nat} (J Heights top : Fin m) : Project.Formula 1 m :=
   project_from HeightBounds {m} (J Heights top) atom_rules []
-
-theorem heightBounds_freeClosed {m : Nat} (J Heights top : Fin m) :
-    (heightBounds J Heights top).FreeClosed := by
-  simp -implicitDefEqProofs [heightBounds,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionCutWeights.rangeBound_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [heightBounds,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionCutWeights.rangeBound_freeClosed]
 
 
-def costBounds {m : Nat} (J Costs top : Fin m) : Project.Formula 1 m :=
+model_formula costBounds {m : Nat} (J Costs top : Fin m) : Project.Formula 1 m :=
   project_from CostBounds {m} (J Costs top) atom_rules []
-
-theorem costBounds_freeClosed {m : Nat} (J Costs top : Fin m) :
-    (costBounds J Costs top).FreeClosed := by
-  simp -implicitDefEqProofs [costBounds,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeGateCap.bounds_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [costBounds,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeGateCap.bounds_freeClosed]
 
 
-def uniformFamily {m : Nat} (w Q J Domains Muls Heights Costs : Fin m) : Project.Formula 1 m :=
+model_formula uniformFamily {m : Nat} (w Q J Domains Muls Heights Costs : Fin m) : Project.Formula 1 m :=
   project_from UniformFamily {m} (w Q J Domains Muls Heights Costs) atom_rules [
     UniformMargins ↦ (model_args% ConstructionProbeIntervalsSyntax.uniformMargins)]
-
-theorem uniformFamily_freeClosed {m : Nat} (w Q J Domains Muls Heights Costs : Fin m) :
-    (uniformFamily w Q J Domains Muls Heights Costs).FreeClosed := by
-  simp -implicitDefEqProofs [uniformFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeIntervalsSyntax.uniformMargins_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [uniformFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeIntervalsSyntax.uniformMargins_freeClosed]
 
 
-def supremumLaws {m : Nat} (J E Domains F Muls Costs : Fin m) : Project.Formula 1 m :=
+model_formula supremumLaws {m : Nat} (J E Domains F Muls Costs : Fin m) : Project.Formula 1 m :=
   project_from SupremumLaws {m} (J E Domains F Muls Costs) atom_rules []
-
-theorem supremumLaws_freeClosed {m : Nat} (J E Domains F Muls Costs : Fin m) :
-    (supremumLaws J E Domains F Muls Costs).FreeClosed := by
-  simp -implicitDefEqProofs [supremumLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeCostSupremum.cap_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [supremumLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeCostSupremum.cap_freeClosed]
 
 end PPAC.Migration.ConstructionDirectedWeightData

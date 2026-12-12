@@ -1,9 +1,9 @@
+import PPAC.Migration.ProofTransport
 import PPAC.Migration.ForcingCollectionSeeds
 import PPAC.Migration.ForcingPPLeaf
 import PPAC.Migration.ForcingCollectionFamilyBound
 import PPAC.Migration.ForcingCollectionEntry
 import PPAC.Migration.ForcingCollectionFamilyCompiler
-import PPAC.Migration.ForcingCollectionSites
 import PPAC.Migration.ForcingScopeIdentity
 import PPAC.Migration.ForcingTargetTheory
 
@@ -38,8 +38,7 @@ theorem with_closed_scope_substitution {m} {Γ : Context m} (hZ : ZFContext.Evid
       hCode) (out.rename r) ?_
   intro l1 Δ1 s L hZ2 move hL
   let e := s ∘ r
-  have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
-    of_eq (rename_comp F r s) (move (lift hF))
+  have carry : ProofTransport.Along Γ Δ1 e := ProofTransport.compose r s @lift @move
   have hMap := of_eq (ForcingScopeIdentity.diagonalCode_rename _ _ _ _ s) (move hM)
   have hRun := ForcingTargetTheory.closed_empty_substitution hZ2 (e w) (e z) (e a) (L 0) (e n) (s (M 0))
     (of_eq (omega_rename _ e) (carry hw)) (of_eq (empty_rename _ e) (carry hz))
@@ -50,18 +49,14 @@ theorem with_closed_scope_substitution {m} {Γ : Context m} (hZ : ZFContext.Evid
       (SyntaxRenameTermIdentity.diagonal (v 0))) hMap (out.rename e) ?_
   intro l2 Δ2 t index hZ3 next hIndex
   let ρ := t ∘ e
-  have carry2 {F : Formula m} (hF : Derives Γ F) : Derives Δ2 (F.rename ρ) :=
-    of_eq (rename_comp F e t) (next (carry hF))
+  have carry2 : ProofTransport.Along Γ Δ2 ρ := ProofTransport.compose e t @carry @next
   exact of_eq (rename_comp out e t).symm
     (use ρ (t (s (M 0))) (t (L 0)) (index 0) hZ3 carry2 (.conjL hIndex)
       (of_eq (SyntaxFreeSubstSyntax.codeConversion_rename _ _ _ _ _ t) (next hL))
       (of_eq (FreeSubstProgramSyntax.executed_rename _ _ _ _ _ _ _ t) (next hRun)))
 
 structure CollectionInstance {m} (Γ : Context m) (w z b count raw full D nil : Fin m) (scopes : Fin 4 → Fin m) where
-  first : Fin m
-  second : Fin m
-  core : Fin m
-  query : Fin m
+  (first second core query : Fin m)
   firstRow : Derives Γ (SchemaAxiomCompilation.compiledMatrix 1 w count z raw first scopes)
   secondRow : Derives Γ (SchemaAxiomCompilation.compiledMatrix 2 w count z raw second scopes)
   template : Derives Γ (HornExprSyntax.graph (SchemaAxiomAssembly.coreProgram true) w
@@ -157,10 +152,7 @@ theorem with_ground_proof {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (col
   exact use r (v 0) (v 1) zf move (.conjL data) result (.conjR atScope) (.conjL atScope)
 
 structure Applied {m} (Γ : Context m) (w z b count valid witness D nil : Fin m) (gs : Fin 4 → Fin m) where
-  validRaw : Fin m
-  validAxiom : Fin m
-  witnessRaw : Fin m
-  witnessAxiom : Fin m
+  (validRaw validAxiom witnessRaw witnessAxiom : Fin m)
   validBody : Derives Γ (ProjectCompilerCodeSyntax.compiled w validRaw (gs 0) valid)
   witnessBody : Derives Γ (ProjectCompilerCodeSyntax.compiled w witnessRaw (gs 1) witness)
   filter : GroundInstance Γ w z b count validRaw validAxiom D nil gs
@@ -190,8 +182,7 @@ theorem CollectionInstance.at_domain {m} {Γ : Context m} (hZ : ZFContext.Eviden
     (out.rename r) ?_
   intro l₁ Γ₁ s A B U zf₁ step left right inner binary unary
   let e := s ∘ r
-  have pass {F : Formula m} (h : Derives Γ F) : Derives Γ₁ (F.rename e) :=
-    of_eq (rename_comp F r s) (step (move h))
+  have pass : ProofTransport.Along Γ Γ₁ e := ProofTransport.compose r s @move @step
   have edge : Derives Γ₁ (ForcingCollectionAntecedent.children (e w) (e g.first) (e g.second)
       (s body) A B U) := .conjI left (.conjI right (.conjI inner (.conjI binary unary)))
   have sub := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ s) (step atQuery)
@@ -203,8 +194,7 @@ theorem CollectionInstance.at_domain {m} {Γ : Context m} (hZ : ZFContext.Eviden
       (of_eq (omega_rename _ e) (pass hw)) binary sub) (out.rename e) ?_
   intro l₂ Γ₂ t v zf₂ lift pair
   let u := t ∘ e
-  have up {F : Formula m} (h : Derives Γ F) : Derives Γ₂ (F.rename u) :=
-    of_eq (rename_comp F e t) (lift (pass h))
+  have up : ProofTransport.Along Γ Γ₂ u := ProofTransport.compose e t @pass @lift
   exact of_eq (rename_comp out e t).symm (use u zf₂ up
     ⟨t (s next), t (s table), t (s body), t A, t B, t U, t (s query), v 0, v 1,
       of_eq (by simp only [successor_rename]; rfl) (lift (step succ_)),
@@ -232,11 +222,7 @@ private def openedBoundMatrix (body : Formula 42) : PureSyntaxQuotation.Fm [SetS
 proved at Y. The extended table reads I, then Y, then the original name slots. -/
 structure QuotedWitness {bs fs : PureSyntaxQuotation.Ctx} (form : PureSyntaxQuotation.Fm (.set :: bs) fs)
     {m} (Γ : Context m) (w z j b a table args raw result G : Fin m) where
-  matrix : Fin m
-  next : Fin m
-  one : Fin m
-  scope : Fin m
-  term : Fin m
+  (matrix next one scope term : Fin m)
   images : Fin 10 → Fin m
   outputs : Fin 9 → Fin m
   quote : Derives Γ (PureQuotationSyntax.formula form w matrix)
@@ -253,10 +239,7 @@ private def boundSide (body : Formula 42) (right : Bool) : PureSyntaxQuotation.F
 def orbitSide := boundSide ForcingCollectionFamilyBound.nameFamilyBody
 
 structure OrbitProperties {m} (Γ : Context m) (w z j b a table args result G : Fin m) where
-  nameRaw : Fin m
-  edgesRaw : Fin m
-  name : Fin m
-  edges : Fin m
+  (nameRaw edgesRaw name edges : Fin m)
   nameQuote : Derives Γ (PureQuotationSyntax.formula (orbitSide false) w nameRaw)
   edgesQuote : Derives Γ (PureQuotationSyntax.formula (orbitSide true) w edgesRaw)
   parts : Derives Γ (ForcingFormulaDiagram.binaryData 0 w table args a j z b nameRaw edgesRaw result name edges)
@@ -267,8 +250,7 @@ structure OrbitProperties {m} (Γ : Context m) (w z j b a table args result G : 
     assignment when the witness, child or condition opens a new scope. -/
 structure IndexQuery {bs fs : PureSyntaxQuotation.Ctx} {m} (Γ : Context m) (form : PureSyntaxQuotation.Fm bs fs)
     (w z j b a T S G : Fin m) where
-  raw : Fin m
-  result : Fin m
+  (raw result : Fin m)
   quote : Derives Γ (PureQuotationSyntax.formula form w raw)
   query : Derives Γ (substituted w T S a j z b raw result)
   positive : Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b G result)
@@ -291,8 +273,7 @@ structure OrbitBackground {m} (Γ : Context m) (w z f j K b S : Fin m) where
 
 /-- The free table produced by the very same two renaming graphs as the seed opening. -/
 structure BackgroundShift {m} (Γ : Context m) (w z size b B ib jf source target : Fin m) where
-  arity : Fin m
-  terms : Fin m
+  (arity terms : Fin m)
   images : Fin 10 → Fin m
   boundMap : images 2 = ib
   freeMap : images 3 = jf
@@ -453,8 +434,7 @@ theorem with_raised_cons_table {m} {Γ : Context m}
   intro l1 Δ1 s x hZ2 move hSuffix
   let e := s ∘ r
   let cols := ForcingWeakenedImages.withBound (e ∘ v) (x 0) (x 1) (x 2)
-  have carry {F : Formula m} (hf : Derives Γ F) : Derives Δ1 (F.rename e) :=
-    of_eq (SourceAlgebra.rename_comp F r s) (move (lift hf))
+  have carry : ProofTransport.Along Γ Δ1 e := ProofTransport.compose r s @lift @move
   move_facts move with [cons => cons1, ht => hHead1 : SyntaxTermSyntax.term_rename]
   have suffixEq := ForcingWeakenedImages.bound_tail_agrees hZ2 (e w) (e a) (e A) (e f) (e z) (e b) (e d)
     (e T) (e S) (e Prefix) (e S) (e head) (s H) (s Tail) cols (e ∘ v)

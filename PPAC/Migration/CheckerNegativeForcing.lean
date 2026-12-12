@@ -313,11 +313,7 @@ def replaced (w f z b S j t J : (V).Domain) :=
 theorem replaced_at {m} (v : Fin m → (V).Domain) (w f z b S j t J : Fin m) :
     Source.Formula.Realize (V).mem v (ForcingReflexiveImages.replacement w f z b S j t J) ↔
       replaced (M := M) (v w) (v f) (v z) (v b) (v S) (v j) (v t) (v J) := by
-  let r : Fin 8 → Fin m := w ::: f ::: z ::: b ::: S ::: j ::: t ::: J ::: Fin.elim0
-  have eq := ForcingReflexiveImages.replacement_rename (0 : Fin 8) 1 2 3 4 5 6 7 r
-  change _ = ForcingReflexiveImages.replacement w f z b S j t J at eq
-  rw [← eq,DefinableMinimaChoice.realize_rename]
-  simp only [r,replaced,map_cons,map_nil]
+  read_tuple replaced ((V).mem, v) [w f z b S j t J] using ForcingReflexiveImages.replacement_rename
 
 private theorem new_field {w f z b S j t J i u} (rep : replaced (M := M) w f z b S j t J) (inside : (V).mem i f) :
     Field (M := M) w J i u ↔ (i = j ∧ u = t) ∨ (i ≠ j ∧ Field (M := M) w S i u) := by
@@ -345,15 +341,12 @@ theorem new_names {w E f z b S j t J c new old} {params : Fin 41 → (V).Domain}
     NamedTable hM w E b J (SymmetricQuotient.appendValue new params) := by
   have lt {k l : Nat} {i n : (V).Domain} (less : k < l) (ik : Num (M := M) k i) (nl : Num (M := M) l n) : (V).mem i n := by
     let v : Fin 2 → (V).Domain := i ::: n ::: Fin.elim0
-    exact SourceInterpretation.read v (SyntaxNumerals.less (SourceInterpretation.zf hM v) k l less 0 1
-      (.hyp ((num_at v k 0).mpr ik)) (.hyp ((num_at v l 1).mpr nl)))
+    exact HenkinAssignment.numeral_lt hM less ik nl
   intro i
   refine Fin.lastCases ?_ (fun k : Fin 41 => ?_) i
   · refine ⟨c,t,cw,nt,eqr,?_⟩
     intro v nv
-    let a := v ::: j ::: Fin.elim0
-    have eq : v = j := SourceInterpretation.read a (SyntaxNumerals.unique (SourceInterpretation.zf hM a) 41 0 1
-      (.hyp ((num_at a 41 0).mpr nv)) (.hyp ((num_at a 41 1).mpr nj)))
+    have eq : v = j := HenkinAssignment.numeral_unique hM nv nj
     exact (new_field repl (lt (by decide : 41 < 42) nv nf)).mpr (Or.inl ⟨eq,rfl⟩)
   · obtain ⟨d,u,dw,nu,eqr',field⟩ := previous k.castSucc
     refine ⟨d,u,dw,nu,?_,?_⟩

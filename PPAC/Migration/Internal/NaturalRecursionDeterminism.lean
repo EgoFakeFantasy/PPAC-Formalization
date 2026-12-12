@@ -25,9 +25,8 @@ theorem step_unique {n m} {Γ : Context m} (hA : SequenceContext.Evidence Γ)
     (hsep : Derives Γ ((Source.SetLanguage.separation OmegaStructureSyntax.transitiveMatrix).rename Fin.elim0))
     (hw : Derives Γ (omega w)) (hf : Derives Γ (functionOn h x)) (hfun : Derives Γ (relationFunctional p ρ))
     (hy : Derives Γ (stepAt p ρ w x h y)) (hz : Derives Γ (stepAt p ρ w x h z)) : Derives Γ (.equal y z) := by
-  let Y := stepWitness p ρ w x h y
-  let Γy := Context.add Y (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_step p ρ w x h y _ hy
+  obtain_objects 2, Y := stepWitness p ρ w x h y in Γy : Γ
+    via (eliminate_step p ρ w x h y _ hy)
   have hAY := SequenceContext.add (SequenceContext.rename (SequenceContext.rename hA Fin.castSucc) Fin.castSucc) Y
   move_facts (OrderedPairElimination.under_two · Y) with [hsep => hsepY : closed_rename, hw => hwY,
     hf => hfY : functionOn_rename]
@@ -36,9 +35,8 @@ theorem step_unique {n m} {Γ : Context m} (hA : SequenceContext.Evidence Γ)
   have hzY : Derives Γy (stepAt p (paramsUp (paramsUp ρ)) w.castSucc.castSucc x.castSucc.castSucc h.castSucc.castSucc z.castSucc.castSucc) := by
     simpa only [Formula.raise, stepAt_rename, paramsUp] using OrderedPairElimination.under_two hz Y
   have hY : Derives Γy Y := .hyp (Or.inl rfl)
-  let Z := stepWitness p (paramsUp (paramsUp ρ)) w.castSucc.castSucc x.castSucc.castSucc h.castSucc.castSucc z.castSucc.castSucc
-  let Ξ := Context.add Z (Context.image Formula.raise (Context.image Formula.raise Γy))
-  apply eliminate_step p (paramsUp (paramsUp ρ)) w.castSucc.castSucc x.castSucc.castSucc h.castSucc.castSucc z.castSucc.castSucc _ hzY
+  obtain_objects 2, Z := stepWitness p (paramsUp (paramsUp ρ)) w.castSucc.castSucc x.castSucc.castSucc h.castSucc.castSucc z.castSucc.castSucc in Ξ : Γy
+    via (eliminate_step p (paramsUp (paramsUp ρ)) w.castSucc.castSucc x.castSucc.castSucc h.castSucc.castSucc z.castSucc.castSucc _ hzY)
   have hAZ := SequenceContext.add (SequenceContext.rename (SequenceContext.rename hAY Fin.castSucc) Fin.castSucc) Z
   move_facts (OrderedPairElimination.under_two · Z) with [hsepY => hsepZ : closed_rename, hwY => hwZ,
     hfY => hfZ : functionOn_rename]
@@ -86,12 +84,8 @@ theorem functional_at_history {n m} {Γ : Context m} (hA : SequenceContext.Evide
   simp only [extend_up, matrix_operator]
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
   have hA' := SequenceContext.rename (SequenceContext.rename hA Fin.castSucc) Fin.castSucc
-  have hsep' : Derives Δ ((Source.SetLanguage.separation OmegaStructureSyntax.transitiveMatrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hsep)
-  have hw' : Derives Δ (omega w.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)
-  have hf' : Derives Δ (functionOn h.castSucc.castSucc x.castSucc.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hf)
+  raise_facts 2 with [hsep => hsep' : closed_rename, hw => hw' : omega_rename,
+    hf => hf' : functionOn_rename]
   have hfun' : Derives Δ (relationFunctional p (paramsUp (paramsUp ρ))) := by
     simpa only [Formula.raise, relationFunctional_rename, paramsUp] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hfun)
   apply Derives.impI
@@ -106,14 +100,9 @@ theorem operator_deterministic {n m} {Γ : Context m} (hA : SequenceContext.Evid
     (hsep : Derives Γ ((Source.SetLanguage.separation OmegaStructureSyntax.transitiveMatrix).rename Fin.elim0))
     (hw : Derives Γ (omega w)) (hfun : Derives Γ (relationFunctional p ρ)) :
     Derives Γ (OrdinalRecursionDeterminism.deterministic (matrix p) (extend ρ w a)) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   have hA' := SequenceContext.rename (SequenceContext.rename hA Fin.castSucc) Fin.castSucc
-  have hsep' : Derives Δ ((Source.SetLanguage.separation OmegaStructureSyntax.transitiveMatrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hsep)
-  have hw' : Derives Δ (omega w.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)
+  raise_facts 2 with [hsep => hsep' : closed_rename, hw => hw' : omega_rename]
   have hfun' : Derives Δ (relationFunctional p (paramsUp (paramsUp ρ))) := by
     simpa only [Formula.raise, relationFunctional_rename, paramsUp] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hfun)
   assume_object M with_fact hM

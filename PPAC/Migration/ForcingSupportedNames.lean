@@ -2,24 +2,19 @@
 LocalQuotients.supported_mono:122. Consumers: active_equal_independent and
 support_descent. Reuse actual Product action, native inverse/composition graphs,
 and literal name inverse/composition/injectivity. No name-orbit quotient. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingEquivariantMix
 import PPAC.Migration.ConstructionPlacementPasting
 
 namespace PPAC.Migration.ForcingSupportedNames
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs (Permutation CompositionGraph)
 open ForcingLabelPermutations (Carrier Fixing)
 open ForcingMapConditions (MapRel)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
 open ForcingStabilizer (Action)
 open ConstructionPlacementPasting (AgreesOn)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Supported (v : Fin 7 → M.Carrier .set) (H sigma : M.Carrier .set) : Prop :=
   ∀ g, (Definitional.Project.FirstOrderSemantics.reduct M).mem g H → ∀ A,
@@ -32,10 +27,9 @@ theorem supported_semantics {n : Nat} (env : Fin n → M.Carrier .set) (rho : Fi
         Supported (fun j => env (rho j)) (env H) (env sigma) :=
   ForcingEquivariantMix.fixedAll_semantics env rho H sigma
 
-theorem supported_mono {v : Fin 7 → M.Carrier .set} {G J K HJ HK sigma : M.Carrier .set}
+family_theorem supported_mono {v : Fin 7 → M.Carrier .set} {G J K HJ HK sigma : M.Carrier .set}
     (hJ : Fixing G J HJ) (hK : Fixing G K HK)
-    (hJK : ∀ x, (Definitional.Project.FirstOrderSemantics.reduct M).mem x J →
-      (Definitional.Project.FirstOrderSemantics.reduct M).mem x K)
+    ⟪labelSetInAmbient [hJI => hJK, I => K]⟫
     (hs : Supported v HJ sigma) : Supported v HK sigma := by
   intro g hg A hA
   obtain ⟨hgG,hfix⟩ := (hK g).mp hg
@@ -83,17 +77,7 @@ def Range (D p J : M.Carrier .set) : Prop :=
   ∀ z, (Definitional.Project.FirstOrderSemantics.reduct M).mem z J ↔
     ∃ t, (Definitional.Project.FirstOrderSemantics.reduct M).mem t D ∧ PureKuratowski.PairMember M t z p
 
-def range {n : Nat} (D p J : Fin n) : Formula n :=
-  .all ((Formula.mem (Fin.last n) J.castSucc).iff
-    (.ex ((Formula.mem (Fin.last (n+1)) D.castSucc.castSucc).conj
-      (Source.SetLanguage.edge p.castSucc.castSucc (Fin.last (n+1)) (Fin.last n).castSucc))))
-
-theorem range_semantics {n : Nat} (env : Fin n → M.Carrier .set) (D p J : Fin n) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (range D p J) ↔
-      Range (env D) (env p) (env J) := by
-  simp only [range,Range,Source.Formula.iff,Formula.Realize,KuratowskiZF.source_edge,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact forall_congr' (fun _ => ⟨fun h => ⟨h.1,h.2⟩,fun h => ⟨h.mp,h.mpr⟩⟩)
+source_model range {n} (D p J) ↔ Range in_model M at_env env using [KuratowskiZF.source_edge]
 
 theorem agree_of_same_diagram {D I p J pi rho q : M.Carrier .set}
     (hp : ForcingSupportSize.Injection D I p) (hJ : Range D p J)

@@ -18,9 +18,8 @@ theorem below_at {m} {Γ : Context m} (f g d e x y : Fin m) (hh : Derives Γ (be
   have hi := SetInductionLogic.bounded_below_at agreementMatrix (args4 f g d e) d x y hh
   simpa only [agreement_pred, args4_0, args4_1, args4_2, args4_3] using hi
 
-theorem history_values {m} {Γ : Context m} (h k f g d e x y u v : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (functionOn f d)) (hg : Derives Γ (functionOn g e))
+model_theorem history_values {m} {Γ : Context m} (h k f g d e x y u v : Fin m)
+    ⟪extensionalFunctionGraph⟫ (hg : Derives Γ (functionOn g e))
     (hh : Derives Γ (restrict h f x)) (hk : Derives Γ (restrict k g x))
     (hb : Derives Γ (belowAgreement f g d e x))
     (hu : Derives Γ (edge h y u)) (hv : Derives Γ (edge k y v)) : Derives Γ (.equal u v) := by
@@ -33,15 +32,11 @@ theorem history_values {m} {Γ : Context m} (h k f g d e x y u v : Fin m)
   have ha := Derives.impE (Derives.impE hcommon hyd) hye
   exact .impE (.impE (agreesAt_at f g y u v ha) hfu) hgv
 
-theorem histories_agree {m} {Γ : Context m} (h k f g d e x : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (functionOn f d)) (hg : Derives Γ (functionOn g e))
+model_theorem histories_agree {m} {Γ : Context m} (h k f g d e x : Fin m)
+    ⟪extensionalFunctionGraph⟫ (hg : Derives Γ (functionOn g e))
     (hh : Derives Γ (restrict h f x)) (hk : Derives Γ (restrict k g x))
     (hb : Derives Γ (belowAgreement f g d e x)) : Derives Γ (agrees h k) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))
+  open_universals 3 in Δ : Γ
   have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using OrdinalRestriction.raise_three he
   have hf' : Derives Δ (functionOn f.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc) := by
@@ -61,9 +56,8 @@ theorem histories_agree {m} {Γ : Context m} (h k f g d e x : Fin m)
     (add (add he' _) _) (add (add hf' _) _) (add (add hg' _) _) (add (add hh' _) _)
     (add (add hk' _) _) (add (add hb' _) _) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 
-theorem histories_equal {m} {Γ : Context m} (h k f g d e x : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (functionOn f d)) (hg : Derives Γ (functionOn g e))
+model_theorem histories_equal {m} {Γ : Context m} (h k f g d e x : Fin m)
+    ⟪extensionalFunctionGraph⟫ (hg : Derives Γ (functionOn g e))
     (hh : Derives Γ (restrict h f x)) (hk : Derives Γ (restrict k g x))
     (hd : Derives Γ (subset x d)) (hc : Derives Γ (subset x e))
     (hb : Derives Γ (belowAgreement f g d e x)) : Derives Γ (.equal h k) :=

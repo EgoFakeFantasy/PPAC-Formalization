@@ -12,18 +12,14 @@ theorem tree_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input : T
     (hw : Derives Γ (omega w)) (hn : Derives Γ (tree input w n)) (hv : Derives Γ (tree input w v)) : Derives Γ (.equal n v) := by
   cases input with
   | node tag children =>
-    let C := nodeBody tag children w n
-    let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
     rw [tree] at hn
-    apply SyntaxRenameBinders.eliminate_2 C _ hn
-    have hZ2 := SyntaxRenameBinders.zf_under_2 hZ C
+    with_zf hZ as hZ2 : obtain_objects 2, C := nodeBody tag children w n in Δ : Γ
+      via (SyntaxRenameBinders.eliminate_2 C _ hn)
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw C)
     have hv2 : Derives Δ (tree (.node tag children) w.castSucc.castSucc v.castSucc.castSucc) := of_eq (by simp only [Formula.raise, tree_rename]) (SyntaxRenameBinders.under_2 hv C)
-    let D := nodeBody tag children w.castSucc.castSucc v.castSucc.castSucc
-    let Ξ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Δ))
     rw [tree] at hv2
-    apply SyntaxRenameBinders.eliminate_2 D _ hv2
-    have hZ4 := SyntaxRenameBinders.zf_under_2 hZ2 D
+    with_zf hZ2 as hZ4 : obtain_objects 2, D := nodeBody tag children w.castSucc.castSucc v.castSucc.castSucc in Ξ : Δ
+      via (SyntaxRenameBinders.eliminate_2 D _ hv2)
     have hw4 : Derives Ξ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw2 D)
     have hC : Derives Δ C := .hyp (Or.inl rfl)
     carry_facts Ξ via (SyntaxRenameBinders.under_2 · D) with [hC ⇒ hC4 normalize [C, nodeBody, Formula.raise, nodeState_rename]]
@@ -42,18 +38,14 @@ theorem forest_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input :
   cases input with
   | nil => exact StructuralNil.unique hZ w n v hw (of_eq (by simp only [forest]) hn) (of_eq (by simp only [forest]) hv)
   | cons head tail =>
-    let C := consBody head tail w n
-    let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
     rw [forest] at hn
-    apply SyntaxRenameBinders.eliminate_2 C _ hn
-    have hZ2 := SyntaxRenameBinders.zf_under_2 hZ C
+    with_zf hZ as hZ2 : obtain_objects 2, C := consBody head tail w n in Δ : Γ
+      via (SyntaxRenameBinders.eliminate_2 C _ hn)
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw C)
     have hv2 : Derives Δ (forest (head :: tail) w.castSucc.castSucc v.castSucc.castSucc) := of_eq (by simp only [Formula.raise, forest_rename]) (SyntaxRenameBinders.under_2 hv C)
-    let D := consBody head tail w.castSucc.castSucc v.castSucc.castSucc
-    let Ξ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Δ))
     rw [forest] at hv2
-    apply SyntaxRenameBinders.eliminate_2 D _ hv2
-    have hZ4 := SyntaxRenameBinders.zf_under_2 hZ2 D
+    with_zf hZ2 as hZ4 : obtain_objects 2, D := consBody head tail w.castSucc.castSucc v.castSucc.castSucc in Ξ : Δ
+      via (SyntaxRenameBinders.eliminate_2 D _ hv2)
     have hw4 : Derives Ξ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw2 D)
     have hC : Derives Δ C := .hyp (Or.inl rfl)
     carry_facts Ξ via (SyntaxRenameBinders.under_2 · D) with [hC ⇒ hC4 normalize [C, consBody, Formula.raise, consState_rename]]

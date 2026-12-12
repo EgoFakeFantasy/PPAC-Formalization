@@ -2,37 +2,21 @@
 Use actual internal products and the native definable-function constructor.
 The native product-injection wrapper forgets coordinate equations, so retain
 them here for the source functional/countable-graph and order consumers. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingSupportSize
 import YesMetaZFC.SetTheory.ProductConstruction
 
 namespace PPAC.Migration.ForcingCohenCoordinates
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Cartesian (A B S : M.Carrier .set) : Prop :=
   ∀ z, (Definitional.Project.FirstOrderSemantics.reduct M).mem z S ↔ ∃ x,
     (Definitional.Project.FirstOrderSemantics.reduct M).mem x A ∧ ∃ y,
       (Definitional.Project.FirstOrderSemantics.reduct M).mem y B ∧ PureKuratowski.Code M z x y
 
-def cartesian {m : Nat} (A B S : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) S.castSucc).iff (.ex
-    ((Formula.mem (Fin.last (m+1)) A.castSucc.castSucc).conj (.ex
-      ((Formula.mem (Fin.last (m+2)) B.castSucc.castSucc.castSucc).conj
-        (PairSyntax.ordered (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2))))))))
-
-theorem cartesian_semantics {m : Nat} (env : Fin m → M.Carrier .set) (A B S : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (cartesian A B S) ↔
-      Cartesian (env A) (env B) (env S) := by
-  simp only [cartesian, Cartesian, Source.Formula.iff, Formula.Realize, KuratowskiZF.source_code,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact ⟨fun h z => ⟨(h z).1, (h z).2⟩, fun h z => ⟨(h z).mp, (h z).mpr⟩⟩
+source_model cartesian {m} (A B S) ↔ Cartesian in_model M at_env env using [KuratowskiZF.source_code]
 
 theorem exists_cartesian (hM : FirstOrder.Theory.Models M nativeZF) (A B : M.Carrier .set) :
     ∃ S, Cartesian A B S :=
@@ -42,34 +26,15 @@ theorem exists_cartesian (hM : FirstOrder.Theory.Models M nativeZF) (A B : M.Car
 def Lifted (pi z w : M.Carrier .set) : Prop :=
   ∃ x y v, PureKuratowski.Code M z x y ∧ PureKuratowski.PairMember M x v pi ∧ PureKuratowski.Code M w v y
 
-def lifted {m : Nat} (pi z w : Fin m) : Formula m :=
-  .ex (.ex (.ex ((PairSyntax.ordered z.castSucc.castSucc.castSucc
-    (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc).conj
-      ((Source.SetLanguage.edge pi.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2))).conj
-        (PairSyntax.ordered w.castSucc.castSucc.castSucc (Fin.last (m+2)) (Fin.last (m+1)).castSucc)))))
-
-theorem lifted_semantics {m : Nat} (env : Fin m → M.Carrier .set) (pi z w : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (lifted pi z w) ↔
-      Lifted (env pi) (env z) (env w) := by
-  simp only [lifted, Lifted, Formula.Realize, KuratowskiZF.source_code, KuratowskiZF.source_edge,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-  rfl
+source_model lifted {m} (pi z w) ↔ Lifted in_model M at_env env
+  using [KuratowskiZF.source_code, KuratowskiZF.source_edge]
 
 def Graph (S pi f : M.Carrier .set) : Prop :=
   ∀ z w, PureKuratowski.PairMember M z w f ↔
     (Definitional.Project.FirstOrderSemantics.reduct M).mem z S ∧ Lifted pi z w
 
-def graph {m : Nat} (S pi f : Fin m) : Formula m :=
-  .all (.all ((Source.SetLanguage.edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    ((Formula.mem (Fin.last m).castSucc S.castSucc.castSucc).conj
-      (lifted pi.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))
-
-theorem graph_semantics {m : Nat} (env : Fin m → M.Carrier .set) (S pi f : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (graph S pi f) ↔
-      Graph (env S) (env pi) (env f) := by
-  simp only [graph, Graph, Source.Formula.iff, Formula.Realize, KuratowskiZF.source_edge,
-    lifted_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact ⟨fun h z w => ⟨(h z w).1, (h z w).2⟩, fun h z w => ⟨(h z w).mp, (h z w).mpr⟩⟩
+source_model graph {m} (S pi f) ↔ Graph in_model M at_env env
+  using [KuratowskiZF.source_edge, lifted_semantics (M := M)]
 
 theorem lifted_unique (hM : FirstOrder.Theory.Models M nativeZF) {A pi z w t : M.Carrier .set}
     (hp : Endomap A pi) (hw : Lifted pi z w) (ht : Lifted pi z t) : w = t := by

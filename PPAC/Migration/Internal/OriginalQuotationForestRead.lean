@@ -17,11 +17,9 @@ theorem field_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (children : L
     revert hi
     refine Fin.cases ?_ (fun j => ?_) j
     · intro hi
-      let C := consBody head tail w n
-      let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
       rw [forest] at hn
-      apply SyntaxRenameBinders.eliminate_2 C _ hn
-      have hZ2 := SyntaxRenameBinders.zf_under_2 hZ C
+      with_zf hZ as hZ2 : obtain_objects 2, C := consBody head tail w n in Δ : Γ
+        via (SyntaxRenameBinders.eliminate_2 C _ hn)
       have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw C)
       have hi2 : Derives Δ (empty i.castSucc.castSucc) := of_eq (by simp only [Formula.raise, Fin.val_zero, SyntaxNumeralSyntax.numeral, empty_rename]) (SyntaxRenameBinders.under_2 hi C)
       have hC : Derives Δ C := .hyp (Or.inl rfl)
@@ -32,17 +30,13 @@ theorem field_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (children : L
       have ho := SyntaxTypeLocalTransfer.iff_trans hF (.conjI (.conjR hQ) (.conjL hQ))
       exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, StructuralListFieldSyntax.field_rename, tree_rename, List.get_cons_zero]) ho
     · intro hi
-      let C := consBody head tail w n
-      let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
       rw [forest] at hn
-      apply SyntaxRenameBinders.eliminate_2 C _ hn
-      have hZ2 := SyntaxRenameBinders.zf_under_2 hZ C
+      with_zf hZ as hZ2 : obtain_objects 2, C := consBody head tail w n in Δ : Γ
+        via (SyntaxRenameBinders.eliminate_2 C _ hn)
       have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw C)
       have hi2 : Derives Δ (SyntaxNumeralSyntax.numeral (j.val+1) i.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename, Fin.val_succ]) (SyntaxRenameBinders.under_2 hi C)
-      let I := (SyntaxNumeralSyntax.numeral j.val (Fin.last (m+2))).conj (successor i.castSucc.castSucc.castSucc (Fin.last (m+2)))
-      let Ξ := Context.add I (Context.image Formula.raise Δ)
-      apply SyntaxNumeralSyntax.eliminate_succ j.val i.castSucc.castSucc _ hi2
-      have hZ3 := ZFContext.under hZ2 I
+      with_zf hZ2 as hZ3 : obtain_objects 1, I := (SyntaxNumeralSyntax.numeral j.val (Fin.last (m+2))).conj (successor i.castSucc.castSucc.castSucc (Fin.last (m+2))) in Ξ : Δ
+        via (SyntaxNumeralSyntax.eliminate_succ j.val i.castSucc.castSucc _ hi2)
       have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 I)
       have hC : Derives Δ C := .hyp (Or.inl rfl)
       carry_facts Ξ via (under · I) with [hC ⇒ hC3 normalize [C, consBody, Formula.raise, consState_rename]]

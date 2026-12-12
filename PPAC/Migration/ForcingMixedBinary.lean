@@ -21,12 +21,8 @@ theorem binary_constructor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ki
     Derives Γ (SyntaxLogicalSyntax.binaryCode kind w X Y Q) := by
   have hX := Derives.conjL (FormulaCodeProperties.guards w X c d (SyntaxMixedFormulaJudgment.target_type w R S a b c d x X hx))
   have hY := Derives.conjL (FormulaCodeProperties.guards w Y c d (SyntaxMixedFormulaJudgment.target_type w R S a b c d y Y hy))
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxLogicalSyntax.binaryCode kind w.castSucc X.castSucc Y.castSucc (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
   have he := SyntaxConstructors.exists_constructor hZ 2 (SyntaxLogicalSyntax.binaryTag kind) w (SyntaxAtomSyntax.two X Y) hw (.conjI hX (.conjI hY (.eqRefl w)))
-  have hex : Derives Γ (.ex E) := of_eq (by simp only [E, SyntaxNodeSyntax.existsConstructor, SyntaxLogicalSyntax.binaryCode, SyntaxAtomSyntax.two_map]) he
-  apply Derives.exE (p := E) hex
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxLogicalSyntax.binaryCode kind w.castSucc X.castSucc Y.castSucc (Fin.last m)) from (show Derives Γ (.ex E) from of_eq (by simp only [E, SyntaxNodeSyntax.existsConstructor, SyntaxLogicalSyntax.binaryCode, SyntaxAtomSyntax.two_map]) he) in Δ : Γ
   move_facts (under · E) with [hw => hw1, hi => hi1 : SyntaxMixedFormulaOutputSyntax.input_rename,
     hc => hc1 : SyntaxLogicalSyntax.binaryCode_rename,
     hx => hx1 : SyntaxMixedFormulaJudgmentSyntax.substituted_rename,

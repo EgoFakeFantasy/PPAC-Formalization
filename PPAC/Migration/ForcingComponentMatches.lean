@@ -3,6 +3,7 @@ The comparison uses actual common contractions and the SAME literal restriction
 maps. Consumer: gluingSetoid/Glued/toGlued; no independently chosen bijections. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingComponentFibers
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ForcingComponentMatches
 ppac_model M in_universe u
@@ -34,10 +35,13 @@ theorem arrow_comp {D I mul e q v w t n m : M.Carrier .set}
   obtain ⟨nm,_,hp⟩ := (hm.2.1 n (hr.2.2.1 n hf.1)).1 m (hs.2.2.1 m hg.1)
   exact ⟨nm,r,a,U,t,c,W,hv,ht,hr,htV,ConstructionComponentVertices.compose hm hr hs hf hg hp⟩
 
-theorem arrow_directed (hM : FirstOrder.Theory.Models M nativeZF)
-    {D I mul e q v w t n m : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
+model_hypotheses componentMonoidJoins :=
+  (hM : FirstOrder.Theory.Models M nativeZF)
+  {D I mul e q v w t n m : M.Carrier .set}
+  (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
+  (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
+
+model_theorem arrow_directed ⟪componentMonoidJoins⟫
     (hf : EncodedArrow D I mul q v w n) (hg : EncodedArrow D I mul q v t m) :
     ∃ z i j, EncodedArrow D I mul q w z i ∧ EncodedArrow D I mul q t z j := by
   obtain ⟨r,a,U,s,b,V,hv,hw,hr,hs,hf⟩ := hf
@@ -252,19 +256,15 @@ theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF)
   have hZF := ModelTransfer.project_models_iff.mp hM
   obtain ⟨U,hU⟩ := KP.exists_union (ZF.modelsKP hZF) image
   obtain ⟨A,hA⟩ := ZF.exists_cartesianProduct hZF (KuratowskiZF.interpretation hM) vertices U
-  let schema : Project.UnarySchema 6 := { body := point 1 2 3 4 5 6 0, freeClosed := point_freeClosed _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 6 := {
-    bound := Fin.cases D (Fin.cases I (Fin.cases mul (Fin.cases q (Fin.cases objects (fun _ => maps))))), free := fun _ => vertices }
-  have he p : schema.denote env p ↔ Point D I mul q objects maps p := point_semantics hM (env.push p) 1 2 3 4 5 6 0
+  bind_model_schema schema env he := point [D, I, mul, q, objects, maps]
+    free_at vertices in_model M using hM (p) => Point D I mul q objects maps p
   have bound p (hp : Point D I mul q objects maps p) : (Project.FirstOrderSemantics.reduct M).mem p A := by
     obtain ⟨v,X,x,hp,hv,hX,hx⟩ := hp
     have hvV := (hVertices v).mpr hv
     have hf := (hFamily v X).mpr ⟨hvV,hX⟩
     have hXI := hFibers.2 v X hf
     exact (hA p).mpr ⟨v,hvV,x,(hU x).mpr ⟨X,hXI,hx⟩,hp⟩
-  obtain ⟨P,hP⟩ := ZF.separation_exists_d hZF schema env A
-  exact ⟨P,fun p => ⟨fun hp => (he p).mp ((hP p).mp hp).2,
-    fun hp => (hP p).mpr ⟨bound p hp,(he p).mpr hp⟩⟩⟩
+  exact ExactSeparation.bounded hZF schema env A he bound
 
 def Laws (D I mul q objects maps : M.Carrier .set) : Prop :=
   (∀ p, Point D I mul q objects maps p → Matches D I mul q objects maps p p) ∧

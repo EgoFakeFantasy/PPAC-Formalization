@@ -10,11 +10,9 @@ theorem at_tables {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A t u
     (hu : Derives Γ (SyntaxVariableTableSyntax.identity true w a b u))
     (hg : Derives Γ (SyntaxVariableTableSyntax.identity false w a b g)) :
     Derives Γ (.ex (instantiateEnv w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc (Fin.last m) g.castSucc)) := by
-  let F := raised_coords% SyntaxTermImagePrefixSyntax.prefixed 1 (w u a a b t A) (Fin.last m)
-  let Δ := Context.add F (Context.image Formula.raise Γ)
   have he := SyntaxTermImagePrefixGraph.exists_prefix hZ w u a a b t A hw
     (SyntaxVariableTableUnique.identity_type true w a b u hu) (.conjL hi) (.conjR hi)
-  apply Derives.exE (p := F) he
+  obtain_object F := raised_coords% SyntaxTermImagePrefixSyntax.prefixed 1 (w u a a b t A) (Fin.last m) from he in Δ : Γ
   move_facts (under · F) with [hu => hu1 : SyntaxVariableTableSyntax.identity_rename,
     hg => hg1 : SyntaxVariableTableSyntax.identity_rename]
   have hF : Derives Δ F := .hyp (Or.inl rfl)
@@ -30,9 +28,8 @@ theorem exists_pair {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A t
   have hc := Derives.conjL (.conjL hi)
   obtain_object U from (SyntaxVariableTableExistence.identity_exists hZ true w a b hw hc) in Ξ : Γ
   move_facts (under · U) with [hw => hw1, hc => hc1 : SyntaxTermSyntax.contexts_rename]
-  obtain_object G := SyntaxVariableTableSyntax.identity false w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))
+  with_zf (ZFContext.under hZ U) as hZ2 : obtain_object G := SyntaxVariableTableSyntax.identity false w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))
     from (SyntaxVariableTableExistence.identity_exists (ZFContext.under hZ U) false w.castSucc a.castSucc b.castSucc hw1 hc1) in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ U) G
   carry_facts Δ via (under · G) with [hw1 ⇒ hw2 := (omega_rename w.castSucc Fin.castSucc),
     (under hi U) ⇒ hi2 normalize [Formula.raise, instantiateInput_rename]]
   have hU : Derives Ξ U := .hyp (Or.inl rfl)

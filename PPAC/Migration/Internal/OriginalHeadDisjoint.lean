@@ -12,13 +12,11 @@ theorem node_contradiction {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (hy : Derives Γ (graph (.succ (.pair (.literal tag) payload)) w env row))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor k 0 w xs row)) : Derives Γ .bot := by
   have ht := SyntaxNumerals.exists_numeral hZ tag w hw
-  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral tag (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral tag (Fin.last m))
     from ht in Δ : Γ
-  have hZ1 := ZFContext.under hZ T
   move_facts (under · T) with [hw => hw1, hn => hn1 : environmentNat_rename]
   have hp := HornExprExistence.exists_value hZ1 payload w.castSucc (fun i => (env i).castSucc) hw1 hn1
-  obtain_object hP : P from hp in Ξ : Δ
-  have hZ2 := ZFContext.under hZ1 P
+  with_zf hZ1 as hZ2 : obtain_object hP : P from hp in Ξ : Δ
   move_facts (under · P) with [hw1 => hw2, hn1 => hn2 : environmentNat_rename]
   have hy2 : Derives Ξ (graph (.succ (.pair (.literal tag) payload)) w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) row.castSucc.castSucc) := of_eq
     (by simp only [Formula.raise, graph_rename]) (under (under hy T) P)
@@ -27,14 +25,12 @@ theorem node_contradiction {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
   have hT2 : Derives Ξ ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj (SyntaxNumeralSyntax.numeral tag (Fin.last m).castSucc)) := of_eq
     (by simp only [T, Formula.raise, Formula.rename, SyntaxNumeralSyntax.numeral_rename]) (under hT P)
   have hr := Derives.impE (.conjL (HornExprStructural.raw_iff hZ2 (.literal tag) payload w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) row.castSucc.castSucc (fun i => (env i).castSucc.castSucc) hw2 hn2 (.conjR hT2) (.conjR hP))) hy2
-  obtain_object hC : C from hc2 in Ω : Ξ
-  have hZ3 := ZFContext.under hZ2 C
+  with_zf hZ2 as hZ3 : obtain_object hC : C from hc2 in Ω : Ξ
   have hw3 : Derives Ω (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 C)
   have hT3 : Derives Ω ((Formula.mem (Fin.last m).castSucc.castSucc w.castSucc.castSucc.castSucc).conj (SyntaxNumeralSyntax.numeral tag (Fin.last m).castSucc.castSucc)) := of_eq
     (by simp only [Formula.raise, Formula.rename, SyntaxNumeralSyntax.numeral_rename]) (under hT2 C)
   have hp3 : Derives Ω (.mem (Fin.last (m+1)).castSucc w.castSucc.castSucc.castSucc) := under (.conjL hP) C
-  have hr3 : Derives Ω (StructuralNodeSyntax.raw w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc row.castSucc.castSucc.castSucc) := of_eq
-    (StructuralNodeSyntax.raw_rename _ _ _ _ Fin.castSucc) (under hr C)
+  move_facts (under · C) with [hr => hr3 : StructuralNodeSyntax.raw_rename]
   have heq := SyntaxNodeInjective.raw_tag_eq hZ3 k _ _ _ _ _ _ hw3 (.conjL hT3) hp3 (.conjR hC) hr3
   exact .impE (SyntaxNumerals.different hZ3 0 tag (Ne.symm hk) _ _ (.conjL hC) (.conjR hT3)) heq
 
@@ -43,16 +39,12 @@ theorem application_contradiction {m} {Γ : Context m} (hZ : ZFContext.Evidence 
     (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxNodeSyntax.constructor k 0 w xs row))
     (ha : Derives Γ (application rule w row trace)) : Derives Γ .bot := by
   rcases OriginalRuleTags.outer_shape rule.head hr with ⟨tag, payload, hk, hs⟩
-  let B := body rule w row trace
-  let Δ := Context.add B (raisedContext rule.arity Γ)
-  apply HornApplicationRules.eliminate_application rule w row trace .bot ha
-  have hZ1 := HornBinderRules.zf_body rule.arity hZ B
-  have hw1 : Derives Δ (omega (old rule.arity w)) := of_eq (omega_rename w (old rule.arity)) (HornBinderRules.under_body rule.arity hw B)
-  have hc1 : Derives Δ (SyntaxNodeSyntax.constructor k 0 (old rule.arity w) (fun i => old rule.arity (xs i)) (old rule.arity row)) := of_eq
-    (SyntaxNodeSyntax.constructor_rename k 0 w xs row (old rule.arity)) (HornBinderRules.under_body rule.arity hc B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hg : Derives Δ (graph rule.head (old rule.arity w) (slot rule.arity) (old rule.arity row)) := .conjL (.conjR (.conjR hB))
+  apply HornApplicationRules.with_matrix hZ rule w row trace hw ha
+  intro hZ1 hw1 lift hnEnv hmatrix
+  have hc1 : Derives _ (SyntaxNodeSyntax.constructor k 0 (old rule.arity w) (fun i => old rule.arity (xs i)) (old rule.arity row)) := of_eq
+    (SyntaxNodeSyntax.constructor_rename k 0 w xs row (old rule.arity)) (lift hc)
+  have hg : Derives _ (graph rule.head (old rule.arity w) (slot rule.arity) (old rule.arity row)) := .conjL hmatrix
   rw [hs] at hg
-  exact node_contradiction hZ1 tag k hk payload _ _ _ _ hw1 (.conjL hB) hg hc1
+  exact node_contradiction hZ1 tag k hk payload _ _ _ _ hw1 hnEnv hg hc1
 
 end PPAC.Migration.Internal.OriginalHeadDisjoint

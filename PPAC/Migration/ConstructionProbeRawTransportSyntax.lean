@@ -1,6 +1,8 @@
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeRawTransport
 import PPAC.Migration.ConstructionProbeRawActionSyntax
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeRawTransportSyntax
 ppac_model M in_universe u
@@ -32,25 +34,12 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN f g R RN : M.Carrier .set} (hf : MapsTo D N f) (hg : MapsTo S SN g)
     (hR : Carrier w D S R) (hRN : Carrier w N SN RN) :
     ∃ H, MapsTo R RN H ∧ Graph w D S SN f g H := by
-  let schema : Project.BinarySchema 6 := {
-    body := value 2 3 4 5 6 7 1 0
-    freeClosed := value_freeClosed _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 6 :=
-    { bound := Fin.cases w (Fin.cases D (Fin.cases S (Fin.cases SN (Fin.cases f (fun _ => g))))),
-      free := fun _ => w }
-  have he (q r) : schema.denote env q r ↔ Value w D S SN f g q r :=
-    value_semantics hM ((env.push q).push r) 2 3 4 5 6 7 1 0
-  obtain ⟨H,hH,hedge⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := R) (target := RN) (by
-      intro q hq
-      obtain ⟨r,hr⟩ := value_total hM hf hg ((hR q).mp hq)
-      exact ⟨r,(he q r).mpr hr⟩) (by
-      intro q _ r r' hr hr'
-      exact value_unique hM hf ((he q r).mp hr) ((he q r').mp hr')) (by
-      intro q r _ hr
-      exact (hRN r).mpr (value_raw hf ((he q r).mp hr)).2)
-  refine ⟨H,(ForcingSupportSize.native_mapsTo hM R RN H).mpr hH,fun q r => (hedge q r).trans ?_⟩
-  exact ⟨fun h => (he q r).mp h.2,fun h => ⟨(hR q).mpr (value_raw hf h).1,(he q r).mpr h⟩⟩
+  bind_model_schema schema env he := value [w, D, S, SN, f, g]
+    free_at w in_model M using hM (q r) => Value w D S SN f g q r
+  obtain ⟨H,hH,edges⟩ := ConstructionValueGraphs.of_typed (D := R) (B := RN) hM schema env he
+    (fun q hq => (value_total hM hf hg ((hR q).mp hq)).imp fun r h => ⟨(hRN r).mpr (value_raw hf h).2,h⟩)
+    (fun _ _ _ _ => value_unique hM hf)
+  exact ⟨H,hH,fun q r => (edges q r).trans ⟨And.right,fun h => ⟨(hR q).mpr (value_raw hf h).1,h⟩⟩⟩
 
 
 def constructorLaws {m : Nat} (w D N S SN zero f g H : Fin m) : Project.Formula 1 m :=

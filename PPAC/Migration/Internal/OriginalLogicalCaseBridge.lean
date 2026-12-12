@@ -10,9 +10,8 @@ theorem negation_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
     (ha : Derives Γ (OriginalFormulaHistoryAgreementSyntax.agreement w mode depth parameter h R S a b c d n)) :
     Derives Γ ((OriginalFormulaCaseSyntax.unaryCase 4 w mode depth parameter n q).iff (FormulaTransformLogicalSyntax.single 4 false w h R S a b c d n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := OriginalFormulaCaseSyntax.unaryCase 4 w mode depth parameter n q
+  apply Derives.conjImpI
+  · let E := OriginalFormulaCaseSyntax.unaryCase 4 w mode depth parameter n q
     let F := OriginalFormulaCaseSyntax.unaryBody 4 w mode depth parameter n q
     let Δ := Context.add F (raisedContext 2 (Context.add E Γ))
     apply HornBinderRules.eliminate_many 2 F _ (.hyp (Or.inl rfl))
@@ -26,8 +25,7 @@ theorem negation_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have he := mapped_coords% OriginalFormulaHistoryAgreementSyntax.agreement_at [old 2] (w mode depth parameter h R S a b c d n) (slot 2 0) (slot 2 1) ha1 hx ht
     have ho := FormulaTransformLogicalSyntax.intro_single 4 false (old 2 w) (old 2 h) (old 2 R) (old 2 S) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 n) (old 2 q) (slot 2 0) (slot 2 1) (.conjI hSource (.conjI hx (.conjI (.conjR (.conjL hF)) (.impE (.conjL he) (.conjR hF)))))
     exact of_eq (FormulaTransformLogicalSyntax.single_rename 4 false w h R S a b c d n q (old 2)).symm ho
-  · apply Derives.impI
-    let E := FormulaTransformLogicalSyntax.single 4 false w h R S a b c d n q
+  · let E := FormulaTransformLogicalSyntax.single 4 false w h R S a b c d n q
     let F := FormulaTransformLogicalSyntax.singleBody 4 false w h R S a b c d n q
     let Δ := Context.add F (raisedContext 2 (Context.add E Γ))
     apply HornBinderRules.eliminate_many 2 F _ (.hyp (Or.inl rfl))
@@ -47,9 +45,8 @@ theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin
     (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
     (ha : Derives Γ (OriginalFormulaHistoryAgreementSyntax.agreement w mode depth parameter h R S a b c d n)) :
     Derives Γ ((OriginalFormulaCaseSyntax.binaryCase (SyntaxLogicalSyntax.binaryTag kind) 3 w mode depth parameter n q).iff (FormulaTransformLogicalSyntax.binary kind w h R S a b c d n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := OriginalFormulaCaseSyntax.binaryCase (SyntaxLogicalSyntax.binaryTag kind) 3 w mode depth parameter n q
+  apply Derives.conjImpI
+  · let E := OriginalFormulaCaseSyntax.binaryCase (SyntaxLogicalSyntax.binaryTag kind) 3 w mode depth parameter n q
     let F := OriginalFormulaCaseSyntax.binaryBody (SyntaxLogicalSyntax.binaryTag kind) 3 w mode depth parameter n q
     let Δ := Context.add F (raisedContext 4 (Context.add E Γ))
     apply HornBinderRules.eliminate_many 4 F _ (.hyp (Or.inl rfl))
@@ -65,8 +62,7 @@ theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin
     have he1 := mapped_coords% OriginalFormulaHistoryAgreementSyntax.agreement_at [old 4] (w mode depth parameter h R S a b c d n) (slot 4 1) (slot 4 3) ha1 hy (.conjR ht)
     have ho := mapped_coords% (FormulaTransformLogicalSyntax.intro_binary kind) [old 4] (w h R S a b c d n q) (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3) (.conjI hSource (.conjI hx (.conjI hy (.conjI (.conjR (.conjL hF)) (.conjI (.impE (.conjL he0) (.conjL (.conjR hF))) (.impE (.conjL he1) (.conjR (.conjR hF))))))))
     exact of_eq (FormulaTransformLogicalSyntax.binary_rename kind w h R S a b c d n q (old 4)).symm ho
-  · apply Derives.impI
-    let E := FormulaTransformLogicalSyntax.binary kind w h R S a b c d n q
+  · let E := FormulaTransformLogicalSyntax.binary kind w h R S a b c d n q
     let F := FormulaTransformLogicalSyntax.binaryBody kind w h R S a b c d n q
     let Δ := Context.add F (raisedContext 4 (Context.add E Γ))
     apply HornBinderRules.eliminate_many 4 F _ (.hyp (Or.inl rfl))

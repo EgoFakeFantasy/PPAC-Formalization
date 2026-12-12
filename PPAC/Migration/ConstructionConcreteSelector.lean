@@ -66,13 +66,7 @@ def Result (hM : FirstOrder.Theory.Models M nativeZF) (w D I mul q root chain ka
 
 model_theorem construction ⟪orderedModelWithDirectedChoice⟫
     {w Q values top mul unit mark H C zero one u K mu B history P outerF kappa V GV e markV HV CV terminalLegs baseV labels q root vertices chain : M.Carrier .set}
-    (hctx : ConstructionSaturationIterationCases.Context hM w Q values top w mul unit mark H C zero one u K mu B)
-    (hrec : ConstructionSaturationIteration.Recursive hM w Q values top w mul unit mark H C zero one K mu B B history)
-    (hindex : ConstructionSaturationIndex.Data hM w mu kappa B)
-    (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
-    (hr : Row history kappa V GV e markV HV CV terminalLegs baseV kappa)
-    (hX : ConstructionComponentCarrier.Carrier V labels GV q vertices)
-    (hC : ConstructionComponentCofinal.Chain w V labels GV q zero root vertices chain)
+    ⟪ConstructionCountableGerms.countableGerms⟫
     (hq : Injection V labels q) :
     ∃ group quotient projection reps N X det J hi bits coords S O order Psel f,
       Result hM w V labels GV q root chain kappa zero group quotient projection reps N X det J hi bits coords S O order Psel f := by

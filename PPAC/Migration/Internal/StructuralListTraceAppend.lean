@@ -25,9 +25,8 @@ theorem exists_append {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e l
     (hc : Derives Γ (consCode w h n y)) (hk : Derives Γ (successor k d)) : Derives Γ (existsTrace w z e d k y) := by
   have hy := StructuralConsCore.range hZ _ _ _ _ hw hc
   have hg := SequenceAppend.exists_append (ZFContext.arithmetic hZ).base k f d y w (sequence_at _ _ _ _ _ _ _ ht) hy hk
-  obtain_object [change] G := SequenceSyntax.append (Fin.last m) k.castSucc f.castSucc d.castSucc y.castSucc w.castSucc
+  with_zf hZ as hZ1 : obtain_object [change] G := SequenceSyntax.append (Fin.last m) k.castSucc f.castSucc d.castSucc y.castSucc w.castSucc
     from hg in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ G
   move_facts (under · G) with [hw => hw1, ht => ht1 : trace_rename, hc => hc1, hk => hk1 : successor_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hnew := from_append hZ1 _ _ _ _ _ _ _ _ _ _ _ hw1 (under hh G) ht1 hc1 hk1 hG
@@ -38,8 +37,7 @@ theorem extend_valid {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e l 
     (hc : Derives Γ (consCode w h n y)) : Derives Γ (valid w y) := by
   have hdW := domain_member hZ _ _ _ _ _ _ _ hw ht
   have hk := Derives.impE (step_at w d (.conjL hw)) hdW
-  obtain_object [change] K := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) d.castSucc) from hk in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ K
+  with_zf hZ as hZ1 : obtain_object [change] K := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) d.castSucc) from hk in Ξ : Γ
   move_facts (under · K) with [hw => hw1, ht => ht1 : trace_rename, hc => hc1]
   have hK : Derives Ξ K := .hyp (Or.inl rfl)
   have hf := exists_append hZ1 _ _ _ _ _ _ _ _ _ _ hw1 (under hh K) ht1 hc1 (.conjR hK)

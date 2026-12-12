@@ -6,10 +6,11 @@ open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax HornBinderSynta
 open SyntaxRenameQuerySyntax (of_eq)
 open ProofTreeBranchConstruction (shape)
 
-def matrix {m} (test : Formula 1) (kind : Fin 6) (w code : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) : Formula m :=
+source_relation matrix {m l} (test : Formula 1) (kind : Fin 6) (w code : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) via ρ :=
   (environmentNat ((shape kind).extra+2) w env).conj
     ((SyntaxNodeSyntax.constructor ((shape kind).extra+2) (shape kind).tag w env code).conj
       (ProofTreeChildren.children test (shape kind).children w env))
+  naturality_by simp only [matrix, Formula.rename, environmentNat_rename, SyntaxNodeSyntax.constructor_rename, ProofTreeChildren.children_rename]
 
 def body {m} (test : Formula 1) (kind : Fin 6) (w code : Fin m) : Formula (m+((shape kind).extra+2)) :=
   matrix test kind (old ((shape kind).extra+2) w) (old ((shape kind).extra+2) code) (slot ((shape kind).extra+2))
@@ -22,9 +23,6 @@ def payloadCases {m} (test : Formula 1) (w code : Fin m) : Formula m :=
 
 def normalized {m} (test : Formula 1) (w code : Fin m) : Formula m :=
   (ProofAllNodeSyntax.table test w code).conj (payloadCases test w code)
-
-derive_rename matrix {m l} (test : Formula 1) (kind : Fin 6) (w code : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) (ρ : Fin m → Fin l) by
-  simp only [matrix, Formula.rename, environmentNat_rename, SyntaxNodeSyntax.constructor_rename, ProofTreeChildren.children_rename]
 
 theorem body_lift {m l} (test : Formula 1) (kind : Fin 6) (w code : Fin m) (ρ : Fin m → Fin l) :
     (body test kind w code).rename (lift ((shape kind).extra+2) ρ) = body test kind (ρ w) (ρ code) := by

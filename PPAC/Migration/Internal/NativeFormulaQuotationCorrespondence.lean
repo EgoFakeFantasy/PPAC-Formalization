@@ -16,8 +16,7 @@ source_theorem formula_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {sb
   have hex := OriginalTreeQuotationExistence.tree_exists hZ (PureSyntaxQuotation.formulaTree (input.substituteMapped σ τ)) w hw
   apply Derives.conjI
   · assume_object P : SyntaxMixedFormulaJudgmentSyntax.substituted w R S a b c d n q in_context Ξ := Γ
-    obtain_object hQ : Q from (add hex P) in Δ : Ξ
-    have hZ1 := ZFContext.under (ZFContext.add hZ P) Q
+    with_zf (ZFContext.add hZ P) as hZ1 : obtain_object hQ : Q from (add hex P) in Δ : Ξ
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (add hw P) Q)
     have ha1 : Derives Δ (SyntaxNumeralSyntax.numeral sb.length a.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under (add ha P) Q)
     have hb1 : Derives Δ (SyntaxNumeralSyntax.numeral sf.length b.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under (add hb P) Q)

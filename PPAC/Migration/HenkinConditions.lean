@@ -93,10 +93,8 @@ private theorem decision_move {m l} (w z b D A F : Fin m) (r : Fin m → Fin l) 
   simp only [decision,Formula.rename,pos_move,InternalProofCurry.result_rename,Formula.liftRen,
     Fin.lastCases_castSucc,Fin.lastCases_last]
 
-theorem decide_formula {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b D A F : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (d : Derives Γ (formulaCode w D z b)) (a : Derives Γ (formulaCode w A z b))
-    (f : Derives Γ (formulaCode w F z b)) : Derives Γ (decision w z b D A F) := by
+family_theorem decide_formula {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b D A F : Fin m)
+    ⟪codedImplicationContext [hG => d, G => D, hA => a, hD => f, D => F]⟫ : Derives Γ (decision w z b D A F) := by
   refine with_binary zf 0 w z b D A hw d a _ ?_
   intro l Δ r C zf₁ move pair
   rw [decision_move]

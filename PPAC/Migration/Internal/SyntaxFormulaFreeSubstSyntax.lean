@@ -15,20 +15,16 @@ def body {m} (w b a c L n q : Fin m) : Formula (m+2) :=
         b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc
         n.castSucc.castSucc q.castSucc.castSucc))
 
-def substituted {m} (w b a c L n q : Fin m) : Formula m := .ex (.ex (body w b a c L n q))
+source_relation substituted {m k} (w b a c L n q : Fin m) via ρ := .ex (.ex (body w b a c L n q))
+  naturality_by simp only [substituted, body, Formula.rename, identityCode_rename, codeConversion_rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 source_relation input {m k} (w b a c L n : Fin m) via ρ :=
   ⟪FormulaCodeSyntax.formulaCode(w, n, b, a) ∧ termList(w, a, c, L)⟫
 
-theorem substituted_rename {m k} (w b a c L n q : Fin m) (ρ : Fin m → Fin k) :
-    (substituted w b a c L n q).rename ρ = substituted (ρ w) (ρ b) (ρ a) (ρ c) (ρ L) (ρ n) (ρ q) := by
-  simp only [substituted, body, Formula.rename, identityCode_rename, codeConversion_rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem intro_substituted {m} {Γ : Context m} (w b a c L n q R S : Fin m)
     (hr : Derives Γ (identityCode w b R)) (hs : Derives Γ (codeConversion w a c L S))
     (hq : Derives Γ (renamed w R S b a b c n q)) : Derives Γ (substituted w b a c L n q) := by
-  apply Derives.exI R
-  apply Derives.exI S
+  supply_objects [R, S]
   simp only [body, Formula.instantiate, Formula.rename, identityCode_rename, codeConversion_rename, renamed_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI hr (.conjI hs hq)
@@ -39,9 +35,6 @@ theorem eliminate_substituted {m} {Γ : Context m} (w b a c L n q : Fin m) (P : 
       P.raise.raise) : Derives Γ P := by
   apply Derives.exE hw
   apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro p (hp | ⟨v, hv, he⟩)
-  · exact Or.inl hp
-  · exact Or.inr ⟨v, Or.inr hv, he⟩
+  weaken_witnesses 1 using hc
 
 end PPAC.Migration.Internal.SyntaxFormulaFreeSubstSyntax

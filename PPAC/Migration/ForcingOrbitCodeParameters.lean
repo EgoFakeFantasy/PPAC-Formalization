@@ -35,7 +35,7 @@ def Data (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ForcingRawRank.Rank selection rankBound ∧
     ForcingOrdinalTable.Table hM (env labelSet) rankBound tab
 
-def data {k n : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain names r labelSet : Fin k)
+model_formula data {k n : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain names r labelSet : Fin k)
     (base : Fin k → Fin n) (codes order group support fixing ranks selection rankBound tab : Fin n) : Project.Formula 1 n :=
   let up : Fin k → Fin (k+2) := fun j : Fin k => j.succ.succ
   let R := ForcingCodeSelection.relation (fun j => up (rho j)) (up I) (up G) (up F) (up mul) (up q) (up bound) (up labels) (up E) (up root) (up w) (up chain) 1 0
@@ -57,13 +57,10 @@ def data {k n : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w 
     (.conj (ProjectSyntax.encode id (ForcingOrdinalFixed.fixed (fun j => base (rho j)) (base G) (base F) group selection))
     (.conj (ProjectSyntax.encode id (LayerRankSyntax.rank selection rankBound))
     (ForcingOrdinalTable.table (base labelSet) rankBound tab))))))))))))))))
-
-theorem data_freeClosed {k n : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain names r labelSet : Fin k)
-    (base : Fin k → Fin n) (codes order group support fixing ranks selection rankBound tab : Fin n) :
-    (data rho I G F mul q bound labels E root w chain names r labelSet base codes order group support fixing ranks selection rankBound tab).FreeClosed := by
-  simp -implicitDefEqProofs [data,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ForcingTailCodes.carrier_freeClosed,Project.Formula.isSetCodedWellOrder_freeClosed,
-    ForcingTailGroup.tailGroup_freeClosed,ForcingCohenSelection.covariant_freeClosed,ForcingOrdinalTable.table_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [data,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      ForcingTailCodes.carrier_freeClosed,Project.Formula.isSetCodedWellOrder_freeClosed,
+      ForcingTailGroup.tailGroup_freeClosed,ForcingCohenSelection.covariant_freeClosed,ForcingOrdinalTable.table_freeClosed]
 
 theorem data_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) n) (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain names r labelSet : Fin k)

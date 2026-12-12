@@ -6,12 +6,7 @@ open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax Syntax
 open SyntaxMapCodeSyntax SyntaxRenameTermIdentity
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem diagonal_subst {m} {Γ : Context m} (r s : Fin m)
-    (he : Derives Γ (.equal r s)) (hd : Derives Γ (diagonal r)) : Derives Γ (diagonal s) := by
-  let P := diagonal (Fin.last m)
-  have e0 : P.instantiate r = diagonal r := by simp only [P, Formula.instantiate, diagonal_rename, Fin.lastCases_last]
-  have e1 : P.instantiate s = diagonal s := by simp only [P, Formula.instantiate, diagonal_rename, Fin.lastCases_last]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hd))
+object_subst_rule diagonal_subst for diagonal () [r] along r => s using he hd
 
 theorem map_code {m} {Γ : Context m} (w a R : Fin m) (hi : Derives Γ (identityCode w a R)) :
     Derives Γ (mapCode w a a R) := by

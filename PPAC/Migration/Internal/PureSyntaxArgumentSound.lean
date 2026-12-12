@@ -46,17 +46,13 @@ theorem application_contradiction {m} {Γ : Context m} (hZ : ZFContext.Evidence 
     (hw : Derives Γ (omega w)) (hc : Derives Γ (PureSyntaxTrace.argumentRow w b f k n r))
     (ha : Derives Γ (application rule w r R)) : Derives Γ .bot := by
   rcases outer_shape rule.head (nonargument_not_one rule hr) with ⟨tag, payload, hk, hs⟩
-  let B := body rule w r R
-  let Δ := Context.add B (raisedContext rule.arity Γ)
-  apply HornApplicationRules.eliminate_application rule w r R .bot ha
-  have hZ1 := HornBinderRules.zf_body rule.arity hZ B
-  have hw1 : Derives Δ (omega (old rule.arity w)) := of_eq (omega_rename w (old rule.arity)) (HornBinderRules.under_body rule.arity hw B)
-  have hc1 : Derives Δ (PureSyntaxTrace.argumentRow (old rule.arity w) (old rule.arity b) (old rule.arity f) (old rule.arity k) (old rule.arity n) (old rule.arity r)) := of_eq
-    (PureSyntaxTrace.argumentRow_rename w b f k n r (old rule.arity)) (HornBinderRules.under_body rule.arity hc B)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hg : Derives Δ (graph rule.head (old rule.arity w) (slot rule.arity) (old rule.arity r)) := .conjL (.conjR (.conjR hB))
+  apply HornApplicationRules.with_matrix hZ rule w r R hw ha
+  intro hZ1 hw1 lift hnEnv hmatrix
+  have hc1 : Derives _ (PureSyntaxTrace.argumentRow (old rule.arity w) (old rule.arity b) (old rule.arity f) (old rule.arity k) (old rule.arity n) (old rule.arity r)) := of_eq
+    (PureSyntaxTrace.argumentRow_rename w b f k n r (old rule.arity)) (lift hc)
+  have hg : Derives _ (graph rule.head (old rule.arity w) (slot rule.arity) (old rule.arity r)) := .conjL hmatrix
   rw [hs] at hg
-  exact HornNodeDisjoint.node_contradiction hZ1 tag 1 4 hk payload _ _ _ _ hw1 (.conjL hB) hg hc1
+  exact HornNodeDisjoint.node_contradiction hZ1 tag 1 4 hk payload _ _ _ _ hw1 hnEnv hg hc1
 
 theorem step_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f k n r R : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (allIH w n))

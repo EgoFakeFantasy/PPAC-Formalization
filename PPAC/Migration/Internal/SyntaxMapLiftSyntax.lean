@@ -11,26 +11,18 @@ def body {m} (w a c k u v l : Fin m) : Formula (m+2) :=
       u.castSucc.castSucc v.castSucc.castSucc (Fin.last (m+1))).conj
         (encoded w.castSucc.castSucc (Fin.last (m+1)) u.castSucc.castSucc v.castSucc.castSucc l.castSucc.castSucc))
 
-def codedLift {m} (w a c k u v l : Fin m) : Formula m := .ex (.ex (body w a c k u v l))
+source_relation codedLift {m n} (w a c k u v l : Fin m) via ρ := .ex (.ex (body w a c k u v l))
+  naturality_by simp only [codedLift, body, Formula.rename, encoded_rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def existsLiftCode {m} (w a c k u v : Fin m) : Formula m := .ex
-  (codedLift w.castSucc a.castSucc c.castSucc k.castSucc u.castSucc v.castSucc (Fin.last m))
+source_relation existsLiftCode {m n} (w a c k u v : Fin m) via ρ := ⟪∃ x, codedLift(w, a, c, k, u, v, x)⟫
 
 source_relation outputAt {m n} (w r a c u v l : Fin m) via ρ :=
   ⟪∃ x, lifted(w, r, a, c, u, v, x) ∧ encoded(w, x, u, v, l)⟫
 
-theorem codedLift_rename {m n} (w a c k u v l : Fin m) (ρ : Fin m → Fin n) :
-    (codedLift w a c k u v l).rename ρ = codedLift (ρ w) (ρ a) (ρ c) (ρ k) (ρ u) (ρ v) (ρ l) := by
-  simp only [codedLift, body, Formula.rename, encoded_rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsLiftCode {m n} (w a c k u v) with ρ using
-  [Formula.rename, codedLift_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem intro_lift {m} {Γ : Context m} (w r g a c k u v l : Fin m)
     (hk : Derives Γ (encoded w r a c k)) (hg : Derives Γ (lifted w r a c u v g))
     (hl : Derives Γ (encoded w g u v l)) : Derives Γ (codedLift w a c k u v l) := by
-  apply Derives.exI r
-  apply Derives.exI g
+  supply_objects [r, g]
   simp only [body, Formula.instantiate, Formula.rename, encoded_rename, lifted_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI hk (.conjI hg hl)
@@ -41,10 +33,7 @@ theorem eliminate_lift {m} {Γ : Context m} (w a c k u v l : Fin m) (Q : Formula
     Derives Γ Q := by
   apply Derives.exE he
   apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro p (hp | ⟨q, hq, hh⟩)
-  · exact Or.inl hp
-  · exact Or.inr ⟨q, Or.inr hq, hh⟩
+  weaken_witnesses 1 using hc
 
 theorem source_graph_subst {m} {Γ : Context m} (w r s a c u v g : Fin m)
     (he : Derives Γ (.equal r s)) (hr : Derives Γ (lifted w r a c u v g)) : Derives Γ (lifted w s a c u v g) := by

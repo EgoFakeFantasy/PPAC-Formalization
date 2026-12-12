@@ -14,13 +14,7 @@ set_option maxHeartbeats 8000000
 
 model_theorem construction_in_presentation ⟪orderedModelWithDirectedChoice⟫
     {w Q values top mul unit mark H C zero one u K mu B history P outerF kappa V GV e markV HV CV terminalLegs baseV labels q root vertices chain high bits coords space : M.Carrier .set}
-    (hctx : ConstructionSaturationIterationCases.Context hM w Q values top w mul unit mark H C zero one u K mu B)
-    (hrec : ConstructionSaturationIteration.Recursive hM w Q values top w mul unit mark H C zero one K mu B B history)
-    (hindex : ConstructionSaturationIndex.Data hM w mu kappa B)
-    (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
-    (hr : Row history kappa V GV e markV HV CV terminalLegs baseV kappa)
-    (hX : ConstructionComponentCarrier.Carrier V labels GV q vertices)
-    (hC : ConstructionComponentCofinal.Chain w V labels GV q zero root vertices chain)
+    ⟪ConstructionCountableGerms.countableGerms⟫
     (hq : Injection V labels q)
     (hHigh : (Project.FirstOrderSemantics.reduct M).SuccessorOf high zero)
     (hBits : (Project.FirstOrderSemantics.reduct M).SuccessorOf bits high)

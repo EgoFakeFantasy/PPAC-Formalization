@@ -11,15 +11,8 @@ theorem transform_query_at_mode {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 6 w env)) (hz : Derives Γ (empty z))
     (hm : Derives Γ (SyntaxNumeralSyntax.numeral 3 mode)) :
     Derives Γ ((OriginalTransformExprQuery.query substitutionTransform w env).iff
-      (OriginalTransformRowSyntax.run 3 w mode z (env 3) (env 5) (env 1))) := by
-  have hv (i : Fin 6) : Derives Γ (graph (.var i) w env (env i)) := .conjI (environmentNat_at w env hn i) (.eqRefl _)
-  have hq := OriginalTransformExprQuery.constructor_query_iff hZ 5 3
-    (HornRowFields.five (.literal 3) (.literal 0) (.var 3) (.var 5) (.var 1)) w env
-    (HornRowFields.five mode z (env 3) (env 5) (env 1)) hw hn
-    (fun i => Fin.cases hm (fun j => Fin.cases hz (fun k => Fin.cases (hv 3) (fun l => Fin.cases (hv 5) (fun _ => hv 1) l) k) j) i)
-  change Derives Γ ((OriginalTransformExprQuery.query substitutionTransform w env).iff
-    (OriginalTransformExprQuery.rowQuery 5 3 w (HornRowFields.five mode z (env 3) (env 5) (env 1)))) at hq
-  simpa only [OriginalTransformExprQuery.rowQuery, OriginalTransformRowSyntax.run, OriginalTransformRowSyntax.row, FreeWeakenResultSyntax.five_map] using hq
+      (OriginalTransformRowSyntax.run 3 w mode z (env 3) (env 5) (env 1))) :=
+  OriginalTransformExprQuery.transform_query_iff hZ 3 (.var 3) 5 1 w z mode (env 3) env hw hn hz hm (.conjI (environmentNat_at w env hn 3) (.eqRefl _))
 
 theorem guarded_query_at_mode {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z mode : Fin m) (env : Fin 6 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 6 w env)) (hz : Derives Γ (empty z))
@@ -37,8 +30,7 @@ theorem guarded_query_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z
     (ha : Derives Γ (PureSyntaxExprQuery.query substitutionArguments w env)) :
     Derives Γ ((OriginalTransformExprQuery.query substitutionTransform w env).iff
       (FreeSubstProgramSyntax.executed w z (env 2) (env 0) (env 3) (env 5) (env 1))) := by
-  obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ 3 w hw) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ 3 w hw) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename,
     hf => hf1 : PureSyntaxExprQuery.query_rename, ha => ha1 : PureSyntaxExprQuery.query_rename]
   have hout := guarded_query_at_mode hZ1 w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc) hw1 hn1 hz1 (.conjR hB) hf1 ha1

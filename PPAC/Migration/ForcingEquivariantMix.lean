@@ -7,9 +7,7 @@ import PPAC.Migration.ForcingCollectedHS
 import PPAC.Migration.ForcingProductSymmetry
 
 namespace PPAC.Migration.ForcingEquivariantMix
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces)
 open ForcingMixName (Mix EdgeEntry)
@@ -17,11 +15,7 @@ open ForcingStabilizer (Action)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
 open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ReplacementPredicates (paramsUp rel)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Only change the order's parameter presentation; keep the same recursion graph. -/
 theorem forces_order_congr {n k : Nat} {R : Formula (n+2)} {S : Formula (k+2)}
@@ -32,8 +26,7 @@ theorem forces_order_congr {n k : Nat} {R : Formula (n+2)} {S : Formula (k+2)}
     ForcingAtomicStep.MemBody,ForcingAtomicStep.EqBody,ForcingAtomicStep.EqHalf,h]
 
 set_option maxHeartbeats 800000 in
-theorem product_mem_transport (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (mul : Fin n)
+model_theorem product_mem_transport ⟪forcingModelAssignment⟫ (rho : Fin 7 → Fin n) (mul : Fin n)
     {I K B w g A x y x' y' p q : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -89,8 +82,7 @@ def Permutes (v : Fin 7 → M.Carrier .set) (H J f a : M.Carrier .set) : Prop :=
       PureKuratowski.PairMember M j tau f ∧ PureKuratowski.PairMember M j b a ∧
       Action (v 6) A sigma tau ∧ PureKuratowski.PairMember M t b A
 
-theorem move_entry (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (mul : Fin n)
+model_theorem move_entry ⟪forcingModelAssignment⟫ (rho : Fin 7 → Fin n) (mul : Fin n)
     {I K B w G F H J f a g A child p image q : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -129,8 +121,7 @@ theorem child_family {v : Fin 7 → M.Carrier .set} {G F J f C idC : M.Carrier .
   obtain ⟨i,sigma,c,hi,hfi,he⟩ := (hC child).mp hx
   exact ForcingHS.child (hf i sigma hi hfi) he
 
-theorem child_permutes (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (mul : Fin n)
+model_theorem child_permutes ⟪forcingModelAssignment⟫ (rho : Fin 7 → Fin n) (mul : Fin n)
     {I K B w G F H J f a C idC : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -152,8 +143,7 @@ theorem child_permutes (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (ForcingMixName.test_semantics (orderFormula (rho 0) mul) env (env (rho 6)) J f a image q).mpr he'⟩
 
 set_option maxHeartbeats 800000 in
-theorem fixed_and_HS (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (mul : Fin n)
+model_theorem fixed_and_HS ⟪forcingModelAssignment⟫ (rho : Fin 7 → Fin n) (mul : Fin n)
     {I K B w G F H J f a name : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))

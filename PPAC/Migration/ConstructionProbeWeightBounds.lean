@@ -4,6 +4,7 @@ The resulting bounded weight package is not yet the full HeightCost margin. -/
 import PPAC.Migration.ConstructionCutProductUnit
 import PPAC.Migration.ConstructionProbeCostFold
 import PPAC.Migration.ConstructionProbeHeightIntervalGraphs
+import PPAC.Migration.ModelRelationSchema
 
 
 namespace PPAC.Migration.ConstructionProbeWeightBounds
@@ -16,11 +17,9 @@ open ForcingSupportSize (MapsTo)
 set_option maxRecDepth 8192
 
 /-- The actual source interval inequalities bound one affine height step. -/
-theorem height_step_bound (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem height_step_bound (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R one u unit four D mul S A K E H C F s o d bound v p y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : Principal hM w Q u unit) (hF : MapsTo S R F) (hHB : RangeBound unit H)
+    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q) ⟪principalUnitCut [hUnit => hunit, top => unit]⟫ (hF : MapsTo S R F) (hHB : RangeBound unit H)
     (hv : Cut hM w Q v) (hvU : Subset v unit)
     (hi : ConstructionProbeIntervalChoices.Valid hM w Q four D mul S A K E H C F s o d bound)
     (hp : ConstructionCutProduct.Value hM w Q d v p) (hy : ConstructionCutAddition.SumCut hM w Q o p y) :
@@ -59,20 +58,16 @@ model_theorem boundAt_semantics ⟪modelFormulaEnvironment⟫ (unit HL q : Fin m
     ConstructionCutWeights.boundedPositive_semantics]
   rfl
 
-model_theorem height_bounds (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem height_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R H C F K E Off V B HL one u unit four : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : Carrier w Q) (hR : CutCarrier hM w Q R) (hu : Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one) (hunit : Principal hM w Q u unit)
+    (hQ : Carrier w Q) ⟪principalUnitCut [hUnit => hunit, top => unit]⟫
     (hW : WordCarrier w D S mul A b W) (hHL : MapsTo W R HL)
     (hF : MapsTo S R F) (hB : MapsTo S R B) (hHB : RangeBound unit H)
     (hI : ConstructionProbeHeightIntervalGraphs.Laws hM w Q four D mul S A K E H C F Off V B)
     (hLaws : ConstructionProbeHeightFold.Laws hM w D S zero W Q H Off V HL) : RangeBound unit HL := by
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {
-    bound := Fin.cases unit (fun _ => HL), free := fun _ => w }
-  let p : Project.UnarySchema 2 := { body := boundAt 1 2 0, freeClosed := boundAt_freeClosed _ _ _ }
-  have he (q : M.Carrier .set) : p.denote env q ↔
-      ∀ y, PureKuratowski.PairMember M q y HL → BoundedPositive y unit := boundAt_semantics hM (env.push q) 1 2 0
+  bind_model_schema p env he := boundAt [unit, HL]
+    free_at w in_model M using hM (q) => ∀ y, PureKuratowski.PairMember M q y HL → BoundedPositive y unit
   have hAll := ConstructionProbeEvaluationLaws.raw_induction hM env p hw hz hzw (by
     intro x q hOld
     exact (he q).mpr (fun y hy => hHB x y ((hLaws.1 x q y hOld).mp hy))) (by
@@ -89,11 +84,9 @@ model_theorem height_bounds (hM : FirstOrder.Theory.Models M nativeZF)
   exact (he q).mp (hAll q (ConstructionProbeWord.word_raw hW hq)) y hy
 
 /-- Source cost_le_scale on the exact source cons/head representation. -/
-theorem cost_le_scale (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem cost_le_scale (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero W Q R C V Cap LC one u unit s t q c d : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : Principal hM w Q u unit) (hV : MapsTo S R V)
+    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q) ⟪principalUnitCut [hUnit => hunit, top => unit]⟫ (hV : MapsTo S R V)
     (hCB : ConstructionProbeGateCap.Bounds unit LC)
     (hLaws : ConstructionProbeCostFold.Laws hM w D S zero W Q C V Cap LC)
     (hCons : Cons w D S s t q) (hq : (Project.FirstOrderSemantics.reduct M).mem q W)
@@ -107,11 +100,10 @@ theorem cost_le_scale (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Construct the bounded height and cost graphs on the same actual Word.
 All maps/recurrences are built by the previously accepted constructors. -/
-model_theorem exists_bounded_weights (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem exists_bounded_weights (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Emb H C Off V B F K E e G one u unit four : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : Carrier w Q) (hR : CutCarrier hM w Q R) (hu : Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one) (hunit : Principal hM w Q u unit)
+    (hQ : Carrier w Q) ⟪principalUnitCut [hUnit => hunit, top => unit]⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hCon : ForcingDiagramPoset.Conical D mul e)
     (hW : WordCarrier w D S mul A b W) (hEmb : MapsTo D W Emb) (hOld : ConstructionProbeOldEmbedding.OldGraph zero D Emb)
     (hH : MapsTo D R H) (hHB : RangeBound unit H) (hC : MapsTo D R C) (hCB : ConstructionProbeGateCap.Bounds unit C)

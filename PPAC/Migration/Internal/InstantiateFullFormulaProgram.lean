@@ -1,6 +1,5 @@
-import PPAC.Migration.Internal.FormulaTransformBranchSelection
+import PPAC.Migration.Internal.AbstractFullFormulaProgram
 import PPAC.Migration.Internal.InstantiateBinderProgram
-import PPAC.Migration.Internal.SmallModeLogicalFromInduction
 
 /-! 在全参数对象归纳前提下，实际mode2全部十一种源公式情况对应同一真实完整程序。 -/
 namespace PPAC.Migration.Internal.InstantiateFullFormulaProgram
@@ -9,122 +8,12 @@ open SyntaxRenameQuerySyntax (of_eq)
 open OriginalAtomicRunDispatch (disj_imp)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem atomic_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w n mode depth P a b c e R S h q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hf : Derives Γ (InstantiateOperationFrameSyntax.frame w mode depth P a b c e R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
-    (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
-    (ha : Derives Γ (SyntaxAtomSyntax.atomic w a b n))
-    : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q)) := by
-  have ho := NaturalOrderBasic.ordinal hZ w n hw (.conjL (FormulaCodeProperties.guards w n a b hn))
-  exact iff_trans (InstantiateFrameAtomic.program_iff hZ w mode depth P a b c e R S h n q hw hf ha)
-    (FormulaTransformBranchSelection.atomic_program_iff hZ w R S a b c e h n q hw ho hg ha)
-
-source_theorem negation_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)  (x : Fin m)
-    (w n mode depth P a b c e R S h q : Fin m)
-    ⟪instantiationFormulaInductionFrame⟫
-    (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
-    (hc : Derives Γ (SyntaxLogicalSyntax.singleCode 4 w x n))
-    : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q)) := by
-  have ho := NaturalOrderBasic.ordinal hZ w n hw (.conjL (FormulaCodeProperties.guards w n a b hn))
-  have hp := InstantiateUniformInductionRules.prefix_at_frame w n mode depth P a b c e R S hi hf
-  have oldGraph := Derives.impE (.conjL (FormulaTransformRecursionCorrectness.graph_iff hZ w h n hw)) hg
-  have hb := iff_trans (FormulaTransformStepCorrectness.single_iff 4 false w h R S a b c e n q) (SyntaxMixedFormulaCaseTransfer.single_iff hZ 4 false w h R S a b c e n q ho oldGraph)
-  have hr := SmallModeLogicalFromInduction.negation_iff hZ 2 (by decide) w mode depth P h R S a b c e n q x hw
-    (InstantiateOperationFrameSyntax.mode_number w mode depth P a b c e R S hf)
-    (InstantiateOperationFrameSyntax.metadata w mode depth P a b c e R S hf) hn hc hg hp
-  have hs := FormulaTransformBranchSelection.program_iff_selected hZ 4 1 w R S a b c e h n q (fun _ => x) hw ho hg hc
-  exact iff_trans (iff_trans hr hb) (.conjI (.conjR hs) (.conjL hs))
-
-source_theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)  (kind : Fin 4) (x y : Fin m)
-    (w n mode depth P a b c e R S h q : Fin m)
-    ⟪instantiationFormulaInductionFrame⟫
-    (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
-    (hc : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w x y n))
-    : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q)) := by
-  have ho := NaturalOrderBasic.ordinal hZ w n hw (.conjL (FormulaCodeProperties.guards w n a b hn))
-  have hp := InstantiateUniformInductionRules.prefix_at_frame w n mode depth P a b c e R S hi hf
-  have oldGraph := Derives.impE (.conjL (FormulaTransformRecursionCorrectness.graph_iff hZ w h n hw)) hg
-  have hb := iff_trans (FormulaTransformStepCorrectness.binary_iff kind w h R S a b c e n q) (SyntaxMixedFormulaCaseTransfer.binary_iff hZ kind w h R S a b c e n q ho oldGraph)
-  have hr := SmallModeLogicalFromInduction.binary_iff hZ 2 (by decide) kind w mode depth P h R S a b c e n q x y hw
-    (InstantiateOperationFrameSyntax.mode_number w mode depth P a b c e R S hf)
-    (InstantiateOperationFrameSyntax.metadata w mode depth P a b c e R S hf) hn hc hg hp
-  have hs : Derives Γ ((FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q).iff
-      (SyntaxMixedFormulaRecursiveSyntax.binary kind w R S a b c e n q)) := by
-    have hk : kind = (0 : Fin 4) ∨ kind = 1 ∨ kind = 2 ∨ kind = 3 := by omega
-    rcases hk with rfl | rfl | rfl | rfl
-    · exact FormulaTransformBranchSelection.program_iff_selected hZ 5 2 w R S a b c e h n q (SyntaxAtomSyntax.two x y) hw ho hg hc
-    · exact FormulaTransformBranchSelection.program_iff_selected hZ 6 2 w R S a b c e h n q (SyntaxAtomSyntax.two x y) hw ho hg hc
-    · exact FormulaTransformBranchSelection.program_iff_selected hZ 7 2 w R S a b c e h n q (SyntaxAtomSyntax.two x y) hw ho hg hc
-    · exact FormulaTransformBranchSelection.program_iff_selected hZ 8 2 w R S a b c e h n q (SyntaxAtomSyntax.two x y) hw ho hg hc
-  exact iff_trans (iff_trans hr hb) (.conjI (.conjR hs) (.conjL hs))
-
-source_theorem quantified_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)  (universal : Bool) (x : Fin m)
-    (w n mode depth P a b c e R S h q : Fin m)
-    ⟪instantiationFormulaInductionFrame⟫
-    (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
-    (hc : Derives Γ (SyntaxLogicalSyntax.singleCode (SyntaxLogicalSyntax.quantifierTag universal) w x n))
-    : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q)) := by
-  have ho := NaturalOrderBasic.ordinal hZ w n hw (.conjL (FormulaCodeProperties.guards w n a b hn))
-  have oldGraph := Derives.impE (.conjL (FormulaTransformRecursionCorrectness.graph_iff hZ w h n hw)) hg
-  have hb := iff_trans (FormulaTransformStepCorrectness.single_iff (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b c e n q) (SyntaxMixedFormulaCaseTransfer.single_iff hZ (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b c e n q ho oldGraph)
-  have hr := InstantiateBinderProgram.quantified_iff hZ universal w n mode depth P a b c e R S h x q hw hi hf hn hc hg
-  have hs : Derives Γ ((FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q).iff
-      (SyntaxMixedFormulaRecursiveSyntax.single (SyntaxLogicalSyntax.quantifierTag universal) true w R S a b c e n q)) := by
-    cases universal with
-    | false => exact FormulaTransformBranchSelection.program_iff_selected hZ 10 1 w R S a b c e h n q (fun _ => x) hw ho hg hc
-    | true => exact FormulaTransformBranchSelection.program_iff_selected hZ 9 1 w R S a b c e h n q (fun _ => x) hw ho hg hc
-  exact iff_trans (iff_trans hr hb) (.conjI (.conjR hs) (.conjL hs))
-
-source_theorem single_case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)  (tag : Nat) (advance : Bool) (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
-    (w n mode depth P a b c e R S h q : Fin m)
-    ⟪instantiationFormulaInductionFrame⟫
-    (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
-    (hs : Derives Γ (FormulaCodeRecursiveSyntax.singleCase tag advance w a b n))
-    : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q)) := by
-  obtain_objects 1, B := FormulaCodeRecursiveSyntax.singleCaseBody tag advance w a b n from (.conjR hs) in Δ : Γ
-  move_facts (HornBinderRules.under_body 1 · B) with [hw => hw1,
-    hi => hi1 : InstantiateUniformInductionSyntax.allFramesIH_rename,
-    hf => hf1 : InstantiateOperationFrameSyntax.frame_rename, hn => hn1,
-    hg => hg1 : FormulaTransformRecursionSyntax.graph_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ht : Derives Δ ((OriginalTransformRowSyntax.run 3 (old 1 w) (old 1 mode) (old 1 depth) (old 1 P) (old 1 n) (old 1 q)).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram (old 1 w) (old 1 R) (old 1 S) (old 1 a) (old 1 b) (old 1 c) (old 1 e) (old 1 h) (old 1 n) (old 1 q))) := by
-    rcases valid with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact negation_iff (HornBinderRules.zf_body 1 hZ B) (slot 1 0) (old 1 w) (old 1 n) (old 1 mode) (old 1 depth) (old 1 P) (old 1 a) (old 1 b) (old 1 c) (old 1 e) (old 1 R) (old 1 S) (old 1 h) (old 1 q) hw1 hi1 hf1 hn1 hg1 (.conjL hB)
-    · exact quantified_iff (HornBinderRules.zf_body 1 hZ B) true (slot 1 0) (old 1 w) (old 1 n) (old 1 mode) (old 1 depth) (old 1 P) (old 1 a) (old 1 b) (old 1 c) (old 1 e) (old 1 R) (old 1 S) (old 1 h) (old 1 q) hw1 hi1 hf1 hn1 hg1 (.conjL hB)
-    · exact quantified_iff (HornBinderRules.zf_body 1 hZ B) false (slot 1 0) (old 1 w) (old 1 n) (old 1 mode) (old 1 depth) (old 1 P) (old 1 a) (old 1 b) (old 1 c) (old 1 e) (old 1 R) (old 1 S) (old 1 h) (old 1 q) hw1 hi1 hf1 hn1 hg1 (.conjL hB)
-  exact of_eq (by simp only [Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, FormulaTransformProgramSyntax.run_rename]) ht
-
-source_theorem binary_case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)  (kind : Fin 4)
-    (w n mode depth P a b c e R S h q : Fin m)
-    ⟪instantiationFormulaInductionFrame⟫
-    (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
-    (hs : Derives Γ (FormulaCodeRecursiveSyntax.binaryCase kind w a b n))
-    : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q)) := by
-  obtain_objects 2, B := FormulaCodeRecursiveSyntax.binaryCaseBody kind w a b n from (.conjR hs) in Δ : Γ
-  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw1,
-    hi => hi1 : InstantiateUniformInductionSyntax.allFramesIH_rename,
-    hf => hf1 : InstantiateOperationFrameSyntax.frame_rename, hn => hn1,
-    hg => hg1 : FormulaTransformRecursionSyntax.graph_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ht := binary_iff (HornBinderRules.zf_body 2 hZ B) kind (slot 2 0) (slot 2 1) (old 2 w) (old 2 n) (old 2 mode) (old 2 depth) (old 2 P) (old 2 a) (old 2 b) (old 2 c) (old 2 e) (old 2 R) (old 2 S) (old 2 h) (old 2 q) hw1 hi1 hf1 hn1 hg1 (.conjL hB)
-  exact of_eq (by simp only [Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, FormulaTransformProgramSyntax.run_rename]) ht
-
-source_theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w n mode depth P a b c e R S h q : Fin m)
-    ⟪instantiationFormulaInductionFrame⟫
-    (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
-    : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q)) := by
-  have hc := Derives.conjR (.impE (.conjL (FormulaCodeRecursive.recursive_iff hZ w n a b hw)) hn)
-  apply FormulaCodeCaseLogic.eliminate w n a b _ hc
-  · exact atomic_iff (ZFContext.add hZ _) w n mode depth P a b c e R S h q
-      (add hw _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
-  · intro tag advance valid
-    exact single_case_iff (ZFContext.add hZ _) tag advance valid w n mode depth P a b c e R S h q
-      (add hw _) (add hi _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
-  · intro kind
-    exact binary_case_iff (ZFContext.add hZ _) kind w n mode depth P a b c e R S h q
-      (add hw _) (add hi _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
+use_formula_proofs AbstractFullFormulaProgram.modeProgram [
+  AbstractOperationFrameSyntax => InstantiateOperationFrameSyntax,
+  AbstractFrameAtomic => InstantiateFrameAtomic,
+  abstractFormulaInductionFrame => instantiationFormulaInductionFrame,
+  AbstractUniformInductionRules => InstantiateUniformInductionRules,
+  AbstractBinderProgram => InstantiateBinderProgram,
+  AbstractUniformInductionSyntax => InstantiateUniformInductionSyntax]
 
 end PPAC.Migration.Internal.InstantiateFullFormulaProgram

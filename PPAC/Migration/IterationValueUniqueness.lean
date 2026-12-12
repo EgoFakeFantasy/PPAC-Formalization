@@ -6,17 +6,13 @@ open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax IterationSyntax It
 
 theorem edge_subst_graph {m} {Γ : Context m} (f g n r : Fin m)
     (he : Derives Γ (.equal f g)) (hr : Derives Γ (edge f n r)) : Derives Γ (edge g n r) := by
-  have hi : Derives Γ ((edge (Fin.last m) n.castSucc r.castSucc).instantiate f) := by
-    simpa only [Formula.instantiate, edge_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hr
-  have h := Derives.eqSubst (edge (Fin.last m) n.castSucc r.castSucc) he hi
-  simpa only [Formula.instantiate, edge_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
+  subst_object he in hr at_matrix (edge (Fin.last m) n.castSucc r.castSucc) via [edge_rename]
 
 theorem unique_at {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (n z a w r t : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hn : Derives Γ (.mem n w))
     (hr : Derives Γ (value n z a r)) (ht : Derives Γ (value n z a t)) : Derives Γ (.equal r t) := by
-  let P := witnesses n z a r
-  let Γp := Context.add P (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_value n z a r _ hr
+  obtain_objects 2, P := witnesses n z a r in Γp : Γ
+    via (eliminate_value n z a r _ hr)
   have hAP := IterationContext.under_two hA P
   move_facts (OrderedPairElimination.under_two · P) with [hw => hwP, hz => hzP : empty_rename]
   have hnP : Derives Γp (.mem n.castSucc.castSucc w.castSucc.castSucc) := OrderedPairElimination.under_two hn P

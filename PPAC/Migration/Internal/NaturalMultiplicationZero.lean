@@ -12,56 +12,32 @@ theorem matrix_pred {m} (ρ : Fin 2 → Fin m) (x : Fin m) : MinimalPredicates.p
   simp (disch := decide) only [MinimalPredicates.pred, matrix, product_rename,
     MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
-theorem base {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w z : Fin m)
-    (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hMul : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalMultiplicationStep.matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) :
+family_theorem base {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w z : Fin m)
+    ⟪multiplicationRecursions [hAdd => hc]⟫ (hz : Derives Γ (empty z)) :
     Derives Γ (OmegaInductionSyntax.base matrix (Source.SetLanguage.args2 w z)) := by
   simp only [OmegaInductionSyntax.base, matrix_pred, paramsUp, PairSyntax.args2_first, PairSyntax.args2_second]
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
-  have hA' := ArithmeticContext.rename hA Fin.castSucc
-  have hc' : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hc
-  have hMul' : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalMultiplicationStep.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hMul
-  have hw' : Derives Δ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc hw
-  have hz' : Derives Δ (empty z.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using Derives.rename Fin.castSucc hz
-  have hzW := OmegaStructureAlgebra.zero_member w.castSucc z.castSucc hA'.base.extensionality hw' hz'
-  apply Derives.impI
-  have hx : Derives (Context.add (empty (Fin.last m)) Δ) (empty (Fin.last m)) := .hyp (Or.inl rfl)
-  exact NaturalMultiplicationLaws.zero_backward (ArithmeticContext.add hA' _) w.castSucc z.castSucc (Fin.last m) z.castSucc
-    (add hc' _) (add hMul' _) (add hw' _) (add hzW _) hx (add hz' _)
+  refine OmegaInduction.zero_case fun carry hx => ?_
+  have frame := ArithmeticContext.add (ArithmeticContext.rename hA Fin.castSucc) (empty (Fin.last m))
+  move_facts carry with [hc => hc' : closed_rename, hMul => hMul' : closed_rename, hw => hw' : omega_rename,
+    hz => hz' : empty_rename]
+  have hzW := OmegaStructureAlgebra.zero_member w.castSucc z.castSucc frame.base.extensionality hw' hz'
+  exact NaturalMultiplicationLaws.zero_backward frame w.castSucc z.castSucc (Fin.last m) z.castSucc
+    hc' hMul' hw' hzW hx hz'
 
-theorem step {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w z : Fin m)
-    (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hMul : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalMultiplicationStep.matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) :
+family_theorem step {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w z : Fin m)
+    ⟪multiplicationRecursions [hAdd => hc]⟫ (hz : Derives Γ (empty z)) :
     Derives Γ (OmegaInductionSyntax.step matrix (Source.SetLanguage.args2 w z) w) := by
   simp only [OmegaInductionSyntax.step, matrix_pred, paramsUp, PairSyntax.args2_first, PairSyntax.args2_second]
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hA' := ArithmeticContext.rename (ArithmeticContext.rename hA Fin.castSucc) Fin.castSucc
-  have hc' : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hc)
-  have hMul' : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalMultiplicationStep.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hMul)
-  have hw' : Derives Δ (omega w.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)
-  have hz' : Derives Δ (empty z.castSucc.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hz)
-  have hzW := OmegaStructureAlgebra.zero_member w.castSucc.castSucc z.castSucc.castSucc hA'.base.extensionality hw' hz'
-  have hzsum := NaturalAdditionLaws.zero_value hA' w.castSucc.castSucc z.castSucc.castSucc z.castSucc.castSucc hc' hw' hzW hz'
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact NaturalMultiplicationLaws.successor_backward (ArithmeticContext.add (ArithmeticContext.add (ArithmeticContext.add hA' _) _) _)
+  apply ArithmeticContext.successor_clause hA
+  intro Δ frame carry member previous next
+  move_facts carry with [hc => hc' : closed_rename, hMul => hMul' : closed_rename, hw => hw' : omega_rename,
+    hz => hz' : empty_rename]
+  have hzW := OmegaStructureAlgebra.zero_member w.castSucc.castSucc z.castSucc.castSucc frame.base.extensionality hw' hz'
+  have hzsum := NaturalAdditionLaws.zero_value frame w.castSucc.castSucc z.castSucc.castSucc z.castSucc.castSucc hc' hw' hzW hz'
+  exact NaturalMultiplicationLaws.successor_backward frame
     w.castSucc.castSucc z.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) z.castSucc.castSucc z.castSucc.castSucc
-    (add (add (add hc' _) _) _) (add (add (add hMul' _) _) _) (add (add (add hw' _) _) _) (add (add (add hzW _) _) _)
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inl rfl)) (.hyp (Or.inr (Or.inl rfl))) (add (add (add hzsum _) _) _)
+    hc' hMul' hw' hzW
+    member next previous hzsum
 
 theorem all_left_zero {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w z : Fin m)
     (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))

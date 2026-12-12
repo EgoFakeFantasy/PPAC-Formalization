@@ -2,7 +2,6 @@
 Restrict the actual multiplication with native ZF.exists_restriction, then
 reuse the actual presentedLift and presentedHom_ext, exactly as in the source.
 This is an ordinary submonoid: no factor/join closure is silently required. -/
-import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerWordTransport
 import PPAC.Migration.ConstructionConservativeHull
 
@@ -33,34 +32,9 @@ theorem exists_product (hM : FirstOrder.Theory.Models M nativeZF)
       Product G x y z → Product G x y t → z = t)
     (hS : Submonoid W G unit S) :
     ∃ BS GS, Representatives S S BS ∧ MapsTo BS S GS ∧ ProductGraph S G GS := by
-  obtain ⟨BS,hBS⟩ := ConstructionProbeLetters.exists_representatives hM S S
-  obtain ⟨GS,hR⟩ := ZF.exists_restriction (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) G BS
-  have hGraph : ProductGraph S G GS := by
-    intro x y z
-    constructor
-    · rintro ⟨p,hcode,hpz⟩
-      obtain ⟨hpB,hpm⟩ := (hR.2 p z).mp hpz
-      obtain ⟨x',y',hx,hy,hcode'⟩ := (hBS p).mp hpB
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-      exact ⟨hx,hy,p,hcode,hpm⟩
-    · rintro ⟨hx,hy,p,hcode,hpz⟩
-      exact ⟨p,hcode,(hR.2 p z).mpr ⟨(hBS p).mpr ⟨x,y,hx,hy,hcode⟩,hpz⟩⟩
-  refine ⟨BS,GS,hBS,⟨⟨?_,?_⟩,?_⟩,hGraph⟩
-  · intro row hrow
-    obtain ⟨p,z,hcode⟩ := hR.1 row hrow
-    exact ⟨p,z,((hR.2 p z).mp ⟨row,hcode,hrow⟩).1,hcode⟩
-  · intro p hp
-    obtain ⟨x,y,hx,hy,hcode⟩ := (hBS p).mp hp
-    obtain ⟨z,_,hpz⟩ := hTotal x y (hS.1 x hx) (hS.1 y hy)
-    obtain ⟨p',hcode',hp'z⟩ := (hGraph x y z).mpr ⟨hx,hy,hpz⟩
-    have he : p' = p := KuratowskiZF.code_unique hM hcode' hcode
-    subst p'
-    exact ⟨z,hp'z,fun t hpt => hUnique x y t z (hS.1 x hx) (hS.1 y hy) ((hGraph x y t).mp ⟨p,hcode,hpt⟩).2.2 hpz⟩
-  · intro p z hpz
-    obtain ⟨hp,_⟩ := (hR.2 p z).mp hpz
-    obtain ⟨x,y,hx,hy,hcode⟩ := (hBS p).mp hp
-    exact hS.2.2 x y z hx hy ((hGraph x y z).mp ⟨p,hcode,hpz⟩).2.2
+  exact ConstructionConservativeHull.restrict_product hM
+    (fun x y hx hy => (hTotal x y (hS.1 x hx) (hS.1 y hy)).imp fun _ h => h.2)
+    (fun x y z t hx hy => hUnique x y z t (hS.1 x hx) (hS.1 y hy)) hS.2.2
 
 theorem unit_restrict {W G unit S GS : M.Carrier .set}
     (hU : Unit W G unit) (hS : Submonoid W G unit S) (hGS : ProductGraph S G GS) : Unit S GS unit := by
@@ -253,11 +227,8 @@ theorem exists_closure (hM : FirstOrder.Theory.Models M nativeZF)
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 7 := {
     bound := Fin.cases I (Fin.cases W (Fin.cases G (Fin.cases unit (Fin.cases O (Fin.cases P (fun _ => coefficients))))))
     free := fun _ => W }
-  obtain ⟨C,hC⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env W
-  have hc x : (Project.FirstOrderSemantics.reduct M).mem x C ↔ ClosureMember I W G unit O P coefficients x := by
-    have he : schema.denote env x ↔ ClosureMember I W G unit O P coefficients x :=
-      closureMember_semantics hM (env.push x) 1 2 3 4 5 6 7 0
-    exact (hC x).trans ⟨fun h => he.mp h.2,fun h => ⟨h.1,he.mpr h⟩⟩
+  obtain ⟨C,hc⟩ := ExactSeparation.bounded (ModelTransfer.project_models_iff.mp hM) schema env W
+    (fun x => closureMember_semantics hM (env.push x) 1 2 3 4 5 6 7 0) (fun _ h => h.1)
   refine ⟨C,⟨fun x hx => ((hc x).mp hx).1,?_,?_⟩,?_,⟨hP.1,?_⟩,hc,?_⟩
   · exact (hc unit).mpr ⟨hWhole.2.1,fun _ hs _ _ => hs.2.1⟩
   · intro x y z hx hy hp

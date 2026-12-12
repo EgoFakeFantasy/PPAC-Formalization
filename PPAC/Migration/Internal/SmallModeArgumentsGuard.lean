@@ -11,8 +11,7 @@ theorem nil_guard {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (h
     (hm : Derives Γ (SyntaxNumeralSyntax.numeral k (env 0))) :
     Derives Γ (HornRuleSyntax.guards nilArguments.guards w env) := by
   have he := SyntaxNumerals.exists_numeral hZ 4 w hw
-  obtain_object hB : B from he in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from he in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hm => hm1 : SyntaxNumeralSyntax.numeral_rename]
   have hmem := SyntaxNumerals.less hZ1 k 4 hk (env 0).castSucc (Fin.last m) hm1 (.conjR hB)

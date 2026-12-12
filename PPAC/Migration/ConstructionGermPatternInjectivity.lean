@@ -14,16 +14,19 @@ open ConstructionFractionOrder (NatLe)
 set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 
-theorem injective (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D chain H G N alpha B A E T det R pr F J pairs p lo hi : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hSep : ConstructionGermSeparation.Separation w D chain H N det)
-    (hCover : ConstructionGermDetectorSites.Covers w H det J)
-    (hPairs : ConstructionCohenPairSeparation.Pairs J pairs)
-    (hReq : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z pairs → ConstructionCohenPairSeparation.Requirement alpha lo hi z p)
-    (hExtend : (Project.FirstOrderSemantics.reduct M).MemberSubset p R)
-    (hExact : ConstructionGermEventual.Exact w pr)
-    (hPattern : ConstructionGermPattern.Pattern w D chain H G N alpha B A E T det R pr F)
+model_hypotheses germInjectivityEnvironment :=
+  (hM : FirstOrder.Theory.Models M nativeZF)
+  {w D chain H G N alpha B A E T det R pr F J pairs p lo hi : M.Carrier .set}
+  (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
+  (hSep : ConstructionGermSeparation.Separation w D chain H N det)
+  (hCover : ConstructionGermDetectorSites.Covers w H det J)
+  (hPairs : ConstructionCohenPairSeparation.Pairs J pairs)
+  (hReq : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z pairs → ConstructionCohenPairSeparation.Requirement alpha lo hi z p)
+  (hExtend : (Project.FirstOrderSemantics.reduct M).MemberSubset p R)
+  (hExact : ConstructionGermEventual.Exact w pr)
+  (hPattern : ConstructionGermPattern.Pattern w D chain H G N alpha B A E T det R pr F)
+
+model_theorem injective ⟪germInjectivityEnvironment⟫
     (hne : lo ≠ hi) : Injection G T F := by
   refine ⟨hPattern.1,?_⟩
   intro C1 C2 P hC1P hC2P
@@ -70,16 +73,7 @@ theorem injective (hM : FirstOrder.Theory.Models M nativeZF)
   have hHigh := (hRowH.2 b hi).mpr ⟨hb,d,x,z,az,hd,hx,hxz,haz,lift hazbit⟩
   exact hne (ForcingConditionGraphs.function_unique hRowG.1.1 hLow hHigh)
 
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D chain H G N alpha B A E T det R pr F J pairs p lo hi : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hSep : ConstructionGermSeparation.Separation w D chain H N det)
-    (hCover : ConstructionGermDetectorSites.Covers w H det J)
-    (hPairs : ConstructionCohenPairSeparation.Pairs J pairs)
-    (hReq : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z pairs → ConstructionCohenPairSeparation.Requirement alpha lo hi z p)
-    (hExtend : (Project.FirstOrderSemantics.reduct M).MemberSubset p R)
-    (hExact : ConstructionGermEventual.Exact w pr)
-    (hPattern : ConstructionGermPattern.Pattern w D chain H G N alpha B A E T det R pr F)
+model_theorem construction ⟪germInjectivityEnvironment⟫
     (hlo : ForcingWithTopCarrier.Empty lo) (hhi : (Project.FirstOrderSemantics.reduct M).SuccessorOf hi lo) : Injection G T F := by
   apply injective hM hw hSep hCover hPairs hReq hExtend hExact hPattern
   intro e

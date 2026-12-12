@@ -10,9 +10,8 @@ theorem mapped_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hl : Derives Γ (SyntaxNumeralSyntax.numeral 2 len))
     (hn : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) n)) :
     Derives Γ ((ArgumentProgramFieldSyntax.mapped w R S len c d n q).iff (returned w R S c d x y q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := ArgumentProgramFieldSyntax.mapped w R S len c d n q
+  apply Derives.conjImpI
+  · let E := ArgumentProgramFieldSyntax.mapped w R S len c d n q
     let B := ArgumentPairOutput.body w c d q
     let Δ := Context.add B (raisedContext 2 (Context.add E Γ))
     have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
@@ -27,8 +26,7 @@ theorem mapped_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have hr := ArgumentForestProgramFields.runs_of_fields hZ1 2 (old 2 w) (old 2 R) (old 2 S) (old 2 len) (old 2 n) (old 2 q) (SyntaxAtomSyntax.two (old 2 x) (old 2 y)) (SyntaxAtomSyntax.two (slot 2 0) (slot 2 1)) hw1 hl1 hn1 (.conjR hB) hf1
     have hOut := intro_returned _ _ _ _ _ _ _ _ _ _ (.conjL hB) (.conjR hB) hr
     exact of_eq (returned_rename w R S c d x y q (old 2)).symm hOut
-  · apply Derives.impI
-    let E := returned w R S c d x y q
+  · let E := returned w R S c d x y q
     let B := body w R S c d x y q
     let Δ := Context.add B (raisedContext 2 (Context.add E Γ))
     apply HornBinderRules.eliminate_many 2 B _ (.hyp (Or.inl rfl))

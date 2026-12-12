@@ -17,12 +17,15 @@ theorem actual_head : ObjectTermSyntax.consRule.head = Expr.node (.literal 1) (L
 theorem rule_mem : ObjectTermSyntax.consRule ∈ PureSyntaxRules.rules :=
   List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
 
-theorem matrix_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w k n r R p q : Fin m) (env : Fin 5 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 5 w env))
-    (hk : Derives Γ (successor k (env 2))) (hc : Derives Γ (StructuralListSyntax.consCode w (env 3) (env 4) n))
-    (hr : Derives Γ (PureSyntaxTrace.argumentRow w (env 0) (env 1) k n r))
-    (hp : Derives Γ (PureSyntaxTrace.termRow w (env 0) (env 1) (env 3) p))
-    (hq : Derives Γ (PureSyntaxTrace.argumentRow w (env 0) (env 1) (env 2) (env 4) q))
+model_hypotheses consCompletionRow :=
+  (env : Fin 5 → Fin m)
+  (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 5 w env))
+  (hk : Derives Γ (successor k (env 2))) (hc : Derives Γ (StructuralListSyntax.consCode w (env 3) (env 4) n))
+  (hr : Derives Γ (PureSyntaxTrace.argumentRow w (env 0) (env 1) k n r))
+  (hp : Derives Γ (PureSyntaxTrace.termRow w (env 0) (env 1) (env 3) p))
+  (hq : Derives Γ (PureSyntaxTrace.argumentRow w (env 0) (env 1) (env 2) (env 4) q))
+
+model_theorem matrix_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w k n r R p q : Fin m) ⟪consCompletionRow⟫
     (hpm : Derives Γ (.mem p R)) (hqm : Derives Γ (.mem q R)) :
     Derives Γ (HornRuleSyntax.matrix ObjectTermSyntax.consRule w r R env) := by
   have hv (i : Fin 5) : Derives Γ (graph (.var i) w env (env i)) := .conjI (environmentNat_at w env hn i) (.eqRefl _)
@@ -43,12 +46,7 @@ theorem matrix_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w k n
   exact .conjI (of_eq (congrArg (fun e => graph e w env r) actual_head.symm) gh)
     (.conjI HornRuleSyntax.truth_proved (.conjI pp (.conjI pq HornRuleSyntax.truth_proved)))
 
-theorem application_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w k n r R p q : Fin m) (env : Fin 5 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 5 w env))
-    (hk : Derives Γ (successor k (env 2))) (hc : Derives Γ (StructuralListSyntax.consCode w (env 3) (env 4) n))
-    (hr : Derives Γ (PureSyntaxTrace.argumentRow w (env 0) (env 1) k n r))
-    (hp : Derives Γ (PureSyntaxTrace.termRow w (env 0) (env 1) (env 3) p))
-    (hq : Derives Γ (PureSyntaxTrace.argumentRow w (env 0) (env 1) (env 2) (env 4) q))
+model_theorem application_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w k n r R p q : Fin m) ⟪consCompletionRow⟫
     (hpm : Derives Γ (.mem p R)) (hqm : Derives Γ (.mem q R)) :
     Derives Γ (HornApplicationSyntax.application ObjectTermSyntax.consRule w r R) := by
   have hm := matrix_complete hZ w k n r R p q env hw hn hk hc hr hp hq hpm hqm
@@ -56,16 +54,10 @@ theorem application_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     HornExprBounds.variable_bound hZ ObjectTermSyntax.consRule.head i (PureSyntaxRules.head_variables _ rule_mem i) w r env hw hn (.conjL hm))
   exact HornApplicationRules.intro_application _ w r R env hn hb hm
 
-theorem condition_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w k n r p q : Fin m) (env : Fin 5 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 5 w env))
-    (hk : Derives Γ (successor k (env 2))) (hc : Derives Γ (StructuralListSyntax.consCode w (env 3) (env 4) n))
-    (hr : Derives Γ (PureSyntaxTrace.argumentRow w (env 0) (env 1) k n r))
-    (hp : Derives Γ (PureSyntaxTrace.termRow w (env 0) (env 1) (env 3) p))
-    (hq : Derives Γ (PureSyntaxTrace.argumentRow w (env 0) (env 1) (env 2) (env 4) q))
+model_theorem condition_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w k n r p q : Fin m) ⟪consCompletionRow⟫
     (hcp : Derives Γ (PureSyntaxTrace.condition w p)) (hcq : Derives Γ (PureSyntaxTrace.condition w q)) :
     Derives Γ (PureSyntaxTrace.condition w r) := by
-  obtain_object hB : B from (PureSyntaxTraceMerge.two_conditions hZ w p q hcp hcq) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from (PureSyntaxTraceMerge.two_conditions hZ w p q hcp hcq) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename, hk => hk1 : successor_rename, hc => hc1,
     hr => hr1 : PureSyntaxTrace.argumentRow_rename, hp => hp1 : PureSyntaxTrace.termRow_rename,
     hq => hq1 : PureSyntaxTrace.argumentRow_rename]

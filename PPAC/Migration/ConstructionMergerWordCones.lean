@@ -59,13 +59,12 @@ model_theorem snoc_not_dvd_old (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨_,_,hOldQ,_,_⟩ := ConstructionMergerWordMonoid.factors_of_old hM hw hz hzw hW hB hH hTable hLaws hOld hprod
   exact ConstructionProbeRaw.old_ne_cons hz hOldQ hCons
 
-def coneAt {m0 : Nat} (W H x y j b : Fin m0) : Project.Formula 1 m0 :=
+model_formula coneAt {m0 : Nat} (W H x y j b : Fin m0) : Project.Formula 1 m0 :=
   .iff (.conj (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W H x b))
     (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W H y b)))
     (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W H j b))
-
-theorem coneAt_freeClosed {m0 : Nat} (W H x y j b : Fin m0) : (coneAt W H x y j b).FreeClosed := by
-  simp -implicitDefEqProofs [coneAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [coneAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
 theorem coneAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (W H x y j b : Fin m0) :
@@ -116,11 +115,10 @@ model_theorem snoc_cone_intersection (hM : FirstOrder.Theory.Models M nativeZF)
   intro b hb
   exact (he b).mp (hAll b ((hW b).mp hb))
 
-def joinAt {m0 : Nat} (W H a : Fin m0) : Project.Formula 1 m0 :=
+model_formula joinAt {m0 : Nat} (W H a : Fin m0) : Project.Formula 1 m0 :=
   (.forallE (.forallE (.imp (.mem (.bound 1) (.bound W.succ.succ)) (.imp (.mem (.bound 0) (.bound W.succ.succ)) (.imp (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W.succ.succ H.succ.succ 1 a.succ.succ)) (.imp (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W.succ.succ H.succ.succ 0 a.succ.succ)) (.existsE (.conj (.mem (.bound 0) (.bound W.succ.succ.succ)) (joinProperty W.succ.succ.succ H.succ.succ.succ 2 1 0)))))))))
-
-theorem joinAt_freeClosed {m0 : Nat} (W H a : Fin m0) : (joinAt W H a).FreeClosed := by
-  simp -implicitDefEqProofs [joinAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,joinProperty_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [joinAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,joinProperty_freeClosed]
 
 theorem joinAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (W H a : Fin m0) :

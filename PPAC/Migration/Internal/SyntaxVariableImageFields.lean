@@ -5,15 +5,7 @@ namespace PPAC.Migration.Internal.SyntaxVariableImageFields
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax SyntaxRenameQuerySyntax SyntaxVariableImageSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem mapped_subst_index_graph {m} {Γ : Context m} (bound : Bool) (w r a c d f s : Fin m)
-    (he : Derives Γ (.equal r s)) (hf : Derives Γ (mapped bound w r a c d f)) :
-    Derives Γ (mapped bound w s a c d f) := by
-  let P := mapped bound w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc f.castSucc
-  have e0 : P.instantiate r = mapped bound w r a c d f := by
-    simp only [P, Formula.instantiate, mapped_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate s = mapped bound w s a c d f := by
-    simp only [P, Formula.instantiate, mapped_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hf))
+object_subst_rule mapped_subst_index_graph (bound : Bool) for mapped (bound) [w r a c d f] along r => s using he hf
 
 theorem value_at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w r a c d i j q : Fin m)
     (hi : Derives Γ (input bound w r a c d)) (he : Derives Γ (edge r i j)) :
@@ -21,10 +13,8 @@ theorem value_at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound 
   apply Derives.conjI
   · apply Derives.impI
     let V := value bound w r c d i q
-    let B := body bound w r c d i q
-    let Δ := Context.add B (Context.image Formula.raise (Context.add V Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
-    have hZ1 := ZFContext.under (ZFContext.add hZ V) B
+    with_zf (ZFContext.add hZ V) as hZ1 : obtain_objects 1, B := body bound w r c d i q in Δ : (Context.add V Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     carry_facts Δ via (under · B) with [(add hi V) ⇒ hi1 := (input_rename bound w r a c d Fin.castSucc),
       (add he V) ⇒ he1 := (edge_rename r i j Fin.castSucc)]
     have hB : Derives Δ B := .hyp (Or.inl rfl)

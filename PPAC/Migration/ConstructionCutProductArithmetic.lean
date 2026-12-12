@@ -117,10 +117,9 @@ model_theorem positive_strict (hM : FirstOrder.Theory.Models M nativeZF)
     hAG hAGPositive hDistrib
 
 /-- The exact affine strict-gap calculation used in source same-head margin. -/
-theorem affine_strict (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem affine_strict (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q scale offset a b c suffixSum da db dc x y marginSum : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (hScale : Cut hM w Q scale) (hOffset : Cut hM w Q offset)
+    ⟪cutInOmegaCarrier [ha => hScale, a => scale]⟫ (hOffset : Cut hM w Q offset)
     (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : Cut hM w Q c)
     (hScaleN : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p scale)
     (hSuffixSum : SumCut hM w Q a c suffixSum) (hStrict : Strict suffixSum b)

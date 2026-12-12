@@ -29,10 +29,7 @@ include hM in
 private theorem flip {w p c j} (ow : ConstructibleParameters.omegaValue (V).mem w)
     (pw : (V).mem p w) (idx : Index (M := M) w p c j) : Index (M := M) w j c p := by
   obtain ⟨jw,d,dw,suc,add⟩ := idx
-  let v : Fin 4 → (V).Domain := w ::: p ::: j ::: d ::: Fin.elim0
-  refine ⟨pw,d,dw,suc,(sum_at v 0 2 1 3).mp ?_⟩
-  exact SourceInterpretation.read v (ZFArithmetic.add_commute (SourceInterpretation.zf hM v) 0 1 2 3
-    (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp pw) (.hyp jw) (.hyp ((sum_at v 0 1 2 3).mpr add)))
+  exact ⟨pw,d,dw,suc,HenkinIndex.sum_comm hM ow pw jw add⟩
 
 private theorem pair {g i j} : Edge (M := M) g i j ↔ (V).PairMember I i j g :=
   KuratowskiZF.source_edge (M := M) (g ::: i ::: j ::: Fin.elim0) 0 1 2

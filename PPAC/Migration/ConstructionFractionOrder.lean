@@ -2,6 +2,7 @@
 height/cost. All arithmetic is the existing native arithmetic on internal
 omega. Pair codes form a total preorder, not an antisymmetric order: equal
 fractions may have distinct codes. No real-field completion is asserted. -/
+import PPAC.Migration.ExactSeparation
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionBaseWeights
 import YesMetaZFC.SetTheory.Ord.NaturalPrime
@@ -15,9 +16,12 @@ abbrev Mul (hM : FirstOrder.Theory.Models M nativeZF) (a b p : M.Carrier .set) :
 
 def NatLe (x y : M.Carrier .set) : Prop := x = y ∨ (Project.FirstOrderSemantics.reduct M).mem x y
 
-theorem nat_compare (hM : FirstOrder.Theory.Models M nativeZF) {w x y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hx : (Project.FirstOrderSemantics.reduct M).mem x w) (hy : (Project.FirstOrderSemantics.reduct M).mem y w) :
+model_hypotheses codeLinkOmega :=
+  (hM : FirstOrder.Theory.Models M nativeZF) {w n l : M.Carrier .set}
+  (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
+  (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
+
+family_theorem nat_compare ⟪codeLinkOmega [n => x, l => y, hn => hx]⟫ (hy : (Project.FirstOrderSemantics.reduct M).mem y w) :
     x = y ∨ (Project.FirstOrderSemantics.reduct M).mem x y ∨ (Project.FirstOrderSemantics.reduct M).mem y x := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   rcases (hw.isOrdinal hZF).wellOrder.linear.compare x hx y hy with he | hxy | hyx
@@ -36,18 +40,19 @@ theorem nat_not_reverse (hM : FirstOrder.Theory.Models M nativeZF) {w x y : M.Ca
     · exact ho.transitive x hxy y hlt
   exact KP.mem_irrefl_d (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) y hyy
 
-theorem mul_exists (hM : FirstOrder.Theory.Models M nativeZF) {w a b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a w) (hb : (Project.FirstOrderSemantics.reduct M).mem b w) :
+family_theorem mul_exists ⟪codeLinkOmega [n => a, l => b, hn => ha]⟫ (hb : (Project.FirstOrderSemantics.reduct M).mem b w) :
     ∃ p, (Project.FirstOrderSemantics.reduct M).mem p w ∧ Mul hM a b p := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   obtain ⟨p,hp,_⟩ := ZF.ordinalMultiplication_existsUnique hZF (KuratowskiZF.interpretation hM) a
     (hw.members_areOrdinals hZF b hb)
   exact ⟨p,ZF.ordinalMultiplication_mem_omega hZF (KuratowskiZF.interpretation hM) hw ha hb hp,hp⟩
 
-theorem mul_range (hM : FirstOrder.Theory.Models M nativeZF) {w a b p : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a w) (hb : (Project.FirstOrderSemantics.reduct M).mem b w)
+model_hypotheses fractionalFactorCarrier :=
+  (hM : FirstOrder.Theory.Models M nativeZF) {w a b p : M.Carrier .set}
+  (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
+  (ha : (Project.FirstOrderSemantics.reduct M).mem a w)
+
+model_theorem mul_range ⟪fractionalFactorCarrier⟫ (hb : (Project.FirstOrderSemantics.reduct M).mem b w)
     (hp : Mul hM a b p) : (Project.FirstOrderSemantics.reduct M).mem p w :=
   ZF.ordinalMultiplication_mem_omega (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM) hw ha hb hp
 
@@ -60,9 +65,7 @@ theorem mul_unique (hM : FirstOrder.Theory.Models M nativeZF) {w a b p q : M.Car
   exact (hr p hp).trans (hr q hq).symm
 
 /-- Direct reuse of the native internal-natural commutativity theorem. -/
-theorem mul_comm (hM : FirstOrder.Theory.Models M nativeZF) {w a b p : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a w) (hb : (Project.FirstOrderSemantics.reduct M).mem b w)
+model_theorem mul_comm ⟪fractionalFactorCarrier⟫ (hb : (Project.FirstOrderSemantics.reduct M).mem b w)
     (hp : Mul hM a b p) : Mul hM b a p := by
   obtain ⟨q,_,hq⟩ := mul_exists hM hw hb ha
   have he := SetTheory.Structure.natural_mul_comm (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM) hw ha hb hp hq
@@ -209,15 +212,9 @@ theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (w : M.Carrier
   obtain ⟨pairs,hpairs⟩ := ZF.exists_cartesianProduct hZF (KuratowskiZF.interpretation hM) w w
   let schema : Project.UnarySchema 1 := { body := fraction 1 0, freeClosed := fraction_freeClosed _ _ }
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 1 := { bound := fun _ => w, free := fun _ => w }
-  obtain ⟨Q,hQ⟩ := ZF.separation_exists_d hZF schema env pairs
-  have he : ∀ q, Project.Formula.satisfies (env.push q) schema.body ↔ Fraction w q :=
-    fun q => fraction_semantics hM (env.push q) 1 0
-  refine ⟨Q,fun q => ?_⟩
-  constructor
-  · exact fun h => (he q).mp ((hQ q).mp h).2
-  · intro hq
-    obtain ⟨a,b,ha,hb,hbn,hc⟩ := hq
-    exact (hQ q).mpr ⟨(hpairs q).mpr ⟨a,ha,b,hb,hc⟩,(he q).mpr ⟨a,b,ha,hb,hbn,hc⟩⟩
+  apply ExactSeparation.bounded hZF schema env pairs (fun q => fraction_semantics hM (env.push q) 1 0)
+  rintro q ⟨a,b,ha,hb,_,hc⟩
+  exact (hpairs q).mpr ⟨a,ha,b,hb,hc⟩
 
 /-- The previously constructed source weight values lie in this exact carrier. -/
 theorem proper_in_carrier {w Q q : M.Carrier .set} (hQ : Carrier w Q)
@@ -235,10 +232,8 @@ theorem weights_in_carrier (hM : FirstOrder.Theory.Models M nativeZF) {w one two
   exact ⟨fun n q h => proper_in_carrier hQ (hp.1 n q h),fun n q h => proper_in_carrier hQ (hp.2 n q h)⟩
 
 /-- Native unit products identify cross comparison with the donor unit-fraction order. -/
-theorem mul_one (hM : FirstOrder.Theory.Models M nativeZF) {w a one : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a w)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
+family_theorem mul_one (hM : FirstOrder.Theory.Models M nativeZF) {w a one : M.Carrier .set}
+    ⟪baseHeightUnits [ht => ha, two => a, offset => one]⟫
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one) : Mul hM a one a ∧ Mul hM one a a := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   obtain ⟨p,_,hp⟩ := mul_exists hM hw ha ho

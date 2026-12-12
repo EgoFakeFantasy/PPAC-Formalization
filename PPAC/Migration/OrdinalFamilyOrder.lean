@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceHypotheses
 import PPAC.Migration.OrdinalFamilySyntax
 
 /-! 任意内部序数集合的成员关系严格线性；加上传递性得到原序数。 -/
@@ -16,10 +17,7 @@ theorem irreflexive {m} {Γ : Context m} (c : Fin m) (hc : Derives Γ (ordinals 
 
 theorem chain {m} {Γ : Context m} (c : Fin m) (hc : Derives Γ (ordinals c)) :
     Derives Γ (membershipTransitive c) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))
+  open_universals 3 in Δ : Γ
   have hc' : Derives Δ (ordinals c.castSucc.castSucc.castSucc) := by
     simpa only [Formula.raise, ordinals_rename] using OrdinalRestriction.raise_three hc
   apply Derives.impI
@@ -32,22 +30,12 @@ theorem chain {m} {Γ : Context m} (c : Fin m) (hc : Derives Γ (ordinals c)) :
   exact .impE (.impE (transitiveSet_at (Fin.last (m+2)) (Fin.last (m+1)).castSucc
     (Fin.last m).castSucc.castSucc (.conjL hz)) (.conjR hK)) (.conjL hK)
 
-theorem comparable {m} {Γ : Context m} (c : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
+model_theorem comparable {m} {Γ : Context m} ⟪ordinalFamilyAxioms⟫
     (hs : Derives Γ ((Source.SetLanguage.separation OrdinalDifference.outsideMatrix).rename Fin.elim0))
     (hc : Derives Γ (ordinals c)) : Derives Γ (OrdinalSyntax.comparable c) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc he)
-  have hf' : Derives Δ (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hf)
-  have hs' : Derives Δ ((Source.SetLanguage.separation OrdinalDifference.outsideMatrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hs)
-  have hc' : Derives Δ (ordinals c.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinals_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hc)
+  open_universals 2 in Δ : Γ
+  raise_facts 2 with [he => he' : closed_rename, hf => hf' : closed_rename, hs => hs' : closed_rename,
+    hc => hc' : ordinals_rename]
   apply Derives.impI
   apply Derives.impI
   let Ξ := Context.add (.mem (Fin.last (m+1)) c.castSucc.castSucc)
@@ -59,9 +47,7 @@ theorem comparable {m} {Γ : Context m} (c : Fin m)
   exact OrdinalComparison.compare (Fin.last m).castSucc (Fin.last (m+1))
     (add (add he' _) _) (add (add hf' _) _) (add (add hs' _) _) hx hy
 
-theorem ordinal_of_transitive {m} {Γ : Context m} (c : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
+model_theorem ordinal_of_transitive {m} {Γ : Context m} ⟪ordinalFamilyAxioms⟫
     (hs : Derives Γ ((Source.SetLanguage.separation OrdinalDifference.outsideMatrix).rename Fin.elim0))
     (ht : Derives Γ (transitiveSet c)) (hc : Derives Γ (ordinals c)) : Derives Γ (ordinal c) :=
   .conjI ht (.conjI (.conjI (irreflexive c hc) (.conjI (chain c hc) (comparable c he hf hs hc)))

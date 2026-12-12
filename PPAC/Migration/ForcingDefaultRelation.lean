@@ -5,9 +5,7 @@ laws; no new graph collector, recursion or choice principle. -/
 import PPAC.Migration.ForcingMapCalculus
 
 namespace PPAC.Migration.ForcingDefaultRelation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args3)
 open ForcingMapCalculus (five)
@@ -15,12 +13,9 @@ open ForcingFormula (Force)
 open ForcingAtomicRelations (Forces)
 open ForcingMapConditions (MapRel)
 open ForcingClassEvaluation (Predicate)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 1000000
-universe u v1 v2
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v1 v2
 
 def defaultFormula : Formula 5 :=
   ((Source.SetLanguage.edge 0 3 4).conj (.mem 4 1)).disj
@@ -169,11 +164,9 @@ model_theorem relation_semantics ⟪diagramAssignment⟫ (G F mul f X x0 : Fin k
 
 /-- Exact defaultRelation_symmetry, consuming the existing actual Product
 formula symmetry theorem and literal actions fixing the three parameters. -/
-model_theorem symmetry (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
+family_theorem symmetry (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w pi act f X x0 a a' y y' p q : M.Carrier .set}
-    (hPres : ForcingProductFamily.Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪forcedProductPresentation [hp => hPres]⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (hpi : ForcingConditionGraphs.Permutation I pi)
     (hAct : MapRel ForcingProductFamily.actionFormula (fun j => env (rho j)) pi act)
     (hf : ForcingStabilizer.Action (env (rho 6)) act f f)

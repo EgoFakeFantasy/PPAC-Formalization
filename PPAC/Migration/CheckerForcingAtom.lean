@@ -76,9 +76,8 @@ private theorem args_map {k} {A B : Type} (f : A → B) (ps : Fin k → A) (P p 
 
 /-- Transport the parent's forcing atom to the atom used in the actual
 forcing table. Both the condition set and the order come from this ground. -/
-theorem ground {K B ne} {g : GroundData (V).Domain}
-    (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ i, (V).mem (g.params i) g.carrier)
+model_theorem ground {K B ne} {g : GroundData (V).Domain}
+    ⟪codedGroundPresentation⟫ (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (eq : Bool) (x y p : {a // (V).mem a g.carrier}) (condition : (V).PairMember I p.val (g.params 33) g.relation) :
     let inc := CodedConstructibleGround.inParent hM pres
     let ps := groundParameters g ok
@@ -224,8 +223,8 @@ private theorem query_output {w z f j a b n forced E D S out tx ty x y} (eq : Bo
   have om : Source.Derives Γ (OmegaSyntax.omega 0) := .hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)
   have num : Source.Derives Γ (SyntaxNumeralSyntax.numeral 42 2) := .hyp ((num_at v 42 2).mpr nf)
   have type_ : Source.Derives Γ (FormulaCodeSyntax.formulaCode 0 8 4 1) := .hyp ((HenkinRebase.typed_at v 0 4 1 8).mpr typed)
-  have aw : (V).mem a w := SourceInterpretation.read v (Source.Derives.conjL (.conjR (FormulaCodeProperties.guards _ _ _ _ type_)))
-  have fw : (V).mem f w := SourceInterpretation.read v (SyntaxNumerals.range obj 42 0 2 om num)
+  have aw : (V).mem a w := (SourceInterpretation.read_formula_guards v type_).2.1
+  have fw : (V).mem f w := HenkinAssignment.numeral_mem_omega hM ow nf
   have code : Source.Derives Γ (if eq then SyntaxAtomSyntax.equalCode 0 14 15 8 else SyntaxAtomSyntax.memberCode 0 16 14 15 8) := by
     cases eq
     · exact .hyp ((member_at v 0 16 14 15 8).mpr hd)
@@ -240,8 +239,7 @@ private theorem query_output {w z f j a b n forced E D S out tx ty x y} (eq : Bo
 binary atom. Both operand indices and the source scope are internal. -/
 model_theorem compiled {w z F H P T X E R K B ne a f j b n forced D S out tx ty} {g : GroundData (V).Domain}
     ⟪quotientWithQuotedFalsum⟫ (reach : Reached hM H b)
-    (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ i, (V).mem (g.params i) g.carrier)
+    ⟪codedGroundPresentation⟫ (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (eq : Bool) (x y p : {u // (V).mem u g.carrier}) (cond : (V).PairMember I p.val (g.params 33) g.relation)
     (nf : Num (M := M) 42 f) (typed : HenkinRebase.Typed (M := M) w a z n) (head : CheckerAtomEvaluation.Head (M := M) eq w tx ty n)
     (run : CheckerRelocatedQuery.Compiled (M := M) ForcingTargetTheory.constructibleOrder ForcingTargetTheory.constructibleNameDomain w z f j a n forced)

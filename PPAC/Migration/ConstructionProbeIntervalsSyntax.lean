@@ -3,7 +3,6 @@ its pointwise use on the actual floor/target/exit/cost graphs. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeLetterIntervals
 import PPAC.Migration.ConstructionCutArithmeticSyntax
-import PPAC.Migration.ConstructionProbeCostBoundsSyntax
 
 namespace PPAC.Migration.ConstructionProbeIntervalsSyntax
 ppac_model M in_universe u

@@ -5,11 +5,9 @@ namespace PPAC.Migration.Internal.ProjectCompilerCompleteQuerySyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax ProjectCompilerCaseSyntax ProjectCompilerRecursiveSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-def someCheck {m} (advance : Bool) (w n x b : Fin m) : Formula m := .ex
+source_relation someCheck {m j} (advance : Bool) (w n x b : Fin m) via σ := .ex
   (check advance codeMatrix (parameters w.castSucc) n.castSucc x.castSucc b.castSucc (Fin.last m))
-
-derive_rename someCheck {m j} (advance : Bool) (w n x b : Fin m) (σ : Fin m → Fin j) by
-  simp only [someCheck, Formula.rename, check_rename, parameters_map, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+  naturality_by simp only [someCheck, Formula.rename, check_rename, parameters_map, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_someCheck {m} {Γ : Context m} (advance : Bool) (w n x b q : Fin m)
     (hc : Derives Γ (check advance codeMatrix (parameters w) n x b q)) : Derives Γ (someCheck advance w n x b) := by

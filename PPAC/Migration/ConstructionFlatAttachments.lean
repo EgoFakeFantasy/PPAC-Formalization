@@ -55,15 +55,14 @@ theorem image_at (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- The actual flatten.step proof, including both identity branches.
 All attachment premises are discharged by the retained outer execution. -/
-theorem assembly (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem assembly (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q values top D mul e mark H C zero one K mu B history P outerF kappa
       V GV unitV markV HV CV terminalLegs baseV traces Indices A r I R S : M.Carrier .set}
     (hv : Valid hM w Q values top D mul e mark H C B history)
     (hindex : ConstructionSaturationIndex.Data hM w mu kappa B)
     (hf : Matrix B history zero P outerF)
     (hr : Row history kappa V GV unitV markV HV CV terminalLegs baseV kappa)
-    (ht : ConstructionBlockTraces.Family hM w Q values top zero one K mu history outerF kappa traces)
-    (hd : ConstructionBlockIndex.Data hM kappa traces Indices A r I R)
+    ⟪blockTraceIndex⟫
     (hg : ConstructionFlatStages.Graph history outerF kappa V zero traces I S) :
     Steps hM w Q values top zero one traces V GV unitV I R S := by
   intro c hcI
@@ -115,15 +114,14 @@ theorem assembly (hM : FirstOrder.Theory.Models M nativeZF)
         (image_at hM ht.1 hf.2.1 hg hc hcI hcode hreal hj hA0)
         (image_at hM ht.1 hf.2.1 hg hdCut hdI hcode hreal hk hA1)⟩
 
-theorem cover_step (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem cover_step (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q values top D mul e mark H C zero one K mu B history P outerF kappa
       V GV unitV markV HV CV terminalLegs baseV traces Indices A r I R S c d A0 A1 : M.Carrier .set}
     (hv : Valid hM w Q values top D mul e mark H C B history)
     (hindex : ConstructionSaturationIndex.Data hM w mu kappa B)
     (hf : Matrix B history zero P outerF)
     (hr : Row history kappa V GV unitV markV HV CV terminalLegs baseV kappa)
-    (ht : ConstructionBlockTraces.Family hM w Q values top zero one K mu history outerF kappa traces)
-    (hd : ConstructionBlockIndex.Data hM kappa traces Indices A r I R)
+    ⟪blockTraceIndex⟫
     (hg : ConstructionFlatStages.Graph history outerF kappa V zero traces I S)
     (hCover : Cover I R c d)
     (hA0 : PureKuratowski.PairMember M c A0 S) (hA1 : PureKuratowski.PairMember M d A1 S) :
@@ -140,11 +138,7 @@ theorem cover_step (hM : FirstOrder.Theory.Models M nativeZF)
 model_theorem construction ⟪orderedModelWithDirectedChoice⟫
     {w Q values top D mul e mark H C zero one u K mu B history P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV : M.Carrier .set}
-    (hctx : ConstructionSaturationIterationCases.Context hM w Q values top D mul e mark H C zero one u K mu B)
-    (hrec : ConstructionSaturationIteration.Recursive hM w Q values top D mul e mark H C zero one K mu B B history)
-    (hindex : ConstructionSaturationIndex.Data hM w mu kappa B)
-    (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
-    (hr : Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa) :
+    ⟪recursiveTowerRow⟫ :
     ∃ traces Indices A r I R S ODomains OE OImages bottom,
       ConstructionBlockTraces.Family hM w Q values top zero one K mu history outerF kappa traces ∧
       ConstructionBlockIndex.Data hM kappa traces Indices A r I R ∧

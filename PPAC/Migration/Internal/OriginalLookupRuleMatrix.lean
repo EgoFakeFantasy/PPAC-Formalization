@@ -22,12 +22,10 @@ theorem head_matrix_iff_graph {m} {Γ : Context m} (w row trace : Fin m) (env : 
 
 theorem tail_matrix_iff_graph {m} {Γ : Context m} (w row trace : Fin m) (env : Fin 4 → Fin m) :
     Derives Γ ((matrix lookupTail w row trace env).iff ((graph lookupTail.head w env row).conj (premise premiseExpr w trace env))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    have hh : Derives (Context.add (matrix lookupTail w row trace env) Γ) (matrix lookupTail w row trace env) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · have hh : Derives (Context.add (matrix lookupTail w row trace env) Γ) (matrix lookupTail w row trace env) := .hyp (Or.inl rfl)
     exact .conjI (.conjL hh) (.conjL (.conjR (.conjR hh)))
-  · apply Derives.impI
-    have hh : Derives (Context.add ((graph lookupTail.head w env row).conj (premise premiseExpr w trace env)) Γ)
+  · have hh : Derives (Context.add ((graph lookupTail.head w env row).conj (premise premiseExpr w trace env)) Γ)
       ((graph lookupTail.head w env row).conj (premise premiseExpr w trace env)) := .hyp (Or.inl rfl)
     exact .conjI (.conjL hh) (.conjI truth_proved (.conjI (.conjR hh) truth_proved))
 

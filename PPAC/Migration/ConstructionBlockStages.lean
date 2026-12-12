@@ -1,3 +1,4 @@
+import PPAC.Migration.DefinableOperation
 /- Pinned BlockTowers.blockMap/blockStage/naturality/mono/limit and
 Hom.range_comp_of_surjective. Reuse ConstructionTowerSuccessor.exists_family
 and stable_comp for ALL actual composites; construct their exact range graph
@@ -6,6 +7,7 @@ recursor. Consumers: literal block stages and the flattened Timeline. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerSuccessor
 import PPAC.Migration.ConstructionFirstAppearance
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionBlockStages
 ppac_model M in_universe u
@@ -54,10 +56,7 @@ theorem range_exists (hM : FirstOrder.Theory.Models M nativeZF)
   have hn := (ForcingSupportSize.native_mapsTo hM D V f).mp hf
   obtain ⟨R,hR⟩ := ZF.exists_range_of_setFunction (ModelTransfer.project_models_iff.mp hM)
     (KuratowskiZF.interpretation hM) hn.1 hn.2.1
-  exact ⟨R,fun z => ⟨fun hz => by
-      obtain ⟨x,hxz⟩ := (hR z).mp hz
-      exact ⟨x,hn.input_mem_of_pairMember hxz,hxz⟩,
-    fun ⟨x,_,hxz⟩ => (hR z).mpr ⟨x,hxz⟩⟩⟩
+  exact ⟨R,SetFunctionRange.read hn hR⟩
 
 theorem range_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {D f R S : M.Carrier .set} (hR : Range D f R) (hS : Range D f S) : R = S :=
@@ -104,28 +103,17 @@ infer_project_model result {m} (J E Domains F K O V Out Images) ↔ Result
 theorem exists_ranges (hM : FirstOrder.Theory.Models M nativeZF)
     {J Domains V Legs : M.Carrier .set} (hD : FunctionOn J Domains) (hL : WeightFamily J Domains V Legs) :
     ∃ Images, Ranges J Domains Legs Images := by
-  let schema : Project.BinarySchema 2 := {
-    body := stageRange 2 3 1 0
-    freeClosed := stageRange_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {
-    bound := Fin.cases Domains (fun _ => Legs), free := fun _ => J }
-  have he i R : schema.denote env i R ↔ StageRange Domains Legs i R :=
-    stageRange_semantics hM ((env.push i).push R) 2 3 1 0
-  have ht : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i J → ∃ R, schema.denote env i R := by
-    intro i hi
-    obtain ⟨D,hDi,_⟩ := hD.2 i hi
-    obtain ⟨f,hfi,_⟩ := hL.1.2 i hi
-    obtain ⟨R,hR⟩ := range_exists hM (hL.2 i D f hi hDi hfi)
-    exact ⟨R,(he i R).mpr ⟨D,f,hDi,hfi,hR⟩⟩
-  have hu : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i J → ∀ R S,
-      schema.denote env i R → schema.denote env i S → R = S :=
-    fun _ _ _ _ hr hs => stageRange_unique hM hD hL.1 ((he _ _).mp hr) ((he _ _).mp hs)
-  obtain ⟨A,hA⟩ := ZF.exists_functionalImageOn (ModelTransfer.project_models_iff.mp hM) schema env J ht hu
-  obtain ⟨Images,hImages,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote
-    (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM) schema env ht hu
-    (fun i R hi hR => (hA R).mpr ⟨i,hi,hR⟩)
-  exact ⟨Images,((ForcingSupportSize.native_mapsTo hM J A Images).mpr hImages).1,
-    fun i R => (hGraph i R).trans (and_congr_right fun _ => he i R)⟩
+  bind_model_schema schema env he := stageRange [Domains, Legs]
+    free_at J in_model M using hM (i R) => StageRange Domains Legs i R
+  let op : DefinableOperation (M := M) J (StageRange Domains Legs) := by
+    refine ⟨_,schema,env,he,?_,?_⟩
+    · intro i hi
+      obtain ⟨D,hDi,_⟩ := hD.2 i hi
+      obtain ⟨f,hfi,_⟩ := hL.1.2 i hi
+      obtain ⟨R,hR⟩ := range_exists hM (hL.2 i D f hi hDi hfi)
+      exact ⟨R,⟨D,f,hDi,hfi,hR⟩⟩
+    · exact fun _ _ _ _ hr hs => stageRange_unique hM hD hL.1 hr hs
+  exact op.graph_on hM
 
 theorem range_at {J Domains Legs Images i D f R : M.Carrier .set}
     (hD : FunctionOn J Domains) (hL : FunctionOn J Legs) (hR : Ranges J Domains Legs Images)

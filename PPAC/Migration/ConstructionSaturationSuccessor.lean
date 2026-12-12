@@ -85,17 +85,8 @@ model_theorem value_unique ⟪constructibleOrderModel⟫
 
 model_theorem exists_value ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u K mu J S prev : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hCoordinates : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hTop : ConstructionRealCuts.Principal hM w Q u top)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hK : ∃ k, (Project.FirstOrderSemantics.reduct M).mem k K)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hpow : (Project.FirstOrderSemantics.reduct M).IsCardinalExponentiation (KuratowskiZF.interpretation hM) mu mu w)
+    ⟪ConstructionSaturationStep.saturationTower⟫
+    ⟪saturationCardinalBounds⟫
     (hKSmall : Small K mu)
     (hJ : (Project.FirstOrderSemantics.reduct M).IsOrdinal J)
     (hSucc : (Project.FirstOrderSemantics.reduct M).SuccessorOf J prev)

@@ -35,10 +35,8 @@ private theorem forest_nil {n} (inputs : Fin n → Tree) : ForestCorrect inputs 
 private theorem forest_cons {n} (inputs : Fin n → Tree) (e : Expr n) (es : List (Expr n)) (t : Tree) (ts : List Tree)
     (hh : Correct inputs e t) (ht : ForestCorrect inputs es ts) : ForestCorrect inputs (e::es) (t::ts) := by
   intro m Γ hZ w y env hw he hy
-  let B := OriginalTreeQuotationSyntax.consBody t ts w y
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ (of_eq (by simp only [B,OriginalTreeQuotationSyntax.forest,OriginalTreeQuotationSyntax.consBody,OriginalTreeQuotationSyntax.consState]) hy)
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := OriginalTreeQuotationSyntax.consBody t ts w y in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ (of_eq (by simp only [B,OriginalTreeQuotationSyntax.forest,OriginalTreeQuotationSyntax.consBody,OriginalTreeQuotationSyntax.consState]) hy))
   carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise,omega_rename]]
   have he2 (i : Fin n) : Derives Δ (OriginalTreeQuotationSyntax.tree (inputs i) w.castSucc.castSucc (env i).castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise,OriginalTreeQuotationSyntax.tree_rename]) (SyntaxRenameBinders.under_2 (he i) B)
@@ -51,10 +49,8 @@ private theorem forest_cons {n} (inputs : Fin n → Tree) (e : Expr n) (es : Lis
 private theorem node_correct {n} (inputs : Fin n → Tree) (tag : Nat) (es : List (Expr n)) (ts : List Tree)
     (ht : ForestCorrect inputs es ts) : Correct inputs (.node (.literal tag) es) (.node tag ts) := by
   intro m Γ hZ w y env hw he hy
-  let B := OriginalTreeQuotationSyntax.nodeBody tag ts w y
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ (of_eq (by simp only [B,OriginalTreeQuotationSyntax.tree,OriginalTreeQuotationSyntax.nodeBody,OriginalTreeQuotationSyntax.nodeState]) hy)
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := OriginalTreeQuotationSyntax.nodeBody tag ts w y in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ (of_eq (by simp only [B,OriginalTreeQuotationSyntax.tree,OriginalTreeQuotationSyntax.nodeBody,OriginalTreeQuotationSyntax.nodeState]) hy))
   carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise,omega_rename]]
   have he2 (i : Fin n) : Derives Δ (OriginalTreeQuotationSyntax.tree (inputs i) w.castSucc.castSucc (env i).castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise,OriginalTreeQuotationSyntax.tree_rename]) (SyntaxRenameBinders.under_2 (he i) B)
@@ -154,12 +150,8 @@ private theorem correct_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hn := environment_quotes hZ inputs w env hw he
   apply Derives.conjI
   · assume_object E : graph e w env y in_context Ξ := Γ
-    let P := (Source.Formula.mem (Fin.last m) w.castSucc).conj
-      (OriginalTreeQuotationSyntax.tree t w.castSucc (Fin.last m))
-    let Δ := Context.add P (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := P) (add (OriginalTreeQuotationExistence.tree_exists hZ t w hw) E)
-    have hP : Derives Δ P := .hyp (Or.inl rfl)
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) P
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_object hP : P := (Source.Formula.mem (Fin.last m) w.castSucc).conj
+      (OriginalTreeQuotationSyntax.tree t w.castSucc (Fin.last m)) from (add (OriginalTreeQuotationExistence.tree_exists hZ t w hw) E) in Δ : Ξ
     carry_facts Δ via (under · P) with [(add hw E) ⇒ hw1 := (omega_rename w Fin.castSucc),
       (add hn E) ⇒ hn1 : (environmentNat n w.castSucc (fun i => (env i).castSucc)) := (environmentNat_rename n w env Fin.castSucc)]
     have he1 (i : Fin n) : Derives Δ (OriginalTreeQuotationSyntax.tree (inputs i) w.castSucc (env i).castSucc) :=
@@ -218,16 +210,12 @@ private theorem assembled_tree_iff {m n} {Γ : Context m} (hZ : ZFContext.Eviden
     (he : ∀ i, Derives Γ (OriginalTreeQuotationSyntax.tree (inputs i) w (env i))) :
     Derives Γ ((SchemaAxiomAssembly.assembled collection w count env y).iff
       (OriginalTreeQuotationSyntax.tree (SchemaClosureQuotation.wrapped n core) w y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := SchemaAxiomAssembly.assembled collection w count env y
-    let P := (Source.Formula.mem (Fin.last m) w.castSucc).conj
+  apply Derives.conjImpI
+  · let E := SchemaAxiomAssembly.assembled collection w count env y
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_objects 1, P := (Source.Formula.mem (Fin.last m) w.castSucc).conj
       ((graph (SchemaAxiomAssembly.coreProgram collection) w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj
-        (SyntaxUnaryIterationSyntax.forallClosure w.castSucc (Fin.last m) count.castSucc y.castSucc))
-    let Δ := Context.add P (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := P) (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl))
-    have hP : Derives Δ P := .hyp (Or.inl rfl)
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) P
+        (SyntaxUnaryIterationSyntax.forallClosure w.castSucc (Fin.last m) count.castSucc y.castSucc)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := P) (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl))) recording hP
     carry_facts Δ via (under · P) with [(add hw E) ⇒ hw1 := (omega_rename w Fin.castSucc),
       (add hn E) ⇒ hn1 := (SyntaxNumeralSyntax.numeral_rename n count Fin.castSucc)]
     have he1 (i : Fin 3) : Derives Δ (OriginalTreeQuotationSyntax.tree (inputs i) w.castSucc (env i).castSucc) :=
@@ -237,13 +225,9 @@ private theorem assembled_tree_iff {m n} {Γ : Context m} (hZ : ZFContext.Eviden
     have ho := Derives.impE (.conjL (SchemaClosureQuotation.tree_iff hZ1 n core w.castSucc
       (Fin.last m) count.castSucc y.castSucc hw1 hn1 ha)) (.conjR (.conjR hP))
     exact of_eq (OriginalTreeQuotationSyntax.tree_rename _ w y Fin.castSucc).symm ho
-  · apply Derives.impI
-    let E := OriginalTreeQuotationSyntax.tree (SchemaClosureQuotation.wrapped n core) w y
-    let P := (Source.Formula.mem (Fin.last m) w.castSucc).conj (OriginalTreeQuotationSyntax.tree core w.castSucc (Fin.last m))
-    let Δ := Context.add P (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := P) (add (OriginalTreeQuotationExistence.tree_exists hZ core w hw) E)
-    have hP : Derives Δ P := .hyp (Or.inl rfl)
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) P
+  · let E := OriginalTreeQuotationSyntax.tree (SchemaClosureQuotation.wrapped n core) w y
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_objects 1, P := (Source.Formula.mem (Fin.last m) w.castSucc).conj (OriginalTreeQuotationSyntax.tree core w.castSucc (Fin.last m)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := P) (add (OriginalTreeQuotationExistence.tree_exists hZ core w hw) E)) recording hP
     carry_facts Δ via (under · P) with [(add hw E) ⇒ hw1 := (omega_rename w Fin.castSucc),
       (add hn E) ⇒ hn1 := (SyntaxNumeralSyntax.numeral_rename n count Fin.castSucc)]
     have he1 (i : Fin 3) : Derives Δ (OriginalTreeQuotationSyntax.tree (inputs i) w.castSucc (env i).castSucc) :=

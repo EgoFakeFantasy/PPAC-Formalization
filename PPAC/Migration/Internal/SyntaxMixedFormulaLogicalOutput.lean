@@ -25,16 +25,7 @@ theorem single_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Na
   have ho := raised_coords% intro_fiber 1 (w R S a b c d n) (Fin.last m) hQ hu
   exact of_eq (fiber_rename w R S a b c d n Fin.castSucc).symm ho
 
-theorem single_property_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
-    (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
-    (w n x : Fin m)
-    (hw : Derives Γ (omega w)) (he : Derives Γ (earlier w n))
-    (hc : Derives Γ (singleCode tag w x n)) : Derives Γ (property w n) := by
-  assume_object [6] I in_context Δ
-  have hw6 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_6 hw I)
-  have he6 : Derives Δ (earlier w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (under_6 he I)
-  have hc6 : Derives Δ (singleCode tag w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, singleCode_rename]) (under_6 hc I)
-  exact single_fiber (zf_under_6 hZ I) tag advance valid w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc (Fin.last (m+4)).castSucc (Fin.last (m+5)) n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc hw6 he6 (.hyp (Or.inl rfl)) hc6
+use_formula_proofs LogicalOutput.single_property_step []
 
 theorem binary_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
     (w R S a b c d n x y : Fin m)

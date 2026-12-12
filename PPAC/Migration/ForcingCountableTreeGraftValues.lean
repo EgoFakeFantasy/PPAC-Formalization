@@ -154,10 +154,8 @@ theorem pullback_evaluation (hZF : M.Models ZF) {w S A z R C H a T F i U G X op 
       (pullback_arguments I hZF hw hS hz hR hC hH hG hc hV.1 hW hs ht).mp hg, hop⟩
 
 /-- The new root sees exactly the composition of H with the existing root evaluator. -/
-theorem root_arguments (hZF : M.Models ZF) {w S A z R C H a T F X op base E V g f : M.Domain}
-    (hw : M.IsOmega w) (hS : ExistingFiniteSequenceBounds.Fseq_space_d I w w S)
-    (hz : ∀ p, ¬ M.mem p z) (hzw : M.mem z w) (hR : Edges I w S R)
-    (hC : Carrier I w S A z R C) (hH : M.IsSetFunctionFromTo I H w C)
+model_theorem root_arguments (hZF : M.Models ZF) {w S A z R C H a T F X op base E V g f : M.Domain}
+    ⟪countableHullClosure⟫ (hH : M.IsSetFunctionFromTo I H w C)
     (hG : Graft I z H a T F) (hE : Roots I w X op base z C E)
     (hV : Evaluation I w T X F op base V) (hg : Arguments I w X V z g)
     (hf : M.IsSetFunctionFromTo I f w X)
@@ -180,10 +178,8 @@ theorem root_arguments (hZF : M.Models ZF) {w S A z R C H a T F X op base E V g 
   exact hf.1.2 n v y (forward n v hv) hy ▸ hv
 
 /-- The literal source node equation, with its supplied internal argument function. -/
-theorem root_operation (hZF : M.Models ZF) {w S A z R C H a T F X op base E V f x : M.Domain}
-    (hw : M.IsOmega w) (hS : ExistingFiniteSequenceBounds.Fseq_space_d I w w S)
-    (hz : ∀ p, ¬ M.mem p z) (hzw : M.mem z w) (hR : Edges I w S R)
-    (hC : Carrier I w S A z R C) (hH : M.IsSetFunctionFromTo I H w C)
+model_theorem root_operation (hZF : M.Models ZF) {w S A z R C H a T F X op base E V f x : M.Domain}
+    ⟪countableHullClosure⟫ (hH : M.IsSetFunctionFromTo I H w C)
     (hG : Graft I z H a T F) (hE : Roots I w X op base z C E)
     (hV : Evaluation I w T X F op base V) (hx : M.PairMember I z x V)
     (hf : M.IsSetFunctionFromTo I f w X)
@@ -196,10 +192,8 @@ theorem root_operation (hZF : M.Models ZF) {w S A z R C H a T F X op base E V f 
     exact root_arguments I hZF hw hS hz hzw hR hC hH hG hE hV hg hf hcomp ▸ hop
 
 /-- Construct the actual graft code and its value under ONE fixed root evaluator. -/
-theorem evaluated_graft (hZF : M.Models ZF) {w S A z R C H a X op base E f : M.Domain}
-    (hw : M.IsOmega w) (hS : ExistingFiniteSequenceBounds.Fseq_space_d I w w S)
-    (hz : ∀ p, ¬ M.mem p z) (hzw : M.mem z w) (hR : Edges I w S R)
-    (hC : Carrier I w S A z R C) (hH : M.IsSetFunctionFromTo I H w C) (ha : M.mem a A)
+model_theorem evaluated_graft (hZF : M.Models ZF) {w S A z R C H a X op base E f : M.Domain}
+    ⟪countableHullClosure⟫ (hH : M.IsSetFunctionFromTo I H w C) (ha : M.mem a A)
     (hE : Roots I w X op base z C E) (hf : M.IsSetFunctionFromTo I f w X)
     (hcomp : ∀ n y, M.PairMember I n y f ↔ ∃ c, M.PairMember I n c H ∧ M.PairMember I c y E) :
     ∃ T F c x, Graft I z H a T F ∧ I.Codes c T F ∧ M.mem c C ∧

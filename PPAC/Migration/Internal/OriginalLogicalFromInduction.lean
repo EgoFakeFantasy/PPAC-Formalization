@@ -4,12 +4,9 @@ import PPAC.Migration.Internal.OriginalHistoryFromInduction
 namespace PPAC.Migration.Internal.OriginalLogicalFromInduction
 open Source SourceAlgebra SourceLogic OmegaSyntax
 
-theorem negation_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
+model_theorem negation_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
     (w mode depth parameter h R S a b c d n q x : Fin m)
-    (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) mode))
-    (hmeta : Derives Γ (OriginalTermTraceSyntax.metadata w depth parameter))
-    (hF : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
+    ⟪originalLogicalInduction⟫
     (hC : Derives Γ (SyntaxLogicalSyntax.singleCode 4 w x n))
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     (hi : Derives Γ (OriginalFormulaInductionSyntax.prefixIH w mode depth parameter R S a b c d n)) :
@@ -18,12 +15,9 @@ theorem negation_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : 
   have ha := OriginalHistoryFromInduction.from_graph hZ w mode depth parameter h R S a b c d n hw hn hg hi
   exact OriginalLogicalProgram.negation_iff hZ three w mode depth parameter h R S a b c d n q x hw hm hmeta hF hC ha
 
-theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (kind : Fin 4)
+model_theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (kind : Fin 4)
     (w mode depth parameter h R S a b c d n q x y : Fin m)
-    (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) mode))
-    (hmeta : Derives Γ (OriginalTermTraceSyntax.metadata w depth parameter))
-    (hF : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
+    ⟪originalLogicalInduction⟫
     (hC : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w x y n))
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     (hi : Derives Γ (OriginalFormulaInductionSyntax.prefixIH w mode depth parameter R S a b c d n)) :

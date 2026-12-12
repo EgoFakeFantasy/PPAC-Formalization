@@ -8,16 +8,12 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem exists_constructor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (inputs k w xs)) : Derives Γ (existsConstructor k tag w xs) := by
   have ht := SyntaxNumerals.exists_numeral hZ tag w hw
-  obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (numeral tag (Fin.last m)) from ht in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ T
+  with_zf hZ as hZ1 : obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (numeral tag (Fin.last m)) from ht in Ξ : Γ
   move_facts (under · T) with [hw => hw1, hi => hi1 : inputs_rename]
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
   have hn := SyntaxNodes.exists_node hZ1 k _ _ _ hw1 (.conjL hT) hi1
-  let N := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (node k w.castSucc.castSucc (Fin.last m).castSucc (fun i => (xs i).castSucc.castSucc) (Fin.last (m+1)))
-  let Δ := Context.add N (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex N) at hn
-  apply Derives.exE (p := N) hn
+  obtain_object [change] N := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (node k w.castSucc.castSucc (Fin.last m).castSucc (fun i => (xs i).castSucc.castSucc) (Fin.last (m+1))) from hn in Δ : Ξ
   have ht2 : Derives Δ (numeral tag (Fin.last m).castSucc) := by simpa only [T, Formula.raise, numeral_rename] using under (Derives.conjR hT) N
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   have hc := intro_constructor k tag w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) _ _ ht2 (.conjR hN)
@@ -29,14 +25,11 @@ theorem exists_constructor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k 
 
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (n r : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (constructor k tag w xs n)) (hr : Derives Γ (constructor k tag w xs r)) : Derives Γ (.equal n r) := by
-  let N := constructorBody k tag w xs n
-  let Ξ := Context.add N (Context.image Formula.raise Γ)
-  apply eliminate_constructor k tag w xs n _ hn
+  obtain_objects 1, N := constructorBody k tag w xs n in Ξ : Γ
+    via (eliminate_constructor k tag w xs n _ hn)
   have hr1 : Derives Ξ (constructor k tag w.castSucc (fun i => (xs i).castSucc) r.castSucc) := by simpa only [Formula.raise, constructor_rename] using under hr N
-  let R := constructorBody k tag w.castSucc (fun i => (xs i).castSucc) r.castSucc
-  let Δ := Context.add R (Context.image Formula.raise Ξ)
-  apply eliminate_constructor k tag w.castSucc (fun i => (xs i).castSucc) r.castSucc _ hr1
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ N) R
+  with_zf (ZFContext.under hZ N) as hZ2 : obtain_objects 1, R := constructorBody k tag w.castSucc (fun i => (xs i).castSucc) r.castSucc in Δ : Ξ
+    via (eliminate_constructor k tag w.castSucc (fun i => (xs i).castSucc) r.castSucc _ hr1)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw N) R
   have hN : Derives Ξ N := .hyp (Or.inl rfl)
   have hN2 : Derives Δ ((numeral tag (Fin.last m).castSucc).conj
@@ -50,14 +43,11 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : Nat) (
 theorem disjoint {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k l a b : Nat) (hab : a ≠ b)
     (w : Fin m) (xs : Fin k → Fin m) (ys : Fin l → Fin m) (n : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (constructor k a w xs n)) (hb : Derives Γ (constructor l b w ys n)) : Derives Γ .bot := by
-  let A := constructorBody k a w xs n
-  let Ξ := Context.add A (Context.image Formula.raise Γ)
-  apply eliminate_constructor k a w xs n _ ha
+  obtain_objects 1, A := constructorBody k a w xs n in Ξ : Γ
+    via (eliminate_constructor k a w xs n _ ha)
   have hb1 : Derives Ξ (constructor l b w.castSucc (fun i => (ys i).castSucc) n.castSucc) := by simpa only [Formula.raise, constructor_rename] using under hb A
-  let B := constructorBody l b w.castSucc (fun i => (ys i).castSucc) n.castSucc
-  let Δ := Context.add B (Context.image Formula.raise Ξ)
-  apply eliminate_constructor l b w.castSucc (fun i => (ys i).castSucc) n.castSucc _ hb1
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ A) B
+  with_zf (ZFContext.under hZ A) as hZ2 : obtain_objects 1, B := constructorBody l b w.castSucc (fun i => (ys i).castSucc) n.castSucc in Δ : Ξ
+    via (eliminate_constructor l b w.castSucc (fun i => (ys i).castSucc) n.castSucc _ hb1)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw A) B
   have hA : Derives Ξ A := .hyp (Or.inl rfl)
   have hA2 : Derives Δ ((numeral a (Fin.last m).castSucc).conj
@@ -69,9 +59,8 @@ theorem disjoint {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k l a b : Na
 
 theorem child_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (n : Fin m) (i : Fin k)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (constructor k tag w xs n)) : Derives Γ (.mem (xs i) n) := by
-  let N := constructorBody k tag w xs n
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  apply eliminate_constructor k tag w xs n _ hn
+  obtain_objects 1, N := constructorBody k tag w xs n in Δ : Γ
+    via (eliminate_constructor k tag w xs n _ hn)
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw N
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   exact SyntaxNodes.child_member (ZFContext.under hZ N) k _ _ _ _ i hw1 (.conjR hN)
@@ -79,9 +68,8 @@ theorem child_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : 
 theorem exists_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (inputs k w xs)) : Derives Γ (constructorFiber k tag w xs) := by
   have he := exists_constructor hZ k tag w xs hw hi
-  obtain_object [change] E := (Formula.mem (Fin.last m) w.castSucc).conj (constructor k tag w.castSucc (fun i => (xs i).castSucc) (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object [change] E := (Formula.mem (Fin.last m) w.castSucc).conj (constructor k tag w.castSucc (fun i => (xs i).castSucc) (Fin.last m))
     from he in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ E
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw E
   have hE : Derives Ξ E := .hyp (Or.inl rfl)
   have hu : Derives Ξ (.all ((constructor k tag w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) (Fin.last (m+1))).imp

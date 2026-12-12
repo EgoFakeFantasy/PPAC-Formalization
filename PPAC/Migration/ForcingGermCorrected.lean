@@ -39,7 +39,7 @@ def Corrected (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ConstructionGermSelected.Selected (env w) (env (rho 0)) (env chain) (env germGroup) (env quotient) (env nonidentity) (env K) (env (rho 1)) (env B) (env zero) (env high) (env detector) (env patternOrder) d cls ∧
     Shift hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r pi d vertex label tau
 
-def shift {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r : Fin k)
+model_formula shift {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r : Fin k)
     (base : Fin k → Fin m) (pi d vertex label tau : Fin m) : Project.Formula 1 m :=
   let up : Fin m → Fin (m+7) := fun i => i.succ.succ.succ.succ.succ.succ.succ
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation (up (base I)) (up pi)))
@@ -52,12 +52,9 @@ def shift {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge 6 (up label) 1))
     (.conj (ProjectSyntax.encode id (ForcingStabilizer.action (up (base (rho 6))) 5 (up tau) 0))
     (preliminary rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r (fun i => up (base i)) 3 2 1 0)))))))))))))))))
-
-theorem shift_freeClosed {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r : Fin k)
-    (base : Fin k → Fin m) (pi d vertex label tau : Fin m) :
-    (shift rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r base pi d vertex label tau).FreeClosed := by
-  simp -implicitDefEqProofs [shift,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ForcingComponentMove.move_freeClosed,ForcingGermPreliminary.preliminary_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [shift,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      ForcingComponentMove.move_freeClosed,ForcingGermPreliminary.preliminary_freeClosed]
 
 theorem shift_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (rho : Fin 7 → Fin k)
@@ -73,19 +70,16 @@ theorem shift_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     ForcingStabilizer.action_semantics (M := M),ForcingGermPreliminary.preliminary_semantics hM]
   rfl
 
-def corrected {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder : Fin k)
+model_formula corrected {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder : Fin k)
     (base : Fin k → Fin m) (d vertex label tau : Fin m) : Project.Formula 1 m :=
   let up : Fin m → Fin (m+2) := fun i => i.succ.succ
   (.existsE (.existsE (.conj (.mem (.bound 1) (.bound (up (base germGroup))))
     (.conj (ConstructionGermCosets.eqClass (up (base w)) (up (base (rho 0))) (up (base chain)) (up (base germGroup)) 1 0)
     (.conj (ConstructionGermSelected.selected (up (base w)) (up (base (rho 0))) (up (base chain)) (up (base germGroup)) (up (base quotient)) (up (base nonidentity)) (up (base K)) (up (base (rho 1))) (up (base B)) (up (base zero)) (up (base high)) (up (base detector)) (up (base patternOrder)) (up d) 0)
     (shift rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r (fun i => up (base i)) 1 (up d) (up vertex) (up label) (up tau)))))))
-
-theorem corrected_freeClosed {k m : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder : Fin k)
-    (base : Fin k → Fin m) (d vertex label tau : Fin m) :
-    (corrected rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder base d vertex label tau).FreeClosed := by
-  simp -implicitDefEqProofs [corrected,Definitional.Formula.FreeClosed,ConstructionGermCosets.eqClass_freeClosed,
-    ConstructionGermSelected.selected_freeClosed,shift_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [corrected,Definitional.Formula.FreeClosed,ConstructionGermCosets.eqClass_freeClosed,
+      ConstructionGermSelected.selected_freeClosed,shift_freeClosed]
 
 theorem corrected_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (rho : Fin 7 → Fin k)
@@ -100,9 +94,7 @@ theorem corrected_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Na
 
 model_theorem corrected_selected ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order group r idx U ranks selection rankBound labelSet tab ac d movedD vertex movedVertex tau movedTau label diagrams objImage objects maps movedLabel germGroup quotient nonidentity high detector patternOrder selectorDomain selector coset : Fin k)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
+    ⟪ForcingWorksCovariance.covarianceSystem⟫
     ⟪omegaAndHartogsCardinal⟫
     ⟪smallDiagramAndOmega⟫
     ⟪mergersAndRows⟫
@@ -118,10 +110,7 @@ model_theorem corrected_selected ⟪modelWithDirectedChoice⟫ ⟪diagramAssignm
     (hType : ForcingOrdinalFixed.Fixed (fun j => env (rho j)) (env G) (env F) (env group) (env selection))
     (hMove : ForcingComponentMove.Move (env (rho 0)) (env I) (env mul) (env q) (env inv) (env vertex) (env movedVertex))
     (hTau : ForcingStabilizer.Action (env (rho 6)) (env ai) (env tau) (env movedTau))
-    (hDiagrams : ForcingDiagramCarrier.Carrier (env (rho 0)) (env I) (env diagrams))
-    (hObj : MapsTo (env diagrams) (env objImage) (env objects))
-    (hObjects : ForcingLabelSystem.Objects (env (rho 0)) (env diagrams) (env objects))
-    (hCommon : ForcingConcreteLabels.CommonFibers (env (rho 0)) (env I) (env mul) (env objects) (env maps))
+    ⟪ForcingAssignmentCovariance.diagramFibers⟫
     (hRootFiber : VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) (env root) (env labelSet))
     (hLabelMove : PureKuratowski.PairMember M (env label) (env movedLabel) (env inv))
     (hSelector : ConstructionGermConditionSelector.Selector (env w) (env (rho 0)) (env chain) (env germGroup) (env quotient) (env nonidentity) (env K) (env (rho 1)) (env B) (env zero) (env high) (env detector) (env patternOrder) (env (rho 2)) (env selectorDomain) (env selector))
@@ -163,12 +152,15 @@ model_theorem corrected_selected ⟪modelWithDirectedChoice⟫ ⟪diagramAssignm
     exact ⟨env pi,env coset,hPiGerm,hPiClass,hSelected,env inv,env ai,env ac,
       env movedD,env movedVertex,env movedLabel,env movedTau,hPi,hInv,hInverse,hAI,hc,hdd,hMove,hLabelMove,hTau,hPreliminary⟩
 
+model_hypotheses ForcingGermCorrected.assignedChain :=
+  (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
+  (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
+  (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
+  (hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
+
 /-- Pinned corrected_common: membership in the actual component stabilizer is used. -/
 model_theorem corrected_common (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices d vertex label tau : Fin k)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
+    ⟪ForcingGermCorrected.assignedChain⟫
     (hGerm : ConstructionGermCosets.Carrier (env (rho 0)) (env I) (env mul) (env q) (env root) (env germGroup))
     (h : Corrected hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder (env d) (env vertex) (env label) (env tau)) :
     ConstructionComponentCofinal.EncodedCommon (env (rho 0)) (env I) (env mul) (env q) (env root) (env vertex) := by

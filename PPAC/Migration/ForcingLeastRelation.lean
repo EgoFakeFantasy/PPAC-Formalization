@@ -52,8 +52,7 @@ theorem occurrence_semantics {k n : Nat} (env : Fin k → M.Carrier .set) (rho :
   simp only [Occurrence,ForcingMapCalculus.relationOf_semantics]
   rfl
 
-theorem occurrence_mono (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top : Fin k)
+model_theorem occurrence_mono ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul top : Fin k)
     (names : Fin n → Fin k) (phi : Formula (n+2))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     {p q x i : M.Carrier .set} (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
@@ -63,8 +62,7 @@ theorem occurrence_mono (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
   obtain ⟨checked,hChecked,hForce⟩ := h
   exact ⟨checked,hChecked,ForcingFormula.mono hM hpre phi _ hp hq hqp hForce⟩
 
-theorem occurrence_congr (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top : Fin k)
+model_theorem occurrence_congr ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul top : Fin k)
     (names : Fin n → Fin k) (phi : Formula (n+2))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     {p x x' i : M.Carrier .set} (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
@@ -85,8 +83,7 @@ theorem occurrence_congr (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
           ForcingAtomicBasic.eq_refl hM hpre (env (names j)) p hp
   exact ⟨step he,step (ForcingAtomicBasic.eq_symm hM he)⟩
 
-theorem occurrence_regular (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top : Fin k)
+model_theorem occurrence_regular ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul top : Fin k)
     (names : Fin n → Fin k) (phi : Formula (n+2))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     {p x i : M.Carrier .set} (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
@@ -154,18 +151,14 @@ theorem rel_mono {k : Nat} {L : Formula (k+2)} {Q : Formula (k+3)} {env : Fin k 
     {P O top p q x y : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn L env P)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P) (hq : (Project.FirstOrderSemantics.reduct M).mem q P)
     (hqp : MapRel L env q p) (h : Least L Q env P O top p x y) : Least L Q env P O top q x y := by
-  intro r hr hrq
-  exact h r hr (hpre.2 r q p hr hq hp hrq hqp)
+  exact ForcingAtomicBasic.DenseBelow.restrict hpre hp hq hqp h
 
 theorem rel_regular {k : Nat} {L : Formula (k+2)} {Q : Formula (k+3)} {env : Fin k → M.Carrier .set}
     {P O top p x y : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn L env P)
     (h : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel L env q p → ∃ r,
       (Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel L env r q ∧ Least L Q env P O top r x y) :
     Least L Q env P O top p x y := by
-  intro q hq hqp
-  obtain ⟨r,hr,hrq,hRel⟩ := h q hq hqp
-  obtain ⟨s,hs,hsr,i,hi,checked,hChecked,hEq,hAt⟩ := hRel r hr (hpre.1 r hr)
-  exact ⟨s,hs,hpre.2 s r q hs hr hq hsr hrq,i,hi,checked,hChecked,hEq,hAt⟩
+  exact ForcingAtomicBasic.DenseBelow.flatten hpre h
 
 theorem rel_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     {L : Formula (k+2)} {Q : Formula (k+3)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
@@ -275,19 +268,19 @@ theorem rel_total (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   refine ⟨t,htP,hpre.1 t htP,i,hAt.1,checked,hChecked,ForcingAtomicBasic.eq_refl hM hpre checked t htP,?_⟩
   exact ForcingLeastOccurrence.mono hpre hMono hx hs htP hts hAt
 
+model_hypotheses fixedRelationOccurrence :=
+  (hF : ForcingNormalFilter.Normal I (env G) (env F))
+  (ht : ForcingWithTopCarrier.Empty (env top)) (hpi : ForcingConditionGraphs.Permutation I pi)
+  (hAct : MapRel actionFormula (fun j => env (rho j)) pi act)
+  (hFixed : ∀ j, ForcingStabilizer.Action (env (rho 6)) act (env (names j)) (env (names j)))
+  (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
+  (hpq : PureKuratowski.PairMember M p q act)
+
 /-- Covariance is proved from the EXISTING actual formula symmetry, not
 assumed as a movement oracle for the least-index relation. -/
-theorem occurrence_move (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top : Fin k)
+model_theorem occurrence_move ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul top : Fin k)
     (names : Fin n → Fin k) (phi : Formula (n+2)) {I K B w pi act p q x x' i : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top)) (hpi : ForcingConditionGraphs.Permutation I pi)
-    (hAct : MapRel actionFormula (fun j => env (rho j)) pi act)
-    (hFixed : ∀ j, ForcingStabilizer.Action (env (rho 6)) act (env (names j)) (env (names j)))
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
-    (hpq : PureKuratowski.PairMember M p q act) (hxx : ForcingStabilizer.Action (env (rho 6)) act x x') :
+    ⟪indexedGraphGroup⟫ ⟪fixedRelationOccurrence⟫ (hxx : ForcingStabilizer.Action (env (rho 6)) act x x') :
     Occurrence env rho G F mul top names phi p x i ↔ Occurrence env rho G F mul top names phi q x' i := by
   have hPhi (checked : M.Carrier .set) (hc : Checked (env top) i checked) :
       Force (orderFormula (rho 0) mul) (domain rho G F) env (values env names checked x) (env (rho 6)) p phi ↔
@@ -305,17 +298,9 @@ theorem occurrence_move (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
   exact ⟨fun ⟨checked,hc,h⟩ => ⟨checked,hc,(hPhi checked hc).mp h⟩,
     fun ⟨checked,hc,h⟩ => ⟨checked,hc,(hPhi checked hc).mpr h⟩⟩
 
-theorem at_move (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top O : Fin k)
+model_theorem at_move ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul top O : Fin k)
     (names : Fin n → Fin k) (phi : Formula (n+2)) {I K B w pi act p q x x' i : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top)) (hpi : ForcingConditionGraphs.Permutation I pi)
-    (hAct : MapRel actionFormula (fun j => env (rho j)) pi act)
-    (hFixed : ∀ j, ForcingStabilizer.Action (env (rho 6)) act (env (names j)) (env (names j)))
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
-    (hpq : PureKuratowski.PairMember M p q act) (hxx : ForcingStabilizer.Action (env (rho 6)) act x x')
+    ⟪indexedGraphGroup⟫ ⟪fixedRelationOccurrence⟫ (hxx : ForcingStabilizer.Action (env (rho 6)) act x x')
     (h : At (orderFormula (rho 0) mul) (occurrence rho G F mul top names phi) env
       (env (rho 6)) (env O) p x i) :
     At (orderFormula (rho 0) mul) (occurrence rho G F mul top names phi) env (env (rho 6)) (env O) q x' i := by
@@ -336,17 +321,9 @@ theorem at_move (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
 
 /-- Exact source relation_move: pull a condition back through the ACTUAL
 permutation, choose an existing dense witness, then move it forward. -/
-theorem rel_move (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top O : Fin k)
+family_theorem rel_move ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul top O : Fin k)
     (names : Fin n → Fin k) (phi : Formula (n+2)) {I K B w pi act p q x x' y y' : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top)) (hpi : ForcingConditionGraphs.Permutation I pi)
-    (hAct : MapRel actionFormula (fun j => env (rho j)) pi act)
-    (hFixed : ∀ j, ForcingStabilizer.Action (env (rho 6)) act (env (names j)) (env (names j)))
-    (_hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
-    (hpq : PureKuratowski.PairMember M p q act) (hxx : ForcingStabilizer.Action (env (rho 6)) act x x')
+    ⟪indexedGraphGroup⟫ ⟪fixedRelationOccurrence [hp => _hp]⟫ (hxx : ForcingStabilizer.Action (env (rho 6)) act x x')
     (hyy : ForcingStabilizer.Action (env (rho 6)) act y y')
     (h : Least (orderFormula (rho 0) mul) (occurrence rho G F mul top names phi) env
       (env (rho 6)) (env O) (env top) p x y) :
@@ -374,13 +351,10 @@ theorem rel_move (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
 /-- Construct the ACTUAL collected least-index graph and prove the FULL
 source injection. Coverage, per-index uniqueness, parameter support and the
 actual check(O) are the original source inputs; no graph/laws/movement is given. -/
-model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem construct ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k)
     (I K B w G F S mul top O Y checkedO p : Fin k) (names : Fin n → Fin k) (phi : Formula (n+2))
     ⟪presentationActionAndFilter⟫
-    (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top))
+    ⟪ForcingMapCalculus.mapPresentation⟫
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hO : Ordinal (env O)) (hCheckedO : Checked (env top) (env O) (env checkedO))
     (hY : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
@@ -408,17 +382,11 @@ model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
   have hTop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q W → MapRel R env q (env top) :=
     fun q _ => (orderFormula_semantics env (rho 0) mul q (env top)).mpr (Or.inl ht)
   have hCheck : ∀ i checked, Checked (env top) i checked → Predicate H env checked := by
-    intro i checked hc
-    apply (domain_semantics env rho G F checked).mpr
-    apply ForcingHSCheck.check_hs hM actionFormula v7 (env G) W (env F) (env top) hF.1 htW ?_ i checked hc
-    intro pi hpi
-    obtain ⟨act,ha⟩ := ForcingProductFamily.exists_action hM hPres ((hG pi).mp hpi)
-    exact ⟨act,(mapRel_action v7 pi act).mpr ha,(ForcingProductFamily.action_permutation ha).1,
-      Or.inl ⟨htW,ForcingProductFamily.top_fixed hPres ht ha⟩⟩
+    exact fun i checked hc => (domain_semantics env rho G F checked).mpr
+      (ForcingLabelNames.checked_hs hM v7 hPres hG hF ht hc)
   have hCO := (domain_semantics env rho G F (env checkedO)).mp (hCheck (env O) (env checkedO) hCheckedO)
-  have hFixCO : Supported v7 (env S) (env checkedO) := by
-    intro pi _hpi act hAct
-    exact ForcingLabelNames.checked_fixed hM v7 hPres ht ((mapRel_action v7 pi act).mp hAct) hCheckedO
+  have hFixCO : Supported v7 (env S) (env checkedO) :=
+    ForcingOrdinalRoot.check_supported hM v7 hPres ht hCheckedO
   have hMove : ForcingRelationGraphSupport.Moves Q env rho G F S := by
     intro pi hpi act hAct a b x y x' y' ha hab _hx _hy hxx hyy hRel
     apply (relation_semantics env R occ (rho 6) O top b x' y').mpr
@@ -456,9 +424,7 @@ model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     intro a x y _ha _hx _hy hDense
     apply (relation_semantics env R occ (rho 6) O top a x y).mpr
     apply rel_regular hpre
-    intro b hb hba
-    obtain ⟨c,hc,hcb,hRel⟩ := hDense b hb hba
-    exact ⟨c,hc,hcb,(relation_semantics env R occ (rho 6) O top c x y).mp hRel⟩
+    exact ForcingAtomicBasic.DenseBelow.map hDense (fun c hc hRel => (relation_semantics env R occ (rho 6) O top c x y).mp hRel)
   refine ⟨graph,hGraph,hGraphHS,hFixed,?_⟩
   apply ForcingRelationGraphFunctions.graph_injection hM env rho G F mul top Y checkedO Q
     (args3 graph (env Y) (env checkedO)) 0 1 2 hPres hG hF ht hpre hY hCO hMono hCongr hRegular

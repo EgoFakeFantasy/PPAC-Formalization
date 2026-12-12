@@ -3,7 +3,6 @@ Compose the accepted actual profile extension and complete Word HeightCost on th
 SAME carrier/embedding. The distinguished nonunit is the image of the old marker.
 Actual path/alphabet/interval inputs remain explicit; no final Con claim. -/
 import PPAC.Migration.ConstructionProbeHeightCost
-import PPAC.Migration.ConstructionProbeOldCostSupremum
 import PPAC.Migration.ConstructionPersistentProfiles
 import PPAC.Migration.ConstructionProbeWordCardinality
 
@@ -19,17 +18,11 @@ set_option maxRecDepth 8192
 
 /-- Actual Probe request, weighted successor and all inclusion fields, under the existing
 source path/alphabet/interval producers. No new Word, graph or margin is assumed. -/
-model_theorem exists_probe_successor (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem exists_probe_successor (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul S A b zero H C Off V B F K E one u unit four e I node factor projection mark a CRep T : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : Principal hM w Q u unit)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hCon : ForcingDiagramPoset.Conical D mul e)
-    (hAlpha : ConstructionProbeAlphabet.Alphabet D mul e S I A E)
-    (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hne : b ≠ e)
-    (hH : MapsTo D R H) (hHB : ConstructionCutWeights.RangeBound unit H)
-    (hC : MapsTo D R C) (hCB : ConstructionProbeGateCap.Bounds unit C)
+    ⟪ConstructionProbeNewOldMargin.oldCost⟫
+    (hH : MapsTo D R H) ⟪mergerHeightCostBounds [top => unit, Height => H, hCost => hC, Cost => C]⟫
     (hOff : MapsTo S R Off) (hV : MapsTo S R V) (hB : MapsTo S R B) (hF : MapsTo S R F)
     (hFloor : ConstructionProbeLetterFloor.FloorLaws D S A K H F)
     (hCostBounds : ConstructionProbeCostBounds.CostBounds hM w Q D mul S A K H C F)

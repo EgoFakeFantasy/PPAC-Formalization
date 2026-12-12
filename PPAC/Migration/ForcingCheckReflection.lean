@@ -31,10 +31,8 @@ theorem equalityAt_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
     ForcingAtomicRelations.forces_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-theorem equality_reflects (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {L : Formula (k+2)} {lp : Fin k → M.Carrier .set} {P top : M.Carrier .set}
-    (hpre : PreorderOn L lp P) (ht : (Project.FirstOrderSemantics.reduct M).mem top P)
-    (htop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel L lp q top) :
+family_theorem equality_reflects ⟪binaryMapModelAssignment [n => k, f => L, params => lp]⟫ {P top : M.Carrier .set}
+    (hpre : PreorderOn L lp P) ⟪forcingGreatestCondition⟫ :
     ∀ x y nx ny p, Checked top x nx → Checked top y ny → Forces true L lp P nx ny p → x = y := by
   let inputs : Fin (k+2) → M.Carrier .set := Fin.lastCases top (Fin.lastCases P lp)
   let matrix := equalityAt L (fun i => i.castSucc.castSucc.castSucc)
@@ -69,10 +67,8 @@ theorem equality_reflects (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   intro x
   exact (hm x).mp (all x)
 
-theorem eq_check_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {L : Formula (k+2)} {lp : Fin k → M.Carrier .set} {P top x y nx ny p : M.Carrier .set}
-    (hpre : PreorderOn L lp P) (ht : (Project.FirstOrderSemantics.reduct M).mem top P)
-    (htop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel L lp q top)
+family_theorem eq_check_iff ⟪binaryMapModelAssignment [n => k, f => L, params => lp]⟫ {P top x y nx ny p : M.Carrier .set}
+    (hpre : PreorderOn L lp P) ⟪forcingGreatestCondition⟫
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P) (hx : Checked top x nx) (hy : Checked top y ny) :
     Forces true L lp P nx ny p ↔ x = y := by
   refine ⟨equality_reflects hM hpre ht htop x y nx ny p hx hy,?_⟩
@@ -81,10 +77,8 @@ theorem eq_check_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   have hn := ForcingCheckName.unique hM hx hy
   exact hn ▸ ForcingAtomicBasic.eq_refl hM hpre nx p hp
 
-theorem mem_check_check (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {L : Formula (k+2)} {lp : Fin k → M.Carrier .set} {P top x y nx ny p : M.Carrier .set}
-    (hpre : PreorderOn L lp P) (ht : (Project.FirstOrderSemantics.reduct M).mem top P)
-    (htop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel L lp q top)
+family_theorem mem_check_check ⟪binaryMapModelAssignment [n => k, f => L, params => lp]⟫ {P top x y nx ny p : M.Carrier .set}
+    (hpre : PreorderOn L lp P) ⟪forcingGreatestCondition⟫
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P) (hx : Checked top x nx) (hy : Checked top y ny) :
     Forces false L lp P nx ny p ↔ (Project.FirstOrderSemantics.reduct M).mem x y := by
   refine ⟨?_,fun hm => ForcingInfinity.check_mem_of_mem hM hpre hy hx hm ht htop hp⟩

@@ -1,3 +1,4 @@
+import PPAC.Migration.ProofTransport
 import PPAC.Migration.HenkinConditions
 import PPAC.Migration.ForcingFreshOpeningInverse
 import PPAC.Migration.ForcingExistentialTransfer
@@ -43,11 +44,7 @@ private structure Facts {m} (Γ : Context m) (v : Fin 9 → Fin m) where
 
 private theorem facts {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (v : Fin 9 → Fin m)
     (data : Derives Γ (input v)) : Facts Γ v := by
-  have ow := Derives.conjL data
-  have ez := Derives.conjL (.conjR data)
-  have body := Derives.conjL (.conjR (.conjR data))
-  have ex := Derives.conjL (.conjR (.conjR (.conjR data)))
-  have q := Derives.conjR (.conjR (.conjR (.conjR data)))
+  read_conjunction data as ⟨ow, ez, body, ex, q⟩
   have env := SyntaxTopFormulaTyping.abstract_environment _ _ _ _ _ _ _ body
   have s := SyntaxTopFormulaTyping.abstract_source_type zf _ _ _ _ _ _ _ ow body
   have t := SyntaxTopFormulaTyping.abstract_target_type _ _ _ _ _ _ _ body
@@ -199,7 +196,7 @@ theorem open_exists {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b bod
     SyntaxWeakenFreeSyntax.weakened (s (r w)) (s A) (s (r b)) (s B) (s (r body)) (vs 0)) weak _ ?_
   intro k Ξ s vs zf₂ lift raised
   let σ := s ∘ r
-  have pass {p : Formula m} (x : Derives Γ p) : Derives Ξ (p.rename σ) := of_eq (rename_comp p r s) (lift (move x))
+  have pass : ProofTransport.Along Γ Ξ σ := ProofTransport.compose r s @move @lift
   have ow₂ := of_eq (omega_rename _ σ) (pass ow)
   move_facts lift with [term => term₂ : SyntaxTermSyntax.term_rename, ha => ha₂ : successor_rename]
   have ins := SyntaxTopFormulaExistence.instantiate_exists zf₂ (σ w) (σ z) (s B) (s A) (s t) (vs 0) ow₂
@@ -209,7 +206,7 @@ theorem open_exists {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b bod
     SyntaxTopFormulaSyntax.instantiated (e (σ w)) (e (σ z)) (e (s B)) (e (s A)) (e (s t)) (e (vs 0)) (xs 0)) ins _ ?_
   intro j Θ e xs zf₃ transport sub
   let ρ := e ∘ σ
-  have get {p : Formula m} (x : Derives Γ p) : Derives Θ (p.rename ρ) := of_eq (rename_comp p σ e) (transport (pass x))
+  have get : ProofTransport.Along Γ Θ ρ := ProofTransport.compose σ e @pass @transport
   rw [opened_move]
   apply pack zf₃ (ρ w) (ρ z) (ρ b) (ρ body) (ρ ex) (ρ F) (e (s A)) (e (s B)) (e (s t)) (e (vs 0)) (xs 0)
   · exact .conjI (of_eq (omega_rename _ ρ) (get ow)) (.conjI (of_eq (empty_rename _ ρ) (get ez))
@@ -310,7 +307,7 @@ theorem extend {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b D body e
     SyntaxWeakenFreeSyntax.weakened (s (r w)) (s (r z)) (s (r b)) (s (v 1)) (s (r D)) (xs 0)) weak _ ?_
   intro k Ξ s xs zf₂ lift raised
   let σ := s ∘ r
-  have pass {p : Formula m} (x : Derives Γ p) : Derives Ξ (p.rename σ) := of_eq (rename_comp p r s) (lift (move x))
+  have pass : ProofTransport.Along Γ Ξ σ := ProofTransport.compose r s @move @lift
   have wt := SyntaxWeakenFreeOutput.target_type _ _ _ _ _ _ raised
   have o₂ := of_eq (opening_move _ _ _ _ _ _ s) (lift opening)
   have ot := Derives.conjL (.conjR (.conjR o₂))
@@ -318,7 +315,7 @@ theorem extend {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b D body e
   refine HenkinConditions.with_binary zf₂ 0 _ _ _ _ _ (of_eq (omega_rename _ σ) (pass ow)) wt ot _ ?_
   intro j Θ e new zf₃ tr pair
   let ρ := e ∘ σ
-  have get {p : Formula m} (x : Derives Γ p) : Derives Θ (p.rename ρ) := of_eq (rename_comp p σ e) (tr (pass x))
+  have get : ProofTransport.Along Γ Θ ρ := ProofTransport.compose σ e @pass @tr
   rw [extension_move]
   exact extend_at zf₃ (ρ w) (ρ z) (ρ b) (ρ D) (ρ body) (ρ ex) (ρ F) (e ∘ s ∘ v) _ _
     (of_eq (omega_rename _ ρ) (get ow)) (of_eq (empty_rename _ ρ) (get ez))
@@ -349,9 +346,7 @@ theorem decide_exists {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b D
     refine NativeProofQuotation.eliminate_objects (ZFContext.add zf p) 1 (fun r xs =>
       HenkinConditions.positiveAt (r w) (r z) (r b) (r D) (r ex) (r F) (xs 0)) (.hyp (Or.inl rfl)) _ ?_
     intro l Δ r xs zf₁ move pos
-    have posT := Derives.conjL (.conjR pos)
-    have good := Derives.conjL (.conjR (.conjR pos))
-    have has := Derives.conjR (.conjR (.conjR (.conjR pos)))
+    read_conjunction pos as ⟨_, posT, good, _, has⟩
     have out := extend zf₁ (r w) (r z) (r b) (xs 0) (r body) (r ex) (r F)
       (of_eq (omega_rename _ r) (move (add ow p))) (of_eq (empty_rename _ r) (move (add ez p))) posT
       (of_eq (formulaCode_rename _ _ _ _ r) (move (add et p))) (of_eq (singleCode_rename _ _ _ _ r) (move (add head p)))

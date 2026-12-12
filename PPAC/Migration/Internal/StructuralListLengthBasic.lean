@@ -6,17 +6,13 @@ open Source SourceAlgebra SourceLogic StructuralListTraceSyntax StructuralListLe
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem valid_of_length {m} {Γ : Context m} (w n l : Fin m) (hl : Derives Γ (hasLength w n l)) : Derives Γ (valid w n) := by
-  let L := lengthBody w n l
-  let Δ := Context.add L (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
-  apply eliminate_length w n l _ hl
-  have hL : Derives Δ L := .hyp (Or.inl rfl)
+  obtain_objects 4, L := lengthBody w n l in Δ : Γ
+    via (eliminate_length w n l _ hl) recording hL
   close_raised [valid_rename] from intro_valid _ _ _ _ _ _ _ hL
 
 theorem length_member {m} {Γ : Context m} (w n l : Fin m) (hl : Derives Γ (hasLength w n l)) : Derives Γ (.mem l w) := by
-  let L := lengthBody w n l
-  let Δ := Context.add L (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
-  apply eliminate_length w n l _ hl
-  have hL : Derives Δ L := .hyp (Or.inl rfl)
+  obtain_objects 4, L := lengthBody w n l in Δ : Γ
+    via (eliminate_length w n l _ hl) recording hL
   exact StructuralListTraceProperties.length_at _ _ _ _ _ _ _ hL
 
 theorem code_member {m} {Γ : Context m} (w n l : Fin m) (hl : Derives Γ (hasLength w n l)) : Derives Γ (.mem n w) :=
@@ -33,10 +29,8 @@ theorem intro_existsLength {m} {Γ : Context m} (w n l : Fin m) (hl : Derives Γ
   exact .conjI hl hL
 
 theorem exists_length {m} {Γ : Context m} (w n : Fin m) (hv : Derives Γ (valid w n)) : Derives Γ (existsLength w n) := by
-  let V := validBody w n
-  let Δ := Context.add V (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))))
-  apply eliminate_valid w n _ hv
-  have hV : Derives Δ V := .hyp (Or.inl rfl)
+  obtain_objects 5, V := validBody w n in Δ : Γ
+    via (eliminate_valid w n _ hv) recording hV
   have hlW := StructuralListTraceProperties.length_at _ _ _ _ _ _ _ hV
   have hLen := intro_length _ _ _ _ _ _ _ hV
   close_raised [existsLength_rename] from intro_existsLength _ _ _ hlW hLen

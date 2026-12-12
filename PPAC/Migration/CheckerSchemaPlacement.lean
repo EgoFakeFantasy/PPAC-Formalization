@@ -40,9 +40,7 @@ private theorem double {m} (v : Fin m → (V).Domain) (w a b c g : Fin m) {t u s
   let hw := ForcingSeparationTrace.source_omega hM v w ((ConstructibleParameters.omega_at _ v w).mpr ow)
   let zf := ModelTransfer.project_models_iff.mp hM
   have bw : (V).mem (v b) (v w) := by
-    exact SourceInterpretation.read v (OmegaStructureAlgebra.successor_member w b a
-      (ZFContext.arithmetic (SourceInterpretation.zf hM v)).base.extensionality
-      (.hyp ((ConstructibleParameters.omega_at _ v w).mpr ow)) (.hyp aw) (.hyp ((HenkinRebase.succ_at hM v b a).mpr sb)))
+    exact HenkinIndex.successor_mem_omega hM ow aw sb
   intro p pa i idx W hit
   have pw := (hw.isOrdinal zf).transitive (v a) aw p pa
   have pb := (sb p).mpr (Or.inl pa)

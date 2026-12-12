@@ -40,29 +40,35 @@ model_theorem parameter_gap_bounds (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨ConstructionProbeIntervals.sum_positive hM hw hQ hQuarterCut hQHCut hQHN hTheta,
     fun p hp => hQCLe p ((ConstructionCutMinimum.value_bounds hMin).2 p hp)⟩
 
+model_hypotheses ConstructionMergerWordMargins.wordMargin :=
+  (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
+  (hu : ConstructionFractionOrder.Coordinates w u one one)
+  (hunit : ConstructionRealCuts.Principal hM w Q u unit)
+  (hfour : (Project.FirstOrderSemantics.reduct M).mem four w)
+  (hfp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i four)
+  (hQuarter : ConstructionCutDivision.Value hM w Q four unit quarter)
+  (hW : ConstructionProbeRaw.Carrier w D S W)
+  (hTable : ConstructionMergerWordAction.ActionTable w D S zero mul A T)
+  (hMult : ConstructionMergerWordProduct.Laws w D S zero T G)
+  (hHD : MapsTo S R HD) (hCD : MapsTo S R CD)
+
+model_hypotheses mergerHeightAndCostGraphs :=
+  (hParams : ∀ s theta sigma factor, PureKuratowski.PairMember M s theta O → PureKuratowski.PairMember M s sigma V →
+    PureKuratowski.PairMember M s factor B → Recipe hM w Q four unit quarter eighth HD CD s theta sigma factor)
+  (hHL : MapsTo W R HL) (hHeightBound : ConstructionCutWeights.RangeBound unit HL)
+  (hHeight : ConstructionMergerWordHeights.LiteralLaws hM w Q D S zero unit H O HL)
+  (hCostGraph : ∀ q y, PureKuratowski.PairMember M q y CL ↔ (Project.FirstOrderSemantics.reduct M).mem q W ∧
+    ConstructionMergerWordCosts.Value hM w Q D S zero unit HL C B q y)
+
 /-- Exact source existential UniformMargin for ONE snoc, uniformly for the
 WHOLE missed-divisor class. No new bound/weight/maximum oracle is assumed. -/
 model_theorem uniform_margin_snoc (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W mul A T G one u unit four quarter eighth H C HD CD O V B HL CL letter pref out a b : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u unit)
-    (hfour : (Project.FirstOrderSemantics.reduct M).mem four w)
-    (hfp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i four)
-    (hQuarter : ConstructionCutDivision.Value hM w Q four unit quarter)
-    (hW : ConstructionProbeRaw.Carrier w D S W)
-    (hTable : ConstructionMergerWordAction.ActionTable w D S zero mul A T)
-    (hMult : ConstructionMergerWordProduct.Laws w D S zero T G)
-    (hHD : MapsTo S R HD) (hCD : MapsTo S R CD)
+    ⟪ConstructionMergerWordMargins.wordMargin⟫
     (hHDB : ConstructionCutWeights.RangeBound unit HD) (hCDB : ConstructionProbeGateCap.Bounds unit CD)
     (hO : MapsTo S R O) (hV : MapsTo S R V) (hB : MapsTo S R B)
-    (hParams : ∀ s theta sigma factor, PureKuratowski.PairMember M s theta O → PureKuratowski.PairMember M s sigma V →
-      PureKuratowski.PairMember M s factor B → Recipe hM w Q four unit quarter eighth HD CD s theta sigma factor)
-    (hHL : MapsTo W R HL) (hHeightBound : ConstructionCutWeights.RangeBound unit HL)
-    (hHeight : ConstructionMergerWordHeights.LiteralLaws hM w Q D S zero unit H O HL)
-    (hCostGraph : ∀ q y, PureKuratowski.PairMember M q y CL ↔ (Project.FirstOrderSemantics.reduct M).mem q W ∧
-      ConstructionMergerWordCosts.Value hM w Q D S zero unit HL C B q y)
+    ⟪mergerHeightAndCostGraphs⟫
     (hCons : Cons w D S letter pref out) (ha : PureKuratowski.PairMember M pref a HL)
     (hb : PureKuratowski.PairMember M out b HL) : UniformAt hM w Q W G CL pref out a b := by
   have hUnit := ConstructionRealCuts.principal_cut hM hw hQ ((hQ u).mpr ⟨one,one,hu⟩) hunit
@@ -106,23 +112,9 @@ model_theorem uniform_margin_snoc (hM : FirstOrder.Theory.Models M nativeZF)
 model_theorem uniform_margin_same_prefix (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W mul A T G one u unit four quarter eighth H C HD CD O V B HL CL z t pref left right a b : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u unit)
-    (hfour : (Project.FirstOrderSemantics.reduct M).mem four w)
-    (hfp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i four)
-    (hQuarter : ConstructionCutDivision.Value hM w Q four unit quarter)
-    (hW : ConstructionProbeRaw.Carrier w D S W)
-    (hTable : ConstructionMergerWordAction.ActionTable w D S zero mul A T)
-    (hMult : ConstructionMergerWordProduct.Laws w D S zero T G)
-    (hHD : MapsTo S R HD) (hCD : MapsTo S R CD)
+    ⟪ConstructionMergerWordMargins.wordMargin⟫
     (hO : MapsTo S R O) (hV : MapsTo S R V) (hB : MapsTo S R B)
-    (hParams : ∀ s theta sigma factor, PureKuratowski.PairMember M s theta O → PureKuratowski.PairMember M s sigma V →
-      PureKuratowski.PairMember M s factor B → Recipe hM w Q four unit quarter eighth HD CD s theta sigma factor)
-    (hHL : MapsTo W R HL) (hHeightBound : ConstructionCutWeights.RangeBound unit HL)
-    (hHeight : ConstructionMergerWordHeights.LiteralLaws hM w Q D S zero unit H O HL)
-    (hCostGraph : ∀ q y, PureKuratowski.PairMember M q y CL ↔ (Project.FirstOrderSemantics.reduct M).mem q W ∧
-      ConstructionMergerWordCosts.Value hM w Q D S zero unit HL C B q y)
+    ⟪mergerHeightAndCostGraphs⟫
     (hLetterUniform : ∀ x y hx hy, PureKuratowski.PairMember M x hx HD → PureKuratowski.PairMember M y hy HD →
       Reaches D A x y → x ≠ y → ConstructionMergerUniformMargin.UniformAt hM w Q D S A CD x y hx hy)
     (hLeft : Cons w D S z pref left) (hRight : Cons w D S t pref right)
@@ -296,24 +288,10 @@ and native Raw induction cover ALL comparisons at ALL internal lengths. -/
 model_theorem word_uniform_margin (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W mul A T G one u unit four quarter eighth H C HD CD O V B HL CL Pair unitW : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u unit)
-    (hfour : (Project.FirstOrderSemantics.reduct M).mem four w)
-    (hfp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i four)
-    (hQuarter : ConstructionCutDivision.Value hM w Q four unit quarter)
-    (hW : ConstructionProbeRaw.Carrier w D S W)
-    (hTable : ConstructionMergerWordAction.ActionTable w D S zero mul A T)
-    (hMult : ConstructionMergerWordProduct.Laws w D S zero T G)
-    (hHD : MapsTo S R HD) (hCD : MapsTo S R CD)
+    ⟪ConstructionMergerWordMargins.wordMargin⟫
     (hHDB : ConstructionCutWeights.RangeBound unit HD) (hCDB : ConstructionProbeGateCap.Bounds unit CD)
     (hO : MapsTo S R O) (hV : MapsTo S R V) (hB : MapsTo S R B)
-    (hParams : ∀ s theta sigma factor, PureKuratowski.PairMember M s theta O → PureKuratowski.PairMember M s sigma V →
-      PureKuratowski.PairMember M s factor B → Recipe hM w Q four unit quarter eighth HD CD s theta sigma factor)
-    (hHL : MapsTo W R HL) (hHeightBound : ConstructionCutWeights.RangeBound unit HL)
-    (hHeight : ConstructionMergerWordHeights.LiteralLaws hM w Q D S zero unit H O HL)
-    (hCostGraph : ∀ q y, PureKuratowski.PairMember M q y CL ↔ (Project.FirstOrderSemantics.reduct M).mem q W ∧
-      ConstructionMergerWordCosts.Value hM w Q D S zero unit HL C B q y)
+    ⟪mergerHeightAndCostGraphs⟫
     (hPair : ConstructionProbeLetters.Representatives W W Pair) (hG : MapsTo Pair W G)
     (hWordM : ForcingDiagramPoset.LeftCancelMonoid W G unitW) (hWordCon : ForcingDiagramPoset.Conical W G unitW)
     (hOldUniform : UniformMargins hM w Q D mul H C)

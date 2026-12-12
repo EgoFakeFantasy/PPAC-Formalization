@@ -30,10 +30,7 @@ def CommonFibers (D I mul objects maps : M.Carrier .set) : Prop :=
   ∀ q v w X Y, EncodedCommon D I mul q v w →
     VertexFiber D mul objects maps v X → VertexFiber D mul objects maps w Y → X = Y
 
-theorem common_fibers (hM : FirstOrder.Theory.Models M nativeZF)
-    {D I mul e diagrams objImage objects S mapImage maps : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
+family_theorem common_fibers ⟪componentMonoidJoins [q => diagrams, v => objImage, w => objects, t => S, n => mapImage, m => maps]⟫
     (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams) (hObj : MapsTo diagrams objImage objects)
     (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S) (hMaps : MapsTo S mapImage maps)
     (hFamily : ForcingLabelSystem.Maps objects S maps)

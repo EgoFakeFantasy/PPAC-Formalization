@@ -9,9 +9,7 @@ open SyntaxRenameQuerySyntax (of_eq)
 source_theorem nil_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
     (w mode depth parameter k c d n q : Fin m)
     ⟪smallModeArgumentRecursionInputs⟫
-    (hz : Derives Γ (empty k))
-    (hctx : Derives Γ (SyntaxTermSyntax.contexts w c d))
-    (hn : Derives Γ (StructuralListSyntax.nilCode w n))
+    ⟪emptyArgumentContext⟫
     (hq : Derives Γ (StructuralListSyntax.nilCode w q))
     : Derives Γ (value w mode depth parameter k c d n q) := by
   have hr := Derives.impE (.conjR (SmallModeArgumentsRun.run_iff hZ modeIndex hSmall w mode depth parameter n q hw hm hd hp)) (.disjL (.conjI hn hq))
@@ -28,10 +26,7 @@ source_theorem cons_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (mod
     (w mode depth parameter ell k c d n q h t H T : Fin m)
     ⟪smallModeArgumentRecursionInputs⟫
     (hs : Derives Γ (successor k ell))
-    (hci : Derives Γ (StructuralListSyntax.consCode w h t n))
-    (hco : Derives Γ (StructuralListSyntax.consCode w H T q))
-    (hh : Derives Γ (OriginalNumericTermValueSyntax.value w mode depth parameter c d h H))
-    (ht : Derives Γ (OriginalArgumentValueSyntax.value w mode depth parameter ell c d t T))
+    ⟪consInputAndOutputValues⟫
     : Derives Γ (value w mode depth parameter k c d n q) := by
   have ho := OriginalArgumentCaseSyntax.intro_cons w mode depth parameter n q h t H T (.conjI (.conjI hci hco) (.conjI (.conjL hh) (.conjL ht)))
   have hr := Derives.impE (.conjR (SmallModeArgumentsRun.run_iff hZ modeIndex hSmall w mode depth parameter n q hw hm hd hp)) (.disjR ho)
@@ -48,9 +43,7 @@ source_theorem cons_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (mod
 source_theorem nil_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
     (w mode depth parameter k c d n : Fin m)
     ⟪smallModeArgumentRecursionInputs⟫
-    (hz : Derives Γ (empty k))
-    (hctx : Derives Γ (SyntaxTermSyntax.contexts w c d))
-    (hn : Derives Γ (StructuralListSyntax.nilCode w n))
+    ⟪emptyArgumentContext⟫
     : Derives Γ (fiber w mode depth parameter k c d n) :=
   intro_fiber w mode depth parameter k c d n n (nil_value hZ modeIndex hSmall w mode depth parameter k c d n n hw hm hd hp hz hctx hn hn)
 

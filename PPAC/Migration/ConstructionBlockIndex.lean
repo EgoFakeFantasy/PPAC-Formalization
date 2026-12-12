@@ -63,32 +63,12 @@ infer_project_contract hit {m} (X i j) ↔ Hit
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF)
     {kappa Indices : M.Carrier .set} (hI : FunctionOn kappa Indices) :
     ∃ A, Carrier kappa Indices A := by
-  let N := Project.FirstOrderSemantics.reduct M
-  let pair := KuratowskiZF.interpretation hM
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  have hFn : N.IsSetFunction pair Indices := by
-    refine ⟨?_,fun _ _ _ h h' => function_unique hI h h'⟩
-    intro p hp
-    obtain ⟨i,J,_,hc⟩ := hI.1 p hp
-    exact ⟨i,J,hc⟩
-  have hDom : N.IsDomainOf pair kappa Indices := by
-    intro i
-    exact ⟨fun hi => by obtain ⟨J,hJ,_⟩ := hI.2 i hi; exact ⟨J,hJ⟩,
-      fun ⟨J,hJ⟩ => function_input hI hJ⟩
-  obtain ⟨range,hRange⟩ := ZF.exists_range_of_setFunction hZF pair hFn hDom
-  obtain ⟨U,hU⟩ := KP.exists_union (ZF.modelsKP hZF) range
-  obtain ⟨B,hB⟩ := ZF.exists_cartesianProduct hZF pair kappa U
-  let schema : Project.UnarySchema 2 := {
-    body := point 1 2 0
-    freeClosed := point_freeClosed .. }
-  let env : SetTheory.Env N 2 := {bound := Fin.cases kappa (fun _ => Indices),free := fun _ => kappa}
-  have he p : schema.denote env p ↔ Point kappa Indices p := point_semantics hM (env.push p) 1 2 0
-  have hb p (hp : Point kappa Indices p) : N.mem p B := by
-    obtain ⟨i,J,j,hi,hJ,hj,hcode⟩ := hp
-    exact (hB p).mpr ⟨i,hi,j,(hU j).mpr ⟨J,(hRange J).mpr ⟨i,hJ⟩,hj⟩,hcode⟩
-  obtain ⟨A,hA⟩ := ZF.separation_exists_d hZF schema env B
-  exact ⟨A,fun p => ⟨fun hp => (he p).mp ((hA p).mp hp).2,
-    fun hp => (hA p).mpr ⟨hb p hp,(he p).mpr hp⟩⟩⟩
+  obtain ⟨A,hA⟩ := ConstructionDirectedLimitCarrier.exists_representatives hM kappa Indices
+  refine ⟨A,fun p => (hA p).trans ⟨?_,?_⟩⟩
+  · rintro ⟨i,j,⟨hi,J,hJ,hj⟩,hpair⟩
+    exact ⟨i,J,j,hi,hJ,hj,hpair⟩
+  · rintro ⟨i,J,j,hi,hJ,hj,hpair⟩
+    exact ⟨i,j,⟨hi,J,hJ,hj⟩,hpair⟩
 
 theorem exists_order (hM : FirstOrder.Theory.Models M nativeZF)
     {kappa Indices A : M.Carrier .set}
@@ -156,8 +136,7 @@ theorem exists_order (hM : FirstOrder.Theory.Models M nativeZF)
     have ho i : outer.denote rho i ↔ ∃ j, Hit X i j := by
       simp only [Project.UnarySchema.denote,outer,Project.Formula.satisfies_exists_iff,hit_semantics hM]
       rfl
-    obtain ⟨B,hB⟩ := ZF.separation_exists_d hZF outer rho kappa
-    have hb i : N.mem i B ↔ N.mem i kappa ∧ ∃ j, Hit X i j := (hB i).trans (and_congr_right fun _ => ho i)
+    obtain ⟨B,hb⟩ := ExactSeparation.restrict hZF outer rho kappa ho
     have hBne : ∃ i, N.mem i B := by
       obtain ⟨p,hp⟩ := hXne
       obtain ⟨i,J,j,hi,_,_,hpc⟩ := (hA p).mp (hXA p hp)
@@ -170,8 +149,7 @@ theorem exists_order (hM : FirstOrder.Theory.Models M nativeZF)
     let inner : Project.UnarySchema 2 := {body := hit 1 2 0,freeClosed := hit_freeClosed ..}
     let eta : SetTheory.Env N 2 := {bound := Fin.cases X (fun _ => i),free := fun _ => X}
     have hiEq j : inner.denote eta j ↔ Hit X i j := hit_semantics hM (eta.push j) 1 2 0
-    obtain ⟨C,hC⟩ := ZF.separation_exists_d hZF inner eta J
-    have hc j : N.mem j C ↔ N.mem j J ∧ Hit X i j := (hC j).trans (and_congr_right fun _ => hiEq j)
+    obtain ⟨C,hc⟩ := ExactSeparation.restrict hZF inner eta J hiEq
     obtain ⟨j0,hj0,hinnerMin⟩ := (hI.2 i J hJ).wellOrder.least C
       (fun j hj => ((hc j).mp hj).1) ⟨j,(hc j).mpr ⟨hj,p,hp,hpc⟩⟩
     obtain ⟨_,p0,hp0,hp0c⟩ := (hc j0).mp hj0
@@ -200,42 +178,16 @@ theorem exists_indices (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top zero one K mu history F kappa traces : M.Carrier .set}
     (hf : ConstructionBlockTraces.Family hM w Q R top zero one K mu history F kappa traces) :
     ∃ Indices, Chart 0 kappa traces Indices ∧ Fibers kappa Indices := by
-  let schema : Project.BinarySchema 1 := {
-    body := ConstructionTowerHistory.field 0 2 1 0
-    freeClosed := ConstructionTowerHistory.field_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 1 := {
-    bound := fun _ => traces,free := fun _ => kappa }
-  have he i J : schema.denote env i J ↔ Field 0 traces i J :=
-    ConstructionTowerHistory.field_semantics hM 0 ((env.push i).push J) 2 1 0
-  have ht : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i kappa → ∃ J, schema.denote env i J := by
+  obtain ⟨Indices,hChart⟩ := ConstructionTowerHistory.exists_chart_of_total hM 0 hf.1 (by
     intro i hi
-    obtain ⟨J,Schedule,last,inner,Finner,Steps,Events,Roots,L,hRow⟩ := ConstructionBlockTraces.family_row hM hf hi
-    exact ⟨J,(he i J).mpr ⟨J,Schedule,last,inner,Finner,Steps,Events,Roots,L,hRow,rfl⟩⟩
-  have hu : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i kappa → ∀ J K,
-      schema.denote env i J → schema.denote env i K → J = K :=
-    fun _ _ _ _ hJ hK => ConstructionTowerHistory.field_unique 0 hf.1 ((he _ _).mp hJ) ((he _ _).mp hK)
-  obtain ⟨A,hA⟩ := ZF.exists_functionalImageOn (ModelTransfer.project_models_iff.mp hM) schema env kappa ht hu
-  obtain ⟨Indices,hIndices,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote
-    (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM) schema env ht hu
-    (fun i J hi hJ => (hA J).mpr ⟨i,hi,hJ⟩)
-  have hChart : Chart 0 kappa traces Indices :=
-    ⟨((ForcingSupportSize.native_mapsTo hM kappa A Indices).mpr hIndices).1,
-      fun i J => (hGraph i J).trans (and_congr_right fun _ => he i J)⟩
+    obtain ⟨J,S,l,T,F',E,V,A,L,hRow⟩ := ConstructionBlockTraces.family_row hM hf hi
+    exact ⟨J,J,S,l,T,F',E,V,A,L,hRow,rfl⟩)
   refine ⟨Indices,hChart,hChart.1,?_⟩
-  intro i J hJi
-  obtain ⟨_,D,Schedule,last,inner,Finner,Steps,Events,Roots,L,hRow,eq⟩ := (hChart.2 i J).mp hJi
-  change J = D at eq
-  subst D
-  obtain ⟨code,hcode,hPack⟩ := hRow
-  have hAt := ((hf.2 i code).mp hcode).2.1
-  obtain ⟨j,raw,Requests,N,mulN,eN,markN,HN,CN,L0,f,W,G,unitW,markW,HW,CW,NewOut,baseW,O,
-    _,_,_,_,_,_,_,_,hTrace⟩ := hAt
-  obtain ⟨u,A0,I,indexTop,default,oldSchedule,oldPlace,r,order,J',collapse,inverse,Schedule',Place,last',
-    inner',P,Finner',Steps',Events',Roots',L',hPack',hCtx,_⟩ := hTrace
-  have eqJ := (ConstructionRoundSelection.pack_injective hPack hPack').1
-  subst J'
-  obtain ⟨_,_,_,_,_,_,_,_,_,hJ,_,_⟩ := hCtx
-  exact hJ
+  intro i J hedge
+  have hi := function_input hChart.1 hedge
+  obtain ⟨J',S,l,T,F',E,V,A,L,hRow,hOrd,_⟩ := ConstructionBlockTraces.family_row_with_bounds hM hf hi
+  have hJ' := ConstructionTowerHistory.chart_of_row 0 hChart hi hRow
+  exact function_unique hChart.1 hJ' hedge ▸ hOrd
 
 def Data (hM : FirstOrder.Theory.Models M nativeZF)
     (kappa traces Indices A r I R : M.Carrier .set) : Prop :=

@@ -5,26 +5,22 @@ namespace PPAC.Migration.Internal.StructuralListSuffixMatch
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax SequenceSyntax NaturalAdditionSyntax StructuralListSyntax StructuralListFieldSyntax StructuralListSuffixSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem zero_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l k h t n i q y : Fin m)
-    (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f l w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
-    (hc : Derives Γ (consCode w h t n)) (he : Derives Γ (edge f k h)) (hi : Derives Γ (empty i))
+model_theorem zero_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l k h t n i q y : Fin m)
+    (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f l w)) ⟪naturalConsComponents⟫ (he : Derives Γ (edge f k h)) (hi : Derives Γ (empty i))
     (hs : Derives Γ (sum w k i q)) : Derives Γ ((field w n i y).iff (edge f q y)) := by
   have hqk := NaturalRecursionLaws.evaluation_zero NaturalSuccessorStep.matrix (NaturalAdditionSyntax.params w) w k i q hi hs
   have hzero := StructuralListFieldCons.zero_iff hZ w h t n i y hw hh ht hc hi
   have hread : Derives Γ ((Formula.equal y h).iff (edge f q y)) := by
-    apply Derives.conjI
-    · apply Derives.impI
-      have hey := GraphPointwiseSyntax.edge_subst_output f k h y (eq_symm (.hyp (Or.inl rfl))) (add he _)
+    apply Derives.conjImpI
+    · have hey := GraphPointwiseSyntax.edge_subst_output f k h y (eq_symm (.hyp (Or.inl rfl))) (add he _)
       exact StructuralListTraceOrder.edge_input_subst f k q y (eq_symm (add hqk _)) hey
-    · apply Derives.impI
-      have hey := StructuralListTraceOrder.edge_input_subst f q k y (add hqk _) (.hyp (Or.inl rfl))
+    · have hey := StructuralListTraceOrder.edge_input_subst f q k y (add hqk _) (.hyp (Or.inl rfl))
       exact GraphProperties.single_valued f l k y h (add (ZFContext.arithmetic hZ).base.extensionality _) (add (.conjL hf) _) hey (add he _)
   exact StructuralListSuffixArithmetic.iff_trans hzero hread
 
-theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l k j r s h t n i q y : Fin m)
+model_theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l k j r s h t n i q y : Fin m)
     (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f l w)) (hr : Derives Γ (.mem r w)) (hk : Derives Γ (.mem k w))
-    (hs : Derives Γ (successor s r)) (hj : Derives Γ (successor j k)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
-    (hc : Derives Γ (consCode w h t n)) (he : Derives Γ (edge f k h)) (ha : Derives Γ (aligned w f j r t))
+    (hs : Derives Γ (successor s r)) (hj : Derives Γ (successor j k)) ⟪naturalConsComponents⟫ (he : Derives Γ (edge f k h)) (ha : Derives Γ (aligned w f j r t))
     (hm : Derives Γ (.mem i s)) (hq : Derives Γ (sum w k i q)) : Derives Γ ((field w n i y).iff (edge f q y)) := by
   have hsW := OmegaStructureAlgebra.successor_member w s r (ZFContext.arithmetic hZ).base.extensionality hw hr hs
   have hiW := StructuralListTraceOrder.member_member hZ w i s hw hsW hm
@@ -34,11 +30,7 @@ theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l k j r s h
   · exact zero_point (ZFContext.add hZ _) _ _ _ _ _ _ _ _ _ _ (add hw _) (add hf _) (add hh _) (add ht _) (add hc _) (add he _) (.hyp (Or.inl rfl)) (add hq _)
   · let P := OmegaStructureSyntax.predecessor w i
     let Γp := Context.add P Γ
-    let Q := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m))
-    let Δ := Context.add Q (Context.image Formula.raise Γp)
-    have hqEx : Derives Γp (.ex Q) := .hyp (Or.inl rfl)
-    apply Derives.exE (p := Q) hqEx
-    have hZ1 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.add hZ P) Q
+    with_zf (ZFContext.add hZ P) as hZ1 : obtain_object Q := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m)) from (show Derives Γp (.ex Q) from .hyp (Or.inl rfl)) in Δ : Γp
     have lift {a : Formula m} (ha : Derives Γ a) : Derives Δ a.raise := under (add ha P) Q
     move_facts lift with [hw => hw1, hs => hs1 : successor_rename, hj => hj1 : successor_rename, hc => hc1,
       ha => ha1 : aligned_rename, hq => hq1 : sum_rename]
@@ -49,10 +41,9 @@ theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l k j r s h
     have hnew := StructuralListFieldCons.successor_iff hZ1 _ _ _ _ _ _ y.castSucc hw1 (lift hh) (lift ht) (.conjL hQ) (.conjR hQ) hc1
     close_raised [Formula.rename, Formula.iff, field_rename, edge_rename] from StructuralListSuffixArithmetic.iff_trans hnew hold
 
-theorem aligned_cons {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l k j r s h t n : Fin m)
+model_theorem aligned_cons {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l k j r s h t n : Fin m)
     (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f l w)) (hr : Derives Γ (.mem r w)) (hk : Derives Γ (.mem k w))
-    (hs : Derives Γ (successor s r)) (hj : Derives Γ (successor j k)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
-    (hc : Derives Γ (consCode w h t n)) (he : Derives Γ (edge f k h)) (ha : Derives Γ (aligned w f j r t)) : Derives Γ (aligned w f k s n) := by
+    (hs : Derives Γ (successor s r)) (hj : Derives Γ (successor j k)) ⟪naturalConsComponents⟫ (he : Derives Γ (edge f k h)) (ha : Derives Γ (aligned w f j r t)) : Derives Γ (aligned w f k s n) := by
   assume_object [3] A in_context Δ with_fact hA
   have hZ3 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc) A
   have lift {a : Formula m} (ha : Derives Γ a) : Derives Δ a.raise.raise.raise := add (OrdinalRestriction.raise_three ha) A

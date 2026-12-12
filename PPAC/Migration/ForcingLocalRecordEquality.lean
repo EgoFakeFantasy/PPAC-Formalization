@@ -33,7 +33,7 @@ def Covariant {k : Nat} (family : Formula (k+2)) (env : Fin k → M.Carrier .set
     ForcingStabilizer.Action (v 6) a ni nj
 
 /-- Construct the source root equality witness; neither name equality nor an action is assumed. -/
-model_theorem equal_at_root ⟪modelWithDirectedChoice⟫ {k : Nat}
+family_theorem equal_at_root ⟪modelWithDirectedChoice⟫ {k : Nat}
     (family : Formula (k+2)) (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
     {w mu history kappa e mark H C incoming base I K B root s t b x i j A fixing
       d0 d1 pb z0 z1 sigma tau ni nj : M.Carrier .set}
@@ -42,9 +42,7 @@ model_theorem equal_at_root ⟪modelWithDirectedChoice⟫ {k : Nat}
     (hD : Small (env (rho 0)) mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
     (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) e mark H C incoming base kappa)
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hFilter : ForcingSupportFilter.Filter I (env G) mu (env F))
+    ⟪indexedGraphGroup [hPres => hpres]⟫ (hFilter : ForcingSupportFilter.Filter I (env G) mu (env F))
     (hroot : Injection (env (rho 0)) I root) (hs : Injection (env (rho 0)) I s) (ht : Injection (env (rho 0)) I t)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b (env (rho 0)))
     (hsroot : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) s b root)

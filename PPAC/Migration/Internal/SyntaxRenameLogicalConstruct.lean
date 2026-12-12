@@ -24,10 +24,12 @@ theorem binary_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : F
   · exact FormulaCodeKnownLogical.binary2_iff hZ w b f x y n hw hc
   · exact FormulaCodeKnownLogical.binary3_iff hZ w b f x y n hw hc
 
-theorem single_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
-    (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
-    (w R S r s a b c d n x X : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (input w R S a b c d n))
+model_hypotheses renamedSingleInput :=
+  {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
+  (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
+  (w R S r s a b c d n x X : Fin m) (hw : Derives Γ (omega w))
+
+model_theorem single_at_outputs ⟪renamedSingleInput⟫ (hi : Derives Γ (input w R S a b c d n))
     (hr : Derives Γ (encoded w r a c R)) (hs : Derives Γ (encoded w s b d S))
     (hc : Derives Γ (singleCode tag w x n))
     (hx : Derives Γ (SyntaxRenameRecursiveSyntax.check advance w x R S a b c d X)) : Derives Γ (existsOutput w R S a b c d n) := by
@@ -38,11 +40,7 @@ theorem single_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag
   have hb := SyntaxLogicalFields.single_bound hZ tag w x n hw hc
   have hI : Derives Γ (SyntaxForestSyntax.inputs 1 w (fun _ => X)) := .conjI hxN (.eqRefl w)
   have he := SyntaxConstructors.exists_constructor hZ 1 tag w (fun _ => X) hw hI
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj (singleCode tag w.castSucc X.castSucc (Fin.last m))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex Q) := of_eq (by simp only [Q, SyntaxNodeSyntax.existsConstructor, singleCode]) he
-  apply Derives.exE (p := Q) hex
-  have hZ1 := ZFContext.under hZ Q
+  with_zf hZ as hZ1 : obtain_object Q := (Formula.mem (Fin.last m) w.castSucc).conj (singleCode tag w.castSucc X.castSucc (Fin.last m)) from (show Derives Γ (.ex Q) from of_eq (by simp only [Q, SyntaxNodeSyntax.existsConstructor, singleCode]) he) in Δ : Γ
   move_facts (under · Q) with [hw => hw1, hi => hi1 : input_rename, hr => hr1 : encoded_rename,
     hs => hs1 : encoded_rename, hc => hc1 : singleCode_rename, hctx => hctx1 : SyntaxTermSyntax.contexts_rename,
     hx => hx1 : SyntaxRenameRecursiveSyntax.check_rename]
@@ -61,10 +59,9 @@ theorem single_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag
   have ho := raised_coords% intro_exists 1 (w R S a b c d n) (Fin.last m) hout
   exact of_eq (existsOutput_rename w R S a b c d n Fin.castSucc).symm ho
 
-theorem binary_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
+model_theorem binary_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
     (w R S r s a b c d n x y X Y : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (input w R S a b c d n))
-    (hr : Derives Γ (encoded w r a c R)) (hs : Derives Γ (encoded w s b d S))
+    (hw : Derives Γ (omega w)) ⟪typedRenamingInput⟫ (hs : Derives Γ (encoded w s b d S))
     (hc : Derives Γ (binaryCode kind w x y n))
     (hx : Derives Γ (SyntaxRenameJudgmentSyntax.renamed w R S a b c d x X))
     (hy : Derives Γ (SyntaxRenameJudgmentSyntax.renamed w R S a b c d y Y)) : Derives Γ (existsOutput w R S a b c d n) := by
@@ -76,11 +73,7 @@ theorem binary_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kin
   have hb := SyntaxLogicalFields.binary_bounds hZ kind w x y n hw hc
   have hI : Derives Γ (SyntaxForestSyntax.inputs 2 w (SyntaxAtomSyntax.two X Y)) := .conjI hxN (.conjI hyN (.eqRefl w))
   have he := SyntaxConstructors.exists_constructor hZ 2 (binaryTag kind) w (SyntaxAtomSyntax.two X Y) hw hI
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj (binaryCode kind w.castSucc X.castSucc Y.castSucc (Fin.last m))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex Q) := of_eq (by simp only [Q, SyntaxNodeSyntax.existsConstructor, binaryCode, SyntaxAtomSyntax.two_map]) he
-  apply Derives.exE (p := Q) hex
-  have hZ1 := ZFContext.under hZ Q
+  with_zf hZ as hZ1 : obtain_object Q := (Formula.mem (Fin.last m) w.castSucc).conj (binaryCode kind w.castSucc X.castSucc Y.castSucc (Fin.last m)) from (show Derives Γ (.ex Q) from of_eq (by simp only [Q, SyntaxNodeSyntax.existsConstructor, binaryCode, SyntaxAtomSyntax.two_map]) he) in Δ : Γ
   move_facts (under · Q) with [hw => hw1, hi => hi1 : input_rename, hr => hr1 : encoded_rename,
     hs => hs1 : encoded_rename, hc => hc1 : binaryCode_rename, hctx => hctx1 : SyntaxTermSyntax.contexts_rename,
     hx => hx1 : SyntaxRenameJudgmentSyntax.renamed_rename, hy => hy1 : SyntaxRenameJudgmentSyntax.renamed_rename]

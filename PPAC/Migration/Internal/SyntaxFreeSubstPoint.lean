@@ -8,25 +8,18 @@ open SyntaxTermSyntax (branch branch_rename)
 open SyntaxIndexMapSyntax (indexMap indexMap_rename)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem code_subst_output {m} {Γ : Context m} (w j t u : Fin m)
-    (he : Derives Γ (.equal t u)) (hc : Derives Γ (code false w j t)) : Derives Γ (code false w j u) := by
-  let P := code false w.castSucc j.castSucc (Fin.last m)
-  exact of_eq (by simp only [P, Formula.instantiate, code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (Derives.eqSubst P he (of_eq (by simp only [P, Formula.instantiate, code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc))
+object_subst_rule code_subst_output for code (false) [w j t] along t => u using he hc
 
 theorem code_subst_index {m} {Γ : Context m} (w j k t : Fin m)
     (he : Derives Γ (.equal j k)) (hc : Derives Γ (code false w j t)) : Derives Γ (code false w k t) := by
-  let P := code false w.castSucc (Fin.last m) t.castSucc
-  exact of_eq (by simp only [P, Formula.instantiate, code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (Derives.eqSubst P he (of_eq (by simp only [P, Formula.instantiate, code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc))
+  subst_object he in hc at_matrix (code false w.castSucc (Fin.last m) t.castSucc) via [code_rename]
 
 theorem decoded_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a i j k : Fin m)
     (hw : Derives Γ (omega w)) (hf : Derives Γ (functionOn f a))
     (hj : Derives Γ (decodedValue w f i j)) (hk : Derives Γ (decodedValue w f i k)) : Derives Γ (.equal j k) := by
   obtain_object B from hj in Ξ : Γ
   carry_facts Ξ via (under · B) with [hk ⇒ hk1 := (decodedValue_rename w f i k Fin.castSucc)]
-  obtain_object hC : C from hk1 in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ B) C
+  with_zf (ZFContext.under hZ B) as hZ2 : obtain_object hC : C from hk1 in Δ : Ξ
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw B) C)
   have hf2 : Derives Δ (functionOn f.castSucc.castSucc a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, functionOn_rename]) (under (under hf B) C)
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
@@ -40,8 +33,7 @@ theorem encoded_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a 
     (hj : Derives Γ (encodedValue w f i j)) (hk : Derives Γ (encodedValue w f i k)) : Derives Γ (.equal j k) := by
   obtain_object B from hj in Ξ : Γ
   carry_facts Ξ via (under · B) with [hk ⇒ hk1 := (encodedValue_rename w f i k Fin.castSucc)]
-  obtain_object hC : C from hk1 in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ B) C
+  with_zf (ZFContext.under hZ B) as hZ2 : obtain_object hC : C from hk1 in Δ : Ξ
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw B) C)
   have hf2 : Derives Δ (functionOn f.castSucc.castSucc a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, functionOn_rename]) (under (under hf B) C)
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
@@ -79,9 +71,8 @@ theorem decoded_exists {m} {Γ : Context m} (w f a c i : Fin m)
   obtain_object hT : T from he in Ξ : Γ
   have hf1 : Derives Ξ (termGraph w.castSucc f.castSucc a.castSucc c.castSucc) := of_eq (termGraph_rename w f a c Fin.castSucc) (under hf T)
   have hb := Derives.impE (values_at _ _ _ _ _ (.conjR (.conjR hf1))) hT
-  let J := SyntaxTermSyntax.branchWitness false w.castSucc c.castSucc (Fin.last m)
-  let Δ := Context.add J (Context.image Formula.raise Ξ)
-  apply SyntaxTermSyntax.eliminate_branch false w.castSucc c.castSucc (Fin.last m) _ hb
+  obtain_objects 1, J := SyntaxTermSyntax.branchWitness false w.castSucc c.castSucc (Fin.last m) in Δ : Ξ
+    via (SyntaxTermSyntax.eliminate_branch false w.castSucc c.castSucc (Fin.last m) _ hb)
   have ht2 : Derives Δ (edge f.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc) := of_eq (edge_rename _ _ _ Fin.castSucc) (under hT J)
   have hJ : Derives Δ J := .hyp (Or.inl rfl)
   have hd := intro_decoded _ _ _ _ _ ht2 (.conjR hJ)
@@ -94,8 +85,7 @@ theorem encoded_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a 
     (hw : Derives Γ (omega w)) (hr : Derives Γ (indexMap w r a c)) (hi : Derives Γ (.mem i a)) :
     Derives Γ (.ex (encodedValue w.castSucc r.castSucc i.castSucc (Fin.last m))) := by
   have he := GraphProperties.output_exists r a i (.conjL (.conjR hr)) hi
-  obtain_object hJ : J from he in Ξ : Γ
-  have hZ1 := ZFContext.under hZ J
+  with_zf hZ as hZ1 : obtain_object hJ : J from he in Ξ : Γ
   move_facts (under · J) with [hw => hw1, hr => hr1 : indexMap_rename]
   have hc := SyntaxIndexMapSyntax.edge_target _ _ _ _ _ _ hr1 hJ
   have hj := StructuralListTraceOrder.member_member hZ1 _ _ _ hw1 (.conjR (.conjL hr1)) hc

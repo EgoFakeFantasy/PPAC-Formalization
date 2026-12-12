@@ -6,16 +6,10 @@ import PPAC.Migration.ForcingSupportFilter
 import PPAC.Migration.ForcingHSAction
 
 namespace PPAC.Migration.ForcingProductCovariance
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
 open ForcingProductFamily (Presentation presentation presentation_semantics Action action action_semantics actionFormula)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem label_left_inverse {I pi inv e : M.Carrier .set} (hp : Permutation I pi)
     (hi : InverseGraph pi inv) (he : IdentityGraph I e) : CompositionGraph I inv pi e := by

@@ -23,7 +23,7 @@ elab "move_facts " transfer:term " with " "[" items:movedFact,* "]" : tactic => 
         let t ← whnf d.type
         unless t.isAppOfArity ``PPAC.Migration.Source.Derives 3 do
           throwErrorAt old "expected a derivation in the source calculus"
-        let formula := t.getAppArgs.back!.consumeMData
+        let formula := (← instantiateMVars t.getAppArgs.back!).consumeMData.headBeta
         let some name := formula.getAppFn.constName? |
           throwErrorAt old "supply the formula's renaming theorem after the new name"
         let law := name.appendAfter "_rename"

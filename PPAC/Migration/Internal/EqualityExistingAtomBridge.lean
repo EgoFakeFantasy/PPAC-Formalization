@@ -12,9 +12,8 @@ theorem iff_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (ha : Derives Γ (AtomicTermAgreementSyntax.agreement w mode depth parameter R S a b c d)) :
     Derives Γ ((OriginalFormulaCaseSyntax.binaryCase 3 1 w mode depth parameter n q).iff
       (FormulaTransformAtomSyntax.equality w R S a b c d n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := OriginalFormulaCaseSyntax.binaryCase 3 1 w mode depth parameter n q
+  apply Derives.conjImpI
+  · let E := OriginalFormulaCaseSyntax.binaryCase 3 1 w mode depth parameter n q
     let B := OriginalFormulaCaseSyntax.binaryBody 3 1 w mode depth parameter n q
     let Δ := Context.add B (raisedContext 4 (Context.add E Γ))
     apply HornBinderRules.eliminate_many 4 B _ (.hyp (Or.inl rfl))
@@ -35,8 +34,7 @@ theorem iff_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have hData := Derives.conjI hn1 (.conjI (.conjR (.conjL hB)) (.conjI hx hy))
     have ho := mapped_coords% FormulaTransformAtomSyntax.intro_equality [old 4] (w R S a b c d n q x y) (slot 4 2) (slot 4 3) hData
     exact of_eq (FormulaTransformAtomSyntax.equality_rename w R S a b c d n q (old 4)).symm ho
-  · apply Derives.impI
-    let E := FormulaTransformAtomSyntax.equality w R S a b c d n q
+  · let E := FormulaTransformAtomSyntax.equality w R S a b c d n q
     let B := FormulaTransformAtomSyntax.equalityBody w R S a b c d n q
     let Δ := Context.add B (raisedContext 4 (Context.add E Γ))
     apply HornBinderRules.eliminate_many 4 B _ (.hyp (Or.inl rfl))

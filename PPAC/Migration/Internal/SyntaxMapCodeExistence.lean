@@ -9,10 +9,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem exists_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c : Fin m)
     (hw : Derives Γ (omega w)) (hm : Derives Γ (indexMap w r a c)) : Derives Γ (existsCode w r a c) := by
   have he := StructuralListEncodeExistence.exists_encoding hZ w r a hw (SyntaxMapCode.omega_sequence hZ w r a c hw hm) (.conjL (.conjL hm))
-  let K := encoding w.castSucc r.castSucc a.castSucc (Fin.last m)
-  let Δ := Context.add K (Context.image Formula.raise Γ)
-  change Derives Γ (.ex K) at he
-  apply Derives.exE he
+  obtain_object [change] K := encoding w.castSucc r.castSucc a.castSucc (Fin.last m) from he in Δ : Γ
   have hm1 : Derives Δ (indexMap w.castSucc r.castSucc a.castSucc c.castSucc) := by simpa only [Formula.raise, indexMap_rename] using under hm K
   have hK : Derives Δ K := .hyp (Or.inl rfl)
   have ho : Derives Δ (existsCode w.castSucc r.castSucc a.castSucc c.castSucc) := by

@@ -117,11 +117,7 @@ def Projection (w f j z b S k t whole graph args : (V).Domain) :=
 theorem projection_at {m} (v : Fin m → (V).Domain) (w f j z b S k t whole graph args : Fin m) :
     Source.Formula.Realize (V).mem v (ForcingExistDomainImages.data 40 w f j z b S k t whole graph args) ↔
       Projection (M := M) (v w) (v f) (v j) (v z) (v b) (v S) (v k) (v t) (v whole) (v graph) (v args) := by
-  let r : Fin 11 → Fin m := w ::: f ::: j ::: z ::: b ::: S ::: k ::: t ::: whole ::: graph ::: args ::: Fin.elim0
-  have eq := ForcingExistDomainImages.data_rename 40 (0 : Fin 11) 1 2 3 4 5 6 7 8 9 10 r
-  change _ = ForcingExistDomainImages.data 40 w f j z b S k t whole graph args at eq
-  rw [← eq,DefinableMinimaChoice.realize_rename]
-  simp only [Projection,r,map_cons,map_nil]
+  read_tuple Projection ((V).mem, v) [w f j z b S k t whole graph args] using (ForcingExistDomainImages.data_rename 40)
 
 include hM in
 private theorem projected_field {w f j z b S k t whole graph args i term}
@@ -147,17 +143,13 @@ private theorem project_names {w E f j z b S k t whole graph args c p P x} (ps :
     (cw : (V).mem c w) (name : NameTerm (M := M) w c b t) (eq : (V).PairMember I c x E) :
     NamedTable hM w E b args (appendValue x ps) := by
   have less {a n m u} (na : Num (M := M) n a) (nu : Num (M := M) m u) (h : n < m) : (V).mem a u := by
-    let v := a ::: u ::: Fin.elim0
-    exact SourceInterpretation.read v (SyntaxNumerals.less (SourceInterpretation.zf hM v) n m h 0 1
-      (.hyp ((num_at v _ 0).mpr na)) (.hyp ((num_at v _ 1).mpr nu)))
+    exact HenkinAssignment.numeral_lt hM h na nu
   intro i
   refine Fin.lastCases ?_ (fun l => ?_) i
   · refine ⟨c,t,cw,name,?_,?_⟩
     · simpa only [appendValue,Fin.lastCases_last] using eq
     · intro a num
-      let v := a ::: k ::: Fin.elim0
-      have same : a = k := SourceInterpretation.read v (SyntaxNumerals.unique (SourceInterpretation.zf hM v) 40 0 1
-        (.hyp ((num_at v _ 0).mpr num)) (.hyp ((num_at v _ 1).mpr n40)))
+      have same : a = k := HenkinAssignment.numeral_unique hM num n40
       exact (projected_field hM cols (less num n41 (by decide))).mpr (Or.inl ⟨same,rfl⟩)
   · obtain ⟨rep,u,rw',named,eqr,old⟩ := base l.castSucc.castSucc
     refine ⟨rep,u,rw',named,?_,?_⟩
@@ -341,8 +333,7 @@ private theorem query_unique (template : Fm [] (fo_bound_context 41)) {w z f j k
   let v := w ::: D ::: i ::: t ::: t' ::: raw ::: raw' ::: Fin.elim0
   let zf := SourceInterpretation.zf hM v
   have omega : Source.Derives (SourceInterpretation.valuation (V).mem v) (OmegaSyntax.omega 0) := .hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)
-  have tt : t = t' := SourceInterpretation.read v (StructuralListFieldValues.unique zf 0 1 2 3 4 omega (.hyp iw)
-    (.hyp ((field_at v 0 1 2 3).mpr field)) (.hyp ((field_at v 0 1 2 4).mpr field')))
+  have tt : t = t' := HenkinAssignment.field_unique hM ow iw field field'
   have qr : raw = raw' := SourceInterpretation.read v (PureQuotationSyntax.formula_unique zf template 0 5 6 omega
     (.hyp ((HenkinAxioms.quote_at v template 0 5).mpr source)) (.hyp ((HenkinAxioms.quote_at v template 0 6).mpr source')))
   subst t'

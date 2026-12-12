@@ -27,29 +27,25 @@ theorem recognized_of_arm {m} {Γ : Context m} (isBound : Bool) (action : Action
 theorem hit {m} {Γ : Context m} (isBound : Bool) (action : Action) (otherwise : Program) (w R S n q : Fin m)
     (hm : Derives Γ (SyntaxVariableDecodeSyntax.recognized isBound w n)) :
     Derives Γ ((run (.dispatchVariable isBound action otherwise) w R S n q).iff (arm isBound action w R S n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let D := run (.dispatchVariable isBound action otherwise) w R S n q
+  apply Derives.conjImpI
+  · let D := run (.dispatchVariable isBound action otherwise) w R S n q
     apply Derives.disjE (.hyp (Or.inl rfl) : Derives (Context.add D Γ) D)
     · exact .hyp (Or.inl rfl)
     · let B := (SyntaxVariableDecodeSyntax.recognized isBound w n).neg.conj (run otherwise w R S n q)
       have hB : Derives (Context.add B (Context.add D Γ)) B := .hyp (Or.inl rfl)
       exact .botE (.impE (.conjL hB) (add (add hm D) B))
-  · apply Derives.impI
-    exact .disjL (.hyp (Or.inl rfl))
+  · exact .disjL (.hyp (Or.inl rfl))
 
 theorem miss {m} {Γ : Context m} (isBound : Bool) (action : Action) (otherwise : Program) (w R S n q : Fin m)
     (hm : Derives Γ (SyntaxVariableDecodeSyntax.recognized isBound w n).neg) :
     Derives Γ ((run (.dispatchVariable isBound action otherwise) w R S n q).iff (run otherwise w R S n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let D := run (.dispatchVariable isBound action otherwise) w R S n q
+  apply Derives.conjImpI
+  · let D := run (.dispatchVariable isBound action otherwise) w R S n q
     apply Derives.disjE (.hyp (Or.inl rfl) : Derives (Context.add D Γ) D)
     · let B := arm isBound action w R S n q
       have hB : Derives (Context.add B (Context.add D Γ)) B := .hyp (Or.inl rfl)
       exact .botE (.impE (add (add hm D) B) (recognized_of_arm isBound action w R S n q hB))
     · exact .conjR (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact .disjR (.conjI (add hm _) (.hyp (Or.inl rfl)))
+  · exact .disjR (.conjI (add hm _) (.hyp (Or.inl rfl)))
 
 end PPAC.Migration.Internal.TermTransformProgramControl

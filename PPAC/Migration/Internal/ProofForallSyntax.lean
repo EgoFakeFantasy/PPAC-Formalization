@@ -15,9 +15,10 @@ def freeQuery : Expr 4 := (ObjectProofNode.forallShape.queries[1]).2
 def predecessorFormulaQuery : Expr 4 := (ObjectProofNode.forallShape.queries[2]).2
 def transformQuery : Expr 4 := (ObjectProofNode.forallShape.queries[3]).2
 
-def bundle {m} (w : Fin m) (env : Fin 4 → Fin m) : Formula m :=
+source_relation bundle {m l} (w : Fin m) (env : Fin 4 → Fin m) via ρ :=
   (PureSyntaxExprQuery.query formulaQuery w env).conj ((ProjectionExprQuery.query freeQuery w env).conj
     ((ProjectionExprQuery.query predecessorFormulaQuery w env).conj (OriginalTransformExprQuery.query transformQuery w env)))
+  naturality_by simp only [bundle, Formula.rename, PureSyntaxExprQuery.query_rename, ProjectionExprQuery.query_rename, OriginalTransformExprQuery.query_rename]
 
 source_relation atSuccessor {m l} (w z A B : Fin m) (env : Fin 4 → Fin m) via ρ :=
   ⟪FormulaCodeSyntax.formulaCode(w, env @ 3, z, B) ∧ RawCodeFieldSyntax.field(w, env @ 2, z, B)
@@ -26,9 +27,6 @@ source_relation atSuccessor {m l} (w z A B : Fin m) (env : Fin 4 → Fin m) via 
 
 source_relation atOneSpecification {m l} (w z A : Fin m) (env : Fin 4 → Fin m) via ρ :=
   ⟪∃ x, successor(x, env @ 0) ∧ atSuccessor(w, z, A, x, env)⟫
-
-derive_rename bundle {m l} (w : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [bundle, Formula.rename, PureSyntaxExprQuery.query_rename, ProjectionExprQuery.query_rename, OriginalTransformExprQuery.query_rename]
 
 theorem intro_atOneSpecification {m} {Γ : Context m} (w z A B : Fin m) (env : Fin 4 → Fin m)
     (hs : Derives Γ (successor B (env 0))) (ha : Derives Γ (atSuccessor w z A B env)) : Derives Γ (atOneSpecification w z A env) := by

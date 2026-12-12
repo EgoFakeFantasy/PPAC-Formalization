@@ -2,6 +2,7 @@
 Fiber/fiberRestrict_bijective:385-467. Actual restriction maps on exact fibers,
 using existing System laws, availability, ideal contraction and reconstruction.
 No independent chosen fiber bijection or assigned ideal is substituted. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingSystemAvailability
 
 namespace PPAC.Migration.ForcingSystemFibers
@@ -98,17 +99,8 @@ def Fiber (D mul objects maps r Or a U X : M.Carrier .set) : Prop :=
   ∀ x, (Project.FirstOrderSemantics.reduct M).mem x X ↔
     (Project.FirstOrderSemantics.reduct M).mem x Or ∧ Carrier D mul objects maps r x a U
 
-def fiber {m : Nat} (D mul objects maps r Or a U X : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) X.castSucc).iff ((Formula.mem (Fin.last m) Or.castSucc).conj
-    (ForcingSystemAvailability.carrier D.castSucc mul.castSucc objects.castSucc maps.castSucc
-      r.castSucc (Fin.last m) a.castSucc U.castSucc)))
-
-theorem fiber_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul objects maps r Or a U X : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (fiber D mul objects maps r Or a U X) ↔
-      Fiber (env D) (env mul) (env objects) (env maps) (env r) (env Or) (env a) (env U) (env X) := by
-  simp only [fiber,Fiber,Source.Formula.iff,Formula.Realize,ForcingSystemAvailability.carrier_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h x => ⟨(h x).1,(h x).2⟩,fun h x => ⟨(h x).mp,(h x).mpr⟩⟩
+source_model fiber {m} (D mul objects maps r Or a U X) ↔ Fiber in_model M at_env env
+  using [ForcingSystemAvailability.carrier_semantics (M := M)]
 
 theorem exists_fiber (hM : FirstOrder.Theory.Models M nativeZF)
     (D mul objects maps r Or a U : M.Carrier .set) :

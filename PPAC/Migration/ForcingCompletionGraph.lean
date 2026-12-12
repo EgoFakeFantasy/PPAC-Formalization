@@ -7,9 +7,7 @@ import PPAC.Migration.ForcingCheckReflection
 import PPAC.Migration.ForcingLabelNames
 
 namespace PPAC.Migration.ForcingCompletionGraph
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args3)
 open ForcingFormula (Force)
@@ -25,12 +23,9 @@ open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingHS (HS)
 open ForcingSupportedNames (Supported)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 1600000
-universe u v1 v2
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v1 v2
 
 def Completed {k : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (env : Fin k → M.Carrier .set)
     (P O f top X x0 x y p : M.Carrier .set) : Prop :=
@@ -121,18 +116,14 @@ theorem mono {p q x y : M.Carrier .set}
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P) (hq : (Project.FirstOrderSemantics.reduct M).mem q P)
     (hqp : MapRel R env q p) (h : Completed R H env P O f top X x0 x y p) :
     Completed R H env P O f top X x0 x y q := by
-  intro r hr hrq
-  exact h r hr (hpre.2 r q p hr hq hp hrq hqp)
+  exact ForcingAtomicBasic.DenseBelow.restrict hpre hp hq hqp h
 
 theorem regular {p x y : M.Carrier .set}
     (_hp : (Project.FirstOrderSemantics.reduct M).mem p P)
     (h : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p →
       ∃ r, (Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R env r q ∧ Completed R H env P O f top X x0 x y r) :
     Completed R H env P O f top X x0 x y p := by
-  intro q hq hqp
-  obtain ⟨r,hr,hrq,hR⟩ := h q hq hqp
-  obtain ⟨s,hs,hsr,rest⟩ := hR r hr (hpre.1 r hr)
-  exact ⟨s,hs,hpre.2 s r q hs hr hq hsr hrq,rest⟩
+  exact ForcingAtomicBasic.DenseBelow.flatten hpre h
 
 theorem at_pair (hM : FirstOrder.Theory.Models M nativeZF) {p i fi ci a pair y : M.Carrier .set}
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
@@ -275,9 +266,7 @@ model_theorem cartesian_mem (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagra
     {I K B w D nu p : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (ht : ForcingWithTopCarrier.Empty (env top))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
+    ⟪ForcingKernelImage.preorderDomain⟫
     (hC : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env C))
     (hGraph : ForcingRelationGraph.Graph (orderFormula (rho 0) mul) trueRelation env (rho 6) top A C D)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :
@@ -291,17 +280,14 @@ model_theorem cartesian_mem (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagra
     ((ForcingRelationGraphApplication.hs_actionAt env rho _ _ _ _).mpr hA)
     ((ForcingRelationGraphApplication.hs_actionAt env rho _ _ _ _).mpr hC) hl.1 hl.2.1 hGraph hp
 
-model_theorem cartesian_pair_mem (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top A C : Fin k)
+family_theorem cartesian_pair_mem (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top A C : Fin k)
     {I K B w D a b pair p : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (ht : ForcingWithTopCarrier.Empty (env top))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
+    ⟪ForcingKernelImage.preorderDomain⟫
     (hC : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env C))
     (hGraph : ForcingRelationGraph.Graph (orderFormula (rho 0) mul) trueRelation env (rho 6) top A C D)
-    (ha : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) a)
-    (hb : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) b)
+    ⟪symmetricNamesForPower [hs => ha, sigma => a, hnu => hb, nu => b]⟫
     (hPair : OrderedPairName (env top) a b pair) (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :
     Forces false (orderFormula (rho 0) mul) env (env (rho 6)) pair D p ↔
       Forces false (orderFormula (rho 0) mul) env (env (rho 6)) a (env A) p ∧
@@ -317,11 +303,9 @@ model_theorem cartesian_pair_mem (hM : FirstOrder.Theory.Models M nativeZF) ⟪d
     ((ForcingRelationGraphApplication.hs_actionAt env rho _ _ _ _).mpr hb) hPair hp
   simpa only [trueRelation,ForcingRelationGraphForcing.Holds,Formula.Realize,true_and,and_true] using h
 
-model_theorem symmetry (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top : Fin k)
+family_theorem symmetry (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top : Fin k)
     {I K B w O f X x0 pi act p q x x' y y' : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedFailurePresentation [hp => hPres]⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (ht : ForcingWithTopCarrier.Empty (env top)) (hpi : ForcingConditionGraphs.Permutation I pi)
     (hAct : MapRel actionFormula (fun j => env (rho j)) pi act)
     (hFixed : ∀ i fi, (Project.FirstOrderSemantics.reduct M).mem i O → PureKuratowski.PairMember M i fi f →
@@ -371,60 +355,43 @@ model_theorem symmetry (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssi
 /-- Environment extension preserves the exact forcing relation, including its
 unrestricted HS quantifiers. This transports the source inputs, not an external
 choice of their witnesses. -/
-theorem cover_congr {k l : Nat} {R : Formula (k+2)} {S : Formula (l+2)}
-    {H : Formula (k+1)} {J : Formula (l+1)}
-    {env : Fin k → M.Carrier .set} {other : Fin l → M.Carrier .set}
-    (hR : ∀ x y, MapRel R env x y ↔ MapRel S other x y)
-    (hH : ∀ x, Predicate H env x ↔ Predicate J other x)
+model_theorem cover_congr {k l : Nat} {R : Formula (k+2)} {S : Formula (l+2)}
+    {H : Formula (k+1)} ⟪classCoverReindexing⟫
     (P O f A X p : M.Carrier .set) : Cover R H env P O f A X p ↔ Cover S J other P O f A X p := by
   simp only [Cover,hR,hH,ForcingSeparation.atomic_congr hR,ForcingSeparation.force_congr hR hH]
 
-theorem partialUnique_congr {k l : Nat} {R : Formula (k+2)} {S : Formula (l+2)}
-    {H : Formula (k+1)} {J : Formula (l+1)}
-    {env : Fin k → M.Carrier .set} {other : Fin l → M.Carrier .set}
-    (hR : ∀ x y, MapRel R env x y ↔ MapRel S other x y)
-    (hH : ∀ x, Predicate H env x ↔ Predicate J other x)
+model_theorem partialUnique_congr {k l : Nat} {R : Formula (k+2)} {S : Formula (l+2)}
+    {H : Formula (k+1)} ⟪classCoverReindexing⟫
     (P f : M.Carrier .set) :
     PartialUnique (R := R) (H := H) (env := env) (P := P) f ↔
       PartialUnique (R := S) (H := J) (env := other) (P := P) f := by
   simp only [PartialUnique,hH,ForcingSeparation.atomic_congr hR,ForcingSeparation.force_congr hR hH]
 
-private model_theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
-    {I K B w G F t x checked : M.Carrier .set}
-    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
-    (ht : ForcingWithTopCarrier.Empty t) (hc : Checked t x checked) :
-    HS actionFormula v G (v 6) F checked := by
-  have htW := (hp.2.2.2.2.2 t).mpr (Or.inl ht)
-  apply ForcingHSCheck.check_hs hM actionFormula v G (v 6) F t hF.1 htW ?_ x checked hc
-  intro pi hpi
-  obtain ⟨act,ha⟩ := ForcingProductFamily.exists_action hM hp ((hG pi).mp hpi)
-  exact ⟨act,(mapRel_action v pi act).mpr ha,(ForcingProductFamily.action_permutation ha).1,
-    Or.inl ⟨htW,ForcingProductFamily.top_fixed hp ht ha⟩⟩
+model_hypotheses completionGraphAtCondition :=
+  (hInvariant : ∀ pi, (Project.FirstOrderSemantics.reduct M).mem pi (env G) → ∀ act,
+    MapRel actionFormula (fun j => env (rho j)) pi act → ∀ i fi,
+    (Project.FirstOrderSemantics.reduct M).mem i (env O) → PureKuratowski.PairMember M i fi (env f) →
+    ForcingStabilizer.Action (env (rho 6)) act fi fi)
+  (hUnique : ∀ i fi, (Project.FirstOrderSemantics.reduct M).mem i (env O) → PureKuratowski.PairMember M i fi (env f) →
+    PartialUnique (R := orderFormula (rho 0) mul) (H := domain rho G F) (env := env) (P := env (rho 6)) fi)
+  (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
+  (hx0 : Forces false (orderFormula (rho 0) mul) env (env (rho 6)) (env x0) (env X) p)
 
 /-- Source completionGraph_surjection at a constructed Cartesian domain. The
 three graph laws are proved from the original partial maps and dense cover;
 no completed graph, total function, or surjectivity premise is supplied. -/
-model_theorem construct_graph (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F S mul top O f D X x0 : Fin k)
+family_theorem construct_graph (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F S mul top O f D X x0 : Fin k)
     {p checkedO A : M.Carrier .set}
     ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
     (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F)) (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hChecked : Checked (env top) (env O) checkedO) (hf : FunctionOn (env O) (env f))
-    (hD : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env D))
-    (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
-    (hX0 : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env x0))
+    ⟪fixedCompletionNames [hA => hD, A => D]⟫
     (hFixD : Supported (fun j => env (rho j)) (env S) (env D))
     (hFixX : Supported (fun j => env (rho j)) (env S) (env X))
     (hFixX0 : Supported (fun j => env (rho j)) (env S) (env x0))
-    (hInvariant : ∀ pi, (Project.FirstOrderSemantics.reduct M).mem pi (env G) → ∀ act,
-      MapRel actionFormula (fun j => env (rho j)) pi act → ∀ i fi,
-      (Project.FirstOrderSemantics.reduct M).mem i (env O) → PureKuratowski.PairMember M i fi (env f) →
-      ForcingStabilizer.Action (env (rho 6)) act fi fi)
-    (hUnique : ∀ i fi, (Project.FirstOrderSemantics.reduct M).mem i (env O) → PureKuratowski.PairMember M i fi (env f) →
-      PartialUnique (R := orderFormula (rho 0) mul) (H := domain rho G F) (env := env) (P := env (rho 6)) fi)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
-    (hx0 : Forces false (orderFormula (rho 0) mul) env (env (rho 6)) (env x0) (env X) p)
+    ⟪completionGraphAtCondition⟫
     (hCart : ∀ nu q, (Project.FirstOrderSemantics.reduct M).mem q (env (rho 6)) →
       Forces false (orderFormula (rho 0) mul) env (env (rho 6)) nu (env D) q →
       CartesianValue (orderFormula (rho 0) mul) (domain rho G F) env (env (rho 6)) (env top) A checkedO nu q)
@@ -462,9 +429,7 @@ model_theorem construct_graph (hM : FirstOrder.Theory.Models M nativeZF) ⟪diag
     intro p x y hp _ _ hd
     apply (hQ p x y).mpr
     apply regular hpre hp
-    intro q hq hqp
-    obtain ⟨r,hr,hrq,hh⟩ := hd q hq hqp
-    exact ⟨r,hr,hrq,(hQ r x y).mp hh⟩
+    exact ForcingAtomicBasic.DenseBelow.map hd (fun r hr hh => (hQ r x y).mp hh)
   have hMoves : ForcingRelationGraphSupport.Moves Q env rho G F S := by
     intro pi hpi act hAct q r x y x' y' hq hqr _ _ hxx hyy h
     apply (hQ r x' y').mpr
@@ -485,7 +450,7 @@ model_theorem construct_graph (hM : FirstOrder.Theory.Models M nativeZF) ⟪diag
   · intro y hy q hq hqp hY r hr hrq
     have hCheck : ∀ i ci, Checked (env top) i ci → Predicate H env ci := by
       intro i ci hci
-      exact (domain_semantics env rho G F ci).mpr (checked_hs hM (fun j => env (rho j)) hPres hG hF ht hci)
+      exact (domain_semantics env rho G F ci).mpr (ForcingLabelNames.checked_hs hM (fun j => env (rho j)) hPres hG hF ht hci)
     have hPairHS : ∀ a b pair, Predicate H env a → Predicate H env b → OrderedPairName (env top) a b pair → Predicate H env pair := by
       intro a b pair ha hb hPair
       exact (domain_semantics env rho G F pair).mpr (ForcingOrderedPairName.orderedPair_hs hM (fun j => env (rho j)) hPres hG hF ht
@@ -516,17 +481,8 @@ model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAss
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hf : FunctionOn (env O) (env f))
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
-    (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
-    (hX0 : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env x0))
-    (hInvariant : ∀ pi, (Project.FirstOrderSemantics.reduct M).mem pi (env G) → ∀ act,
-      MapRel actionFormula (fun j => env (rho j)) pi act → ∀ i fi,
-      (Project.FirstOrderSemantics.reduct M).mem i (env O) → PureKuratowski.PairMember M i fi (env f) →
-      ForcingStabilizer.Action (env (rho 6)) act fi fi)
-    (hUnique : ∀ i fi, (Project.FirstOrderSemantics.reduct M).mem i (env O) → PureKuratowski.PairMember M i fi (env f) →
-      PartialUnique (R := orderFormula (rho 0) mul) (H := domain rho G F) (env := env) (P := env (rho 6)) fi)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
-    (hx0 : Forces false (orderFormula (rho 0) mul) env (env (rho 6)) (env x0) (env X) p)
+    ⟪fixedCompletionNames⟫
+    ⟪completionGraphAtCondition⟫
     (hCover : Cover (orderFormula (rho 0) mul) (domain rho G F) env (env (rho 6)) (env O) (env f) (env A) (env X) p) :
     Built env rho I G F mul top O A X x0 p := by
   let R := orderFormula (rho 0) mul
@@ -536,22 +492,20 @@ model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAss
   obtain ⟨S,hS,hSF,hTuple⟩ := ForcingTupleStabilizer.exists_tuple hM v7 hPres hG hF
     (args3 (env A) (env X) (env x0)) (fun j => Fin.cases hA (Fin.cases hX (Fin.cases hX0 (fun i => Fin.elim0 i))) j)
   obtain ⟨checkedO,hChecked⟩ := ForcingCheckName.exists_checked hM (env top) (env O)
-  have hC := checked_hs hM v7 hPres hG hF ht hChecked
+  have hC := ForcingLabelNames.checked_hs hM v7 hPres hG hF ht hChecked
   let ec : Fin (k+2) → M.Carrier .set := Fin.cases S (Fin.cases checkedO env)
   let rc : Fin 7 → Fin (k+2) := fun j => (rho j).succ.succ
   let Rc := orderFormula (rc 0) mul.succ.succ
   have hRc : ∀ a b, MapRel R env a b ↔ MapRel Rc ec a b := by
     intro a b
     exact (orderFormula_semantics env (rho 0) mul a b).trans (orderFormula_semantics ec (rc 0) mul.succ.succ a b).symm
-  have hprec : ForcingAtomicBasic.PreorderOn Rc ec W := by
-    exact ⟨fun a ha => (hRc a a).mp (hpre.1 a ha),fun a b c ha hb hc hab hbc =>
-      (hRc a c).mp (hpre.2 a b c ha hb hc ((hRc a b).mpr hab) ((hRc b c).mpr hbc))⟩
+  have hprec : ForcingAtomicBasic.PreorderOn Rc ec W :=
+    ForcingAtomicBasic.PreorderOn.transport hpre hRc
   have hFixA : Supported v7 S (env A) := fun pi hpi act hAct => ForcingTupleStabilizer.fixed_action hM hTuple hpi hAct (0 : Fin 3)
   have hFixX : Supported v7 S (env X) := fun pi hpi act hAct => ForcingTupleStabilizer.fixed_action hM hTuple hpi hAct (1 : Fin 3)
   have hFixX0 : Supported v7 S (env x0) := fun pi hpi act hAct => ForcingTupleStabilizer.fixed_action hM hTuple hpi hAct (2 : Fin 3)
-  have hFixC : Supported v7 S checkedO := by
-    intro pi hpi act hAct
-    exact ForcingLabelNames.checked_fixed hM v7 hPres ht ((mapRel_action v7 pi act).mp hAct) hChecked
+  have hFixC : Supported v7 S checkedO :=
+    ForcingOrdinalRoot.check_supported hM v7 hPres ht hChecked
   obtain ⟨D,hCartesian,hD,hFixD⟩ := cartesian_construct hM ec rc I.succ.succ K.succ.succ B.succ.succ w.succ.succ
     G.succ.succ F.succ.succ 0 mul.succ.succ top.succ.succ A.succ.succ 1 hPres hG hF hS hSF ht hA hC hFixA hFixC
   let eg : Fin (k+3) → M.Carrier .set := Fin.cases D ec

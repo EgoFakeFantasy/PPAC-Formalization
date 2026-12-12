@@ -12,10 +12,8 @@ theorem at_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound : Boo
     (he : Derives Γ (GraphSyntax.edge r i j)) :
     Derives Γ (((Formula.mem i a).conj (StructuralListFieldSyntax.field w T i q)).iff (SyntaxVariableSyntax.code isBound w j q)) := by
   have hf := IndexTermImageCodeTyping.at_graph hZ isBound w I T a c d r hc hr
-  let F := (SyntaxVariableImageSyntax.mapped isBound w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m)).conj
-    (SyntaxMixedImageCodeSyntax.encoded w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc T.castSucc)
-  let Δ := Context.add F (Context.image Formula.raise Γ)
-  apply Derives.exE hf
+  obtain_object F := (SyntaxVariableImageSyntax.mapped isBound w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m)).conj
+    (SyntaxMixedImageCodeSyntax.encoded w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc T.castSucc) from hf in Δ : Γ
   have he1 : Derives Δ (GraphSyntax.edge r.castSucc i.castSucc j.castSucc) := of_eq (GraphSyntax.edge_rename r i j Fin.castSucc) (under he F)
   have hF : Derives Δ F := .hyp (Or.inl rfl)
   have hOld := SyntaxVariableImageFields.at_index (ZFContext.under hZ F) isBound w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m) i.castSucc j.castSucc q.castSucc (.conjL hF) he1

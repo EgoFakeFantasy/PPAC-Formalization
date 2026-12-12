@@ -31,14 +31,12 @@ theorem at_successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z 
 theorem bundle_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m) (env : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) (hz : Derives Γ (empty z)) :
     Derives Γ ((bundle w env).iff (specification w z env)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := bundle w env
-    let B := successor (Fin.last m) (env 0).castSucc
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
+  apply Derives.conjImpI
+  · let E := bundle w env
     have he := InsertExistence.exists_insert (env 0) (env 0) (ZFContext.arithmetic (ZFContext.add hZ E)).base.pairing
       (ZFContext.arithmetic (ZFContext.add hZ E)).base.union
-    apply Derives.exE (p := B) he
+    obtain_objects 1, B := successor (Fin.last m) (env 0).castSucc in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) he)
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hs : Derives Δ B := .hyp (Or.inl rfl)
@@ -47,11 +45,9 @@ theorem bundle_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin 
     have ha := Derives.impE (.conjL (at_successor_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ hw1 hn1 hz1 hs)) hE
     have ho := intro_specification _ _ _ _ hs ha
     exact of_eq (specification_rename w z env Fin.castSucc).symm ho
-  · apply Derives.impI
-    let E := specification w z env
-    let B := (successor (Fin.last m) (env 0).castSucc).conj (atSuccessor w.castSucc z.castSucc (Fin.last m) (fun j => (env j).castSucc))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+  · let E := specification w z env
+    obtain_objects 1, B := (successor (Fin.last m) (env 0).castSucc).conj (atSuccessor w.castSucc z.castSucc (Fin.last m) (fun j => (env j).castSucc)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)

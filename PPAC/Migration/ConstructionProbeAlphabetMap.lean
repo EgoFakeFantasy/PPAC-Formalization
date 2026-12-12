@@ -149,15 +149,13 @@ theorem lettersMap_inCone_iff (hM : FirstOrder.Theory.Models M nativeZF)
     ((finiteCone_iff hm hmN hp hpN hF hG hf hPres hmap hDiv hfx hfy).trans
       (inCone_letter_iff hM hm hF hC hproj hEq hMeets hA (function_input hf.1 hfx) hys).symm)
 
-theorem exists_alphabet_simulation (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem exists_alphabet_simulation (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N mul mulN e eN zero a fa node mapped F G C CN S SN projection projectionN f A AN T U K KN d fd E EN : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
     (hp : Path w D mul e zero a node) (hpN : Path w N mulN eN zero fa mapped)
     (hF : FactorTable w D mul node F) (hG : FactorTable w N mulN mapped G)
     (hf : Injection D N f) (hPres : PreservesProducts mul mulN f) (hFactors : FactorConservation N mulN f)
-    (hmap : FactorMap F G f) (hC : Representatives w D C) (hL : Letters w D mul F C S)
-    (hproj : MapsTo C S projection) (hProjection : Projection w D mul F C projection)
-    (hEq : EqualityLaw w D mul F projection) (hCN : Representatives w N CN)
+    (hmap : FactorMap F G f) ⟪probeActionProjection [L => S, hp => hproj, hE => hEq]⟫ (hCN : Representatives w N CN)
     (hprojN : MapsTo CN SN projectionN) (hEqN : EqualityLaw w N mulN G projectionN)
     (hMeets : MeetsLaws w D mul F) (hMeetsN : MeetsLaws w N mulN G)
     (hA : ActionTable D mul projection A) (hAN : ActionTable N mulN projectionN AN)

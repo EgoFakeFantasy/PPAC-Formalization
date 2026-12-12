@@ -13,19 +13,15 @@ source_theorem bound_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ ((boundValue w D i X q).iff (StructuralListFieldSyntax.field w K i q)) := by
   have ha := Derives.conjL (Derives.conjL (term_lists w mode depth P a b c e R S hF))
   have hjn := StructuralListTraceOrder.member_member hZ w j a hw ha hj
-  obtain_object hE : E from (SyntaxVariables.exists_code hZ true w j hw hjn) in Ξ : Γ
-  have hZ1 := ZFContext.under hZ E
+  with_zf hZ as hZ1 : obtain_object hE : E from (SyntaxVariables.exists_code hZ true w j hw hjn) in Ξ : Γ
   move_facts (under · E) with [hw => hw1, hF => hF1 : frame_rename, hD => hD1 : successor_rename,
     hl => hl1 : SyntaxCodedMixedBinderSyntax.lifted_rename, hU => hU1 : SyntaxFreeShiftSyntax.shiftMap_rename,
     hV => hV1 : SyntaxIdentityMapSyntax.identityMap_rename, hHead => hHead1 : SyntaxMixedImageHead.head_rename]
   have hi1 : Derives Ξ (Formula.mem i.castSucc A.castSucc) := under hi E
   have hj1 : Derives Ξ (Formula.mem j.castSucc a.castSucc) := under hj E
   move_facts (under · E) with [hij => hij1 : successor_rename, hX => hX1 : SyntaxVariableSyntax.code_rename]
-  let B := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (StructuralListFieldSyntax.field w.castSucc.castSucc R.castSucc.castSucc j.castSucc.castSucc (Fin.last (m+1)))
-  let Δ := Context.add B (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := B) (StructuralListFieldValues.exists_value hZ1 w.castSucc R.castSucc j.castSucc hw1 (SyntaxVariableDecode.index_natural true w.castSucc j.castSucc (Fin.last m) (.conjR hE)))
-  have hZ2 := ZFContext.under hZ1 B
+  with_zf hZ1 as hZ2 : obtain_object B := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (StructuralListFieldSyntax.field w.castSucc.castSucc R.castSucc.castSucc j.castSucc.castSucc (Fin.last (m+1))) from (StructuralListFieldValues.exists_value hZ1 w.castSucc R.castSucc j.castSucc hw1 (SyntaxVariableDecode.index_natural true w.castSucc j.castSucc (Fin.last m) (.conjR hE))) in Δ : Ξ
   move_facts (under · B) with [hw1 => hw2, hF1 => hF2 : frame_rename, hD1 => hD2 : successor_rename,
     hl1 => hl2 : SyntaxCodedMixedBinderSyntax.lifted_rename, hU1 => hU2 : SyntaxFreeShiftSyntax.shiftMap_rename,
     hV1 => hV2 : SyntaxIdentityMapSyntax.identityMap_rename, hHead1 => hHead2 : SyntaxMixedImageHead.head_rename]
@@ -43,8 +39,7 @@ source_theorem free {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode de
     Derives Γ ((freeValue w D i q).iff (StructuralListFieldSyntax.field w H i q)) := by
   have hb := Derives.conjL (Derives.conjR (term_lists w mode depth P a b c e R S hF))
   have hin := StructuralListTraceOrder.member_member hZ w i b hw hb hi
-  obtain_object hB : B from (StructuralListFieldValues.exists_value hZ w S i hw hin) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from (StructuralListFieldValues.exists_value hZ w S i hw hin) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hF => hF1 : frame_rename, hD => hD1 : successor_rename,
     hl => hl1 : SyntaxCodedMixedBinderSyntax.lifted_rename, hU => hU1 : SyntaxFreeShiftSyntax.shiftMap_rename,
     hV => hV1 : SyntaxIdentityMapSyntax.identityMap_rename, hHead => hHead1 : SyntaxMixedImageHead.head_rename]

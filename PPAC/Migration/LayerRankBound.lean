@@ -35,8 +35,7 @@ theorem subset_layer {m} {Γ : Context m} (c x b v : Fin m)
     (ht : Derives Γ (ReplacementPredicates.total LayerRankSyntax.matrix Fin.elim0 x))
     (hr : Derives Γ (range c x)) (hb : Derives Γ (OrdinalStrictBound.strictUpper c b))
     (heq : Derives Γ (HierarchyMemberSyntax.membership b v)) : Derives Γ (subset x v) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [ht ⇒ ht' normalize [Formula.raise, ReplacementPredicates.total_rename, empty_parameters],
     hr ⇒ hr' normalize [Formula.raise, range_rename],
     hb ⇒ hb' normalize [Formula.raise, OrdinalStrictBound.strictUpper_rename],
@@ -45,10 +44,13 @@ theorem subset_layer {m} {Γ : Context m} (c x b v : Fin m)
   exact member_into_layer c.castSucc x.castSucc b.castSucc v.castSucc (Fin.last m)
     (add ht' _) (add hr' _) (add hb' _) (add heq' _) (.hyp (Or.inl rfl))
 
-theorem cover_from_range {m} {Γ : Context m} (c x : Fin m)
-    (hBound : Derives Γ (ObjectOrdinalUnion.strictSentence.rename Fin.elim0))
-    (hEx : Derives Γ (ObjectCumulativeHierarchy.existenceSentence.rename Fin.elim0))
-    (hMem : Derives Γ (ObjectHierarchyAlgebra.membershipSentence.rename Fin.elim0))
+model_hypotheses replacementCollectionFrame :=
+  (hBound : Derives Γ (ObjectOrdinalUnion.strictSentence.rename Fin.elim0))
+  (hEx : Derives Γ (ObjectCumulativeHierarchy.existenceSentence.rename Fin.elim0))
+  (hMem : Derives Γ (ObjectHierarchyAlgebra.membershipSentence.rename Fin.elim0))
+
+model_theorem cover_from_range {m} {Γ : Context m} (c x : Fin m)
+    ⟪replacementCollectionFrame⟫
     (ht : Derives Γ (ReplacementPredicates.total LayerRankSyntax.matrix Fin.elim0 x)) (hr : Derives Γ (range c x)) : Derives Γ (cover x) := by
   have hx := LayerCoverClosedInstances.strict_bound c hBound (LayerRankCollection.ordinals c x hr)
   obtain_object [change] B := (ordinal (Fin.last m)).conj (OrdinalStrictBound.strictUpper c.castSucc (Fin.last m))
@@ -59,12 +61,10 @@ theorem cover_from_range {m} {Γ : Context m} (c x : Fin m)
   have hB : Derives Γb B := .hyp (Or.inl rfl)
   have hv := HierarchyClosedInstances.existence (Fin.last m) hExB (.conjL hB)
   obtain_object [change] V := layer (Fin.last m).castSucc (Fin.last (m+1)) from hv in Ξ : Γb
-  have hMemV : Derives Ξ (ObjectHierarchyAlgebra.membershipSentence.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hMemB V
+  move_facts (under · V) with [hMemB => hMemV : closed_rename]
   have htV : Derives Ξ (ReplacementPredicates.total LayerRankSyntax.matrix Fin.elim0 x.castSucc.castSucc) := by
     simpa only [Formula.raise, ReplacementPredicates.total_rename, empty_parameters] using under htB V
-  have hrV : Derives Ξ (range c.castSucc.castSucc x.castSucc.castSucc) := by
-    simpa only [Formula.raise, range_rename] using under hrB V
+  move_facts (under · V) with [hrB => hrV : range_rename]
   have hoV : Derives Ξ (ordinal (Fin.last m).castSucc) := by
     simpa only [Formula.raise, ordinal_rename] using under (.conjL hB) V
   have hbV : Derives Ξ (OrdinalStrictBound.strictUpper c.castSucc.castSucc (Fin.last m).castSucc) := by

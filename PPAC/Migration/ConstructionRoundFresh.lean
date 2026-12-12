@@ -60,13 +60,11 @@ theorem merger_of_completed {w D mul zero one request W G mark O base roots n P 
     subst n'; subst P'
     exact ⟨hp,hFresh⟩
 
-model_theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top zero one u D mul e mark H C N mulN eN markN HN CN f a b node : M.Carrier .set}
     ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (htop : ConstructionRealCuts.Principal hM w Q u top)
+    ⟪fractionalWordCost [hunit => htop, unit => top]⟫
     (hObjN : ObjectFields hM w Q R top N mulN eN markN HN CN)
     (hf : MapFields hM w Q D N mul mulN e eN mark markN H C HN CN f)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hne : b ≠ e)
@@ -85,16 +83,19 @@ model_theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨oa,ob,mappedW,(hComp a oa).mpr ⟨fa,hfa,ha⟩,(hComp b ob).mpr ⟨fb,hfb,hb'⟩,
     node_comp hComp hMapN hMapW,hProfile⟩
 
+model_hypotheses ConstructionRoundFresh.freshMap :=
+  (hQ : ConstructionFractionOrder.Carrier w Q) (hR : ConstructionRealCuts.CutCarrier hM w Q R)
+  (hu : ConstructionFractionOrder.Coordinates w u one one)
+  (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
+  (htop : ConstructionRealCuts.Principal hM w Q u top)
+  (hObjD : ObjectFields hM w Q R top D mul e mark H C)
+  (hObjN : ObjectFields hM w Q R top N mulN eN markN HN CN)
+  (hf : MapFields hM w Q D N mul mulN e eN mark markN H C HN CN f)
+
 model_theorem merger (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top zero one u D mul e mark H C N mulN eN markN HN CN f n P : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (htop : ConstructionRealCuts.Principal hM w Q u top)
-    (hObjD : ObjectFields hM w Q R top D mul e mark H C)
-    (hObjN : ObjectFields hM w Q R top N mulN eN markN HN CN)
-    (hf : MapFields hM w Q D N mul mulN e eN mark markN H C HN CN f)
+    ⟪ConstructionRoundFresh.freshMap⟫
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
     (hnp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n)
     (hP : ConstructionMergerRelations.Prescription n D P) (hValid : ConstructionMergerRelations.Valid n D mul P) :

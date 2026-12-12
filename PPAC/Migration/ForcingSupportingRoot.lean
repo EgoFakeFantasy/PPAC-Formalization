@@ -2,6 +2,7 @@
 Consumers: LocalQuotients.support_descent, AvailableRecords and OrdinalCodes.
 Reuse actual compatible placement, Product formula symmetry, and regular forcing.
 No assumed dense set, common lower bound, or action-invariance conclusion. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCompatiblePlacement
 import PPAC.Migration.ForcingSupportedNames
 import PPAC.Migration.ForcingSeparation
@@ -86,7 +87,7 @@ theorem moved_code (hM : FirstOrder.Theory.Models M nativeZF)
     d,s,d',s',hc,(hacg d d').mpr ⟨hdX,(hp.2.2.1 d').mpr hd',hImage⟩,
     (hadg s s').mpr ⟨hsY,(hp.2.2.2.1 s').mpr hs',hPerm⟩,hc'⟩⟩⟩
 
-model_theorem forces_at_supporting_root ⟪modelWithDirectedChoice⟫ {k n : Nat}
+family_theorem forces_at_supporting_root ⟪modelWithDirectedChoice⟫ {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
     {w mu history kappa e mark H C incoming base I K B p s d A fixing dR z zR : M.Carrier .set}
     ⟪infiniteOmegaCardinal⟫
@@ -94,9 +95,7 @@ model_theorem forces_at_supporting_root ⟪modelWithDirectedChoice⟫ {k n : Nat
     (hD : Small (env (rho 0)) mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
     (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) e mark H C incoming base kappa)
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
+    ⟪indexedGraphGroup [hPres => hpres]⟫ (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
     (hp : Injection (env (rho 0)) I p) (hs : Injection (env (rho 0)) I s)
     (hsp : ForcingDiagramOrder.Le (env (rho 0)) (env mul) s p) (hd : Condition (env (rho 2)) w d)
     (hRange : ForcingStabilizerTransport.Image p (env (rho 0)) A)
@@ -162,16 +161,8 @@ model_theorem forces_at_supporting_root ⟪modelWithDirectedChoice⟫ {k n : Nat
     ForcingFormula.mono hM hpre phi v hzPW hzTW
       ((orderFormula_semantics env (rho 0) mul zT zP).mpr hzTP) (hsym.mp hforce)⟩
 
-def code {k : Nat} (z d s : Fin k) : Formula k :=
-  .ex ((PairSyntax.ordered (Fin.last k) d.castSucc s.castSucc).conj
-    (ForcingWithTopCarrier.single z.castSucc (Fin.last k)))
-
-theorem code_semantics {k : Nat} (env : Fin k → M.Carrier .set) (z d s : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (code z d s) ↔
-      Code (env z) (env d) (env s) := by
-  simp only [code,Code,Formula.Realize,KuratowskiZF.source_code,ForcingWithTopCarrier.single_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
+source_model code {k} (z d s) ↔ Code in_model M at_env env
+  using [KuratowskiZF.source_code, ForcingWithTopCarrier.single_semantics (M := M)]
 
 def tupleSupported {k n : Nat} (rho : Fin 7 → Fin k) (fixing : Fin k) (v : Fin n → Fin k) : Formula k :=
   ForcingSound.conjunction ((List.finRange n).map (fun j => ForcingEquivariantMix.fixedAll rho fixing (v j)))

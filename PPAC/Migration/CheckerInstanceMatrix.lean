@@ -51,13 +51,9 @@ private theorem scopes {w R S z a one A K H} (h : Lift (M := M) w R S z a a z on
 /-- The lifted reification tables of this particular quantified formula.
 The matrix is shared by every term instance of the binder. -/
 structure Matrix (w z a one body : (V).Domain) where
-  A : (V).Domain
-  parent : (V).Domain
-  reified : (V).Domain
-  code : (V).Domain
+  (A parent reified code : (V).Domain)
   tab : Fin 4 → (V).Domain
-  K : (V).Domain
-  H : (V).Domain
+  (K H : (V).Domain)
   successor : (V).SuccessorOf A a
   tables : Tables (M := M) w z a parent reified tab
   lift : Lift (M := M) w (tab 2) (tab 3) z a a z one A K H

@@ -34,8 +34,5 @@ theorem law_at {m} {Γ : Context m} (g f n y i v : Fin m) (hl : Derives Γ (Grap
 
 theorem subst_domain {m} {Γ : Context m} (f n k b : Fin m) (he : Derives Γ (.equal n k))
     (hf : Derives Γ (sequence f n b)) : Derives Γ (sequence f k b) := by
-  have hi : Derives Γ ((sequence f.castSucc (Fin.last m) b.castSucc).instantiate n) := by
-    simpa only [Formula.instantiate, sequence_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hf
-  have hout := Derives.eqSubst (sequence f.castSucc (Fin.last m) b.castSucc) he hi
-  simpa only [Formula.instantiate, sequence_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hout
+  subst_object he in hf at_matrix (sequence f.castSucc (Fin.last m) b.castSucc) via [sequence_rename]
 end PPAC.Migration.Internal.SequenceSyntax

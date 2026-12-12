@@ -13,12 +13,14 @@ theorem translate_difference {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (hs : Derives Γ (sum w a d b)) (hx : Derives Γ (sum w a n x)) (hy : Derives Γ (sum w b n y)) : Derives Γ (sum w x d y) :=
   NaturalAdditionReassociation.swap_middle hZ w a d n b x y hw ha hd hn hs hx hy
 
-theorem monotone {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
-    (hx : Derives Γ (sum w a n x)) (hy : Derives Γ (sum w b n y)) (hl : Derives Γ (below a b)) : Derives Γ (below x y) := by
+model_hypotheses additiveMonotonicity :=
+  {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y : Fin m)
+  (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
+  (hx : Derives Γ (sum w a n x))
+
+model_theorem monotone ⟪additiveMonotonicity⟫ (hy : Derives Γ (sum w b n y)) (hl : Derives Γ (below a b)) : Derives Γ (below x y) := by
   have hd := NaturalDifference.exists_of_below hZ w a b hw ha hb hl
-  obtain_object [change] D := witness w.castSucc a.castSucc b.castSucc (Fin.last m) from hd in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ D
+  with_zf hZ as hZ1 : obtain_object [change] D := witness w.castSucc a.castSucc b.castSucc (Fin.last m) from hd in Ξ : Γ
   move_facts (under · D) with [hw => hw1, hx => hx1 : sum_rename, hy => hy1 : sum_rename]
   have hD : Derives Ξ D := .hyp (Or.inl rfl)
   have hxy := translate_difference hZ1 _ _ _ _ _ _ _ hw1 (under ha D) (under hn D) (.conjL hD) (.conjR hD) hx1 hy1
@@ -26,46 +28,29 @@ theorem monotone {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y 
   close_raised [below_rename] from NaturalAdditionBounds.lower_bound (ZFContext.arithmetic hZ1) _ _ _ _ (ZFContext.recAdd hZ1)
     (ZFContext.separation hZ1 NaturalAdditionBounds.matrix) hw1 hxW (.conjL hD) hxy
 
-theorem strict_monotone {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
-    (hx : Derives Γ (sum w a n x)) (hy : Derives Γ (sum w b n y)) (hl : Derives Γ (.mem a b)) : Derives Γ (.mem x y) := by
+model_theorem strict_monotone ⟪additiveMonotonicity⟫ (hy : Derives Γ (sum w b n y)) (hl : Derives Γ (.mem a b)) : Derives Γ (.mem x y) := by
   have hd := NaturalDifferencePositive.positive_of_member hZ w a b hw ha hb hl
-  obtain_object [change] D := positiveWitness w.castSucc a.castSucc b.castSucc (Fin.last m) from hd in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ D
+  with_zf hZ as hZ1 : obtain_object [change] D := positiveWitness w.castSucc a.castSucc b.castSucc (Fin.last m) from hd in Ξ : Γ
   move_facts (under · D) with [hw => hw1, hx => hx1 : sum_rename, hy => hy1 : sum_rename]
   have hD : Derives Ξ D := .hyp (Or.inl rfl)
   have hxy := translate_difference hZ1 _ _ _ _ _ _ _ hw1 (under ha D) (under hn D) (.conjL (.conjL hD)) (.conjR hD) hx1 hy1
   have hxW := add_range hZ1 _ _ _ _ hw1 (under ha D) hx1
   exact NaturalDifferencePositive.sum_positive hZ1 _ _ _ _ hw1 hxW (.conjL (.conjL hD)) hxy (.conjR (.conjL hD))
 
-theorem reflect {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
-    (hx : Derives Γ (sum w a n x)) (hy : Derives Γ (sum w b n y)) (hl : Derives Γ (below x y)) : Derives Γ (below a b) := by
+model_theorem reflect ⟪additiveMonotonicity⟫ (hy : Derives Γ (sum w b n y)) (hl : Derives Γ (below x y)) : Derives Γ (below a b) := by
   have hxW := add_range hZ _ _ _ _ hw ha hx
-  apply Derives.disjE (NaturalOrderBasic.compare hZ w a b hw ha hb)
-  · exact .disjL (.hyp (Or.inl rfl))
-  · apply Derives.disjE (.hyp (Or.inl rfl))
-    · exact .disjR (.hyp (Or.inl rfl))
-    · let C := (Formula.mem a b).disj (.mem b a)
-      let Δ := Context.add (Formula.mem b a) (Context.add C Γ)
-      have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add hZ C) _
-      have hw2 : Derives Δ (omega w) := add (add hw C) _
-      have hbad := strict_monotone hZ2 w b a n y x hw2 (add (add hb C) _) (add (add ha C) _) (add (add hn C) _)
-        (add (add hy C) _) (add (add hx C) _) (.hyp (Or.inl rfl))
-      exact .botE (NaturalOrderBasic.below_not_reverse hZ2 w x y hw2 (add (add hxW C) _) (add (add hl C) _) hbad)
+  apply NaturalOrderBasic.below_of_not_reverse hZ w a b hw ha hb
+  apply Derives.impI
+  have strict := strict_monotone (ZFContext.add hZ _) w b a n y x (add hw _) (add hb _) (add ha _)
+    (add hn _) (add hy _) (add hx _) (.hyp (Or.inl rfl))
+  exact NaturalOrderBasic.below_not_reverse (ZFContext.add hZ _) w x y (add hw _) (add hxW _) (add hl _) strict
 
-theorem weak_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
-    (hx : Derives Γ (sum w a n x)) (hy : Derives Γ (sum w b n y)) : Derives Γ ((below a b).iff (below x y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact monotone (ZFContext.add hZ _) _ _ _ _ _ _ (add hw _) (add ha _) (add hb _) (add hn _) (add hx _) (add hy _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact reflect (ZFContext.add hZ _) _ _ _ _ _ _ (add hw _) (add ha _) (add hb _) (add hn _) (add hx _) (add hy _) (.hyp (Or.inl rfl))
+model_theorem weak_iff ⟪additiveMonotonicity⟫ (hy : Derives Γ (sum w b n y)) : Derives Γ ((below a b).iff (below x y)) := by
+  apply Derives.conjImpI
+  · exact monotone (ZFContext.add hZ _) _ _ _ _ _ _ (add hw _) (add ha _) (add hb _) (add hn _) (add hx _) (add hy _) (.hyp (Or.inl rfl))
+  · exact reflect (ZFContext.add hZ _) _ _ _ _ _ _ (add hw _) (add ha _) (add hb _) (add hn _) (add hx _) (add hy _) (.hyp (Or.inl rfl))
 
-theorem strict_reflect {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
-    (hx : Derives Γ (sum w a n x)) (hy : Derives Γ (sum w b n y)) (hl : Derives Γ (.mem x y)) : Derives Γ (.mem a b) := by
+model_theorem strict_reflect ⟪additiveMonotonicity⟫ (hy : Derives Γ (sum w b n y)) (hl : Derives Γ (.mem x y)) : Derives Γ (.mem a b) := by
   have hi := reflect hZ w a b n x y hw ha hb hn hx hy (.disjR hl)
   apply Derives.disjE hi
   · let E := Formula.equal a b
@@ -77,14 +62,10 @@ theorem strict_reflect {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b 
     exact .botE (.impE (NaturalOrderBasic.nonself hZ1 x) hself)
   · exact .hyp (Or.inl rfl)
 
-theorem strict_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
-    (hx : Derives Γ (sum w a n x)) (hy : Derives Γ (sum w b n y)) : Derives Γ ((Formula.mem a b).iff (.mem x y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact strict_monotone (ZFContext.add hZ _) _ _ _ _ _ _ (add hw _) (add ha _) (add hb _) (add hn _) (add hx _) (add hy _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact strict_reflect (ZFContext.add hZ _) _ _ _ _ _ _ (add hw _) (add ha _) (add hb _) (add hn _) (add hx _) (add hy _) (.hyp (Or.inl rfl))
+model_theorem strict_iff ⟪additiveMonotonicity⟫ (hy : Derives Γ (sum w b n y)) : Derives Γ ((Formula.mem a b).iff (.mem x y)) := by
+  apply Derives.conjImpI
+  · exact strict_monotone (ZFContext.add hZ _) _ _ _ _ _ _ (add hw _) (add ha _) (add hb _) (add hn _) (add hx _) (add hy _) (.hyp (Or.inl rfl))
+  · exact strict_reflect (ZFContext.add hZ _) _ _ _ _ _ _ (add hw _) (add ha _) (add hb _) (add hn _) (add hx _) (add hy _) (.hyp (Or.inl rfl))
 
 theorem left_weak_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))

@@ -160,11 +160,10 @@ theorem read_retained {w zero V GV unitV D T cell retained cut
 
 /-- The exact old-stage intersection supplies the range witnesses required
 by the EXISTING Probe.exists_preimage theorem. -/
-theorem probe_covered {D retained cut parameters a b d node inc : M.Carrier .set}
+model_theorem probe_covered {D retained cut parameters a b d node inc : M.Carrier .set}
     (hParams : ConstructionCellParameters.ProbeParameters a b d node parameters)
     (hpD : Subset parameters D) (hpS : Subset parameters retained)
-    (hCut : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z cut ↔
-      (Project.FirstOrderSemantics.reduct M).mem z retained ∧ (Project.FirstOrderSemantics.reduct M).mem z D)
+    ⟪cutMembershipSpecification⟫
     (hId : ForcingConditionGraphs.IdentityGraph cut inc) :
     ConstructionCellPreimage.ProbeCovered inc a b d node := by
   have hRange z (hz : (Project.FirstOrderSemantics.reduct M).mem z parameters) :
@@ -176,11 +175,10 @@ theorem probe_covered {D retained cut parameters a b d node inc : M.Carrier .set
     fun i y hiy => hRange y ((hParams y).mpr (Or.inr (Or.inr (Or.inr ⟨i,hiy⟩))))⟩
 
 /-- The SAME stored Merger parameter set covers every original start coordinate. -/
-theorem merger_covered {D retained cut parameters P inc : M.Carrier .set}
+model_theorem merger_covered {D retained cut parameters P inc : M.Carrier .set}
     (hParams : ConstructionCellParameters.MergerParameters P parameters)
     (hpD : Subset parameters D) (hpS : Subset parameters retained)
-    (hCut : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z cut ↔
-      (Project.FirstOrderSemantics.reduct M).mem z retained ∧ (Project.FirstOrderSemantics.reduct M).mem z D)
+    ⟪cutMembershipSpecification⟫
     (hId : ForcingConditionGraphs.IdentityGraph cut inc) :
     ConstructionCellPreimage.MergerCovered P inc := by
   intro i j a b hStart

@@ -38,7 +38,7 @@ def Record {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
       PureKuratowski.Code M inner x pb ∧ PureKuratowski.Code M rec m inner
 
 
-def record {k n : Nat} (rho : Fin 7 → Fin k) (w I K G F mul labelMap top bit labels bound E q root chain r localS codes order ranks : Fin k)
+model_formula record {k n : Nat} (rho : Fin 7 → Fin k) (w I K G F mul labelMap top bit labels bound E q root chain r localS codes order ranks : Fin k)
     (base : Fin k → Fin n) (p rec beta : Fin n) : Project.Formula 1 n :=
   let L := orderFormula (rho 0) mul
   let up : Fin n → Fin (n+13) := fun j => j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
@@ -66,12 +66,10 @@ def record {k n : Nat} (rho : Fin 7 → Fin k) (w I K G F mul labelMap top bit l
     (.conj (ProjectSyntax.encode id (PairSyntax.ordered 0 5 1))
     (ProjectSyntax.encode id (PairSyntax.ordered (up rec) 6 0)))))))))))))))))))))))
   .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (body)))))))))))))
-
-theorem record_freeClosed {k n : Nat} (rho : Fin 7 → Fin k) (w I K G F mul labelMap top bit labels bound E q root chain r localS codes order ranks : Fin k)
-    (base : Fin k → Fin n) (p rec beta : Fin n) : (record rho w I K G F mul labelMap top bit labels bound E q root chain r localS codes order ranks base p rec beta).FreeClosed := by
-  simp -implicitDefEqProofs [record,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ForcingCodeSelection.selected_freeClosed,ForcingTailCodes.entry_freeClosed,ForcingCodeLinks.links_freeClosed,
-    ForcingLocalRecordPullback.supported_freeClosed,ForcingLocalRecordPullback.pullback_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [record,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      ForcingCodeSelection.selected_freeClosed,ForcingTailCodes.entry_freeClosed,ForcingCodeLinks.links_freeClosed,
+      ForcingLocalRecordPullback.supported_freeClosed,ForcingLocalRecordPullback.pullback_freeClosed]
 
 theorem record_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (rho : Fin 7 → Fin k) (w I K G F mul labelMap top bit labels bound E q root chain r localS codes order ranks : Fin k) (base : Fin k → Fin n) (p rec beta : Fin n)
@@ -88,8 +86,7 @@ theorem record_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     ForcingLocalRecordPullback.pullback_semantics hM,KuratowskiZF.source_code]
   rfl
 
-private theorem entry_supported (hM : FirstOrder.Theory.Models M nativeZF)
-    {v : Fin 7 → M.Carrier .set} {G F bound root r index U A fixing tau : M.Carrier .set}
+private model_theorem entry_supported ⟪sevenPlaceModelAssignment⟫ {G F bound root r index U A fixing tau : M.Carrier .set}
     (hRoot : Code root r index U) (hRange : ForcingSupportedNames.Range (v 0) r A)
     (hFix : ForcingLabelPermutations.Fixing G A fixing) (hEntry : Entry v G F bound root tau) :
     ForcingSupportedNames.Supported v fixing tau := by

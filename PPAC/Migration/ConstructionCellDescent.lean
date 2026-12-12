@@ -4,9 +4,9 @@
    Reuse internal Raw induction, the existing Word multiplication, exact
    exit gates and merger old-factor reflection. -/
 import PPAC.Migration.ProjectFromModel
-import PPAC.Migration.ConstructionPersistentProfiles
 import PPAC.Migration.ConstructionMergerOldEmbedding
 import PPAC.Migration.ForcingSupportedNames
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionCellDescent
 ppac_model M in_universe u
@@ -40,18 +40,10 @@ certify_project_model oldExit {m} (w D S zero W G q) ↔ OldExit
     existing formula-indexed induction. No external well-foundedness is used. -/
 model_theorem append_old_exit_isOld (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G) :
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫ :
     ∀ q, OldExit w D S zero W G q := by
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 6 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases S (Fin.cases zero (Fin.cases W (fun _ => G))))),
-    free := fun _ => w }
-  let schema : Project.UnarySchema 6 := {
-    body := oldExit 1 2 3 4 5 6 0
-    freeClosed := oldExit_freeClosed _ _ _ _ _ _ _ }
-  have he q : schema.denote env q ↔ OldExit w D S zero W G q :=
-    oldExit_semantics hM (env.push q) 1 2 3 4 5 6 0
+  bind_model_schema schema env he := oldExit [w, D, S, zero, W, G]
+    free_at w in_model M using hM (q) => OldExit w D S zero W G q
   have hAll := ConstructionProbeEvaluationLaws.raw_induction hM env schema hw hz hzw (by
     intro x q hOld
     apply (he q).mpr
@@ -90,9 +82,7 @@ model_theorem append_old_exit_isOld (hM : FirstOrder.Theory.Models M nativeZF)
     actual product with any old right multiplier back into the old image. -/
 model_theorem gate_append_old (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G q s g og d od z : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hGate : Gate w D S zero mul A W G q s g) (hHead : HeadSome w D S q s)
     (hg : Old zero D g og) (hd : Old zero D d od) (hProd : Product G q od z)
     (hBound : Divides W G og z) : ∃ y, Old zero D y z := by
@@ -115,9 +105,7 @@ def GateRule (D N mul mulN O : M.Carrier .set) : Prop := ∀ q,
 /-- The probe case of Cell.descent_gate, including actual old-input consumption. -/
 model_theorem probe_gate_rule (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit O : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫ (hUnit : Old zero D e unit)
     (hO : OldGraph zero D O) (hJ : ConditionalJoins D mul) (hCon : Conservative D W mul G O) :
     GateRule D W mul G O := by
   intro q hq hNew hMultiple

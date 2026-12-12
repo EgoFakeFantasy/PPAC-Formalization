@@ -22,13 +22,8 @@ theorem node_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (s : ObjectPr
 theorem root_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (s : ObjectProofTree.Shape)
     (w r p : Fin m) (env : Fin (s.extra+2) → Fin m) (hw : Derives Γ (omega w))
     (hn : Derives Γ (environmentNat (s.extra+2) w env)) (hp : Derives Γ (graph (ObjectProofTree.payload s) w env p)) :
-    Derives Γ ((graph (ObjectProofTree.branch s true).head w env r).iff (SyntaxNodeSyntax.constructor 2 1 w (SetLanguage.args2 p (env 1)) r)) := by
-  apply HornExprConstructor.constructor_iff hZ 2 1 (SetLanguage.args2 (ObjectProofTree.payload s) (.var 1)) w r env (SetLanguage.args2 p (env 1)) hw hn
-  intro i
-  refine Fin.cases ?_ (fun j => ?_) i
-  · exact hp
-  · refine Fin.cases ?_ (fun i => Fin.elim0 i) j
-    exact .conjI (environmentNat_at w env hn 1) (.eqRefl _)
+    Derives Γ ((graph (ObjectProofTree.branch s true).head w env r).iff (SyntaxNodeSyntax.constructor 2 1 w (SetLanguage.args2 p (env 1)) r)) :=
+  HornExprConstructor.binary hZ hw hn hp (.conjI (environmentNat_at w env hn 1) (.eqRefl _))
 
 theorem premise_iff {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Evidence Γ) (s : ObjectProofTree.Shape)
     (w p : Fin m) (env : Fin (s.extra+2) → Fin m) (hw : Derives Γ (omega w))

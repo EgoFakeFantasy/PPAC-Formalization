@@ -1,5 +1,4 @@
 import PPAC.Migration.ForcingSchemaSeparation
-import PPAC.Migration.Internal.StructuralListCodeInduction
 
 /-! Restrict a Collection assignment along either schema index map. Lifting
 the map twice preserves the witness and the element. The one- and two-slot

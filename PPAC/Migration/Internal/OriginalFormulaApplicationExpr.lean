@@ -21,24 +21,19 @@ theorem graph_of_application {m a} {Γ : Context m} (i j : Fin a) (w n : Fin m) 
 theorem application_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (i j : Fin a) (w n : Fin m) (env : Fin a → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat a w env)) :
     Derives Γ ((graph (expr i j) w env n).iff (application w (env i) (env j) n)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := graph (expr i j) w env n
+  apply Derives.conjImpI
+  · let E := graph (expr i j) w env n
     have heS := SyntaxNodes.exists_node (ZFContext.add hZ E) 0 w (env i) Fin.elim0 (add hw E) (add (environmentNat_at _ _ hn i) E) (.eqRefl w)
-    let X := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.scalar w.castSucc (env i).castSucc (Fin.last m))
-    let Δ := Context.add X (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := X) heS
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) X
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_objects 1, X := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.scalar w.castSucc (env i).castSucc (Fin.last m)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := X) heS)
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add hw E) X)
     have hn1 : Derives Δ (environmentNat a w.castSucc (fun k => (env k).castSucc)) := of_eq (environmentNat_rename a w env Fin.castSucc) (under (add hn E) X)
     have hX : Derives Δ X := .hyp (Or.inl rfl)
     have heP := StructuralConsCore.exists_cons hZ1 w.castSucc (Fin.last m) (env j).castSucc hw1 (.conjL hX) (environmentNat_at _ _ hn1 j)
-    obtain_object P from heP in Ξ : Δ
-    have hZ2 := ZFContext.under hZ1 P
+    with_zf hZ1 as hZ2 : obtain_object P from heP in Ξ : Δ
     have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (omega_rename _ Fin.castSucc) (under hw1 P)
     have heT := SyntaxNumerals.exists_numeral hZ2 2 w.castSucc.castSucc hw2
-    obtain_object hT : T from heT in Xi3 : Ξ
-    have hZ3 := ZFContext.under hZ2 T
+    with_zf hZ2 as hZ3 : obtain_object hT : T from heT in Xi3 : Ξ
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Xi3 p.raise.raise.raise := under (under (under (add hp E) X) P) T
     move_facts lift with [hw => hw3, hn => hn3 : environmentNat_rename]
     have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
@@ -52,7 +47,6 @@ theorem application_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (i j
     have hRaw := Derives.impE (.conjL (HornExprStructural.raw_iff hZ3 (.literal 2) (YesMetaZFC.Automation.ObjectSyntaxTransform.cons (Expr.node (.var i) []) (.var j)) w.castSucc.castSucc.castSucc (Fin.last (m+2)) (Fin.last (m+1)).castSucc n.castSucc.castSucc.castSucc (fun k => (env k).castSucc.castSucc.castSucc) hw3 hn3 (.conjR hT) hPG)) hG
     have ho := intro_application w.castSucc.castSucc.castSucc (env i).castSucc.castSucc.castSucc (env j).castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hS3 hP3 (.conjR hT) hRaw
     simpa only [Formula.raise, application_rename] using ho
-  · apply Derives.impI
-    exact graph_of_application i j w n env (add hn _) (.hyp (Or.inl rfl))
+  · exact graph_of_application i j w n env (add hn _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.OriginalFormulaApplicationExpr

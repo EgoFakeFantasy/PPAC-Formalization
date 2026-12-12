@@ -88,6 +88,40 @@ theorem stage_at (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨hObj,hMap,hProf,hSelf⟩ := hV.2.1 i hi N m u a W V K f hRow
   exact ⟨N,m,u,a,W,V,K,f,hRow,hN,hm,hu,ha,hW,hV',hK,hf,hObj,hMap,hProf,hSelf⟩
 
+/-- A chart reading either keeps a row entry or supplies the value observed
+at the same index. Functionality makes the two values equal. -/
+structure Reading (i chart : M.Carrier .set) where
+  value : M.Carrier .set → M.Carrier .set
+  agrees : ∀ x, PureKuratowski.PairMember M i x chart → value x = x
+
+namespace Reading
+def keep {i chart : M.Carrier .set} : Reading (M := M) i chart := ⟨id,fun _ _ => rfl⟩
+
+def observed {i J chart x : M.Carrier .set} (hf : FunctionOn J chart)
+    (hx : PureKuratowski.PairMember M i x chart) : Reading (M := M) i chart :=
+  ⟨fun _ => x,fun _ hy => function_unique hf hx hy⟩
+end Reading
+
+/-- Replay a valid row with any supplied chart readings, retaining the
+original values of every unspecified coordinate. -/
+theorem read_row (hM : FirstOrder.Theory.Models M nativeZF)
+    {w Q R top D mul e mark H C J S Domains Muls Units Marks Heights Costs Incoming Origins Times i : M.Carrier .set}
+    (valid : Valid hM w Q R top D mul e mark H C J S)
+    (charts : Charts J S Domains Muls Units Marks Heights Costs Incoming Origins Times)
+    (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
+    (domain : Reading (M := M) i Domains := .keep) (prod : Reading (M := M) i Muls := .keep)
+    (unit : Reading (M := M) i Units := .keep) (point : Reading (M := M) i Marks := .keep)
+    (height : Reading (M := M) i Heights := .keep) (cost : Reading (M := M) i Costs := .keep)
+    (origin : Reading (M := M) i Origins := .keep) :
+    ∃ values : Fin 8 → M.Carrier .set, Row S i (domain.value (values 0)) (prod.value (values 1))
+      (unit.value (values 2)) (point.value (values 3)) (height.value (values 4)) (cost.value (values 5))
+      (values 6) (origin.value (values 7)) i := by
+  obtain ⟨N,m,u,a,W,V,K,f,row,hN,hm,hu,ha,hW,hV,_,hf,_⟩ := stage_at hM valid charts hi
+  refine ⟨(fun k => match k.val with | 0 => N | 1 => m | 2 => u | 3 => a | 4 => W | 5 => V | 6 => K | _ => f),?_⟩
+  change Row S i (domain.value N) (prod.value m) (unit.value u) (point.value a) (height.value W) (cost.value V) K (origin.value f) i
+  simpa only [domain.agrees _ hN,prod.agrees _ hm,unit.agrees _ hu,point.agrees _ ha,
+    height.agrees _ hW,cost.agrees _ hV,origin.agrees _ hf] using row
+
 theorem row_field (k : Fin 9) {S i D m e a H C K f : M.Carrier .set}
     (hRow : Row S i D m e a H C K f i) :
     Field k S i (match k.val with

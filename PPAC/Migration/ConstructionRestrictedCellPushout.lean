@@ -53,7 +53,7 @@ def Result (D mul e T next W G unit F W0 G0 unit0 O0 H V GV old inc
 range multiplication graphs and both internal inverses, then transfer the
 universal property. No extra closure/factor/join premise is imposed on the
 range: ordinary generated submonoid closure suffices. -/
-theorem work (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem work (hM : FirstOrder.Theory.Models M nativeZF)
     {D mul e T next retained cut I W G unit O P F W0 G0 unit0 O0 P0 H V GV old inc generators : M.Carrier .set}
     (hm : LeftCancelMonoid W G unit) (hm0 : LeftCancelMonoid W0 G0 unit0) (hv : LeftCancelMonoid V GV e)
     (hO : MapsTo D W O) (hO0 : MapsTo cut W0 O0) (hP0 : MapsTo I W0 P0)
@@ -64,10 +64,8 @@ theorem work (hM : FirstOrder.Theory.Models M nativeZF)
     (hGenerated : Generated cut I W0 G0 unit0 O0 P0)
     (hGen : NodeMap P F generators) (hGen0 : NodeMap P0 H P) (hGenerators : MapsTo I retained generators)
     (hRet : Submonoid V GV e retained)
-    (hCut : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z cut ↔
-      (Project.FirstOrderSemantics.reduct M).mem z retained ∧ (Project.FirstOrderSemantics.reduct M).mem z D)
-    (hNext : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z next ↔
-      (Project.FirstOrderSemantics.reduct M).mem z retained ∧ (Project.FirstOrderSemantics.reduct M).mem z T)
+    ⟪cutMembershipSpecification⟫
+    ⟪cutMembershipSpecification [hCut => hNext, cut => next, D => T]⟫
     (hWords : ∀ y, (Project.FirstOrderSemantics.reduct M).mem y retained →
       (Project.FirstOrderSemantics.reduct M).mem y T → ¬ (Project.FirstOrderSemantics.reduct M).mem y D →
       ClosureMember I V GV e old generators cut y) :

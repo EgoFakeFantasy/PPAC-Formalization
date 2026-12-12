@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.FormulaProofFamily
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProjectionTraceSyntax
 
@@ -26,17 +27,16 @@ derive_rename premises {m a l} (es : List (Expr a)) (w : Fin m) (env : Fin a →
 derive_rename query {m a l} (e : Expr a) (w : Fin m) (env : Fin a → Fin m) (ρ : Fin m → Fin l) by
   simp only [query, Formula.rename, graph_rename, ProjectionTraceSyntax.condition_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
+formula_proofs ProjectionExprQuery.constructor_query_iff {
 theorem constructor_query_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : Nat) (es : Fin k → Expr a)
     (w : Fin m) (env : Fin a → Fin m) (xs : Fin k → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat a w env))
     (hs : ∀ i, Derives Γ (graph (es i) w env (xs i))) :
     Derives Γ ((query (Expr.node (.literal tag) (List.ofFn es)) w env).iff (rowQuery k tag w xs)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := query (Expr.node (.literal tag) (List.ofFn es)) w env
-    let B := (graph (Expr.node (.literal tag) (List.ofFn es)) w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (ProjectionTraceSyntax.condition w.castSucc (Fin.last m))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · let E := query (Expr.node (.literal tag) (List.ofFn es)) w env
+    obtain_objects 1, B := (graph (Expr.node (.literal tag) (List.ofFn es)) w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (ProjectionTraceSyntax.condition w.castSucc (Fin.last m)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hs1 (i : Fin k) := of_eq (graph_rename (es i) w (xs i) env Fin.castSucc) (lift (hs i))
@@ -46,11 +46,9 @@ theorem constructor_query_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ
       apply Derives.exI (Fin.last m)
       simpa only [rowQuery, Formula.instantiate, Formula.rename, SyntaxNodeSyntax.constructor_rename, ProjectionTraceSyntax.condition_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hc (.conjR hB)
     exact of_eq (rowQuery_rename k tag w xs Fin.castSucc).symm hout
-  · apply Derives.impI
-    let E := rowQuery k tag w xs
-    let B := (SyntaxNodeSyntax.constructor k tag w.castSucc (fun i => (xs i).castSucc) (Fin.last m)).conj (ProjectionTraceSyntax.condition w.castSucc (Fin.last m))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+  · let E := rowQuery k tag w xs
+    obtain_objects 1, B := (SyntaxNodeSyntax.constructor k tag w.castSucc (fun i => (xs i).castSucc) (Fin.last m)).conj (ProjectionTraceSyntax.condition w.castSucc (Fin.last m)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hs1 (i : Fin k) := of_eq (graph_rename (es i) w (xs i) env Fin.castSucc) (lift (hs i))
@@ -60,5 +58,6 @@ theorem constructor_query_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ
       apply Derives.exI (Fin.last m)
       simpa only [query, Formula.instantiate, Formula.rename, graph_rename, ProjectionTraceSyntax.condition_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hg (.conjR hB)
     exact of_eq (query_rename _ w env Fin.castSucc).symm hout
+}
 
 end PPAC.Migration.Internal.ProjectionExprQuery

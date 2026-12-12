@@ -4,21 +4,14 @@ The final certificate constructs both the full permutation carrier and filter. -
 import PPAC.Migration.ForcingSupportIntersection
 
 namespace PPAC.Migration.ForcingNormalFilter
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u source_formulas
 open ForcingConditionGraphs
 open ForcingLabelPermutations (Carrier carrier)
 open ForcingConjugationGraph (Subgroup subgroup Graph graph)
 open ForcingStabilizerTransport (NormalImage normalImage)
 open ForcingSupportFilter (Filter filter)
 open ForcingSupportIntersection (Intersection intersection)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Upward (I G F : M.Carrier .set) : Prop :=
   ∀ K L, (Project.FirstOrderSemantics.reduct M).mem K F → Subgroup I G L →

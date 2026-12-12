@@ -12,12 +12,9 @@ theorem cons_parts_checked {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
     (hp : Derives Γ (TypedArgumentListElimination.consParts w k b f h t)) :
     Derives Γ (PureSyntaxTrace.arguments w b f k n) := by
   have hless := Derives.conjR (StructuralConsCore.components hZ w h t n hw hh ht hc)
-  let B := ((Formula.mem (Fin.last m) w.castSucc).conj (successor k.castSucc (Fin.last m))).conj
+  with_zf hZ as hZ1 : obtain_object B := ((Formula.mem (Fin.last m) w.castSucc).conj (successor k.castSucc (Fin.last m))).conj
     ((SyntaxTermSyntax.term w.castSucc b.castSucc f.castSucc h.castSucc).conj
-      (SyntaxMixedImageCodeSyntax.termList w.castSucc (Fin.last m) b.castSucc f.castSucc t.castSucc))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hp
-  have hZ1 := ZFContext.under hZ B
+      (SyntaxMixedImageCodeSyntax.termList w.castSucc (Fin.last m) b.castSucc f.castSucc t.castSucc)) from hp in Δ : Γ
   move_facts (under · B) with [hw => hw1, hi => hi1 : allIH_rename]
   have hl1 : Derives Δ (.mem t.castSucc n.castSucc) := under hless B
   have hc1 : Derives Δ (StructuralListSyntax.consCode w.castSucc h.castSucc t.castSucc n.castSucc) := of_eq (StructuralListSyntax.consCode_rename w h t n Fin.castSucc) (under hc B)
@@ -48,11 +45,9 @@ theorem checked_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b 
 theorem checked_iff_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f k n : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (allIH w n)) :
     Derives Γ ((PureSyntaxTrace.arguments w b f k n).iff (SyntaxMixedImageCodeSyntax.termList w k b f n)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact PureSyntaxArgumentSound.checked_sound (ZFContext.add hZ _) w b f k n (add hw _) (add hi _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact checked_complete (ZFContext.add hZ _) w b f k n (add hw _) (add hi _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact PureSyntaxArgumentSound.checked_sound (ZFContext.add hZ _) w b f k n (add hw _) (add hi _) (.hyp (Or.inl rfl))
+  · exact checked_complete (ZFContext.add hZ _) w b f k n (add hw _) (add hi _) (.hyp (Or.inl rfl))
 
 theorem correct_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (allIH w n)) : Derives Γ (correct w n) := by

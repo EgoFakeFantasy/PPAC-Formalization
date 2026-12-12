@@ -14,22 +14,16 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c x y z 
     have hzero := zero_output r a x z (.conjL hZp) (add hz Z)
     exact OmegaUniversal.empty_unique y z (ZFContext.arithmetic (ZFContext.add hZ Z)).base.extensionality (.conjR hZp) hzero
   · let V := shifted r a x y
-    let B := shiftBody r a x y
-    let Ξ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.add V Γ)))
-    apply eliminate_shifted r a x y _ (.hyp (Or.inl rfl))
-    have hZ2 := ZFContext.under_two (ZFContext.add hZ V) B
+    with_zf (ZFContext.add hZ V) as hZ2 : obtain_objects 2, B := shiftBody r a x y in Ξ : (Context.add V Γ)
+      via (eliminate_shifted r a x y _ (.hyp (Or.inl rfl)))
     carry_facts Ξ via (OrderedPairElimination.under_two · B) with [(add hw V) ⇒ hw2 normalize [Formula.raise, omega_rename],
       (add hm V) ⇒ hm2 normalize [Formula.raise, indexMap_rename],
       (add hz V) ⇒ hz2 normalize [Formula.raise, value_rename]]
     have hB : Derives Ξ B := .hyp (Or.inl rfl)
     have hkNat := StructuralListTraceOrder.member_member hZ2 _ _ _ hw2 (.conjL (.conjL hm2)) (.conjL (.conjL hB))
     have hd := at_successor hZ2 _ _ _ _ _ _ hw2 hkNat (.conjL (.conjR hB)) hz2
-    let L := (edge r.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2))).conj
-      (successor z.castSucc.castSucc.castSucc (Fin.last (m+2)))
-    let Δ := Context.add L (Context.image Formula.raise Ξ)
-    have he : Derives Ξ (.ex L) := .conjR hd
-    apply Derives.exE he
-    have hZ3 := ZFContext.under hZ2 L
+    with_zf hZ2 as hZ3 : obtain_object L := (edge r.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2))).conj
+      (successor z.castSucc.castSucc.castSucc (Fin.last (m+2))) from (show Derives Ξ (.ex L) from .conjR hd) in Δ : Ξ
     carry_facts Δ via (under · L) with [hm2 ⇒ hm3 normalize [Formula.raise, indexMap_rename],
       (Derives.conjR (.conjL hB)) ⇒ he3 normalize [Formula.raise, edge_rename],
       (Derives.conjR (.conjR hB)) ⇒ hy3 normalize [Formula.raise, successor_rename]]

@@ -1,3 +1,4 @@
+import PPAC.Migration.ProofTransport
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.CollectionSyntax
 import PPAC.Migration.ForcingSeparationTuple
@@ -98,6 +99,13 @@ model_theorem program_code_realizes ⟪nativeZFModel⟫ (w a n F k : M.Carrier .
   simp only [programRow, sformula_sat_l I (ModelTransfer.extensionality hM), Project.Term.eval_bound]
   rfl
 
+private model_theorem program_code_at_realizes ⟪nativeZFModel⟫ {m : Nat} (v : Fin m → M.Carrier .set)
+    (w a n F k : Fin m) :
+    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem v (programCode.rename (codeSlots w a n F k)) ↔
+      Sformula_d (KuratowskiZF.interpretation hM) (v w) (v a) (v n) (v F) (v k) := by
+  rw [DefinableMinimaChoice.realize_rename, codeSlots_comp]
+  exact program_code_realizes hM _ _ _ _ _
+
 private theorem table_restriction {N : SetTheory.Structure.{0}} {C : Project.OrderedPairConvention}
     {I : C.Interpretation N} {w n F G : N.Domain} (first : Sfm_d I w n F)
     (rows : ∀ t op, N.mem t n → (N.PairMember I t op G ↔ N.PairMember I t op F)) :
@@ -129,16 +137,11 @@ model_theorem instruction_realizes ⟪nativeZFModel⟫ (opcode : Nat) (i n G j o
     Project.Formula.satisfies_orderedPairMem_iff I, sop_sat_l I, Project.Term.eval_bound]
   rfl
 
-private def appendResultAt {m : Nat} (opcode : Nat) (w i n F j a len G op : Fin m) : Formula m :=
+source_relation private appendResultAt {m l} (opcode : Nat) (w i n F j a len G op : Fin m) via r :=
   (programCode.rename (codeSlots w a len G n)).conj
     (((programInstruction opcode).rename (codeSlots i n G j op)).conj
       (programPrefix.rename (prefixSlots n F G)))
-
-private theorem appendResultAt_rename {m l : Nat} (opcode : Nat) (w i n F j a len G op : Fin m)
-    (r : Fin m → Fin l) :
-    (appendResultAt opcode w i n F j a len G op).rename r =
-      appendResultAt opcode (r w) (r i) (r n) (r F) (r j) (r a) (r len) (r G) (r op) := by
-  simp only [appendResultAt, Source.Formula.rename, rename_comp, codeSlots_comp, prefixSlots_comp]
+  naturality_by simp only [appendResultAt, Source.Formula.rename, rename_comp, codeSlots_comp, prefixSlots_comp]
 
 def appendedOp (opcode : Nat) : Formula 5 :=
   existsMany 4 (appendResultAt opcode (old 4 0) (old 4 1) (old 4 2) (old 4 3) (old 4 4)
@@ -164,6 +167,15 @@ model_theorem source_omega ⟪nativeZFModel⟫ {m : Nat}
     Structure.SuccessorOf, Structure.MemberSubset, eqMembers, iff_def, not_false_eq_true, imp_false,
     and_comm] using hw
 
+/-- Close an open source law using its realization at every assignment of every
+native ZF model in the original completeness universe. -/
+private theorem close_native {m : Nat} {law : Formula m}
+    (valid : ∀ (M : FirstOrder.Structure.{0,0,0,0} ℒ), FirstOrder.Theory.Models M nativeZF →
+      ∀ v : Fin m → M.Carrier .set, Formula.Realize (Project.FirstOrderSemantics.reduct M).mem v law) :
+    FirstOrder.Derives nativeZF [] (Translation.sentence law.close) :=
+  ModelTransfer.derives fun M hM => (Translation.realizes_sentence M _).mpr
+    ((GodelDefOutput.close_semantics (Project.FirstOrderSemantics.reduct M).mem law).mpr (valid M hM))
+
 theorem specialize_native {m n : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w : Fin m) (law : Formula n) (args : Fin n → Fin m)
     (cert : FirstOrder.Derives nativeZF [] (Translation.sentence law.close)) : Derives Γ (law.rename args) := by
@@ -183,12 +195,8 @@ def programPrefixChain {m} (w a n F i b len G j H : Fin m) : Formula m :=
 
 private theorem program_prefix_chain_native {m} (w a n F i b len G j H : Fin m) :
     FirstOrder.Derives nativeZF [] (Translation.sentence (programPrefixChain w a n F i b len G j H).close) := by
-  apply ModelTransfer.derives
-  intro M hM
-  let N := Project.FirstOrderSemantics.reduct M
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics N.mem _).mpr
-  intro v p q hFG hGH
+  apply close_native
+  intro M hM v p q hFG hGH
   rw [DefinableMinimaChoice.realize_rename, codeSlots_comp] at p q
   rw [DefinableMinimaChoice.realize_rename, prefixSlots_comp] at hFG hGH ⊢
   have pCode := (program_code_realizes hM (v w) (v a) (v n) (v F) (v i)).mp p
@@ -213,6 +221,21 @@ theorem program_prefix_trans {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have cert := program_prefix_chain_native w a n F i b len G j H
   have proof := of_eq (Reverse.source_rename_id step) (specialize_native hZ w step id cert)
   exact .impE (.impE (.impE (.impE proof first) second) oldRows) newRows
+
+/-- Retain the original rows after running a child and then appending a second
+extension. The first and child programs were certified in their own scopes. -/
+private theorem transport_program_prefix {m l h : Nat} {Γ : Context h} (zf : ZFContext.Evidence Γ)
+    (e : Fin m → Fin l) (t : Fin l → Fin h) (w : Fin m) (seed : Fin 4 → Fin m)
+    (child : Fin 4 → Fin l) (rows : Fin h)
+    (first : Derives Γ ((programCode.rename (codeSlots w (seed 0) (seed 1) (seed 2) (seed 3))).rename (t ∘ e)))
+    (mid : Derives Γ ((programCode.rename (codeSlots (e w) (child 0) (child 1) (child 2) (child 3))).rename t))
+    (before : Derives Γ ((programPrefix.rename (prefixSlots (e (seed 1)) (e (seed 2)) (child 2))).rename t))
+    (afterRows : Derives Γ (programPrefix.rename (prefixSlots (t (child 1)) (t (child 2)) rows))) :
+    Derives Γ (programPrefix.rename (prefixSlots (t (e (seed 1))) (t (e (seed 2))) rows)) :=
+  program_prefix_trans zf (t (e w)) _ _ _ _ _ _ _ _ rows
+    (of_eq (programCode_at_rename _ _ _ _ _ (t ∘ e)) first)
+    (of_eq (programCode_at_rename _ _ _ _ _ t) mid)
+    (of_eq (programPrefix_at_rename _ _ _ t) before) afterRows
 
 private model_theorem append_result_realizes ⟪nativeZFModel⟫ {m : Nat} (v : Fin m → M.Carrier .set)
     (opcode : Nat) (w i n F j a len G op : Fin m) :
@@ -248,6 +271,16 @@ private model_theorem appended_realizes ⟪nativeZFModel⟫ (opcode : Nat) (w i 
     opcode (old 4 0) (old 4 1) (old 4 2) (old 4 3) (old 4 4)
     (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3)
 
+/-- Named, kernel-checked projections of the finite argument row used to specialize
+    a closed program law. The caller chooses the exact rewrite set independently. -/
+declare_syntax_cat queryProjection
+syntax ident " := " term : queryProjection
+elab "program_coordinates " row:ident "[" ps:queryProjection,* "]" : tactic => do
+  for p in ps.getElems, i in [:ps.getElems.size] do
+    let `(queryProjection| $h:ident := $v:term) := p | Lean.Elab.throwUnsupportedSyntax
+    let n : Lean.Term := ⟨Lean.Syntax.mkNumLit (toString i)⟩
+    Lean.Elab.Tactic.evalTactic (← `(tactic| have $h : $row $n = $v := rfl))
+
 /-- Open a single append record in the source theory. All three proofs use
 the same new code, length, table and instruction witnesses. -/
 theorem with_appended_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -261,11 +294,7 @@ theorem with_appended_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       Derives Δ (out.rename r)) :
     Derives Γ out := by
   let args := codeSlots w i n F j
-  have w0 : args 0 = w := rfl
-  have i1 : args 1 = i := rfl
-  have n2 : args 2 = n := rfl
-  have f3 : args 3 = F := rfl
-  have j4 : args 4 = j := rfl
+  program_coordinates args [w0 := w, i1 := i, n2 := n, f3 := F, j4 := j]
   have opened := packed
   change Derives Γ ((appendedOp opcode).rename args) at opened
   simp only [appendedOp, existsMany_rename, appendResultAt_rename, lift_old, lift_slot, w0, i1, n2, f3, j4]
@@ -283,24 +312,14 @@ private def appendLaw (binder : Bool) : Formula 6 :=
 
 private theorem append_kernel (binder : Bool) :
     FirstOrder.Derives nativeZF [] (Translation.sentence (appendLaw binder).close) := by
-  apply ModelTransfer.derives
-  intro M hM
-  let N := Project.FirstOrderSemantics.reduct M
+  apply close_native
+  intro M hM v hw hi body
   let I := KuratowskiZF.interpretation hM
   have zf := ModelTransfer.project_models_iff.mp hM
   have ext := ModelTransfer.extensionality hM
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics N.mem _).mpr
-  intro v hw hi body
   have ω := source_omega hM v 0 hw
-  rw [DefinableMinimaChoice.realize_rename] at body ⊢
-  have child := (ForcingCodeSelection.decode_realizes hM Fin.rev _ program_row_closed
-    (v ∘ codeSlots 0 2 3 4 5) (fun _ => v 0)).mp body
-  simp only [programRow, sformula_sat_l I ext, Project.Term.eval_bound] at child
-  have valid : Sformula_d I (v 0) (v 2) (v 3) (v 4) (v 5) := by
-    change Sformula_d I (v 0) (v 2) (v 3) (v 4) (v 5) at child
-    exact child
-  rw [codeSlots_comp]
+  have valid := (program_code_at_realizes hM v 0 2 3 4 5).mp body
+  rw [DefinableMinimaChoice.realize_rename, codeSlots_comp]
   apply (appended_realizes hM (if binder then 3 else 2) (v 0) (v 1) (v 3) (v 4) (v 5)).mpr
   cases binder
   · obtain ⟨op, instruction⟩ := sop_exists_l I (ZF.modelsKP zf) 2 (v 1) (v 5)
@@ -321,12 +340,7 @@ private theorem append_from_program {m} {Γ : Context m} (hZ : ZFContext.Evidenc
     Derives Γ ((appendedOp (if binder then 3 else 2)).rename (codeSlots w i n F k)) := by
   let args : Fin 6 → Fin m := Fin.cases w (codeSlots i a n F k)
   have atArgs := specialize_native hZ w (appendLaw binder) args (append_kernel binder)
-  have w0 : args 0 = w := rfl
-  have i1 : args 1 = i := rfl
-  have a2 : args 2 = a := rfl
-  have n3 : args 3 = n := rfl
-  have f4 : args 4 = F := rfl
-  have k5 : args 5 = k := rfl
+  program_coordinates args [w0 := w, i1 := i, a2 := a, n3 := n, f4 := F, k5 := k]
   have rule : Derives Γ ((omega w).imp ((Formula.mem i (if binder then w else n)).imp
       ((programCode.rename (codeSlots w a n F k)).imp
         ((appendedOp (if binder then 3 else 2)).rename (codeSlots w i n F k))))) := by
@@ -509,12 +523,8 @@ private theorem appended_exists_evaluation_source {m} {Γ : Context m} (hZ : ZFC
   let law := (programCode.rename (codeSlots w child n F k)).imp
     ((appendResultAt 3 w i n F k parent len G op).imp (existsEvaluation.rename (existsEvalSlots w child i parent)))
   have cert : FirstOrder.Derives nativeZF [] (Translation.sentence law.close) := by
-    apply ModelTransfer.derives
-    intro M hM
-    let N := Project.FirstOrderSemantics.reduct M
-    apply (Translation.realizes_sentence M _).mpr
-    apply (GodelDefOutput.close_semantics N.mem _).mpr
-    intro v before after
+    apply close_native
+    intro M hM v before after
     rw [DefinableMinimaChoice.realize_rename, codeSlots_comp] at before
     rw [DefinableMinimaChoice.realize_rename, existsEvalSlots_comp]
     have childCode := (program_code_realizes hM (v w) (v child) (v n) (v F) (v k)).mp before
@@ -589,14 +599,10 @@ private def atomLaw (equality : Bool) : Formula 3 :=
 
 private theorem atom_kernel (equality : Bool) :
     FirstOrder.Derives nativeZF [] (Translation.sentence (atomLaw equality).close) := by
-  apply ModelTransfer.derives
-  intro M hM
-  let N := Project.FirstOrderSemantics.reduct M
+  apply close_native
+  intro M hM v hw hi hj
   let I := KuratowskiZF.interpretation hM
   have zf := ModelTransfer.project_models_iff.mp hM
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics N.mem _).mpr
-  intro v hw hi hj
   have ω := source_omega hM v 0 hw
   have env : atomSlots (v 0) (v 1) (v 2) = v := by
     funext i
@@ -771,12 +777,8 @@ theorem negation_evaluation_from_instruction {m : Nat} {Γ : Context m} (hZ : ZF
       (((programInstruction 2).rename (codeSlots k root G k op)).imp
         ((programPrefix.rename (prefixSlots n F G)).imp (norEvaluation.rename (evaluationSlots w child child parent)))))
   have cert : FirstOrder.Derives nativeZF [] (Translation.sentence law.close) := by
-    apply ModelTransfer.derives
-    intro M hM
-    let N := Project.FirstOrderSemantics.reduct M
-    apply (Translation.realizes_sentence M _).mpr
-    apply (GodelDefOutput.close_semantics N.mem _).mpr
-    intro v hBefore hAfter hInstruction hPrefix
+    apply close_native
+    intro M hM v hBefore hAfter hInstruction hPrefix
     rw [DefinableMinimaChoice.realize_rename, codeSlots_comp] at hBefore hAfter hInstruction
     rw [DefinableMinimaChoice.realize_rename, prefixSlots_comp] at hPrefix
     rw [DefinableMinimaChoice.realize_rename, evaluationSlots_comp]
@@ -788,16 +790,11 @@ theorem negation_evaluation_from_instruction {m : Nat} {Γ : Context m} (hZ : ZF
   have proof := of_eq (Reverse.source_rename_id law) (specialize_native hZ w law id cert)
   exact .impE (.impE (.impE (.impE proof before) after) instruction) prefixProof
 
-private def binaryResultAt {m : Nat} (kind : Fin 4) (w x y n F a len G k : Fin m) : Formula m :=
+source_relation private binaryResultAt {m l} (kind : Fin 4) (w x y n F a len G k : Fin m) via r :=
   (programCode.rename (codeSlots w a len G k)).conj
     ((programPrefix.rename (prefixSlots n F G)).conj
       ((binaryEvaluation kind).rename (evaluationSlots w x y a)))
-
-private theorem binaryResultAt_rename {m l : Nat} (kind : Fin 4) (w x y n F a len G k : Fin m)
-    (r : Fin m → Fin l) :
-    (binaryResultAt kind w x y n F a len G k).rename r =
-      binaryResultAt kind (r w) (r x) (r y) (r n) (r F) (r a) (r len) (r G) (r k) := by
-  simp only [binaryResultAt, Source.Formula.rename, rename_comp, codeSlots_comp, prefixSlots_comp, evaluationSlots_comp]
+  naturality_by simp only [binaryResultAt, Source.Formula.rename, rename_comp, codeSlots_comp, prefixSlots_comp, evaluationSlots_comp]
 
 def binaryProgram (kind : Fin 4) : Formula 7 :=
   existsMany 4 (binaryResultAt kind (old 4 0) (old 4 1) (old 4 2) (old 4 3) (old 4 4)
@@ -848,11 +845,7 @@ theorem with_binary_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       Derives Δ (out.rename r)) :
     Derives Γ out := by
   let args := binarySlots w x y n F i j
-  have w0 : args 0 = w := rfl
-  have x1 : args 1 = x := rfl
-  have y2 : args 2 = y := rfl
-  have n3 : args 3 = n := rfl
-  have f4 : args 4 = F := rfl
+  program_coordinates args [w0 := w, x1 := x, y2 := y, n3 := n, f4 := F]
   have opened := packed
   change Derives Γ ((binaryProgram kind).rename args) at opened
   simp only [binaryProgram, existsMany_rename, binaryResultAt_rename, lift_old, lift_slot, w0, x1, y2, n3, f4]
@@ -871,14 +864,10 @@ def atomAppendLaw (equality : Bool) : Formula 7 :=
 
 private theorem append_atom_kernel (equality : Bool) :
     FirstOrder.Derives nativeZF [] (Translation.sentence (atomAppendLaw equality).close) := by
-  apply ModelTransfer.derives
-  intro M hM
-  let N := Project.FirstOrderSemantics.reduct M
+  apply close_native
+  intro M hM v hw hi hj previous
   let I := KuratowskiZF.interpretation hM
   have zf := ModelTransfer.project_models_iff.mp hM
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics N.mem _).mpr
-  intro v hw hi hj previous
   have ω := source_omega hM v 0 hw
   rw [DefinableMinimaChoice.realize_rename, codeSlots_comp] at previous ⊢
   have code := (program_code_realizes hM (v 0) (v 3) (v 4) (v 5) (v 6)).mp previous
@@ -899,13 +888,7 @@ private theorem append_atom_source {m} {Γ : Context m} (hZ : ZFContext.Evidence
     (code : Derives Γ (programCode.rename (codeSlots w a n F k))) :
     Derives Γ ((appendedAtom equality).rename (codeSlots w i n F j)) := by
   let args := binarySlots w i j a n F k
-  have w0 : args 0 = w := rfl
-  have i1 : args 1 = i := rfl
-  have j2 : args 2 = j := rfl
-  have a3 : args 3 = a := rfl
-  have n4 : args 4 = n := rfl
-  have f5 : args 5 = F := rfl
-  have k6 : args 6 = k := rfl
+  program_coordinates args [w0 := w, i1 := i, j2 := j, a3 := a, n4 := n, f5 := F, k6 := k]
   have rule := specialize_native hZ w (atomAppendLaw equality) args (append_atom_kernel equality)
   simp only [atomAppendLaw, Source.Formula.rename, omega_rename, rename_comp, codeSlots_comp,
     w0, i1, j2, a3, n4, f5, k6] at rule
@@ -923,14 +906,11 @@ def binaryLaw (kind : Fin 4) : Formula 9 :=
 
 private theorem binary_kernel (kind : Fin 4) :
     FirstOrder.Derives nativeZF [] (Translation.sentence (binaryLaw kind).close) := by
-  apply ModelTransfer.derives
-  intro M hM
+  apply close_native
+  intro M hM v hw p q preserved
   let N := Project.FirstOrderSemantics.reduct M
   let I := KuratowskiZF.interpretation hM
   have zf := ModelTransfer.project_models_iff.mp hM
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics N.mem _).mpr
-  intro v hw p q preserved
   have ω := source_omega hM v 0 hw
   rw [DefinableMinimaChoice.realize_rename, codeSlots_comp] at p q
   rw [DefinableMinimaChoice.realize_rename, prefixSlots_comp] at preserved
@@ -970,15 +950,7 @@ private theorem binary_program_source {m} {Γ : Context m} (hZ : ZFContext.Evide
     (preserved : Derives Γ (programPrefix.rename (prefixSlots n F G))) :
     Derives Γ ((binaryProgram kind).rename (binarySlots w x y len G i j)) := by
   let args := sequentialSlots w x y n F i len G j
-  have w0 : args 0 = w := rfl
-  have x1 : args 1 = x := rfl
-  have y2 : args 2 = y := rfl
-  have n3 : args 3 = n := rfl
-  have f4 : args 4 = F := rfl
-  have i5 : args 5 = i := rfl
-  have len6 : args 6 = len := rfl
-  have g7 : args 7 = G := rfl
-  have j8 : args 8 = j := rfl
+  program_coordinates args [w0 := w, x1 := x, y2 := y, n3 := n, f4 := F, i5 := i, len6 := len, g7 := G, j8 := j]
   have rule := specialize_native hZ w (binaryLaw kind) args (binary_kernel kind)
   simp only [binaryLaw, Source.Formula.rename, omega_rename, rename_comp, codeSlots_comp, binarySlots_comp,
     prefixSlots_comp, w0, x1, y2, n3, f4, i5, len6, g7, j8] at rule
@@ -1073,25 +1045,6 @@ def constantResultAt {m : Nat} (truth : Bool) (w n F a len G k : Fin m) : Formul
     ((programPrefix.rename (prefixSlots n F G)).conj
       ((constantEvaluation truth).rename (constantSlots w a)))
 
-attribute [local irreducible] programCode programPrefix constantEvaluation in
-private model_theorem constant_result_realizes ⟪nativeZFModel⟫ {m : Nat} (v : Fin m → M.Carrier .set)
-    (truth : Bool) (w n F a len G k : Fin m) :
-    let N := Project.FirstOrderSemantics.reduct M
-    let I := KuratowskiZF.interpretation hM
-    Formula.Realize N.mem v (constantResultAt truth w n F a len G k) ↔
-      Sformula_d I (v w) (v a) (v len) (v G) (v k) ∧
-      (∀ t x, N.mem t (v n) → (N.PairMember I t x (v G) ↔ N.PairMember I t x (v F))) ∧
-      ∀ U R c f, Smdl_d I c U R → N.IsSetFunctionFromTo I f (v w) U →
-        (Satisfies_d I (v w) c (v a) f ↔ if truth then True else False) := by
-  intro N I
-  unfold constantResultAt
-  change (Formula.Realize N.mem v (programCode.rename (codeSlots w a len G k)) ∧
-    Formula.Realize N.mem v (programPrefix.rename (prefixSlots n F G)) ∧
-    Formula.Realize N.mem v ((constantEvaluation truth).rename (constantSlots w a))) ↔ _
-  simp only [DefinableMinimaChoice.realize_rename, codeSlots_comp, prefixSlots_comp, constantSlots_comp]
-  exact and_congr (program_code_realizes hM (v w) (v a) (v len) (v G) (v k))
-    (and_congr (program_prefix_realizes hM (v n) (v F) (v G)) (constant_evaluation_realizes hM truth (v w) (v a)))
-
 def constantExtension {m : Nat} (truth : Bool) (w n F : Fin m) : Formula m :=
   existsMany 4 (constantResultAt truth (old 4 w) (old 4 n) (old 4 F)
     (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3))
@@ -1099,19 +1052,65 @@ def constantExtension {m : Nat} (truth : Bool) (w n F : Fin m) : Formula m :=
 private def constantProgramLaw {m : Nat} (truth : Bool) (w seed n F k : Fin m) : Formula m :=
   (omega w).imp ((programCode.rename (codeSlots w seed n F k)).imp (constantExtension truth w n F))
 
+universe uProgramValue
+
+private def programValues {α : Type uProgramValue} {m} (v : Fin m → α) (a len G r : α) : Fin (m+4) → α :=
+  Fin.lastCases r (Fin.lastCases G (Fin.lastCases len (Fin.lastCases a v)))
+
+private theorem programValues_old {α : Type uProgramValue} {m} (v : Fin m → α) (a len G r : α) (j : Fin m) :
+    programValues v a len G r (old 4 j) = v j := by simp only [programValues, old, Fin.lastCases_castSucc]
+
+private theorem programValues_0 {α : Type uProgramValue} {m} (v : Fin m → α) (a len G r : α) :
+    programValues v a len G r (HornBinderSyntax.slot 4 0) = a := by
+  change programValues v a len G r (Fin.last m).castSucc.castSucc.castSucc = a
+  simp only [programValues, Fin.lastCases_castSucc, Fin.lastCases_last]
+
+private theorem programValues_1 {α : Type uProgramValue} {m} (v : Fin m → α) (a len G r : α) :
+    programValues v a len G r (HornBinderSyntax.slot 4 1) = len := by
+  change programValues v a len G r (Fin.last (m+1)).castSucc.castSucc = len
+  simp only [programValues, Fin.lastCases_castSucc, Fin.lastCases_last]
+
+private theorem programValues_2 {α : Type uProgramValue} {m} (v : Fin m → α) (a len G r : α) :
+    programValues v a len G r (HornBinderSyntax.slot 4 2) = G := by
+  change programValues v a len G r (Fin.last (m+2)).castSucc = G
+  simp only [programValues, Fin.lastCases_castSucc, Fin.lastCases_last]
+
+private theorem programValues_3 {α : Type uProgramValue} {m} (v : Fin m → α) (a len G r : α) :
+    programValues v a len G r (HornBinderSyntax.slot 4 3) = r := by
+  change programValues v a len G r (Fin.last (m+3)) = r
+  simp only [programValues, Fin.lastCases_castSucc, Fin.lastCases_last]
+
+/-- A four-witness donor row stores its program, retained rows, and the
+operation-specific evaluation for that very program. -/
+private model_theorem introduce_program_extension ⟪nativeZFModel⟫ {m : Nat} (v : Fin m → M.Carrier .set)
+    (w n F : Fin m) (a len G r : M.Carrier .set) (evaluation : Formula (m+4))
+    (code : Sformula_d (KuratowskiZF.interpretation hM) (v w) a len G r)
+    (kept : ∀ t x, (Project.FirstOrderSemantics.reduct M).mem t (v n) →
+      ((Project.FirstOrderSemantics.reduct M).PairMember (KuratowskiZF.interpretation hM) t x G ↔
+       (Project.FirstOrderSemantics.reduct M).PairMember (KuratowskiZF.interpretation hM) t x (v F)))
+    (law : Formula.Realize (Project.FirstOrderSemantics.reduct M).mem (programValues v a len G r) evaluation) :
+    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem v (existsMany 4
+      ((programCode.rename (codeSlots (old 4 w) (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3))).conj
+        ((programPrefix.rename (prefixSlots (old 4 n) (old 4 F) (slot 4 2))).conj evaluation))) := by
+  let vals := programValues v a len G r
+  refine ⟨a,len,G,r,?_,?_,law⟩
+  · apply (program_code_at_realizes hM vals (old 4 w) (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3)).mpr
+    simpa only [vals, programValues_old, programValues_0, programValues_1, programValues_2, programValues_3] using code
+  · change Formula.Realize (Project.FirstOrderSemantics.reduct M).mem vals
+      (programPrefix.rename (prefixSlots (old 4 n) (old 4 F) (slot 4 2)))
+    rw [DefinableMinimaChoice.realize_rename, prefixSlots_comp]
+    apply (program_prefix_realizes hM _ _ _).mpr
+    simpa only [vals, programValues_old, programValues_2] using kept
+
 private theorem constant_program_kernel {m : Nat} (truth : Bool) (w seed n F k : Fin m) :
     FirstOrder.Derives nativeZF [] (Translation.sentence (constantProgramLaw truth w seed n F k).close) := by
-    apply ModelTransfer.derives
-    intro M hM
+    apply close_native
+    intro M hM v ow previous
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     have zf := ModelTransfer.project_models_iff.mp hM
-    apply (Translation.realizes_sentence M _).mpr
-    apply (GodelDefOutput.close_semantics N.mem _).mpr
-    intro v ow previous
     have ω := source_omega hM v w ow
-    rw [DefinableMinimaChoice.realize_rename, codeSlots_comp] at previous
-    have input := (program_code_realizes hM (v w) (v seed) (v n) (v F) (v k)).mp previous
+    have input := (program_code_at_realizes hM v w seed n F k).mp previous
     obtain ⟨m₁, F₁, k₁, self, atSelf⟩ := sfm_imp_l I zf ω input.2.1 input.2.2 input.2.2
     have top U R E f (hf : N.mem f E) : Ssat_d I U R E F₁ m₁ k₁ f :=
       (atSelf U R E f hf).mpr id
@@ -1125,25 +1124,11 @@ private theorem constant_program_kernel {m : Nat} (truth : Bool) (w seed n F k :
     obtain ⟨len, G, r, built, evaluate⟩ := output
     obtain ⟨a, pair⟩ := I.total G r
     have valid : Sformula_d I (v w) a len G r := ⟨pair, built.program, built.root⟩
-    let vals : Fin (m+4) → N.Domain := Fin.lastCases r (Fin.lastCases G (Fin.lastCases len (Fin.lastCases a v)))
-    have oldValue (j : Fin m) : vals (old 4 j) = v j := by simp only [vals, old, Fin.lastCases_castSucc]
-    have value0 : vals (slot 4 0) = a := by
-      change vals (Fin.last m).castSucc.castSucc.castSucc = a
-      simp only [vals, Fin.lastCases_castSucc, Fin.lastCases_last]
-    have value1 : vals (slot 4 1) = len := by
-      change vals (Fin.last (m+1)).castSucc.castSucc = len
-      simp only [vals, Fin.lastCases_castSucc, Fin.lastCases_last]
-    have value2 : vals (slot 4 2) = G := by
-      change vals (Fin.last (m+2)).castSucc = G
-      simp only [vals, Fin.lastCases_castSucc, Fin.lastCases_last]
-    have value3 : vals (slot 4 3) = r := by
-      change vals (Fin.last (m+3)) = r
-      simp only [vals, Fin.lastCases_last]
-    refine ⟨a, len, G, r, (constant_result_realizes hM vals truth (old 4 w) (old 4 n) (old 4 F)
-      (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3)).mpr ?_⟩
-    simp only [oldValue, value0, value1, value2, value3]
-    refine ⟨valid, fun t x ht =>
-      ⟨fun h => (built.cut.2 t x).mpr ⟨ht, h⟩, fun h => ((built.cut.2 t x).mp h).2⟩, ?_⟩
+    refine introduce_program_extension hM v w n F a len G r
+      ((constantEvaluation truth).rename (constantSlots (old 4 w) (slot 4 0))) valid
+      (fun t x ht => ⟨fun h => (built.cut.2 t x).mpr ⟨ht,h⟩, fun h => ((built.cut.2 t x).mp h).2⟩) ?_
+    rw [DefinableMinimaChoice.realize_rename, constantSlots_comp, programValues_old, programValues_0]
+    apply (constant_evaluation_realizes hM truth _ _).mpr
     intro U R c f model assignment
     obtain ⟨E, space, _⟩ := senv_space_l I zf (v w) model.2.1
     exact (satisfies_decode_l I zf.1 model valid space).trans (evaluate U R E f ((space f).mpr assignment))
@@ -1244,55 +1229,19 @@ def forallProgramStep {m : Nat} (w a i n F root : Fin m) : Formula m :=
   (omega w).imp ((Formula.mem i w).imp
     ((programCode.rename (codeSlots w a n F root)).imp (forallExtension w a i n F)))
 
-attribute [local irreducible] programCode programPrefix forallEvaluation in
-private model_theorem forall_result_intro ⟪nativeZFModel⟫ {m : Nat} (v : Fin m → M.Carrier .set)
-    (w a i n F p len G r : Fin m) :
-    let N := Project.FirstOrderSemantics.reduct M
-    let I := KuratowskiZF.interpretation hM
-    Sformula_d I (v w) (v p) (v len) (v G) (v r) →
-    (∀ t x, N.mem t (v n) → (N.PairMember I t x (v G) ↔ N.PairMember I t x (v F))) →
-    Formula.Realize N.mem (existsEvalSlots (v w) (v a) (v i) (v p)) forallEvaluation →
-    Formula.Realize N.mem v (forallResultAt w a i n F p len G r) := by
-  intro N I code kept law
-  change Formula.Realize N.mem v (programCode.rename (codeSlots w p len G r)) ∧
-    Formula.Realize N.mem v (programPrefix.rename (prefixSlots n F G)) ∧
-    Formula.Realize N.mem v (forallEvaluation.rename (existsEvalSlots w a i p))
-  simp only [DefinableMinimaChoice.realize_rename, codeSlots_comp, prefixSlots_comp, existsEvalSlots_comp]
-  exact ⟨(program_code_realizes hM _ _ _ _ _).mpr code, (program_prefix_realizes hM _ _ _).mpr kept, law⟩
-
 private theorem forall_program_step_native {m : Nat} (w a i n F k : Fin m) :
     FirstOrder.Derives nativeZF [] (Translation.sentence (forallProgramStep w a i n F k).close) := by
   let law := forallProgramStep w a i n F k
   have cert : FirstOrder.Derives nativeZF [] (Translation.sentence law.close) := by
-    apply ModelTransfer.derives
-    intro M hM
+    apply close_native
+    intro M hM v ow slot previous
     let N := Project.FirstOrderSemantics.reduct M
-    apply (Translation.realizes_sentence M _).mpr
-    apply (GodelDefOutput.close_semantics N.mem _).mpr
-    intro v ow slot previous
     have ω := source_omega hM v w ow
-    rw [DefinableMinimaChoice.realize_rename, codeSlots_comp] at previous
-    have input := (program_code_realizes hM (v w) (v a) (v n) (v F) (v k)).mp previous
+    have input := (program_code_at_realizes hM v w a n F k).mp previous
     obtain ⟨p, len, G, r, code, kept, evaluate⟩ := append_forall_at hM ω slot input
-    let vals : Fin (m+4) → N.Domain := Fin.lastCases r (Fin.lastCases G (Fin.lastCases len (Fin.lastCases p v)))
-    have oldValue (j : Fin m) : vals (old 4 j) = v j := by simp only [vals, old, Fin.lastCases_castSucc]
-    have value0 : vals (HornBinderSyntax.slot 4 0) = p := by
-      change vals (Fin.last m).castSucc.castSucc.castSucc = p
-      simp only [vals, Fin.lastCases_castSucc, Fin.lastCases_last]
-    have value1 : vals (HornBinderSyntax.slot 4 1) = len := by
-      change vals (Fin.last (m+1)).castSucc.castSucc = len
-      simp only [vals, Fin.lastCases_castSucc, Fin.lastCases_last]
-    have value2 : vals (HornBinderSyntax.slot 4 2) = G := by
-      change vals (Fin.last (m+2)).castSucc = G
-      simp only [vals, Fin.lastCases_castSucc, Fin.lastCases_last]
-    have value3 : vals (HornBinderSyntax.slot 4 3) = r := by
-      change vals (Fin.last (m+3)) = r
-      simp only [vals, Fin.lastCases_last]
-    refine ⟨p, len, G, r, forall_result_intro hM vals (old 4 w) (old 4 a) (old 4 i) (old 4 n) (old 4 F)
-      (HornBinderSyntax.slot 4 0) (HornBinderSyntax.slot 4 1) (HornBinderSyntax.slot 4 2) (HornBinderSyntax.slot 4 3) ?_ ?_ ?_⟩
-    · simpa only [oldValue, value0, value1, value2, value3] using code
-    · simpa only [oldValue, value2] using kept
-    · simpa only [oldValue, value0] using evaluate
+    refine introduce_program_extension hM v w n F p len G r
+      (forallEvaluation.rename (existsEvalSlots (old 4 w) (old 4 a) (old 4 i) (HornBinderSyntax.slot 4 0))) code kept ?_
+    simpa only [DefinableMinimaChoice.realize_rename, existsEvalSlots_comp, programValues_old, programValues_0] using evaluate
   exact cert
 
 private theorem forall_program_source {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -1397,57 +1346,21 @@ def subsetExtension {m : Nat} (w i p q n F : Fin m) : Formula m :=
   existsMany 4 (subsetResultAt (old 4 w) (old 4 i) (old 4 p) (old 4 q) (old 4 n) (old 4 F)
     (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3))
 
-attribute [local irreducible] programCode programPrefix subsetEvaluation in
-private model_theorem subset_result_intro ⟪nativeZFModel⟫ {m : Nat} (v : Fin m → M.Carrier .set)
-    (w i p q n F a len G r : Fin m) :
-    let N := Project.FirstOrderSemantics.reduct M
-    let I := KuratowskiZF.interpretation hM
-    Sformula_d I (v w) (v a) (v len) (v G) (v r) →
-    (∀ t x, N.mem t (v n) → (N.PairMember I t x (v G) ↔ N.PairMember I t x (v F))) →
-    Formula.Realize N.mem (codeSlots (v w) (v i) (v p) (v q) (v a)) subsetEvaluation →
-    Formula.Realize N.mem v (subsetResultAt w i p q n F a len G r) := by
-  intro N I code kept law
-  change Formula.Realize N.mem v (programCode.rename (codeSlots w a len G r)) ∧
-    Formula.Realize N.mem v (programPrefix.rename (prefixSlots n F G)) ∧
-      Formula.Realize N.mem v (subsetEvaluation.rename (codeSlots w i p q a))
-  simp only [DefinableMinimaChoice.realize_rename, codeSlots_comp, prefixSlots_comp]
-  exact ⟨(program_code_realizes hM _ _ _ _ _).mpr code, (program_prefix_realizes hM _ _ _).mpr kept, law⟩
-
 private def subsetProgramLaw {m : Nat} (w i p q seed n F k : Fin m) : Formula m :=
   (omega w).imp ((Formula.mem i w).imp ((Formula.mem p w).imp ((Formula.mem q w).imp
     ((programCode.rename (codeSlots w seed n F k)).imp (subsetExtension w i p q n F)))))
 
 private theorem subset_program_kernel {m : Nat} (w i p q seed n F k : Fin m) :
     FirstOrder.Derives nativeZF [] (Translation.sentence (subsetProgramLaw w i p q seed n F k).close) := by
-    apply ModelTransfer.derives
-    intro M hM
+    apply close_native
+    intro M hM v ow bi bp bq previous
     let N := Project.FirstOrderSemantics.reduct M
-    apply (Translation.realizes_sentence M _).mpr
-    apply (GodelDefOutput.close_semantics N.mem _).mpr
-    intro v ow bi bp bq previous
     have ω := source_omega hM v w ow
-    rw [DefinableMinimaChoice.realize_rename, codeSlots_comp] at previous
-    have input := (program_code_realizes hM (v w) (v seed) (v n) (v F) (v k)).mp previous
+    have input := (program_code_at_realizes hM v w seed n F k).mp previous
     obtain ⟨a, len, G, r, code, kept, evaluate⟩ := append_subset_at hM ω bi bp bq input
-    let vals : Fin (m+4) → N.Domain := Fin.lastCases r (Fin.lastCases G (Fin.lastCases len (Fin.lastCases a v)))
-    have oldValue (j : Fin m) : vals (old 4 j) = v j := by simp only [vals, old, Fin.lastCases_castSucc]
-    have value0 : vals (slot 4 0) = a := by
-      change vals (Fin.last m).castSucc.castSucc.castSucc = a
-      simp only [vals, Fin.lastCases_castSucc, Fin.lastCases_last]
-    have value1 : vals (slot 4 1) = len := by
-      change vals (Fin.last (m+1)).castSucc.castSucc = len
-      simp only [vals, Fin.lastCases_castSucc, Fin.lastCases_last]
-    have value2 : vals (slot 4 2) = G := by
-      change vals (Fin.last (m+2)).castSucc = G
-      simp only [vals, Fin.lastCases_castSucc, Fin.lastCases_last]
-    have value3 : vals (slot 4 3) = r := by
-      change vals (Fin.last (m+3)) = r
-      simp only [vals, Fin.lastCases_last]
-    refine ⟨a, len, G, r, subset_result_intro hM vals (old 4 w) (old 4 i) (old 4 p) (old 4 q)
-      (old 4 n) (old 4 F) (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3) ?_ ?_ ?_⟩
-    · simpa only [oldValue, value0, value1, value2, value3] using code
-    · simpa only [oldValue, value2] using kept
-    · simpa only [oldValue, value0] using evaluate
+    refine introduce_program_extension hM v w n F a len G r
+      (subsetEvaluation.rename (codeSlots (old 4 w) (old 4 i) (old 4 p) (old 4 q) (slot 4 0))) code kept ?_
+    simpa only [DefinableMinimaChoice.realize_rename, codeSlots_comp, programValues_old, programValues_0] using evaluate
 private theorem subset_program_source {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w i p q seed n F k : Fin m) (hw : Derives Γ (omega w))
     (hi : Derives Γ (.mem i w)) (hp : Derives Γ (.mem p w)) (hq : Derives Γ (.mem q w))
@@ -1498,15 +1411,7 @@ theorem successor_le_depth {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w b j d : Fin m) (hw : Derives Γ (omega w)) (hb : Derives Γ (.mem b w))
     (hd : Derives Γ (.mem d w)) (hj : Derives Γ (.mem j b)) (next : Derives Γ (successor d j)) :
     Derives Γ (NaturalAdditionBounds.below d b) := by
-  apply Derives.disjE (NaturalOrderBasic.compare hZ w d b hw hd hb)
-  · exact .disjL (.hyp (Or.inl rfl))
-  · apply Derives.disjE (.hyp (Or.inl rfl))
-    · exact .disjR (.hyp (Or.inl rfl))
-    · let Δ := Context.add (Formula.mem b d) (Context.add ((Formula.mem d b).disj (.mem b d)) Γ)
-      have opposite : Derives Δ (NaturalAdditionBounds.below b j) :=
-        NaturalOrderBasic.member_successor b j d (add (add next _) _) (.hyp (Or.inl rfl))
-      exact .botE (NaturalOrderBasic.below_not_reverse (ZFContext.add (ZFContext.add hZ _) _)
-        w b j (add (add hw _) _) (add (add hb _) _) opposite (add (add hj _) _))
+  exact NaturalOrderBasic.successor_below_of_member hZ w j b d hw hd hb next hj
 
 /-- Read the actual bound variable of a Project atom. If its de Bruijn index
 is j, the donor reads the position p with p+(j+1)=limit, in the
@@ -1533,8 +1438,7 @@ theorem with_bound_read {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   intro k Ξ s ds zf₁ lift next
   let d := ds 0
   let e := s ∘ r
-  have pass {P : Formula m} (hP : Derives Γ P) : Derives Ξ (P.rename e) :=
-    of_eq (rename_comp P r s) (lift (move hP))
+  have pass : ProofTransport.Along Γ Ξ e := ProofTransport.compose r s @move @lift
   have ω₁ := of_eq (omega_rename _ e) (pass hw)
   have le := successor_le_depth zf₁ (e w) (e b) (s j) d ω₁ (pass hb)
     (.conjL next) (lift (.conjL decoded)) (.conjR next)
@@ -1545,8 +1449,7 @@ theorem with_bound_read {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   intro h Ψ t tails zf₂ send difference
   let δ := tails 0
   let u := t ∘ e
-  have forward {P : Formula m} (hP : Derives Γ P) : Derives Ψ (P.rename u) :=
-    of_eq (rename_comp P e t) (send (pass hP))
+  have forward : ProofTransport.Along Γ Ψ u := ProofTransport.compose e t @pass @send
   have ω₂ := of_eq (omega_rename _ u) (forward hw)
   refine of_eq (rename_comp out e t).symm ?_
   refine NativeProofQuotation.eliminate_objects zf₂ 1
@@ -1556,8 +1459,7 @@ theorem with_bound_read {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let σ := a ∘ u
   let p := ps 0
   let D := a (t d)
-  have carry {P : Formula m} (hP : Derives Γ P) : Derives Ω (P.rename σ) :=
-    of_eq (rename_comp P u a) (keep (forward hP))
+  have carry : ProofTransport.Along Γ Ω σ := ProofTransport.compose u a @forward @keep
   have ω₃ := of_eq (omega_rename _ σ) (carry hw)
   have dNat : Derives Ω (.mem D (σ w)) := keep (send (.conjL next))
   have δNat := keep (.conjL difference)
@@ -1599,16 +1501,14 @@ theorem with_binary_atom_reads {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (.conjL fields) (move hf) (of_eq (sum_rename _ _ _ _ r) (move layout)) (.conjL (.conjR fields)) (out.rename r) ?_
   intro s Ξ u j d p zf₁ keep left
   let e := u ∘ r
-  have pass {P : Formula m} (hP : Derives Γ P) : Derives Ξ (P.rename e) :=
-    of_eq (rename_comp P r u) (keep (move hP))
+  have pass : ProofTransport.Along Γ Ξ e := ProofTransport.compose r u @move @keep
   have opened := of_eq (ProjectAtomicSyntax.sourceAt_rename _ _ _ _ _ _ u) (keep fields)
   refine of_eq (rename_comp out r u).symm ?_
   refine with_bound_read zf₁ (e w) (e b) (e f) (e limit) (u (v 1)) (of_eq (omega_rename _ e) (pass hw))
     (.conjL opened) (pass hf) (of_eq (sum_rename _ _ _ _ e) (pass layout))
     (.conjL (.conjR (.conjR opened))) (out.rename e) ?_
   intro t Ω a k B q zf₂ carry right
-  have fromΓ {P : Formula m} (hP : Derives Γ P) : Derives Ω (P.rename (a ∘ e)) :=
-    of_eq (rename_comp P e a) (carry (pass hP))
+  have fromΓ : ProofTransport.Along Γ Ω (a ∘ e) := ProofTransport.compose e a @pass @carry
   have both := use (a ∘ e) (a (u (v 0))) (a (u (v 1))) (a j) (a d) (a p) k B q zf₂ fromΓ
     (of_eq (ProjectAtomicSyntax.sourceAt_rename _ _ _ _ _ _ a) (carry opened))
     (of_eq (boundReadAt_rename _ _ _ _ _ _ _ _ a) (carry left)) right
@@ -1641,6 +1541,30 @@ theorem with_atom_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (atom_program_source zf equality (r w) p q ω hp hq)
     (fun a len F oldRoot => append_atom_source zf equality (r w) p q a len F oldRoot ω hp hq)
 
+/-- Open the atomic result and identify that output with the already compiled root.
+    The two conjuncts of the candidate preserve both the input and the decoded result. -/
+private theorem with_actual_atomic_result {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    (kind : Fin 3) (w b z x y n root : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (input : Derives Γ (ProjectAtomicSyntax.sourceAt kind w b x y n))
+    (actual : Derives Γ (ProjectCompilerCodeSyntax.compiled w n b root)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (q : Fin l), ZFContext.Evidence Δ →
+      ProofTransport.Along Γ Δ r →
+      Derives Δ (ProjectAtomicSyntax.compiled kind (r w) (r b) (r z) (r x) (r y) (r n) q) →
+      Derives Δ (.equal q (r root)) → Derives Δ (out.rename r)) : Derives Γ out := by
+  have result := ProjectAtomicExistence.result_exists zf kind w b z x y hw (.conjL input) hz
+    (.conjL (.conjR input)) (.conjL (.conjR (.conjR input)))
+  refine NativeProofQuotation.eliminate_objects zf 1 (fun r v => (Formula.mem (v 0) (r w)).conj
+    (ProjectAtomicSyntax.result kind (r w) (r b) (r z) (r x) (r y) (v 0))) result out ?_
+  intro l Δ r v zf₁ move fields
+  move_facts move with [hw => omega', hz => zero' : empty_rename,
+    input => source' : ProjectAtomicSyntax.sourceAt_rename, actual => root' : ProjectCompilerCodeSyntax.compiled_rename]
+  have candidate : Derives Δ (ProjectAtomicSyntax.compiled kind (r w) (r b) (r z) (r x) (r y) (r n) (v 0)) :=
+    .conjI source' (.conjR fields)
+  have produced := ProjectCompilerBase.atomic_compiled zf₁ kind (r w) (r b) (r z) (r x) (r y) (r n) (v 0)
+    omega' zero' candidate
+  exact use r (v 0) zf₁ (fun h => move h) candidate
+    (ProjectCompilerUnique.unique_outputs zf₁ (r w) (r n) (r b) (v 0) (r root) omega' produced root')
+
 /-- The donor atom and both operand reads belong to the exact output of the
 original Project compiler on this node. -/
 theorem with_compiled_atom {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -1659,21 +1583,11 @@ theorem with_compiled_atom {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   refine with_atom_program hZ equality w b f limit n hw hf layout atom out ?_
   intro l Δ r x y j d p k e q zf move input left right donor _
   move_facts move with [hw => hw₁, hz => hz₁ : empty_rename]
-  have result := ProjectAtomicExistence.result_exists zf kind (r w) (r b) (r z) x y hw₁ (.conjL input) hz₁
-    (.conjL (.conjR input)) (.conjL (.conjR (.conjR input)))
-  refine NativeProofQuotation.eliminate_objects zf 1 (fun s v => (Formula.mem (v 0) (s (r w))).conj
-    (ProjectAtomicSyntax.result kind (s (r w)) (s (r b)) (s (r z)) (s x) (s y) (v 0))) result (out.rename r) ?_
-  intro k₁ Ξ s v zf₁ step fields
+  refine with_actual_atomic_result zf kind (r w) (r b) (r z) x y (r n) (r root) hw₁ hz₁ input
+    (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ r) (move actual)) (out.rename r) ?_
+  intro k₁ Ξ s q₀ zf₁ step candidate same
   let t := s ∘ r
-  have keep {P : Formula m} (hP : Derives Γ P) : Derives Ξ (P.rename t) :=
-    of_eq (rename_comp P r s) (step (move hP))
-  have omega' := of_eq (omega_rename _ t) (keep hw)
-  have candidate : Derives Ξ (ProjectAtomicSyntax.compiled kind (t w) (t b) (t z) (s x) (s y) (t n) (v 0)) :=
-    .conjI (of_eq (ProjectAtomicSyntax.sourceAt_rename _ _ _ _ _ _ s) (step input)) (.conjR fields)
-  have produced := ProjectCompilerBase.atomic_compiled zf₁ kind (t w) (t b) (t z) (s x) (s y) (t n) (v 0)
-    omega' (of_eq (empty_rename _ t) (keep hz)) candidate
-  have same := ProjectCompilerUnique.unique_outputs zf₁ (t w) (t n) (t b) (v 0) (t root) omega' produced
-    (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ t) (keep actual))
+  have keep : ProofTransport.Along Γ Ξ t := ProofTransport.compose r s @move @step
   let shape : Formula (k₁+1) := ProjectAtomicSyntax.compiled kind (t w).castSucc (t b).castSucc (t z).castSucc
     (s x).castSucc (s y).castSucc (t n).castSucc (Fin.last k₁)
   have shape_at (a : Fin k₁) : shape.instantiate a =
@@ -1684,7 +1598,7 @@ theorem with_compiled_atom {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     refine Fin.cases rfl (Fin.cases rfl (fun _ => rfl)) j
   apply of_eq (rename_comp out r s).symm
   exact use t (s x) (s y) (s j) (s d) (s p) (s k) (s e) (s q) zf₁ keep
-    (of_eq (shape_at (t root)) (.eqSubst shape same (of_eq (shape_at (v 0)).symm candidate)))
+    (of_eq (shape_at (t root)) (.eqSubst shape same (of_eq (shape_at q₀).symm candidate)))
     (of_eq (boundReadAt_rename _ _ _ _ _ _ _ _ s) (step left))
     (of_eq (boundReadAt_rename _ _ _ _ _ _ _ _ s) (step right))
     (of_eq ((rename_comp (atomProgram equality) _ s).trans (congrArg (atomProgram equality).rename reads)) (step donor))
@@ -1710,27 +1624,17 @@ theorem with_compiled_subset {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence
   refine with_binary_atom_reads hZ 2 w b f i n hw hf layout atom out ?_
   intro l Δ r x y j d p offset depth q zf move source readX readY
   move_facts move with [hw => ω, hz => zero : empty_rename]
-  have expanded := ProjectSubsetExistence.exists_output zf (r w) (r b) (r z) x y ω
-    (.conjL source) zero (.conjL (.conjR source)) (.conjL (.conjR (.conjR source)))
-  refine NativeProofQuotation.eliminate_objects zf 1
-    (fun s v => (Formula.mem (v 0) (s (r w))).conj
-      (ProjectSubsetSyntax.expanded (s (r w)) (s (r b)) (s (r z)) (s x) (s y) (v 0))) expanded (out.rename r) ?_
-  intro k Ξ s v zf' step result
+  refine with_actual_atomic_result zf 2 (r w) (r b) (r z) x y (r n) (r root) ω zero source
+    (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ r) (move actual)) (out.rename r) ?_
+  intro k Ξ s q₀ zf' step candidate aligned
   let e := s ∘ r
-  have carry {P : Formula m} (hP : Derives Γ P) : Derives Ξ (P.rename e) :=
-    of_eq (rename_comp P r s) (step (move hP))
-  have ω' := of_eq (omega_rename _ e) (carry hw)
-  have data := of_eq (ProjectAtomicSyntax.sourceAt_rename _ _ _ _ _ _ s) (step source)
-  have produced := ProjectCompilerBase.atomic_compiled zf' 2 (e w) (e b) (e z) (s x) (s y) (e n) (v 0)
-    ω' (of_eq (empty_rename _ e) (carry hz)) (.conjI data (.conjR result))
-  have aligned := ProjectCompilerUnique.unique_outputs zf' (e w) (e n) (e b) (v 0) (e root) ω'
-    produced (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ e) (carry actual))
-  have pos := of_eq (sum_rename _ _ _ _ e) (carry layout)
+  have carry : ProofTransport.Along Γ Ξ e := ProofTransport.compose r s @move @step
+  move_facts carry with [hw => ω' : omega_rename, layout => pos : sum_rename]
   have hi := ZFArithmetic.add_range zf' (e w) (e f) (e b) (e i) ω' (carry hf) pos
   have hp : Derives Ξ (.mem (s p) (e w)) := step (.conjL (.conjR (.conjR (.conjR (.conjR readX)))))
   have hq : Derives Ξ (.mem (s q) (e w)) := step (.conjL (.conjR (.conjR (.conjR (.conjR readY)))))
-  exact of_eq (rename_comp out r s).symm (use e (s x) (s y) (s j) (s d) (s p) (s offset) (s depth) (s q) (v 0)
-    zf' carry data aligned (.conjR result)
+  exact of_eq (rename_comp out r s).symm (use e (s x) (s y) (s j) (s d) (s p) (s offset) (s depth) (s q) q₀
+    zf' carry (.conjL candidate) aligned (.conjR candidate)
     (of_eq (boundReadAt_rename _ _ _ _ _ _ _ _ s) (step readX))
     (of_eq (boundReadAt_rename _ _ _ _ _ _ _ _ s) (step readY))
     (fun seed len F k => subset_program_source zf' (e w) (e i) (s p) (s q) seed len F k ω' hi hp hq))
@@ -1755,8 +1659,7 @@ private theorem with_binder_slot {m} {Γ : Context m} (hZ : ZFContext.Evidence �
     (fun s v => (Formula.mem (v 0) (s (r w))).conj (sum (s (r w)) (s (r f)) (s (r B)) (v 0)))
     (ZFArithmetic.add_exists zf (r w) (r f) (r B) ω (move hf) (move hB)) (out.rename r) ?_
   intro k Ξ s ys zf' step ending
-  have keep {P : Formula m} (hP : Derives Γ P) : Derives Ξ (P.rename (s ∘ r)) :=
-    of_eq (rename_comp P r s) (step (move hP))
+  have keep : ProofTransport.Along Γ Ξ (s ∘ r) := ProofTransport.compose r s @move @step
   have slotSum := of_eq (sum_rename _ _ _ _ s) (step (.conjR start))
   have adjacent := ZFArithmetic.add_succ_forward zf' (s (r w)) (s (r f)) (s (r b))
     (s (r B)) (s i) (ys 0) (of_eq (omega_rename _ (s ∘ r)) (keep hw)) (keep hf) (keep hb)
@@ -1830,6 +1733,23 @@ private theorem original_binary_root {m} {Γ : Context m} (hZ : ZFContext.Eviden
   simpa only [target, Formula.instantiate, SyntaxLogicalSyntax.binaryCode_rename, Fin.lastCases_last,
     Fin.lastCases_castSucc, id_eq] using (Derives.eqSubst target same atNew)
 
+/-- Eliminate the internal compiler-output witness at a strict child and retain
+both its compiled code and its query against the original parent index. -/
+private theorem with_strict_child_query {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w n x b : Fin m) (less : Derives Γ (.mem x n))
+    (found : Derives Γ (ProjectCompilerCompleteSyntax.existsOutput w x b)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (q : Fin l),
+      ZFContext.Evidence Δ → ProofTransport.Along Γ Δ r →
+      Derives Δ (ProjectCompilerCodeSyntax.compiled (r w) (r x) (r b) q) →
+      Derives Δ (ProjectCompilerCaseSyntax.queried ProjectCompilerRecursiveSyntax.codeMatrix
+        (ProjectCompilerRecursiveSyntax.parameters (r w)) (r n) (r x) (r b) q) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine NativeProofQuotation.eliminate_objects hZ 1
+    (fun r v => ProjectCompilerCodeSyntax.compiled (r w) (r x) (r b) (v 0)) found out ?_
+  intro l Δ r v zf carry compiled
+  exact use r (v 0) zf @carry compiled
+    (ProjectCompilerCompleteQuerySyntax.query_of_output (r w) (r n) (r x) (r b) (v 0) (carry less) compiled)
+
 /-- The exact children at an actual binary root may be compiled in sequence.
 The parent exposes both preserved child tables and its truth law. -/
 theorem with_compiled_binary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -1863,14 +1783,13 @@ theorem with_compiled_binary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   intro k Ξ s ys zf' step left
   let X := ys 0
   have other := of_eq (ProjectCompilerCompleteSyntax.existsOutput_rename _ _ _ s) (step second)
-  refine NativeProofQuotation.eliminate_objects zf' 1
-    (fun t v => ProjectCompilerCodeSyntax.compiled (t (s (r w))) (t (s y)) (t (s (r b))) (v 0)) other _ ?_
-  intro u Ω t zs zf'' next right
+  refine with_strict_child_query zf' (s (r w)) (s (r n)) (s y) (s (r b))
+    (step (.conjL (.conjR (.conjR fields)))) other _ ?_
+  intro u Ω t Y zf'' next right hY
   let e := t ∘ s ∘ r
   let x' := t (s x)
   let y' := t (s y)
   let X' := t X
-  let Y := zs 0
   have pass {P : Formula m} (pr : Derives Γ P) : Derives Ω (P.rename e) :=
     of_eq (by simp only [rename_comp]; rfl) (next (step (move pr)))
   have ω := of_eq (omega_rename _ e) (pass hw)
@@ -1879,7 +1798,6 @@ theorem with_compiled_binary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hy : Derives Ω (.mem y' (e n)) := next (step (.conjL (.conjR (.conjR fields))))
   have raw := of_eq (by simp only [SyntaxLogicalSyntax.binaryCode_rename]; rfl) (next (step (.conjL fields)))
   have hX := ProjectCompilerCompleteQuerySyntax.query_of_output (e w) (e n) x' (e b) X' hx code
-  have hY := ProjectCompilerCompleteQuerySyntax.query_of_output (e w) (e n) y' (e b) Y hy right
   have atRoot := original_binary_root zf'' kind (e w) (e z) (e n) (e b) x' y' X' Y (e root) ω
     (of_eq (empty_rename _ e) (pass hz)) (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ e) (pass actual)) raw hX hY
   have body₁ := of_eq (by simp only [ProjectSourceCodeSyntax.sourceCode_rename]; rfl) (next (step (.conjL src)))
@@ -1913,20 +1831,16 @@ theorem with_compiled_neg {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let x := xs 0
   have childExists := ProjectCompilerComplete.output_exists zf (r w) x (r b) (r f) (r z)
     (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz)) (.conjR (.conjR fields))
-  refine NativeProofQuotation.eliminate_objects zf 1
-    (fun s v => ProjectCompilerCodeSyntax.compiled (s (r w)) (s x) (s (r b)) (v 0))
-    childExists (out.rename r) ?_
-  intro k Ξ s ys zf' step child
+  refine with_strict_child_query zf (r w) (r n) x (r b) (.conjL (.conjR fields)) childExists (out.rename r) ?_
+  intro k Ξ s childValue zf' step child query
   let e := s ∘ r
-  have pass {P : Formula m} (hP : Derives Γ P) : Derives Ξ (P.rename e) :=
-    of_eq (rename_comp P r s) (step (move hP))
+  have pass : ProofTransport.Along Γ Ξ e := ProofTransport.compose r s @move @step
   have ω := of_eq (omega_rename _ e) (pass hw)
   have raw := of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ s) (step (.conjL fields))
   have less := step (.conjL (.conjR fields))
-  have query := ProjectCompilerCompleteQuerySyntax.query_of_output (e w) (e n) (s x) (e b) (ys 0) less child
-  have atRoot := original_unary_root zf' 4 false (Or.inl ⟨rfl, rfl⟩) (e w) (e z) (e n) (e b) (s x) (ys 0) (e root)
+  have atRoot := original_unary_root zf' 4 false (Or.inl ⟨rfl, rfl⟩) (e w) (e z) (e n) (e b) (s x) childValue (e root)
     ω (of_eq (empty_rename _ e) (pass hz)) (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ e) (pass actual)) raw query
-  exact of_eq (rename_comp out r s).symm (use e (s x) (ys 0) zf' pass less
+  exact of_eq (rename_comp out r s).symm (use e (s x) childValue zf' pass less
     (of_eq (ProjectSourceCodeSyntax.sourceCode_rename _ _ _ _ s) (step (.conjR (.conjR fields))))
     child raw atRoot (fun a len F k hk => append_nor_source zf' (e w) k a len F k ω hk))
 
@@ -1975,10 +1889,9 @@ theorem with_compiled_binding (universal : Bool) {m} {Γ : Context m} (hZ : ZFCo
   have ω₁ := of_eq (omega_rename w (s ∘ r)) (of_eq (rename_comp _ r s) (move₁ (move hw)))
   have z₁ := of_eq (empty_rename z (s ∘ r)) (of_eq (rename_comp _ r s) (move₁ (move hz)))
   have childExists := ProjectCompilerComplete.output_exists zf₁ (s (r w)) (s x) B (s (r f)) (s (r z)) ω₁ z₁ (.conjR body)
-  refine NativeProofQuotation.eliminate_objects zf₁ 1
-    (fun t v => ProjectCompilerCodeSyntax.compiled (t (s (r w))) (t (s x)) (t B) (v 0)) childExists _ ?_
-  intro l₂ Δ₂ t cs zf₂ move₂ compiled
-  let child := cs 0
+  refine with_strict_child_query zf₁ (s (r w)) (s (r n)) (s x) B
+    (move₁ (.conjL (.conjR field))) childExists _ ?_
+  intro l₂ Δ₂ t child zf₂ move₂ compiled query
   let e := t ∘ s ∘ r
   let x' := t (s x)
   let B' := t B
@@ -1991,7 +1904,6 @@ theorem with_compiled_binding (universal : Bool) {m} {Γ : Context m} (hZ : ZFCo
   have less : Derives Δ₂ (.mem x' (e n)) := move₂ (move₁ (.conjL (.conjR field)))
   have next : Derives Δ₂ (successor B' (e b)) :=
     of_eq (successor_rename _ _ t) (move₂ (.conjL body))
-  have query := ProjectCompilerCompleteQuerySyntax.query_of_output (e w) (e n) x' B' child less compiled
   have step := ProjectCompilerCompleteQuerySyntax.intro_advanced (e w) (e n) x' (e b) child B' next query
   have ctor := original_unary_root zf₂ tag true legal (e w) (e z) (e n) (e b) x' child (e root)
     ω (of_eq (empty_rename _ e) (keep hz)) (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ e) (keep actual)) raw step
@@ -2000,10 +1912,8 @@ theorem with_compiled_binding (universal : Bool) {m} {Γ : Context m} (hZ : ZFCo
   have freeIn : Derives Δ₂ (.mem (e f) (e w)) := keep (.conjR (.conjL parsed))
   refine with_binder_slot zf₂ (e w) (e f) (e b) B' ω freeIn boundIn next _ ?_
   intro l₄ Δ₄ v i limit zf₄ move₄ inOmega start ending adjacent
-  have keep' {P : Formula m} (hP : Derives Γ P) : Derives Δ₄ (P.rename (v ∘ e)) :=
-    of_eq (rename_comp P e v) (move₄ (keep hP))
-  have omega' := of_eq (omega_rename _ (v ∘ e)) (keep' hw)
-  have zero' := of_eq (empty_rename _ (v ∘ e)) (keep' hz)
+  have keep' : ProofTransport.Along Γ Δ₄ (v ∘ e) := ProofTransport.compose e v @keep @move₄
+  move_facts keep' with [hw => omega' : omega_rename, hz => zero' : empty_rename]
   have assemble : if universal then ForallProgramAssembly Δ₄ (v (e w)) i else ExistsProgramAssembly Δ₄ (v (e w)) i := by
     cases universal
     · exact exists_program_assembly zf₄ (v (e w)) i omega' inOmega
@@ -2046,8 +1956,7 @@ private def bodyTraceBody (trace : Formula 6) {m : Nat} (w z n : Fin m) : Formul
 def bodyTraceCovered (trace : Formula 6) {m : Nat} (w z n : Fin m) : Formula m :=
   OriginalUniversalBlock.allMany 3 (bodyTraceBody trace w z n)
 
-private theorem bodyTraceCovered_rename (trace : Formula 6) {m l : Nat} (w z n : Fin m) (r : Fin m → Fin l) :
-    (bodyTraceCovered trace w z n).rename r = bodyTraceCovered trace (r w) (r z) (r n) := by
+derive_rename private bodyTraceCovered (trace : Formula 6) {m l : Nat} (w z n : Fin m) (r : Fin m → Fin l) by
   simp only [bodyTraceCovered, OriginalUniversalBlock.allMany_rename, bodyTraceBody, Source.Formula.rename,
     ProjectSourceCodeSyntax.sourceCode_rename, ProjectCompilerCodeSyntax.compiled_rename,
     rename_comp, bodyTraceSlots_comp, lift_old, lift_slot]
@@ -2174,9 +2083,8 @@ def bodyDonorAt (evidence : Formula 10) {m : Nat} (node : Fin 6 → Fin m) (code
   (programCode.rename (codeSlots (node 0) (code 0) (code 1) (code 2) (code 3))).conj
     (evidence.rename (Fin.addCases node code))
 
-private theorem bodyDonorAt_rename (evidence : Formula 10) {m l : Nat}
-    (node : Fin 6 → Fin m) (code : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (bodyDonorAt evidence node code).rename r = bodyDonorAt evidence (r ∘ node) (r ∘ code) := by
+derive_rename private bodyDonorAt (evidence : Formula 10) {m l : Nat}
+    (node : Fin 6 → Fin m) (code : Fin 4 → Fin m) (r : Fin m → Fin l) reindex [node := r ∘ node, code := r ∘ code] by
   have slots : (fun i : Fin 10 => r (Fin.addCases node code i)) = (fun i : Fin 10 =>
       Fin.addCases (m := 6) (n := 4) (motive := fun _ => Fin l) (r ∘ node) (r ∘ code) i) := by
     funext i
@@ -2197,48 +2105,19 @@ private theorem donor_seed_exists {m : Nat} {Γ : Context m} (hZ : ZFContext.Evi
   let seed := (atomProgram true).rename (atomSlots w z z)
   let law := seed.imp (donorSeed w)
   have cert : FirstOrder.Derives nativeZF [] (Translation.sentence law.close) := by
-    apply ModelTransfer.derives
-    intro M hM
+    apply close_native
+    intro M hM v typed
     let N := Project.FirstOrderSemantics.reduct M
-    apply (Translation.realizes_sentence M _).mpr
-    apply (GodelDefOutput.close_semantics N.mem _).mpr
-    intro v typed
     have layout : (fun j => v (atomSlots w z z j)) = atomSlots (v w) (v z) (v z) := by
       funext j
       refine Fin.cases ?_ (Fin.cases ?_ (fun _ => ?_)) j <;> rfl
     have original := (DefinableMinimaChoice.realize_rename N.mem (atomProgram true) (atomSlots w z z) v).mp typed
     rw [layout] at original
     obtain ⟨a, len, rows, root, _, code, _⟩ := (atom_program_realizes hM true _ _ _).mp original
-    let push {k : Nat} (env : Fin k → M.Carrier .set) (x : M.Carrier .set) :
-        Fin (k+1) → M.Carrier .set := Fin.lastCases x env
-    have keep {k : Nat} (env : Fin k → M.Carrier .set) (x : M.Carrier .set) (i : Fin k) :
-        push env x i.castSucc = env i :=
-      Fin.lastCases_castSucc (motive := fun _ => M.Carrier .set) i
-    have latest {k : Nat} (env : Fin k → M.Carrier .set) (x : M.Carrier .set) :
-        push env x (Fin.last k) = x :=
-      Fin.lastCases_last (motive := fun _ => M.Carrier .set)
-    let values : Fin (m+4) → M.Carrier .set := push (push (push (push v a) len) rows) root
-    have rootLayout : (fun j => values (codeSlots (old 4 w) (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3) j)) =
-        codeSlots (v w) a len rows root := by
-      funext j
-      refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (fun _ => ?_)))) j
-      · change values (old 4 w) = v w
-        exact (keep (push (push (push v a) len) rows) root _).trans
-          ((keep (push (push v a) len) rows _).trans ((keep (push v a) len _).trans (keep v a w)))
-      · change values (Fin.last m).castSucc.castSucc.castSucc = a
-        exact (keep (push (push (push v a) len) rows) root _).trans
-          ((keep (push (push v a) len) rows _).trans ((keep (push v a) len _).trans (latest v a)))
-      · change values (Fin.last (m+1)).castSucc.castSucc = len
-        exact (keep (push (push (push v a) len) rows) root _).trans
-          ((keep (push (push v a) len) rows _).trans (latest (push v a) len))
-      · change values (Fin.last (m+2)).castSucc = rows
-        exact (keep (push (push (push v a) len) rows) root _).trans (latest (push (push v a) len) rows)
-      · change values (Fin.last (m+3)) = root
-        exact latest (push (push (push v a) len) rows) root
-    refine ⟨a, len, rows, root, ?_⟩
-    apply (DefinableMinimaChoice.realize_rename N.mem programCode _ values).mpr
-    rw [rootLayout]
-    exact (program_code_realizes hM _ _ _ _ _).mpr code
+    refine ⟨a,len,rows,root,?_⟩
+    apply (program_code_at_realizes hM (programValues v a len rows root)
+      (old 4 w) (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3)).mpr
+    simpa only [programValues_old, programValues_0, programValues_1, programValues_2, programValues_3] using code
   have checked := of_eq (Reverse.source_rename_id law) (specialize_native hZ w law id cert)
   exact .impE checked (atom_program_source hZ true w z z hw zero zero)
 
@@ -2404,9 +2283,8 @@ def subsetDonorRow {m : Nat} (node : Fin 6 → Fin m) (code : Fin 4 → Fin m)
             ((boundReadAt (node 0) (node 3) (node 4) (v 0) (v 2) (v 6) (v 7) (v 8)).conj
               (subsetEvaluation.rename (codeSlots (node 0) (v 0) (v 5) (v 8) (code 0))))))))
 
-private theorem subsetDonorRow_rename {m l : Nat} (node : Fin 6 → Fin m)
-    (code : Fin 4 → Fin m) (v : Fin 10 → Fin m) (r : Fin m → Fin l) :
-    (subsetDonorRow node code v).rename r = subsetDonorRow (r ∘ node) (r ∘ code) (r ∘ v) := by
+derive_rename private subsetDonorRow {m l : Nat} (node : Fin 6 → Fin m)
+    (code : Fin 4 → Fin m) (v : Fin 10 → Fin m) (r : Fin m → Fin l) reindex [node := r ∘ node, code := r ∘ code, v := r ∘ v] by
   simp only [subsetDonorRow, Source.Formula.rename, NaturalAdditionSyntax.sum_rename,
     ProjectAtomicSyntax.sourceAt_rename, ProjectSubsetSyntax.expanded_rename, boundReadAt_rename,
     rename_comp, codeSlots_comp, Function.comp_apply]
@@ -2555,10 +2433,8 @@ private def donorExtensionAt (evidence : Formula 10) {m : Nat}
     (node : Fin 6 → Fin m) (len F : Fin m) (code : Fin 4 → Fin m) : Formula m :=
   (bodyDonorAt evidence node code).conj (programPrefix.rename (prefixSlots len F (code 2)))
 
-private theorem donorExtensionAt_rename (evidence : Formula 10) {m l : Nat}
-    (node : Fin 6 → Fin m) (len F : Fin m) (code : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (donorExtensionAt evidence node len F code).rename r =
-      donorExtensionAt evidence (r ∘ node) (r len) (r F) (r ∘ code) := by
+derive_rename private donorExtensionAt (evidence : Formula 10) {m l : Nat}
+    (node : Fin 6 → Fin m) (len F : Fin m) (code : Fin 4 → Fin m) (r : Fin m → Fin l) reindex [node := r ∘ node, code := r ∘ code] by
   simp only [donorExtensionAt, Source.Formula.rename, bodyDonorAt_rename, rename_comp, prefixSlots_comp,
     Function.comp_apply]
 
@@ -2567,9 +2443,8 @@ private def donorExtensionBody (evidence : Formula 10) {m : Nat}
   (programCode.rename (codeSlots (node 0) (seed 0) (seed 1) (seed 2) (seed 3))).imp
     (existsMany 4 (donorExtensionAt evidence (old 4 ∘ node) (old 4 (seed 1)) (old 4 (seed 2)) (slot 4)))
 
-private theorem donorExtensionBody_rename (evidence : Formula 10) {m l : Nat}
-    (node : Fin 6 → Fin m) (seed : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (donorExtensionBody evidence node seed).rename r = donorExtensionBody evidence (r ∘ node) (r ∘ seed) := by
+derive_rename private donorExtensionBody (evidence : Formula 10) {m l : Nat}
+    (node : Fin 6 → Fin m) (seed : Fin 4 → Fin m) (r : Fin m → Fin l) reindex [node := r ∘ node, seed := r ∘ seed] by
   have nodes : lift 4 r ∘ (old 4 ∘ node) = old 4 ∘ (r ∘ node) := funext (fun j => lift_old 4 r (node j))
   simp only [donorExtensionBody, Source.Formula.rename, rename_comp, codeSlots_comp, existsMany_rename,
     donorExtensionAt_rename, nodes, lift_old, show lift 4 r ∘ slot 4 = slot 4 from funext (lift_slot 4 r),
@@ -2654,8 +2529,7 @@ theorem with_binding_donor_extension (universal : Bool) (evidence : Formula 10) 
   have low := of_eq (bodyTraceBelow_rename _ _ _ _ r) (move lower)
   have childProof : Derives Δ ((bodyDonorExtensionTrace evidence).rename childFrame) :=
     body_trace_child _ (r w) (r z) (r n) x B (r f) child smaller low childSource childCompiled
-  have start : Derives Δ (programCode.rename (codeSlots (r w) (r (seed 0)) (r (seed 1)) (r (seed 2)) (r (seed 3)))) := by
-    simpa only [programCode_at_rename] using move initial
+  move_facts move with [initial => start : programCode_at_rename]
   refine with_body_donor_extension evidence zf childFrame (r ∘ seed) childProof start (out.rename r) ?_
   intro k Ξ s slots zf₁ lift certified childPrefix
   let e := s ∘ r
@@ -2690,14 +2564,8 @@ theorem with_binding_donor_extension (universal : Bool) (evidence : Formula 10) 
           (.conjI (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ a) (carry childCompiled))
             (.conjI (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ a) (carry parentCode))
               (of_eq (NaturalAdditionSyntax.sum_rename _ _ _ _ a) (carry bind)))))))
-  have start' : Derives Ψ (programCode.rename (codeSlots (u w) (u (seed 0)) (u (seed 1)) (u (seed 2)) (u (seed 3)))) := by
-    simpa only [programCode_at_rename, u, Function.comp_apply] using send initial
-  have child' : Derives Ψ (programCode.rename (codeSlots (u w) (t (slots 0)) (t (slots 1)) (t (slots 2)) (t (slots 3)))) := by
-    simpa only [programCode_at_rename, u, Function.comp_apply] using keep typed
-  have prefix' : Derives Ψ (programPrefix.rename (prefixSlots (u (seed 1)) (u (seed 2)) (t (slots 2)))) := by
-    simpa only [programPrefix_at_rename, u, e, Function.comp_apply] using keep childPrefix
-  have kept := program_prefix_trans zf₂ (u w) (u (seed 0)) (u (seed 1)) (u (seed 2)) (u (seed 3))
-    (t (slots 0)) (t (slots 1)) (t (slots 2)) (t (slots 3)) rows start' child' prefix' retained
+  have kept := transport_program_prefix zf₂ e t w seed slots rows
+    (send initial) (keep typed) (keep childPrefix) retained
   exact of_eq (rename_comp out e t).symm (use u row rootIndex zf₂ send record (carry hi) kept)
 
 def binaryDonorRow (evidence : Formula 10) (kind : Fin 4) {m : Nat}
@@ -2746,8 +2614,7 @@ theorem with_binary_donor_extension (evidence : Formula 10) {m : Nat} {Γ : Cont
     body_trace_child _ (r w) (r z) (r n) x (r b) (r f) X hx low sx cx
   have rightTrace : Derives Δ ((bodyDonorExtensionTrace evidence).rename rightNode) :=
     body_trace_child _ (r w) (r z) (r n) y (r b) (r f) Y hy low sy cy
-  have start : Derives Δ (programCode.rename (codeSlots (r w) (r (seed 0)) (r (seed 1)) (r (seed 2)) (r (seed 3)))) := by
-    simpa only [programCode_at_rename] using move initial
+  move_facts move with [initial => start : programCode_at_rename]
   refine with_body_donor_extension evidence zf leftNode (r ∘ seed) leftTrace start (out.rename r) ?_
   intro k Ξ s L zf₁ lift leftProof leftPrefix
   let e := s ∘ r
@@ -2762,12 +2629,8 @@ theorem with_binary_donor_extension (evidence : Formula 10) {m : Nat} {Γ : Cont
   have leftHere : Derives Ω (programCode.rename (codeSlots (v w) (t (L 0)) (t (L 1)) (t (L 2)) (t (L 3)))) := by
     simpa only [programCode_at_rename, v, Function.comp_apply] using carry leftTyped
   have rightHere : Derives Ω (programCode.rename (codeSlots (v w) (R 0) (R 1) (R 2) (R 3))) := .conjL rightProof
-  have initialHere : Derives Ω (programCode.rename (codeSlots (v w) (v (seed 0)) (v (seed 1)) (v (seed 2)) (v (seed 3)))) := by
-    simpa only [programCode_at_rename, v, Function.comp_apply] using send initial
-  have initialToLeft : Derives Ω (programPrefix.rename (prefixSlots (v (seed 1)) (v (seed 2)) (t (L 2)))) := by
-    simpa only [programPrefix_at_rename, v, e, Function.comp_apply] using carry leftPrefix
-  have initialToRight := program_prefix_trans zf₂ (v w) (v (seed 0)) (v (seed 1)) (v (seed 2)) (v (seed 3))
-    (t (L 0)) (t (L 1)) (t (L 2)) (t (L 3)) (R 2) initialHere leftHere initialToLeft rightPrefix
+  have initialToRight := transport_program_prefix zf₂ e t w seed L (R 2)
+    (send initial) (carry leftTyped) (carry leftPrefix) rightPrefix
   refine of_eq (rename_comp out e t).symm ?_
   refine binary_program_assembly zf₂ kind (v w) (of_eq (omega_rename _ v) (send hw))
     (t (L 0)) (R 0) (t (L 1)) (t (L 2)) (t (L 3)) (R 1) (R 2) (R 3)
@@ -2801,14 +2664,8 @@ theorem with_binary_donor_extension (evidence : Formula 10) {m : Nat} {Γ : Cont
           (.conjI (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ b') (fromBase cx))
             (.conjI (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ b') (fromBase cy))
               (of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ b') (fromBase parent)))))))
-  have start' : Derives Ψ (programCode.rename (codeSlots (u w) (u (seed 0)) (u (seed 1)) (u (seed 2)) (u (seed 3)))) := by
-    simpa only [programCode_at_rename, u, Function.comp_apply] using keep initialHere
-  have endRight : Derives Ψ (programCode.rename (codeSlots (u w) (q (R 0)) (q (R 1)) (q (R 2)) (q (R 3)))) := by
-    simpa only [programCode_at_rename, u, Function.comp_apply] using keep rightHere
-  have retainedRows : Derives Ψ (programPrefix.rename (prefixSlots (u (seed 1)) (u (seed 2)) (q (R 2)))) := by
-    simpa only [programPrefix_at_rename, u, Function.comp_apply] using keep initialToRight
-  have stayed := program_prefix_trans zf₃ (u w) (u (seed 0)) (u (seed 1)) (u (seed 2)) (u (seed 3))
-    (q (R 0)) (q (R 1)) (q (R 2)) (q (R 3)) rows start' endRight retainedRows keepsRight
+  have stayed := transport_program_prefix zf₃ v q w seed R rows
+    (forward initial) (keep rightHere) (keep initialToRight) keepsRight
   exact of_eq (rename_comp out v q).symm (use u inputs (a ∘ L) (q ∘ R) output zf₃ forward record stayed)
 
 def negationDonorRow (evidence : Formula 10) {m : Nat}
@@ -2830,11 +2687,8 @@ private theorem donor_root_mem {m : Nat} {Γ : Context m} (zf : ZFContext.Eviden
     Derives Γ (.mem k len) := by
   let law : Formula 5 := programCode.imp (.mem 4 2)
   have native : FirstOrder.Derives nativeZF [] (Translation.sentence law.close) := by
-    apply ModelTransfer.derives
-    intro M hM
-    apply (Translation.realizes_sentence M _).mpr
-    apply (GodelDefOutput.close_semantics (Project.FirstOrderSemantics.reduct M).mem _).mpr
-    intro v input
+    apply close_native
+    intro M hM v input
     have layout : codeSlots (v 0) (v 1) (v 2) (v 3) (v 4) = v := by
       funext i
       refine Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))) i
@@ -2865,8 +2719,7 @@ theorem with_negation_donor_extension (evidence : Formula 10) {m : Nat} {Γ : Co
   have low := of_eq (bodyTraceBelow_rename _ _ _ _ r) (move lower)
   have trace : Derives Δ ((bodyDonorExtensionTrace evidence).rename childNode) :=
     body_trace_child _ (r w) (r z) (r n) source (r b) (r f) compiled smaller low atSource atCompiled
-  have start : Derives Δ (programCode.rename (codeSlots (r w) (r (seed 0)) (r (seed 1)) (r (seed 2)) (r (seed 3)))) := by
-    simpa only [programCode_at_rename] using move initial
+  move_facts move with [initial => start : programCode_at_rename]
   refine with_body_donor_extension evidence zf childNode (r ∘ seed) trace start (out.rename r) ?_
   intro k Ξ s C zf₁ lift childProof firstPrefix
   let e := s ∘ r
@@ -2895,14 +2748,8 @@ theorem with_negation_donor_extension (evidence : Formula 10) {m : Nat} {Γ : Co
         (.conjI (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ e') (carry atCompiled))
           (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ e') (carry atParent)))))
       (.conjI movedChild (.conjI code (.conjI retained operation)))
-  have start' : Derives Ψ (programCode.rename (codeSlots (u w) (u (seed 0)) (u (seed 1)) (u (seed 2)) (u (seed 3)))) := by
-    simpa only [programCode_at_rename, u, Function.comp_apply] using send initial
-  have child' : Derives Ψ (programCode.rename (codeSlots (u w) (t (C 0)) (t (C 1)) (t (C 2)) (t (C 3)))) := by
-    simpa only [programCode_at_rename, u, Function.comp_apply] using keep typed
-  have first' : Derives Ψ (programPrefix.rename (prefixSlots (u (seed 1)) (u (seed 2)) (t (C 2)))) := by
-    simpa only [programPrefix_at_rename, u, e, Function.comp_apply] using keep firstPrefix
-  have stayed := program_prefix_trans zf₂ (u w) (u (seed 0)) (u (seed 1)) (u (seed 2)) (u (seed 3))
-    (t (C 0)) (t (C 1)) (t (C 2)) (t (C 3)) G start' child' first' retained
+  have stayed := transport_program_prefix zf₂ e t w seed C G
+    (send initial) (keep typed) (keep firstPrefix) retained
   exact of_eq (rename_comp out e t).symm (use u (e' source) (e' compiled) (t ∘ C) result op zf₂ send saved stayed)
 
 private def localDonorChild : Formula 10 := .equal 0 0
@@ -2918,10 +2765,8 @@ private def localBinaryDonorRow (kind : Fin 4) {m : Nat} (node : Fin 6 → Fin m
   binaryDonorRow localDonorChild kind node (fun j => v (j.castAdd 8))
     (fun j => v ((j.castAdd 4).natAdd 4)) (fun j => v ((j.natAdd 4).natAdd 4)) output
 
-private theorem localBinaryDonorRow_rename (kind : Fin 4) {m l : Nat} (node : Fin 6 → Fin m)
-    (output : Fin 4 → Fin m) (v : Fin 12 → Fin m) (r : Fin m → Fin l) :
-    (localBinaryDonorRow kind node output v).rename r =
-      localBinaryDonorRow kind (r ∘ node) (r ∘ output) (r ∘ v) := by
+derive_rename private localBinaryDonorRow (kind : Fin 4) {m l : Nat} (node : Fin 6 → Fin m)
+    (output : Fin 4 → Fin m) (v : Fin 12 → Fin m) (r : Fin m → Fin l) reindex [node := r ∘ node, output := r ∘ output, v := r ∘ v] by
   simp only [localBinaryDonorRow, binaryDonorRow, Source.Formula.rename, bodyDonorAt_rename,
     bodyTraceSlots_comp, ProjectSourceCodeSyntax.sourceCode_rename, ProjectCompilerCodeSyntax.compiled_rename,
     SyntaxLogicalSyntax.binaryCode_rename, rename_comp, codeSlots_comp, prefixSlots_comp, evaluationSlots_comp,
@@ -2932,17 +2777,14 @@ private def localNegationDonorRow {m : Nat} (node : Fin 6 → Fin m)
   negationDonorRow localDonorChild node (v 0) (v 1)
     (fun j => v ((j.castAdd 1).natAdd 2)) output (v (Fin.last 6))
 
-private theorem negationDonorRow_rename (evidence : Formula 10) {m l : Nat} (node : Fin 6 → Fin m)
-    (source compiled : Fin m) (child output : Fin 4 → Fin m) (instruction : Fin m) (r : Fin m → Fin l) :
-    (negationDonorRow evidence node source compiled child output instruction).rename r =
-      negationDonorRow evidence (r ∘ node) (r source) (r compiled) (r ∘ child) (r ∘ output) (r instruction) := by
+derive_rename private negationDonorRow (evidence : Formula 10) {m l : Nat} (node : Fin 6 → Fin m)
+    (source compiled : Fin m) (child output : Fin 4 → Fin m) (instruction : Fin m) (r : Fin m → Fin l) reindex [node := r ∘ node, child := r ∘ child, output := r ∘ output] by
   simp only [negationDonorRow, Source.Formula.rename, bodyDonorAt_rename,
     bodyTraceSlots_comp, ProjectSourceCodeSyntax.sourceCode_rename, ProjectCompilerCodeSyntax.compiled_rename,
     SyntaxLogicalSyntax.singleCode_rename, rename_comp, codeSlots_comp, prefixSlots_comp, Function.comp_def]
 
-private theorem localNegationDonorRow_rename {m l : Nat} (node : Fin 6 → Fin m)
-    (output : Fin 4 → Fin m) (v : Fin 7 → Fin m) (r : Fin m → Fin l) :
-    (localNegationDonorRow node output v).rename r = localNegationDonorRow (r ∘ node) (r ∘ output) (r ∘ v) := by
+derive_rename private localNegationDonorRow {m l : Nat} (node : Fin 6 → Fin m)
+    (output : Fin 4 → Fin m) (v : Fin 7 → Fin m) (r : Fin m → Fin l) reindex [node := r ∘ node, output := r ∘ output, v := r ∘ v] by
   simp only [localNegationDonorRow, negationDonorRow_rename, Function.comp_apply] <;> rfl
 
 private def localBindingSlots {m : Nat} (v : Fin 8 → Fin m) (output : Fin 4 → Fin m) : Fin 11 → Fin m :=
@@ -3056,9 +2898,8 @@ private def donorHistoryTuple : (n : Nat) → {m : Nat} → (Fin (n+1) → Fin m
       ((PairSyntax.ordered pack.castSucc (fields 0).castSucc (Fin.last m)).conj
         (donorHistoryTuple n (fun i => (fields i.succ).castSucc) (Fin.last m)))
 
-private theorem donorHistoryTuple_rename (n : Nat) {m l : Nat} (fields : Fin (n+1) → Fin m)
-    (pack : Fin m) (r : Fin m → Fin l) :
-    (donorHistoryTuple n fields pack).rename r = donorHistoryTuple n (r ∘ fields) (r pack) := by
+derive_rename private donorHistoryTuple (n : Nat) {m l : Nat} (fields : Fin (n+1) → Fin m)
+    (pack : Fin m) (r : Fin m → Fin l) reindex [fields := r ∘ fields] by
   induction n generalizing m l with
   | zero => rfl
   | succ n ih =>
@@ -3097,12 +2938,8 @@ private def donorTupleExists (n : Nat) : Formula (n+1) :=
 
 private theorem donor_tuple_exists_native (n : Nat) :
     FirstOrder.Derives nativeZF [] (Translation.sentence (donorTupleExists n).close) := by
-  apply ModelTransfer.derives
-  intro M hM
-  let N := Project.FirstOrderSemantics.reduct M
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics N.mem _).mpr
-  intro v
+  apply close_native
+  intro M hM v
   obtain ⟨pack, encoded⟩ := InnerModel.rt_tuple_exists_l
     (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) v
   refine ⟨pack, (donor_history_tuple_realizes n (Fin.lastCases pack v) Fin.castSucc (Fin.last (n+1))).mpr ?_⟩
@@ -3203,9 +3040,7 @@ private theorem donor_history_join_at {m : Nat} {Γ : Context m}
   simpa only [donorHistoryJoin, Formula.instantiate, Source.Formula.rename,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using (Derives.allE point join)
 
-private theorem donorHistoryJoin_rename {m l : Nat} (history left right pack : Fin m) (r : Fin m → Fin l) :
-    (donorHistoryJoin history left right pack).rename r =
-      donorHistoryJoin (r history) (r left) (r right) (r pack) := by
+derive_rename private donorHistoryJoin {m l : Nat} (history left right pack : Fin m) (r : Fin m → Fin l) by
   simp only [donorHistoryJoin, Source.Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 private theorem donor_history_child_subsets {m : Nat} {Γ : Context m}
@@ -3231,14 +3066,10 @@ private theorem donor_history_subset_trans {m : Nat} {Γ : Context m} (a b c : F
     (of_eq (RestrictionSyntax.subset_rename b c Fin.castSucc) (under second M))
   exact .impE secondAt (.impE firstAt (.hyp (Or.inl rfl)))
 
-private def donorHistoryRows {m : Nat} (entry : Formula 2) (history containing : Fin m) : Formula m :=
+source_relation private donorHistoryRows {m l} (entry : Formula 2) (history containing : Fin m) via r :=
   .all ((Formula.mem (Fin.last m) history.castSucc).imp
     (entry.rename (SyntaxAtomSyntax.two containing.castSucc (Fin.last m))))
-
-private theorem donorHistoryRows_rename {m l : Nat} (entry : Formula 2) (history containing : Fin m)
-    (r : Fin m → Fin l) :
-    (donorHistoryRows entry history containing).rename r = donorHistoryRows entry (r history) (r containing) := by
-  simp only [donorHistoryRows, Source.Formula.rename, rename_comp, SyntaxAtomSyntax.two_map,
+  naturality_by simp only [donorHistoryRows, Source.Formula.rename, rename_comp, SyntaxAtomSyntax.two_map,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 /-- Each record remains valid in every containing history. Membership
@@ -3376,8 +3207,7 @@ private theorem with_checked_donor_history_join {m : Nat} {Γ : Context m} (zf :
   · exact use r history zf₁ move checked (donor_history_has_intro history pack (r ∘ node) (r ∘ output) present root)
   · intro k Ξ s whole zf₂ lift subset
     let u := s ∘ r
-    have keep {P : Formula m} (proof : Derives Γ P) : Derives Ξ (P.rename u) :=
-      of_eq (rename_comp P r s) (lift (move proof))
+    have keep : ProofTransport.Along Γ Ξ u := ProofTransport.compose r s @move @lift
     have shifted := of_eq (donorHistoryJoin_rename _ _ _ _ s) (lift join)
     obtain ⟨leftIn, rightIn⟩ := donor_history_child_subsets (s history) (u left) (u right) (s pack) shifted
     exact checkRoot u whole (s pack) zf₂ keep (of_eq (donorHistoryRecord_rename _ _ _ s) (lift root))
@@ -3428,10 +3258,8 @@ private def binaryDonorHistoryRow (kind : Fin 4) {m : Nat} (history : Fin m) (no
     ((donorHistoryHas history (binaryDonorChild node inputs 0) left).conj
       (donorHistoryHas history (binaryDonorChild node inputs 1) right))
 
-private theorem binaryDonorHistoryRow_rename (kind : Fin 4) {m l : Nat} (history : Fin m) (node : Fin 6 → Fin m)
-    (output : Fin 4 → Fin m) (v : Fin 12 → Fin m) (r : Fin m → Fin l) :
-    (binaryDonorHistoryRow kind history node output v).rename r =
-      binaryDonorHistoryRow kind (r history) (r ∘ node) (r ∘ output) (r ∘ v) := by
+derive_rename private binaryDonorHistoryRow (kind : Fin 4) {m l : Nat} (history : Fin m) (node : Fin 6 → Fin m)
+    (output : Fin 4 → Fin m) (v : Fin 12 → Fin m) (r : Fin m → Fin l) reindex [node := r ∘ node, output := r ∘ output, v := r ∘ v] by
   simp only [binaryDonorHistoryRow, Source.Formula.rename, localBinaryDonorRow_rename, donorHistoryHas_rename,
     binaryDonorChild_comp] <;> rfl
 
@@ -3526,18 +3354,14 @@ private def bindingDonorHistoryRow (universal : Bool) {m : Nat} (history : Fin m
   (localBindingDonorRow universal node output v).conj
     (donorHistoryHas history (bindingHistoryChild node v) (fun j => v (j.natAdd 4)))
 
-private theorem negationDonorHistoryRow_rename {m l : Nat} (history : Fin m) (node : Fin 6 → Fin m)
-    (output : Fin 4 → Fin m) (v : Fin 7 → Fin m) (r : Fin m → Fin l) :
-    (negationDonorHistoryRow history node output v).rename r =
-      negationDonorHistoryRow (r history) (r ∘ node) (r ∘ output) (r ∘ v) := by
+derive_rename private negationDonorHistoryRow {m l : Nat} (history : Fin m) (node : Fin 6 → Fin m)
+    (output : Fin 4 → Fin m) (v : Fin 7 → Fin m) (r : Fin m → Fin l) reindex [node := r ∘ node, output := r ∘ output, v := r ∘ v] by
   have child : r ∘ negationHistoryChild node v = negationHistoryChild (r ∘ node) (r ∘ v) :=
     bodyTraceSlots_comp r _ _ _ _ _ _
   simp only [negationDonorHistoryRow, Source.Formula.rename, localNegationDonorRow_rename, donorHistoryHas_rename, child] <;> rfl
 
-private theorem bindingDonorHistoryRow_rename (universal : Bool) {m l : Nat} (history : Fin m) (node : Fin 6 → Fin m)
-    (output : Fin 4 → Fin m) (v : Fin 8 → Fin m) (r : Fin m → Fin l) :
-    (bindingDonorHistoryRow universal history node output v).rename r =
-      bindingDonorHistoryRow universal (r history) (r ∘ node) (r ∘ output) (r ∘ v) := by
+derive_rename private bindingDonorHistoryRow (universal : Bool) {m l : Nat} (history : Fin m) (node : Fin 6 → Fin m)
+    (output : Fin 4 → Fin m) (v : Fin 8 → Fin m) (r : Fin m → Fin l) reindex [node := r ∘ node, output := r ∘ output, v := r ∘ v] by
   have child : r ∘ bindingHistoryChild node v = bindingHistoryChild (r ∘ node) (r ∘ v) :=
     bodyTraceSlots_comp r _ _ _ _ _ _
   simp only [bindingDonorHistoryRow, Source.Formula.rename, localBindingDonorRow_rename, donorHistoryHas_rename, child] <;> rfl
@@ -3615,9 +3439,8 @@ def donorHistoryLinks {m : Nat} (history : Fin m) (node : Fin 6 → Fin m) (outp
     ((donorNegationHistoryLink history node output).disj ((donorBinaryHistoryAny history node output).disj
       ((donorBindingHistoryLink true history node output).disj (donorBindingHistoryLink false history node output))))
 
-private theorem donorHistoryLinks_rename {m l : Nat} (history : Fin m) (node : Fin 6 → Fin m)
-    (output : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (donorHistoryLinks history node output).rename r = donorHistoryLinks (r history) (r ∘ node) (r ∘ output) := by
+derive_rename private donorHistoryLinks {m l : Nat} (history : Fin m) (node : Fin 6 → Fin m)
+    (output : Fin 4 → Fin m) (r : Fin m → Fin l) reindex [node := r ∘ node, output := r ∘ output] by
   have slots : (fun j => r (Fin.addCases node output j)) = Fin.addCases (r ∘ node) (r ∘ output) := by
     funext j
     refine Fin.addCases (m := 6) (n := 4) (fun _ => ?_) (fun _ => ?_) j <;>
@@ -3630,18 +3453,16 @@ private theorem donorHistoryLinks_rename {m l : Nat} (history : Fin m) (node : F
 private def checkedHistoryPayload {m : Nat} (history : Fin m) (node : Fin 6 → Fin m) (code : Fin 4 → Fin m) : Formula m :=
   (ProjectCompilerCodeSyntax.compiled (node 0) (node 2) (node 3) (node 5)).conj (donorHistoryLinks history node code)
 
-private theorem checkedHistoryPayload_rename {m l : Nat} (history : Fin m) (node : Fin 6 → Fin m)
-    (code : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (checkedHistoryPayload history node code).rename r = checkedHistoryPayload (r history) (r ∘ node) (r ∘ code) := by
+derive_rename private checkedHistoryPayload {m l : Nat} (history : Fin m) (node : Fin 6 → Fin m)
+    (code : Fin 4 → Fin m) (r : Fin m → Fin l) reindex [node := r ∘ node, code := r ∘ code] by
   simp only [checkedHistoryPayload, Source.Formula.rename, ProjectCompilerCodeSyntax.compiled_rename,
     donorHistoryLinks_rename, Function.comp_apply]
 
 private def checkedHistoryRecordAt {m : Nat} (history pack : Fin m) (node : Fin 6 → Fin m) (code : Fin 4 → Fin m) : Formula m :=
   (donorHistoryRecord node code pack).conj (checkedHistoryPayload history node code)
 
-private theorem checkedHistoryRecordAt_rename {m l : Nat} (history pack : Fin m) (node : Fin 6 → Fin m)
-    (code : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (checkedHistoryRecordAt history pack node code).rename r = checkedHistoryRecordAt (r history) (r pack) (r ∘ node) (r ∘ code) := by
+derive_rename private checkedHistoryRecordAt {m l : Nat} (history pack : Fin m) (node : Fin 6 → Fin m)
+    (code : Fin 4 → Fin m) (r : Fin m → Fin l) reindex [node := r ∘ node, code := r ∘ code] by
   simp only [checkedHistoryRecordAt, Source.Formula.rename, donorHistoryRecord_rename, checkedHistoryPayload_rename]
 
 /-- Every checked entry identifies its original compiler run and its local
@@ -3692,7 +3513,14 @@ private theorem binary_history_links {m : Nat} {Γ : Context m} (kind : Fin 4) (
     · exact .disjR (.disjR (.disjR link))
   exact .disjR (.disjR (.disjL all))
 
-theorem with_checked_binary_donor_history {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+model_hypotheses checkedDonorContinuation :=
+  (out : Formula m)
+  (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (history : Fin l), ZFContext.Evidence Δ →
+    (∀ {P}, Derives Γ P → Derives Δ (P.rename r)) →
+    Derives Δ (donorHistoryChecked donorCheckedEntry history) →
+    Derives Δ (donorHistoryHas history (r ∘ node) (r ∘ output)) → Derives Δ (out.rename r))
+
+model_theorem with_checked_binary_donor_history {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     (evidence : Formula 10) (kind : Fin 4) (node : Fin 6 → Fin m)
     (inputs left right output : Fin 4 → Fin m) (Hleft Hright : Fin m)
     (run : Derives Γ (ProjectCompilerCodeSyntax.compiled (node 0) (node 2) (node 3) (node 5)))
@@ -3701,11 +3529,7 @@ theorem with_checked_binary_donor_history {m : Nat} {Γ : Context m} (zf : ZFCon
     (rightChecked : Derives Γ (donorHistoryChecked donorCheckedEntry Hright))
     (leftChild : Derives Γ (donorHistoryHas Hleft (binaryDonorChild node inputs 0) left))
     (rightChild : Derives Γ (donorHistoryHas Hright (binaryDonorChild node inputs 1) right))
-    (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (history : Fin l), ZFContext.Evidence Δ →
-      (∀ {P}, Derives Γ P → Derives Δ (P.rename r)) →
-      Derives Δ (donorHistoryChecked donorCheckedEntry history) →
-      Derives Δ (donorHistoryHas history (r ∘ node) (r ∘ output)) → Derives Δ (out.rename r)) :
+    ⟪checkedDonorContinuation⟫ :
     Derives Γ out := by
   refine with_binary_donor_history_join zf donorCheckedEntry evidence kind node inputs left right output
     Hleft Hright binary leftChecked rightChecked leftChild rightChild ?_ out use
@@ -3726,14 +3550,10 @@ private theorem empty_donor_history_checked {m : Nat} {Γ : Context m} (z : Fin 
     (under (of_eq (empty_rename _ _) (under hz subset)) M)
   exact .botE (.impE (empty_at z.castSucc.castSucc (Fin.last (m+1)) absent) (.hyp (Or.inl rfl)))
 
-theorem with_checked_primitive_donor_history {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+model_theorem with_checked_primitive_donor_history {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     (node : Fin 6 → Fin m) (output : Fin 4 → Fin m) (z : Fin m) (hz : Derives Γ (empty z))
     (run : Derives Γ (ProjectCompilerCodeSyntax.compiled (node 0) (node 2) (node 3) (node 5)))
-    (atom : Derives Γ (primitiveDonorEvidence.rename (Fin.addCases node output))) (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (history : Fin l), ZFContext.Evidence Δ →
-      (∀ {P}, Derives Γ P → Derives Δ (P.rename r)) →
-      Derives Δ (donorHistoryChecked donorCheckedEntry history) →
-      Derives Δ (donorHistoryHas history (r ∘ node) (r ∘ output)) → Derives Δ (out.rename r)) :
+    (atom : Derives Γ (primitiveDonorEvidence.rename (Fin.addCases node output))) ⟪checkedDonorContinuation⟫ :
     Derives Γ out := by
   have none := empty_donor_history_checked z hz
   refine with_checked_donor_history_join zf donorCheckedEntry node output z z none none ?_ out use
@@ -3747,7 +3567,7 @@ theorem with_checked_primitive_donor_history {m : Nat} {Γ : Context m} (zf : ZF
   exact donor_checked_entry_intro whole pack (r ∘ node) (r ∘ output) record
     (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ r) (move run)) (.disjL localAtom)
 
-private theorem with_checked_unary_donor_history {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+private model_theorem with_checked_unary_donor_history {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     (node child : Fin 6 → Fin m) (output childCode : Fin 4 → Fin m) (H : Fin m)
     (run : Derives Γ (ProjectCompilerCodeSyntax.compiled (node 0) (node 2) (node 3) (node 5)))
     (checked : Derives Γ (donorHistoryChecked donorCheckedEntry H))
@@ -3756,11 +3576,7 @@ private theorem with_checked_unary_donor_history {m : Nat} {Γ : Context m} (zf 
       (∀ {P}, Derives Γ P → Derives Δ (P.rename r)) →
       Derives Δ (donorHistoryHas whole (r ∘ child) (r ∘ childCode)) →
       Derives Δ (donorHistoryLinks whole (r ∘ node) (r ∘ output)))
-    (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (history : Fin l), ZFContext.Evidence Δ →
-      (∀ {P}, Derives Γ P → Derives Δ (P.rename r)) →
-      Derives Δ (donorHistoryChecked donorCheckedEntry history) →
-      Derives Δ (donorHistoryHas history (r ∘ node) (r ∘ output)) → Derives Δ (out.rename r)) :
+    ⟪checkedDonorContinuation⟫ :
     Derives Γ out := by
   refine with_checked_donor_history_join zf donorCheckedEntry node output H H checked checked ?_ out use
   intro l Δ r whole pack zf₁ move record subset _
@@ -3769,18 +3585,14 @@ private theorem with_checked_unary_donor_history {m : Nat} {Γ : Context m} (zf 
   exact donor_checked_entry_intro whole pack (r ∘ node) (r ∘ output) record
     (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ r) (move run)) (links r whole move childAt)
 
-theorem with_checked_negation_donor_history {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+model_theorem with_checked_negation_donor_history {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     (evidence : Formula 10) (node : Fin 6 → Fin m) (source compiled : Fin m) (child output : Fin 4 → Fin m)
     (instruction H : Fin m)
     (run : Derives Γ (ProjectCompilerCodeSyntax.compiled (node 0) (node 2) (node 3) (node 5)))
     (negated : Derives Γ (negationDonorRow evidence node source compiled child output instruction))
     (checked : Derives Γ (donorHistoryChecked donorCheckedEntry H))
     (atChild : Derives Γ (donorHistoryHas H (bodyTraceSlots (node 0) (node 1) source (node 3) (node 4) compiled) child))
-    (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (history : Fin l), ZFContext.Evidence Δ →
-      (∀ {P}, Derives Γ P → Derives Δ (P.rename r)) →
-      Derives Δ (donorHistoryChecked donorCheckedEntry history) →
-      Derives Δ (donorHistoryHas history (r ∘ node) (r ∘ output)) → Derives Δ (out.rename r)) :
+    ⟪checkedDonorContinuation⟫ :
     Derives Γ out := by
   let fields := negationDonorFields source compiled child instruction
   let childNode := negationHistoryChild node fields
@@ -3831,9 +3643,8 @@ private def someCheckedDonorHistory {m : Nat} (node : Fin 6 → Fin m) (output :
   .ex ((donorHistoryChecked donorCheckedEntry (Fin.last m)).conj
     (donorHistoryHas (Fin.last m) (Fin.castSucc ∘ node) (Fin.castSucc ∘ output)))
 
-private theorem someCheckedDonorHistory_rename {m l : Nat} (node : Fin 6 → Fin m) (output : Fin 4 → Fin m)
-    (r : Fin m → Fin l) :
-    (someCheckedDonorHistory node output).rename r = someCheckedDonorHistory (r ∘ node) (r ∘ output) := by
+derive_rename private someCheckedDonorHistory {m l : Nat} (node : Fin 6 → Fin m) (output : Fin 4 → Fin m)
+    (r : Fin m → Fin l) reindex [node := r ∘ node, output := r ∘ output] by
   simp only [someCheckedDonorHistory, Source.Formula.rename, donorHistoryChecked_rename, donorHistoryHas_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, Function.comp_def]
 
@@ -4168,12 +3979,9 @@ private def checkedHistoryTransfer {m : Nat} (payload : Formula 11) (history pac
 private theorem checked_history_transfer_native {m : Nat} (payload : Formula 11) (history pack : Fin m)
     (node nextNode : Fin 6 → Fin m) (code nextCode : Fin 4 → Fin m) :
     FirstOrder.Derives nativeZF [] (Translation.sentence (checkedHistoryTransfer payload history pack node nextNode code nextCode).close) := by
-  apply ModelTransfer.derives
-  intro M hM
+  apply close_native
+  intro M hM v fromRecord toRecord carries
   let e := (Project.FirstOrderSemantics.reduct M).mem
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics e _).mpr
-  intro v fromRecord toRecord carries
   let fromFields : Fin 10 → Fin m := Fin.addCases (m := 6) (n := 4) (motive := fun _ => Fin m) node code
   let toFields : Fin 10 → Fin m := Fin.addCases (m := 6) (n := 4) (motive := fun _ => Fin m) nextNode nextCode
   have before := (donor_history_tuple_realizes (M := M) 9 v fromFields pack).mp fromRecord
@@ -4680,11 +4488,8 @@ theorem falsum_evaluation_from_history {m : Nat} {Γ : Source.Context m} (zf : Z
   let law := (existsEvaluationInputAt w U R c f).imp (((constantEvaluation false).rename (constantSlots w a)).imp
     ((assignmentRootTruth w c a f).iff .bot))
   have cert : FirstOrder.Derives nativeZF [] (Translation.sentence law.close) := by
-    apply ModelTransfer.derives
-    intro M hM
-    apply (Translation.realizes_sentence M _).mpr
-    apply (GodelDefOutput.close_semantics (E M) _).mpr
-    intro v hAssignment hEval
+    apply close_native
+    intro M hM v hAssignment hEval
     have falsum := constant_result_on_assignment hM v false w U R c f a hAssignment hEval
     exact ⟨falsum.mp, falsum.mpr⟩
   have proof := of_eq (Reverse.source_rename_id law) (specialize_native zf w law id cert)
@@ -4723,11 +4528,8 @@ theorem binary_evaluation_at_assignment {m : Nat} {Γ : Source.Context m} (hZ : 
       (((assignmentRootTruth w c x f).iff P).imp (((assignmentRootTruth w c y f).iff Q).imp
         ((assignmentRootTruth w c parent f).iff (assignmentBinary kind P Q)))))
   have cert : FirstOrder.Derives nativeZF [] (Translation.sentence law.close) := by
-    apply ModelTransfer.derives
-    intro M hM
-    apply (Translation.realizes_sentence M _).mpr
-    apply (GodelDefOutput.close_semantics (E M) _).mpr
-    intro v hAssignment hEval hLeft hRight
+    apply close_native
+    intro M hM v hAssignment hEval hLeft hRight
     rw [DefinableMinimaChoice.realize_rename, evaluationSlots_comp] at hEval
     obtain ⟨model, assigned⟩ := (exists_evaluation_input_at_realizes hM w U R c f v).mp hAssignment
     have atRoot := (binary_evaluation_realizes hM kind (v w) (v x) (v y) (v parent)).mp
@@ -4756,11 +4558,8 @@ theorem negation_evaluation_at_assignment {m : Nat} {Γ : Source.Context m} (hZ 
     ((norEvaluation.rename (evaluationSlots w child child parent)).imp
       (((assignmentRootTruth w c child f).iff P).imp ((assignmentRootTruth w c parent f).iff P.neg)))
   have cert : FirstOrder.Derives nativeZF [] (Translation.sentence law.close) := by
-    apply ModelTransfer.derives
-    intro M hM
-    apply (Translation.realizes_sentence M _).mpr
-    apply (GodelDefOutput.close_semantics (E M) _).mpr
-    intro v hAssignment hEval hBody
+    apply close_native
+    intro M hM v hAssignment hEval hBody
     rw [DefinableMinimaChoice.realize_rename, evaluationSlots_comp] at hEval
     obtain ⟨model, assigned⟩ := (exists_evaluation_input_at_realizes hM w U R c f v).mp hAssignment
     have atRoot := (nor_evaluation_realizes hM (v w) (v child) (v child) (v parent)).mp
@@ -4847,11 +4646,8 @@ theorem binding_evaluation_at_assignment {m : Nat} {Γ : Source.Context m} (hZ :
       ((assignmentBinderBody w c child U f i P).imp
         ((assignmentRootTruth w c parent f).iff (assignmentQuantified universal U f i P))))
   have cert : FirstOrder.Derives nativeZF [] (Translation.sentence law.close) := by
-    apply ModelTransfer.derives
-    intro M hM
-    apply (Translation.realizes_sentence M _).mpr
-    apply (GodelDefOutput.close_semantics (E M) _).mpr
-    intro v hAssignment hEval hBody
+    apply close_native
+    intro M hM v hAssignment hEval hBody
     rw [DefinableMinimaChoice.realize_rename, existsEvalSlots_comp] at hEval
     obtain ⟨model, assigned⟩ := (exists_evaluation_input_at_realizes hM w U R c f v).mp hAssignment
     let env (x g : M.Carrier .set) : Fin (m+2) → M.Carrier .set := Fin.lastCases g (Fin.lastCases x v)
@@ -4948,8 +4744,7 @@ open PPAC.Migration.Internal Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
 structure HistoryProgram {m : Nat} (Γ : Context m) (history w z depth free : Fin m) where
-  source : Fin m
-  compiled : Fin m
+  (source compiled : Fin m)
   output : Fin 4 → Fin m
   present : Derives Γ (donorHistoryHas history (bodyTraceSlots w z source depth free compiled) output)
   typed : Derives Γ (programCode.rename (codeSlots w (output 0) (output 1) (output 2) (output 3)))
@@ -5082,12 +4877,7 @@ theorem HistoryProgram.with_binary {m : Nat} {Γ : Context m} {history w z depth
   exact use r zfAt move pair left right
 
 structure LWitnessShape {m : Nat} (Γ : Context m) (w root : Fin m) where
-  witnessBody : Fin m
-  ordinalBody : Fin m
-  ordinalGuard : Fin m
-  layerExists : Fin m
-  layerBody : Fin m
-  layerGuard : Fin m
+  (witnessBody ordinalBody ordinalGuard layerExists layerBody layerGuard : Fin m)
   layerTest : Fin m
   witnessHead : Derives Γ (SyntaxLogicalSyntax.singleCode 10 w witnessBody root)
   ordinalHead : Derives Γ (SyntaxLogicalSyntax.singleCode 10 w ordinalBody witnessBody)
@@ -5123,11 +4913,8 @@ theorem assignment_update_keeps_input {m : Nat} {Γ : Context m} (zf : ZFContext
   let law := (existsEvaluationInputAt w U R c old).imp ((Formula.mem index w).imp ((Formula.mem value U).imp
     ((assignmentUpdate.rename (existsEvalSlots old index value next)).imp (existsEvaluationInputAt w U R c next))))
   have cert : FirstOrder.Derives nativeZF [] (Translation.sentence law.close) := by
-    apply ModelTransfer.derives
-    intro M hM
-    apply (Translation.realizes_sentence M _).mpr
-    apply (GodelDefOutput.close_semantics (E M) _).mpr
-    intro v valid hi hx atUpdate
+    apply close_native
+    intro M hM v valid hi hx atUpdate
     rw [DefinableMinimaChoice.realize_rename, existsEvalSlots_comp] at atUpdate
     have frame := (exists_evaluation_input_at_realizes hM w U R c old v).mp valid
     let I := KuratowskiZF.interpretation hM

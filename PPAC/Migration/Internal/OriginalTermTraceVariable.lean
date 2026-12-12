@@ -29,10 +29,8 @@ theorem root_iff_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three 
     (hi : Derives Γ (SyntaxVariableSyntax.code bound w idx input))
     (hr : Derives Γ (root three w depth parameter input output row)) :
     Derives Γ ((HornLookupConditionSyntax.condition w row).iff (OriginalScalarValues.valueSpec three bound w parameter input idx output)) := by
-  let B := (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) (Fin.last m)).conj
-    (SyntaxNodeSyntax.constructor 5 1 w.castSucc (HornRowFields.five (Fin.last m) depth.castSucc parameter.castSucc input.castSucc output.castSucc) row.castSucc)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hr
+  obtain_object B := (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) (Fin.last m)).conj
+    (SyntaxNodeSyntax.constructor 5 1 w.castSucc (HornRowFields.five (Fin.last m) depth.castSucc parameter.castSucc input.castSucc output.castSucc) row.castSucc) from hr in Δ : Γ
   move_facts (under · B) with [hw => hw1, hi => hi1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := OriginalScalarValues.trace_iff_value (ZFContext.under hZ B) three bound w.castSucc row.castSucc idx.castSucc _ hw1 (.conjR hB) (.conjL hB) hi1
@@ -49,9 +47,8 @@ theorem run_iff_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three b
   apply Derives.conjI
   · apply Derives.impI
     let E := run three w depth parameter input output
-    let B := (root three w.castSucc depth.castSucc parameter.castSucc input.castSucc output.castSucc (Fin.last m)).conj (HornLookupConditionSyntax.condition w.castSucc (Fin.last m))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+    obtain_objects 1, B := (root three w.castSucc depth.castSucc parameter.castSucc input.castSucc output.castSucc (Fin.last m)).conj (HornLookupConditionSyntax.condition w.castSucc (Fin.last m)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add hw E) B)
     have hi1 : Derives Δ (SyntaxVariableSyntax.code bound w.castSucc idx.castSucc input.castSucc) := of_eq (SyntaxVariableSyntax.code_rename bound w idx input Fin.castSucc) (under (add hi E) B)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -62,9 +59,8 @@ theorem run_iff_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three b
     have hq := value_natural hZ0 three bound w parameter input idx output (add hw E) (add hi E) hE
     have hn := HornVariableValue.code_natural hZ0 bound w idx input (add hw E) (add hi E)
     have he := exists_root hZ0 three w depth parameter input output (add hw E) (add (.conjL hm) E) (add (.conjR hm) E) hn hq
-    let B := (Formula.mem (Fin.last m) w.castSucc).conj (root three w.castSucc depth.castSucc parameter.castSucc input.castSucc output.castSucc (Fin.last m))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) he
+    obtain_objects 1, B := (Formula.mem (Fin.last m) w.castSucc).conj (root three w.castSucc depth.castSucc parameter.castSucc input.castSucc output.castSucc (Fin.last m)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) he)
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add hw E) B)
     have hi1 : Derives Δ (SyntaxVariableSyntax.code bound w.castSucc idx.castSucc input.castSucc) := of_eq (SyntaxVariableSyntax.code_rename bound w idx input Fin.castSucc) (under (add hi E) B)
     have hv1 : Derives Δ (OriginalScalarValues.valueSpec three bound w.castSucc parameter.castSucc input.castSucc idx.castSucc output.castSucc) := of_eq (OriginalScalarValues.valueSpec_rename three bound w parameter input idx output Fin.castSucc) (under hE B)

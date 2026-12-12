@@ -5,10 +5,9 @@ namespace PPAC.Migration.Internal.NativeTopQuotationAtCodes
 open Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem instantiate_at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+model_theorem instantiate_at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (input : PureSyntaxQuotation.Fm (YesMetaZFC.SetTheory.SetSort.set :: bound) free) (replacement : PureSyntaxQuotation.Tm bound free)
-    (w a b A t n q R S : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bound.length a)) (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    (w a b A t n q R S : Fin m) ⟪omegaBoundQuotation⟫ (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
     (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w a b A t R S))
     (ht : Derives Γ (PureQuotationSyntax.term replacement w t)) (hn : Derives Γ (PureQuotationSyntax.formula input w n)) :
     Derives Γ ((SyntaxTopFormulaSyntax.instantiated w a b A t n q).iff (PureQuotationSyntax.formula (input.instantiateTop replacement) w q)) := by
@@ -21,10 +20,9 @@ theorem instantiate_at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {
   have ho := SyntaxTypeLocalTransfer.iff_trans hTop hFull
   exact of_eq (by simp only [NativeTopQuotationIndices.instantiate_formula]) ho
 
-theorem abstract_at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+model_theorem abstract_at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (input : PureSyntaxQuotation.Fm bound (YesMetaZFC.SetTheory.SetSort.set :: free))
-    (w a b A B n q R S : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bound.length a)) (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
+    (w a b A B n q R S : Fin m) ⟪omegaBoundQuotation⟫ (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
     (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.abstractCoded w a b A B R S))
     (hn : Derives Γ (PureQuotationSyntax.formula input w n)) :
     Derives Γ ((SyntaxTopFormulaSyntax.abstracted w a b A B n q).iff (PureQuotationSyntax.formula input.abstractFreeTop w q)) := by

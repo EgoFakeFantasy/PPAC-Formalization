@@ -20,8 +20,7 @@ theorem head_term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R : Fin m
     (hc : Derives Γ (PureSyntaxTrace.closed w R))
     (hp : Derives Γ (HornRuleSyntax.premise (Expr.node (.literal 0) (List.ofFn headFields)) w R env)) :
     Derives Γ (SyntaxTermSyntax.term w (env 0) (env 1) (env 3)) := by
-  obtain_object hB : B from hp in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from hp in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hc => hc1 : PureSyntaxTrace.closed_rename]
   have hv (i : Fin 5) : Derives Δ (graph (.var i) w.castSucc (fun j => (env j).castSucc) (env i).castSucc) := .conjI (environmentNat_at _ _ hn1 i) (.eqRefl _)
@@ -38,8 +37,7 @@ theorem tail_checked {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R : Fi
     (hs : Derives Γ (RestrictionSyntax.subset R w)) (hc : Derives Γ (PureSyntaxTrace.closed w R))
     (hp : Derives Γ (HornRuleSyntax.premise (Expr.node (.literal 1) (List.ofFn tailFields)) w R env)) :
     Derives Γ (PureSyntaxTrace.arguments w (env 0) (env 1) (env 2) (env 4)) := by
-  obtain_object hB : B from hp in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from hp in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hs => hs1 : RestrictionSyntax.subset_rename, hc => hc1 : PureSyntaxTrace.closed_rename]
   have hv (i : Fin 5) : Derives Δ (graph (.var i) w.castSucc (fun j => (env j).castSucc) (env i).castSucc) := .conjI (environmentNat_at _ _ hn1 i) (.eqRefl _)

@@ -13,8 +13,7 @@ source_relation existsCode {m n} (w r a c : Fin m) via ρ := ⟪∃ x, encoded(w
 
 theorem intro_code {m} {Γ : Context m} (w r a c k : Fin m) (he : Derives Γ (encoded w r a c k)) :
     Derives Γ (mapCode w a c k) := by
-  apply Derives.exI r
-  simpa only [Formula.instantiate, encoded_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using he
+  supply_objects [r] by_matrix [encoded_rename] using he
 
 theorem graph_subst {m} {Γ : Context m} (w r s a c k : Fin m)
     (he : Derives Γ (.equal r s)) (hr : Derives Γ (encoded w r a c k)) : Derives Γ (encoded w s a c k) := by

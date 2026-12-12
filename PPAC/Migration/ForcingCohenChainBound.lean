@@ -49,12 +49,8 @@ theorem graph_refl {S w P R : M.Carrier .set} (hP : ForcingCohenConditions.Carri
   fun p hp => (hR p p).mpr ⟨hp,hp,((hP p).mp hp).2.1⟩
 
 /-- Discharge the existing ChainBound premise with the proved ACTUAL Cohen antichain theorem. -/
-theorem chain_bound (hM : FirstOrder.Theory.Models M nativeZF)
-    (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC) {w mu Coord B S P R Power : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hPower : (Project.FirstOrderSemantics.reduct M).IsFunctionSpace (KuratowskiZF.interpretation hM) Power w mu)
-    (hPow : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) Power mu)
+model_theorem chain_bound ⟪nativeZFAndChoiceModel⟫ {w mu Coord B S P R Power : M.Carrier .set}
+    ⟪cohenAntichainCardinal⟫
     (hTwo : ∃ o, (Project.FirstOrderSemantics.reduct M).IsOrdinalOne o ∧ (Project.FirstOrderSemantics.reduct M).SuccessorOf B o)
     (hS : ForcingCohenCoordinates.Cartesian Coord B S) (hP : ForcingCohenConditions.Carrier S w P) (hR : Graph P R) :
     ForcingChainBound.ChainBound (KuratowskiZF.interpretation hM) P R mu := by
@@ -64,8 +60,7 @@ theorem chain_bound (hM : FirstOrder.Theory.Models M nativeZF)
   exact hanti p hp q hq ((hR p q).mpr ⟨hA p hp,hA q hq,hc⟩)
 
 /-- Actual continuum instance; the power set and its cardinal are constructed, not assumed. -/
-theorem continuum (hM : FirstOrder.Theory.Models M nativeZF)
-    (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC) {w Coord B S P : M.Carrier .set}
+model_theorem continuum ⟪nativeZFAndChoiceModel⟫ {w Coord B S P : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hTwo : ∃ o, (Project.FirstOrderSemantics.reduct M).IsOrdinalOne o ∧ (Project.FirstOrderSemantics.reduct M).SuccessorOf B o)
     (hS : ForcingCohenCoordinates.Cartesian Coord B S) (hP : ForcingCohenConditions.Carrier S w P) :

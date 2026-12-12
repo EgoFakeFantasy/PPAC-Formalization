@@ -2,8 +2,11 @@
 Actual internal sequence space, equivalence classes and quotient projection.
 The bound and all later indices range over internal omega, not host Nat.
 Consumer: rawPattern:413 and StableSelectors.good_dense:207-219. -/
+import PPAC.Migration.ClassQuotient
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionFractionOrder
+import PPAC.Migration.ModelRelationSchema
+import PPAC.Migration.DefinableOperation
 
 namespace PPAC.Migration.ConstructionGermEventual
 ppac_model M in_universe u
@@ -92,12 +95,9 @@ project_model projection {m} (w S pr) ↔ Projection
     closure_rule (eqClass_freeClosed), source_edge]
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) (w S f : M.Carrier .set) : ∃ C, Class w S f C := by
-  let schema : Project.UnarySchema 2 := { body := same 1 2 0, freeClosed := same_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {
-    bound := Fin.cases w (fun _ => f), free := fun _ => f }
-  have he g : schema.denote env g ↔ Same w f g := same_semantics hM (env.push g) 1 2 0
-  obtain ⟨C,hC⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env S
-  exact ⟨C,fun g => (hC g).trans (and_congr Iff.rfl (he g))⟩
+  bind_model_schema schema env he := same [w, f]
+    free_at f in_model M using hM (g) => Same w f g
+  exact ClassQuotient.separate hM (R := Same w) schema env he
 
 theorem class_unique (hM : FirstOrder.Theory.Models M nativeZF) {w S f C E : M.Carrier .set}
     (hC : Class w S f C) (hE : Class w S f E) : C = E :=
@@ -107,36 +107,17 @@ theorem class_eq_iff (hM : FirstOrder.Theory.Models M nativeZF) {w S f g C E : M
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hg : (Project.FirstOrderSemantics.reduct M).mem g S)
     (hC : Class w S f C) (hE : Class w S g E) : C = E ↔ Same w f g := by
-  constructor
-  · rintro rfl
-    exact ((hC g).mp ((hE g).mpr ⟨hg,same_refl hw⟩)).2
-  · intro h
-    apply (ModelTransfer.extensionality hM).eq_of_same_members C E
-    intro k
-    rw [hC k,hE k]
-    exact and_congr_right (fun _ => ⟨fun hf => same_trans hM hw (same_symm h) hf,
-      fun hg => same_trans hM hw h hg⟩)
+  exact ClassQuotient.eq_iff hM (R := Same w) hg
+    (same_refl hw) (fun {_a _b} h => same_symm h)
+    (fun {_a _b _c} h g => same_trans hM hw h g) hC hE
 
 theorem exists_quotient (hM : FirstOrder.Theory.Models M nativeZF) (w S : M.Carrier .set) :
     ∃ Q pr, MapsTo S Q pr ∧ Classes w S Q ∧ Projection w S pr := by
-  let schema : Project.BinarySchema 2 := { body := eqClass 2 3 1 0, freeClosed := eqClass_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {
-    bound := Fin.cases w (fun _ => S), free := fun _ => S }
-  have he f C : schema.denote env f C ↔ Class w S f C := eqClass_semantics hM ((env.push f).push C) 2 3 1 0
-  have ht : ∀ f, (Project.FirstOrderSemantics.reduct M).mem f S → ∃ C, schema.denote env f C := by
-    intro f _
-    obtain ⟨C,hC⟩ := exists_class hM w S f
-    exact ⟨C,(he f C).mpr hC⟩
-  have hu : ∀ f C E, schema.denote env f C → schema.denote env f E → C = E :=
-    fun f C E hC hE => class_unique hM ((he f C).mp hC) ((he f E).mp hE)
-  obtain ⟨Q,hQ⟩ := ZF.exists_functionalImage (ModelTransfer.project_models_iff.mp hM) schema env S ht hu
-  obtain ⟨pr,hpr,hEdge⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env ht (fun f _ C E hC hE => hu f C E hC hE)
-    (fun f C hf hC => (hQ C).mpr ⟨f,hf,hC⟩)
-  refine ⟨Q,pr,(ForcingSupportSize.native_mapsTo hM S Q pr).mpr hpr,?_,?_⟩
-  · exact fun C => (hQ C).trans ⟨fun ⟨f,hf,hC⟩ => ⟨f,hf,(he f C).mp hC⟩,
-      fun ⟨f,hf,hC⟩ => ⟨f,hf,(he f C).mpr hC⟩⟩
-  · exact fun f C => (hEdge f C).trans (and_congr Iff.rfl (he f C))
+  bind_model_schema schema env he := eqClass [w, S]
+    free_at S in_model M using hM (f C) => Class w S f C
+  let op : DefinableOperation (M := M) S (Class w S) :=
+    ⟨_,schema,env,he,fun x _ => exists_class hM w S x,fun _ _ _ _ => class_unique hM⟩
+  exact op.image_graph hM
 
 def Exact (w pr : M.Carrier .set) : Prop := ∀ f g C E,
   PureKuratowski.PairMember M f C pr → PureKuratowski.PairMember M g E pr → (C = E ↔ Same w f g)

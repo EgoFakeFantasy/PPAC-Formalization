@@ -49,4 +49,17 @@ theorem variable_child_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (OriginalArgumentsExpr.variable_row_iff (ZFContext.rename hZ Fin.castSucc) kind js w.castSucc (Fin.last m) (fun i => (env i).castSucc) hw1 hn1)
     (SyntaxTypeLocalTransfer.iff_refl _)
 
+/-- Recover the three stored coordinates and transport the source row to that assignment. -/
+theorem aligned_row {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {kind : Nat}
+    (j0 j1 j2 : Fin a) (e f : Expr a)
+    (w mode depth parameter n q r : Fin m) (env : Fin a → Fin m)
+    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat a w env))
+    (hh : Derives Γ (graph (Expr.node (.literal kind) (List.ofFn (fields j0 j1 j2 e f))) w env r))
+    (hc : Derives Γ (OriginalTransformRowSyntax.row kind w mode depth parameter n q r)) :
+    Derives Γ (((Formula.equal mode (env j0)).conj ((Formula.equal depth (env j1)).conj (.equal parameter (env j2)))).conj
+      (OriginalTransformRowSyntax.row kind w (env j0) (env j1) (env j2) n q r)) := by
+  have he := metadata_eq hZ kind j0 j1 j2 e f w mode depth parameter n q r env hw hn hh hc
+  exact .conjI he (OriginalRowMetadataSubstitution.row_fields kind _ _ _ _ _ _ _ _ _ _
+    (.conjL he) (.conjL (.conjR he)) (.conjR (.conjR he)) hc)
+
 end PPAC.Migration.Internal.OriginalFormulaRowGraph

@@ -29,8 +29,7 @@ theorem entries_on {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence
     (p : Formula (n+3)) (ρ : Fin n → Fin m) (g c a : Fin m)
     (ha : Derives Γ (ordinal a)) (hr : Derives Γ (range p ρ c a))
     (hu : Derives Γ (unionOf g c)) : Derives Γ (entriesOn g a) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   have hA' := OrdinalRecursionContext.rename hA Fin.castSucc
   carry_facts Δ via (Derives.rename Fin.castSucc) with [ha ⇒ ha' normalize [Formula.raise, ordinal_rename],
     hr ⇒ hr' : (range p (paramsUp ρ) c.castSucc a.castSucc) by_simp [Formula.raise, range_rename],
@@ -50,18 +49,12 @@ theorem covered_input {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n →
     (hu : Derives Γ (unionOf g c)) (hc : Derives Γ (coverage p ρ c a)) (hx : Derives Γ (.mem x a)) :
     Derives Γ (hasEdge g x) := by
   have hex := Derives.impE (coverage_at p ρ c a x hc) hx
-  let H := (Formula.mem (Fin.last m) c.castSucc).conj
-    (OrdinalRecursionSuccessorSyntax.successorGraph p (paramsUp ρ) x.castSucc (Fin.last m))
-  let Γh := Context.add H (Context.image Formula.raise Γ)
-  change Derives Γ (.ex H) at hex
-  apply Derives.exE (p := H) hex
+  obtain_object [change] H := (Formula.mem (Fin.last m) c.castSucc).conj
+    (OrdinalRecursionSuccessorSyntax.successorGraph p (paramsUp ρ) x.castSucc (Fin.last m)) from hex in Γh : Γ
   carry_facts Γh via (under · H) with [hu ⇒ huH normalize [Formula.raise, unionOf_rename]]
   have hH : Derives Γh H := .hyp (Or.inl rfl)
-  let S := (OmegaSyntax.successor (Fin.last (m+1)) x.castSucc.castSucc).conj
-    (recursor p (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)))
-  let Ξ := Context.add S (Context.image Formula.raise Γh)
-  have hs : Derives Γh (.ex S) := .conjR hH
-  apply Derives.exE (p := S) hs
+  obtain_object S := (OmegaSyntax.successor (Fin.last (m+1)) x.castSucc.castSucc).conj
+    (recursor p (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1))) from (show Derives Γh (.ex S) from .conjR hH) in Ξ : Γh
   carry_facts Ξ via (under · S) with [huH ⇒ huS normalize [Formula.raise, unionOf_rename]]
   have hmS : Derives Ξ (.mem (Fin.last m).castSucc c.castSucc.castSucc) := under (.conjL hH) S
   have hS : Derives Ξ S := .hyp (Or.inl rfl)
@@ -74,8 +67,7 @@ theorem covered_input {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n →
 theorem total_on {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (g c a : Fin m)
     (hu : Derives Γ (unionOf g c)) (hc : Derives Γ (coverage p ρ c a))
     (hcomp : Derives Γ (GraphFamilySyntax.compatible c)) : Derives Γ (totalOn g a) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [hu ⇒ hu' normalize [Formula.raise, unionOf_rename],
     hc ⇒ hc' : (coverage p (paramsUp ρ) c.castSucc a.castSucc) by_simp [Formula.raise, coverage_rename],
     hcomp ⇒ hcomp' normalize [Formula.raise, GraphFamilySyntax.compatible_rename]]

@@ -50,11 +50,8 @@ theorem step_point {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w 
   have hz := NaturalAdditionCore.exists_sum hA w b n hc hw hb hn
   obtain_object [change] X := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc a.castSucc n.castSucc (Fin.last m))
     from hx in Ξ : Γ
-  let Z := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (sum w.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1)))
-  let Δ := Context.add Z (Context.image Formula.raise Ξ)
   have hz' : Derives Ξ (existsSum w.castSucc b.castSucc n.castSucc) := by simpa only [Formula.raise, existsSum_rename] using under hz X
-  change Derives Ξ (.ex Z) at hz'
-  apply Derives.exE (p := Z) hz'
+  obtain_object [change] Z := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (sum w.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))) from hz' in Δ : Ξ
   have lift {q : Formula m} (h : Derives Γ q) : Derives Δ q.raise.raise := under (under h X) Z
   have hA' : ArithmeticContext.Evidence Δ := ArithmeticContext.under (ArithmeticContext.under hA X) Z
   move_facts lift with [hc => hc' : closed_rename, hw => hw', hi => hi' : property_rename,
@@ -76,8 +73,7 @@ theorem step_property {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) 
     (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
     (hi : Derives Γ (property w a b n)) (hs : Derives Γ (successor s n)) : Derives Γ (property w a b s) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   have lift {q : Formula m} (h : Derives Γ q) : Derives Δ q.raise := Derives.rename Fin.castSucc h
   move_facts lift with [hc => hc' : closed_rename, hw => hw', hi => hi' : property_rename,
     hs => hs' : successor_rename]
@@ -89,43 +85,26 @@ theorem step_property {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) 
 
 theorem base {m} {Γ : Context m} (w a b : Fin m) : Derives Γ (OmegaInductionSyntax.base matrix (params3 w a b)) := by
   simp only [OmegaInductionSyntax.base, matrix_pred, paramsUp, params3_0, params3_1, params3_2]
-  apply Derives.allI
-  apply Derives.impI
-  exact zero_property _ _ _ _ (.hyp (Or.inl rfl))
+  exact OmegaInduction.zero_case fun _ zero => zero_property _ _ _ _ zero
 
-theorem step {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a b : Fin m)
-    (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) :
+model_theorem step ⟪additiveCancellation⟫ (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) :
     Derives Γ (OmegaInductionSyntax.step matrix (params3 w a b) w) := by
   simp only [OmegaInductionSyntax.step, matrix_pred, paramsUp, params3_0, params3_1, params3_2]
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have lift {q : Formula m} (h : Derives Γ q) : Derives Δ q.raise.raise := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)
-  have hA' := ArithmeticContext.rename (ArithmeticContext.rename hA Fin.castSucc) Fin.castSucc
-  move_facts lift with [hc => hc' : closed_rename, hw => hw']
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact step_property (ArithmeticContext.add (ArithmeticContext.add (ArithmeticContext.add hA' _) _) _) _ _ _ _ _
-    (add (add (add hc' _) _) _) (add (add (add hw' _) _) _) (add (add (add (lift ha) _) _) _) (add (add (add (lift hb) _) _) _)
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
+  apply ArithmeticContext.successor_clause hA
+  intro Δ frame carry member previous next
+  move_facts carry with [hc => hc' : closed_rename, hw => hw']
+  exact step_property frame _ _ _ _ _
+    hc' hw' (carry ha) (carry hb)
+    member previous next
 
-theorem all_cancellation {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a b : Fin m)
-    (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hsep : Derives Γ ((Source.SetLanguage.separation matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) :
+model_theorem all_cancellation {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a b : Fin m)
+    ⟪additiveRecursion⟫ (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) :
     Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (property w.castSucc a.castSucc b.castSucc (Fin.last m)))) := by
   have hi := OmegaInduction.induction_on_omega matrix (params3 w a b) w hsep hw (base w a b) (step hA w a b hc hw ha hb)
   simpa only [OmegaInductionSyntax.holds, matrix_pred, paramsUp, params3_0, params3_1, params3_2] using hi
 
-theorem cancel_right {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a b n y : Fin m)
-    (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hsep : Derives Γ ((Source.SetLanguage.separation matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
+model_theorem cancel_right {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a b n y : Fin m)
+    ⟪additiveRecursion⟫ (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
     (hay : Derives Γ (sum w a n y)) (hby : Derives Γ (sum w b n y)) : Derives Γ (.equal a b) := by
-  have hi := Derives.allE n (all_cancellation hA w a b hc hsep hw ha hb)
-  have hp : Derives Γ ((Formula.mem n w).imp (property w a b n)) := by
-    simpa only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
-  exact property_at w a b n y (.impE hp hn) hay hby
+  exact property_at w a b n y (omega_instance% hn from (all_cancellation hA w a b hc hsep hw ha hb) with [property_rename]) hay hby
 end PPAC.Migration.Internal.NaturalAdditionCancellation

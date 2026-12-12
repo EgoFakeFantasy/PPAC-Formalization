@@ -14,9 +14,8 @@ theorem matrix_backward {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.
   let s := shape kind
   have hcode := ProofTreeConstructorFacts.range hZ (s.extra+2) s.tag w code env hw (.conjL (.conjR hm))
   have hi := SyntaxForestSyntax.intro_inputs 1 w (fun _ => code) (fun _ => hcode)
-  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 1 0 w.castSucc (fun _ => code.castSucc) (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 1 0 w.castSucc (fun _ => code.castSucc) (Fin.last m))
     from (SyntaxConstructors.exists_constructor hZ 1 0 w (fun _ => code) hw hi) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
   move_facts (under · B) with [hw => hw1, hm => hm1 : ProofTreeNodeSyntax.matrix_rename,
     hl => hl1 : ProofAllTableRenaming.table_rename]
   have hnat1 := Derives.conjL hm1

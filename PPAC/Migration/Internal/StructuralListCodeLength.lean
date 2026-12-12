@@ -12,14 +12,12 @@ theorem predecessor_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
     (OmegaStructureInduction.elements_transitive w (ZFContext.separation hZ OmegaStructureSyntax.transitiveMatrix) hw) hr
   exact OmegaStructureAlgebra.successor_injective s r p ht (NaturalOrderBasic.nonself hZ r) hs hp
 
-theorem tail_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n r s : Fin m)
-    (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
-    (hc : Derives Γ (consCode w h t n)) (hl : Derives Γ (hasLength w n s))
+model_theorem tail_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n r s : Fin m)
+    (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) ⟪naturalConsComponents⟫ (hl : Derives Γ (hasLength w n s))
     (hs : Derives Γ (successor s r)) : Derives Γ (hasLength w t r) := by
   have hp := StructuralListLengthRules.cons_predecessor hZ w h t n s hw hh ht hc hl
-  obtain_object [change] P := ((Formula.mem (Fin.last m) w.castSucc).conj (successor s.castSucc (Fin.last m))).conj (hasLength w.castSucc t.castSucc (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object [change] P := ((Formula.mem (Fin.last m) w.castSucc).conj (successor s.castSucc (Fin.last m))).conj (hasLength w.castSucc t.castSucc (Fin.last m))
     from hp in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ P
   move_facts (under · P) with [hw => hw1, hs => hs1 : successor_rename]
   have hP : Derives Δ P := .hyp (Or.inl rfl)
   have heq := predecessor_unique hZ1 _ _ _ _ hw1 (under hr P) hs1 (.conjR (.conjL hP))
@@ -40,18 +38,10 @@ theorem successor_view {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r 
   · exact .botE (nil_successor_absurd (ZFContext.add hZ _) _ _ _ _ (add hw _) (.hyp (Or.inl rfl)) (add hl _) (add hs _))
   · let P := StructuralListDecodeSyntax.tailCase w n
     let Γp := Context.add P Γ
-    let T := (StructuralListTraceSyntax.valid w.castSucc (Fin.last m)).conj (StructuralListTraceSyntax.step w.castSucc (Fin.last m) n.castSucc)
-    let Ξ := Context.add T (Context.image Formula.raise Γp)
-    have htEx : Derives Γp (.ex T) := .hyp (Or.inl rfl)
-    apply Derives.exE (p := T) htEx
-    have hZ1 : ZFContext.Evidence Ξ := ZFContext.under (ZFContext.add hZ P) T
+    with_zf (ZFContext.add hZ P) as hZ1 : obtain_object T := (StructuralListTraceSyntax.valid w.castSucc (Fin.last m)).conj (StructuralListTraceSyntax.step w.castSucc (Fin.last m) n.castSucc) from (show Derives Γp (.ex T) from .hyp (Or.inl rfl)) in Ξ : Γp
     have hT : Derives Ξ T := .hyp (Or.inl rfl)
     have htW := StructuralListValidity.range _ _ (.conjL hT)
-    let H := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (consCode w.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc)
-    let Δ := Context.add H (Context.image Formula.raise Ξ)
-    have hhEx : Derives Ξ (.ex H) := .conjR hT
-    apply Derives.exE (p := H) hhEx
-    have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 H
+    with_zf hZ1 as hZ2 : obtain_object H := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (consCode w.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc) from (show Derives Ξ (.ex H) from .conjR hT) in Δ : Ξ
     have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise := under (under (add hq P) T) H
     move_facts lift with [hw => hw2, hs => hs2 : successor_rename, hl => hl2]
     have hH : Derives Δ H := .hyp (Or.inl rfl)

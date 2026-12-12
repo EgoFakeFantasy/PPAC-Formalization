@@ -26,10 +26,8 @@ theorem mapped_after_binder {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
     (hl : Derives Γ (SyntaxIndexLiftSyntax.lifted w r a c A C L))
     (hn : Derives Γ (SyntaxMixedImageBinderSyntax.lifted w f g a b c d A C K H)) :
     Derives Γ ((SyntaxVariableImageSyntax.mapped true w L A C d K).conj (SyntaxVariableImageSyntax.mapped false w s b C d H)) := by
-  let B := SyntaxMixedImageBinderSyntax.body w f g a b c d A C K H
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
-  apply SyntaxRenameBinders.eliminate_4 B _ hn
-  have hZ4 := SyntaxRenameBinders.zf_under_4 hZ B
+  with_zf hZ as hZ4 : obtain_objects 4, B := SyntaxMixedImageBinderSyntax.body w f g a b c d A C K H in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_4 B _ hn)
   have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_4 hw B)
   have hf4 : Derives Δ (raised_coords% (SyntaxVariableImageSyntax.mapped true) 4 (w r a c d f)) := of_eq (by simp only [Formula.raise, SyntaxVariableImageSyntax.mapped_rename]) (SyntaxRenameBinders.under_4 hf B)
   have hg4 : Derives Δ (raised_coords% (SyntaxVariableImageSyntax.mapped false) 4 (w s b c d g)) := of_eq (by simp only [Formula.raise, SyntaxVariableImageSyntax.mapped_rename]) (SyntaxRenameBinders.under_4 hg B)

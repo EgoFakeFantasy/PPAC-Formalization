@@ -58,7 +58,7 @@ private theorem at_variable {m} {Γ : Context m} {w R S a b c d A C K H U V r s 
       (SyntaxRenameTermSyntax.renamed w U V c d C d q Y)) := by
   have hIn := SyntaxCodedMixedBinderTyping.input_lists w R S a b c d A C K H h.lift
   have hOut := SyntaxCodedMixedBinderTyping.output_lists w R S a b c d A C K H h.lift
-  have hf := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h.zf bound w R S a b c d x q i h.omega hIn hx)) h.old
+  have hf := SyntaxCodedMixedTermFields.field_of_substituted h.zf bound h.omega hx h.old
   have ht := SyntaxCodedMixedTermTyping.source_type w R S a b c d x q h.old
   cases bound with
   | true =>
@@ -80,10 +80,8 @@ private theorem all_terms {m} {Γ : Context m} {w R S a b c d A C K H U V r s z 
   have ht := SyntaxCodedMixedTermTyping.source_type w R S a b c d x q h.old
   apply Derives.disjE (.conjR ht)
   · let E := SyntaxTermSyntax.branch true w a x
-    let B := SyntaxTermSyntax.branchWitness true w a x
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply SyntaxTermSyntax.eliminate_branch true w a x _ (.hyp (Or.inl rfl))
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
+    obtain_objects 1, B := SyntaxTermSyntax.branchWitness true w a x in Δ : (Context.add E Γ)
+      via (SyntaxTermSyntax.eliminate_branch true w a x _ (.hyp (Or.inl rfl))) recording hB
     have h1 := (h.add E).under B
     have ht1 := raised_coords% SyntaxCodedMixedTermTyping.source_type 1 (w R S a b c d x q) h1.old
     have hin := StructuralListTraceOrder.member_member h1.zf w.castSucc (Fin.last m) a.castSucc h1.omega (.conjL (.conjL ht1)) (.conjL hB)
@@ -92,10 +90,8 @@ private theorem all_terms {m} {Γ : Context m} {w R S a b c d A C K H U V r s z 
     have ho := at_variable (h1.under F) true (Fin.last m).castSucc (Fin.last (m+1)) hc (.conjR hF)
     exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, SyntaxCodedMixedTermSyntax.substituted_rename, SyntaxRenameTermSyntax.renamed_rename]) ho
   · let E := SyntaxTermSyntax.branch false w b x
-    let B := SyntaxTermSyntax.branchWitness false w b x
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply SyntaxTermSyntax.eliminate_branch false w b x _ (.hyp (Or.inl rfl))
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
+    obtain_objects 1, B := SyntaxTermSyntax.branchWitness false w b x in Δ : (Context.add E Γ)
+      via (SyntaxTermSyntax.eliminate_branch false w b x _ (.hyp (Or.inl rfl))) recording hB
     have hs : Derives Δ (ForcingOpenLift.step false (Fin.last m) (Fin.last m)) := .impI (.hyp (Or.inl rfl))
     have ho := at_variable ((h.add E).under B) false (Fin.last m) (Fin.last m) (.conjR hB) hs
     exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, SyntaxCodedMixedTermSyntax.substituted_rename, SyntaxRenameTermSyntax.renamed_rename]) ho

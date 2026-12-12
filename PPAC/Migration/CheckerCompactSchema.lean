@@ -307,11 +307,7 @@ def Compared (w z a f j k n physical relative : (V).Domain) :=
 private theorem compared_at {m} (v : Fin m → (V).Domain) (w z a f j k n physical relative : Fin m) :
     Source.Formula.Realize (V).mem v (comparisonFields w z a f j k n physical relative) ↔
       Compared (M := M) (v w) (v z) (v a) (v f) (v j) (v k) (v n) (v physical) (v relative) := by
-  let r : Fin 9 → Fin m := w ::: z ::: a ::: f ::: j ::: k ::: n ::: physical ::: relative ::: Fin.elim0
-  have e := comparison_map (0 : Fin 9) 1 2 3 4 5 6 7 8 r
-  change _ = comparisonFields w z a f j k n physical relative at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Compared,map_cons,map_nil]
+  read_tuple Compared ((V).mem, v) [w z a f j k n physical relative] using comparison_map
 
 include hM in
 theorem compare_source {w z a f j n physical} (ow : ConstructibleParameters.omegaValue (V).mem w) (ez : ∀ u, ¬ (V).mem u z)

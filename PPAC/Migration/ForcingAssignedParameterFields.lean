@@ -1,3 +1,4 @@
+import PPAC.Migration.DefinableOperation
 /- Fixed OrbitAssignments.Assigned auxiliary functions. Project the SAME actual
 record chosen by ForcingOrbitParameterFamily; reuse existing reps/chains and
 native definable function graphs. No new choices of independent witnesses. -/
@@ -167,22 +168,16 @@ model_theorem exists_projection (hM : FirstOrder.Theory.Models M nativeZF) (j : 
   let e : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := { bound := Fin.cases (env high) (fun _ => records), free := fun _ => records }
   have he a v : schema.denote e a v ↔ Field j (env high) records a v :=
     field_semantics hM j ((e.push a).push v) 2 3 1 0
-  have ht : ∀ a, (Project.FirstOrderSemantics.reduct M).mem a (env orbitQuotient) → ∃ v, schema.denote e a v := by
-    intro a ha
-    obtain ⟨output,hOutput,_⟩ := hFamily.1.2 a ha
-    obtain ⟨root,chain,_,_,hRecord⟩ := hFamily.2 a output hOutput
-    obtain ⟨v,hv⟩ := (record_values hM (Fin.cases chain (Fin.cases root env)) (fun i => (rho i).succ.succ)
-      I.succ.succ K.succ.succ B.succ.succ w.succ.succ G.succ.succ F.succ.succ mul.succ.succ q.succ.succ bound.succ.succ labels.succ.succ E.succ.succ zero.succ.succ 1 0 names.succ.succ high.succ.succ objects.succ.succ maps.succ.succ hRecord).1 j
-    exact ⟨v,(he a v).mpr ⟨output,hOutput,hv⟩⟩
-  have hu : ∀ a, (Project.FirstOrderSemantics.reduct M).mem a (env orbitQuotient) → ∀ x y,
-      schema.denote e a x → schema.denote e a y → x = y :=
-    fun _ _ _ _ hx hy => field_unique j hFamily.1 ((he _ _).mp hx) ((he _ _).mp hy)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨A,hA⟩ := ZF.exists_functionalImageOn hZF schema e (env orbitQuotient) ht hu
-  obtain ⟨graph,hg,hG⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (KuratowskiZF.interpretation hM) schema e ht hu
-    (fun a v ha hv => (hA v).mpr ⟨a,ha,hv⟩)
-  exact ⟨graph,((ForcingSupportSize.native_mapsTo hM (env orbitQuotient) A graph).mpr hg).1,
-    fun a v => (hG a v).trans (and_congr_right fun _ => he a v)⟩
+  let op : DefinableOperation (M := M) (env orbitQuotient) (Field j (env high) records) := by
+    refine ⟨_,schema,e,he,?_,?_⟩
+    · intro a ha
+      obtain ⟨output,hOutput,_⟩ := hFamily.1.2 a ha
+      obtain ⟨root,chain,_,_,hRecord⟩ := hFamily.2 a output hOutput
+      obtain ⟨v,hv⟩ := (record_values hM (Fin.cases chain (Fin.cases root env)) (fun i => (rho i).succ.succ)
+        I.succ.succ K.succ.succ B.succ.succ w.succ.succ G.succ.succ F.succ.succ mul.succ.succ q.succ.succ bound.succ.succ labels.succ.succ E.succ.succ zero.succ.succ 1 0 names.succ.succ high.succ.succ objects.succ.succ maps.succ.succ hRecord).1 j
+      exact ⟨v,⟨output,hOutput,hv⟩⟩
+    · exact fun _ _ _ _ hx hy => field_unique j hFamily.1 hx hy
+  exact op.graph_on hM
 
 theorem projection_of_graph (j : Fin 16) {high Q records graph : M.Carrier .set}
     (hRecords : FunctionOn Q records) (hGraph : FunctionOn Q graph)

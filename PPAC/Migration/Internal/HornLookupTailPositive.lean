@@ -1,48 +1,27 @@
+import PPAC.Migration.Internal.WitnessScope
 import PPAC.Migration.Internal.HornLookupHeadPositive
 
 /-! 规范轨迹中的实际子行把后继执行送入真实lookupTail应用与完整原表。 -/
 namespace PPAC.Migration.Internal.HornLookupTailPositive
 open Source SourceAlgebra SourceLogic OmegaSyntax HornLookupRowSyntax HornLookupPositiveSyntax
-open HornLookupTraceValueSyntax (value value_rename)
-open SyntaxRenameQuerySyntax (of_eq)
+open HornLookupTraceValueSyntax (value)
 
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R n i y r : Fin m)
     (hw : Derives Γ (omega w)) (hv : Derives Γ (value w R)) (hr : Derives Γ (row w n i y r))
     (hc : Derives Γ (LookupTableRecursiveSyntax.successorCase w n i y)) : Derives Γ (HornStepSyntax.originalStep w r R) := by
-  let A := LookupTableRecursiveSyntax.successorBody w n i y
-  let Δ := Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 A _ hc
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ A
-  carry_facts Δ via (SyntaxRenameBinders.under_2 · A) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename] ,
-    hv ⇒ hv2 normalize [Formula.raise, value_rename] , hr ⇒ hr2 normalize [Formula.raise, row_rename]]
-  have hA : Derives Δ A := .hyp (Or.inl rfl)
-  obtain_object hH : H := StructuralListProjectionSyntax.body false w.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2))
-    from (.conjL hA) in Ξ : Δ
-  have hZ3 := ZFContext.under hZ2 H
-  move_facts (under · H) with [hw2 => hw3, hv2 => hv3 : value_rename, hr2 => hr3 : row_rename]
-  have hj3 : Derives Ξ (.mem (Fin.last (m+1)).castSucc w.castSucc.castSucc.castSucc) := under (.conjL (.conjL (.conjR hA))) H
-  have hs3 : Derives Ξ (successor i.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc) := of_eq (successor_rename _ _ Fin.castSucc) (under (.conjR (.conjL (.conjR hA))) H)
-  have he3 : Derives Ξ (LookupTableExecutionSyntax.executed w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc y.castSucc.castSucc.castSucc) := of_eq (LookupTableExecutionSyntax.executed_rename _ _ _ _ Fin.castSucc) (under (.conjR (.conjR hA)) H)
-  have hy3 := Derives.conjR (.conjR (naturals hZ3 _ _ _ _ _ hw3 hr3))
-  have hex := exists_row hZ3 w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc y.castSucc.castSucc.castSucc hw3 (.conjL (.conjL hH)) hj3 hy3
-  let F := (Formula.mem (Fin.last (m+3)) w.castSucc.castSucc.castSucc.castSucc).conj
-    (row w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)))
-  let Ω := Context.add F (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := F) hex
-  have hZ4 := ZFContext.under hZ3 F
-  move_facts (under · F) with [hw3 => hw4, hv3 => hv4 : value_rename, hr3 => hr4 : row_rename]
-  have hh4 : Derives Ω (.mem (Fin.last (m+2)).castSucc w.castSucc.castSucc.castSucc.castSucc) := under (.conjR (.conjL hH)) F
-  have ht4 : Derives Ω (.mem (Fin.last m).castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc.castSucc) := under (.conjL (.conjL hH)) F
-  have hj4 : Derives Ω (.mem (Fin.last (m+1)).castSucc.castSucc w.castSucc.castSucc.castSucc.castSucc) := under hj3 F
-  have hy4 : Derives Ω (.mem y.castSucc.castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc.castSucc) := under hy3 F
-  move_facts (under · F) with [hs3 => hs4 : successor_rename, he3 => he4 : LookupTableExecutionSyntax.executed_rename]
-  have hC4 : Derives Ω (StructuralListSyntax.consCode w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last m).castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ Fin.castSucc) (under (.conjR hH) F)
-  have hF : Derives Ω F := .hyp (Or.inl rfl)
-  have hm := HornLookupTraceValue.successful_member hZ4 _ _ _ _ _ _ hw4 hv4 (.conjR hF) he4
-  have hNat := env4_natural _ _ _ _ _ hh4 ht4 hj4 hy4
-  have hChild := intro_child_member _ _ _ (env4 (Fin.last (m+2)).castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc) (.conjR hF) hm
-  have hM := Derives.impE (.conjR (OriginalLookupRuleMatrix.tail_matrix_iff hZ4 _ _ _ _ _ _ hw4 hNat hC4 hs4)) (.conjI hr4 hChild)
-  have ha := HornApplicationRules.lookup_tail_intro hZ4 _ _ _ _ hw4 hNat hM
-  close_raised [HornStepSyntax.originalStep_rename] using OriginalLookupDispatch.lookup_intro _ _ _ (.disjR ha)
+  obtain_zf hZ ⟨t j, hA⟩ from hc lifting [w y] keeping [hw, hv, hr]
+  read_conjunction hA as ⟨_, ⟨hj, hs⟩, he⟩
+  obtain_zf hZ ⟨h, hH⟩ from (Derives.conjL hA) lifting [w y t j] keeping [hw, hv, hr, hj, hs, he]
+  have hy := Derives.conjR (.conjR (naturals hZ _ _ _ _ _ hw hr))
+  read_conjunction hH as ⟨⟨ht, hh⟩, hC⟩
+  obtain_zf hZ ⟨F, hF⟩ from (exists_row hZ w t j y hw ht hj hy)
+    lifting [h t j y] keeping [hw, hv, hr, hh, ht, hj, hy, hs, he, hC]
+  have hm := HornLookupTraceValue.successful_member hZ _ _ _ _ _ F hw hv (.conjR hF) he
+  have hNat := env4_natural _ _ _ _ _ hh ht hj hy
+  have hChild := intro_child_member _ _ F (env4 h t j y) (.conjR hF) hm
+  have hM := Derives.impE (.conjR (OriginalLookupRuleMatrix.tail_matrix_iff hZ _ _ _ _ _ _ hw hNat hC hs))
+    (.conjI hr hChild)
+  have ha := HornApplicationRules.lookup_tail_intro hZ _ _ _ _ hw hNat hM
+  close_raised [HornStepSyntax.originalStep_rename] from OriginalLookupDispatch.lookup_intro _ _ _ (.disjR ha)
 
 end PPAC.Migration.Internal.HornLookupTailPositive

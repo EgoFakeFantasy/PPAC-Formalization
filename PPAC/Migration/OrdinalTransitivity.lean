@@ -49,9 +49,7 @@ theorem member_transitive {m} {Γ : Context m} (a b : Fin m)
     (ha : Derives Γ (ordinal a)) (hb : Derives Γ (.mem b a)) : Derives Γ (transitiveSet b) := by
   have ht := Derives.conjL ha
   have hchain := Derives.conjL (Derives.conjR (Derives.conjL (Derives.conjR ha)))
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc ht) ⇒ ht' normalize [Formula.raise, transitiveSet_rename],
     (Derives.rename Fin.castSucc hchain) ⇒ hchain' normalize [Formula.raise, membershipTransitive_rename]]
   have hb' := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hb)

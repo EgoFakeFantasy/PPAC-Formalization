@@ -8,12 +8,10 @@ theorem aligned_execution_iff {m} {Γ : Context m} (w K S H A b C c x X : Fin m)
     (ha : Derives Γ (.equal A C)) (hs : Derives Γ (.equal H S)) :
     Derives Γ ((FormulaTransformExecutionSyntax.executed w K S A b A c x X).iff
       (FormulaTransformExecutionSyntax.executed w K H A b C c x X)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact FreeSubstProgramBinder.execution_subst_free w K S A b C c x X H (add (eq_symm hs) _)
+  apply Derives.conjImpI
+  · exact FreeSubstProgramBinder.execution_subst_free w K S A b C c x X H (add (eq_symm hs) _)
       (FreeSubstProgramBinder.execution_subst_bound w K S A b A c x X C (add ha _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact FreeSubstProgramBinder.execution_subst_bound w K S A b C c x X A (add (eq_symm ha) _)
+  · exact FreeSubstProgramBinder.execution_subst_bound w K S A b C c x X A (add (eq_symm ha) _)
       (FreeSubstProgramBinder.execution_subst_free w K H A b C c x X S (add hs _) (.hyp (Or.inl rfl)))
 
 source_theorem read_at_lift_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three universal : Bool)

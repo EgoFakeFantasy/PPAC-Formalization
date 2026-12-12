@@ -3,12 +3,14 @@ coordinate row on the SAME copies; use existing Raw evaluation on all
 internal lengths, then literal /n and min(cap,product)/n. Consumer:
 copiesHeightCost and Merger Word weights. Complete margin laws are separate.
 No host List, choice of representatives or new recursion backend. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerCoordinateLaws
 import PPAC.Migration.ConstructionProbeHomEvaluationSyntax
 import PPAC.Migration.ConstructionCutDivision
 import PPAC.Migration.ConstructionCutProductUnit
 import PPAC.Migration.ConstructionCutMinimum
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionMergerFiniteWeights
 ppac_model M in_universe u
@@ -37,17 +39,9 @@ theorem exists_row (hM : FirstOrder.Theory.Models M nativeZF)
     simp only [schema,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
       ForcingDiagramOrder.product_semantics (M := M)]
     rfl
-  obtain ⟨f,hf,hg⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := n) (target := R) (by
-      intro i hi
-      obtain ⟨c,_,hc⟩ := projected hM hJ hCoord hi hz
-      exact ⟨c,(he i c).mpr hc⟩) (by
-      intro i _ c d hc hd
-      exact ConstructionProbeHomEvaluation.product_unique hM hCoord ((he i c).mp hc) ((he i d).mp hd)) (by
-      intro i c _ hc
-      exact projected_range hCoord ((he i c).mp hc))
-  exact ⟨f,(ForcingSupportSize.native_mapsTo hM n R f).mpr hf,
-    fun i c => (hg i c).trans (and_congr_right (fun _ => he i c))⟩
+  exact ConstructionValueGraphs.of_typed (D := n) (B := R) hM schema env he
+    (fun _ hi => projected hM hJ hCoord hi hz)
+    (fun _ _ _ _ => ConstructionProbeHomEvaluation.product_unique hM hCoord)
 
 theorem row_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {n R Coord z f g : M.Carrier .set} (hf : MapsTo n R f) (hg : MapsTo n R g)
@@ -169,28 +163,16 @@ theorem exists_height_graph (hM : FirstOrder.Theory.Models M nativeZF)
     (hK : Representatives R R K) (hadd : MapsTo K R add) (hId : MapsTo R R Id)
     (hzero : (Project.FirstOrderSemantics.reduct M).mem zero R) : ∃ F, MapsTo L R F ∧ ∀ z a,
       PureKuratowski.PairMember M z a F ↔ (Project.FirstOrderSemantics.reduct M).mem z L ∧ HeightValue hM w Q n R add Id zero CH z a := by
-  let schema : Project.BinarySchema 8 := {
-    body := heightValue 2 3 4 5 6 7 8 9 1 0,
-    freeClosed := heightValue_freeClosed _ _ _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 8 := {
-    bound := Fin.cases w (Fin.cases Q (Fin.cases n (Fin.cases R (Fin.cases add (Fin.cases Id (Fin.cases zero (fun _ => CH))))))),
-    free := fun _ => w }
-  have he (z a) : schema.denote env z a ↔ HeightValue hM w Q n R add Id zero CH z a :=
-    heightValue_semantics hM ((env.push z).push a) 2 3 4 5 6 7 8 9 1 0
-  obtain ⟨F,hF,hg⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := L) (target := R) (by
+  bind_model_schema schema env he := heightValue [w, Q, n, R, add, Id, zero, CH]
+    free_at w in_model M using hM (z a) => HeightValue hM w Q n R add Id zero CH z a
+  exact ConstructionValueGraphs.of_typed (D := L) (B := R) hM schema env he
+    (by
       intro z hz
       obtain ⟨s,hs⟩ := coordinateEval_total hM hw hn hJ hCH hK hadd hId hzero hz
       obtain ⟨a,ha⟩ := ConstructionCutDivision.exists_value hM w Q n s
-      exact ⟨a,(he z a).mpr ⟨s,hs,ha⟩⟩) (by
-      intro z _ a b ha hb
-      exact heightValue_unique hM hw hK hadd hId ((he z a).mp ha) ((he z b).mp hb)) (by
-      intro z a _ ha
-      obtain ⟨s,hs,ha⟩ := (he z a).mp ha
-      exact (hR a).mpr (ConstructionCutDivision.value_cut hw hQ hn hnp
-        ((hR s).mp (coordinateEval_range hM hs)) ha))
-  exact ⟨F,(ForcingSupportSize.native_mapsTo hM L R F).mpr hF,
-    fun z a => (hg z a).trans (and_congr_right (fun _ => he z a))⟩
+      exact ⟨a,(hR a).mpr (ConstructionCutDivision.value_cut hw hQ hn hnp
+        ((hR s).mp (coordinateEval_range hM hs)) ha),s,hs,ha⟩)
+    (fun _ _ _ _ => heightValue_unique hM hw hK hadd hId)
 
 theorem exists_cost_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q n L R J K mul Id top cap CC : M.Carrier .set}
@@ -201,45 +183,32 @@ theorem exists_cost_graph (hM : FirstOrder.Theory.Models M nativeZF)
     (htop : (Project.FirstOrderSemantics.reduct M).mem top R) (hcap : (Project.FirstOrderSemantics.reduct M).mem cap R) :
     ∃ F, MapsTo L R F ∧ ∀ z a, PureKuratowski.PairMember M z a F ↔
       (Project.FirstOrderSemantics.reduct M).mem z L ∧ CostValue hM w Q n R mul Id top cap CC z a := by
-  let schema : Project.BinarySchema 9 := {
-    body := costValue 2 3 4 5 6 7 8 9 10 1 0,
-    freeClosed := costValue_freeClosed _ _ _ _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 9 := {
-    bound := Fin.cases w (Fin.cases Q (Fin.cases n (Fin.cases R (Fin.cases mul (Fin.cases Id (Fin.cases top (Fin.cases cap (fun _ => CC)))))))),
-    free := fun _ => w }
-  have he (z a) : schema.denote env z a ↔ CostValue hM w Q n R mul Id top cap CC z a :=
-    costValue_semantics hM ((env.push z).push a) 2 3 4 5 6 7 8 9 10 1 0
-  obtain ⟨F,hF,hg⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := L) (target := R) (by
+  bind_model_schema schema env he := costValue [w, Q, n, R, mul, Id, top, cap, CC]
+    free_at w in_model M using hM (z a) => CostValue hM w Q n R mul Id top cap CC z a
+  exact ConstructionValueGraphs.of_typed (D := L) (B := R) hM schema env he
+    (by
       intro z hz
       obtain ⟨p,hp⟩ := coordinateEval_total hM hw hn hJ hCC hK hmul hId htop hz
-      obtain ⟨b,_,hb⟩ := ConstructionCutMinimum.exists_minimum hM hw hQ ((hR cap).mp hcap)
+      obtain ⟨b,hbCut,hb⟩ := ConstructionCutMinimum.exists_minimum hM hw hQ ((hR cap).mp hcap)
         ((hR p).mp (coordinateEval_range hM hp))
       obtain ⟨a,ha⟩ := ConstructionCutDivision.exists_value hM w Q n b
-      exact ⟨a,(he z a).mpr ⟨p,b,hp,hb,ha⟩⟩) (by
-      intro z _ a b ha hb
-      exact costValue_unique hM hw hK hmul hId ((he z a).mp ha) ((he z b).mp hb)) (by
-      intro z a _ ha
-      obtain ⟨p,b,hp,hb,ha⟩ := (he z a).mp ha
-      obtain ⟨c,hc,hcMin⟩ := ConstructionCutMinimum.exists_minimum hM hw hQ ((hR cap).mp hcap)
-        ((hR p).mp (coordinateEval_range hM hp))
-      have he := ConstructionCutMinimum.value_unique hM hb hcMin
-      subst c
-      exact (hR a).mpr (ConstructionCutDivision.value_cut hw hQ hn hnp hc ha))
-  exact ⟨F,(ForcingSupportSize.native_mapsTo hM L R F).mpr hF,
-    fun z a => (hg z a).trans (and_congr_right (fun _ => he z a))⟩
+      exact ⟨a,(hR a).mpr (ConstructionCutDivision.value_cut hw hQ hn hnp hbCut ha),p,b,hp,hb,ha⟩)
+    (fun _ _ _ _ => costValue_unique hM hw hK hmul hId)
+
+model_hypotheses ConstructionMergerFiniteWeights.finiteWeights :=
+  (hu : ConstructionFractionOrder.Coordinates w u one one)
+  (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
+  (hunit : ConstructionRealCuts.Principal hM w Q u top)
 
 /-- Construct both weight functions, including the actual old-unit-height/2
 cap. The unit height is obtained from the supplied OLD height graph. -/
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q n L R J CH CC zero one u top D e Height : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n)
     (hR : CutCarrier hM w Q R) (hJ : Representatives n L J) (hCH : MapsTo J R CH) (hCC : MapsTo J R CC)
     (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u top)
+    ⟪ConstructionMergerFiniteWeights.finiteWeights⟫
     (hHeight : MapsTo D R Height) (he : (Project.FirstOrderSemantics.reduct M).mem e D) :
     ∃ unitHeight Ka add Km mul Id two cap FH FC,
       PureKuratowski.PairMember M e unitHeight Height ∧

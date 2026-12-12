@@ -263,11 +263,6 @@ theorem outcomeFormula_freeClosed : outcomeFormula.FreeClosed := by
   simp -implicitDefEqProofs [outcomeFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
     ForcingNonwellorderableQuotient.result_freeClosed]
 
-private theorem args3_map {n : Nat} (f : Fin n → M.Carrier .set) (a b c : Fin n) :
-    (fun j => f (Source.SetLanguage.args3 a b c j)) = Source.SetLanguage.args3 (f a) (f b) (f c) := by
-  funext j
-  exact Fin.cases rfl (fun j => Fin.cases rfl (fun j => Fin.cases rfl (fun j => Fin.elim0 j) j) j) j
-
 def sentence : Project.Sentence where
   formula := .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE ((.conj coreFormula outcomeFormula)))))))))))))))))))))))))))))))))))))))))
   freeClosed := by

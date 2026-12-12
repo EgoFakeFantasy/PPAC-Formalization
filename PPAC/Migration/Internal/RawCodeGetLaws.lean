@@ -15,17 +15,14 @@ theorem zero_forward {m} {Γ : Context m} (w x z y : Fin m)
 theorem zero_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x z y : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) :
     Derives Γ ((get w x z y).iff (step true w x y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact zero_forward w x z y (add hz _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact intro_get w x z y x (add (RawCodeIterationLaws.zero_value hZ false w x z hw hz) _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact zero_forward w x z y (add hz _) (.hyp (Or.inl rfl))
+  · exact intro_get w x z y x (add (RawCodeIterationLaws.zero_value hZ false w x z hw hz) _) (.hyp (Or.inl rfl))
 
 theorem successor_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x t r s y : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (ht : Derives Γ (step false w x t)) (hy : Derives Γ (get w x s y)) : Derives Γ (get w t r y) := by
-  obtain_object hB : B from hy in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from hy in Δ : Γ
   move_facts (under · B) with [hw => hw1, hs => hs1 : successor_rename, ht => ht1 : step_rename]
   have htail := RawCodeShift.shift_forward hZ1 false _ _ _ _ _ _ hw1 (under hr B) hs1 ht1 (.conjL hB)
   close_raised [get_rename] from intro_get _ _ _ _ _ htail (.conjR hB)
@@ -33,8 +30,7 @@ theorem successor_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x
 theorem successor_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x t r s y : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (ht : Derives Γ (step false w x t)) (hy : Derives Γ (get w t r y)) : Derives Γ (get w x s y) := by
-  obtain_object hB : B from hy in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from hy in Δ : Γ
   move_facts (under · B) with [hw => hw1, hs => hs1 : successor_rename, ht => ht1 : step_rename]
   have htail := RawCodeShift.shift_backward hZ1 false _ _ _ _ _ _ hw1 (under hr B) hs1 ht1 (.conjL hB)
   close_raised [get_rename] from intro_get _ _ _ _ _ htail (.conjR hB)
@@ -42,10 +38,8 @@ theorem successor_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
 theorem successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x t r s y : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (ht : Derives Γ (step false w x t)) : Derives Γ ((get w x s y).iff (get w t r y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact successor_forward (ZFContext.add hZ _) _ _ _ _ _ _ (add hw _) (add hr _) (add hs _) (add ht _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact successor_backward (ZFContext.add hZ _) _ _ _ _ _ _ (add hw _) (add hr _) (add hs _) (add ht _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact successor_forward (ZFContext.add hZ _) _ _ _ _ _ _ (add hw _) (add hr _) (add hs _) (add ht _) (.hyp (Or.inl rfl))
+  · exact successor_backward (ZFContext.add hZ _) _ _ _ _ _ _ (add hw _) (add hr _) (add hs _) (add ht _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.RawCodeGetLaws

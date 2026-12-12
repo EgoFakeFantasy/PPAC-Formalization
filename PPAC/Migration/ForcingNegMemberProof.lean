@@ -26,27 +26,17 @@ theorem discharge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Form
   have hTypes := Derives.impE (.conjL (FormulaCodeKnownLogical.binary2_iff hZ w z b M Rest Y hw hCtor)) hY
   have hMT := Derives.conjL (.conjR hTypes)
   have hRT := Derives.conjR (.conjR hTypes)
-  let I := (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two G.castSucc M.castSucc) (Fin.last m)).conj
-    (proved test w.castSucc z.castSucc b.castSucc (Fin.last m))
-  let Δ1 := Context.add I (Context.image Formula.raise Γ)
-  apply Derives.exE (p := I) hm
-  have hI : Derives Δ1 I := .hyp (Or.inl rfl)
-  let L := (SyntaxNodeSyntax.constructor 2 7 w.castSucc.castSucc (SyntaxAtomSyntax.two G.castSucc.castSucc Y.castSucc.castSucc) (Fin.last (m+1))).conj
-    (proved test w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1)))
-  let Δ2 := Context.add L (Context.image Formula.raise Δ1)
-  apply Derives.exE (p := L) (of_eq (implication_rename test w z b G Y Fin.castSucc) (under hp I))
-  have hL : Derives Δ2 L := .hyp (Or.inl rfl)
-  have hZ2 := ZFContext.under (ZFContext.under hZ I) L
+  obtain_object hI : I := (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two G.castSucc M.castSucc) (Fin.last m)).conj
+    (proved test w.castSucc z.castSucc b.castSucc (Fin.last m)) from hm in Δ1 : Γ
+  with_zf (ZFContext.under hZ I) as hZ2 : obtain_object hL : L := (SyntaxNodeSyntax.constructor 2 7 w.castSucc.castSucc (SyntaxAtomSyntax.two G.castSucc.castSucc Y.castSucc.castSucc) (Fin.last (m+1))).conj
+    (proved test w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))) from (of_eq (implication_rename test w z b G Y Fin.castSucc) (under hp I)) in Δ2 : Δ1
   have hw2 : Derives Δ2 (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw I) L)
   have hG2 : Derives Δ2 (raised_coords% formulaCode 2 (w G z b)) := of_eq (by simp only [Formula.raise, formulaCode_rename]) (under (under hG I) L)
   have hRT2 : Derives Δ2 (raised_coords% formulaCode 2 (w Rest z b)) := of_eq (by simp only [Formula.raise, formulaCode_rename]) (under (under hRT I) L)
   have he := SyntaxConstructors.exists_constructor hZ2 2 7 w.castSucc.castSucc (SyntaxAtomSyntax.two G.castSucc.castSucc Rest.castSucc.castSucc) hw2
     (.conjI (.conjL (FormulaCodeProperties.guards _ _ _ _ hG2)) (.conjI (.conjL (FormulaCodeProperties.guards _ _ _ _ hRT2)) (.eqRefl _)))
-  let K := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
-    (SyntaxNodeSyntax.constructor 2 7 w.castSucc.castSucc.castSucc (SyntaxAtomSyntax.two G.castSucc.castSucc.castSucc Rest.castSucc.castSucc.castSucc) (Fin.last (m+2)))
-  let Δ3 := Context.add K (Context.image Formula.raise Δ2)
-  apply Derives.exE (p := K) he
-  have hK : Derives Δ3 K := .hyp (Or.inl rfl)
+  obtain_object hK : K := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
+    (SyntaxNodeSyntax.constructor 2 7 w.castSucc.castSucc.castSucc (SyntaxAtomSyntax.two G.castSucc.castSucc.castSucc Rest.castSucc.castSucc.castSucc) (Fin.last (m+2))) from he in Δ3 : Δ2
   have hI3 := under (under hI L) K
   have hL3 := under hL K
   have lift3 {X : Formula m} (hX : Derives Γ X) : Derives Δ3 X.raise.raise.raise := under (under (under hX I) L) K
@@ -66,8 +56,7 @@ theorem discharge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Form
     (of_eq (by simp only [proved_rename]) (.conjR hL3))
     (of_eq (by simp only [proved_rename]) (.conjR hI3))
   have hout : Derives Δ3 (raised_coords% (implication test) 3 (w z b G Rest)) := by
-    apply Derives.exI (Fin.last (m+2))
-    exact of_eq (by simp only [Formula.instantiate, Formula.rename, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map, proved_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI (.conjR hK) hProof)
+    exact InternalProofBackground.implication_of_proved (.conjR hK) hProof
   exact of_eq (by simp only [Formula.raise, implication_rename]) hout
 
 end PPAC.Migration.ForcingNegMemberProof

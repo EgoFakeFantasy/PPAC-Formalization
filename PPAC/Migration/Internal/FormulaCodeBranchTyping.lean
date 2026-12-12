@@ -10,9 +10,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem single_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool) (w b f x n : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (singleCode tag w x n)) (hs : Derives Γ (singleCase tag advance w b f n)) :
     Derives Γ (singleTypes advance w b f x) := by
-  let C := singleCaseBody tag advance w b f n
-  let Δ := Context.add C (Context.image Formula.raise Γ)
-  apply eliminate_single tag advance w b f n _ hs
+  obtain_objects 1, C := singleCaseBody tag advance w b f n in Δ : Γ
+    via (eliminate_single tag advance w b f n _ hs)
   move_facts (under · C) with [hw => hw1, hc => hc1 : singleCode_rename]
   carry_facts Δ via (under · C) with [(Derives.conjL hs) ⇒ hctx normalize [Formula.raise, contexts_rename]]
   have hC : Derives Δ C := .hyp (Or.inl rfl)
@@ -24,20 +23,17 @@ theorem single_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Na
 theorem single_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool) (w b f x n : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (singleCode tag w x n)) :
     Derives Γ ((singleCase tag advance w b f n).iff (singleTypes advance w b f x)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact single_types (ZFContext.add hZ _) tag advance w b f x n (add hw _) (add hc _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    have ht : Derives (Context.add (singleTypes advance w b f x) Γ) (singleTypes advance w b f x) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · exact single_types (ZFContext.add hZ _) tag advance w b f x n (add hw _) (add hc _) (.hyp (Or.inl rfl))
+  · have ht : Derives (Context.add (singleTypes advance w b f x) Γ) (singleTypes advance w b f x) := .hyp (Or.inl rfl)
     have hb := SyntaxConstructors.child_member (ZFContext.add hZ (singleTypes advance w b f x)) 1 tag w (fun _ => x) n 0 (add hw _) (add hc _)
     exact intro_single tag advance w b f x n (.conjL ht) (.conjI (add hc _) (.conjI hb (.conjR ht)))
 
 theorem binary_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w b f x y n : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (binaryCode kind w x y n)) (hs : Derives Γ (binaryCase kind w b f n)) :
     Derives Γ (binaryTypes w b f x y) := by
-  let C := binaryCaseBody kind w b f n
-  let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_binary kind w b f n _ hs
+  obtain_objects 2, C := binaryCaseBody kind w b f n in Δ : Γ
+    via (eliminate_binary kind w b f n _ hs)
   move_facts (OrderedPairElimination.under_two · C) with [hw => hw1, hc => hc1 : binaryCode_rename]
   carry_facts Δ via (OrderedPairElimination.under_two · C) with [(Derives.conjL hs) ⇒ hctx normalize [Formula.raise, contexts_rename]]
   have hC : Derives Δ C := .hyp (Or.inl rfl)
@@ -51,11 +47,9 @@ theorem binary_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : F
 theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w b f x y n : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (binaryCode kind w x y n)) :
     Derives Γ ((binaryCase kind w b f n).iff (binaryTypes w b f x y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact binary_types (ZFContext.add hZ _) kind w b f x y n (add hw _) (add hc _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    have ht : Derives (Context.add (binaryTypes w b f x y) Γ) (binaryTypes w b f x y) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · exact binary_types (ZFContext.add hZ _) kind w b f x y n (add hw _) (add hc _) (.hyp (Or.inl rfl))
+  · have ht : Derives (Context.add (binaryTypes w b f x y) Γ) (binaryTypes w b f x y) := .hyp (Or.inl rfl)
     have hx := SyntaxConstructors.child_member (ZFContext.add hZ (binaryTypes w b f x y)) 2 (binaryTag kind) w (two x y) n 0 (add hw _) (add hc _)
     have hy := SyntaxConstructors.child_member (ZFContext.add hZ (binaryTypes w b f x y)) 2 (binaryTag kind) w (two x y) n 1 (add hw _) (add hc _)
     exact intro_binary kind w b f x y n (.conjL ht) (.conjI (add hc _) (.conjI hx (.conjI hy (.conjR ht))))

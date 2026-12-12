@@ -1,6 +1,4 @@
 import PPAC.Migration.ForcingCollectionAssignment
-import PPAC.Migration.Internal.SyntaxRenameLogicalKnown
-import PPAC.Migration.Internal.SyntaxMapLiftParameters
 
 namespace PPAC.Migration.ForcingCollectionSites
 open Internal Source SourceLogic SourceAlgebra OmegaSyntax HornBinderSyntax

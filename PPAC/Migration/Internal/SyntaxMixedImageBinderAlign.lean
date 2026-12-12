@@ -8,12 +8,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem head_code_subst_index {m} {Γ : Context m} (w z Z n : Fin m)
     (he : Derives Γ (.equal z Z)) (hc : Derives Γ (SyntaxVariableSyntax.code true w z n)) :
     Derives Γ (SyntaxVariableSyntax.code true w Z n) := by
-  let P := SyntaxVariableSyntax.code true w.castSucc (Fin.last m) n.castSucc
-  have e0 : P.instantiate z = SyntaxVariableSyntax.code true w z n := by
-    simp only [P, Formula.instantiate, SyntaxVariableSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate Z = SyntaxVariableSyntax.code true w Z n := by
-    simp only [P, Formula.instantiate, SyntaxVariableSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hc))
+  subst_object he in hc at_matrix
+    (SyntaxVariableSyntax.code true w.castSucc (Fin.last m) n.castSucc) via [SyntaxVariableSyntax.code_rename]
 
 theorem head_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w C d z n Z N : Fin m)
     (hw : Derives Γ (omega w)) (hh : Derives Γ (SyntaxMixedImageHead.head w C d z n))
@@ -45,16 +41,11 @@ theorem subst_free_map {m} {Γ : Context m} (w R S r s a b c d A C n k h V : Fin
 theorem subst_head_code {m} {Γ : Context m} (w R S r s a b c d A C n k h V : Fin m)
     (he : Derives Γ (.equal n V)) (hl : Derives Γ (SyntaxMixedImageLiftSyntax.lifted w R S r s a b c d A C n k h)) :
     Derives Γ (SyntaxMixedImageLiftSyntax.lifted w R S r s a b c d A C V k h) := by
-  let P := raised_coords% SyntaxMixedImageLiftSyntax.lifted 1 (w R S r s a b c d A C) (Fin.last m) k.castSucc h.castSucc
-  have e0 : P.instantiate n = SyntaxMixedImageLiftSyntax.lifted w R S r s a b c d A C n k h := by
-    simp only [P, Formula.instantiate, SyntaxMixedImageLiftSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate V = SyntaxMixedImageLiftSyntax.lifted w R S r s a b c d A C V k h := by
-    simp only [P, Formula.instantiate, SyntaxMixedImageLiftSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hl))
+  subst_object he in hl at_matrix
+    (raised_coords% SyntaxMixedImageLiftSyntax.lifted 1 (w R S r s a b c d A C) (Fin.last m) k.castSucc h.castSucc) via [SyntaxMixedImageLiftSyntax.lifted_rename]
 
-theorem align {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c d A C k h R S z n U V Z N : Fin m)
-    (hw : Derives Γ (omega w)) (hR : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C R))
-    (hS : Derives Γ (SyntaxIdentityMapSyntax.identityMap w d S)) (hHead : Derives Γ (SyntaxMixedImageHead.head w C d z n))
+family_theorem align {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c d A C k h R S z n U V Z N : Fin m)
+    (hw : Derives Γ (omega w)) ⟪shiftIdentityAndMixedHead [hU => hR, U => R, hV => hS, V => S]⟫
     (hq : Derives Γ (SyntaxMixedImageBinderSyntax.ready w r s a b c d A C k h U V Z N)) :
     Derives Γ (SyntaxMixedImageLiftSyntax.lifted w R S r s a b c d A C n k h) := by
   have er := SyntaxFreeShiftGraph.unique_map hZ w c C U R (.conjL hq) hR

@@ -4,7 +4,6 @@ paired sequence decomposition and cut difference/cancellation. All internal
 lengths and the literal coordinate-gap/n <= average-gap expression retained.
 No new real field, finite-fold, sequence, recursion or Choice backend. -/
 import PPAC.Migration.ConstructionMergerHeightUpper
-import PPAC.Migration.ConstructionCutProductArithmetic
 
 namespace PPAC.Migration.ConstructionMergerAverageGap
 ppac_model M in_universe u
@@ -27,9 +26,8 @@ theorem times_as_product (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Positive-natural scaling distributes over the EXISTING fraction sum,
 by direct specialization of the already accepted product distribution. -/
-theorem times_sum_equiv (hM : FirstOrder.Theory.Models M nativeZF)
-    {w n q r s nq nr ns t : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
+model_theorem times_sum_equiv (hM : FirstOrder.Theory.Models M nativeZF)
+    {w n q r s nq nr ns t : M.Carrier .set} ⟪omegaAndIndex⟫
     (hs : ConstructionFractionAddition.Sum hM w q r s)
     (hq : ConstructionFractionScaling.Times hM w n q nq)
     (hr : ConstructionFractionScaling.Times hM w n r nr)
@@ -161,15 +159,12 @@ model_theorem sumGapAt_semantics ⟪modelFormulaEnvironment⟫ (w Q R zero add I
 model_theorem sum_eval_gap (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add Id n f g q r y v i c d gap out : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hf : MapsTo n R f) (hg : MapsTo n R g)
+    (hQ : Carrier w Q) ⟪mergerAverageInputs⟫ (hf : MapsTo n R f) (hg : MapsTo n R g)
     (hq : PureKuratowski.Code M q f zero) (hr : PureKuratowski.Code M r g zero)
     (hy : Eval hM w R R R add Id Id q y) (hv : Eval hM w R R R add Id Id r v)
     (hmono : ∀ j c0 d0, PureKuratowski.PairMember M j c0 f → PureKuratowski.PairMember M j d0 g → Subset c0 d0)
     (hic : PureKuratowski.PairMember M i c f) (hid : PureKuratowski.PairMember M i d g)
     (hGap : Cut hM w Q gap) (hPoint : SumCut hM w Q c gap d) (hTotal : SumCut hM w Q y gap out) : Subset out v := by
-  have hZF := ModelTransfer.project_models_iff.mp hM
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 6 := {
     bound := Fin.cases w (Fin.cases Q (Fin.cases R (Fin.cases zero (Fin.cases add (fun _ => Id))))),free := fun _ => w }
   let property : Project.UnarySchema 6 := {
@@ -192,47 +187,25 @@ model_theorem sum_eval_gap (hM : FirstOrder.Theory.Models M nativeZF)
     intro s t q hCons ih
     apply (he q).mpr
     intro n f g r y v i c d gap out hn hf hg hq hr hy hv hmono hic hid hGap hPoint hTotal
-    obtain ⟨a,ha,c0,hsc,hProd⟩ := ConstructionProbeHomEvaluation.eval_cons_forward hM hw hCons hy
-    have hscEq := ((hId s c0).mp hsc).2
-    subst c0
-    obtain ⟨k,m,pref,full,x,hk,hm,hSucc,hpref,hfull,hx,hs,ht,hcode,happend⟩ := hCons
-    have hfx := PureKuratowski.code_injective hcode hq
-    have hxzero : x = zero := hfx.2
-    have hlen : n = m := SetTheory.Structure.IsSequenceOfLength.length_eq hZF.1
-      (ConstructionProbeRaw.native_sequence hM (hw.members_areOrdinals hZF n hn) hf)
-      (hfx.1 ▸ ConstructionProbeRaw.native_sequence hM (hw.members_areOrdinals hZF m hm) hfull)
-    have hgm : MapsTo m R g := hlen ▸ hg
-    obtain ⟨j,gpref,last,hd⟩ := SetTheory.Structure.IsFiniteSequenceLastDecomposition.exists_of_nonempty hZF
-      (KuratowskiZF.interpretation hM) hw ⟨hm,ConstructionProbeRaw.native_sequence hM (hw.members_areOrdinals hZF m hm) hgm⟩ ⟨k,hSucc.predecessor_mem⟩
-    have hj := SetTheory.Structure.SuccessorOf.predecessor_eq hZF.1 (hw.members_areOrdinals hZF k hk) hSucc hd.length_successor
-    subst j
-    have hgpref : MapsTo k R gpref := ConstructionProbeRaw.maps_of_sequence hM hd.prefix_sequence.2
-      (fun j c0 hjc => hgm.2 j c0 ((hd.prefix_restriction.2 j c0).mp hjc).2)
-    obtain ⟨rpre,hrpre⟩ := KuratowskiZF.exists_code hM gpref zero
-    have hConsR : ConstructionProbeRaw.Cons w R R last rpre r := ⟨k,m,gpref,g,zero,hk,hm,hSucc,hgpref,hgm,hxzero ▸ hx,
-      hgm.2 k last hd.last_value,hrpre,hr,ConstructionProbeRaw.decomposition_append hM hgm hd⟩
-    obtain ⟨b,hb,c0,hlastc,hProdR⟩ := ConstructionProbeHomEvaluation.eval_cons_forward hM hw hConsR hv
-    have hlastcEq := ((hId last c0).mp hlastc).2
-    subst c0
-    have hPrefMono : ∀ j c0 d0, PureKuratowski.PairMember M j c0 pref → PureKuratowski.PairMember M j d0 gpref → Subset c0 d0 := by
-      intro j c0 d0 hjc hjd
-      exact hmono j c0 d0 (hfx.1 ▸ (happend j c0).mpr (Or.inl hjc)) ((hd.prefix_restriction.2 j d0).mp hjd).2
+    obtain ⟨k,pref,gpref,rpre,last,hk,hpref,hgpref,ht,hrpre,hConsR,hs,happend,hd,hPrefMono,hLastLe⟩ :=
+      ConstructionMergerHeightComparison.paired_cons hM hw hn hf hg hq hr hCons hmono
+    obtain ⟨a,ha,hProd⟩ := ConstructionProbeHomEvaluation.eval_identity_cons hM hw hId hCons hy
+    obtain ⟨b,hb,hProdR⟩ := ConstructionProbeHomEvaluation.eval_identity_cons hM hw hId hConsR hv
     have hPrefixLe := (ConstructionMergerHeightComparison.sum_eval_comparison hM hw hz hzw hQ hR hId hAdd hk hpref hgpref
-      (hxzero ▸ ht) hrpre ha hb hPrefMono).1
-    have hLastLe := hmono k s last (hfx.1 ▸ (happend k s).mpr (Or.inr ⟨rfl,rfl⟩)) hd.last_value
+      ht hrpre ha hb hPrefMono).1
     have hACut := (hR a).mp (ConstructionProbeHomEvaluation.eval_range hM ha)
     have hSCut := (hR s).mp hs
     have hLeftSum := ((hAdd s a y).mp hProd).2.2
     have hRightSum := ((hAdd last b v).mp hProdR).2.2
-    rcases (happend i c).mp (hfx.1.symm ▸ hic) with hp | ⟨hi,hcEq⟩
+    rcases (happend i c).mp hic with hp | ⟨hi,hcEq⟩
     · have hi := ForcingConditionGraphs.function_input hpref.1 hp
       obtain ⟨prefPlus,_,hPrefPlus⟩ := ConstructionCutArithmetic.exists_sum hM hw hQ hACut hGap
       have hBound := (he t).mp ih k pref gpref rpre a b i c d gap prefPlus hk hpref hgpref
-        (hxzero ▸ ht) hrpre ha hb hPrefMono hp ((hd.prefix_restriction.2 i d).mpr ⟨hi,hid⟩) hGap hPoint hPrefPlus
+        ht hrpre ha hb hPrefMono hp ((hd.prefix_restriction.2 i d).mpr ⟨hi,hid⟩) hGap hPoint hPrefPlus
       have hOut := (ConstructionProbeIntervals.reassociate hM hw hQ hSCut hACut hGap hLeftSum hPrefPlus).mp hTotal
       exact ConstructionCutArithmetic.sum_mono hOut hRightSum hLastLe hBound
     · have hidk : PureKuratowski.PairMember M k d g := by simpa only [hi] using hid
-      have hdEq := ForcingConditionGraphs.function_unique hgm.1 hidk hd.last_value
+      have hdEq := ForcingConditionGraphs.function_unique hg.1 hidk hd.last_value
       have hPointLast : SumCut hM w Q s gap last := by simpa only [hcEq,hdEq] using hPoint
       have hOut := (ConstructionProbeIntervals.reassociate hM hw hQ hACut hSCut hGap
         (ConstructionCutArithmetic.sum_comm hM hw hLeftSum) hPointLast).mp hTotal
@@ -244,9 +217,7 @@ average difference. The required inequality is between those SAME values. -/
 model_theorem coordinate_average_gap (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add Id n CH z t a b i c d : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ j, (Project.FirstOrderSemantics.reduct M).mem j n)
+    (hQ : Carrier w Q) ⟪mergerAverageInputs⟫ (hnp : ∃ j, (Project.FirstOrderSemantics.reduct M).mem j n)
     (hmono : ∀ j c0 d0, Product CH j z c0 → Product CH j t d0 → Subset c0 d0)
     (ha : HeightValue hM w Q n R add Id zero CH z a) (hb : HeightValue hM w Q n R add Id zero CH t b)
     (hi : (Project.FirstOrderSemantics.reduct M).mem i n) (hc : Product CH i z c) (hd : Product CH i t d) :
@@ -287,9 +258,7 @@ literal coordinate/copy contracts; no new monotonicity or gap oracle. -/
 model_theorem copiesHeight_gap (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add Id n CH D mul e P C L projection A Height Cost top z t a b i c d : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ j, (Project.FirstOrderSemantics.reduct M).mem j n)
+    (hQ : Carrier w Q) ⟪mergerAverageInputs⟫ (hnp : ∃ j, (Project.FirstOrderSemantics.reduct M).mem j n)
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hc : ForcingDiagramPoset.Conical D mul e)
     (hC : Representatives n D C) (hp : MapsTo C L projection)
     (hEq : ConstructionMergerCopies.EqualityLaw n D mul P projection) (hCopy : ConstructionMergerAction.CopyLaw D mul projection A)

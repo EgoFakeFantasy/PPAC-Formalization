@@ -16,9 +16,7 @@ theorem fiber_at {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (n z a
   have hR : Derives Γr R := .hyp (Or.inl rfl)
   have hu := IterationValueUniqueness.unique_formula hAR n.castSucc z.castSucc a.castSucc w.castSucc (Fin.last m) hwR hzR hnR hR
   have hr : Derives Γr (valueFiber n.castSucc z.castSucc a.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, Formula.rename, value_rename, uniqueValue_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hR hu
+    supply_objects [(Fin.last m)] by_matrix [Formula.rename, value_rename, uniqueValue_rename] using Derives.conjI hR hu
   simpa only [Formula.raise, valueFiber_rename] using hr
 
 theorem total_values {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (z a w : Fin m)

@@ -3,9 +3,7 @@ The Collection/orbit witness construction is consumed, not postulated. -/
 import PPAC.Migration.ForcingReplacementImage
 
 namespace PPAC.Migration.ForcingReplacementAxiom
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces)
 open ForcingAtomicBasic (PreorderOn)
@@ -16,11 +14,7 @@ open ForcingProductSymmetry (orderFormula)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingReplacementWitness (RelF)
 open ForcingReplacementImage (SingleValuedF ImageF forces_relation)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def TotalFunctionalF {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (env : Fin k → M.Carrier .set)
     (v : Fin n → M.Carrier .set) (P sigma p : M.Carrier .set) (phi : Formula (n+2)) : Prop :=
@@ -31,8 +25,7 @@ def TotalFunctionalF {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (env : 
           ∀ z, Predicate H env z → ∀ t, (Definitional.Project.FirstOrderSemantics.reduct M).mem t P → MapRel R env t s →
             RelF R H env v P t x z phi → Forces true R env P z y t
 
-theorem singleValued_of_totalFunctional (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+family_theorem singleValued_of_totalFunctional ⟪forcingLanguageAssignment [params => env]⟫
     {v : Fin n → M.Carrier .set} {P sigma p : M.Carrier .set} {phi : Formula (n+2)}
     (hpre : PreorderOn R env P) (h : TotalFunctionalF R H env v P sigma p phi) :
     SingleValuedF R H env v P sigma p phi := by
@@ -45,11 +38,7 @@ theorem singleValued_of_totalFunctional (hM : FirstOrder.Theory.Models M nativeZ
   have hzeta := heta z hz s hs (hpre.1 s hs) (ForcingFormula.mono hM hpre phi _ hq hs hsq hxz)
   exact ⟨s,hs,hsr,ForcingAtomicLaws.eq_trans hM hpre hyeta (ForcingAtomicBasic.eq_symm hM hzeta)⟩
 
-theorem forces_replacement (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
-    {I K B w p : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+family_theorem forces_replacement ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) ⟪indexedGraphPresentation [f => G, d => F, e => mul, m => k, hpres => hp]⟫
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hcond : (Definitional.Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) (phi : Formula (n+2)) :

@@ -5,24 +5,24 @@ namespace PPAC.Migration.Internal.SyntaxRenameOperatorMembership
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax SyntaxRenameLocalSyntax SyntaxRenameOperatorSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem no_junk {m} {Γ : Context m} (w n h v p : Fin m)
-    (hv : Derives Γ (value w n h v)) (hp : Derives Γ (.mem p v)) :
-    Derives Γ ((Formula.mem p w).conj (row w n h p)) := .impE (.conjL (value_at w n h v p hv)) hp
+formula_proofs OperatorMembership.no_junk {
+  theorem no_junk {m} {Γ : Context m} (w n h v p : Fin m)
+      (hv : Derives Γ (value w n h v)) (hp : Derives Γ (.mem p v)) :
+      Derives Γ ((Formula.mem p w).conj (row w n h p)) := .impE (.conjL (value_at w n h v p hv)) hp
 
-theorem source_natural {m} {Γ : Context m} (w n h v p : Fin m)
-    (hv : Derives Γ (value w n h v)) (hp : Derives Γ (.mem p v)) : Derives Γ (.mem n w) :=
-  SyntaxRenameOperatorRows.source_natural w n h p (.conjR (no_junk w n h v p hv hp))
+  theorem source_natural {m} {Γ : Context m} (w n h v p : Fin m)
+      (hv : Derives Γ (value w n h v)) (hp : Derives Γ (.mem p v)) : Derives Γ (.mem n w) :=
+    SyntaxRenameOperatorRows.source_natural w n h p (.conjR (no_junk w n h v p hv hp))
 
-theorem at_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n h v p R S a b c d q : Fin m)
-    (hw : Derives Γ (omega w)) (hv : Derives Γ (value w n h v))
-    (hp : Derives Γ (SyntaxRenameStateSyntax.state w R S a b c d q p)) :
-    Derives Γ ((Formula.mem p v).iff (content w R S a b c d h n q)) := by
-  have hr := SyntaxRenameOperatorRows.state_iff hZ w n h p R S a b c d q hw hp
-  have hn := SyntaxRenameState.natural hZ w R S a b c d q p hw (.conjL hp)
-  have he := value_at w n h v p hv
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjL hr) _) (.conjR (.impE (add (.conjL he) _) (.hyp (Or.inl rfl))))
-  · apply Derives.impI
-    exact .impE (add (.conjR he) _) (.conjI (add hn _) (.impE (add (.conjR hr) _) (.hyp (Or.inl rfl))))
+  theorem at_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n h v p R S a b c d q : Fin m)
+      (hw : Derives Γ (omega w)) (hv : Derives Γ (value w n h v))
+      (hp : Derives Γ (SyntaxRenameStateSyntax.state w R S a b c d q p)) :
+      Derives Γ ((Formula.mem p v).iff (content w R S a b c d h n q)) := by
+    have hr := SyntaxRenameOperatorRows.state_iff hZ w n h p R S a b c d q hw hp
+    have hn := SyntaxRenameState.natural hZ w R S a b c d q p hw (.conjL hp)
+    have he := value_at w n h v p hv
+    apply Derives.conjImpI
+    · exact .impE (add (.conjL hr) _) (.conjR (.impE (add (.conjL he) _) (.hyp (Or.inl rfl))))
+    · exact .impE (add (.conjR he) _) (.conjI (add hn _) (.impE (add (.conjR hr) _) (.hyp (Or.inl rfl))))
+}
 end PPAC.Migration.Internal.SyntaxRenameOperatorMembership

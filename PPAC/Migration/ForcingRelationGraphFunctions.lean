@@ -51,20 +51,11 @@ def Injective {n : Nat} (R A : Formula (n+2)) (Q : Formula (n+3))
     ∀ x y z, HS A env G P F x → HS A env G P F y → HS A env G P F z →
       Holds Q env q x z → Holds Q env q y z → Forces true R env P x y q
 
-theorem graph_functionOn (hM : FirstOrder.Theory.Models M nativeZF) {n m : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul t X Y : Fin n)
+family_theorem graph_functionOn ⟪twoArityModelAssignment [k => n, n => m]⟫ (rho : Fin 7 → Fin n) (G F mul t X Y : Fin n)
     (Q : Formula (n+3)) (v : Fin m → M.Carrier .set) (f d : Fin m) {I K B w p : M.Carrier .set}
     (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env t))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
-    (hY : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
-    (hmono : Monotone (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F))
-    (hcongr : Congruent (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F))
-    (hregular : Regular (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F))
-    (hgraph : ForcingRelationGraph.Graph (orderFormula (rho 0) mul) Q env (rho 6) t X Y (v f))
+    ⟪ForcingRelationGraphApplication.applicationGraph⟫
     (hd : v d = env X)
     (htotal : Total (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F) (env X) (env Y) p)
     (hone : One (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F) p)
@@ -131,20 +122,9 @@ theorem graph_functionOn (hM : FirstOrder.Theory.Models M nativeZF) {n m : Nat}
       exact hone u hu hup x z y hxA ((hs_actionAt env rho _ _ _ _).mpr hzHS) hy hQz
         (hmono s u x y hs hu hus hxA hy hQ)
 
-theorem graph_mapsTo (hM : FirstOrder.Theory.Models M nativeZF) {n m : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul t X Y : Fin n)
-    (Q : Formula (n+3)) (v : Fin m → M.Carrier .set) (f d e : Fin m) {I K B w p : M.Carrier .set}
-    (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env t))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
-    (hY : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
-    (hmono : Monotone (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F))
-    (hcongr : Congruent (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F))
-    (hregular : Regular (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F))
-    (hgraph : ForcingRelationGraph.Graph (orderFormula (rho 0) mul) Q env (rho 6) t X Y (v f))
+family_theorem graph_mapsTo ⟪twoArityModelAssignment [k => n, n => m]⟫ (rho : Fin 7 → Fin n) (G F mul t X Y : Fin n)
+    (Q : Formula (n+3)) (v : Fin m → M.Carrier .set) ⟪indexedGraphPresentation⟫
+    ⟪ForcingRelationGraphApplication.applicationGraph⟫
     (hd : v d = env X) (he : v e = env Y)
     (htotal : Total (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F) (env X) (env Y) p)
     (hone : One (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F) p)
@@ -176,20 +156,9 @@ theorem graph_mapsTo (hM : FirstOrder.Theory.Models M nativeZF) {n m : Nat}
     rw [he]
     exact hMY
 
-theorem graph_surjection (hM : FirstOrder.Theory.Models M nativeZF) {n m : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul t X Y : Fin n)
-    (Q : Formula (n+3)) (v : Fin m → M.Carrier .set) (f d e : Fin m) {I K B w p : M.Carrier .set}
-    (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env t))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
-    (hY : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
-    (hmono : Monotone (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F))
-    (hcongr : Congruent (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F))
-    (hregular : Regular (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F))
-    (hgraph : ForcingRelationGraph.Graph (orderFormula (rho 0) mul) Q env (rho 6) t X Y (v f))
+family_theorem graph_surjection ⟪twoArityModelAssignment [k => n, n => m]⟫ (rho : Fin 7 → Fin n) (G F mul t X Y : Fin n)
+    (Q : Formula (n+3)) (v : Fin m → M.Carrier .set) ⟪indexedGraphPresentation⟫
+    ⟪ForcingRelationGraphApplication.applicationGraph⟫
     (hd : v d = env X) (he : v e = env Y)
     (htotal : Total (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F) (env X) (env Y) p)
     (hone : One (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F) p)
@@ -223,20 +192,9 @@ theorem graph_surjection (hM : FirstOrder.Theory.Models M nativeZF) {n m : Nat}
         hmono hcongr hregular hgraph hxHS hyHS hs).mpr
         ⟨hMX,ForcingAtomicBasic.mem_mono hM hpre hs (hpre.2 s r q hs hr hq hsr hrq) hMY',hQ⟩
 
-theorem graph_injection (hM : FirstOrder.Theory.Models M nativeZF) {n m : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul t X Y : Fin n)
-    (Q : Formula (n+3)) (v : Fin m → M.Carrier .set) (f d e : Fin m) {I K B w p : M.Carrier .set}
-    (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env t))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
-    (hY : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
-    (hmono : Monotone (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F))
-    (hcongr : Congruent (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F))
-    (hregular : Regular (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F))
-    (hgraph : ForcingRelationGraph.Graph (orderFormula (rho 0) mul) Q env (rho 6) t X Y (v f))
+family_theorem graph_injection ⟪twoArityModelAssignment [k => n, n => m]⟫ (rho : Fin 7 → Fin n) (G F mul t X Y : Fin n)
+    (Q : Formula (n+3)) (v : Fin m → M.Carrier .set) ⟪indexedGraphPresentation⟫
+    ⟪ForcingRelationGraphApplication.applicationGraph⟫
     (hd : v d = env X) (he : v e = env Y)
     (htotal : Total (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F) (env X) (env Y) p)
     (hone : One (orderFormula (rho 0) mul) (actionAt rho) Q env (env (rho 6)) (env G) (env F) p)

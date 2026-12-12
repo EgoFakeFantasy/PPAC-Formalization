@@ -1,3 +1,4 @@
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.CheckerFilterProjection
 import PPAC.Migration.CheckerPointMembership
 import PPAC.Migration.Internal.SchemaIndexHead
@@ -95,10 +96,7 @@ private theorem query_edges {m} (image : Bool) (v : Fin m → (V).Domain) (w z n
   have inside := SyntaxIndexLiftOrder.predecessor_member zf (r w) (r n) (r (sc 0)) 1 0 hw (.hyp nw)
     (.hyp law.1.1) small (.conjL step)
   have parameter := tail k (SourceInterpretation.read u inside) j sk c cw field
-  have s₁ := Derives.conjL step
-  have s₂ := Derives.conjL (.conjR step)
-  have s₃' := Derives.conjL (.conjR (.conjR step))
-  have s₄' := Derives.conjR (.conjR (.conjR step))
+  read_conjunction step as ⟨s₁, s₂, s₃', s₄'⟩
   cases image with
   | false =>
     have map := SchemaIndexTail.collection_graph zf false (r w) (r n) (r ∘ sc) (r g) 0 1 2 1 2 3 hw (.hyp nw)

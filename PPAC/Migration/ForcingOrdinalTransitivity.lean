@@ -78,8 +78,7 @@ theorem transF_mono {k : Nat} {L : Formula (k+2)} {H : Formula (k+1)}
     (ht : TransF L H lp P p name) : TransF L H lp P q name :=
   fun nu hnu chi hchi r hr hrq => ht nu hnu chi hchi r hr (hpre.2 r q p hr hq hp hrq hqp)
 
-theorem transF_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
+model_theorem transF_congr ⟪forcingAtomicLanguageAssignment⟫
     {P p sigma tau : M.Carrier .set} (hpre : PreorderOn L lp P)
     (he : Forces true L lp P sigma tau p) : TransF L H lp P p sigma ↔ TransF L H lp P p tau := by
   have forward {sigma tau : M.Carrier .set} (he : Forces true L lp P sigma tau p)
@@ -99,8 +98,7 @@ theorem ordF_mono {k : Nat} {L : Formula (k+2)} {H : Formula (k+1)}
   ⟨transF_mono hpre hp hq hqp ho.1,
     fun nu hnu r hr hrq => ho.2 nu hnu r hr (hpre.2 r q p hr hq hp hrq hqp)⟩
 
-theorem ordF_mem (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
+model_theorem ordF_mem ⟪forcingAtomicLanguageAssignment⟫
     {P p sigma tau : M.Carrier .set} (hpre : PreorderOn L lp P)
     (htau : Predicate H lp tau) (ho : OrdF L H lp P p sigma)
     (hm : Forces false L lp P tau sigma p) : OrdF L H lp P p tau := by
@@ -111,9 +109,7 @@ theorem ordF_mem (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (ForcingAtomicBasic.mem_mono hM hpre hq hqp hm) hnuM)
 
 /-- Exact source transitiveSet formula over the unchanged name domain. -/
-theorem forces_transitiveSet (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
-    {P p : M.Carrier .set} (hpre : PreorderOn L lp P)
+family_theorem forces_transitiveSet ⟪basicForcePreorder [R => L, params => lp]⟫
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
     (v : Fin n → M.Carrier .set) (x : Fin n) :
     ForcingFormula.Force L H lp v P p (Source.SetLanguage.transitiveSet x) ↔ TransF L H lp P p (v x) := by
@@ -138,9 +134,7 @@ theorem forces_transitiveSet (hM : FirstOrder.Theory.Models M nativeZF) {k n : N
       (ForcingAtomicBasic.mem_mono hM hpre hr hrq hnuM) hchiM
 
 /-- The full source ordinal formula implies the auxiliary OrdF, not conversely. -/
-theorem ordF_of_forces_ordinal (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
-    {P p : M.Carrier .set} (hpre : PreorderOn L lp P)
+family_theorem ordF_of_forces_ordinal ⟪basicForcePreorder [R => L, params => lp]⟫
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
     (v : Fin n → M.Carrier .set) (x : Fin n)
     (ho : ForcingFormula.Force L H lp v P p (Source.SetLanguage.ordinal x)) : OrdF L H lp P p (v x) := by
@@ -162,9 +156,7 @@ theorem ordF_of_forces_ordinal (hM : FirstOrder.Theory.Models M nativeZF) {k n :
   have h6 := (ForcingFormula.force_imp hM hpre hr _ _ _).mp h5 r hr (hpre.1 r hr) htauM'
   exact (ForcingFormula.force_imp hM hpre hr _ _ _).mp h6 r hr (hpre.1 r hr) ⟨hchiM,hnuM⟩
 
-theorem transF_selectedRank (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
-    {R : Formula (n+2)} {rp : Fin n → M.Carrier .set}
+model_theorem transF_selectedRank ⟪selectedRankEnvironment⟫ {rp : Fin n → M.Carrier .set}
     {P X order history a name p : M.Carrier .set}
     (hpre : PreorderOn L lp P)
     (hOrder : (Project.FirstOrderSemantics.reduct M).IsSetCodedWellOrder
@@ -182,9 +174,7 @@ theorem transF_selectedRank (hM : FirstOrder.Theory.Models M nativeZF) {k n : Na
     (ForcingAtomicBasic.mem_mono hM hpre hs hsq hchi)
   exact ⟨s,hs,hsr,rank_inclusion hM hOrder hRanks hb ha hbc han (Or.inr hba) hm⟩
 
-theorem transF_selectionType (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
-    {R : Formula (n+2)} {rp : Fin n → M.Carrier .set}
+model_theorem transF_selectionType ⟪selectedRankEnvironment⟫ {rp : Fin n → M.Carrier .set}
     {P X order history selection p : M.Carrier .set}
     (hpre : PreorderOn L lp P) (hRanks : Ranks R rp X order P history)
     (hselection : Collected R rp X history P selection) : TransF L H lp P p selection := by
@@ -197,9 +187,7 @@ theorem transF_selectionType (hM : FirstOrder.Theory.Models M nativeZF) {k n : N
     (ForcingAtomicBasic.mem_mono hM hpre hs (hpre.2 s r q hs hr hq hsr hrq) hchi)
   exact ⟨s,hs,hsr,type_inclusion hM hRanks hselection hb hbc hm⟩
 
-theorem ordF_selectedRank (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
-    {R : Formula (n+2)} {rp : Fin n → M.Carrier .set}
+model_theorem ordF_selectedRank ⟪selectedRankEnvironment⟫ {rp : Fin n → M.Carrier .set}
     {P X order history a name p : M.Carrier .set}
     (hpre : PreorderOn L lp P)
     (hOrder : (Project.FirstOrderSemantics.reduct M).IsSetCodedWellOrder
@@ -219,9 +207,7 @@ theorem ordF_selectedRank (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (ForcingAtomicBasic.mem_mono hM hpre ht htr hchiM)
     (ForcingAtomicBasic.mem_mono hM hpre ht htr hpsiM)⟩
 
-theorem ordF_selectionType (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
-    {R : Formula (n+2)} {rp : Fin n → M.Carrier .set}
+model_theorem ordF_selectionType ⟪selectedRankEnvironment⟫ {rp : Fin n → M.Carrier .set}
     {P X order history selection p : M.Carrier .set}
     (hpre : PreorderOn L lp P)
     (hOrder : (Project.FirstOrderSemantics.reduct M).IsSetCodedWellOrder

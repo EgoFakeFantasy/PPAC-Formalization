@@ -5,7 +5,6 @@ import PPAC.Migration.ForcingLocalNames
 import PPAC.Migration.ForcingOrdinalFixed
 import PPAC.Migration.ConstructionConcreteCardinals
 import PPAC.Migration.ConstructionDescentPlacement
-import PPAC.Migration.ConstructibleSource
 
 namespace PPAC.Migration.ForcingLocalList
 ppac_model M in_universe u
@@ -48,8 +47,7 @@ model_theorem construct ⟪modelWithDirectedChoice⟫
       (ForcingNormalFilter.is_normal hM hw hMu hG hF) hGroup hHF hFamily hInvariant hList⟩
 
 /-- The SAME enumerated list includes exactly the dense local-name values. -/
-theorem mem_localList (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (R : Formula (k+2)) (env : Fin k → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
+family_theorem mem_localList ⟪binaryRelationModelAssignment [n => k, params => env]⟫ (v : Fin 7 → M.Carrier .set)
     {G F bound H X ordinal enum list nu p : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env (v 6))
     (hX : ForcingLocalNames.Carrier v G F bound H X)
@@ -73,8 +71,7 @@ theorem mem_localList (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     exact ⟨s,name,s,hs,hsq,hs,(ForcingCollectedName.edge_collected hM hList name s).mpr
       ⟨hs,i,hi,hin,fun h => h⟩,hpre.1 s hs,hEq⟩
 
-theorem localName_mem_localList (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (R : Formula (k+2)) (env : Fin k → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
+family_theorem localName_mem_localList ⟪binaryRelationModelAssignment [n => k, params => env]⟫ (v : Fin 7 → M.Carrier .set)
     {G F bound H X ordinal enum list nu p : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env (v 6))
     (hX : ForcingLocalNames.Carrier v G F bound H X)

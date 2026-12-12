@@ -45,13 +45,7 @@ model_theorem exists_value ⟪constructibleOrderModel⟫
     {w Q R top zero one u D mul e mark H C N mulN eN markN HN CN f request
       J E Domains F Muls Units Marks Heights Costs K Origins next : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (htop : ConstructionRealCuts.Principal hM w Q u top)
-    (hObjD : ObjectFields hM w Q R top D mul e mark H C)
-    (hObjN : ObjectFields hM w Q R top N mulN eN markN HN CN)
-    (hf : MapFields hM w Q D N mul mulN e eN mark markN H C HN CN f)
+    ⟪ConstructionRoundFresh.freshMap⟫
     (hq : ConstructionRequestSchedule.Request w D mul e zero one request)
     (hK : WeightFamily J Domains N K) (hStable : Stable J E Domains F K)
     (hFull : FullLegs hM w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN)

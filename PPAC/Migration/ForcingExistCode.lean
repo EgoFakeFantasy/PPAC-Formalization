@@ -19,11 +19,9 @@ private def binAt {m} (tag : Nat) (w b f x y Q : Fin m) : Formula m :=
   typedAt 2 tag w (SyntaxAtomSyntax.two x y) Q b f
 private def quantAt {m} (tag : Nat) (w b f x Q : Fin m) : Formula m :=
   typedAt 1 tag w (fun _ => x) Q b f
-private theorem binAt_rename {m l} (tag : Nat) (w b f x y Q : Fin m) (r : Fin m → Fin l) :
-    (binAt tag w b f x y Q).rename r = binAt tag (r w) (r b) (r f) (r x) (r y) (r Q) := by
+derive_rename private binAt {m l} (tag : Nat) (w b f x y Q : Fin m) (r : Fin m → Fin l) by
   simp only [binAt, typedAt_rename, SyntaxAtomSyntax.two_map]
-private theorem quantAt_rename {m l} (tag : Nat) (w b f x Q : Fin m) (r : Fin m → Fin l) :
-    (quantAt tag w b f x Q).rename r = quantAt tag (r w) (r b) (r f) (r x) (r Q) := by
+derive_rename private quantAt {m l} (tag : Nat) (w b f x Q : Fin m) (r : Fin m → Fin l) by
   simp only [quantAt, typedAt_rename]
 
 def shellData {m} (w a A B C f qM qO rM rO D Nc Q : Fin m) (v : Fin 7 → Fin m) : Formula m :=
@@ -32,15 +30,10 @@ derive_rename shellData {m l} (w a A B C f qM qO rM rO D Nc Q : Fin m) (v : Fin 
   simp only [shellData, Formula.rename, binAt_rename, quantAt_rename]
 def shellBody {m} (w a A B C f qM qO rM rO D Nc Q : Fin m) : Formula (m+7) :=
   shellData (old 7 w) (old 7 a) (old 7 A) (old 7 B) (old 7 C) (old 7 f) (old 7 qM) (old 7 qO) (old 7 rM) (old 7 rO) (old 7 D) (old 7 Nc) (old 7 Q) (slot 7)
-private def shell {m} (w a A B C f qM qO rM rO D Nc Q : Fin m) : Formula m := existsMany 7 (shellBody w a A B C f qM qO rM rO D Nc Q)
-private theorem shell_rename {m l} (w a A B C f qM qO rM rO D Nc Q : Fin m) (r : Fin m → Fin l) :
-    (shell w a A B C f qM qO rM rO D Nc Q).rename r = shell (r w) (r a) (r A) (r B) (r C) (r f) (r qM) (r qO) (r rM) (r rO) (r D) (r Nc) (r Q) := by
-  simp only [shell, existsMany_rename, shellBody, shellData_rename, lift_old, lift_slot]
-private def existsShell {m} (w a A B C f qM qO rM rO D Nc : Fin m) : Formula m := .ex
-  (shell w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc qM.castSucc qO.castSucc rM.castSucc rO.castSucc D.castSucc Nc.castSucc (Fin.last m))
-private theorem existsShell_rename {m l} (w a A B C f qM qO rM rO D Nc : Fin m) (r : Fin m → Fin l) :
-    (existsShell w a A B C f qM qO rM rO D Nc).rename r = existsShell (r w) (r a) (r A) (r B) (r C) (r f) (r qM) (r qO) (r rM) (r rO) (r D) (r Nc) := by
-  simp only [existsShell, Formula.rename, shell_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation private shell {m l} (w a A B C f qM qO rM rO D Nc Q : Fin m) via r := existsMany 7 (shellBody w a A B C f qM qO rM rO D Nc Q)
+  naturality_by simp only [shell, existsMany_rename, shellBody, shellData_rename, lift_old, lift_slot]
+source_relation private existsShell {m l} (w a A B C f qM qO rM rO D Nc : Fin m) via r :=
+  ⟪∃ x, shell(w, a, A, B, C, f, qM, qO, rM, rO, D, Nc, x)⟫
 
 private structure ShellInputs {m} (Γ : Context m) (w a A B C f qM qO rM rO D Nc : Fin m) : Prop where
   hw : Derives Γ (omega w)
@@ -219,8 +212,7 @@ derive_rename compiled {n m l} (R : Source.Formula (n+2)) (H : Source.Formula (n
   simp only [compiled, Formula.rename, SyntaxNumeralSyntax.numeral_rename, existsMany_rename, body, data_rename, lift_old, lift_slot]
 def existsCompiled {n m} (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N : Fin m) : Formula m := .ex
   (compiled R H w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc (Fin.last m))
-private theorem existsCompiled_rename {n m l} (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N : Fin m) (r : Fin m → Fin l) :
-    (existsCompiled R H w a A B C f j N).rename r = existsCompiled R H (r w) (r a) (r A) (r B) (r C) (r f) (r j) (r N) := by
+derive_rename private existsCompiled {n m l} (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N : Fin m) (r : Fin m → Fin l) by
   simp only [existsCompiled, Formula.rename, compiled_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 private structure Inputs {m} (n : Nat) (Γ : Context m) (w a A B C f j N : Fin m) : Prop where
@@ -263,13 +255,16 @@ private theorem scopeB {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {w a 
     (h : Inputs n Γ w a A B C f j N) : Derives Γ (.mem B w) :=
   OmegaStructureAlgebra.successor_member w B A (ZFContext.arithmetic hZ).base.extensionality h.hw (scopeA hZ h) h.hB
 
-private theorem inputs_stage7 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+model_hypotheses ForcingExistCode.existentialGuards :=
+  (h : Inputs n Γ w a A B C f j N)
+  (hh : Derives Γ (SyntaxMixedImageHead.head w C f z t))
+  (hm : Derives Γ (ForcingGuardCode.compiled false R w A f t qM))
+  (ho : Derives Γ (ForcingGuardCode.compiled true R w A f t qO))
+  (hr : Derives Γ (ForcingGuardCode.compiled false R w B f t rM))
+
+private model_theorem inputs_stage7 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N z t qM qO rM rO D Nc : Fin m)
-    (h : Inputs n Γ w a A B C f j N)
-    (hh : Derives Γ (SyntaxMixedImageHead.head w C f z t))
-    (hm : Derives Γ (ForcingGuardCode.compiled false R w A f t qM))
-    (ho : Derives Γ (ForcingGuardCode.compiled true R w A f t qO))
-    (hr : Derives Γ (ForcingGuardCode.compiled false R w B f t rM))
+    ⟪ForcingExistCode.existentialGuards⟫
     (hs : Derives Γ (ForcingExistGuardsCode.compiled R w A B f j rO))
     (hd : Derives Γ (ForcingGuardCode.compiled true (ForcingExistGuardsCode.domainOrder H) w C f t D))
     (hc : Derives Γ (ForcingExistChildCode.compiled w a A B C f j N Nc))
@@ -304,13 +299,9 @@ private theorem inputs_stage7 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     exact of_eq (by simp only [Formula.instantiate, compiled_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hq
   exact of_eq (existsCompiled_rename R H w a A B C f j N Fin.castSucc).symm ho
 
-private theorem inputs_stage6 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem inputs_stage6 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N z t qM qO rM rO D : Fin m)
-    (h : Inputs n Γ w a A B C f j N)
-    (hh : Derives Γ (SyntaxMixedImageHead.head w C f z t))
-    (hm : Derives Γ (ForcingGuardCode.compiled false R w A f t qM))
-    (ho : Derives Γ (ForcingGuardCode.compiled true R w A f t qO))
-    (hr : Derives Γ (ForcingGuardCode.compiled false R w B f t rM))
+    ⟪ForcingExistCode.existentialGuards⟫
     (hs : Derives Γ (ForcingExistGuardsCode.compiled R w A B f j rO))
     (hd : Derives Γ (ForcingGuardCode.compiled true (ForcingExistGuardsCode.domainOrder H) w C f t D))
     : Derives Γ (existsCompiled R H w a A B C f j N) := by
@@ -322,13 +313,9 @@ private theorem inputs_stage6 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have ho := inputs_stage7 (ZFContext.under hZ T) R H w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc z.castSucc t.castSucc qM.castSucc qO.castSucc rM.castSucc rO.castSucc D.castSucc (Fin.last m) (underInputs h T) hhu hmu hou hru hsu hdu hT
   exact of_eq (existsCompiled_rename R H w a A B C f j N Fin.castSucc).symm ho
 
-private theorem inputs_stage5 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem inputs_stage5 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N z t qM qO rM rO : Fin m)
-    (h : Inputs n Γ w a A B C f j N)
-    (hh : Derives Γ (SyntaxMixedImageHead.head w C f z t))
-    (hm : Derives Γ (ForcingGuardCode.compiled false R w A f t qM))
-    (ho : Derives Γ (ForcingGuardCode.compiled true R w A f t qO))
-    (hr : Derives Γ (ForcingGuardCode.compiled false R w B f t rM))
+    ⟪ForcingExistCode.existentialGuards⟫
     (hs : Derives Γ (ForcingExistGuardsCode.compiled R w A B f j rO))
     : Derives Γ (existsCompiled R H w a A B C f j N) := by
   obtain_object hT : T from (ForcingGuardCode.total hZ true (ForcingExistGuardsCode.domainOrder H) w C f t h.hw h.hf (.conjR (.conjR hh))) in Δ : Γ
@@ -338,13 +325,9 @@ private theorem inputs_stage5 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have ho := inputs_stage6 (ZFContext.under hZ T) R H w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc N.castSucc z.castSucc t.castSucc qM.castSucc qO.castSucc rM.castSucc rO.castSucc (Fin.last m) (underInputs h T) hhu hmu hou hru hsu hT
   exact of_eq (existsCompiled_rename R H w a A B C f j N Fin.castSucc).symm ho
 
-private theorem inputs_stage4 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem inputs_stage4 {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N z t qM qO rM : Fin m)
-    (h : Inputs n Γ w a A B C f j N)
-    (hh : Derives Γ (SyntaxMixedImageHead.head w C f z t))
-    (hm : Derives Γ (ForcingGuardCode.compiled false R w A f t qM))
-    (ho : Derives Γ (ForcingGuardCode.compiled true R w A f t qO))
-    (hr : Derives Γ (ForcingGuardCode.compiled false R w B f t rM))
+    ⟪ForcingExistCode.existentialGuards⟫
     : Derives Γ (existsCompiled R H w a A B C f j N) := by
   obtain_object hT : T from (ForcingExistGuardsCode.total hZ R w a A B f j h.hw h.ha h.hA h.hB h.hf h.hj) in Δ : Γ
   move_facts (under · T) with [hh => hhu : SyntaxMixedImageHead.head_rename,
@@ -402,11 +385,8 @@ theorem total {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hf : Derives Γ (SyntaxNumeralSyntax.numeral (n+2) f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral (n+1) j))
     (hn : Derives Γ (formulaCode w N A f)) : Derives Γ (existsCompiled R H w a A B C f j N) := by
   have h : Inputs n Γ w a A B C f j N := ⟨hw,ha,hA,hB,hC,hf,hj,hn⟩
-  let T := SyntaxMixedImageHead.head (old 2 w) (old 2 C) (old 2 f) (slot 2 0) (slot 2 1)
-  let Δ := Context.add T (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 T _ (SyntaxMixedImageHead.exists_head hZ w B C f hw (scopeB hZ h)
-    (SyntaxNumerals.range hZ (n+2) w f hw hf) hC)
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_objects 2, hT : T := SyntaxMixedImageHead.head (old 2 w) (old 2 C) (old 2 f) (slot 2 0) (slot 2 1) from (SyntaxMixedImageHead.exists_head hZ w B C f hw (scopeB hZ h)
+    (SyntaxNumerals.range hZ (n+2) w f hw hf) hC) in Δ : Γ
   have ho := inputs_stage1 (HornBinderRules.zf_body 2 hZ T) R H (old 2 w) (old 2 a) (old 2 A) (old 2 B) (old 2 C) (old 2 f) (old 2 j) (old 2 N)
     (slot 2 0) (slot 2 1) (underInputs2 h T) hT
   exact of_eq (existsCompiled_rename R H w a A B C f j N (old 2)).symm ho
@@ -420,9 +400,8 @@ theorem compiled_type {n m} {Γ : Context m} (R : Source.Formula (n+2)) (H : Sou
 private theorem guard_input_subst {n m} {Γ : Context m} (order : Bool) (R : Source.Formula (n+2))
     (w b f x Q y : Fin m) (he : Derives Γ (.equal x y))
     (h : Derives Γ (ForcingGuardCode.compiled order R w b f x Q)) : Derives Γ (ForcingGuardCode.compiled order R w b f y Q) := by
-  let P := ForcingGuardCode.compiled order R w.castSucc b.castSucc f.castSucc (Fin.last m) Q.castSucc
-  exact of_eq (by simp only [P, Formula.instantiate, ForcingGuardCode.compiled_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (.eqSubst P he (of_eq (by simp only [P, Formula.instantiate, ForcingGuardCode.compiled_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) h))
+  subst_object he in h at_matrix
+    (ForcingGuardCode.compiled order R w.castSucc b.castSucc f.castSucc (Fin.last m) Q.castSucc) via [ForcingGuardCode.compiled_rename]
 
 private theorem shell_inputs_subst {m} {Γ : Context m} (w a A B C f qM qO rM rO D Nc Q uM uO vM vO E K : Fin m)
     (e0 : Derives Γ (.equal qM uM))

@@ -18,10 +18,8 @@ def consViewBody {m} (w n r : Fin m) : Formula (m+2) :=
   ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj (hasLength w.castSucc.castSucc (Fin.last (m+1)) r.castSucc.castSucc)).conj
     (consCode w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc)
 
-def consView {m} (w n r : Fin m) : Formula m := .ex (.ex (consViewBody w n r))
-
-theorem consView_rename {m k} (w n r : Fin m) (s : Fin m → Fin k) : (consView w n r).rename s = consView (s w) (s n) (s r) := by
-  simp only [consView, consViewBody, Formula.rename, hasLength_rename, consCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation consView {m k} (w n r : Fin m) via s := .ex (.ex (consViewBody w n r))
+  naturality_by simp only [consView, consViewBody, Formula.rename, hasLength_rename, consCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) x := by
   simp (disch := decide) only [MinimalPredicates.pred, matrix, property_rename,
@@ -43,8 +41,7 @@ theorem property_at {m} {Γ : Context m} (w r a b : Fin m) (hp : Derives Γ (pro
 
 theorem intro_view {m} {Γ : Context m} (w n r h t : Fin m) (hh : Derives Γ (.mem h w))
     (ht : Derives Γ (hasLength w t r)) (hc : Derives Γ (consCode w h t n)) : Derives Γ (consView w n r) := by
-  apply Derives.exI h
-  apply Derives.exI t
+  supply_objects [h, t]
   simp only [Formula.instantiate, consViewBody, Formula.rename, hasLength_rename, consCode_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI (.conjI hh ht) hc
@@ -54,8 +51,5 @@ theorem eliminate_view {m} {Γ : Context m} (w n r : Fin m) (q : Formula m) (hv 
   change Derives Γ (.ex (.ex (consViewBody w n r))) at hv
   apply Derives.exE hv
   apply Derives.exE (p := consViewBody w n r) (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro r (hr | ⟨s, hs, he⟩)
-  · exact Or.inl hr
-  · exact Or.inr ⟨s, Or.inr hs, he⟩
+  weaken_witnesses 1 using hc
 end PPAC.Migration.Internal.StructuralListCodeSyntax

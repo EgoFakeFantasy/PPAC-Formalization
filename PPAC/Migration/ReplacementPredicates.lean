@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.DeriveRenaming
 import PPAC.Migration.SourceLogic
 import PPAC.Migration.SourceStatements
@@ -104,50 +105,30 @@ theorem specialize_separated {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fi
   have hi := Derives.allE y h
   simpa only [Formula.instantiate, Formula.rename, image_rename, paramsUp,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
-def hasValue {n m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (x : Fin m) : Formula m :=
+source_relation hasValue {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (x : Fin m) via r :=
   .ex (rel p (paramsUp ρ) x.castSucc (Fin.last m))
+  naturality_by simp only [hasValue, Formula.rename, rel_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def totalRelation {n m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m :=
+source_relation totalRelation {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) via r :=
   .all ((Formula.mem (Fin.last m) a.castSucc).imp (hasValue p (paramsUp ρ) (Fin.last m)))
+  naturality_by simp only [totalRelation, Formula.rename, hasValue_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def collects {n m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m :=
+source_relation collects {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) via r :=
   .ex (covered p (paramsUp ρ) a.castSucc (Fin.last m))
+  naturality_by simp only [collects, Formula.rename, covered_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def separationExists {n m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a w : Fin m) : Formula m :=
+source_relation separationExists {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a w : Fin m) via r :=
   .ex (separated p (paramsUp ρ) a.castSucc w.castSucc (Fin.last m))
+  naturality_by simp only [separationExists, Formula.rename, separated_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def imageExists {n m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m :=
+source_relation imageExists {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) via r :=
   .ex (exactImage p (paramsUp ρ) a.castSucc (Fin.last m))
+  naturality_by simp only [imageExists, Formula.rename, exactImage_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def collectionBody {n m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m :=
-  (totalRelation p ρ a).imp (collects p ρ a)
+source_relation collectionBody {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) via r :=
+  ⟪totalRelation(p, ρ, a) → collects(p, ρ, a)⟫
 
-def replacementBody {n m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m :=
-  (total p ρ a).imp (imageExists p ρ a)
+source_relation replacementBody {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) via r :=
+  ⟪total(p, ρ, a) → imageExists(p, ρ, a)⟫
 
-derive_rename hasValue {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (x : Fin m) (r : Fin m → Fin k) by
-  simp only [hasValue, Formula.rename, rel_rename, paramsUp, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename totalRelation {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
-  simp only [totalRelation, Formula.rename, hasValue_rename, paramsUp, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename collects {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
-  simp only [collects, Formula.rename, covered_rename, paramsUp, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename separationExists {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a w : Fin m) (r : Fin m → Fin k) by
-  simp only [separationExists, Formula.rename, separated_rename, paramsUp, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename imageExists {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
-  simp only [imageExists, Formula.rename, exactImage_rename, paramsUp, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename collectionBody {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
-  simp only [collectionBody, Formula.rename, totalRelation_rename, collects_rename]
-
-derive_rename replacementBody {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
-  simp only [replacementBody, Formula.rename, total_rename, imageExists_rename]
 end PPAC.Migration.ReplacementPredicates

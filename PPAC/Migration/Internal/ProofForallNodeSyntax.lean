@@ -1,5 +1,4 @@
 import PPAC.Migration.Internal.ProofForallBounds
-import PPAC.Migration.Internal.HornApplicationBounds
 
 /-! 原forall模式的完整纯关系式局部节点：实际原头、全部四查询及原四赋值有界存在块。 -/
 namespace PPAC.Migration.Internal.ProofForallNodeSyntax

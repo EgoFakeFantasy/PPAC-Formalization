@@ -21,11 +21,9 @@ private theorem args3_map {m l} (f j h : Fin m) (ρ : Fin m → Fin l) :
   funext i
   exact Fin.cases rfl (fun i => Fin.cases rfl (fun i => Fin.cases rfl (fun e => Fin.elim0 e) i) i) i
 
-private def value {m} (f j h i q : Fin m) : Formula m :=
+source_relation private value {m l} (f j h i q : Fin m) via ρ :=
   ((Formula.equal i j).conj (.equal q h)).disj (((Formula.equal i j).neg).conj (edge f i q))
-private theorem value_rename {m l} (f j h i q : Fin m) (ρ : Fin m → Fin l) :
-    (value f j h i q).rename ρ = value (ρ f) (ρ j) (ρ h) (ρ i) (ρ q) := by
-  simp only [value, Formula.rename, Formula.neg, edge_rename]
+  naturality_by simp only [value, Formula.rename, Formula.neg, edge_rename]
 private def matrix : Formula 5 := value 0 1 2 3 4
 private theorem matrix_rel {m} (ρ : Fin 3 → Fin m) (i q : Fin m) :
     rel matrix ρ i q = value (ρ 0) (ρ 1) (ρ 2) i q := by
@@ -57,10 +55,8 @@ private theorem point_exists {m} {Γ : Context m} (f a j h i : Fin m)
     apply Derives.exI h
     exact of_eq (by simp only [Formula.instantiate, value_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hv
   · let N := (Formula.equal i j).neg
-    let E := edge f.castSucc i.castSucc (Fin.last m)
-    let Δ := Context.add E (Context.image Formula.raise (Context.add N Γ))
-    apply Derives.exE (p := E) (GraphProperties.output_exists f a i (add hf N) (add hi N))
-    have hE : Derives Δ E := .hyp (Or.inl rfl)
+    obtain_objects 1, E := edge f.castSucc i.castSucc (Fin.last m) in Δ : (Context.add N Γ)
+      via (Derives.exE (p := E) (GraphProperties.output_exists f a i (add hf N) (add hi N))) recording hE
     have hN : Derives Δ (Formula.equal i.castSucc j.castSucc).neg := under (.hyp (Or.inl rfl) : Derives (Context.add N Γ) N) E
     have hout : Derives Δ (.ex (raised_coords% value 2 (f j h i) (Fin.last (m+1)))) := by
       apply Derives.exI (Fin.last m)
@@ -121,9 +117,8 @@ derive_rename data {m l} (w a c d L j h D f g : Fin m) (ρ : Fin m → Fin l) by
 def body {m} (w a c d L j h D : Fin m) : Formula (m+2) :=
   data (old 2 w) (old 2 a) (old 2 c) (old 2 d) (old 2 L) (old 2 j) (old 2 h) (old 2 D) (slot 2 0) (slot 2 1)
 
-def replacement {m} (w a c d L j h D : Fin m) : Formula m := existsMany 2 (body w a c d L j h D)
-
-derive_rename replacement {m l} (w a c d L j h D) with ρ using [existsMany_rename, body, data_rename, lift_old, lift_slot]
+source_relation replacement {m l} (w a c d L j h D : Fin m) via ρ := existsMany 2 (body w a c d L j h D)
+  naturality_by simp only [replacement, existsMany_rename, body, data_rename, lift_old, lift_slot]
 
 source_relation existsReplacement {m l} (w a c d L j h : Fin m) via ρ :=
   ⟪∃ x, replacement(w, a, c, d, L, j, h, x)⟫
@@ -133,20 +128,15 @@ Replacement/image graph and the original structural-list encoder. -/
 theorem exists_replacement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c d L j h : Fin m)
     (hw : Derives Γ (omega w)) (hL : Derives Γ (termList w a c d L))
     (hh : Derives Γ (SyntaxTermSyntax.term w c d h)) : Derives Γ (existsReplacement w a c d L j h) := by
-  obtain_object hF : F from (SyntaxMixedImageCodeExistence.exists_graph hZ w a c d L hw hL) in Δ1 : Γ
-  have hZ1 := ZFContext.under hZ F
+  with_zf hZ as hZ1 : obtain_object hF : F from (SyntaxMixedImageCodeExistence.exists_graph hZ w a c d L hw hL) in Δ1 : Γ
   move_facts (under · F) with [hw => hw1, hh => hh1 : SyntaxTermSyntax.term_rename]
   have hImg := Derives.conjL hF
   have he := SyntaxTermImageGraph.exists_image hZ1 matrix (SetLanguage.args3 (Fin.last m) j.castSucc h.castSucc)
     w.castSucc a.castSucc c.castSucc d.castSucc hw1 (.conjL hImg) (.conjL (.conjR hImg))
     (total hZ1 (Fin.last m) a.castSucc j.castSucc h.castSucc (SyntaxTermImageSyntax.image_function _ _ _ _ _ hImg))
     (typed_outputs w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc j.castSucc h.castSucc hImg hh1)
-  let G := (imageMap w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc).conj
-    (RelationGraphSyntax.functionGraph matrix (SetLanguage.args3 (Fin.last m).castSucc j.castSucc.castSucc h.castSucc.castSucc) a.castSucc.castSucc (Fin.last (m+1)))
-  let Δ2 := Context.add G (Context.image Formula.raise Δ1)
-  apply Derives.exE (p := G) he
-  have hG : Derives Δ2 G := .hyp (Or.inl rfl)
-  have hZ2 := ZFContext.under hZ1 G
+  with_zf hZ1 as hZ2 : obtain_object hG : G := (imageMap w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc).conj
+    (RelationGraphSyntax.functionGraph matrix (SetLanguage.args3 (Fin.last m).castSucc j.castSucc.castSucc h.castSucc.castSucc) a.castSucc.castSucc (Fin.last (m+1))) from he in Δ2 : Δ1
   have hw2 := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 G)
   obtain_object hD : D := encoded w.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc (Fin.last (m+2))
     from (SyntaxMixedImageCodeExistence.exists_code hZ2 w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc hw2 (.conjL hG)) in Δ3 : Δ2
@@ -179,17 +169,15 @@ private theorem at_graph_field {m} {Γ : Context m} (w a c d L j h D f g i q : F
   have hGraph := RelationGraphSyntax.law_at matrix (SetLanguage.args3 f j h) a g i q (.conjR (.conjL (.conjR he)))
   have hGraph' : Derives Γ ((edge g i q).iff ((Formula.mem i a).conj (value f j h i q))) :=
     of_eq (by simp only [matrix_rel]; rfl) hGraph
-  apply Derives.conjI
-  · apply Derives.impI
-    let Q := StructuralListFieldSyntax.field w D i q
+  apply Derives.conjImpI
+  · let Q := StructuralListFieldSyntax.field w D i q
     have hV : Derives (Context.add Q Γ) (value f j h i q) :=
       .conjR (.impE (add (.conjL hGraph') Q) (.impE (add (.conjR hNew) Q) (.conjI (add hi Q) (.hyp (Or.inl rfl)))))
     apply Derives.disjE hV
     · exact .disjL (.hyp (Or.inl rfl))
     · have hq := (Derives.hyp (Or.inl rfl) : Derives (Context.add (((Formula.equal i j).neg).conj (edge f i q)) (Context.add Q Γ)) _)
       exact .disjR (.conjI (.conjL hq) (.conjR (.impE (add (add (.conjL hOld) Q) _) (.conjR hq))))
-  · apply Derives.impI
-    let Q := ((Formula.equal i j).conj (.equal q h)).disj (((Formula.equal i j).neg).conj (StructuralListFieldSyntax.field w L i q))
+  · let Q := ((Formula.equal i j).conj (.equal q h)).disj (((Formula.equal i j).neg).conj (StructuralListFieldSyntax.field w L i q))
     have hV : Derives (Context.add Q Γ) (value f j h i q) := by
       apply Derives.disjE (.hyp (Or.inl rfl))
       · exact .disjL (.hyp (Or.inl rfl))
@@ -229,16 +217,14 @@ private theorem compare_replaced_fields {m} {Γ : Context m}
   have hSame : Derives (Context.add E.neg Γ) (G.iff F) := by
     have hNe : Derives (Context.add E.neg Γ) E.neg := .hyp (Or.inl rfl)
     have h := add hOld E.neg
-    apply Derives.conjI
-    · apply Derives.impI
-      have hG : Derives (Context.add G (Context.add E.neg Γ)) G := .hyp (Or.inl rfl)
+    apply Derives.conjImpI
+    · have hG : Derives (Context.add G (Context.add E.neg Γ)) G := .hyp (Or.inl rfl)
       apply Derives.disjE (Derives.impE (add (.conjL h) G) hG)
       · have hEq : Derives (Context.add (E.conj (.equal x p)) (Context.add G (Context.add E.neg Γ)))
             (E.conj (.equal x p)) := .hyp (Or.inl rfl)
         exact .botE (.impE (add (add hNe G) _) (.conjL hEq))
       · exact .conjR (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact .impE (add (.conjR h) F) (.disjR (.conjI (add hNe F) (.hyp (Or.inl rfl))))
+    · exact .impE (add (.conjR h) F) (.disjR (.conjI (add hNe F) (.hyp (Or.inl rfl))))
   have hLastFields := field_iff w a c d M j q N i x hLast hi
   have hDirectFields := field_iff w a c d L j q D i x hDirect hi
   have hSameFields := SyntaxTypeLocalTransfer.disj_congr
@@ -276,10 +262,8 @@ private theorem replaced_output_eq {m} {Γ : Context m} (hZ : ZFContext.Evidence
 theorem replacement_subst_result {m} {Γ : Context m} (w a c d L j q N D : Fin m)
     (same : Derives Γ (.equal N D)) (atN : Derives Γ (replacement w a c d L j q N)) :
     Derives Γ (replacement w a c d L j q D) := by
-  let K := raised_coords% replacement 1 (w a c d L j q) (Fin.last m)
-  have instanceAt (i : Fin m) : K.instantiate i = replacement w a c d L j q i := by
-    simp only [K, Formula.instantiate, replacement_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq (instanceAt D) (Derives.eqSubst K same (of_eq (instanceAt N).symm atN))
+  subst_object same in atN at_matrix
+    (raised_coords% replacement 1 (w a c d L j q) (Fin.last m)) via [replacement_rename]
 
 private theorem field_after_update {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a c d L j h D N i q : Fin m) (hw : Derives Γ (omega w)) (hj : Derives Γ (.mem j w))
@@ -293,9 +277,8 @@ private theorem field_after_update {m} {Γ : Context m} (hZ : ZFContext.Evidence
   let E := Formula.equal i j
   have law := field_iff w a c d L j h D i q update hi
   apply SyntaxTypeLocalTransfer.iff_trans law
-  apply Derives.conjI
-  · apply Derives.impI
-    apply Derives.disjE (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · apply Derives.disjE (.hyp (Or.inl rfl))
     · let alternatives := (E.conj (.equal q h)).disj (E.neg.conj F)
       have pair : Derives (Context.add (E.conj (.equal q h)) (Context.add alternatives Γ)) (E.conj (.equal q h)) :=
         .hyp (Or.inl rfl)
@@ -304,8 +287,7 @@ private theorem field_after_update {m} {Γ : Context m} (hZ : ZFContext.Evidence
     · have pair := (Derives.hyp (Or.inl rfl) : Derives (Context.add (E.neg.conj F)
           (Context.add ((E.conj (.equal q h)).disj (E.neg.conj F)) Γ)) (E.neg.conj F))
       exact .impE (.conjL (.impE (add (add outside _) _) (.conjL pair))) (.conjR pair)
-  · apply Derives.impI
-    apply SourcePropositional.by_cases E
+  · apply SourcePropositional.by_cases E
     · have eq : Derives (Context.add E (Context.add G Γ)) E := .hyp (Or.inl rfl)
       have actual := StructuralListFieldSyntax.index_subst w N i j q eq
         (add (.hyp (Or.inl rfl) : Derives (Context.add G Γ) G) E)
@@ -328,12 +310,8 @@ theorem replacement_of_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (replacement w a c d L j h N) := by
   let r := Fin.castSucc (n := m)
   let D := Fin.last m
-  let E := replacement (r w) (r a) (r c) (r d) (r L) (r j) (r h) D
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) (exists_replacement hZ w a c d L j h hw typed
-    (SyntaxMixedImageCodeFields.field_type w a c d N j h typedN inside field))
-  have actual : Derives Δ E := .hyp (Or.inl rfl)
-  have zf := ZFContext.under hZ E
+  with_zf hZ as zf : obtain_object actual : E := replacement (r w) (r a) (r c) (r d) (r L) (r j) (r h) D from (exists_replacement hZ w a c d L j h hw typed
+    (SyntaxMixedImageCodeFields.field_type w a c d N j h typedN inside field)) in Δ : Γ
   move_facts (under · E) with [hw => hw₁, typedN => outType : termList_rename]
   have newType := target_type (r w) (r a) (r c) (r d) (r L) (r j) (r h) D actual
   have same : Derives Δ (StructuralListCodeSyntax.agree (r w) (r a) D (r N)) := by
@@ -376,11 +354,7 @@ theorem replacement_between {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (replacement w a c d M j q N) := by
   let r := Fin.castSucc (n := m)
   let D := Fin.last m
-  let E := replacement (r w) (r a) (r c) (r d) (r M) (r j) (r q) D
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E)
-    (exists_replacement hZ w a c d M j q hw (target_type w a c d L j p M hFirst) hq)
-  have candidate : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object candidate : E := replacement (r w) (r a) (r c) (r d) (r M) (r j) (r q) D from (exists_replacement hZ w a c d M j q hw (target_type w a c d L j p M hFirst) hq) in Δ : Γ
   have he := replaced_output_eq (ZFContext.under hZ E) (r w) (r a) (r c) (r d) (r L)
     (r j) (r p) (r M) (r q) D (r N) (of_eq (omega_rename _ r) (under hw E))
     (of_eq (replacement_rename _ _ _ _ _ _ _ _ r) (under hFirst E)) candidate

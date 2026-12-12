@@ -13,12 +13,8 @@ theorem aligned_empty {m} {Γ : Context m} (w f k r n : Fin m) (hr : Derives Γ 
 theorem empty_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f k r : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (empty r)) : Derives Γ (existsCode w f k r) := by
   have hn := StructuralNil.unique_fiber hZ w hw
-  let N := (((Formula.mem (Fin.last m) w.castSucc).conj (nilCode w.castSucc (Fin.last m))).conj (.all
-    ((nilCode w.castSucc.castSucc (Fin.last (m+1))).imp (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  change Derives Γ (.ex N) at hn
-  apply Derives.exE (p := N) hn
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ N
+  with_zf hZ as hZ1 : obtain_object [change] N := (((Formula.mem (Fin.last m) w.castSucc).conj (nilCode w.castSucc (Fin.last m))).conj (.all
+    ((nilCode w.castSucc.castSucc (Fin.last (m+1))).imp (.equal (Fin.last (m+1)) (Fin.last m).castSucc)))) from hn in Δ : Γ
   move_facts (under · N) with [hw => hw1, hr => hr1 : empty_rename]
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   have hl := StructuralListLengthConstruct.nil_length hZ1 w.castSucc (Fin.last m) r.castSucc hw1 (.conjR (.conjL hN)) hr1

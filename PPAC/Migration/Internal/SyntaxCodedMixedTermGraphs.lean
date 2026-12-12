@@ -5,32 +5,17 @@ namespace PPAC.Migration.Internal.SyntaxCodedMixedTermGraphs
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax SyntaxCodedMixedTermSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem subst_bound_graph {m} {Γ : Context m} (w r s a b c d n q V : Fin m)
-    (he : Derives Γ (.equal r V)) (hq : Derives Γ (SyntaxMixedTermSyntax.substituted w r s a b c d n q)) :
-    Derives Γ (SyntaxMixedTermSyntax.substituted w V s a b c d n q) := by
-  let P := SyntaxMixedTermSyntax.substituted w.castSucc (Fin.last m) s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc q.castSucc
-  have e0 : P.instantiate r = SyntaxMixedTermSyntax.substituted w r s a b c d n q := by
-    simp only [P, Formula.instantiate, SyntaxMixedTermSyntax.substituted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate V = SyntaxMixedTermSyntax.substituted w V s a b c d n q := by
-    simp only [P, Formula.instantiate, SyntaxMixedTermSyntax.substituted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hq))
+object_subst_rule subst_bound_graph for SyntaxMixedTermSyntax.substituted ()
+    [w r s a b c d n q] along r => V using he hq
 
-theorem subst_free_graph {m} {Γ : Context m} (w r s a b c d n q V : Fin m)
-    (he : Derives Γ (.equal s V)) (hq : Derives Γ (SyntaxMixedTermSyntax.substituted w r s a b c d n q)) :
-    Derives Γ (SyntaxMixedTermSyntax.substituted w r V a b c d n q) := by
-  let P := SyntaxMixedTermSyntax.substituted w.castSucc r.castSucc (Fin.last m) a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc q.castSucc
-  have e0 : P.instantiate s = SyntaxMixedTermSyntax.substituted w r s a b c d n q := by
-    simp only [P, Formula.instantiate, SyntaxMixedTermSyntax.substituted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate V = SyntaxMixedTermSyntax.substituted w r V a b c d n q := by
-    simp only [P, Formula.instantiate, SyntaxMixedTermSyntax.substituted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hq))
+object_subst_rule subst_free_graph for SyntaxMixedTermSyntax.substituted ()
+    [w r s a b c d n q] along s => V using he hq
 
 theorem at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d n q r s : Fin m)
     (he : Derives Γ (SyntaxMixedImageCodeSyntax.encodings w r s a b c d R S))
     (hq : Derives Γ (substituted w R S a b c d n q)) : Derives Γ (SyntaxMixedTermSyntax.substituted w r s a b c d n q) := by
-  let B := body w R S a b c d n q
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ hq
+  obtain_objects 2, B := body w R S a b c d n q in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ hq)
   carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [he ⇒ he2 normalize [Formula.raise, SyntaxMixedImageCodeSyntax.encodings_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have eq := SyntaxMixedImageCodePairs.graphs_unique (SyntaxRenameBinders.zf_under_2 hZ B) w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc (.conjL hB) he2
@@ -41,10 +26,8 @@ theorem at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c
 theorem at_graphs_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d n q r s : Fin m)
     (he : Derives Γ (SyntaxMixedImageCodeSyntax.encodings w r s a b c d R S)) :
     Derives Γ ((substituted w R S a b c d n q).iff (SyntaxMixedTermSyntax.substituted w r s a b c d n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact at_graphs (ZFContext.add hZ _) w R S a b c d n q r s (add he _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact intro_substituted w R S a b c d n q r s (add he _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact at_graphs (ZFContext.add hZ _) w R S a b c d n q r s (add he _) (.hyp (Or.inl rfl))
+  · exact intro_substituted w R S a b c d n q r s (add he _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.SyntaxCodedMixedTermGraphs

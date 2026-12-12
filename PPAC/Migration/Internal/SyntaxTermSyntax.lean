@@ -13,7 +13,8 @@ def scope {m} (bound : Bool) (w b f i : Fin m) : Formula m := (contexts w b f).c
 def branchWitness {m} (bound : Bool) (w l n : Fin m) : Formula (m+1) :=
   (Formula.mem (Fin.last m) l.castSucc).conj (code bound w.castSucc (Fin.last m) n.castSucc)
 
-def branch {m} (bound : Bool) (w l n : Fin m) : Formula m := .ex (branchWitness bound w l n)
+source_relation branch {m k} (bound : Bool) (w l n : Fin m) via s := .ex (branchWitness bound w l n)
+  naturality_by simp only [branch, branchWitness, Formula.rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 def term {m} (w b f n : Fin m) : Formula m := (contexts w b f).conj ((branch true w b n).disj (branch false w f n))
 
@@ -28,9 +29,6 @@ theorem contexts_rename {m k} (w b f : Fin m) (s : Fin m → Fin k) : (contexts 
 
 theorem scope_rename {m k} (bound : Bool) (w b f i : Fin m) (s : Fin m → Fin k) : (scope bound w b f i).rename s = scope bound (s w) (s b) (s f) (s i) := by
   simp only [scope, Formula.rename, contexts_rename, limit_map]
-
-theorem branch_rename {m k} (bound : Bool) (w l n : Fin m) (s : Fin m → Fin k) : (branch bound w l n).rename s = branch bound (s w) (s l) (s n) := by
-  simp only [branch, branchWitness, Formula.rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 derive_rename term {m k} (w b f n) with s using [Formula.rename, contexts_rename, branch_rename]
 

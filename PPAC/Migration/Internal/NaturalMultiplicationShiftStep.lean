@@ -24,9 +24,8 @@ theorem advance {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n s p0 
   have hp0W := mul_range hZ _ _ _ _ hw hp0
   have hr0W := add_range hZ _ _ _ _ hw hp0W hr0
   have hk := add_exists hZ w r0 a hw hr0W ha
-  obtain_object [change] K := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc r0.castSucc a.castSucc (Fin.last m))
+  with_zf hZ as hZK : obtain_object [change] K := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc r0.castSucc a.castSucc (Fin.last m))
     from hk in Ξ : Γ
-  have hZK : ZFContext.Evidence Ξ := ZFContext.under hZ K
   move_facts (under · K) with [hw => hwK, hb => hbK : successor_rename, hi => hiK : property_rename,
     hs => hsK : successor_rename, hp0 => hp0K : product_rename, hr0 => hr0K : sum_rename, hp => hpK : product_rename,
     hr => hrK : sum_rename]
@@ -45,16 +44,14 @@ theorem step_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n s 
     (hi : Derives Γ (property w a b n)) (hs : Derives Γ (successor s n))
     (hp : Derives Γ (product w a s p)) (hr : Derives Γ (sum w p s r)) : Derives Γ (product w b s r) := by
   have hp0 := mul_exists hZ w a n hw ha hn
-  obtain_object [change] P := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc n.castSucc (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object [change] P := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc n.castSucc (Fin.last m))
     from hp0 in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ P
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw P
   have hP1 : Derives Ξ P := .hyp (Or.inl rfl)
   have hr0 := add_exists hZ1 w.castSucc (Fin.last m) n.castSucc hw1 (.conjL hP1) (under hn P)
-  obtain_object [change] R := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (sum w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (Fin.last (m+1)))
+  with_zf hZ1 as hZ2 : obtain_object [change] R := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (sum w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (Fin.last (m+1)))
     from hr0 in Δ : Ξ
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := under (under h P) R
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 R
   move_facts lift with [hw => hw2, hb => hb2 : successor_rename, hi => hi2 : property_rename,
     hs => hs2 : successor_rename, hp => hp2 : product_rename, hr => hr2 : sum_rename]
   have hP : Derives Δ P.raise := under hP1 R

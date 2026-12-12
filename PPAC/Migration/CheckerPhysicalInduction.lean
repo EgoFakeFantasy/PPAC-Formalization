@@ -53,17 +53,8 @@ theorem physicalAt_raw {w z E H T g P width f j n state truth} :
 ambient diagram and the forcing history's product of assignments and conditions. -/
 structure PhysicalFrame (A : Type) where
   ground : GroundData A
-  w : A
-  z : A
-  equality : A
-  stages : A
-  truths : A
-  conditions : A
-  order : A
-  assignments : A
-  pairs : A
-  free : A
-  selected : A
+  (w z equality stages truths conditions : A)
+  (order assignments pairs free selected : A)
 
 def PhysicalFrame.map {A B} (s : PhysicalFrame A) (r : A → B) : PhysicalFrame B :=
   ⟨s.ground.map r,r s.w,r s.z,r s.equality,r s.stages,r s.truths,r s.conditions,r s.order,

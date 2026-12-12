@@ -1,5 +1,4 @@
 import PPAC.Migration.Internal.SchemaIndexRenameSystem
-import PPAC.Migration.Internal.IndexTermImageCodeFields
 import YesMetaZFC.SetTheory.Binding
 
 /-! Exact numeric values of the THREE ORIGINAL schema embedding graphs.
@@ -35,10 +34,8 @@ private theorem member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {n : Na
 private theorem successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (x y : Fin m)
     (hx : Derives Γ (SyntaxNumeralSyntax.numeral k x)) (hy : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) y)) :
     Derives Γ (OmegaSyntax.successor y x) := by
-  let B := (SyntaxNumeralSyntax.numeral k (Fin.last m)).conj (OmegaSyntax.successor y.castSucc (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply SyntaxNumeralSyntax.eliminate_succ k y _ hy
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 1, B := (SyntaxNumeralSyntax.numeral k (Fin.last m)).conj (OmegaSyntax.successor y.castSucc (Fin.last m)) in Δ : Γ
+    via (SyntaxNumeralSyntax.eliminate_succ k y _ hy) recording hB
   have hx1 := of_eq (SyntaxNumeralSyntax.numeral_rename k x Fin.castSucc) (under hx B)
   have he := SyntaxNumerals.unique (ZFContext.under hZ B) k (Fin.last m) x.castSucc (.conjL hB) hx1
   exact of_eq (successor_rename y x Fin.castSucc).symm
@@ -65,12 +62,8 @@ private theorem double_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     of_eq (by simp only [Formula.raise,SchemaDoubleShiftSyntax.map_rename]) (SyntaxRenameBinders.under_2 hr B)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise,omega_rename]) (SyntaxRenameBinders.under_2 hw B)
-  let P := (Source.Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
-    (SyntaxNumeralSyntax.numeral (j.val+1) (Fin.last (m+2)))
-  let Ξ := Context.add P (Context.image Formula.raise Δ)
-  apply Derives.exE (p := P) (SyntaxNumerals.exists_numeral hZ2 (j.val+1) w.castSucc.castSucc hw2)
-  have hP : Derives Ξ P := .hyp (Or.inl rfl)
-  have hZ3 := ZFContext.under hZ2 P
+  with_zf hZ2 as hZ3 : obtain_object hP : P := (Source.Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
+    (SyntaxNumeralSyntax.numeral (j.val+1) (Fin.last (m+2))) from (SyntaxNumerals.exists_numeral hZ2 (j.val+1) w.castSucc.castSucc hw2) in Ξ : Δ
   have hx : Derives Ξ (SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc.castSucc) :=
     of_eq (SyntaxNumeralSyntax.numeral_rename _ _ Fin.castSucc) (under (.conjL hB) P)
   have hy : Derives Ξ (SyntaxNumeralSyntax.numeral (j.val+2) (Fin.last (m+1)).castSucc) :=
@@ -82,9 +75,8 @@ private theorem double_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have ho := Derives.impE (.conjR (SchemaDoubleShiftGraph.edge_iff hZ3 _ _ _ _ _ _ _ hr3)) (.conjI hmem hd)
   exact of_eq (edge_rename _ _ _ Fin.castSucc).symm ho
 
-private theorem lift_value {m n p} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (f : Fin n → Fin p) (w a c u v r g : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral n a))
+private family_theorem lift_value {m n p} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (f : Fin n → Fin p) (w a c u v r g : Fin m) ⟪smallModeNumeral [hm => ha, modeIndex => n, mode => a]⟫
     (hh : Derives Γ (SyntaxIndexLiftSyntax.lifted w r a c u v g))
     (hp : ∀ j : Fin n, Derives Γ (value j.val (f j).val r)) (j : Fin (n+1)) :
     Derives Γ (value j.val (YesMetaZFC.SetTheory.BoundEmbedding.lift f j).val g) := by
@@ -102,19 +94,14 @@ private theorem lift_value {m n p} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       ha ⇒ ha2 normalize [Formula.raise,SyntaxNumeralSyntax.numeral_rename] ,
       hh ⇒ hh2 normalize [Formula.raise,SyntaxIndexLiftSyntax.lifted_rename] ,
       (hp j) ⇒ hp2 normalize [Formula.raise,value_rename]]
-    let X := (SyntaxNumeralSyntax.numeral j.val (Fin.last (m+2))).conj
-      (OmegaSyntax.successor (Fin.last m).castSucc.castSucc (Fin.last (m+2)))
-    let Ξ := Context.add X (Context.image Formula.raise Δ)
-    apply SyntaxNumeralSyntax.eliminate_succ j.val (Fin.last m).castSucc _ (.conjL hB)
-    have hX : Derives Ξ X := .hyp (Or.inl rfl)
+    obtain_objects 1, X := (SyntaxNumeralSyntax.numeral j.val (Fin.last (m+2))).conj
+      (OmegaSyntax.successor (Fin.last m).castSucc.castSucc (Fin.last (m+2))) in Ξ : Δ
+      via (SyntaxNumeralSyntax.eliminate_succ j.val (Fin.last m).castSucc _ (.conjL hB)) recording hX
     have hy3 : Derives Ξ (SyntaxNumeralSyntax.numeral ((f j).val+1) (Fin.last (m+1)).castSucc) :=
       of_eq (SyntaxNumeralSyntax.numeral_rename _ _ Fin.castSucc) (under (.conjR hB) X)
-    let Y := (SyntaxNumeralSyntax.numeral (f j).val (Fin.last (m+3))).conj
-      (OmegaSyntax.successor (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3)))
-    let Ω := Context.add Y (Context.image Formula.raise Ξ)
-    apply SyntaxNumeralSyntax.eliminate_succ (f j).val (Fin.last (m+1)).castSucc _ hy3
-    have hY : Derives Ω Y := .hyp (Or.inl rfl)
-    have hZ4 := ZFContext.under (ZFContext.under hZ2 X) Y
+    with_zf (ZFContext.under hZ2 X) as hZ4 : obtain_objects 1, Y := (SyntaxNumeralSyntax.numeral (f j).val (Fin.last (m+3))).conj
+      (OmegaSyntax.successor (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3))) in Ω : Ξ
+      via (SyntaxNumeralSyntax.eliminate_succ (f j).val (Fin.last (m+1)).castSucc _ hy3) recording hY
     carry_facts Ω via (under · Y) with [(under hw2 X) ⇒ hw4 normalize [Formula.raise,omega_rename] ,
       (under ha2 X) ⇒ ha4 normalize [Formula.raise,SyntaxNumeralSyntax.numeral_rename] ,
       (under hh2 X) ⇒ hh4 normalize [Formula.raise,SyntaxIndexLiftSyntax.lifted_rename] ,
@@ -154,13 +141,11 @@ private theorem binary_two_lift (n : Nat) : YesMetaZFC.SetTheory.BoundEmbedding.
 
 /-- The ACTUAL site-0 graph, not a replacement map, has the exact original
 unaryUnderTwo values at every original input position. -/
-theorem separation_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w count g : Fin m) (scopes : Fin 4 → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (SyntaxNumeralSyntax.numeral n count))
+family_theorem separation_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w count g : Fin m) (scopes : Fin 4 → Fin m) ⟪smallModeNumeral [hm => hn, modeIndex => n, mode => count]⟫
     (hg : Derives Γ (SchemaIndexSyntax.graph 0 w count scopes g)) (j : Fin (n+1)) :
     Derives Γ (value j.val (YesMetaZFC.SetTheory.BoundEmbedding.unaryUnderTwo j).val g) := by
-  obtain_objects 2, hB : B := SchemaIndexSyntax.body 0 w count scopes g from hg in Δ : Γ
-  have hZ2 := HornBinderRules.zf_body 2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, hB : B := SchemaIndexSyntax.body 0 w count scopes g from hg in Δ : Γ
   move_facts (HornBinderRules.under_body 2 · B) with [hw => hw2, hn => hn2 : SyntaxNumeralSyntax.numeral_rename]
   have hd (i : Fin n) : Derives Δ (value i.val (double n i).val (HornBinderSyntax.slot 2 0)) :=
     double_value hZ2 _ _ _ _ _ hw2 hn2 (.conjL hB) i
@@ -170,14 +155,12 @@ theorem separation_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 
 /-- The ACTUAL first Collection matrix graph preserves both original newest
 variables and implements binaryUnderOne on every parameter position. -/
-theorem collection_one_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w count g : Fin m) (scopes : Fin 4 → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (SyntaxNumeralSyntax.numeral n count))
+family_theorem collection_one_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w count g : Fin m) (scopes : Fin 4 → Fin m) ⟪smallModeNumeral [hm => hn, modeIndex => n, mode => count]⟫
     (hc : Derives Γ (SchemaIndexSyntax.chain count scopes))
     (hg : Derives Γ (SchemaIndexSyntax.graph 1 w count scopes g)) (j : Fin (n+2)) :
     Derives Γ (value j.val (YesMetaZFC.SetTheory.BoundEmbedding.binaryUnderOne j).val g) := by
-  obtain_objects 2, hB : B := SchemaIndexSyntax.body 1 w count scopes g from hg in Δ : Γ
-  have hZ2 := HornBinderRules.zf_body 2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, hB : B := SchemaIndexSyntax.body 1 w count scopes g from hg in Δ : Γ
   move_facts (HornBinderRules.under_body 2 · B) with [hw => hw2, hn => hn2 : SyntaxNumeralSyntax.numeral_rename,
     hc => hc2 : SchemaIndexSyntax.chain_rename]
   have ha0 : Derives Δ (SyntaxNumeralSyntax.numeral (n+1) (HornBinderSyntax.old 2 (scopes 0))) :=
@@ -193,14 +176,12 @@ theorem collection_one_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 
 /-- The ACTUAL second Collection matrix graph implements the distinct
 binaryUnderTwo embedding; it is not identified with the first matrix. -/
-theorem collection_two_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w count g : Fin m) (scopes : Fin 4 → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (SyntaxNumeralSyntax.numeral n count))
+family_theorem collection_two_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w count g : Fin m) (scopes : Fin 4 → Fin m) ⟪smallModeNumeral [hm => hn, modeIndex => n, mode => count]⟫
     (hc : Derives Γ (SchemaIndexSyntax.chain count scopes))
     (hg : Derives Γ (SchemaIndexSyntax.graph 2 w count scopes g)) (j : Fin (n+2)) :
     Derives Γ (value j.val (YesMetaZFC.SetTheory.BoundEmbedding.binaryUnderTwo j).val g) := by
-  obtain_objects 2, hB : B := SchemaIndexSyntax.body 2 w count scopes g from hg in Δ : Γ
-  have hZ2 := HornBinderRules.zf_body 2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, hB : B := SchemaIndexSyntax.body 2 w count scopes g from hg in Δ : Γ
   move_facts (HornBinderRules.under_body 2 · B) with [hw => hw2, hn => hn2 : SyntaxNumeralSyntax.numeral_rename,
     hc => hc2 : SchemaIndexSyntax.chain_rename]
   have ha0 : Derives Δ (SyntaxNumeralSyntax.numeral (n+1) (HornBinderSyntax.old 2 (scopes 0))) :=

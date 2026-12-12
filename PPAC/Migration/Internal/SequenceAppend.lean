@@ -1,3 +1,4 @@
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.Internal.SequenceContext
 
 /-! 每次追加实际取得唯一新序列，精确保留旧图为旧域限制，所有长度均为内部集合。 -/
@@ -9,11 +10,7 @@ theorem from_witness {m} {Γ : Context m} (g e p k f n y b : Fin m)
     (hf : Derives Γ (sequence f n b)) (hy : Derives Γ (.mem y b))
     (hn : Derives Γ (Formula.mem n n).neg) (hk : Derives Γ (successor k n))
     (hg : Derives Γ (GraphInsertSyntax.witness g e p f n n y)) : Derives Γ (append g k f n y b) := by
-  have hop := Derives.conjL hg
-  have hdom := Derives.conjL (.conjR hg)
-  have hins := Derives.conjL (.conjR (.conjR hg))
-  have hfn := Derives.conjL (.conjR (.conjR (.conjR hg)))
-  have hlaw := Derives.conjR (.conjR (.conjR (.conjR hg)))
+  read_conjunction hg as ⟨hop, hdom, hins, hfn, hlaw⟩
   have hbounded := SequenceLogic.appended_bounded g f n y b (.conjR hf) hy hlaw
   have hseq : Derives Γ (sequence g e b) := .conjI hfn hbounded
   have heq := OmegaUniversal.successor_unique e k n he hdom hk

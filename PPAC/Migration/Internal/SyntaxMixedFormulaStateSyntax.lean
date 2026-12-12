@@ -14,24 +14,7 @@ def cell {m} (w r s a b c d q h : Fin m) : Formula m := forest 7 w (seven r s a 
 source_relation legal {m n} (w r s a b c d q : Fin m) via ρ :=
   ⟪termLists(w, a, b, c, d, r, s) ∧ formulaCode(w, q, c, d)⟫
 
-def state {m} (w r s a b c d q h : Fin m) : Formula m := (cell w r s a b c d q h).conj (legal w r s a b c d q)
-
-def equalParams {m} (r s a b c d q r1 s1 a1 b1 c1 d1 q1 : Fin m) : Formula m :=
-  (Formula.equal r r1).conj ((Formula.equal s s1).conj ((Formula.equal a a1).conj ((Formula.equal b b1).conj ((Formula.equal c c1).conj ((Formula.equal d d1).conj (Formula.equal q q1))))))
-
-def existsState {m} (w r s a b c d q : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (state w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc q.castSucc (Fin.last m)))
-
-theorem seven_map {m n} (r s a b c d q : Fin m) (ρ : Fin m → Fin n) :
-    (fun j => ρ (seven r s a b c d q j)) = seven (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ q) := by
-  funext j
-  refine Fin.cases rfl (fun j => ?_) j
-  refine Fin.cases rfl (fun j => ?_) j
-  refine Fin.cases rfl (fun j => ?_) j
-  refine Fin.cases rfl (fun j => ?_) j
-  refine Fin.cases rfl (fun j => ?_) j
-  refine Fin.cases rfl (fun j => ?_) j
-  exact Fin.cases rfl (fun j => Fin.elim0 j) j
+use_formula_proofs StateSyntax.state []
 
 derive_rename cell {m n} (w r s a b c d q h) with ρ using [forest_rename, seven_map]
 

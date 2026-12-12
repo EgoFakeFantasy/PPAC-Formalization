@@ -14,21 +14,15 @@ theorem empty_subst {m} {Γ : Context m} (x y : Fin m) (he : Derives Γ (.equal 
 
 theorem zero_forward {m} {Γ : Context m} (w a n y : Fin m)
     (hn : Derives Γ (empty n)) (hy : Derives Γ (product w a n y)) : Derives Γ (empty y) := by
-  let Y := (empty (Fin.last m)).conj (NaturalEvaluationSyntax.evaluation NaturalMultiplicationStep.matrix
-    (paramsUp (params w a)) w.castSucc (Fin.last m) n.castSucc y.castSucc)
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hy
-  apply Derives.exE (p := Y) hy
-  have hY : Derives Ξ Y := .hyp (Or.inl rfl)
+  obtain_object [change] hY : Y := (empty (Fin.last m)).conj (NaturalEvaluationSyntax.evaluation NaturalMultiplicationStep.matrix
+    (paramsUp (params w a)) w.castSucc (Fin.last m) n.castSucc y.castSucc) from hy in Ξ : Γ
   have hnY : Derives Ξ (empty n.castSucc) := by simpa only [Formula.raise, empty_rename] using under hn Y
   have heq := NaturalRecursionLaws.evaluation_zero NaturalMultiplicationStep.matrix (paramsUp (params w a))
     w.castSucc (Fin.last m) n.castSucc y.castSucc hnY (.conjR hY)
   simpa only [Formula.raise, empty_rename] using empty_subst (Fin.last m) y.castSucc (eq_symm heq) (.conjL hY)
 
-theorem zero_backward {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n y : Fin m)
-    (hAdd : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hMul : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalMultiplicationStep.matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (empty n))
+model_theorem zero_backward {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n y : Fin m)
+    ⟪multiplicationRecursions⟫ (ha : Derives Γ (.mem a w)) (hn : Derives Γ (empty n))
     (hy : Derives Γ (empty y)) : Derives Γ (product w a n y) := by
   have hnW := OmegaStructureAlgebra.zero_member w n hA.base.extensionality hw hn
   have ht := NaturalMultiplicationCore.exists_product hA w a n hAdd hMul hw ha hnW
@@ -40,16 +34,10 @@ theorem zero_backward {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) 
   have heq := OmegaUniversal.empty_unique (Fin.last m) y.castSucc hextT (zero_forward _ _ _ _ hnT (.conjR hT)) hyT
   simpa only [Formula.raise, product_rename] using output_subst _ _ _ _ _ heq (.conjR hT)
 
-theorem successor_forward {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n s y z : Fin m)
-    (hAdd : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hMul : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalMultiplicationStep.matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
-    (hs : Derives Γ (successor s n)) (hy : Derives Γ (product w a n y)) (hz : Derives Γ (product w a s z)) :
+model_theorem successor_forward {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n s y z : Fin m)
+    ⟪multiplicationRecursions⟫ (ha : Derives Γ (.mem a w)) ⟪naturalSuccessor⟫ (hy : Derives Γ (product w a n y)) (hz : Derives Γ (product w a s z)) :
     Derives Γ (NaturalAdditionSyntax.sum w y a z) := by
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
-  let Ξ := Context.add E (Context.image Formula.raise Γ)
-  have hzero : Derives Γ (.ex E) := .conjL (.conjL hw)
-  apply Derives.exE (p := E) hzero
+  obtain_object E := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m)) from (show Derives Γ (.ex E) from .conjL (.conjL hw)) in Ξ : Γ
   have hA' : ArithmeticContext.Evidence Ξ := ArithmeticContext.under hA E
   have he : Derives Ξ (empty (Fin.last m)) := .conjR (.hyp (Or.inl rfl))
   move_facts (under · E) with [hAdd => hAdd' : closed_rename, hMul => hMul' : closed_rename, hw => hw',
@@ -65,11 +53,8 @@ theorem successor_forward {m} {Γ : Context m} (hA : ArithmeticContext.Evidence 
     simpa only [NaturalMultiplicationStep.matrix_rel, params_0, params_1] using hrel
   simpa only [Formula.raise, NaturalAdditionSyntax.sum_rename] using NaturalMultiplicationStep.on_natural _ _ _ _ hyW hst
 
-theorem successor_backward {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n s y z : Fin m)
-    (hAdd : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hMul : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalMultiplicationStep.matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
-    (hs : Derives Γ (successor s n)) (hy : Derives Γ (product w a n y)) (hz : Derives Γ (NaturalAdditionSyntax.sum w y a z)) :
+model_theorem successor_backward {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n s y z : Fin m)
+    ⟪multiplicationRecursions⟫ (ha : Derives Γ (.mem a w)) ⟪naturalSuccessor⟫ (hy : Derives Γ (product w a n y)) (hz : Derives Γ (NaturalAdditionSyntax.sum w y a z)) :
     Derives Γ (product w a s z) := by
   have hsW := OmegaStructureAlgebra.successor_member w s n hA.base.extensionality hw hn hs
   have ht := NaturalMultiplicationCore.exists_product hA w a s hAdd hMul hw ha hsW

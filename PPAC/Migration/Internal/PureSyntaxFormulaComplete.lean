@@ -9,10 +9,8 @@ theorem single_case_checked {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k
     (hw : Derives Γ (omega w)) (hi : Derives Γ (allIH w n))
     (hs : Derives Γ (FormulaCodeRecursiveSyntax.singleCase (PureSyntaxUnarySyntax.tag kind) (PureSyntaxUnarySyntax.advance kind) w b f n)) :
     Derives Γ (PureSyntaxTrace.formula w b f n) := by
-  let B := FormulaCodeRecursiveSyntax.singleCaseBody (PureSyntaxUnarySyntax.tag kind) (PureSyntaxUnarySyntax.advance kind) w b f n
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply FormulaCodeRecursiveSyntax.eliminate_single (PureSyntaxUnarySyntax.tag kind) (PureSyntaxUnarySyntax.advance kind) w b f n _ hs
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_objects 1, B := FormulaCodeRecursiveSyntax.singleCaseBody (PureSyntaxUnarySyntax.tag kind) (PureSyntaxUnarySyntax.advance kind) w b f n in Δ : Γ
+    via (FormulaCodeRecursiveSyntax.eliminate_single (PureSyntaxUnarySyntax.tag kind) (PureSyntaxUnarySyntax.advance kind) w b f n _ hs)
   move_facts (under · B) with [hw => hw1, hi => hi1 : allIH_rename]
   have hc1 : Derives Δ (SyntaxTermSyntax.contexts w.castSucc b.castSucc f.castSucc) := of_eq (SyntaxTermSyntax.contexts_rename w b f Fin.castSucc) (under (.conjL hs) B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -24,10 +22,8 @@ theorem binary_case_checked {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k
     (ht : Derives Γ (FormulaCodeSyntax.formulaCode w n b f))
     (hs : Derives Γ (FormulaCodeRecursiveSyntax.binaryCase kind w b f n)) :
     Derives Γ (PureSyntaxTrace.formula w b f n) := by
-  let B := FormulaCodeRecursiveSyntax.binaryCaseBody kind w b f n
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply FormulaCodeRecursiveSyntax.eliminate_binary kind w b f n _ hs
-  have hZ2 := ZFContext.under_two hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := FormulaCodeRecursiveSyntax.binaryCaseBody kind w b f n in Δ : Γ
+    via (FormulaCodeRecursiveSyntax.eliminate_binary kind w b f n _ hs)
   move_facts (OrderedPairElimination.under_two · B) with [hw => hw2, hi => hi2 : allIH_rename, ht => ht2]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hout := PureSyntaxBinaryComplete.typed_binary_checked hZ2 kind w.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc hw2 hi2 ht2 (.conjL hB)
@@ -57,11 +53,9 @@ theorem checked_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b 
 theorem checked_iff_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f n : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (allIH w n)) :
     Derives Γ ((PureSyntaxTrace.formula w b f n).iff (FormulaCodeSyntax.formulaCode w n b f)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact PureSyntaxFormulaSound.checked_sound (ZFContext.add hZ _) w b f n (add hw _) (add hi _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact checked_complete (ZFContext.add hZ _) w b f n (add hw _) (add hi _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact PureSyntaxFormulaSound.checked_sound (ZFContext.add hZ _) w b f n (add hw _) (add hi _) (.hyp (Or.inl rfl))
+  · exact checked_complete (ZFContext.add hZ _) w b f n (add hw _) (add hi _) (.hyp (Or.inl rfl))
 
 theorem correct_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (allIH w n)) : Derives Γ (correct w n) := by

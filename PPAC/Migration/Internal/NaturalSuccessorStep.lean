@@ -5,22 +5,18 @@ import PPAC.Migration.Internal.NaturalEvaluationStep
 namespace PPAC.Migration.Internal.NaturalSuccessorStep
 open Source SourceAlgebra SourceLogic GraphSyntax OmegaSyntax ReplacementPredicates NaturalRecursionSyntax
 
-def step {m} (w x y : Fin m) : Formula m :=
+source_relation step {m k} (w x y : Fin m) via r :=
   ((Formula.mem x w).conj (successor y x)).disj ((Formula.mem x w).neg.conj (empty y))
-def hasStep {m} (w x : Fin m) : Formula m := .ex (step w.castSucc x.castSucc (Fin.last m))
+  naturality_by simp only [step, Formula.rename, Formula.neg, successor_rename, empty_rename]
+source_relation hasStep {m k} (w x : Fin m) via r := ⟪∃ y, step(w, x, y)⟫
 def matrix : Formula 3 := step 0 1 2
-
-derive_rename step {m k} (w x y) with r using [Formula.rename, Formula.neg, successor_rename, empty_rename]
-derive_rename hasStep {m k} (w x) with r using
-  [Formula.rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_rel {m} (ρ : Fin 1 → Fin m) (x y : Fin m) : rel matrix ρ x y = step (ρ 0) x y := by
   simp (disch := decide) only [rel, Source.SetLanguage.relation, matrix, step_rename,
     MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem intro_value {m} {Γ : Context m} (w x y : Fin m) (hy : Derives Γ (step w x y)) : Derives Γ (hasStep w x) := by
-  apply Derives.exI y
-  simpa only [Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
+  supply_objects [y] by_matrix [step_rename] using hy
 
 theorem exists_step {m} {Γ : Context m} (w x : Fin m) (hw : Derives Γ (omega w)) : Derives Γ (hasStep w x) := by
   apply SourcePropositional.by_cases (.mem x w) (hasStep w x)

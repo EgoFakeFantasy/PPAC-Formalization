@@ -8,30 +8,24 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 def graphBody {m} (w a b c d R S : Fin m) : Formula (m+2) :=
   encodings w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc
 
-def existsGraphs {m} (w a b c d R S : Fin m) : Formula m := .ex (.ex (graphBody w a b c d R S))
+source_relation existsGraphs {m k} (w a b c d R S : Fin m) via ρ := .ex (.ex (graphBody w a b c d R S))
+  naturality_by simp only [existsGraphs, graphBody, Formula.rename, encodings_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 def codeBody {m} (w r s a b c d : Fin m) : Formula (m+2) :=
   encodings w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
 
-def existsCodes {m} (w r s a b c d : Fin m) : Formula m := .ex (.ex (codeBody w r s a b c d))
-
-derive_rename existsGraphs {m k} (w a b c d R S) with ρ using
-  [graphBody, Formula.rename, encodings_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsCodes {m k} (w r s a b c d) with ρ using
-  [codeBody, Formula.rename, encodings_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsCodes {m k} (w r s a b c d : Fin m) via ρ := .ex (.ex (codeBody w r s a b c d))
+  naturality_by simp only [existsCodes, codeBody, Formula.rename, encodings_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_graphs {m} {Γ : Context m} (w r s a b c d R S : Fin m)
     (he : Derives Γ (encodings w r s a b c d R S)) : Derives Γ (existsGraphs w a b c d R S) := by
-  apply Derives.exI r
-  apply Derives.exI s
+  supply_objects [r, s]
   exact of_eq (by simp only [graphBody, Formula.instantiate, encodings_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) he
 
 theorem intro_codes {m} {Γ : Context m} (w r s a b c d R S : Fin m)
     (he : Derives Γ (encodings w r s a b c d R S)) : Derives Γ (existsCodes w r s a b c d) := by
-  apply Derives.exI R
-  apply Derives.exI S
+  supply_objects [R, S]
   exact of_eq (by simp only [codeBody, Formula.instantiate, encodings_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) he
 

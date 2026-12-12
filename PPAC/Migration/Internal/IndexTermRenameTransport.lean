@@ -10,10 +10,8 @@ theorem branch_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBoun
     (hw : Derives Γ (omega w)) (he : Derives Γ (realization w r s f g a b c d R S))
     (hb : Derives Γ (SyntaxRenameTermSyntax.branch isBound w (SyntaxIndexMapSyntax.selectMap isBound r s) (SyntaxTermSyntax.limit isBound a b) n q)) :
     Derives Γ (SyntaxCodedMixedTermSyntax.substituted w R S a b c d n q) := by
-  let B := SyntaxRenameTermSyntax.branchBody isBound w (SyntaxIndexMapSyntax.selectMap isBound r s) (SyntaxTermSyntax.limit isBound a b) n q
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameTermSyntax.eliminate_branch isBound w (SyntaxIndexMapSyntax.selectMap isBound r s) (SyntaxTermSyntax.limit isBound a b) n q _ hb
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := SyntaxRenameTermSyntax.branchBody isBound w (SyntaxIndexMapSyntax.selectMap isBound r s) (SyntaxTermSyntax.limit isBound a b) n q in Δ : Γ
+    via (SyntaxRenameTermSyntax.eliminate_branch isBound w (SyntaxIndexMapSyntax.selectMap isBound r s) (SyntaxTermSyntax.limit isBound a b) n q _ hb)
   carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename] ,
     he ⇒ he2 normalize [Formula.raise, realization_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -36,19 +34,14 @@ theorem term_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s f 
 
 theorem output_subst {m} {Γ : Context m} (w r s a b c d n q v : Fin m)
     (he : Derives Γ (.equal q v)) (hq : Derives Γ (SyntaxRenameTermSyntax.renamed w r s a b c d n q)) : Derives Γ (SyntaxRenameTermSyntax.renamed w r s a b c d n v) := by
-  let F := raised_coords% SyntaxRenameTermSyntax.renamed 1 (w r s a b c d n) (Fin.last m)
-  have h0 : F.instantiate q = SyntaxRenameTermSyntax.renamed w r s a b c d n q := by simp only [F, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : F.instantiate v = SyntaxRenameTermSyntax.renamed w r s a b c d n v := by simp only [F, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst F he (of_eq h0.symm hq))
+  subst_object he in hq at_matrix
+    (raised_coords% SyntaxRenameTermSyntax.renamed 1 (w r s a b c d n) (Fin.last m)) via [SyntaxRenameTermSyntax.renamed_rename]
 
 theorem term_reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s f g a b c d R S n q : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (realization w r s f g a b c d R S))
     (hq : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w R S a b c d n q)) : Derives Γ (SyntaxRenameTermSyntax.renamed w r s a b c d n q) := by
   have hx := SyntaxRenameTermExistence.for_term hZ w r s a b c d n hw (index_maps w r s f g a b c d R S he) (SyntaxCodedMixedTermTyping.source_type w R S a b c d n q hq)
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj (raised_coords% SyntaxRenameTermSyntax.renamed 1 (w r s a b c d n) (Fin.last m))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  apply Derives.exE hx
-  have hZ1 := ZFContext.under hZ Q
+  with_zf hZ as hZ1 : obtain_object Q := (Formula.mem (Fin.last m) w.castSucc).conj (raised_coords% SyntaxRenameTermSyntax.renamed 1 (w r s a b c d n) (Fin.last m)) from hx in Δ : Γ
   move_facts (under · Q) with [hw => hw1, he => he1 : realization_rename,
     hq => hq1 : SyntaxCodedMixedTermSyntax.substituted_rename]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
@@ -60,11 +53,9 @@ theorem term_reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s f 
 theorem term_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s f g a b c d R S n q : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (realization w r s f g a b c d R S)) :
     Derives Γ ((SyntaxRenameTermSyntax.renamed w r s a b c d n q).iff (SyntaxCodedMixedTermSyntax.substituted w R S a b c d n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact term_forward (ZFContext.add hZ _) w r s f g a b c d R S n q (add hw _) (add he _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact term_reverse (ZFContext.add hZ _) w r s f g a b c d R S n q (add hw _) (add he _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact term_forward (ZFContext.add hZ _) w r s f g a b c d R S n q (add hw _) (add he _) (.hyp (Or.inl rfl))
+  · exact term_reverse (ZFContext.add hZ _) w r s f g a b c d R S n q (add hw _) (add he _) (.hyp (Or.inl rfl))
 
 theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s f g a b c d R S n q : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (realization w r s f g a b c d R S)) :

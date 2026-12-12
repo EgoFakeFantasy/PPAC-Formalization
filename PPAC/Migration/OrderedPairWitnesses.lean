@@ -44,21 +44,9 @@ theorem components_bundle {m} {Γ : Context m} (p q x y a b s t u v : Fin m)
   have htX := subst_object v x b t (eq_symm htv) hvx
   exact .conjI hxa (cancel_right t x y b (.conjL (.conjR hp)) htX)
 
-theorem subst_bundle_left {m} {Γ : Context m} (p x y s t a : Fin m)
-    (he : Derives Γ (.equal x a)) (h : Derives Γ (bundle p x y s t)) :
-    Derives Γ (bundle p a y s t) := by
-  have hi : Derives Γ ((bundle p.castSucc (Fin.last m) y.castSucc s.castSucc t.castSucc).instantiate x) := by
-    simpa only [Formula.instantiate, bundle_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
-  have hf := Derives.eqSubst (bundle p.castSucc (Fin.last m) y.castSucc s.castSucc t.castSucc) he hi
-  simpa only [Formula.instantiate, bundle_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hf
+object_subst_rule subst_bundle_left for bundle () [p x y s t] along x => a using he h
 
-theorem subst_bundle_right {m} {Γ : Context m} (p x y s t b : Fin m)
-    (he : Derives Γ (.equal y b)) (h : Derives Γ (bundle p x y s t)) :
-    Derives Γ (bundle p x b s t) := by
-  have hi : Derives Γ ((bundle p.castSucc x.castSucc (Fin.last m) s.castSucc t.castSucc).instantiate y) := by
-    simpa only [Formula.instantiate, bundle_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
-  have hf := Derives.eqSubst (bundle p.castSucc x.castSucc (Fin.last m) s.castSucc t.castSucc) he hi
-  simpa only [Formula.instantiate, bundle_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hf
+object_subst_rule subst_bundle_right for bundle () [p x y s t] along y => b using he h
 
 theorem characterization_bundle {m} {Γ : Context m} (p q x y a b s t u v : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))

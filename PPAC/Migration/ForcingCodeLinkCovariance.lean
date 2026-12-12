@@ -17,15 +17,18 @@ open ConstructionFractionOrder (NatLe)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
 
-private theorem join (hM : FirstOrder.Theory.Models M nativeZF) {w N L : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hN : (Project.FirstOrderSemantics.reduct M).mem N w)
-    (hL : (Project.FirstOrderSemantics.reduct M).mem L w) :
+private family_theorem join (hM : FirstOrder.Theory.Models M nativeZF) {w N L : M.Carrier .set}
+    ⟪baseHeightUnits [ht => hN, two => N, ho => hL, offset => L]⟫ :
     ∃ J, (Project.FirstOrderSemantics.reduct M).mem J w ∧ NatLe N J ∧ NatLe L J := by
   rcases ConstructionFractionOrder.nat_compare hM hw hN hL with he | hnl | hln
   · exact ⟨L,hL,Or.inl he,Or.inl rfl⟩
   · exact ⟨L,hL,Or.inr hnl,Or.inl rfl⟩
   · exact ⟨N,hN,Or.inl rfl,Or.inr hln⟩
+
+model_hypotheses linkCovariance :=
+  (hc : ForcingLocalTransport.CohenPart (env (rho 1)) (env (rho 2)) (env (rho 3)) (env pi) (env ac))
+  (hdd : PureKuratowski.PairMember M (env d) (env movedD) (env ac))
+  (hMove : ForcingComponentMove.Move (env (rho 0)) (env I) (env mul) (env q) (env pi) (env vertex) (env movedVertex))
 
 model_theorem links_permute_over (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F mu pi inv c ai one mul act q zero root vertices chain bound names ac d movedD vertex movedVertex tau movedTau : Fin k) (a : M.Carrier .set)
@@ -35,9 +38,7 @@ model_theorem links_permute_over (hM : FirstOrder.Theory.Models M nativeZF) ⟪d
     (hChain : Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
     (ha : ForcingTailCodes.ChainCode (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) a)
     (hTail : ForcingTailCovariance.TailFixes (env w) (env (rho 0)) (env pi) (env chain))
-    (hc : ForcingLocalTransport.CohenPart (env (rho 1)) (env (rho 2)) (env (rho 3)) (env pi) (env ac))
-    (hdd : PureKuratowski.PairMember M (env d) (env movedD) (env ac))
-    (hMove : ForcingComponentMove.Move (env (rho 0)) (env I) (env mul) (env q) (env pi) (env vertex) (env movedVertex))
+    ⟪linkCovariance⟫
     (hTau : ForcingStabilizer.Action (env (rho 6)) (env act) (env tau) (env movedTau))
     (hLinks : Links (orderFormula (rho 0) mul) env (env (rho 6)) (env w) (env (rho 0)) (env I) (env mul) (env q) (env chain) (env d) (env vertex) (env tau) a) :
     Links (orderFormula (rho 0) mul) env (env (rho 6)) (env w) (env (rho 0)) (env I) (env mul) (env q) (env chain) (env movedD) (env movedVertex) (env movedTau) a := by

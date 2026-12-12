@@ -12,9 +12,7 @@ source_relation existsPrefix {m k} (f n b : Fin m) via r := ⟪∃ x, witness(x,
 
 theorem restricted_bounded {m} {Γ : Context m} (g f n b : Fin m)
     (hf : Derives Γ (bounded f b)) (hr : Derives Γ (RestrictionSyntax.restrict g f n)) : Derives Γ (bounded g b) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hf) ⇒ hf' normalize [Formula.raise, bounded_rename],
     (Derives.rename Fin.castSucc hr) ⇒ hr' normalize [Formula.raise, RestrictionSyntax.restrict_rename]]
   apply Derives.impI
@@ -34,7 +32,6 @@ theorem exists_prefix {m} {Γ : Context m} (f d n b : Fin m)
   have hw : Derives Ξ (witness (Fin.last m) f.castSucc n.castSucc b.castSucc) :=
     .conjI (.conjI (.conjL (.conjR hG)) hb) (.conjI (.conjL hG) (.conjR (.conjR hG)))
   have hout : Derives Ξ (existsPrefix f.castSucc n.castSucc b.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, witness_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hw
+    supply_objects [(Fin.last m)] by_matrix [witness_rename] using hw
   simpa only [Formula.raise, existsPrefix_rename] using hout
 end PPAC.Migration.Internal.SequencePrefix

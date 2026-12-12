@@ -21,15 +21,11 @@ theorem zero_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hz : Derives Γ (empty z)) :
     Derives Γ ((iterate tag w a z y).iff (.equal y a)) := by
   have hi := zero_value hZ tag w a z hw ha hz
-  apply Derives.conjI
-  · apply Derives.impI
-    exact NaturalRecursionLaws.evaluation_zero (SyntaxUnaryIterationStep.matrix tag) (params w) w a z y (add hz _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact output_subst tag w a z a y (eq_symm (.hyp (Or.inl rfl))) (add hi _)
+  apply Derives.conjImpI
+  · exact NaturalRecursionLaws.evaluation_zero (SyntaxUnaryIterationStep.matrix tag) (params w) w a z y (add hz _) (.hyp (Or.inl rfl))
+  · exact output_subst tag w a z a y (eq_symm (.hyp (Or.inl rfl))) (add hi _)
 
-theorem successor_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (w a n s y z : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
-    (hs : Derives Γ (successor s n)) (hy : Derives Γ (iterate tag w a n y)) (hz : Derives Γ (iterate tag w a s z)) :
+model_theorem successor_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) ⟪unaryIterationStep⟫ (hy : Derives Γ (iterate tag w a n y)) (hz : Derives Γ (iterate tag w a s z)) :
     Derives Γ (SyntaxNodeSyntax.constructor 1 tag w (fun _ => y) z) := by
   have hyW := SyntaxUnaryIterationCore.range hZ tag w a n y hw ha hy
   have hrel := NaturalEvaluationStep.evaluation_step (ZFContext.arithmetic hZ) (SyntaxUnaryIterationStep.matrix tag) (params w)
@@ -39,14 +35,11 @@ theorem successor_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag
   exact SyntaxUnaryIterationStep.on_natural tag w y z hyW
     (of_eq (SyntaxUnaryIterationStep.matrix_rel tag (params w) y z) hrel)
 
-theorem successor_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (w a n s y z : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
-    (hs : Derives Γ (successor s n)) (hy : Derives Γ (iterate tag w a n y))
+model_theorem successor_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) ⟪unaryIterationStep⟫ (hy : Derives Γ (iterate tag w a n y))
     (hz : Derives Γ (SyntaxNodeSyntax.constructor 1 tag w (fun _ => y) z)) : Derives Γ (iterate tag w a s z) := by
   have hsW := OmegaStructureAlgebra.successor_member w s n (ZFContext.arithmetic hZ).base.extensionality hw hn hs
   have ht := SyntaxUnaryIterationCore.exists_iteration hZ tag w a s hw ha hsW
-  obtain_object hT : T from ht in Ξ : Γ
-  have hZT := ZFContext.under hZ T
+  with_zf hZ as hZT : obtain_object hT : T from ht in Ξ : Γ
   move_facts (under · T) with [hw => hwT, hs => hsT : successor_rename, hy => hyT : iterate_rename,
     hz => hzT : SyntaxNodeSyntax.constructor_rename]
   have hty := successor_forward hZT tag w.castSucc a.castSucc n.castSucc s.castSucc y.castSucc (Fin.last m)

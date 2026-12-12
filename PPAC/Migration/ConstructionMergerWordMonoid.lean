@@ -38,7 +38,7 @@ theorem product_act (hM : FirstOrder.Theory.Models M nativeZF)
       ⟨hAct.1,Or.inr ⟨s,v,sm,hConsLy,hProd,hConsOut⟩⟩
     exact product_unique hM hT ((hTable ly m out1).mpr hActOut) hLym'
 
-def assocAt {m0 : Nat} (W H z : Fin m0) : Project.Formula 1 m0 :=
+model_formula assocAt {m0 : Nat} (W H z : Fin m0) : Project.Formula 1 m0 :=
   (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 5) (.bound
   W.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound 4) (.bound W.succ.succ.succ.succ.succ.succ)) (.imp
   (ProjectSyntax.encode id (ForcingDiagramOrder.product H.succ.succ.succ.succ.succ.succ 5 4 3)) (.imp
@@ -47,9 +47,8 @@ def assocAt {m0 : Nat} (W H z : Fin m0) : Project.Formula 1 m0 :=
   H.succ.succ.succ.succ.succ.succ 3 z.succ.succ.succ.succ.succ.succ 1)) (.imp (ProjectSyntax.encode id
   (ForcingDiagramOrder.product H.succ.succ.succ.succ.succ.succ 5 2 0)) (Project.Formula.extensionalEq
   (.bound 1) (.bound 0))))))))))))))
-
-theorem assocAt_freeClosed {m0 : Nat} (W H z : Fin m0) : (assocAt W H z).FreeClosed := by
-  simp -implicitDefEqProofs [assocAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq]
+  closed_by by
+    simp -implicitDefEqProofs [assocAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq]
 
 theorem assocAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (W H z : Fin m0) :
@@ -60,12 +59,11 @@ theorem assocAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
     GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M)]
   rfl
 
-def unitAt {m0 : Nat} (H unit z : Fin m0) : Project.Formula 1 m0 :=
+model_formula unitAt {m0 : Nat} (H unit z : Fin m0) : Project.Formula 1 m0 :=
   (.forallE (.iff (ProjectSyntax.encode id (ForcingDiagramOrder.product H.succ unit.succ z.succ 0))
   (Project.Formula.extensionalEq (.bound 0) (.bound z.succ))))
-
-theorem unitAt_freeClosed {m0 : Nat} (H unit z : Fin m0) : (unitAt H unit z).FreeClosed := by
-  simp -implicitDefEqProofs [unitAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq]
+  closed_by by
+    simp -implicitDefEqProofs [unitAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq]
 
 theorem unitAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (H unit z : Fin m0) :

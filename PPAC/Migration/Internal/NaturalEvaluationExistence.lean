@@ -41,14 +41,11 @@ theorem at_natural {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fi
   have hD : Derives Γd D := .hyp (Or.inl rfl)
   have hOrdD := OmegaOrdinals.at_member w.castSucc (Fin.last m) hordD (.conjL hD)
   have hf := fiber_at (matrix p) (extend (paramsUp ρ) w.castSucc a.castSucc) (Fin.last m) haD hOrdD
-  let F := (OrdinalRecursionSyntax.recursor (matrix p) (extend (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc)
+  simp only [OrdinalRecursionExistenceSyntax.fiber, extend_up] at hf
+  obtain_object [change] F := (OrdinalRecursionSyntax.recursor (matrix p) (extend (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc)
       (Fin.last (m+1)) (Fin.last m).castSucc).conj
     (OrdinalRecursionExistenceSyntax.uniqueAt (matrix p) (extend (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc)
-      (Fin.last m).castSucc (Fin.last (m+1)))
-  let Ξ := Context.add F (Context.image Formula.raise Γd)
-  simp only [OrdinalRecursionExistenceSyntax.fiber, extend_up] at hf
-  change Derives Γd (.ex F) at hf
-  apply Derives.exE (p := F) hf
+      (Fin.last m).castSucc (Fin.last (m+1))) from hf in Ξ : Γd
   carry_facts Ξ via (under · F) with [(.conjR hD) ⇒ hsF normalize [Formula.raise, successor_rename]]
   have hF : Derives Ξ F := .hyp (Or.inl rfl)
   have ht : Derives Ξ (trace p (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))) :=

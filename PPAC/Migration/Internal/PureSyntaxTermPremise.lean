@@ -20,8 +20,7 @@ theorem construct {m a} {Γ : Context m} (i j k : Fin a) (w p : Fin m) (env : Fi
 theorem checked {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (i j k : Fin a) (w R : Fin m) (env : Fin a → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat a w env)) (hc : Derives Γ (PureSyntaxTrace.closed w R))
     (hp : Derives Γ (HornRuleSyntax.premise (head i j k) w R env)) : Derives Γ (SyntaxTermSyntax.term w (env i) (env j) (env k)) := by
-  obtain_object hB : B from hp in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from hp in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hc => hc1 : PureSyntaxTrace.closed_rename]
   have hv (l : Fin a) : Derives Δ (graph (.var l) w.castSucc (fun v => (env v).castSucc) (env l).castSucc) := .conjI (environmentNat_at _ _ hn1 l) (.eqRefl _)

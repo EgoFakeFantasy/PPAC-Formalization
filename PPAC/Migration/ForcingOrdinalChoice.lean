@@ -33,12 +33,10 @@ theorem forces_familyMember (F x z : M.Carrier .set) :
             Forces false R env P z y r := by
   unfold familyMember
   constructor
-  · intro h q hq hqp
-    obtain ⟨r,hr,hrq,y,hy,hApp,hmem⟩ := h q hq hqp
-    exact ⟨r,hr,hrq,y,hy,(ForcingRelationClass.edge_formula hM hpre hr _ (0 : Fin 4) 1 3).mp hApp,hmem⟩
-  · intro h q hq hqp
-    obtain ⟨r,hr,hrq,y,hy,hApp,hmem⟩ := h q hq hqp
-    exact ⟨r,hr,hrq,y,hy,(ForcingRelationClass.edge_formula hM hpre hr _ (0 : Fin 4) 1 3).mpr hApp,hmem⟩
+  · intro h
+    exact ForcingAtomicBasic.DenseBelow.map h (fun r hr ⟨y,hy,hApp,hmem⟩ => ⟨y,hy,(ForcingRelationClass.edge_formula hM hpre hr _ (0 : Fin 4) 1 3).mp hApp,hmem⟩)
+  · intro h
+    exact ForcingAtomicBasic.DenseBelow.map h (fun r hr ⟨y,hy,hApp,hmem⟩ => ⟨y,hy,(ForcingRelationClass.edge_formula hM hpre hr _ (0 : Fin 4) 1 3).mpr hApp,hmem⟩)
 
 /-- The full source family graph formula; its ordinal/index hypothesis is not weakened. -/
 theorem forces_nonemptyFamily (v : Fin n → M.Carrier .set) (F d : Fin n) :

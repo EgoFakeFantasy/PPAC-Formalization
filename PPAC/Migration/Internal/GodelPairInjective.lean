@@ -6,9 +6,8 @@ open Source SourceAlgebra SourceLogic OmegaSyntax GodelPairSyntax GodelPairBandS
 open GodelPairCancellation
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem injective {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b c d p : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w))
-    (hc : Derives Γ (.mem c w)) (hd : Derives Γ (.mem d w))
+model_theorem injective {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b c d p : Fin m)
+    (hw : Derives Γ (omega w)) ⟪threeOmegaMembers⟫ (hd : Derives Γ (.mem d w))
     (hp : Derives Γ (code w a b p)) (hq : Derives Γ (code w c d p)) :
     Derives Γ ((Formula.equal a c).conj (.equal b d)) := by
   have hpW := GodelPairCore.range hZ _ _ _ _ hw hp

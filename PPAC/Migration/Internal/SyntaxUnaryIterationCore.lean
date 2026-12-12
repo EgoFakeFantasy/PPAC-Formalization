@@ -32,12 +32,9 @@ theorem exists_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : N
     (ZFContext.arithmetic hZ).base.extensionality hw hn
     (OmegaOrdinals.elements w (ZFContext.arithmetic hZ).base.foundation (ZFContext.arithmetic hZ).ordinalSeparation hw)
     (recursors hZ tag w a hw)
-  let Y := (iterate tag w.castSucc a.castSucc n.castSucc (Fin.last m)).conj (.all
+  obtain_object [change] Y := (iterate tag w.castSucc a.castSucc n.castSucc (Fin.last m)).conj (.all
     ((iterate tag w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc)))
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hy
-  apply Derives.exE (p := Y) hy
+      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) from hy in Ξ : Γ
   have hwY := of_eq (omega_rename w Fin.castSucc) (under hw Y)
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have hm := range (ZFContext.under hZ Y) tag w.castSucc a.castSucc n.castSucc (Fin.last m) hwY (under ha Y) (.conjL hY)
@@ -50,13 +47,9 @@ theorem exists_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : N
 theorem exists_iteration {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (w a n : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w)) : Derives Γ (existsIteration tag w a n) := by
   have hy := exists_unique hZ tag w a n hw ha hn
-  let Y := ((Formula.mem (Fin.last m) w.castSucc).conj (iterate tag w.castSucc a.castSucc n.castSucc (Fin.last m))).conj (.all
+  obtain_object [change] hY : Y := ((Formula.mem (Fin.last m) w.castSucc).conj (iterate tag w.castSucc a.castSucc n.castSucc (Fin.last m))).conj (.all
     ((iterate tag w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc)))
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hy
-  apply Derives.exE (p := Y) hy
-  have hY : Derives Ξ Y := .hyp (Or.inl rfl)
+      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) from hy in Ξ : Γ
   exact of_eq (by simp only [Formula.raise, existsIteration_rename])
     (intro_exists tag w.castSucc a.castSucc n.castSucc (Fin.last m) (.conjL (.conjL hY)) (.conjR (.conjL hY)))
 

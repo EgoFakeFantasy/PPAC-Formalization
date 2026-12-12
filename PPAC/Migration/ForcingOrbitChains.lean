@@ -16,6 +16,15 @@ def Family (w D I mul q zero V Q reps chains : M.Carrier .set) : Prop :=
     PureKuratowski.PairMember M C f chains →
       ∃ v, PureKuratowski.PairMember M C v reps ∧ Chain w D I mul q zero v V f
 
+/-- Reading both function graphs at the same class returns the chain of its chosen representative. -/
+theorem chain_at_root {w D I mul q zero vertices Q reps chains a root chain : M.Carrier .set}
+    (family : Family w D I mul q zero vertices Q reps chains)
+    (roots : ForcingConditionGraphs.FunctionOn Q reps)
+    (hr : PureKuratowski.PairMember M a root reps) (hc : PureKuratowski.PairMember M a chain chains) :
+    Chain w D I mul q zero root vertices chain := by
+  obtain ⟨other,edge,chosen⟩ := family.2 a chain hc
+  exact ForcingConditionGraphs.function_unique roots edge hr ▸ chosen
+
 model_theorem exists_family ⟪modelWithDirectedChoice⟫
     {w rationals reals top D I mul one mark H cells q zero V Q reps : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)

@@ -51,11 +51,9 @@ model_theorem letterAct_total (hM : FirstOrder.Theory.Models M nativeZF)
   · obtain ⟨r,hr⟩ := exists_cons hM hw hs (word_raw hW hq)
     exact ⟨r,hs,hq,Or.inr ⟨hHead,hr⟩⟩
 
-theorem letterAct_unique (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem letterAct_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I s q r r' : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪mappedProbeMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hr : LetterAct w D S zero mul A b W E s q r)
     (hr' : LetterAct w D S zero mul A b W E s q r') : r = r' := by
   rcases hr.2.2 with ⟨hHead,v,z,hv,hzE,hact⟩ | ⟨hnot,hcons⟩
@@ -96,11 +94,9 @@ model_theorem letterAct_oldAct_b (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨hs,hr,Or.inl ⟨hHead,q,z,⟨hr,hq,hact⟩,hzE,hv⟩⟩
 
 /-- Source equivariance: act by a after prepending s, or prepend a.s. -/
-theorem oldAct_letterAct (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem oldAct_letterAct (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I a s t q r v : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪mappedProbeMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hletter : Product A a s t)
     (hL : LetterAct w D S zero mul A b W E s q r)
     (hact : OldAct w D S zero mul A a r v) : LetterAct w D S zero mul A b W E t q v := by

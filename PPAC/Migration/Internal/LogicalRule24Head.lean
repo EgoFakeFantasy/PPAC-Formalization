@@ -9,15 +9,6 @@ open YesMetaZFC.Automation
 open YesMetaZFC.Automation.ObjectHorn (Expr)
 attribute [local irreducible] NaturalRecursionSyntax.matrix SyntaxNodeSyntax.constructor
 
-private def program : LogicalHeadNormalization.Program 4 0 6 :=
-  .bind ⟨24, [.arg 1, .arg 2]⟩ <|
-  .bind ⟨7, [.arg 3, .arg 2]⟩ <|
-  .bind ⟨9, [.prior 0]⟩ <|
-  .bind ⟨10, [.arg 3]⟩ <|
-  .bind ⟨7, [.prior 0, .arg 2]⟩ <|
-  .bind ⟨7, [.prior 2, .prior 0]⟩ <|
-  .root ⟨0, [.arg 0, .prior 5, .prior 0]⟩
-
 def part1 : Expr 4 := ObjectLogicalAxiom.node 7 [.var 3, .var 2]
 
 def fields1 {m} (env : Fin 4 → Fin m) : Fin 2 → Fin m := (Fin.cases (env 3) (Fin.cases (env 2) (Fin.elim0)))
@@ -69,6 +60,6 @@ theorem node5_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w v c2 c4 :
     : Derives Γ ((graph part5 w env v).iff (SyntaxNodeSyntax.constructor 2 7 w (fields5 env c2 c4) v)) := by
   exact HornExprConstructor.binary hZ hw hn hc2 hc4
 
-derive_logical_head program for ObjectLogicalAxiom.rule24.head arity 4 witnesses 6
+derive_logical_head_from ObjectLogicalAxiom.rule24.head arity 4 witnesses 6
 
 end PPAC.Migration.Internal.LogicalRule24Head

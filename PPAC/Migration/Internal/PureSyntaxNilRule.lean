@@ -70,9 +70,7 @@ theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b
     (hw : Derives Γ (omega w)) (hr : Derives Γ (PureSyntaxTrace.argumentRow w b f k n r))
     (ha : Derives Γ (HornApplicationSyntax.application ObjectTermSyntax.nilRule w r R)) :
     Derives Γ (SyntaxMixedImageCodeSyntax.termList w k b f n) := by
-  let B := HornApplicationSyntax.body ObjectTermSyntax.nilRule w r R
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornApplicationRules.eliminate_application ObjectTermSyntax.nilRule w r R _ ha
+  obtain_objects 2, B := HornApplicationSyntax.body ObjectTermSyntax.nilRule w r R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 2 · B) with [hw => hw1, hr => hr1 : PureSyntaxTrace.argumentRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ht := matrix_sound (HornBinderRules.zf_body 2 hZ B) _ _ _ _ _ _ _ (slot 2) hw1 (.conjL hB) hr1 (.conjR (.conjR hB))

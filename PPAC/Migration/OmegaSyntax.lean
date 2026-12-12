@@ -6,50 +6,31 @@ import PPAC.Migration.InsertLogic
 namespace PPAC.Migration.OmegaSyntax
 open Source SourceAlgebra RestrictionSyntax InsertSyntax
 
-def empty {m} (z : Fin m) : Formula m := .all ((Formula.mem (Fin.last m) z.castSucc).neg)
+source_relation empty {m k} (z : Fin m) via r := .all ((Formula.mem (Fin.last m) z.castSucc).neg)
+  naturality_by simp only [empty, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 source_relation successor {m k} (s x : Fin m) via r := ⟪insert(s, x, x)⟫
 
-def zeroIn {m} (i : Fin m) : Formula m := .ex ((Formula.mem (Fin.last m) i.castSucc).conj (empty (Fin.last m)))
+source_relation zeroIn {m k} (i : Fin m) via r := ⟪∃ x, (x ∈ i ∧ empty(x))⟫
 
 source_relation stepIn {m k} (i x : Fin m) via r := ⟪∃ x1, x1 ∈ i ∧ successor(x1, x)⟫
 
-def isInductive {m} (i : Fin m) : Formula m :=
-  (zeroIn i).conj (.all ((Formula.mem (Fin.last m) i.castSucc).imp (stepIn i.castSucc (Fin.last m))))
+source_relation isInductive {m k} (i : Fin m) via r := ⟪zeroIn(i) ∧ (∀ x, (x ∈ i → stepIn(i, x)))⟫
 
-def universal {m} (x : Fin m) : Formula m := .all ((isInductive (Fin.last m)).imp (.mem x.castSucc (Fin.last m)))
+source_relation universal {m k} (x : Fin m) via r := ⟪∀ y, (isInductive(y) → x ∈ y)⟫
 
-def omega {m} (w : Fin m) : Formula m :=
-  (isInductive w).conj (.all ((isInductive (Fin.last m)).imp (RestrictionSyntax.subset w.castSucc (Fin.last m))))
+source_relation omega {m k} (w : Fin m) via r :=
+  ⟪isInductive(w) ∧ (∀ x, (isInductive(x) → RestrictionSyntax.subset(w, x)))⟫
 
 def omegaExists : Source.Sentence := .ex (omega (0 : Fin 1))
 
-def cut {m} (w i : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) w.castSucc).iff
-    ((Formula.mem (Fin.last m) i.castSucc).conj (universal (Fin.last m))))
+source_relation cut {m k} (w i : Fin m) via r := ⟪∀ x, (x ∈ w ↔ (x ∈ i ∧ universal(x)))⟫
 
 def matrix : Formula 1 := universal 0
 
 theorem empty_original {m} (z : Fin m) : Source.SetLanguage.empty z = empty z := rfl
 
 theorem infinity_original : Source.SetLanguage.infinity = .ex (isInductive (0 : Fin 1)) := rfl
-
-derive_rename empty {m k} (z) with r using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename zeroIn {m k} (i) with r using [Formula.rename, empty_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename isInductive {m k} (i) with r using
-  [Formula.rename, zeroIn_rename, stepIn_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename universal {m k} (x) with r using
-  [Formula.rename, isInductive_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem omega_rename {m k} (w : Fin m) (r : Fin m → Fin k) :
-    (omega w).rename r = omega (r w) := by
-  simp only [omega, Formula.rename, isInductive_rename, RestrictionSyntax.subset_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename cut {m k} (w i) with r using
-  [Formula.iff, Formula.rename, universal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem empty_at {m} {Γ : Context m} (z x : Fin m) (h : Derives Γ (empty z)) : Derives Γ (Formula.mem x z).neg := by
   have hi := Derives.allE x h

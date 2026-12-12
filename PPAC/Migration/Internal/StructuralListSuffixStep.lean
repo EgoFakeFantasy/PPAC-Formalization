@@ -5,49 +5,37 @@ namespace PPAC.Migration.Internal.StructuralListSuffixStep
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax SequenceSyntax NaturalAdditionSyntax StructuralListSyntax StructuralListSuffixSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l r s k : Fin m)
-    (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f l w)) (hr : Derives Γ (.mem r w))
-    (hs : Derives Γ (successor s r)) (hi : Derives Γ (property w f l r)) (hk : Derives Γ (.mem k w))
+family_theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l r s k : Fin m)
+    (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f l w)) ⟪naturalSuccessor [hn => hr, n => r]⟫ (hi : Derives Γ (property w f l r)) (hk : Derives Γ (.mem k w))
     (hq : Derives Γ (sum w s k l)) : Derives Γ (existsCode w f k s) := by
   have hkl := StructuralListPositionArithmetic.old_index hZ w r s k l hw hr hk hs hq
   have hj := Derives.impE (step_at w k (.conjL hw)) hk
-  obtain_object [change] J := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) k.castSucc)
+  with_zf hZ as hZ1 : obtain_object [change] J := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) k.castSucc)
     from hj in Ξ1 : Γ
-  have hZ1 : ZFContext.Evidence Ξ1 := ZFContext.under hZ J
   move_facts (under · J) with [hw => hw1, hs => hs1 : successor_rename, hq => hq1 : sum_rename,
     hi => hi1 : property_rename]
   have hJ : Derives Ξ1 J := .hyp (Or.inl rfl)
   have hsum := StructuralListPositionArithmetic.swap_successors hZ1 _ _ _ _ _ _ hw1 (under hr J) (under hk J) hs1 (.conjR hJ) hq1
   have ht := code_at _ _ _ _ _ hi1 (.conjL hJ) hsum
-  obtain_object [change] T := coded w.castSucc.castSucc f.castSucc.castSucc (Fin.last m).castSucc r.castSucc.castSucc (Fin.last (m+1))
+  with_zf hZ1 as hZ2 : obtain_object [change] T := coded w.castSucc.castSucc f.castSucc.castSucc (Fin.last m).castSucc r.castSucc.castSucc (Fin.last (m+1))
     from ht in Ξ2 : Ξ1
-  have hZ2 : ZFContext.Evidence Ξ2 := ZFContext.under hZ1 T
   have hf2 : Derives Ξ2 (sequence f.castSucc.castSucc l.castSucc.castSucc w.castSucc.castSucc) := by simpa only [Formula.raise, sequence_rename] using under (under hf J) T
   have hh := SequenceLogic.value_at _ _ _ _ hf2 (under (under hkl J) T)
-  let H := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
-    (valueAt f.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc (Fin.last (m+2)))
-  let Ξ3 := Context.add H (Context.image Formula.raise Ξ2)
-  change Derives Ξ2 (.ex H) at hh
-  apply Derives.exE (p := H) hh
-  have hZ3 : ZFContext.Evidence Ξ3 := ZFContext.under hZ2 H
+  with_zf hZ2 as hZ3 : obtain_object [change] H := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
+    (valueAt f.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc (Fin.last (m+2))) from hh in Ξ3 : Ξ2
   have hw3 : Derives Ξ3 (omega w.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw1 T) H
   have hT : Derives Ξ2 T := .hyp (Or.inl rfl)
   carry_facts Ξ3 via (under · H) with [hT ⇒ hT3 normalize [T, Formula.raise, coded_rename]]
   have hH : Derives Ξ3 H := .hyp (Or.inl rfl)
   have hn := StructuralConsCore.exists_cons hZ3 w.castSucc.castSucc.castSucc (Fin.last (m+2)) (Fin.last (m+1)).castSucc hw3 (.conjL hH) (.conjL (.conjL hT3))
-  let N := (Formula.mem (Fin.last (m+3)) w.castSucc.castSucc.castSucc.castSucc).conj
-    (consCode w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3)))
-  let Δ := Context.add N (Context.image Formula.raise Ξ3)
-  change Derives Ξ3 (.ex N) at hn
-  apply Derives.exE (p := N) hn
-  have hZ4 : ZFContext.Evidence Δ := ZFContext.under hZ3 N
+  with_zf hZ3 as hZ4 : obtain_object [change] N := (Formula.mem (Fin.last (m+3)) w.castSucc.castSucc.castSucc.castSucc).conj
+    (consCode w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3))) from hn in Δ : Ξ3
   have lift {a : Formula m} (ha : Derives Γ a) : Derives Δ a.raise.raise.raise.raise := under (under (under (under ha J) T) H) N
   move_facts lift with [hw => hw4, hf => hf4 : sequence_rename, hs => hs4 : successor_rename]
   have hJ4 : Derives Δ ((Formula.mem (Fin.last m).castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc.castSucc).conj
       (successor (Fin.last m).castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc.castSucc)) := by
     simpa only [J, Formula.raise, Formula.rename, successor_rename] using under (under (under hJ T) H) N
-  have hT4 : Derives Δ (coded w.castSucc.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc) := by
-    simpa only [Formula.raise, coded_rename] using under hT3 N
+  move_facts (under · N) with [hT3 => hT4 : coded_rename]
   have hH4 : Derives Δ ((Formula.mem (Fin.last (m+2)).castSucc w.castSucc.castSucc.castSucc.castSucc).conj
       (valueAt f.castSucc.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc)) := by
     simpa only [H, Formula.raise, Formula.rename, valueAt_rename] using under hH N
@@ -57,9 +45,8 @@ theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l r s k : F
     (.conjL hH4) (.conjL (.conjL hT4)) (.conjR hN) (.conjL (.conjR hH4)) (.conjR hT4)
   close_raised [existsCode_rename] from intro_code _ _ _ _ _ (.conjL hN) hlen halign
 
-theorem property_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l r s : Fin m)
-    (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f l w)) (hr : Derives Γ (.mem r w))
-    (hs : Derives Γ (successor s r)) (hi : Derives Γ (property w f l r)) : Derives Γ (property w f l s) := by
+family_theorem property_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l r s : Fin m)
+    (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f l w)) ⟪naturalSuccessor [hn => hr, n => r]⟫ (hi : Derives Γ (property w f l r)) : Derives Γ (property w f l s) := by
   assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
   assume_object Q in_context Δ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.under hZ M) Q

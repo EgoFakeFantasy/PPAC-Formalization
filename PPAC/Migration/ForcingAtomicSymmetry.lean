@@ -1,20 +1,15 @@
 /- Pinned AtomicForcing.edge_map_orderIso / atomic_symmetry (lines 406-487).
 Actual main-route consumer: SymmetricNames.forces_symmetry. Conditions and
 names move together. No generic filter or quotient truth lemma is used. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingAtomicLaws
 import PPAC.Migration.ForcingConditionAction
 
 namespace PPAC.Migration.ForcingAtomicSymmetry
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel IsFunction Mapped mapping)
 open ForcingAtomicRelations (Forces forces EqHalf)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Relational presentation of the source injective map and condition order isomorphism. -/
 def Transport {n : Nat} (f R : Formula (n+2)) (v : Fin n → M.Carrier .set) (P : M.Carrier .set) : Prop :=
@@ -155,10 +150,9 @@ def Symmetry {n : Nat} (f R : Formula (n+2)) (v : Fin n → M.Carrier .set) (P a
     (Forces false R v P a b p ↔ Forces false R v P a' b' p') ∧
     (Forces true R v P a b p ↔ Forces true R v P a' b' p')
 
-theorem symmetry_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f R : Formula (n+2))
-    (rho : Fin n → Fin m) (P a b : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (symmetry f R rho P a b) ↔
-      Symmetry f R (fun i => v (rho i)) (v P) (v a) (v b) := by
+source_readback symmetry_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f R : Formula (n+2))
+    (rho : Fin n → Fin m) (P a b : Fin m)
+    symmetry as_relation Symmetry in_model M at_env v on [f, R, rho, P, a, b] := by
   simp only [symmetry,Symmetry,Source.Formula.iff,Formula.Realize,ForcingMapConditions.mapping_semantics (M := M),
     ForcingMapConditions.rel_semantics (M := M),ForcingAtomicRelations.forces_semantics (M := M),
     Fin.lastCases_last,Fin.lastCases_castSucc]

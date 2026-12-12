@@ -25,15 +25,8 @@ theorem predecessorFormula_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 
 theorem transform_at_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m) (env : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) (hz : Derives Γ (empty z)) :
-    Derives Γ ((OriginalTransformExprQuery.query transformQuery w env).iff (OriginalTransformRowSyntax.run 3 w z z z (env 1) (env 3))) := by
-  have hv (j : Fin 4) : Derives Γ (graph (.var j) w env (env j)) := .conjI (environmentNat_at w env hn j) (.eqRefl _)
-  have hq := OriginalTransformExprQuery.constructor_query_iff hZ 5 3
-    (HornRowFields.five (.literal 0) (.literal 0) (.literal 0) (.var 1) (.var 3)) w env
-    (HornRowFields.five z z z (env 1) (env 3)) hw hn
-    (fun i => Fin.cases hz (fun j => Fin.cases hz (fun k => Fin.cases hz (fun l => Fin.cases (hv 1) (fun _ => hv 3) l) k) j) i)
-  change Derives Γ ((OriginalTransformExprQuery.query transformQuery w env).iff
-    (OriginalTransformExprQuery.rowQuery 5 3 w (HornRowFields.five z z z (env 1) (env 3)))) at hq
-  simpa only [OriginalTransformExprQuery.rowQuery, OriginalTransformRowSyntax.run, OriginalTransformRowSyntax.row, FreeWeakenResultSyntax.five_map] using hq
+    Derives Γ ((OriginalTransformExprQuery.query transformQuery w env).iff (OriginalTransformRowSyntax.run 3 w z z z (env 1) (env 3))) :=
+  OriginalTransformExprQuery.transform_query_iff hZ 0 (.literal 0) 1 3 w z z z env hw hn hz hz hz
 
 theorem guarded_transform_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z B : Fin m) (env : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) (hz : Derives Γ (empty z))

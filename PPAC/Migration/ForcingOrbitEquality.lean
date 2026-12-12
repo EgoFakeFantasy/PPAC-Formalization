@@ -4,7 +4,6 @@ consume existing component action and Corrected equality, preserving both direct
 import PPAC.Migration.ForcingOrbitAssignment
 import PPAC.Migration.ForcingGermCorrectedEquality
 import PPAC.Migration.ForcingGermCorrectedPermutation
-import PPAC.Migration.ForcingGermEquality
 
 namespace PPAC.Migration.ForcingOrbitEquality
 ppac_model M in_universe u
@@ -34,18 +33,14 @@ theorem component_difference (hM : FirstOrder.Theory.Models M nativeZF)
       (ForcingComponentRebase.common_symm hCommon)⟩
 
 model_theorem orbitAssignment_eq_iff ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab d vertex tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector localRoot index U otherLabel sigma projection reps detectorDomain detectorSites patternCarrier : Fin k)
-    (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
-    (hResult : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env root) (env chain) (env K) (env zero) (env germGroup) (env quotient) (env projection) (env reps) (env nonidentity) (env detectorDomain) (env detector) (env detectorSites) (env high) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrier) (env patternOrder) (env selectorDomain) (env selector))
+    ⟪ordinalSelectorResult⟫
     ⟪diagramActionAndFilter⟫
     ⟪omegaAndHartogsCardinal⟫
     ⟪smallDiagramAndOmega⟫
     ⟪mergersAndRows⟫
     ⟪boundedLabels⟫
     ⟪supportedChainSelector⟫
-    (hRanks : ForcingOrdinalRanks.Ranks (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation rho I G F mul q bound labels E root w chain codes order) id (rho 0) I (rho 2) w) env (env codes) (env order) (env (rho 6)) (env ranks))
-    (hTable : ForcingOrdinalTable.Table hM (env labelSet) (env rankBound) (env tab))
-    (hCode : ConstructionComponentCarrier.Code (env vertex) (env localRoot) (env index) (env U))
-    (hSigmaName : ForcingNames.IsName (env (rho 6)) (env sigma))
+    ⟪assignedEqualityTables⟫
     (hA : OrbitAssignment hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder (env d) (env vertex) (env label) (env tau))
     (hB : OrbitAssignment hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder (env d) (env vertex) (env otherLabel) (env sigma)) :
     ForcingPrincipalFilter.EqF (ForcingProductSymmetry.orderFormula (rho 0) mul) env (env (rho 6)) (env d) (env localRoot) (env tau) (env sigma) ↔ env label = env otherLabel := by

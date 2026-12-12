@@ -18,8 +18,7 @@ open ForcingPowerName (Bound Subset)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
 
-model_theorem bound_supported (hM : FirstOrder.Theory.Models M nativeZF)
-    {v : Fin 7 → M.Carrier .set} {I K B w G F labels bound : M.Carrier .set}
+model_theorem bound_supported ⟪sevenPlaceModelAssignment⟫ {I K B w G F labels bound : M.Carrier .set}
     ⟪permutationPresentation⟫
     (hHS : ForcingHS.HS actionFormula v G (v 6) F labels) (hFix : Supported v G labels)
     (hBound : Bound (v 6) labels bound) : Supported v G bound := by
@@ -30,8 +29,7 @@ model_theorem bound_supported (hM : FirstOrder.Theory.Models M nativeZF)
   intro pi hpi a ha
   exact hStable pi ((hS pi).mpr ⟨hpi,a,ha,hFix pi hpi a ha⟩) a ha
 
-theorem reverse_data (hM : FirstOrder.Theory.Models M nativeZF)
-    {v : Fin 7 → M.Carrier .set} {I K B w G F mu pi inv c a ai : M.Carrier .set}
+model_theorem reverse_data ⟪sevenPlaceModelAssignment⟫ {I K B w G F mu pi inv c a ai : M.Carrier .set}
     (h : SystemData v I K B w G F mu pi inv c a ai) :
     ∃ d, SystemData v I K B w G F mu inv pi d ai a := by
   obtain ⟨hp,hG,hpi,hinv,hpii,_,_,ha,hai,hF⟩ := h
@@ -39,8 +37,7 @@ theorem reverse_data (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨d,hd,hdg⟩ := ForcingConjugationGraph.exists_graph hM hG hinv hpi hi
   exact ⟨d,hp,hG,hinv,hpi,hi,hd,hdg,hai,ha,hF⟩
 
-theorem local_name_move (hM : FirstOrder.Theory.Models M nativeZF)
-    {v : Fin 7 → M.Carrier .set} {I K B w G F mu pi inv c a ai bound J JT H HT nu out : M.Carrier .set}
+model_theorem local_name_move ⟪sevenPlaceModelAssignment⟫ {I K B w G F mu pi inv c a ai bound J JT H HT nu out : M.Carrier .set}
     (hData : SystemData v I K B w G F mu pi inv c a ai)
     (hBound : Supported v G bound) (hJ : Subset J I) (hImage : Image pi J JT)
     (hH : ForcingLabelPermutations.Fixing G J H) (hHT : ForcingLabelPermutations.Fixing G JT HT)
@@ -67,8 +64,7 @@ theorem local_name_move (hM : FirstOrder.Theory.Models M nativeZF)
 def Graph (W a X f : M.Carrier .set) : Prop := ∀ nu out,
   PureKuratowski.PairMember M nu out f ↔ (Project.FirstOrderSemantics.reduct M).mem nu X ∧ Action W a nu out
 
-theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
-    {v : Fin 7 → M.Carrier .set} {I K B w G F mu pi inv c a ai bound J JT H HT X Y : M.Carrier .set}
+model_theorem exists_graph ⟪sevenPlaceModelAssignment⟫ {I K B w G F mu pi inv c a ai bound J JT H HT X Y : M.Carrier .set}
     (hData : SystemData v I K B w G F mu pi inv c a ai)
     (hBound : Supported v G bound) (hJ : Subset J I) (hImage : Image pi J JT)
     (hH : ForcingLabelPermutations.Fixing G J H) (hHT : ForcingLabelPermutations.Fixing G JT HT)

@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.FormulaProofFamily
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxRenameStateExistence
 
@@ -26,17 +27,19 @@ theorem advanced_rename {m k} (w h x r s a b c d q : Fin m) (ρ : Fin m → Fin 
     (advanced w h x r s a b c d q).rename ρ = advanced (ρ w) (ρ h) (ρ x) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ q) := by
   simp only [advanced, advancedBody, Formula.rename, codedLift_rename, read_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem intro_contains {m} {Γ : Context m} (w v r s a b c d q t : Fin m)
-    (ht : Derives Γ (.mem t v)) (hs : Derives Γ (state w r s a b c d q t)) : Derives Γ (contains w v r s a b c d q) := by
-  apply Derives.exI t
-  simp only [Formula.instantiate, Formula.rename, state_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact .conjI ht hs
+formula_proofs QuerySyntax.intro_contains {
+  theorem intro_contains {m} {Γ : Context m} (w v r s a b c d q t : Fin m)
+      (ht : Derives Γ (.mem t v)) (hs : Derives Γ (state w r s a b c d q t)) : Derives Γ (contains w v r s a b c d q) := by
+    apply Derives.exI t
+    simp only [Formula.instantiate, Formula.rename, state_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
+    exact .conjI ht hs
 
-theorem intro_read {m} {Γ : Context m} (w h x r s a b c d q v : Fin m)
-    (hv : Derives Γ (edge h x v)) (hc : Derives Γ (contains w v r s a b c d q)) : Derives Γ (read w h x r s a b c d q) := by
-  apply Derives.exI v
-  simp only [Formula.instantiate, Formula.rename, edge_rename, contains_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact .conjI hv hc
+  theorem intro_read {m} {Γ : Context m} (w h x r s a b c d q v : Fin m)
+      (hv : Derives Γ (edge h x v)) (hc : Derives Γ (contains w v r s a b c d q)) : Derives Γ (read w h x r s a b c d q) := by
+    apply Derives.exI v
+    simp only [Formula.instantiate, Formula.rename, edge_rename, contains_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
+    exact .conjI hv hc
+}
 
 theorem intro_advanced {m} {Γ : Context m} (w h x r s a b c d q u v l : Fin m)
     (hl : Derives Γ (codedLift w a c r u v l)) (hr : Derives Γ (read w h x l s u b v d q)) :
@@ -62,10 +65,6 @@ theorem eliminate_advanced {m} {Γ : Context m} (w h x r s a b c d q : Fin m) (P
 
 theorem contains_subst_set {m} {Γ : Context m} (w v t r s a b c d q : Fin m)
     (he : Derives Γ (.equal v t)) (hc : Derives Γ (contains w v r s a b c d q)) : Derives Γ (contains w t r s a b c d q) := by
-  let P := contains w.castSucc (Fin.last m) r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc q.castSucc
-  have ev : P.instantiate v = contains w v r s a b c d q := by
-    simp only [P, Formula.instantiate, contains_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have et : P.instantiate t = contains w t r s a b c d q := by
-    simp only [P, Formula.instantiate, contains_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq et (Derives.eqSubst P he (of_eq ev.symm hc))
+  subst_object he in hc at_matrix
+    (contains w.castSucc (Fin.last m) r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc q.castSucc) via [contains_rename]
 end PPAC.Migration.Internal.SyntaxRenameQuerySyntax

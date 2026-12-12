@@ -16,9 +16,7 @@ theorem filtered_zero {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n →
   have hm := Derives.impE (.conjR (specialize_separated p (paramsUp ρ) w.castSucc s.castSucc (Fin.last m) hsZ))
     (.conjI (.conjL hZ) hp)
   have hr : Derives Γz (zeroIn s.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, Formula.rename, empty_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hm (Derives.conjR hZ)
+    supply_objects [(Fin.last m)] by_matrix [Formula.rename, empty_rename] using Derives.conjI hm (Derives.conjR hZ)
   simpa only [Formula.raise, zeroIn_rename] using hr
 
 theorem filtered_step {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w s x : Fin m)
@@ -37,9 +35,7 @@ theorem filtered_step {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n →
   have hm := Derives.impE (.conjR (specialize_separated p (paramsUp ρ) w.castSucc s.castSucc (Fin.last m) hsT))
     (.conjI (.conjL hT) hpNew)
   have hr : Derives Γt (stepIn s.castSucc x.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, Formula.rename, successor_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hm (Derives.conjR hT)
+    supply_objects [(Fin.last m)] by_matrix [Formula.rename, successor_rename] using Derives.conjI hm (Derives.conjR hT)
   simpa only [Formula.raise, stepIn_rename] using hr
 
 theorem filtered_inductive {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w s : Fin m)

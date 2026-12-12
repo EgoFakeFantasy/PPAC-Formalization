@@ -5,6 +5,7 @@ import PPAC.Migration.Internal.AtomicProgramMerge
 namespace PPAC.Migration.Internal.AbstractFrameAtomic
 open Source SourceAlgebra SourceLogic OmegaSyntax AbstractOperationFrameSyntax
 
+formula_proofs AbstractFrameAtomic.run_iff {
 theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q : Fin m)
     (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
     (hA : Derives Γ (SyntaxAtomSyntax.atomic w a b n)) :
@@ -14,6 +15,7 @@ theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth 
   have hm : Derives Γ ((SyntaxAtomSyntax.membership w a b n).imp ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformAtomSyntax.membership w R S a b c e n q))) := .impI (AbstractFrameTypedAtomic.membership_iff (ZFContext.add hZ _) w mode depth P a b c e R S n q (add hw _) (add hF _) (.hyp (Or.inl rfl)))
   have he : Derives Γ ((SyntaxAtomSyntax.equality w a b n).imp ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformAtomSyntax.equality w R S a b c e n q))) := .impI (AbstractFrameTypedAtomic.equality_iff (ZFContext.add hZ _) w mode depth P a b c e R S n q (add hw _) (add hF _) (.hyp (Or.inl rfl)))
   exact AtomicProgramMerge.merge (OriginalTransformRowSyntax.run 3 w mode depth P n q) w R S a b c e n q hf ht hm he hA
+}
 
 theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S h n q : Fin m)
     (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))

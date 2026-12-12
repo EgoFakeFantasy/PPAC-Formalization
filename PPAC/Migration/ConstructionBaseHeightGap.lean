@@ -34,9 +34,8 @@ theorem same_den_strict (hM : FirstOrder.Theory.Models M nativeZF) {w q r a b d 
     nat_not_reverse hM hw hq.1 ((same_den_le hM hw hr hq).mp h) hab⟩
 
 /-- (p-1)/p is monotone in its positive internal denominator. -/
-theorem complement_mono (hM : FirstOrder.Theory.Models M nativeZF) {w one q r a b p t : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
+family_theorem complement_mono (hM : FirstOrder.Theory.Models M nativeZF) {w one q r a b p t : M.Carrier .set}
+    ⟪omegaAndIndex [hn => ho, n => one]⟫
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hq : Coordinates w q a p) (hr : Coordinates w r b t)
     (hp : (Project.FirstOrderSemantics.reduct M).SuccessorOf p a)
@@ -63,11 +62,10 @@ theorem height_coordinates (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨p,hp,a,ha,hpa,hq⟩ := hq
   exact ⟨a,p,hp,⟨ha,hp.choose_spec.2.1,denominator_nonempty hM hw ht htn hp,hq⟩,hpa⟩
 
-theorem height_mono (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem height_mono (hM : FirstOrder.Theory.Models M nativeZF)
     {w one two three n m q r : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hd : Digits w one two three)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
-    (hm : (Project.FirstOrderSemantics.reduct M).mem m w) (hnm : NatLe n m)
+    ⟪twoOmegaMembers [hx => hn, x => n, hy => hm, y => m]⟫ (hnm : NatLe n m)
     (hq : Weight hM true w one two one n q) (hr : Weight hM true w one two one m r) : Le hM w q r := by
   obtain ⟨a,p,hp,hq,hpa⟩ := height_coordinates hM hw hd.2.1 ⟨one,hd.2.2.2.2.1.predecessor_mem⟩ hq
   obtain ⟨b,t,ht,hr,htb⟩ := height_coordinates hM hw hd.2.1 ⟨one,hd.2.2.2.2.1.predecessor_mem⟩ hr
@@ -75,11 +73,9 @@ theorem height_mono (hM : FirstOrder.Theory.Models M nativeZF)
     (ConstructionBaseCostBound.denominator_mono hM hw hd.2.2.2.1 hd.2.1 hd.2.2.2.2.1.predecessor_mem hd.1 hn hm hnm hp ht)
 
 /-- The source pow_succ relation, with both internal sum witnesses identified. -/
-theorem denominator_successor (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem denominator_successor (hM : FirstOrder.Theory.Models M nativeZF)
     {w two offset next n p t : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ht : (Project.FirstOrderSemantics.reduct M).mem two w)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem offset w)
+    ⟪baseHeightUnits⟫
     (hnext : (Project.FirstOrderSemantics.reduct M).SuccessorOf next offset)
     (hp : Denominator hM w two offset n p) (htp : Denominator hM w two next n t) : Mul hM p two t := by
   have hZF := ModelTransfer.project_models_iff.mp hM
@@ -163,11 +159,10 @@ theorem adjacent_gap (hM : FirstOrder.Theory.Models M nativeZF)
     (le_lt_trans hM hw (le_trans hM hw eqsum.1 eqt.1) (same_den_strict hM hw ht hr2 hbbc.predecessor_mem)) er.2⟩
 
 /-- The source strict estimate for every pair of internal indices x<y. -/
-theorem weight_gap (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem weight_gap (hM : FirstOrder.Theory.Models M nativeZF)
     {w one two three x y q r cost : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hd : Digits w one two three)
-    (hx : (Project.FirstOrderSemantics.reduct M).mem x w)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y w)
+    ⟪twoOmegaMembers⟫
     (hxy : (Project.FirstOrderSemantics.reduct M).mem x y)
     (hq : Weight hM true w one two one x q) (hr : Weight hM true w one two one y r)
     (hc : Weight hM false w one two three x cost) : ∃ s, Sum hM w q cost s ∧ Lt hM w s r := by
@@ -191,11 +186,10 @@ theorem weight_gap (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨s,hs,lt_le_trans hM hw hsm (height_mono hM hw hd hnw hy hny hmid hr)⟩
 
 /-- Strict comparison with the actual, uniquely determined principal difference. -/
-theorem cut_gap (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem cut_gap (hM : FirstOrder.Theory.Models M nativeZF)
     {w one two three Q x y qx qy cx : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hd : Digits w one two three)
-    (hQ : Carrier w Q) (hx : (Project.FirstOrderSemantics.reduct M).mem x w)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y w)
+    (hQ : Carrier w Q) ⟪twoOmegaMembers⟫
     (hxy : (Project.FirstOrderSemantics.reduct M).mem x y)
     (hqx : ConstructionCutWeights.Value hM true w one two one Q x qx)
     (hqy : ConstructionCutWeights.Value hM true w one two one Q y qy)

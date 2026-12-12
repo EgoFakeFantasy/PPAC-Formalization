@@ -86,17 +86,11 @@ theorem intro_contains {m} {Γ : Context m} (w v i y p : Fin m)
 theorem intro_successor {m} {Γ : Context m} (w h n i y t j : Fin m)
     (ht : Derives Γ (StructuralListProjectionSyntax.selected false w n t)) (hj : Derives Γ (.mem j w))
     (hi : Derives Γ (successor i j)) (hr : Derives Γ (read w h t j y)) : Derives Γ (successorCase w h n i y) := by
-  apply Derives.exI t
-  apply Derives.exI j
+  supply_objects [t, j]
   exact of_eq (by simp only [successorBody, Formula.instantiate, Formula.rename, StructuralListProjectionSyntax.selected_rename, successor_rename, read_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI ht (.conjI (.conjI hj hi) hr))
 
 theorem contains_subst_set {m} {Γ : Context m} (w v t i y : Fin m)
     (he : Derives Γ (.equal v t)) (hc : Derives Γ (contains w v i y)) : Derives Γ (contains w t i y) := by
-  let P := contains w.castSucc (Fin.last m) i.castSucc y.castSucc
-  have e0 : P.instantiate v = contains w v i y := by
-    simp only [P, Formula.instantiate, contains_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate t = contains w t i y := by
-    simp only [P, Formula.instantiate, contains_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hc))
+  subst_object he in hc at_matrix (contains w.castSucc (Fin.last m) i.castSucc y.castSucc) via [contains_rename]
 
 end PPAC.Migration.Internal.LookupTableProgramSyntax

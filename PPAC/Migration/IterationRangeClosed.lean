@@ -21,8 +21,7 @@ theorem from_index {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (c w
   have hAT := IterationContext.under hAS T
   move_facts (under · T) with [hwS => hwT, hzS => hzT : empty_rename, hcS => hcT : range_rename]
   have hnT : Derives Γt (.mem n.castSucc.castSucc w.castSucc.castSucc) := under hnS T
-  have hrT : Derives Γt (raised_coords% value 2 (n z a r)) := by
-    simpa only [Formula.raise, value_rename] using under hrS T
+  move_facts (under · T) with [hrS => hrT : value_rename]
   have hST : Derives Γt ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj
       (successor (Fin.last m).castSucc n.castSucc.castSucc)) := by
     simpa only [Formula.raise, S, Formula.rename, successor_rename] using under hS T
@@ -33,9 +32,8 @@ theorem from_index {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (c w
   have hm := raised_coords% member_from_value 2 (c w z a)
     (Fin.last m).castSucc (Fin.last (m+1)) hcT (.conjL hST) hT
   have hres : Derives Γt (closedFiber c.castSucc.castSucc r.castSucc.castSucc) := by
-    apply Derives.exI (Fin.last (m+1))
-    simpa only [Formula.instantiate, Formula.rename, unionOf_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-      using Derives.conjI hm hu
+    supply_objects [(Fin.last (m+1))] by_matrix [Formula.rename, unionOf_rename] using
+      Derives.conjI hm hu
   simpa only [Formula.raise, closedFiber_rename] using hres
 
 theorem closed_range {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (c w z a : Fin m)
@@ -52,11 +50,8 @@ theorem closed_range {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (c
   assume_object M in_context Δ
   have hI : Derives Δ (imageValue w.castSucc z.castSucc a.castSucc (Fin.last m)) :=
     .impE (.conjL (range_at c.castSucc w.castSucc z.castSucc a.castSucc (Fin.last m) (add hc' M))) (.hyp (Or.inl rfl))
-  let N := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (value (Fin.last (m+1)) z.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc)
-  let Γn := Context.add N (Context.image Formula.raise Δ)
-  change Derives Δ (.ex N) at hI
-  apply Derives.exE (p := N) hI
+  obtain_object [change] N := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (value (Fin.last (m+1)) z.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc) from hI in Γn : Δ
   have hAN := IterationContext.under (IterationContext.add hA' M) N
   carry_facts Γn via (under · N) with [(add hw' M) ⇒ hwN normalize [Formula.raise, omega_rename],
     (add hz' M) ⇒ hzN normalize [Formula.raise, empty_rename],

@@ -9,9 +9,8 @@ theorem swap_middle {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b c u
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hc : Derives Γ (.mem c w))
     (hu : Derives Γ (sum w a b u)) (hv : Derives Γ (sum w a c v)) (hr : Derives Γ (sum w u c r)) : Derives Γ (sum w v b r) := by
   have ht := add_exists hZ w b c hw hb hc
-  obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc b.castSucc c.castSucc (Fin.last m))
+  with_zf hZ as hZT : obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc b.castSucc c.castSucc (Fin.last m))
     from ht in Ξ : Γ
-  have hZT : ZFContext.Evidence Ξ := ZFContext.under hZ T
   move_facts (under · T) with [hw => hwT, hu => huT : sum_rename, hv => hvT : sum_rename, hr => hrT : sum_rename]
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
   have har := add_associate hZT _ _ _ _ _ _ _ hwT (under ha T) (under hb T) (under hc T) huT (.conjR hT) hrT

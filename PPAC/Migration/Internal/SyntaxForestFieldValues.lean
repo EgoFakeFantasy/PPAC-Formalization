@@ -15,12 +15,10 @@ theorem field_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w 
     revert hi
     refine Fin.cases ?_ (fun j => ?_) j
     · intro hi
-      let C := (Formula.mem (xs 0).castSucc w.castSucc).conj
+      with_zf hZ as hZ1 : obtain_objects 1, C := (Formula.mem (xs 0).castSucc w.castSucc).conj
         ((forest k w.castSucc (fun j => (xs j.succ).castSucc) (Fin.last m)).conj
-          (consCode w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc))
-      let Δ := Context.add C (Context.image Formula.raise Γ)
-      apply eliminate_cons k w xs n _ hf
-      have hZ1 := ZFContext.under hZ C
+          (consCode w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc)) in Δ : Γ
+        via (eliminate_cons k w xs n _ hf)
       have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw C
       have hi1 : Derives Δ (empty i.castSucc) := by simpa only [Formula.raise, numeral_rename, Fin.val_zero, numeral, empty_rename] using under hi C
       have hC : Derives Δ C := .hyp (Or.inl rfl)
@@ -28,16 +26,13 @@ theorem field_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w 
       have hout := StructuralListFieldCons.zero_iff hZ1 w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc i.castSucc y.castSucc hw1 (.conjL hC) ht (.conjR (.conjR hC)) hi1
       simpa only [Formula.raise, Formula.iff, Formula.rename, field_rename] using hout
     · intro hi
-      let C := (Formula.mem (xs 0).castSucc w.castSucc).conj
+      obtain_objects 1, C := (Formula.mem (xs 0).castSucc w.castSucc).conj
         ((forest k w.castSucc (fun j => (xs j.succ).castSucc) (Fin.last m)).conj
-          (consCode w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc))
-      let Δ := Context.add C (Context.image Formula.raise Γ)
-      apply eliminate_cons k w xs n _ hf
+          (consCode w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc)) in Δ : Γ
+        via (eliminate_cons k w xs n _ hf)
       carry_facts Δ via (under · C) with [hi ⇒ hi1 normalize [Formula.raise, numeral_rename, Fin.val_succ]]
-      let I := (numeral j.val (Fin.last (m+1))).conj (successor i.castSucc.castSucc (Fin.last (m+1)))
-      let Ξ := Context.add I (Context.image Formula.raise Δ)
-      apply eliminate_succ j.val i.castSucc _ hi1
-      have hZ2 := ZFContext.under (ZFContext.under hZ C) I
+      with_zf (ZFContext.under hZ C) as hZ2 : obtain_objects 1, I := (numeral j.val (Fin.last (m+1))).conj (successor i.castSucc.castSucc (Fin.last (m+1))) in Ξ : Δ
+        via (eliminate_succ j.val i.castSucc _ hi1)
       have hw2 : Derives Ξ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw C) I
       have hC : Derives Δ C := .hyp (Or.inl rfl)
       have hC2 : Derives Ξ ((Formula.mem (xs 0).castSucc.castSucc w.castSucc.castSucc).conj

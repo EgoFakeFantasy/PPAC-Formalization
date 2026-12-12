@@ -21,7 +21,6 @@ theorem exists_cover {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (z
   have hB : Derives Γb B := .hyp (Or.inl rfl)
   have hcover := TransitiveCoverLogic.from_union (Fin.last (m+1)) (Fin.last m).castSucc a.castSucc.castSucc hB hsB hcB
   have hres : Derives Γb (coverExists a.castSucc.castSucc) := by
-    apply Derives.exI (Fin.last (m+1))
-    simpa only [Formula.instantiate, cover_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hcover
+    supply_objects [(Fin.last (m+1))] by_matrix [cover_rename] using hcover
   simpa only [Formula.raise, coverExists_rename] using hres
 end PPAC.Migration.TransitiveCoverExistence

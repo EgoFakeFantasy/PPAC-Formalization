@@ -10,11 +10,8 @@ theorem exists_pair {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s
     (hm : Derives Γ (SyntaxIndexMapSyntax.maps w R S c d C d))
     (hn : Derives Γ (SyntaxTermSyntax.term w C d n)) (hA : Derives Γ (successor A a)) :
     Derives Γ (existsPair w R S r s a b c d A C n) := by
-  let B := raised_coords% SyntaxTermImagePushBoth.both 2 (w R S c d C d r s a b) (Fin.last m).castSucc (Fin.last (m+1))
-  let Ξ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  have he : Derives Γ (.ex (.ex B)) := SyntaxTermImagePushBoth.exists_both hZ w R S c d C d r s a b hw hm hi
-  apply SyntaxRenameBinders.eliminate_2 B _ he
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := raised_coords% SyntaxTermImagePushBoth.both 2 (w R S c d C d r s a b) (Fin.last m).castSucc (Fin.last (m+1)) in Ξ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ (show Derives Γ (.ex (.ex B)) from SyntaxTermImagePushBoth.exists_both hZ w R S c d C d r s a b hw hm hi))
   carry_facts Ξ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename],
     hn ⇒ hn2 normalize [Formula.raise, SyntaxTermSyntax.term_rename],
     hA ⇒ hA2 normalize [Formula.raise, successor_rename]]

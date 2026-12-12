@@ -17,11 +17,8 @@ theorem has_of_value {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → 
   carry_facts Γy via (under · Y) with [hRank ⇒ hRankY : (ObjectRankCover.rankSentence.rename Fin.elim0) by_simp [Formula.raise, closed_rename]]
   have hY : Derives Γy Y := .hyp (Or.inl rfl)
   have ha := global_rank_at (Fin.last m) hRankY
-  let A := (LayerRankSyntax.rank (Fin.last m).castSucc (Fin.last (m+1))).conj
-    (LayerRankSyntax.uniqueRank (Fin.last m).castSucc (Fin.last (m+1)))
-  let Ξ := Context.add A (Context.image Formula.raise Γy)
-  change Derives Γy (.ex A) at ha
-  apply Derives.exE (p := A) ha
+  obtain_object [change] A := (LayerRankSyntax.rank (Fin.last m).castSucc (Fin.last (m+1))).conj
+    (LayerRankSyntax.uniqueRank (Fin.last m).castSucc (Fin.last (m+1))) from ha in Ξ : Γy
   have hYA : Derives Ξ (rel p (paramsUp (paramsUp ρ)) x.castSucc.castSucc (Fin.last m).castSucc) := by
     simpa only [Formula.raise, Y, rel_rename] using under hY A
   have hA : Derives Ξ A := .hyp (Or.inl rfl)
@@ -52,14 +49,9 @@ theorem total_least {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → F
     (ht : Derives Γ (ReplacementPredicates.totalRelation p ρ a)) :
     Derives Γ (ReplacementPredicates.total (matrix p) ρ a) := by
   simp only [ReplacementPredicates.total, matrix_fiber]
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
-  have hRank' : Derives Δ (ObjectRankCover.rankSentence.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hRank
-  have hMin' : Derives Δ ((ObjectOrdinalLeast.uniquenessSentence (predicate p)).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hMin
-  have ht' : Derives Δ (ReplacementPredicates.totalRelation p (paramsUp ρ) a.castSucc) := by
-    simpa only [Formula.raise, ReplacementPredicates.totalRelation_rename] using Derives.rename Fin.castSucc ht
+  open_universals 1 in Δ : Γ
+  raise_facts 1 with [hRank => hRank' : closed_rename, hMin => hMin' : closed_rename,
+    ht => ht' : ReplacementPredicates.totalRelation_rename]
   assume_object M : Formula.mem (Fin.last m) a.castSucc with_fact hm
   have hv := Derives.impE (add (total_relation_at p (paramsUp ρ) a.castSucc (Fin.last m) ht') M) hm
   exact fiber_of_has p (paramsUp ρ) (Fin.last m) (add hMin' M)

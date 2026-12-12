@@ -1,7 +1,7 @@
+import PPAC.Migration.ProofTransport
 import PPAC.Migration.ForcingRawModalBody
 import PPAC.Migration.ForcingAtomicMono
 import PPAC.Migration.ForcingFreshOpeningInverse
-import PPAC.Migration.Internal.StructuralConsUnique
 
 /-! Identify the actual member/order guards of a density instance with the
 original literal guard queries at the selected condition, on the same table. -/
@@ -126,8 +126,7 @@ private theorem member_guard_result {k m} {Γ : Context m}
         (s (u 1)) (s (r Y)))) (.conjR hData) (out.rename r) ?_
   intro l' Ξ s v hZ2 move hBody
   let ρ := s ∘ r
-  have carry {F : Formula m} (h : Derives Γ F) : Derives Ξ (F.rename ρ) :=
-    of_eq (SourceAlgebra.rename_comp F r s) (move (lift h))
+  have carry : ProofTransport.Along Γ Ξ ρ := ProofTransport.compose r s @lift @move
   have hQuote := Derives.conjL (.conjL (.conjR (.conjL hData)))
   have hResult := member_guard_at_singleton hZ2 Reln (ρ w) (ρ z) (s (u 0)) (ρ f) (ρ b) (v 0)
     (ρ Base) (ρ p) (s (u 1)) (ρ Y) (ρ i) (ρ V)
@@ -166,37 +165,6 @@ open FormulaCodeSyntax (formulaCode_rename)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 set_option maxHeartbeats 1200000
 
-private theorem with_binary_formula {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (imp : Bool) (w b f X Y : Fin m) (hw : Derives Γ (omega w))
-    (hX : Derives Γ (formulaCode w X b f)) (hY : Derives Γ (formulaCode w Y b f))
-    (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (C : Fin l), ZFContext.Evidence Δ →
-      (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
-      Derives Δ (binaryCode (if imp then 2 else 0) (r w) (r X) (r Y) C) →
-      Derives Δ (formulaCode (r w) C (r b) (r f)) →
-      Derives Δ (out.rename r)) : Derives Γ out := by
-  let tag := SyntaxLogicalSyntax.binaryTag (if imp then 2 else 0)
-  let xs := SyntaxAtomSyntax.two X Y
-  have hNat := SyntaxForestSyntax.intro_inputs 2 w xs
-    (fun i => Fin.cases (.conjL (FormulaCodeProperties.guards w X b f hX))
-      (fun j => Fin.cases (.conjL (FormulaCodeProperties.guards w Y b f hY)) (fun q => Fin.elim0 q) j) i)
-  have hCtx := Derives.conjR (FormulaCodeProperties.guards w X b f hX)
-  have hTypes : Derives Γ (FormulaCodeBranchSyntax.binaryTypes w b f X Y) :=
-    .conjI hCtx (.conjI hX hY)
-  have law : Derives Γ (FormulaCodeConstructSyntax.law 2 tag w xs b f) := by
-    cases imp
-    · exact FormulaCodeConstructors.binary0_law hZ w b f X Y hw hTypes
-    · exact FormulaCodeConstructors.binary2_law hZ w b f X Y hw hTypes
-  have he := FormulaCodeConstruct.actual_fiber hZ 2 tag w xs b f hw hNat law
-  refine eliminate_objects hZ 1 (fun r v =>
-    (Formula.mem (v 0) (r w)).conj (FormulaCodeConstructSyntax.typedAt 2 tag (r w)
-      (fun i => r (xs i)) (v 0) (r b) (r f)))
-    (FormulaCodeConstruct.exists_of_fiber 2 tag w xs b f he) out ?_
-  intro l Δ r v hZ1 lift hc
-  have hc0 := of_eq (congrArg (fun fields => SyntaxNodeSyntax.constructor 2 tag (r w) fields (v 0))
-    (SyntaxAtomSyntax.two_map X Y r)) (.conjL (.conjR hc))
-  exact use r (v 0) hZ1 lift hc0 (.conjR (.conjR hc))
-
 private theorem with_exists_elimination_axiom {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z b A B Open X N Branch All Tail : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
@@ -214,14 +182,13 @@ private theorem with_exists_elimination_axiom {m} {Γ : Context m} (hZ : ZFConte
       Derives Δ (binaryCode 2 (r w) (r All) C Ax) →
       Derives Δ (proved test (r w) (r z) (r b) Ax) →
       Derives Δ (out.rename r)) : Derives Γ out := by
-  refine with_binary_formula hZ true w z b Tail N hw hTailT hN out ?_
+  refine ForcingRelationGuardProof.with_coded_binary hZ true w z b Tail N hw hTailT hN out ?_
   intro l Δ r C hZ1 lift hc hCT
   move_facts lift with [hw => hw1, hAllT => hAT]
-  refine with_binary_formula hZ1 true (r w) (r z) (r b) (r All) C hw1 hAT hCT (out.rename r) ?_
+  refine ForcingRelationGuardProof.with_coded_binary hZ1 true (r w) (r z) (r b) (r All) C hw1 hAT hCT (out.rename r) ?_
   intro l1 Δ1 s Ax hZ2 lift1 hAx _
   let R := s ∘ r
-  have move {P : Formula m} (h : Derives Γ P) : Derives Δ1 (P.rename R) :=
-    of_eq (SourceAlgebra.rename_comp P r s) (lift1 (lift h))
+  have move : ProofTransport.Along Γ Δ1 R := ProofTransport.compose r s @lift @lift1
   move_facts move with [hw => hw2, hz => hz2 : empty_rename]
   have hc2 := of_eq (binaryCode_rename _ _ _ _ _ _) (lift1 hc)
   have hProof := InternalProofTemplates.exists_elimination_axiom hZ2 test
@@ -270,14 +237,13 @@ theorem witness_discharge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     hCurry out ?_
   intro l Δ r u hZ1 lift hF
   have hw1 := of_eq (omega_rename _ _) (lift hw)
-  refine with_binary_formula hZ1 true (r w) (r A) (r b) (r Bound) (r Result) hw1
+  refine ForcingRelationGuardProof.with_coded_binary hZ1 true (r w) (r A) (r b) (r Bound) (r Result) hw1
     (of_eq (formulaCode_rename _ _ _ _ _) (lift hBound))
     (of_eq (formulaCode_rename _ _ _ _ _) (lift hResultBound)) (out.rename r) ?_
   intro l1 Δ1 s Branch hZ2 move hBranch hBranchT
   let R := s ∘ r
   let F := s (u 0)
-  have carry {P : Formula m} (h : Derives Γ P) : Derives Δ1 (P.rename R) :=
-    of_eq (SourceAlgebra.rename_comp P r s) (move (lift h))
+  have carry : ProofTransport.Along Γ Δ1 R := ProofTransport.compose r s @lift @move
   move_facts carry with [hw => hw2, hz => hz2 : empty_rename]
   have hFCode := of_eq (binaryCode_rename 2 _ _ _ _ s) (move (.conjL hF))
   have hFT := Derives.impE (.conjR (FormulaCodeKnownLogical.binary2_iff hZ2 (R w) (R z) (R B)
@@ -302,10 +268,8 @@ theorem witness_discharge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (implication test (t (R w)) (t (R z)) (t (R b)) (t (R G)) (x 0))) hAll (out.rename R) ?_
   intro l2 Δ2 t x hZ3 move2 hQuant
   let S := t ∘ R
-  have carry2 {P : Formula m} (h : Derives Γ P) : Derives Δ2 (P.rename S) :=
-    of_eq (SourceAlgebra.rename_comp P R t) (move2 (carry h))
-  have hw3 := of_eq (omega_rename _ _) (carry2 hw)
-  have hz3 := of_eq (empty_rename _ _) (carry2 hz)
+  have carry2 : ProofTransport.Along Γ Δ2 S := ProofTransport.compose R t @carry @move2
+  move_facts carry2 with [hw => hw3 : omega_rename, hz => hz3 : empty_rename]
   have hAllT := Derives.impE (.conjR (FormulaCodeKnownLogical.quantified_iff hZ3 true
     (S w) (S z) (S b) (t Branch) (x 0) (S A) hw3 (.conjL hQuant)
     (of_eq (successor_rename _ _ _) (carry2 hA))))
@@ -322,16 +286,10 @@ theorem witness_discharge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (of_eq (singleCode_rename _ _ _ _ _) (carry2 he)) (out.rename S) ?_
   intro l3 Δ3 v C Ax hZ4 move3 hC hCT hAx hpAx
   let T := v ∘ S
-  have carry3 {P : Formula m} (h : Derives Γ P) : Derives Δ3 (P.rename T) :=
-    of_eq (SourceAlgebra.rename_comp P S v) (move3 (carry2 h))
+  have carry3 : ProofTransport.Along Γ Δ3 T := ProofTransport.compose S v @carry2 @move3
   have pAx : Derives Δ3 (implication test (T w) (T z) (T b) (v (x 0)) C) := by
-    apply Derives.exI Ax
-    exact of_eq (by simp only [Formula.instantiate, Formula.rename, SyntaxNodeSyntax.constructor_rename,
-      SyntaxAtomSyntax.two_map, proved_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]; rfl)
-      (.conjI hAx hpAx)
-  have hw4 := of_eq (omega_rename _ _) (carry3 hw)
-  have hz4 := of_eq (empty_rename _ _) (carry3 hz)
-  have hG4 := of_eq (formulaCode_rename _ _ _ _ _) (carry3 hG)
+    exact InternalProofBackground.implication_of_proved hAx hpAx
+  move_facts carry3 with [hw => hw4 : omega_rename, hz => hz4 : empty_rename, hG => hG4 : formulaCode_rename]
   have pC := ForcingRelationGuardProof.chain hZ4 test (T w) (T z) (T b) (T G) (v (x 0)) C
     hw4 hz4 hG4 (of_eq (formulaCode_rename _ _ _ _ _) (move3 hAllT)) hCT
     (of_eq (implication_rename _ _ _ _ _ _ _) (move3 (.conjR hQuant))) pAx
@@ -365,18 +323,14 @@ theorem introduce_from_instance {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have hs := Derives.conjR (SyntaxTopFormulaTyping.instantiate_environment w z b A t ChildBound ChildBody hi)
   have hChildExT := Derives.impE (.conjR (FormulaCodeKnownLogical.quantified_iff hZ false
     w z b ChildBound ChildEx A hw he hs)) (.conjI hCtx hBoundT)
-  refine with_binary_formula hZ true w z b ChildBody ChildEx hw hChildBodyT hChildExT _ ?_
+  refine ForcingRelationGuardProof.with_coded_binary hZ true w z b ChildBody ChildEx hw hChildBodyT hChildExT _ ?_
   intro l Δ r I hZ1 lift hI _
   move_facts lift with [hw => hw1, hz => hz1 : empty_rename]
   have hAxiom := InternalProofTemplates.existential_introduction_axiom hZ1 test
     (r w) (r z) (r b) (r A) (r ChildBound) (r t) (r ChildBody) (r ChildEx) I hw1 hz1
     (of_eq (instantiated_rename _ _ _ _ _ _ _ _) (lift hi)) (of_eq (singleCode_rename _ _ _ _ _) (lift he)) hI
   have hIntroduced : Derives Δ (implication test (r w) (r z) (r b) (r ChildBody) (r ChildEx)) := by
-    apply Derives.exI I
-    exact of_eq (by simp only [Formula.instantiate, Formula.rename, SyntaxNodeSyntax.constructor_rename,
-      SyntaxAtomSyntax.two_map, proved_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]; rfl)
-      (.conjI hI hAxiom : Derives Δ ((binaryCode 2 (r w) (r ChildBody) (r ChildEx) I).conj
-        (proved test (r w) (r z) (r b) I)))
+    exact InternalProofBackground.implication_of_proved hI hAxiom
   exact of_eq (implication_rename test w z b Parent ChildEx r).symm
     (ForcingRelationGuardProof.chain hZ1 test (r w) (r z) (r b) (r Parent) (r ChildBody) (r ChildEx) hw1 hz1
       (of_eq (formulaCode_rename _ _ _ _ _) (lift hParentT)) (of_eq (formulaCode_rename _ _ _ _ _) (lift hChildBodyT))
@@ -386,10 +340,8 @@ theorem introduce_from_instance {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
 
 /-- Apply a coded implication while keeping the actual background in both
 premises, using the original rule 0 and MP proof constructor. -/
-theorem apply_under_background {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z b G A B I : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hG : Derives Γ (formulaCode w G z b)) (hA : Derives Γ (formulaCode w A z b))
-    (hB : Derives Γ (formulaCode w B z b)) (hI : Derives Γ (binaryCode 2 w A B I))
+family_theorem apply_under_background {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z b G A B I : Fin m) ⟪codedImplicationContext [hD => hB, D => B]⟫ (hI : Derives Γ (binaryCode 2 w A B I))
     (pA : Derives Γ (implication test w z b G A))
     (pI : Derives Γ (implication test w z b G I)) :
     Derives Γ (implication test w z b G B) := by
@@ -413,7 +365,7 @@ theorem apply_under_background {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hI' := of_eq (binaryCode_rename 2 w A B I ρ) (carry hI)
   refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
   refine of_eq (implication_rename test _ _ _ _ _ ρ).symm ?_
-  refine with_binary_formula hZ2 true (ρ w) (ρ z) (ρ b) (ρ G) (ρ B) hw' (type hG) (type hB) _ ?_
+  refine ForcingRelationGuardProof.with_coded_binary hZ2 true (ρ w) (ρ z) (ρ b) (ρ G) (ρ B) hw' (type hG) (type hB) _ ?_
   intro l'' Δ'' t Q hZ3 raise hQ _
   let R := t ∘ ρ
   have type' {F : Fin m} (hp : Derives Γ (formulaCode w F z b)) :
@@ -429,27 +381,18 @@ theorem apply_under_background {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (of_eq (proved_rename _ _ _ _ _ t) (raise (.conjR hy)))
     (of_eq (proved_rename _ _ _ _ _ t) (raise pX))
   apply of_eq (implication_rename test _ _ _ _ _ t).symm
-  apply Derives.exI Q
-  exact of_eq (by simp only [Formula.instantiate, Formula.rename, SyntaxNodeSyntax.constructor_rename,
-    SyntaxAtomSyntax.two_map, proved_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]; rfl)
-    (.conjI hQ pQ : Derives Δ'' ((binaryCode 2 (R w) (R G) (R B) Q).conj
-      (proved test (R w) (R z) (R b) Q)))
+  exact InternalProofBackground.implication_of_proved hQ pQ
 
 theorem implication_intro {m} {Γ : Context m} (w z b A B I : Fin m)
     (hI : Derives Γ (binaryCode 2 w A B I)) (hp : Derives Γ (proved test w z b I)) :
     Derives Γ (implication test w z b A B) := by
-  apply Derives.exI I
-  exact of_eq (by simp only [Formula.instantiate, Formula.rename, SyntaxNodeSyntax.constructor_rename,
-    SyntaxAtomSyntax.two_map, proved_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]; rfl)
-    (.conjI hI hp : Derives Γ ((binaryCode 2 w A B I).conj (proved test w z b I)))
+  exact InternalProofBackground.implication_of_proved hI hp
 
 theorem implication_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z b A B : Fin m) (hw : Derives Γ (omega w))
     (hA : Derives Γ (formulaCode w A z b)) (hB : Derives Γ (formulaCode w B z b)) :
     Derives Γ (FormulaCodeConstructSyntax.typedExists 2 7 w (SyntaxAtomSyntax.two A B) z b) :=
-  FormulaCodeConstruct.exists_of_fiber 2 7 w (SyntaxAtomSyntax.two A B) z b
-    (FormulaCodeConstructors.binary2 hZ w z b A B hw
-      (.conjI (.conjR (FormulaCodeProperties.guards w A z b hA)) (.conjI hA hB)))
+  InternalProofBackground.implication_code_exists hZ w z b A B hw hA hB
 
 end ConjunctionWitness
 
@@ -462,36 +405,6 @@ open FormulaCodeSyntax (formulaCode_rename)
 open SyntaxNumeralSyntax (numeral numeral_rename)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 set_option maxHeartbeats 1600000
-
-private structure ReflexiveRuntime (m : Nat) where
-  w : Fin m
-  z : Fin m
-  f : Fin m
-  b : Fin m
-  j : Fin m
-  base : Fin m
-  carrierIndex : Fin m
-  carrier : Fin m
-  extra : Fin m
-  one : Fin m
-  two : Fin m
-  three : Fin m
-  bound : Fin m
-  boundTable : Fin m
-  reflCode : Fin m
-  pre : Fin m
-  raw : Fin 16 → Fin m
-  gb : Fin 5 → Fin m
-  guards : Fin 6 → Fin m
-  layout : Fin 6 → Fin m
-  instances : Fin 3 → Fin m
-  bodies : Fin 3 → Fin m
-  terms : Fin 3 → Fin m
-  inner : Fin 5 → Fin m
-  prefixed : Fin 3 → Fin m
-
-private abbrev ReflexiveRuntime.p {m} (q : ReflexiveRuntime m) : Fin m := q.terms 1
-private abbrev ReflexiveRuntime.G {m} (q : ReflexiveRuntime m) : Fin m := q.layout 3
 
 end FalsumFromCompiler
 

@@ -37,12 +37,7 @@ theorem intro_product {m} {Γ : Context m} (w a n y e : Fin m) (he : Derives Γ 
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI he hy
 
-theorem output_subst {m} {Γ : Context m} (w a n y z : Fin m)
-    (he : Derives Γ (.equal y z)) (hy : Derives Γ (product w a n y)) : Derives Γ (product w a n z) := by
-  have hi : Derives Γ ((product w.castSucc a.castSucc n.castSucc (Fin.last m)).instantiate y) := by
-    simpa only [Formula.instantiate, product_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
-  have hout := Derives.eqSubst (product w.castSucc a.castSucc n.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, product_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hout
+object_subst_rule output_subst for product () [w a n y] along y => z using he hy
 
 theorem intro_exists {m} {Γ : Context m} (w a n y : Fin m) (hw : Derives Γ (.mem y w))
     (hy : Derives Γ (product w a n y)) : Derives Γ (existsProduct w a n) := by
@@ -53,10 +48,6 @@ theorem intro_exists {m} {Γ : Context m} (w a n y : Fin m) (hw : Derives Γ (.m
 theorem initial_subst {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w e f r y : Fin m)
     (he : Derives Γ (.equal e f)) (hy : Derives Γ (NaturalEvaluationSyntax.evaluation p ρ w e r y)) :
     Derives Γ (NaturalEvaluationSyntax.evaluation p ρ w f r y) := by
-  have hi : Derives Γ ((NaturalEvaluationSyntax.evaluation p (paramsUp ρ) w.castSucc (Fin.last m) r.castSucc y.castSucc).instantiate e) := by
-    simpa only [Formula.instantiate, NaturalEvaluationSyntax.evaluation_rename, paramsUp,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
-  have hout := Derives.eqSubst (NaturalEvaluationSyntax.evaluation p (paramsUp ρ) w.castSucc (Fin.last m) r.castSucc y.castSucc) he hi
-  simpa only [Formula.instantiate, NaturalEvaluationSyntax.evaluation_rename, paramsUp,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hout
+  subst_object he in hy at_matrix
+    (NaturalEvaluationSyntax.evaluation p (paramsUp ρ) w.castSucc (Fin.last m) r.castSucc y.castSucc) via [NaturalEvaluationSyntax.evaluation_rename, paramsUp]
 end PPAC.Migration.Internal.NaturalMultiplicationSyntax

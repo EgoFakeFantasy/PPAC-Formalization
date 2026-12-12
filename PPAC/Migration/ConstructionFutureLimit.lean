@@ -32,13 +32,12 @@ def ClosedOrder (K R E : M.Carrier .set) : Prop := ∀ i j,
     (Project.FirstOrderSemantics.reduct M).mem i K ∧
     (Project.FirstOrderSemantics.reduct M).mem j K ∧ (i = j ∨ PureKuratowski.PairMember M i j R)
 
-def intervalMember {m : Nat} (R a b i : Fin m) : Project.Formula 1 m :=
+model_formula intervalMember {m : Nat} (R a b i : Fin m) : Project.Formula 1 m :=
   .conj (.disj (Project.Formula.extensionalEq (.bound a) (.bound i))
     (ProjectSyntax.encode id (Source.SetLanguage.edge R a i)))
     (ProjectSyntax.encode id (Source.SetLanguage.edge R i b))
-
-theorem intervalMember_freeClosed {m : Nat} (R a b i : Fin m) : (intervalMember R a b i).FreeClosed := by
-  simp -implicitDefEqProofs [intervalMember,Definitional.Formula.FreeClosed,Project.Formula.extensionalEq,ProjectSyntax.freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [intervalMember,Definitional.Formula.FreeClosed,Project.Formula.extensionalEq,ProjectSyntax.freeClosed]
 
 model_theorem intervalMember_semantics ⟪modelFormulaEnvironment⟫ (R a b i : Fin m) :
     Project.Formula.satisfies env (intervalMember R a b i) ↔
@@ -49,12 +48,11 @@ model_theorem intervalMember_semantics ⟪modelFormulaEnvironment⟫ (R a b i : 
     GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
   rfl
 
-def closedLe {m : Nat} (R i j : Fin m) : Project.Formula 1 m :=
+model_formula closedLe {m : Nat} (R i j : Fin m) : Project.Formula 1 m :=
   .disj (Project.Formula.extensionalEq (.bound i) (.bound j))
     (ProjectSyntax.encode id (Source.SetLanguage.edge R i j))
-
-theorem closedLe_freeClosed {m : Nat} (R i j : Fin m) : (closedLe R i j).FreeClosed := by
-  simp -implicitDefEqProofs [closedLe,Definitional.Formula.FreeClosed,Project.Formula.extensionalEq,ProjectSyntax.freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [closedLe,Definitional.Formula.FreeClosed,Project.Formula.extensionalEq,ProjectSyntax.freeClosed]
 
 model_theorem closedLe_semantics ⟪modelFormulaEnvironment⟫ (R i j : Fin m) :
     Project.Formula.satisfies env (closedLe R i j) ↔
@@ -69,8 +67,7 @@ theorem exists_interval (hM : FirstOrder.Theory.Models M nativeZF) (I R a b : M.
   let schema : Project.UnarySchema 3 := {body := intervalMember 1 2 3 0,freeClosed := intervalMember_freeClosed ..}
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
     bound := Fin.cases R (Fin.cases a (fun _ => b)),free := fun _ => I}
-  obtain ⟨K,hK⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env I
-  exact ⟨K,fun i => (hK i).trans (and_congr_right fun _ => intervalMember_semantics hM (env.push i) 1 2 3 0)⟩
+  exact ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) schema env I (fun i => intervalMember_semantics hM (env.push i) 1 2 3 0)
 
 theorem exists_order (hM : FirstOrder.Theory.Models M nativeZF) (K R : M.Carrier .set) :
     ∃ E, ClosedOrder K R E := by

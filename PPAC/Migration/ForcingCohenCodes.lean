@@ -1,6 +1,7 @@
 /- Pinned AssignedGraphs.Condition.exists_code/code_range/enriched_graph_injective:
 internal enumeration of the ACTUAL countable condition graph, using the existing
 empty/singleton Option representation and existing small-set injection bridge. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingCountableHull
 import PPAC.Migration.ForcingWithTopCarrier
 
@@ -50,18 +51,8 @@ theorem at_unique (hM : FirstOrder.Theory.Models M nativeZF) {w p J n y v : M.Ca
 def Code (w W p f : M.Carrier .set) : Prop := MapsTo w W f ∧
   ∀ y, (∃ n, PureKuratowski.PairMember M n y f) ↔ Element p y
 
-def code {m} (w W p f : Fin m) : Source.Formula m :=
-  (Source.SetLanguage.mapsTo f w W).conj (.all
-    ((Source.Formula.ex (Source.SetLanguage.edge f.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc)).iff
-      (ForcingWithTopCarrier.element p.castSucc (Fin.last m))))
-
-theorem code_semantics {m} (env : Fin m → M.Carrier .set) (w W p f : Fin m) :
-    Source.Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (code w W p f) ↔
-      Code (env w) (env W) (env p) (env f) := by
-  simp only [code, Code, Source.Formula.iff, Source.Formula.Realize, ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingWithTopCarrier.element_semantics (M := M), KuratowskiZF.source_edge,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact and_congr_right (fun _ => forall_congr' fun y => ⟨fun h => ⟨h.1,h.2⟩, fun h => ⟨h.mp,h.mpr⟩⟩)
+source_model code {m} (w W p f) ↔ Code in_model M at_env env
+  using [ForcingSupportSize.mapsTo_semantics (M := M), ForcingWithTopCarrier.element_semantics (M := M), KuratowskiZF.source_edge]
 
 /-- Source exists_code, using only an existing p -> internal omega injection. -/
 theorem exists_code (hM : FirstOrder.Theory.Models M nativeZF) {w S W p : M.Carrier .set}
@@ -137,16 +128,8 @@ def Decode (w W P f p : M.Carrier .set) : Prop :=
   ((Project.FirstOrderSemantics.reduct M).mem p P ∧ Code w W p f) ∨
   ((¬ ∃ q, (Project.FirstOrderSemantics.reduct M).mem q P ∧ Code w W q f) ∧ Empty p)
 
-def decode {m} (w W P f p : Fin m) : Source.Formula m :=
-  ((Source.Formula.mem p P).conj (code w W p f)).disj
-  ((Source.Formula.neg (.ex ((Source.Formula.mem (Fin.last m) P.castSucc).conj
-    (code w.castSucc W.castSucc (Fin.last m) f.castSucc)))).conj (ForcingWithTopCarrier.empty p))
-
-theorem decode_semantics {m} (env : Fin m → M.Carrier .set) (w W P f p : Fin m) :
-    Source.Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (decode w W P f p) ↔
-      Decode (env w) (env W) (env P) (env f) (env p) := by
-  simp only [decode, Decode, Source.Formula.Realize, code_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
+source_model decode {m} (w W P f p) ↔ Decode in_model M at_env env
+  using [code_semantics (M := M), ForcingWithTopCarrier.empty_semantics (M := M)]
 
 theorem decode_code (hM : FirstOrder.Theory.Models M nativeZF) {w W P p f q : M.Carrier .set}
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P) (hc : Code w W p f)
@@ -163,8 +146,7 @@ theorem family_injective (hM : FirstOrder.Theory.Models M nativeZF) {w W P C p q
     (hC : Family w W P C) (hp : PureKuratowski.PairMember M p f C) (hq : PureKuratowski.PairMember M q f C) : p = q :=
   code_injective hM (hC.2 p f hp) (hC.2 q f hq)
 
-theorem family_exists (hM : FirstOrder.Theory.Models M nativeZF)
-    (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC) {w S W P Space : M.Carrier .set}
+model_theorem family_exists ⟪nativeZFAndChoiceModel⟫ {w S W P Space : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hW : ForcingWithTopCarrier.Carrier S W)
     (hP : ForcingCohenConditions.Carrier S w P)
     (hSpace : (Project.FirstOrderSemantics.reduct M).IsFunctionSpace (KuratowskiZF.interpretation hM) Space w W) :
@@ -238,8 +220,7 @@ def Data (w W P Space C D : M.Carrier .set) : Prop :=
   Family w W P C ∧ MapsTo Space P D ∧
   ∀ f p, PureKuratowski.PairMember M f p D → Decode w W P f p
 
-theorem data_exists (hM : FirstOrder.Theory.Models M nativeZF)
-    (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC) {w S W P : M.Carrier .set}
+model_theorem data_exists ⟪nativeZFAndChoiceModel⟫ {w S W P : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hW : ForcingWithTopCarrier.Carrier S W)
     (hP : ForcingCohenConditions.Carrier S w P) : ∃ Space C D, Data w W P Space C D := by
   obtain ⟨Space,hSpace⟩ := SetTheory.ZF.exists_functionSpace (ModelTransfer.project_models_iff.mp hM)

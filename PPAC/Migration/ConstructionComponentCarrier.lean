@@ -6,6 +6,7 @@ bound is imposed. Consumers: component chains and the full glued component. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionComponentVertices
 import PPAC.Migration.ForcingDiagramCarrier
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionComponentCarrier
 ppac_model M in_universe u
@@ -61,22 +62,14 @@ theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (D I mul q : M
   obtain ⟨P,hP⟩ := ZF.exists_powerSet hZF D
   obtain ⟨A,hA⟩ := ZF.exists_cartesianProduct hZF K D P
   obtain ⟨B,hB⟩ := ZF.exists_cartesianProduct hZF K X A
-  let schema : Project.UnarySchema 4 := {
-    body := encodedVertex 1 2 3 4 0
-    freeClosed := encodedVertex_freeClosed _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 := {
-    bound := Fin.cases D (Fin.cases I (Fin.cases mul (fun _ => q))), free := fun _ => D }
-  have he v : schema.denote env v ↔ EncodedVertex D I mul q v :=
-    encodedVertex_semantics hM (env.push v) 1 2 3 4 0
+  bind_model_schema schema env he := encodedVertex [D, I, mul, q]
+    free_at D in_model M using hM (v) => EncodedVertex D I mul q v
   have bound v (hv : EncodedVertex D I mul q v) : (Project.FirstOrderSemantics.reduct M).mem v B := by
     obtain ⟨r,a,U,⟨t,ht,hv⟩,hVertex⟩ := hv
     have htA : (Project.FirstOrderSemantics.reduct M).mem t A :=
       (hA t).mpr ⟨a,hVertex.2.2.2.1,U,(hP U).mpr hVertex.2.2.1,ht⟩
     exact (hB v).mpr ⟨r,(hX r).mpr hVertex.1,t,htA,hv⟩
-  obtain ⟨V,hV⟩ := ZF.separation_exists_d hZF schema env B
-  refine ⟨V,fun v => ?_⟩
-  exact ⟨fun hv => (he v).mp ((hV v).mp hv).2,
-    fun hv => (hV v).mpr ⟨bound v hv,(he v).mpr hv⟩⟩
+  exact ExactSeparation.bounded hZF schema env B he bound
 
 def carrier {m : Nat} (D I mul q V : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound V.succ)) (encodedVertex D.succ I.succ mul.succ q.succ 0))

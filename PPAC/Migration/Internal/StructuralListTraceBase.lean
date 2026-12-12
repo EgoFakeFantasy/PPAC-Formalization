@@ -18,9 +18,8 @@ theorem exists_base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e : F
   have heW := StructuralListUnits.member hZ w z e hw hz he
   have hf := SequenceLogic.empty_sequence z w hz
   have hg := SequenceAppend.exists_append (ZFContext.arithmetic hZ).base e z z e w hf heW he
-  obtain_object [change] G := SequenceSyntax.append (Fin.last m) e.castSucc z.castSucc z.castSucc e.castSucc w.castSucc
+  with_zf hZ as hZ1 : obtain_object [change] G := SequenceSyntax.append (Fin.last m) e.castSucc z.castSucc z.castSucc e.castSucc w.castSucc
     from hg in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ G
   move_facts (under · G) with [hw => hw1, hz => hz1 : empty_rename, he => he1 : successor_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hedge := StructuralListTraceRows.new_edge _ _ _ _ (.conjL (.conjR hG))

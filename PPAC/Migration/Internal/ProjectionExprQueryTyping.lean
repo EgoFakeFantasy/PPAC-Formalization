@@ -17,11 +17,9 @@ theorem field_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (es : Fin 
   have hi := HornExprRange.range hZ (es 1) w i env hw hn h1
   have hremove : Derives Γ (((Formula.mem x w).conj ((Formula.mem i w).conj (RawCodeFieldSyntax.field w x i y))).iff
       (RawCodeFieldSyntax.field w x i y)) := by
-    apply Derives.conjI
-    · apply Derives.impI
-      exact .conjR (.conjR (.hyp (Or.inl rfl)))
-    · apply Derives.impI
-      exact .conjI (add hx _) (.conjI (add hi _) (.hyp (Or.inl rfl)))
+    apply Derives.conjImpI
+    · exact .conjR (.conjR (.hyp (Or.inl rfl)))
+    · exact .conjI (add hx _) (.conjI (add hi _) (.hyp (Or.inl rfl)))
   exact SyntaxTypeLocalTransfer.iff_trans hrow (SyntaxTypeLocalTransfer.iff_trans hfull hremove)
 
 end PPAC.Migration.Internal.ProjectionExprQueryTyping

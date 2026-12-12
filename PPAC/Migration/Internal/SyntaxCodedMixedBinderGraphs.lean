@@ -28,31 +28,21 @@ theorem subst_free_source {m} {Γ : Context m} (w r s a b c d A C k h V : Fin m)
 theorem subst_bound_target {m} {Γ : Context m} (w r s a b c d A C k h V : Fin m)
     (he : Derives Γ (.equal k V)) (hl : Derives Γ (SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k h)) :
     Derives Γ (SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C V h) := by
-  let P := raised_coords% SyntaxMixedImageBinderSyntax.lifted 1 (w r s a b c d A C) (Fin.last m) h.castSucc
-  have e0 : P.instantiate k = SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k h := by
-    simp only [P, Formula.instantiate, SyntaxMixedImageBinderSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate V = SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C V h := by
-    simp only [P, Formula.instantiate, SyntaxMixedImageBinderSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hl))
+  subst_object he in hl at_matrix
+    (raised_coords% SyntaxMixedImageBinderSyntax.lifted 1 (w r s a b c d A C) (Fin.last m) h.castSucc) via [SyntaxMixedImageBinderSyntax.lifted_rename]
 
 theorem subst_free_target {m} {Γ : Context m} (w r s a b c d A C k h V : Fin m)
     (he : Derives Γ (.equal h V)) (hl : Derives Γ (SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k h)) :
     Derives Γ (SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k V) := by
-  let P := raised_coords% SyntaxMixedImageBinderSyntax.lifted 1 (w r s a b c d A C k) (Fin.last m)
-  have e0 : P.instantiate h = SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k h := by
-    simp only [P, Formula.instantiate, SyntaxMixedImageBinderSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate V = SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k V := by
-    simp only [P, Formula.instantiate, SyntaxMixedImageBinderSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hl))
+  subst_object he in hl at_matrix
+    (raised_coords% SyntaxMixedImageBinderSyntax.lifted 1 (w r s a b c d A C k) (Fin.last m)) via [SyntaxMixedImageBinderSyntax.lifted_rename]
 
 theorem at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d A C K H r s k h : Fin m)
     (hi : Derives Γ (SyntaxMixedImageCodeSyntax.encodings w r s a b c d R S))
     (ho : Derives Γ (SyntaxMixedImageCodeSyntax.encodings w k h A b C d K H))
     (hl : Derives Γ (lifted w R S a b c d A C K H)) : Derives Γ (SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k h) := by
-  let B := body w R S a b c d A C K H
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
-  apply SyntaxRenameBinders.eliminate_4 B _ hl
-  have hZ4 := SyntaxRenameBinders.zf_under_4 hZ B
+  with_zf hZ as hZ4 : obtain_objects 4, B := body w R S a b c d A C K H in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_4 B _ hl)
   have hi4 : Derives Δ (raised_coords% SyntaxMixedImageCodeSyntax.encodings 4 (w r s a b c d R S)) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.encodings_rename]) (SyntaxRenameBinders.under_4 hi B)
   have ho4 : Derives Δ (raised_coords% SyntaxMixedImageCodeSyntax.encodings 4 (w k h A b C d K H)) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.encodings_rename]) (SyntaxRenameBinders.under_4 ho B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)

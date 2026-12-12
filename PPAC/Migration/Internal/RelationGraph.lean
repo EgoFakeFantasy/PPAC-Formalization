@@ -4,14 +4,11 @@ import PPAC.Migration.Internal.RelationGraphFunction
 namespace PPAC.Migration.Internal.RelationGraph
 open Source SourceAlgebra SourceLogic GraphSyntax ReplacementPredicates RelationGraphSyntax
 
-def outputsInto {n m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d c : Fin m) : Formula m := .all (.all
+source_relation outputsInto {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d c : Fin m) via r := .all (.all
   (((Formula.mem (Fin.last m).castSucc d.castSucc.castSucc).conj
     (rel P (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)))).imp
       (.mem (Fin.last (m+1)) c.castSucc.castSucc)))
-
-derive_rename outputsInto {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d c : Fin m) (r : Fin m → Fin k) by
-  simp only [outputsInto, Formula.rename, rel_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+  naturality_by simp only [outputsInto, Formula.rename, rel_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem outputs_at {n m} {Γ : Context m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d c x y : Fin m)
     (hh : Derives Γ (outputsInto P ρ d c)) :
@@ -22,9 +19,7 @@ theorem outputs_at {n m} {Γ : Context m} (P : Formula (n+2)) (ρ : Fin n → Fi
 theorem included {n m} {Γ : Context m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g h : Fin m)
     (hg : Derives Γ (edgeLaw P ρ d g)) (hh : Derives Γ (edgeLaw P ρ d h)) :
     Derives Γ (GraphPointwiseSyntax.edgeIncluded g h) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   have hg2 : Derives Δ (edgeLaw P (paramsUp (paramsUp ρ)) d.castSucc.castSucc g.castSucc.castSucc) := by
     simpa only [Formula.raise, edgeLaw_rename, paramsUp] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hg)
   have hh2 : Derives Δ (edgeLaw P (paramsUp (paramsUp ρ)) d.castSucc.castSucc h.castSucc.castSucc) := by
@@ -44,9 +39,7 @@ theorem unique_graph {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Fo
 theorem bounded {n m} {Γ : Context m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d c g : Fin m)
     (hg : Derives Γ (functionGraph P ρ d g)) (hb : Derives Γ (outputsInto P ρ d c)) :
     Derives Γ (SequenceSyntax.bounded g c) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   have hg2 : Derives Δ (functionGraph P (paramsUp (paramsUp ρ)) d.castSucc.castSucc g.castSucc.castSucc) := by
     simpa only [Formula.raise, functionGraph_rename, paramsUp] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hg)
   have hb2 : Derives Δ (outputsInto P (paramsUp (paramsUp ρ)) d.castSucc.castSucc c.castSucc.castSucc) := by

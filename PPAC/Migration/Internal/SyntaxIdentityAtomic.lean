@@ -10,9 +10,8 @@ theorem equality {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a 
     (hw : Derives Γ (omega w)) (hr : Derives Γ (encoded w r a a R)) (hs : Derives Γ (encoded w s b b S))
     (dr : Derives Γ (diagonal r)) (ds : Derives Γ (diagonal s))
     (hc : Derives Γ (equality w a b n)) : Derives Γ (self w R S a b n) := by
-  let B := equalBody w a b n
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Γ)))
-  apply SyntaxAtomLogic.eliminate_equality w a b n _ hc
+  obtain_objects 2, B := equalBody w a b n in Δ : Γ
+    via (SyntaxAtomLogic.eliminate_equality w a b n _ hc)
   carry_facts Δ via (under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename],
     hr ⇒ hr2 normalize [Formula.raise, encoded_rename], hs ⇒ hs2 normalize [Formula.raise, encoded_rename],
     dr ⇒ dr2 normalize [Formula.raise, diagonal_rename], ds ⇒ ds2 normalize [Formula.raise, diagonal_rename]]
@@ -26,9 +25,8 @@ theorem membership {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s 
     (hw : Derives Γ (omega w)) (hr : Derives Γ (encoded w r a a R)) (hs : Derives Γ (encoded w s b b S))
     (dr : Derives Γ (diagonal r)) (ds : Derives Γ (diagonal s))
     (hc : Derives Γ (membership w a b n)) : Derives Γ (self w R S a b n) := by
-  let B := memberBody w a b n
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Γ))))
-  apply SyntaxAtomLogic.eliminate_member w a b n _ hc
+  obtain_objects 3, B := memberBody w a b n in Δ : Γ
+    via (SyntaxAtomLogic.eliminate_member w a b n _ hc)
   have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxAtomLogic.under_three hw B)
   have hr3 : Derives Δ (raised_coords% encoded 3 (w r a a R)) := of_eq (by simp only [Formula.raise, encoded_rename]) (SyntaxAtomLogic.under_three hr B)
   have hs3 : Derives Δ (raised_coords% encoded 3 (w s b b S)) := of_eq (by simp only [Formula.raise, encoded_rename]) (SyntaxAtomLogic.under_three hs B)

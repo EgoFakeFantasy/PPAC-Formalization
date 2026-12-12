@@ -8,24 +8,17 @@ def branchBody {m} (bound : Bool) (w f a n q : Fin m) : Formula (m+1) :=
   (Formula.mem (Fin.last m) a.castSucc).conj
     ((code bound w.castSucc (Fin.last m) n.castSucc).conj (edge f.castSucc (Fin.last m) q.castSucc))
 
-def branch {m} (bound : Bool) (w f a n q : Fin m) : Formula m := .ex (branchBody bound w f a n q)
+source_relation branch {m k} (bound : Bool) (w f a n q : Fin m) via ρ := .ex (branchBody bound w f a n q)
+  naturality_by simp only [branch, branchBody, Formula.rename, code_rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def substituted {m} (w r s a b c d n q : Fin m) : Formula m := (maps w r s a b c d).conj
-  ((branch true w r a n q).disj (branch false w s b n q))
+source_relation substituted {m k} (w r s a b c d n q : Fin m) via ρ :=
+  ⟪maps(w, r, s, a, b, c, d) ∧ (branch(true, w, r, a, n, q) ∨ branch(false, w, s, b, n, q))⟫
 
 def input {m} (w r s a b c d n : Fin m) : Formula m :=
   (maps w r s a b c d).conj (term w a b n)
 
-def existsOutput {m} (w r s a b c d n : Fin m) : Formula m := .ex
-  (substituted w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m))
-
-derive_rename branch {m k} (bound : Bool) (w f a n q : Fin m) (ρ : Fin m → Fin k) by
-  simp only [branch, branchBody, Formula.rename, code_rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename substituted {m k} (w r s a b c d n q) with ρ using [Formula.rename, maps_rename, branch_rename]
-
-derive_rename existsOutput {m k} (w r s a b c d n) with ρ using
-  [Formula.rename, substituted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsOutput {m k} (w r s a b c d n : Fin m) via ρ :=
+  ⟪∃ x, substituted(w, r, s, a, b, c, d, n, x)⟫
 
 theorem intro_branch {m} {Γ : Context m} (bound : Bool) (w f a n q i : Fin m)
     (hi : Derives Γ (.mem i a)) (hc : Derives Γ (code bound w i n)) (he : Derives Γ (edge f i q)) :

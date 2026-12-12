@@ -1,6 +1,7 @@
 /- Literal stabilizers for pinned ForcingNames.ConditionAction.Name.Symmetric.
 A represents the source action family g -> a condition permutation graph.
 No symmetric-name or forcing conclusion is supplied as an input predicate. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingConditionAction
 
 namespace PPAC.Migration.ForcingStabilizer
@@ -23,9 +24,8 @@ def action {m : Nat} (P r sigma out : Fin m) : Formula m :=
 def Action (P r sigma out : M.Carrier .set) : Prop :=
   Mapped (ForcingConditionAction.actFormula (0 : Fin 2) 1) (args2 P r) sigma out
 
-theorem action_semantics {m : Nat} (env : Fin m → M.Carrier .set) (P r sigma out : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (action P r sigma out) ↔
-      Action (env P) (env r) (env sigma) (env out) := by
+source_readback action_semantics {m : Nat} (env : Fin m → M.Carrier .set) (P r sigma out : Fin m)
+    action as_relation Action in_model M at_env env on [P, r, sigma, out] := by
   have he : (fun i => env (args2 P r i)) = args2 (env P) (env r) := by
     funext i
     refine Fin.cases ?_ (fun j => ?_) i
@@ -44,10 +44,9 @@ def Fixed {k : Nat} (A : Formula (k+2)) (params : Fin k → M.Carrier .set)
     (P sigma g : M.Carrier .set) : Prop :=
   ∃ r, MapRel A params g r ∧ Action P r sigma sigma
 
-theorem fixed_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
-    (A : Formula (k+2)) (rho : Fin k → Fin m) (P sigma g : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (fixed A rho P sigma g) ↔
-      Fixed A (fun i => env (rho i)) (env P) (env sigma) (env g) := by
+source_readback fixed_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
+    (A : Formula (k+2)) (rho : Fin k → Fin m) (P sigma g : Fin m)
+    fixed as_relation Fixed in_model M at_env env on [A, rho, P, sigma, g] := by
   simp only [fixed,Fixed,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
     action_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
@@ -63,16 +62,14 @@ def Stabilizer {k : Nat} (A : Formula (k+2)) (params : Fin k → M.Carrier .set)
   ∀ g, (Definitional.Project.FirstOrderSemantics.reduct M).mem g S ↔
     (Definitional.Project.FirstOrderSemantics.reduct M).mem g G ∧ Fixed A params P sigma g
 
-theorem stabilizer_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
-    (A : Formula (k+2)) (rho : Fin k → Fin m) (G P sigma S : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (stabilizer A rho G P sigma S) ↔
-      Stabilizer A (fun i => env (rho i)) (env G) (env P) (env sigma) (env S) := by
+source_readback stabilizer_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
+    (A : Formula (k+2)) (rho : Fin k → Fin m) (G P sigma S : Fin m)
+    stabilizer as_relation Stabilizer in_model M at_env env on [A, rho, G, P, sigma, S] := by
   simp only [stabilizer,Stabilizer,Source.Formula.iff,Formula.Realize,fixed_semantics (M := M),
     paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   exact ⟨fun h g => ⟨(h g).1,(h g).2⟩,fun h g => ⟨(h g).mp,(h g).mpr⟩⟩
 
-theorem exists_stabilizer (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (A : Formula (k+2)) (params : Fin k → M.Carrier .set) (G P sigma : M.Carrier .set) :
+family_theorem exists_stabilizer ⟪binaryRelationModelAssignment [n => k, R => A]⟫ (G P sigma : M.Carrier .set) :
     ∃ S, Stabilizer A params G P sigma S := by
   let E := (Definitional.Project.FirstOrderSemantics.reduct M).mem
   let inputs : Fin (k+2) → M.Carrier .set := Fin.lastCases sigma (Fin.lastCases P params)
@@ -86,8 +83,7 @@ theorem exists_stabilizer (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     fixed_semantics (M := M) (Fin.lastCases g inputs) A (fun i => i.castSucc.castSucc.castSucc)
       (Fin.last k).castSucc.castSucc (Fin.last (k+1)).castSucc (Fin.last (k+2))
 
-theorem unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {A : Formula (k+2)} {params : Fin k → M.Carrier .set} {G P sigma S T : M.Carrier .set}
+family_theorem unique ⟪binaryMapModelAssignment [n => k, f => A]⟫ {G P sigma S T : M.Carrier .set}
     (hS : Stabilizer A params G P sigma S) (hT : Stabilizer A params G P sigma T) : S = T := by
   apply (ModelTransfer.extensionality hM).eq_of_same_members
   exact fun g => (hS g).trans (hT g).symm
@@ -101,16 +97,14 @@ def Symmetric {k : Nat} (A : Formula (k+2)) (params : Fin k → M.Carrier .set)
     (G P F sigma : M.Carrier .set) : Prop :=
   ∃ S, Stabilizer A params G P sigma S ∧ (Definitional.Project.FirstOrderSemantics.reduct M).mem S F
 
-theorem symmetric_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
-    (A : Formula (k+2)) (rho : Fin k → Fin m) (G P F sigma : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (symmetric A rho G P F sigma) ↔
-      Symmetric A (fun i => env (rho i)) (env G) (env P) (env F) (env sigma) := by
+source_readback symmetric_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
+    (A : Formula (k+2)) (rho : Fin k → Fin m) (G P F sigma : Fin m)
+    symmetric as_relation Symmetric in_model M at_env env on [A, rho, G, P, F, sigma] := by
   simp only [symmetric,Symmetric,Formula.Realize,stabilizer_semantics (M := M),paramsUp,
     Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-theorem empty_symmetric (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (A : Formula (k+2)) (params : Fin k → M.Carrier .set) (G P F empty : M.Carrier .set)
+family_theorem empty_symmetric ⟪binaryRelationModelAssignment [n => k, R => A]⟫ (G P F empty : M.Carrier .set)
     (hAction : ∀ g, (Definitional.Project.FirstOrderSemantics.reduct M).mem g G →
       ∃ r, MapRel A params g r ∧ ForcingConditionGraphs.Endomap P r)
     (htop : (Definitional.Project.FirstOrderSemantics.reduct M).mem G F)

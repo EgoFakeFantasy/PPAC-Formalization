@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.BoundedInductionRules
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.HornLookupSoundPoint
 
@@ -16,39 +17,30 @@ theorem matrix_pred {m} (ρ : Fin 2 → Fin m) (x : Fin m) : MinimalPredicates.p
   simp only [matrix, MinimalPredicates.pred, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem earlier_of_curried {m} {Γ : Context m} (w R n : Fin m) (hc : Derives Γ (curried w R n)) : Derives Γ (earlier w R n) := by
-  assume_object [1] C in_context Δ with_fact hC
-  have hc1 : Derives Δ (curried w.castSucc R.castSucc n.castSucc) := of_eq (curried_rename w R n Fin.castSucc) (under hc C)
-  have hh : Derives Δ ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp (property w.castSucc R.castSucc (Fin.last m)))) := of_eq
-    (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.allE (Fin.last m) hc1)
-  exact .impE (.impE hh (.conjL hC)) (.conjR hC)
+  exact BoundedInductionRules.join_guards hc
 
 theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 2 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) (hc : Derives Γ (closed (ρ 0) (ρ 1))) :
     Derives Γ (BoundedInduction.progressive matrix ρ (ρ 0)) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, matrix_pred, paramsUp]
-  assume_object [1] M : Formula.mem (Fin.last m) (ρ 0).castSucc
-  assume_object I in_context Δ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
-  have hw1 : Derives Δ (omega (ρ 0).castSucc) := of_eq (omega_rename (ρ 0) Fin.castSucc) (add (add (Derives.rename Fin.castSucc hw) M) I)
-  have hc1 : Derives Δ (closed (ρ 0).castSucc (ρ 1).castSucc) := of_eq (closed_rename (ρ 0) (ρ 1) Fin.castSucc) (add (add (Derives.rename Fin.castSucc hc) M) I)
-  have he := earlier_of_curried (ρ 0).castSucc (ρ 1).castSucc (Fin.last m) (Derives.hyp (Or.inl rfl) : Derives Δ I)
+  apply BoundedInductionRules.step hZ
+  intro Δ hZ1 carry member prior
+  move_facts carry with [hw => hw1, hc => hc1]
+  have he := earlier_of_curried (ρ 0).castSucc (ρ 1).castSucc (Fin.last m) prior
   exact HornLookupSoundPoint.property_from_earlier hZ1 _ _ _ hw1 hc1 he
 
 theorem all_properties {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 2 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) (hc : Derives Γ (closed (ρ 0) (ρ 1))) :
     Derives Γ (.all ((Formula.mem (Fin.last m) (ρ 0).castSucc).imp (property (ρ 0).castSucc (ρ 1).castSucc (Fin.last m)))) := by
-  have hh := BoundedInduction.induction_on_set matrix ρ (ρ 0)
-    (ZFContext.separation hZ matrix.neg) (ZFContext.arithmetic hZ).base.foundation (progressive hZ ρ hw hc)
-  exact of_eq (by simp only [BoundedInduction.holds, matrix_pred, paramsUp]) hh
+  simpa only [BoundedInduction.holds, matrix_pred, paramsUp] using BoundedInductionRules.close hZ (progressive hZ ρ hw hc)
 
 theorem at_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R n : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (closed w R)) (hn : Derives Γ (.mem n w)) : Derives Γ (property w R n) := by
-  have hall := all_properties hZ (Source.SetLanguage.args2 w R)
+  have step := progressive hZ (Source.SetLanguage.args2 w R)
     (by simpa only [PairSyntax.args2_first] using hw)
     (by simpa only [PairSyntax.args2_first, PairSyntax.args2_second] using hc)
-  have hh : Derives Γ ((Formula.mem n w).imp (property w R n)) := of_eq
-    (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, PairSyntax.args2_first, PairSyntax.args2_second, id_eq]) (Derives.allE n hall)
-  exact .impE hh hn
+  simpa only [matrix_pred, PairSyntax.args2_first, PairSyntax.args2_second] using
+    BoundedInductionRules.member hZ step hn
 
 theorem sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R n i y r : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (closed w R)) (hr : Derives Γ (HornLookupRowSyntax.row w n i y r))

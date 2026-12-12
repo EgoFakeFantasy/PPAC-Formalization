@@ -35,8 +35,7 @@ source_relation realizationExists {m k} (w r s a b c d R S : Fin m) via ρ :=
 
 theorem intro_realization {m} {Γ : Context m} (w r s f g a b c d R S : Fin m)
     (he : Derives Γ (realization w r s f g a b c d R S)) : Derives Γ (realizationExists w r s a b c d R S) := by
-  apply Derives.exI f
-  apply Derives.exI g
+  supply_objects [f, g]
   exact SyntaxRenameQuerySyntax.of_eq (by simp only [Formula.instantiate, realization_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) he
 
 end PPAC.Migration.Internal.IndexTermRenameTransportSyntax

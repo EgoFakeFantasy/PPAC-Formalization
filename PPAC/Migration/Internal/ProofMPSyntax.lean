@@ -41,8 +41,7 @@ derive_rename metadata {m l} (w z : Fin m) (env : Fin 5 → Fin m) (ρ : Fin m �
 theorem intro_implicationRead {m} {Γ : Context m} (w p a b q : Fin m)
     (hq : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SetLanguage.args2 a b) q)) (hp : Derives Γ (atOne w p q)) :
     Derives Γ (implicationRead w p a b) := by
-  apply Derives.exI q
-  simpa only [Formula.instantiate, Formula.rename, SyntaxNodeSyntax.constructor_rename, ProjectionTraceSyntax.args2_map,
-    atOne_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hq hp
+  supply_objects [q] by_matrix [Formula.rename, SyntaxNodeSyntax.constructor_rename, ProjectionTraceSyntax.args2_map, atOne_rename] using
+    Derives.conjI hq hp
 
 end PPAC.Migration.Internal.ProofMPSyntax

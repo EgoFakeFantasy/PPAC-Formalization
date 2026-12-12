@@ -30,13 +30,15 @@ theorem replace_at_variable {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (b
     have hvalue := SyntaxTypeLocalTransfer.iff_trans hprogram (.conjI (.conjR hexec) (.conjL hexec))
     exact SyntaxTypeLocalTransfer.iff_trans hraw (.conjI (.conjR hvalue) (.conjL hvalue))
 
-theorem weaken_at_variable {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool)
+model_hypotheses weakeningOperationFrame :=
+  (hd : Derives Γ (OriginalTermTraceSyntax.metadata w depth P)) (hi : Derives Γ (SyntaxIdentityMapSyntax.identityCode w a I))
+  (hs : Derives Γ (SyntaxFreeShiftSyntax.shiftCode w b c J))
+  (hr : Derives Γ (IndexTermImageCodeSyntax.converted true w I R a a c))
+  (ht : Derives Γ (IndexTermImageCodeSyntax.converted false w J S b a c))
+
+family_theorem weaken_at_variable {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool)
     (w depth parameter a b B I J R S n q i : Fin m) (hw : Derives Γ (omega w))
-    (hm : Derives Γ (OriginalTermTraceSyntax.metadata w depth parameter))
-    (hI : Derives Γ (SyntaxIdentityMapSyntax.identityCode w a I))
-    (hJ : Derives Γ (SyntaxFreeShiftSyntax.shiftCode w b B J))
-    (hR : Derives Γ (IndexTermImageCodeSyntax.converted true w I R a a B))
-    (hS : Derives Γ (IndexTermImageCodeSyntax.converted false w J S b a B))
+    ⟪weakeningOperationFrame [hd => hm, P => parameter, hi => hI, hs => hJ, c => B, hr => hR, ht => hS]⟫
     (hs : Derives Γ (.mem i (SyntaxTermSyntax.limit bound a b))) (hn : Derives Γ (SyntaxVariableSyntax.code bound w i n)) :
     Derives Γ ((OriginalTermTraceSyntax.run false w depth parameter n q).iff (TermTransformProgramSyntax.run TermTransformProgramSyntax.termProgram w R S n q)) := by
   have hraw := OriginalTermTraceVariable.run_iff_value hZ false bound w depth parameter n i q hw hm hn

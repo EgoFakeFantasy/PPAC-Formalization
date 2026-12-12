@@ -8,14 +8,8 @@ open Source SourceAlgebra SourceLogic GraphSyntax SyntaxTermSyntax ProjectCompil
 source_relation atCarrier {m k} (w c n b f : Fin m) via r :=
   ⟪n ∈ w ∧ contexts(w, b, f) ∧ (∃ x, evaluation(w, c, n, x) ∧ edge(x, b, f))⟫
 
-theorem intro_atCarrier {m} {Γ : Context m} (w c n b f v : Fin m) (hn : Derives Γ (.mem n w))
-    (hc : Derives Γ (contexts w b f)) (hv : Derives Γ (evaluation w c n v)) (he : Derives Γ (edge v b f)) :
-    Derives Γ (atCarrier w c n b f) := by
-  apply Derives.conjI hn
-  apply Derives.conjI hc
-  apply Derives.exI v
-  simp only [Formula.instantiate, Formula.rename, evaluation_rename, edge_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact .conjI hv he
+use_formula_proofs SyntaxTypeJudgmentSyntax.intro_typed [intro_typed => intro_atCarrier,
+  typed => atCarrier]
 
 theorem eliminate_atCarrier {m} {Γ : Context m} (w c n b f : Fin m) (q : Formula m) (ht : Derives Γ (atCarrier w c n b f))
     (hc : Derives (Context.add

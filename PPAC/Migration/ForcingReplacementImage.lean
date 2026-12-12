@@ -3,9 +3,7 @@ The actual Collection/orbit bound supplies every local witness. -/
 import PPAC.Migration.ForcingReplacementWitness
 
 namespace PPAC.Migration.ForcingReplacementImage
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces)
 open ForcingAtomicBasic (PreorderOn)
@@ -16,11 +14,7 @@ open ForcingProductSymmetry (orderFormula)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingHS (HS)
 open ForcingReplacementWitness (RelF LocalBound)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem forces_relation (hM : FirstOrder.Theory.Models M nativeZF) {k n m : Nat}
     {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set} {P p : M.Carrier .set}
@@ -39,8 +33,7 @@ theorem forces_relation (hM : FirstOrder.Theory.Models M nativeZF) {k n m : Nat}
   rw [he]
   rfl
 
-theorem rel_left_congr (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set} {P p x x' y : M.Carrier .set}
+family_theorem rel_left_congr ⟪forcingLanguageAssignment [params => env]⟫ {P p x x' y : M.Carrier .set}
     (hpre : PreorderOn R env P) (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (v : Fin n → M.Carrier .set) (phi : Formula (n+2)) (heq : Forces true R env P x x' p) :
     RelF R H env v P p x y phi ↔ RelF R H env v P p x' y phi := by
@@ -64,8 +57,7 @@ def SingleValuedF {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (env : Fin
     ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p →
       Forces false R env P x sigma q → RelF R H env v P q x y phi → RelF R H env v P q x z phi → Forces true R env P y z q
 
-theorem image_in_bound (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem image_in_bound ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul : Fin k)
     {v : Fin n → M.Carrier .set} {sigma bound p nu : M.Carrier .set} {phi : Formula (n+2)}
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hs : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) sigma)
@@ -95,8 +87,7 @@ def imageFormula {n : Nat} (phi : Formula (n+2)) : Formula (n+2) :=
     (Source.SetLanguage.relation phi (fun i => i.castSucc.castSucc.castSucc)
       (Fin.last (n+2)) (Fin.last (n+1)).castSucc))
 
-theorem forces_imageFormula (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set} {P sigma p nu : M.Carrier .set}
+family_theorem forces_imageFormula ⟪forcingLanguageAssignment [params => env]⟫ {P sigma p nu : M.Carrier .set}
     (hpre : PreorderOn R env P) (v : Fin n → M.Carrier .set) (phi : Formula (n+2)) :
     Force R H env (Fin.lastCases nu (Fin.lastCases sigma v)) P p (imageFormula phi) ↔ ImageF R H env v P sigma p nu phi := by
   unfold imageFormula ImageF
@@ -128,12 +119,9 @@ theorem forces_imageFormula (hM : FirstOrder.Theory.Models M nativeZF) {k n : Na
       simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hrel
 
 /-- Source replacementImage is Separation of the orbit bound by imageFormula. -/
-theorem exists_image (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+family_theorem exists_image ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul : Fin k)
     {I K B w sigma p : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedGraphGroup [hPres => hp]⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hs : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) sigma)
     (v : Fin n → M.Carrier .set)

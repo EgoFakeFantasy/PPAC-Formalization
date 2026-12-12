@@ -9,14 +9,11 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i x : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxVariableSyntax.code true w i x)) : Derives Γ (existsOutput w x) := by
   have hi := SyntaxVariableDecode.index_natural true w i x hc
-  obtain_object hJ : J := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) i.castSucc)
+  with_zf hZ as hZ1 : obtain_object hJ : J := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) i.castSucc)
     from (Derives.impE (OmegaSyntax.step_at w i (.conjL hw)) hi) in Δ : Γ
-  have hZ1 := ZFContext.under hZ J
   move_facts (under · J) with [hw => hw1, hc => hc1 : SyntaxVariableSyntax.code_rename]
-  let Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (SyntaxVariableSyntax.code true w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-  let Ξ := Context.add Y (Context.image Formula.raise Δ)
-  apply Derives.exE (p := Y) (SyntaxVariables.exists_code hZ1 true w.castSucc (Fin.last m) hw1 (.conjL hJ))
+  obtain_object Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (SyntaxVariableSyntax.code true w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))) from (SyntaxVariables.exists_code hZ1 true w.castSucc (Fin.last m) hw1 (.conjL hJ)) in Ξ : Δ
   have hJ2 : Derives Ξ ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj
       (successor (Fin.last m).castSucc i.castSucc.castSucc)) :=
     of_eq (by simp only [J, Formula.raise, Formula.rename, successor_rename]) (under hJ Y)
@@ -28,10 +25,8 @@ theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i x : Fin 
 
 theorem exists_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b x : Fin m)
     (hw : Derives Γ (omega w)) (hx : Derives Γ (SyntaxTermSyntax.branch true w b x)) : Derives Γ (existsOutput w x) := by
-  let I := SyntaxTermSyntax.branchWitness true w b x
-  let Δ := Context.add I (Context.image Formula.raise Γ)
-  apply SyntaxTermSyntax.eliminate_branch true w b x _ hx
-  have hI : Derives Δ I := .hyp (Or.inl rfl)
+  obtain_objects 1, I := SyntaxTermSyntax.branchWitness true w b x in Δ : Γ
+    via (SyntaxTermSyntax.eliminate_branch true w b x _ hx) recording hI
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw I)
   have ho := at_index (ZFContext.under hZ I) w.castSucc (Fin.last m) x.castSucc hw1 (.conjR hI)
   exact of_eq (existsOutput_rename w x Fin.castSucc).symm ho

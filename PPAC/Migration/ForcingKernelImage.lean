@@ -127,9 +127,7 @@ model_theorem regular (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssig
   intro p x y hp _ _ hh
   apply (relation_semantics env rho G F mul h A B p x y).mpr
   apply ForcingFormula.of_dense hM hpre _ _ hp
-  intro q hq hqp
-  obtain ⟨r,hr,hrq,hi⟩ := hh q hq hqp
-  exact ⟨r,hr,hrq,(relation_semantics env rho G F mul h A B r x y).mp hi⟩
+  exact ForcingAtomicBasic.DenseBelow.map hh (fun r hr hi => (relation_semantics env rho G F mul h A B r x y).mp hi)
 
 model_theorem relation_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul h A B : Fin k)
     {I K two w pi action p q x y x' y' : M.Carrier .set}
@@ -160,15 +158,18 @@ model_theorem relation_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagra
           exact Fin.cases hh (Fin.cases hA (Fin.cases hB (fun j => Fin.elim0 j))) i) hpW hpq).mp
   exact (relation_semantics env rho G F mul h A B p x y).mp hi
 
+model_hypotheses ForcingKernelImage.preorderDomain :=
+  (ht : ForcingWithTopCarrier.Empty (env top))
+  (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
+  (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
+
 /-- Pinned app_kernelGraph, including the two bounds recovered by regularity. -/
 model_theorem app_kernelGraph (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top h A B : Fin k)
     {I K two w graph p x y : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K two w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     ⟪actionAndFilter⟫
-    (ht : ForcingWithTopCarrier.Empty (env top))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
+    ⟪ForcingKernelImage.preorderDomain⟫
     (hGraph : ForcingRelationGraph.Graph (orderFormula (rho 0) mul) (relation rho G F mul h A B)
       env (rho 6) top A A graph)
     (hx : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) x)
@@ -187,26 +188,18 @@ model_theorem app_kernelGraph (hM : FirstOrder.Theory.Models M nativeZF) ⟪diag
     have hd := (kernel_semantics hM hpre).mp ((relation_semantics env rho G F mul h A B p x y).mp hi)
     refine ⟨?_,?_,hi⟩
     · apply ForcingAtomicBasic.mem_of_dense hM hpre hpW
-      intro q hq hqp
-      obtain ⟨r,hr,hrq,z,_,hxA,_⟩ := hd q hq hqp
-      exact ⟨r,hr,hrq,hxA⟩
+      exact ForcingAtomicBasic.DenseBelow.map hd (fun r hr ⟨z,_,hxA,_⟩ => hxA)
     · apply ForcingAtomicBasic.mem_of_dense hM hpre hpW
-      intro q hq hqp
-      obtain ⟨r,hr,hrq,z,_,_,hyA,_⟩ := hd q hq hqp
-      exact ⟨r,hr,hrq,hyA⟩
+      exact ForcingAtomicBasic.DenseBelow.map hd (fun r hr ⟨z,_,_,hyA,_⟩ => hyA)
 
 /-- Source kernelGraph and kernelGraph_fixed. The common support is produced,
 not supplied. Both graph coordinates use the SAME A. -/
-model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K two w G F mul top h A B : Fin k)
-    (hp : Presentation (env (rho 0)) (env I) (env K) (env two) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
+family_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K two w G F mul top h A B : Fin k)
+    ⟪coveringPresentation [hPres => hp, B => two]⟫
     (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hh : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env h))
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
-    (hB : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env B)) :
+    ⟪fixedCompletionNames [hA => hh, A => h, hX => hA, X => A, hX0 => hB, x0 => B]⟫ :
     ∃ support graph, ForcingConjugationGraph.Subgroup (env I) (env G) support ∧
       (Project.FirstOrderSemantics.reduct M).mem support (env F) ∧
       ForcingTupleStabilizer.TupleFixed (fun j => env (rho j)) (env G) (env (rho 6))
@@ -418,18 +411,29 @@ private model_theorem kernel_value ⟪applicationEnvironment⟫
       exact ⟨t,ht,htr,hbA,hc.mp hbz⟩
     constructor
     · apply ForcingAtomicBasic.mem_of_dense hM hpre hq
-      intro r hr hrq
-      obtain ⟨t,ht,htr,hbA,_⟩ := hd r hr hrq
-      exact ⟨t,ht,htr,hbA⟩
+      exact ForcingAtomicBasic.DenseBelow.map hd (fun t ht ⟨hbA,_⟩ => hbA)
     · apply ForcingFormula.of_dense hM hpre _ _ hq
-      intro r hr hrq
-      obtain ⟨t,ht,htr,_,hby⟩ := hd r hr hrq
-      exact ⟨t,ht,htr,hby⟩
+      exact ForcingAtomicBasic.DenseBelow.map hd (fun t ht ⟨_,hby⟩ => hby)
   · rintro ⟨hbA,hby⟩ r hr hrq
     have hyB := mapsTo_value hM hpre hp hq hqp hf ha hy haA hay
     exact ⟨r,hr,hpre.1 r hr,y,hy,ForcingAtomicBasic.mem_mono hM hpre hr hrq haA,
       ForcingAtomicBasic.mem_mono hM hpre hr hrq hbA,ForcingAtomicBasic.mem_mono hM hpre hr hrq hyB,
       ForcingFormula.mono hM hpre _ _ hq hr hrq hay,ForcingFormula.mono hM hpre _ _ hq hr hrq hby⟩
+
+model_hypotheses kernelGraphFiber :=
+  (hGraph : ForcingRelationGraph.Graph (orderFormula (rho 0) mul) (relation rho G F mul h A B)
+    env (rho 6) top A A graph)
+  (ha : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) a)
+  (hb : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) b)
+  (hy : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) y)
+  (hpW : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
+  (hqW : (Project.FirstOrderSemantics.reduct M).mem q (env (rho 6)))
+  (hqp : MapRel (orderFormula (rho 0) mul) env q p)
+  (hf : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env h) (env A) (env B))
+    (env (rho 6)) p (Source.SetLanguage.mapsTo 0 1 2))
+  (haA : Forces false (orderFormula (rho 0) mul) env (env (rho 6)) a (env A) q)
+  (hay : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env h) a y)
+    (env (rho 6)) q (Source.SetLanguage.edge 0 1 2))
 
 /-- Pinned UniformImages.app_kernelGraph_value:61-78. -/
 model_theorem app_kernelGraph_value    (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top h A B : Fin k)
@@ -437,22 +441,8 @@ model_theorem app_kernelGraph_value    (hM : FirstOrder.Theory.Models M nativeZF
     (hp : Presentation (env (rho 0)) I K two w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     ⟪actionAndFilter⟫
-    (ht : ForcingWithTopCarrier.Empty (env top))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
-    (hGraph : ForcingRelationGraph.Graph (orderFormula (rho 0) mul) (relation rho G F mul h A B)
-      env (rho 6) top A A graph)
-    (ha : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) a)
-    (hb : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) b)
-    (hy : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) y)
-    (hpW : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
-    (hqW : (Project.FirstOrderSemantics.reduct M).mem q (env (rho 6)))
-    (hqp : MapRel (orderFormula (rho 0) mul) env q p)
-    (hf : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env h) (env A) (env B))
-      (env (rho 6)) p (Source.SetLanguage.mapsTo 0 1 2))
-    (haA : Forces false (orderFormula (rho 0) mul) env (env (rho 6)) a (env A) q)
-    (hay : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env h) a y)
-      (env (rho 6)) q (Source.SetLanguage.edge 0 1 2)) :
+    ⟪ForcingKernelImage.preorderDomain⟫
+    ⟪kernelGraphFiber⟫ :
     Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 graph a b)
       (env (rho 6)) q (Source.SetLanguage.edge 0 1 2) ↔
       Forces false (orderFormula (rho 0) mul) env (env (rho 6)) b (env A) q ∧
@@ -470,22 +460,8 @@ model_theorem kernel_class_same_value    (hM : FirstOrder.Theory.Models M native
     (hp : Presentation (env (rho 0)) I K two w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     ⟪actionAndFilter⟫
-    (ht : ForcingWithTopCarrier.Empty (env top))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
-    (hGraph : ForcingRelationGraph.Graph (orderFormula (rho 0) mul) (relation rho G F mul h A B)
-      env (rho 6) top A A graph)
-    (ha : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) a)
-    (hb : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) b)
-    (hy : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) y)
-    (hpW : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
-    (hqW : (Project.FirstOrderSemantics.reduct M).mem q (env (rho 6)))
-    (hqp : MapRel (orderFormula (rho 0) mul) env q p)
-    (hf : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env h) (env A) (env B))
-      (env (rho 6)) p (Source.SetLanguage.mapsTo 0 1 2))
-    (haA : Forces false (orderFormula (rho 0) mul) env (env (rho 6)) a (env A) q)
-    (hay : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env h) a y)
-      (env (rho 6)) q (Source.SetLanguage.edge 0 1 2))
+    ⟪ForcingKernelImage.preorderDomain⟫
+    ⟪kernelGraphFiber⟫
     (hbA : Forces false (orderFormula (rho 0) mul) env (env (rho 6)) b (env A) q)
     (hby : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env h) b y)
       (env (rho 6)) q (Source.SetLanguage.edge 0 1 2))
@@ -562,8 +538,7 @@ private model_theorem image_mono_core {k : Nat} {R : Formula (k+2)} {H : Formula
     ⟪preorderPresentation⟫
     (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)
     (hi : ImageHolds R H env P h A E p y C) : ImageHolds R H env P h A E q y C := by
-  intro r hr hrq
-  exact hi r hr (hpre.2 r q p hr hq hp hrq hqp)
+  exact ForcingAtomicBasic.DenseBelow.restrict hpre hp hq hqp hi
 
 private theorem image_regular_core {k : Nat} {R : Formula (k+2)} {H : Formula (k+1)}
     {env : Fin k → M.Carrier .set} {P h A E p y C : M.Carrier .set}
@@ -571,10 +546,7 @@ private theorem image_regular_core {k : Nat} {R : Formula (k+2)} {H : Formula (k
     (hi : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p →
       ∃ r, (Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R env r q ∧ ImageHolds R H env P h A E r y C) :
     ImageHolds R H env P h A E p y C := by
-  intro q hq hqp
-  obtain ⟨r,hr,hrq,hh⟩ := hi q hq hqp
-  obtain ⟨s,hs,hsr,a,ca,ha⟩ := hh r hr (hpre.1 r hr)
-  exact ⟨s,hs,hpre.2 s r q hs hr hq hsr hrq,a,ca,ha⟩
+  exact ForcingAtomicBasic.DenseBelow.flatten hpre hi
 
 private model_theorem image_congr_core ⟪applicationEnvironment⟫
     {P h A E p y y' C C' : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
@@ -620,9 +592,7 @@ theorem image_regular {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 �
   intro p y C _ _ _ hi
   apply (imageRelation_semantics env rho G F mul h A E p y C).mpr
   apply image_regular_core hpre
-  intro q hq hqp
-  obtain ⟨r,hr,hrq,hh⟩ := hi q hq hqp
-  exact ⟨r,hr,hrq,(imageRelation_semantics env rho G F mul h A E r y C).mp hh⟩
+  exact ForcingAtomicBasic.DenseBelow.map hi (fun r hr hh => (imageRelation_semantics env rho G F mul h A E r y C).mp hh)
 
 /-- Pinned imageClassRelation_one:130-143. -/
 model_theorem image_one    (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top h A B E : Fin k)
@@ -630,9 +600,7 @@ model_theorem image_one    (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
     (hp : Presentation (env (rho 0)) I K two w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     ⟪actionAndFilter⟫
-    (ht : ForcingWithTopCarrier.Empty (env top))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
+    ⟪ForcingKernelImage.preorderDomain⟫
     (hE : ForcingRelationGraph.Graph (orderFormula (rho 0) mul) (relation rho G F mul h A B)
       env (rho 6) top A A (env E))
     (hpW : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
@@ -645,19 +613,17 @@ model_theorem image_one    (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
   have hC := (imageRelation_semantics env rho G F mul h A E q y C).mp hC
   have hD := (imageRelation_semantics env rho G F mul h A E q y D).mp hD
   apply ForcingAtomicBasic.eq_of_dense hM hpre hq
-  intro r hr hrq
-  obtain ⟨s,hs,hsr,a,ca,ha,hca,haClass,haA,hay,hCa⟩ := hC r hr hrq
-  have hsq := hpre.2 s r q hs hr hq hsr hrq
-  obtain ⟨t,htc,hts,b,cb,hb,hcb,hbClass,hbA,hby,hDb⟩ := hD s hs hsq
-  have htp := hpre.2 t q p htc hq hpW (hpre.2 t s q htc hs hq hts hsq) hqp
+  apply ForcingAtomicBasic.DenseBelow.compare hpre hq hC hD
+  rintro s hs ⟨a,ca,ha,hca,haClass,haA,hay,hCa⟩ t htc hts htq ⟨b,cb,hb,hcb,hbClass,hbA,hby,hDb⟩
+  have htp := hpre.2 t q p htc hq hpW htq hqp
   have hc := kernel_class_same_value hM env rho G F mul top h A B hp hG hF ht hpre hA hE
     ((domain_semantics env rho G F a).mp ha) ((domain_semantics env rho G F b).mp hb) hyHS
     hpW htc htp hf (ForcingAtomicBasic.mem_mono hM hpre htc hts haA)
     (ForcingFormula.mono hM hpre _ _ hs htc hts hay) hbA hby
     ((domain_semantics env rho G F ca).mp hca) ((domain_semantics env rho G F cb).mp hcb) haClass hbClass
-  exact ⟨t,htc,hpre.2 t s r htc hs hr hts hsr,ForcingAtomicLaws.eq_trans hM hpre
+  exact ForcingAtomicLaws.eq_trans hM hpre
     (ForcingAtomicBasic.eq_mono hM hpre htc hts hCa)
-    (ForcingAtomicLaws.eq_trans hM hpre hc (ForcingAtomicBasic.eq_symm hM hDb))⟩
+    (ForcingAtomicLaws.eq_trans hM hpre hc (ForcingAtomicBasic.eq_symm hM hDb))
 
 /-- Pinned imageClassRelation_inj:145-169. -/
 model_theorem image_inj    (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top h A B E : Fin k)
@@ -665,9 +631,7 @@ model_theorem image_inj    (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
     (hp : Presentation (env (rho 0)) I K two w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     ⟪actionAndFilter⟫
-    (ht : ForcingWithTopCarrier.Empty (env top))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
+    ⟪ForcingKernelImage.preorderDomain⟫
     (hE : ForcingRelationGraph.Graph (orderFormula (rho 0) mul) (relation rho G F mul h A B)
       env (rho 6) top A A (env E))
     (hpW : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
@@ -681,11 +645,9 @@ model_theorem image_inj    (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
   have hY := (imageRelation_semantics env rho G F mul h A E q y C).mp hY
   have hZ := (imageRelation_semantics env rho G F mul h A E q z C).mp hZ
   apply ForcingAtomicBasic.eq_of_dense hM hpre hq
-  intro r hr hrq
-  obtain ⟨s,hs,hsr,a,ca,ha,_hca,haClass,haA,hay,hCa⟩ := hY r hr hrq
-  have hsq := hpre.2 s r q hs hr hq hsr hrq
-  obtain ⟨t,htc,hts,b,cb,hb,_hcb,hbClass,hbA,hbz,hCb⟩ := hZ s hs hsq
-  have htp := hpre.2 t q p htc hq hpW (hpre.2 t s q htc hs hq hts hsq) hqp
+  apply ForcingAtomicBasic.DenseBelow.compare hpre hq hY hZ
+  rintro s hs ⟨a,ca,ha,_hca,haClass,haA,hay,hCa⟩ t htc hts htq ⟨b,cb,hb,_hcb,hbClass,hbA,hbz,hCb⟩
+  have htp := hpre.2 t q p htc hq hpW htq hqp
   have ham := ForcingAtomicBasic.mem_mono hM hpre htc hts haA
   have haym := ForcingFormula.mono hM hpre _ _ hs htc hts hay
   have haHS := (domain_semantics env rho G F a).mp ha
@@ -700,8 +662,8 @@ model_theorem image_inj    (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
     ((ForcingAtomicLaws.mem_congr_right hM hpre heab).mp haa)
   have haz := ((app_kernelGraph_value hM env rho G F mul top h A B hp hG hF ht hpre hA hE hbHS haHS hzHS
     hpW htc htp hf hbA hbz).mp hab.2).2
-  exact ⟨t,htc,hpre.2 t s r htc hs hr hts hsr,mapsTo_unique hM hpre hpW htc htp hf
-    ha ((domain_semantics env rho G F y).mpr hyHS) ((domain_semantics env rho G F z).mpr hzHS) ham haym haz⟩
+  exact mapsTo_unique hM hpre hpW htc htp hf
+    ha ((domain_semantics env rho G F y).mpr hyHS) ((domain_semantics env rho G F z).mpr hzHS) ham haym haz
 
 /-- Pinned imageClassRelation_move:118-128, consuming the already fixed
 kernel graph. The public moves theorem below discharges this fixedness
@@ -761,10 +723,8 @@ model_theorem image_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAs
   exact ⟨r',hr',hrq',a',ca',(domain_semantics env rho G F a').mpr ha'HS,
     (domain_semantics env rho G F ca').mpr hca'HS,hClass',hmem,happ,heq⟩
 
-model_theorem image_moves (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K two w G F mul h A B E S : Fin k)
-    (hp : Presentation (env (rho 0)) (env I) (env K) (env two) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
+family_theorem image_moves (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K two w G F mul h A B E S : Fin k)
+    ⟪coveringPresentation [hPres => hp, B => two]⟫
     (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
     (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
     (hE : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env E))
@@ -779,11 +739,14 @@ model_theorem image_moves (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramA
     (hfix 0) (hfix 1) (hFixed pi hpi action ha) hpW hpq hyy hCC
     ((imageRelation_semantics env rho G F mul h A E p y C).mp hi)
 
+model_hypotheses kernelAssignmentReindex :=
+  (env : Fin k → M.Carrier .set)
+  (other : Fin n → M.Carrier .set) (base : Fin k → Fin n) (he : ∀ j, other (base j) = env j)
+  (rho : Fin 7 → Fin k)
+
 /-- Change only parameter slots; the collected graph and every recursion
 witness remain the SAME internal sets. Reuse the existing forcing congruence. -/
-private theorem kernel_graph_reindex {k n : Nat} (env : Fin k → M.Carrier .set)
-    (other : Fin n → M.Carrier .set) (base : Fin k → Fin n) (he : ∀ j, other (base j) = env j)
-    (rho : Fin 7 → Fin k) (G F mul top h A B : Fin k) (E : M.Carrier .set) :
+private model_theorem kernel_graph_reindex {k n : Nat} ⟪kernelAssignmentReindex⟫ (G F mul top h A B : Fin k) (E : M.Carrier .set) :
     ForcingRelationGraph.Graph (orderFormula (rho 0) mul) (relation rho G F mul h A B)
       env (rho 6) top A A E ↔
     ForcingRelationGraph.Graph (orderFormula (base (rho 0)) (base mul))
@@ -828,9 +791,7 @@ private theorem kernel_graph_reindex {k n : Nat} (env : Fin k → M.Carrier .set
 
 
 /-- Public reuse of the existing parameter-slot transport; the raw graph and all collector witnesses are retained. -/
-theorem kernel_graph_transport {k n : Nat} (env : Fin k → M.Carrier .set)
-    (other : Fin n → M.Carrier .set) (base : Fin k → Fin n) (he : ∀ j, other (base j) = env j)
-    (rho : Fin 7 → Fin k) (G F mul top h A B : Fin k) (E : M.Carrier .set) :
+model_theorem kernel_graph_transport {k n : Nat} ⟪kernelAssignmentReindex⟫ (G F mul top h A B : Fin k) (E : M.Carrier .set) :
     ForcingRelationGraph.Graph (orderFormula (rho 0) mul) (relation rho G F mul h A B)
       env (rho 6) top A A E ↔
     ForcingRelationGraph.Graph (orderFormula (base (rho 0)) (base mul))

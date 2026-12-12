@@ -2,22 +2,18 @@
 This is the actual family of subgroups containing the pointwise stabilizer
 of an internally small label set, not a predicate assuming forcing results.
 Intersection closure, which needs the infinite support bound, is separate. -/
+import PPAC.Migration.ProjectFromModel
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingSupportSize
 
 namespace PPAC.Migration.ForcingSupportFilter
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
 open ForcingLabelPermutations (Carrier carrier Fixing fixing)
 open ForcingConjugationGraph (Subgroup subgroup Graph graph)
 open ForcingStabilizerTransport (Image image NormalImage normalImage)
 open ForcingSupportSize (Small small)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Supported (I G mu K : M.Carrier .set) : Prop := Subgroup I G K ∧ ∃ J S,
   (∀ x, (Definitional.Project.FirstOrderSemantics.reduct M).mem x J →
@@ -31,9 +27,8 @@ def supported {m : Nat} (I G mu K : Fin m) : Formula m := (subgroup I G K).conj 
       ((fixing G.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).conj
         (Source.SetLanguage.subset (Fin.last (m+1)) K.castSucc.castSucc))))))
 
-theorem supported_semantics {m : Nat} (env : Fin m → M.Carrier .set) (I G mu K : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (supported I G mu K) ↔
-      Supported (env I) (env G) (env mu) (env K) := by
+source_readback supported_semantics {m : Nat} (env : Fin m → M.Carrier .set) (I G mu K : Fin m)
+    supported as_relation Supported in_model M at_env env on [I, G, mu, K] := by
   simp only [supported,Supported,Formula.Realize,ForcingConjugationGraph.subgroup_semantics (M := M),
     ForcingLabelPermutations.subset_semantics (M := M),ForcingSupportSize.small_semantics (M := M),
     ForcingLabelPermutations.fixing_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
@@ -42,16 +37,7 @@ theorem supported_semantics {m : Nat} (env : Fin m → M.Carrier .set) (I G mu K
 def Filter (I G mu F : M.Carrier .set) : Prop :=
   ∀ K, (Definitional.Project.FirstOrderSemantics.reduct M).mem K F ↔ Supported I G mu K
 
-def filter {m : Nat} (I G mu F : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) F.castSucc).iff
-    (supported I.castSucc G.castSucc mu.castSucc (Fin.last m)))
-
-theorem filter_semantics {m : Nat} (env : Fin m → M.Carrier .set) (I G mu F : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (filter I G mu F) ↔
-      Filter (env I) (env G) (env mu) (env F) := by
-  simp only [filter,Filter,Source.Formula.iff,Formula.Realize,supported_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h K => ⟨(h K).1,(h K).2⟩,fun h K => ⟨(h K).mp,(h K).mpr⟩⟩
+source_model filter {m} (I G mu F) ↔ Filter in_model M at_env env using [supported_semantics (M := M)]
 
 theorem exists_filter (hM : FirstOrder.Theory.Models M nativeZF) (I G mu : M.Carrier .set) :
     ∃ F, Filter I G mu F := by

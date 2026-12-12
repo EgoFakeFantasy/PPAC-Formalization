@@ -45,11 +45,7 @@ def Cons (w head tail list : (V).Domain) := Source.Formula.Realize (V).mem (w ::
 
 theorem cons_at {n} (v : Fin n → (V).Domain) (w h t l : Fin n) :
     Source.Formula.Realize (V).mem v (StructuralListSyntax.consCode w h t l) ↔ Cons (M := M) (v w) (v h) (v t) (v l) := by
-  let r : Fin 4 → Fin n := w ::: h ::: t ::: l ::: Fin.elim0
-  have eq := StructuralListSyntax.consCode_rename (0 : Fin 4) 1 2 3 r
-  change _ = StructuralListSyntax.consCode w h t l at eq
-  rw [← eq,DefinableMinimaChoice.realize_rename]
-  simp only [r,Cons,map_cons,map_nil]
+  read_tuple Cons ((V).mem, v) [w h t l] using StructuralListSyntax.consCode_rename
 
 attribute [local irreducible] Cons Mixed NameTerm HenkinRebase.Typed HenkinRebase.Rebased Inst
 

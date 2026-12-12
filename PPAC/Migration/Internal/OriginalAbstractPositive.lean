@@ -8,10 +8,9 @@ open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Automation.ObjectHorn (Rule)
 open YesMetaZFC.Automation.ObjectSyntaxTransform
 
-theorem guarded_leaf_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
+model_theorem guarded_leaf_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
     (hm : rule ∈ rules) (hp : rule.premises = []) (hi : ∀ i : Fin rule.arity, i ∈ rule.head.variables)
-    (w r R : Fin m) (env : Fin rule.arity → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (environmentNat rule.arity w env)) (hh : Derives Γ (graph rule.head w env r))
+    (w r R : Fin m) ⟪scalarRuleEnvironment⟫
     (hg : Derives Γ (guards rule.guards w env)) : Derives Γ (HornStepSyntax.originalStep w r R) := by
   have hmtrx : Derives Γ (matrix rule w r R env) := by
     simp only [HornRuleSyntax.matrix, hp, HornRuleSyntax.premises]
@@ -20,10 +19,9 @@ theorem guarded_leaf_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rul
     (HornApplicationRules.intro_application rule w r R env hn
       (OriginalScalarPositive.head_bound hZ rule hi w r env hw hn hh) hmtrx)
 
-theorem guarded_leaf_condition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
+model_theorem guarded_leaf_condition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
     (hm : rule ∈ rules) (hp : rule.premises = []) (hi : ∀ i : Fin rule.arity, i ∈ rule.head.variables)
-    (w r : Fin m) (env : Fin rule.arity → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (environmentNat rule.arity w env)) (hh : Derives Γ (graph rule.head w env r))
+    (w r : Fin m) ⟪scalarRuleEnvironment⟫
     (hg : Derives Γ (guards rule.guards w env)) : Derives Γ (HornLookupConditionSyntax.condition w r) := by
   apply OriginalScalarPositive.from_canonical hZ w r hw (HornExprRange.range hZ _ w r env hw hn hh)
   let V := HornLookupTraceValueSyntax.value w.castSucc (Fin.last m)
@@ -37,11 +35,9 @@ theorem bound_identity_guard_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence �
     Derives Γ ((guards (boundIdentity 1 true).guards w env).iff (.mem (env 2) (env 0))) := by
   have hv (j : Fin 3) : Derives Γ (graph (.var j) w env (env j)) := .conjI (environmentNat_at w env hn j) (.eqRefl _)
   have hg := HornRuleValue.guard_at hZ (.var 2) (.var 0) w (env 2) (env 0) env hw hn (hv 2) (hv 0)
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjL hg) _) (.conjL (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .conjI (.impE (add (.conjR hg) _) (.hyp (Or.inl rfl))) truth_proved
+  apply Derives.conjImpI
+  · exact .impE (add (.conjL hg) _) (.conjL (.hyp (Or.inl rfl)))
+  · exact .conjI (.impE (add (.conjR hg) _) (.hyp (Or.inl rfl))) truth_proved
 
 theorem bound_abstract_guard_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w s : Fin m) (env : Fin 3 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env)) (hs : Derives Γ (successor s (env 2))) :
@@ -49,11 +45,9 @@ theorem bound_abstract_guard_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence �
   have hv (j : Fin 3) : Derives Γ (graph (.var j) w env (env j)) := .conjI (environmentNat_at w env hn j) (.eqRefl _)
   have hg := HornRuleValue.guard_at hZ (.var 0) (.succ (.var 2)) w (env 0) s env hw hn (hv 0)
     (intro_succ (.var 2) w s (env 2) env (hv 2) hs)
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjL hg) _) (.conjL (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .conjI (.impE (add (.conjR hg) _) (.hyp (Or.inl rfl))) truth_proved
+  apply Derives.conjImpI
+  · exact .impE (add (.conjL hg) _) (.conjL (.hyp (Or.inl rfl)))
+  · exact .conjI (.impE (add (.conjR hg) _) (.hyp (Or.inl rfl))) truth_proved
 
 theorem bound_preserved {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : Fin m) (env : Fin 3 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))

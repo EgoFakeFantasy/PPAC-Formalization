@@ -15,11 +15,7 @@ theorem equality_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
   have hyN := SyntaxCodedMixedTermTyping.output_natural w R S a b c d y Y hy
   have hI : Derives Γ (SyntaxForestSyntax.inputs 2 w (two X Y)) := .conjI hxN (.conjI hyN (.eqRefl w))
   have he := SyntaxConstructors.exists_constructor hZ 2 3 w (two X Y) hw hI
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj (equalCode w.castSucc X.castSucc Y.castSucc (Fin.last m))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex Q) := of_eq (by simp only [Q, SyntaxNodeSyntax.existsConstructor, equalCode, two_map]) he
-  apply Derives.exE (p := Q) hex
-  have hZ1 := ZFContext.under hZ Q
+  with_zf hZ as hZ1 : obtain_object Q := (Formula.mem (Fin.last m) w.castSucc).conj (equalCode w.castSucc X.castSucc Y.castSucc (Fin.last m)) from (show Derives Γ (.ex Q) from of_eq (by simp only [Q, SyntaxNodeSyntax.existsConstructor, equalCode, two_map]) he) in Δ : Γ
   carry_facts Δ via (under · Q) with [hw ⇒ hw1 normalize [Formula.raise, omega_rename],
     hi ⇒ hi1 normalize [Formula.raise, input_rename], hc ⇒ hc1 normalize [Formula.raise, equalCode_rename],
     hx ⇒ hx1 normalize [Formula.raise, SyntaxCodedMixedTermSyntax.substituted_rename],
@@ -46,8 +42,7 @@ theorem equality_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S
     hm ⇒ hm1 normalize [Formula.raise, SyntaxMixedImageCodeSyntax.termLists_rename],
     (.conjR hT) ⇒ hy1 := (SyntaxTermSyntax.term_rename w a b y Fin.castSucc)]
   have heY := SyntaxCodedMixedTermExistence.exists_output (ZFContext.under hZ X) w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc y.castSucc hw1 (.conjI hm1 hy1)
-  obtain_object hY : Y from heY in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ X) Y
+  with_zf (ZFContext.under hZ X) as hZ2 : obtain_object hY : Y from heY in Δ : Ξ
   carry_facts Δ via (under · Y) with [(under (hw) X) ⇒ hw2 normalize [Formula.raise, omega_rename],
     (under (hi) X) ⇒ hi2 normalize [Formula.raise, input_rename],
     (under (hc) X) ⇒ hc2 normalize [Formula.raise, equalCode_rename]]
@@ -68,11 +63,7 @@ theorem membership_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
   have hzN := SyntaxZeroScalar.range hZ w z hw hz
   have hI : Derives Γ (SyntaxForestSyntax.inputs 3 w (three z X Y)) := .conjI hzN (.conjI hxN (.conjI hyN (.eqRefl w)))
   have he := SyntaxConstructors.exists_constructor hZ 3 2 w (three z X Y) hw hI
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj (memberCode w.castSucc z.castSucc X.castSucc Y.castSucc (Fin.last m))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex Q) := of_eq (by simp only [Q, SyntaxNodeSyntax.existsConstructor, memberCode, three_map]) he
-  apply Derives.exE (p := Q) hex
-  have hZ1 := ZFContext.under hZ Q
+  with_zf hZ as hZ1 : obtain_object Q := (Formula.mem (Fin.last m) w.castSucc).conj (memberCode w.castSucc z.castSucc X.castSucc Y.castSucc (Fin.last m)) from (show Derives Γ (.ex Q) from of_eq (by simp only [Q, SyntaxNodeSyntax.existsConstructor, memberCode, three_map]) he) in Δ : Γ
   carry_facts Δ via (under · Q) with [hw ⇒ hw1 normalize [Formula.raise, omega_rename],
     hi ⇒ hi1 normalize [Formula.raise, input_rename], hc ⇒ hc1 normalize [Formula.raise, memberCode_rename],
     hx ⇒ hx1 normalize [Formula.raise, SyntaxCodedMixedTermSyntax.substituted_rename],
@@ -100,8 +91,7 @@ theorem membership_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R
     hm ⇒ hm1 normalize [Formula.raise, SyntaxMixedImageCodeSyntax.termLists_rename],
     (.conjR (.conjR hT)) ⇒ hy1 := (SyntaxTermSyntax.term_rename w a b y Fin.castSucc)]
   have heY := SyntaxCodedMixedTermExistence.exists_output (ZFContext.under hZ X) w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc y.castSucc hw1 (.conjI hm1 hy1)
-  obtain_object hY : Y from heY in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ X) Y
+  with_zf (ZFContext.under hZ X) as hZ2 : obtain_object hY : Y from heY in Δ : Ξ
   carry_facts Δ via (under · Y) with [(under (hw) X) ⇒ hw2 normalize [Formula.raise, omega_rename],
     (under (hi) X) ⇒ hi2 normalize [Formula.raise, input_rename],
     (under (hc) X) ⇒ hc2 normalize [Formula.raise, memberCode_rename]]

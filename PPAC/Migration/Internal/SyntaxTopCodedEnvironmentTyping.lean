@@ -7,37 +7,29 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem instantiate_input {m} {Γ : Context m} (w a b A t R S : Fin m)
     (hc : Derives Γ (instantiateCoded w a b A t R S)) : Derives Γ (SyntaxTopEnvironmentSyntax.instantiateInput w a b A t) := by
-  let E := instantiateBody w a b A t R S
-  let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 E _ hc
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_objects 2, E := instantiateBody w a b A t R S in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 E _ hc) recording hE
   have ho := raised_coords% SyntaxTopEnvironmentTyping.instantiate_input 2 (w a b A t) (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hE)
   exact of_eq (by simp only [Formula.raise, SyntaxTopEnvironmentSyntax.instantiateInput_rename]) ho
 
 theorem instantiate_lists {m} {Γ : Context m} (w a b A t R S : Fin m)
     (hc : Derives Γ (instantiateCoded w a b A t R S)) : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w A b a b R S) := by
-  let E := instantiateBody w a b A t R S
-  let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 E _ hc
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_objects 2, E := instantiateBody w a b A t R S in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 E _ hc) recording hE
   have ho := SyntaxMixedImageCodePairs.term_lists w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) A.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc (.conjR hE)
   exact of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termLists_rename]) ho
 
 theorem abstract_input {m} {Γ : Context m} (w a b A B R S : Fin m)
     (hc : Derives Γ (abstractCoded w a b A B R S)) : Derives Γ (SyntaxTopEnvironmentSyntax.abstractInput w a b A B) := by
-  let E := abstractBody w a b A B R S
-  let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 E _ hc
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_objects 2, E := abstractBody w a b A B R S in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 E _ hc) recording hE
   have ho := raised_coords% SyntaxTopEnvironmentTyping.abstract_input 2 (w a b A B) (Fin.last m).castSucc (Fin.last (m+1)) (.conjL hE)
   exact of_eq (by simp only [Formula.raise, SyntaxTopEnvironmentSyntax.abstractInput_rename]) ho
 
 theorem abstract_lists {m} {Γ : Context m} (w a b A B R S : Fin m)
     (hc : Derives Γ (abstractCoded w a b A B R S)) : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a B A b R S) := by
-  let E := abstractBody w a b A B R S
-  let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 E _ hc
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_objects 2, E := abstractBody w a b A B R S in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 E _ hc) recording hE
   have ho := SyntaxMixedImageCodePairs.term_lists w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc B.castSucc.castSucc A.castSucc.castSucc b.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc (.conjR hE)
   exact of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termLists_rename]) ho
 

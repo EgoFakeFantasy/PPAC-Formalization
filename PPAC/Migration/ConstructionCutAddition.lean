@@ -71,8 +71,7 @@ theorem exists_sum (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b : M.Carri
     freeClosed := sumMember_freeClosed _ _ _ _ }
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
     bound := Fin.cases w (Fin.cases a (fun _ => b)), free := fun _ => w }
-  obtain ⟨c,hc⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env Q
-  exact ⟨c,fun p => (hc p).trans (and_congr_right (fun _ => sumMember_semantics hM (env.push p) 1 2 3 0))⟩
+  exact ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) schema env Q (fun p => sumMember_semantics hM (env.push p) 1 2 3 0)
 
 theorem sum_unique (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c d : M.Carrier .set}
     (hc : SumCut hM w Q a b c) (hd : SumCut hM w Q a b d) : c = d :=

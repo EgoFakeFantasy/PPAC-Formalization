@@ -10,9 +10,7 @@ theorem cases_of_substituted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     Derives Γ (SyntaxMixedFormulaRecursiveSyntax.cases w r s a b c d n q) :=
   .conjR (.conjR (.conjR (.impE (.conjL (SyntaxMixedFormulaRecursive.recursive_iff hZ w r s a b c d n q hw)) hn)))
 
-theorem atomic_of_substituted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (arity : Nat)
-    (w r s a b c d n q : Fin m) (xs : Fin arity → Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxNodeSyntax.constructor arity kind.val w xs n))
+family_theorem atomic_of_substituted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) ⟪mixedAtomicInput [R => r, S => s]⟫ (hc : Derives Γ (SyntaxNodeSyntax.constructor arity kind.val w xs n))
     (hn : Derives Γ (substituted w r s a b c d n q)) :
     Derives Γ (SyntaxMixedFormulaAtomicCases.atomicCase kind w r s a b c d n q) :=
   SyntaxMixedFormulaAtomicCases.filter hZ kind arity w r s a b c d n q xs hw hc

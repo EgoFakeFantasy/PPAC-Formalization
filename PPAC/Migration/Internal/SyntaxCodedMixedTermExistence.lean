@@ -7,11 +7,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem exists_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d n : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (input w R S a b c d n)) : Derives Γ (existsOutput w R S a b c d n) := by
-  let G := SyntaxMixedImageCodePairs.graphBody w a b c d R S
-  let Ξ := Context.add G (Context.image Formula.raise (Context.image Formula.raise Γ))
-  have he : Derives Γ (.ex (.ex G)) := SyntaxMixedImageCodePairs.exists_graphs hZ w a b c d R S hw (.conjL hi)
-  apply SyntaxRenameBinders.eliminate_2 G _ he
-  have hG : Derives Ξ G := .hyp (Or.inl rfl)
+  obtain_objects 2, G := SyntaxMixedImageCodePairs.graphBody w a b c d R S in Ξ : Γ
+    via (SyntaxRenameBinders.eliminate_2 G _ (show Derives Γ (.ex (.ex G)) from SyntaxMixedImageCodePairs.exists_graphs hZ w a b c d R S hw (.conjL hi))) recording hG
   have hn2 : Derives Ξ (raised_coords% SyntaxTermSyntax.term 2 (w a b n)) := of_eq (by simp only [Formula.raise, SyntaxTermSyntax.term_rename]) (SyntaxRenameBinders.under_2 (.conjR hi) G)
   have hm := SyntaxMixedImageCodePairs.image_maps w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc hG
   obtain_object Q := SyntaxMixedTermSyntax.substituted w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last (m+2))

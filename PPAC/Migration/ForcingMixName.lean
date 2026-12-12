@@ -3,40 +3,22 @@ The family, activation graph and every literal child are internal sets.
 Reuse the original collected-name constructor; no rank cutoff or choice of
 a common strengthening is made. The flattened child index has exactly the
 same raw entries as the source dependent sum of family edges. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingCollectedName
 import PPAC.Migration.ForcingAtomicLaws
 
 namespace PPAC.Migration.ForcingMixName
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces)
 open ReplacementPredicates (paramsUp rel)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Children (J f child : M.Carrier .set) : Prop :=
   ∃ i sigma c, (Definitional.Project.FirstOrderSemantics.reduct M).mem i J ∧
     PureKuratowski.PairMember M i sigma f ∧ PureKuratowski.PairMember M child c sigma
 
-def children {m : Nat} (J f child : Fin m) : Formula m :=
-  let up : Fin m → Fin (m+3) := fun i => i.castSucc.castSucc.castSucc
-  let i := (Fin.last m).castSucc.castSucc
-  let sigma := (Fin.last (m+1)).castSucc
-  let c := Fin.last (m+2)
-  .ex (.ex (.ex ((Formula.mem i (up J)).conj
-    ((Source.SetLanguage.edge (up f) i sigma).conj (Source.SetLanguage.edge sigma (up child) c)))))
-
-theorem children_semantics {m : Nat} (v : Fin m → M.Carrier .set) (J f child : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (children J f child) ↔
-      Children (v J) (v f) (v child) := by
-  simp only [children,Children,Formula.Realize,KuratowskiZF.source_edge,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
+source_model children {m} (J f child) ↔ Children in_model M at_env v using [KuratowskiZF.source_edge]
 
 def ChildCarrier (J f C : M.Carrier .set) : Prop := ∀ x,
   (Definitional.Project.FirstOrderSemantics.reduct M).mem x C ↔ Children J f x
@@ -168,8 +150,7 @@ theorem collected_iff {n : Nat} {R : Formula (n+2)} {env : Fin n → M.Carrier .
     · rintro ⟨child,p,ha,hz⟩
       exact (h z).mpr ⟨child,p,hz,(he child p).mp ha⟩
 
-theorem exists_mix (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (P J f a : M.Carrier .set) :
+family_theorem exists_mix ⟪binaryRelationModelAssignment [params => env]⟫ (P J f a : M.Carrier .set) :
     ∃ name, Mix R env P J f a name := by
   obtain ⟨C,hC⟩ := exists_children hM J f
   obtain ⟨idC,_,hid⟩ := ForcingConditionGraphs.exists_identity hM C

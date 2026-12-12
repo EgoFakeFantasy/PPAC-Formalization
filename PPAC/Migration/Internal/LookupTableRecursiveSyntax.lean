@@ -30,8 +30,7 @@ derive_rename criterion {m k} (w n i y) with ρ using [Formula.rename, legal_ren
 theorem intro_successor {m} {Γ : Context m} (w n i y t j : Fin m)
     (ht : Derives Γ (StructuralListProjectionSyntax.selected false w n t)) (hj : Derives Γ (.mem j w))
     (hi : Derives Γ (successor i j)) (hr : Derives Γ (executed w t j y)) : Derives Γ (successorCase w n i y) := by
-  apply Derives.exI t
-  apply Derives.exI j
+  supply_objects [t, j]
   exact of_eq (by simp only [successorBody, Formula.instantiate, Formula.rename, StructuralListProjectionSyntax.selected_rename, successor_rename, executed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI ht (.conjI (.conjI hj hi) hr))
 
 end PPAC.Migration.Internal.LookupTableRecursiveSyntax

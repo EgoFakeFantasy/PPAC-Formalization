@@ -60,11 +60,14 @@ theorem eqG_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
     ForcingAtomicRelations.forces_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
+model_hypotheses eligibleMonoidPresentation :=
+  (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
+  (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
+    (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+
 model_theorem eqG_refl (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e g r : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+    ⟪eligibleMonoidPresentation⟫
     (hg : CohenFilter (env (rho 3)) g) (hr : ForcingSupportSize.Injection (env (rho 0)) I r)
     (sigma : M.Carrier .set) : EqG (orderFormula (rho 0) mul) env (env (rho 6)) g r sigma sigma := by
   obtain ⟨d,hd⟩ := hg.2.1
@@ -81,9 +84,7 @@ model_theorem eqG_symm ⟪modelRelationArity⟫ {env : Fin k → M.Carrier .set}
 
 model_theorem eqG_trans (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e g r sigma tau upsilon : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+    ⟪eligibleMonoidPresentation⟫
     (hg : CohenFilter (env (rho 3)) g) (hr : ForcingSupportSize.Injection (env (rho 0)) I r)
     (ha : EqG (orderFormula (rho 0) mul) env (env (rho 6)) g r sigma tau)
     (hb : EqG (orderFormula (rho 0) mul) env (env (rho 6)) g r tau upsilon) :
@@ -105,9 +106,7 @@ model_theorem eqG_trans (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAss
 witness and strengthen only the ground diagram. -/
 model_theorem eqG_restrict (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e g r s sigma tau : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+    ⟪eligibleMonoidPresentation⟫
     (hg : CohenFilter (env (rho 3)) g) (hs : ForcingSupportSize.Injection (env (rho 0)) I s)
     (hsr : ForcingDiagramOrder.Le (env (rho 0)) (env mul) s r)
     (he : EqG (orderFormula (rho 0) mul) env (env (rho 6)) g r sigma tau) :

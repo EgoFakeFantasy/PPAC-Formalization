@@ -26,9 +26,7 @@ def EmbeddingLaws (w D S zero mul A W G e unit H : M.Carrier .set) : Prop :=
 
 model_theorem embedding_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit H : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪probeGeneratorPresentation⟫ (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hH : OldGraph zero D H) : EmbeddingLaws w D S zero mul A W G e unit H := by
   refine ⟨(hH e unit).mpr hUnit,?_,?_,?_,?_⟩
   · intro x y z ox oy oz hx hy hzv hp

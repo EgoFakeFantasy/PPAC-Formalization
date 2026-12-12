@@ -1,51 +1,27 @@
 /- Pinned ProductNames.actionHom: (permuteOrderIso pi).withTopCongr.
 Top is the internal empty set and coe p is the internal singleton {p}.
 Identity/composition and the source product order are transported exactly. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingWithTopCarrier
 
 namespace PPAC.Migration.ForcingWithTopAction
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
 open ForcingWithTopCarrier
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Lifted (r z t : M.Carrier .set) : Prop := (Empty z ∧ Empty t) ∨
   ∃ p q, Single z p ∧ Single t q ∧ PureKuratowski.PairMember M p q r
 
-def lifted {m : Nat} (r z t : Fin m) : Formula m :=
-  ((empty z).conj (empty t)).disj (.ex (.ex
-    ((single z.castSucc.castSucc (Fin.last m).castSucc).conj
-      ((single t.castSucc.castSucc (Fin.last (m+1))).conj
-        (Source.SetLanguage.edge r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))))))
-
-theorem lifted_semantics {m : Nat} (env : Fin m → M.Carrier .set) (r z t : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (lifted r z t) ↔
-      Lifted (env r) (env z) (env t) := by
-  simp only [lifted, Lifted, Formula.Realize, empty_semantics (M := M), single_semantics (M := M),
-    KuratowskiZF.source_edge, Fin.lastCases_last, Fin.lastCases_castSucc]
-  rfl
+source_model lifted {m} (r z t) ↔ Lifted in_model M at_env env
+  using [empty_semantics (M := M), single_semantics (M := M), KuratowskiZF.source_edge]
 
 def Graph (W r a : M.Carrier .set) : Prop :=
   ∀ z t, PureKuratowski.PairMember M z t a ↔
     (Definitional.Project.FirstOrderSemantics.reduct M).mem z W ∧ Lifted r z t
 
-def graph {m : Nat} (W r a : Fin m) : Formula m :=
-  .all (.all ((Source.SetLanguage.edge a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    ((Formula.mem (Fin.last m).castSucc W.castSucc.castSucc).conj
-      (lifted r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))
-
-theorem graph_semantics {m : Nat} (env : Fin m → M.Carrier .set) (W r a : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (graph W r a) ↔
-      Graph (env W) (env r) (env a) := by
-  simp only [graph, Graph, Source.Formula.iff, Formula.Realize, lifted_semantics (M := M),
-    KuratowskiZF.source_edge, Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact ⟨fun h z t => ⟨(h z t).1, (h z t).2⟩, fun h z t => ⟨(h z t).mp, (h z t).mpr⟩⟩
+source_model graph {m} (W r a) ↔ Graph in_model M at_env env
+  using [lifted_semantics (M := M), KuratowskiZF.source_edge]
 
 theorem lifted_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {P r z t s : M.Carrier .set} (hr : Endomap P r) (ht : Lifted r z t) (hs : Lifted r z s) : t = s := by
@@ -166,18 +142,8 @@ theorem graph_multiplication (hM : FirstOrder.Theory.Models M nativeZF)
 def Le (D mul z t : M.Carrier .set) : Prop := Empty t ∨
   ∃ p q, Single z p ∧ Single t q ∧ ForcingProductAction.Le D mul p q
 
-def le {m : Nat} (D mul z t : Fin m) : Formula m :=
-  (empty t).disj (.ex (.ex ((single z.castSucc.castSucc (Fin.last m).castSucc).conj
-    ((single t.castSucc.castSucc (Fin.last (m+1))).conj
-      (ForcingProductAction.le D.castSucc.castSucc mul.castSucc.castSucc
-        (Fin.last m).castSucc (Fin.last (m+1)))))))
-
-theorem le_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul z t : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (le D mul z t) ↔
-      Le (env D) (env mul) (env z) (env t) := by
-  simp only [le, Le, Formula.Realize, empty_semantics (M := M), single_semantics (M := M),
-    ForcingProductAction.le_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
-  rfl
+source_model le {m} (D mul z t) ↔ Le in_model M at_env env
+  using [empty_semantics (M := M), single_semantics (M := M), ForcingProductAction.le_semantics (M := M)]
 
 theorem le_coe {D mul z t p q : M.Carrier .set} (hz : Single z p) (ht : Single t q) :
     Le D mul z t ↔ ForcingProductAction.Le D mul p q := by

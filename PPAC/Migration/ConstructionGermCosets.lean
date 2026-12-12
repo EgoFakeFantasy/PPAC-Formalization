@@ -1,8 +1,11 @@
 /- Pinned ConcreteQuotients.countable_quotient_of_cells: source tail cosets.
 Actual internal eventual agreement is identified with inverse(pi)*sigma fixing
 a chain tail. Classes and their full quotient are constructed as sets. -/
+import PPAC.Migration.ClassQuotient
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCountableAlignments
+import PPAC.Migration.ModelRelationSchema
+import PPAC.Migration.DefinableOperation
 
 namespace PPAC.Migration.ConstructionGermCosets
 ppac_model M in_universe u
@@ -29,13 +32,7 @@ theorem stage_range (hM : FirstOrder.Theory.Models M nativeZF)
     (hC : Chain w D I mul q zero root vertices chain) (hiv : PureKuratowski.PairMember M i v chain) :
     ∃ r a U A, Code v r a U ∧ Range D r A ∧ Subset A I := by
   obtain ⟨_,_,_,r,a,U,_,hv,_,hr,_⟩ := hC.2.2.2.1 i v hiv
-  have hNative := (ForcingSupportSize.native_injection hM D I r).mp hr.1
-  obtain ⟨A,hA⟩ := ZF.exists_range_of_setFunction (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) hNative.1.1 hNative.1.2.1
-  have hRange : Range D r A := fun x => ⟨fun hx => by
-    obtain ⟨k,hkx⟩ := (hA x).mp hx
-    exact ⟨k,hNative.1.input_mem_of_pairMember hkx,hkx⟩,
-    fun ⟨k,_,hkx⟩ => (hA x).mpr ⟨k,hkx⟩⟩
+  obtain ⟨A,hRange⟩ := ConstructionBlockStages.range_exists hM hr.1.1
   exact ⟨r,a,U,A,hv,hRange,ForcingTailGroup.range_subset hr.1 hRange⟩
 
 theorem stage_range_subset {w D I mul q zero root vertices chain i v r a U A : M.Carrier .set}
@@ -170,26 +167,15 @@ infer_project_contract projection {m} (w D chain H pr) ↔ Projection
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (D I mul q root : M.Carrier .set) :
     ∃ H, Carrier D I mul q root H := by
   obtain ⟨G,hG⟩ := ForcingLabelPermutations.exists_carrier hM I
-  let schema : Project.UnarySchema 5 := {
-    body := ConstructionCountableAlignments.stabilizes 1 2 3 4 5 0
-    freeClosed := ConstructionCountableAlignments.stabilizes_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 5 := {
-    bound := Fin.cases D (Fin.cases I (Fin.cases mul (Fin.cases q (fun _ => root)))), free := fun _ => D }
-  have he pi : schema.denote env pi ↔ ConstructionCountableAlignments.Stabilizes D I mul q root pi :=
-    ConstructionCountableAlignments.stabilizes_semantics hM (env.push pi) 1 2 3 4 5 0
-  obtain ⟨H,hH⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env G
-  exact ⟨H,fun pi => ⟨fun hp => (he pi).mp ((hH pi).mp hp).2,
-    fun hp => (hH pi).mpr ⟨(hG pi).mpr hp.1,(he pi).mpr hp⟩⟩⟩
+  bind_model_schema schema env he := ConstructionCountableAlignments.stabilizes [D, I, mul, q, root]
+    free_at D in_model M using hM (pi) => ConstructionCountableAlignments.Stabilizes D I mul q root pi
+  exact ExactSeparation.bounded (ModelTransfer.project_models_iff.mp hM) schema env G he (fun pi hp => (hG pi).mpr hp.1)
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) (w D chain H pi : M.Carrier .set) :
     ∃ C, Class w D chain H pi C := by
-  let schema : Project.UnarySchema 4 := { body := same 1 2 3 4 0, freeClosed := same_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases chain (fun _ => pi))), free := fun _ => D }
-  have he sigma : schema.denote env sigma ↔ Same w D chain pi sigma :=
-    same_semantics hM (env.push sigma) 1 2 3 4 0
-  obtain ⟨C,hC⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env H
-  exact ⟨C,fun sigma => (hC sigma).trans (and_congr Iff.rfl (he sigma))⟩
+  bind_model_schema schema env he := same [w, D, chain, pi]
+    free_at D in_model M using hM (sigma) => Same w D chain pi sigma
+  exact ClassQuotient.separate hM (R := Same w D chain) schema env he
 
 theorem class_unique (hM : FirstOrder.Theory.Models M nativeZF) {w D chain H pi C E : M.Carrier .set}
     (hC : Class w D chain H pi C) (hE : Class w D chain H pi E) : C = E :=
@@ -201,11 +187,8 @@ theorem class_eq_of_same (hM : FirstOrder.Theory.Models M nativeZF)
     (hChain : Chain w D I mul q zero root vertices chain)
     (hC : Class w D chain H pi C) (hE : Class w D chain H sigma E)
     (hSame : Same w D chain pi sigma) : C = E := by
-  apply (ModelTransfer.extensionality hM).eq_of_same_members C E
-  intro tau
-  rw [hC tau,hE tau]
-  exact and_congr_right (fun _ => ⟨fun h => same_trans hM hw hChain (same_symm hSame) h,
-    fun h => same_trans hM hw hChain hSame h⟩)
+  exact ClassQuotient.equal_of_related hM (R := Same w D chain) (fun {_a _b} h => same_symm h)
+    (fun {_a _b _c} h g => same_trans hM hw hChain h g) hC hE hSame
 
 theorem class_eq_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q zero root vertices chain H pi sigma C E : M.Carrier .set}
@@ -222,26 +205,11 @@ theorem class_eq_iff (hM : FirstOrder.Theory.Models M nativeZF)
 
 theorem exists_quotient (hM : FirstOrder.Theory.Models M nativeZF) (w D chain H : M.Carrier .set) :
     ∃ Q pr, MapsTo H Q pr ∧ Classes w D chain H Q ∧ Projection w D chain H pr := by
-  let schema : Project.BinarySchema 4 := { body := eqClass 2 3 4 5 1 0, freeClosed := eqClass_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases chain (fun _ => H))), free := fun _ => D }
-  have he pi C : schema.denote env pi C ↔ Class w D chain H pi C :=
-    eqClass_semantics hM ((env.push pi).push C) 2 3 4 5 1 0
-  have ht : ∀ pi, (Project.FirstOrderSemantics.reduct M).mem pi H → ∃ C, schema.denote env pi C := by
-    intro pi _
-    obtain ⟨C,hC⟩ := exists_class hM w D chain H pi
-    exact ⟨C,(he pi C).mpr hC⟩
-  have hu : ∀ pi C E, schema.denote env pi C → schema.denote env pi E → C = E :=
-    fun pi C E hC hE => class_unique hM ((he pi C).mp hC) ((he pi E).mp hE)
-  obtain ⟨Q,hQ⟩ := ZF.exists_functionalImage (ModelTransfer.project_models_iff.mp hM) schema env H ht hu
-  obtain ⟨pr,hpr,hEdge⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env ht (fun pi _ C E hC hE => hu pi C E hC hE)
-    (fun pi C hp hC => (hQ C).mpr ⟨pi,hp,hC⟩)
-  refine ⟨Q,pr,(ForcingSupportSize.native_mapsTo hM H Q pr).mpr hpr,?_,?_⟩
-  · intro C
-    exact (hQ C).trans ⟨fun ⟨pi,hp,hC⟩ => ⟨pi,hp,(he pi C).mp hC⟩,
-      fun ⟨pi,hp,hC⟩ => ⟨pi,hp,(he pi C).mpr hC⟩⟩
-  · exact fun pi C => (hEdge pi C).trans (and_congr Iff.rfl (he pi C))
+  bind_model_schema schema env he := eqClass [w, D, chain, H]
+    free_at D in_model M using hM (pi C) => Class w D chain H pi C
+  let op : DefinableOperation (M := M) H (Class w D chain H) :=
+    ⟨_,schema,env,he,fun x _ => exists_class hM w D chain H x,fun _ _ _ _ => class_unique hM⟩
+  exact op.image_graph hM
 
 /-- An actual alignment pair codes the whole coset of its permutation. -/
 def CodeFor (w D I mul q root chain H p C : M.Carrier .set) : Prop :=
@@ -273,17 +241,11 @@ theorem countable (hM : FirstOrder.Theory.Models M nativeZF)
   have hZF := ModelTransfer.project_models_iff.mp hM
   let P := KuratowskiZF.interpretation hM
   obtain ⟨pairs,hPairs⟩ := ZF.exists_cartesianProduct hZF P w base
-  obtain ⟨id,hId⟩ := ZF.exists_identityBijection hZF P w
-  have hwc := ExistingCardinalBounds.omega_cardinal_l P hZF hw
-  have hInfinite : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal P w w := ⟨hwc,id,hId.1⟩
-  have hPairsSmall := ExistingCardinalBounds.infinite_product_l P hZF hw hInfinite ⟨id,hId.1⟩
+  have hInfinite := ExistingCardinalBounds.omega_infinite_l P hZF hw
+  have hPairsSmall := ExistingCardinalBounds.infinite_product_l P hZF hw hInfinite hInfinite.2
     ((ForcingSupportSize.native_small hM base w).mp hb) hPairs
-  let schema : Project.BinarySchema 8 := { body := codeFor 2 3 4 5 6 7 8 9 1 0, freeClosed := codeFor_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 8 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases I (Fin.cases mul
-      (Fin.cases q (Fin.cases root (Fin.cases chain (fun _ => H))))))), free := fun _ => D }
-  have he p C : schema.denote env p C ↔ CodeFor w D I mul q root chain H p C :=
-    codeFor_semantics hM ((env.push p).push C) 2 3 4 5 6 7 8 9 1 0
+  bind_model_schema schema env he := codeFor [w, D, I, mul, q, root, chain, H]
+    free_at D in_model M using hM (p C) => CodeFor w D I mul q root chain H p C
   let domain : Project.UnarySchema 8 := { body := .existsE schema.body, freeClosed := by simp -implicitDefEqProofs [schema,Definitional.Formula.FreeClosed,codeFor_freeClosed] }
   have hd p : domain.denote env p ↔ ∃ C, CodeFor w D I mul q root chain H p C := by
     change Project.Formula.satisfies (env.push p) (.existsE schema.body) ↔ _
@@ -299,7 +261,7 @@ theorem countable (hM : FirstOrder.Theory.Models M nativeZF)
     (by intro p C _ hC; obtain ⟨pi,hpi,_,hClass⟩ := (he p C).mp hC; exact (hQ C).mpr ⟨pi,hpi,hClass⟩)
   have hSmall := ForcingSupportSize.small_subset hM (fun p hp => ((hCodes' p).mp hp).1)
     ((ForcingSupportSize.native_small hM pairs w).mpr hPairsSmall)
-  apply ConstructionProbeCardinality.indexed_quotient_bound hM hwc.1 hSmall
+  apply ConstructionProbeCardinality.indexed_quotient_bound hM hInfinite.1.1 hSmall
     ((ForcingSupportSize.native_mapsTo hM codes Q f).mpr hf)
   intro C hCQ
   obtain ⟨pi,hpi,hClass⟩ := (hQ C).mp hCQ

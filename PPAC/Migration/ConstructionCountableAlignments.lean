@@ -5,6 +5,7 @@ import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCountableReordering
 import PPAC.Migration.ConstructionReorderedDescent
 import PPAC.Migration.ForcingGermAlignments
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionCountableAlignments
 ppac_model M in_universe u
@@ -44,19 +45,13 @@ theorem exists_points (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q zero root vertices chain pi : M.Carrier .set}
     (hC : Chain w D I mul q zero root vertices chain) :
     ∃ A, ∀ p, (Project.FirstOrderSemantics.reduct M).mem p A ↔ Point D I mul q root chain pi p := by
-  let schema : Project.UnarySchema 7 := { body := point 1 2 3 4 5 6 7 0, freeClosed := point_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 7 := {
-    bound := Fin.cases D (Fin.cases I (Fin.cases mul (Fin.cases q (Fin.cases root (Fin.cases chain (fun _ => pi)))))),
-    free := fun _ => D }
-  have he p : schema.denote env p ↔ Point D I mul q root chain pi p :=
-    point_semantics hM (env.push p) 1 2 3 4 5 6 7 0
+  bind_model_schema schema env he := point [D, I, mul, q, root, chain, pi]
+    free_at D in_model M using hM (p) => Point D I mul q root chain pi p
   obtain ⟨P,hP⟩ := ZF.exists_cartesianProduct (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM) w D
-  obtain ⟨A,hA⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env P
-  refine ⟨A,fun p => ⟨fun hp => (he p).mp ((hA p).mp hp).2,?_⟩⟩
-  intro hp
-  obtain ⟨i,x,hpx,hAlign⟩ := hp
+  apply ExactSeparation.bounded (ModelTransfer.project_models_iff.mp hM) schema env P he
+  rintro p ⟨i,x,hpx,hAlign⟩
   have ht := alignment_typed hC hAlign
-  exact (hA p).mpr ⟨(hP p).mpr ⟨i,ht.1,x,ht.2,hpx⟩,(he p).mpr ⟨i,x,hpx,hAlign⟩⟩
+  exact (hP p).mpr ⟨i,ht.1,x,ht.2,hpx⟩
 
 /-- Discharge every original finite-descent Input from the existing
 alignment laws on the actual set of pairs; no replacement oracle remains. -/
@@ -154,17 +149,8 @@ model_theorem construction ⟪modelWithDirectedChoice⟫
   have hZF := ModelTransfer.project_models_iff.mp hM
   let P := KuratowskiZF.interpretation hM
   have hNative := (ForcingSupportSize.native_mapsTo hM w V graph).mp hIndices.1
-  obtain ⟨s,hs⟩ := ZF.exists_range_of_setFunction hZF P hNative.1 hNative.2.1
-  have hMap : MapsTo w s graph := ⟨hIndices.1.1,fun i x hx => (hs x).mpr ⟨i,hx⟩⟩
-  obtain ⟨id,hId⟩ := ZF.exists_identityBijection hZF P w
-  have hsSmall := ExistingOrdinalImage.ordinal_image_bound_l P hZF
-    (ExistingCardinalBounds.omega_cardinal_l P hZF hw).1 ⟨id,hId.1⟩
-    ((ForcingSupportSize.native_mapsTo hM w s graph).mp hMap)
-    (fun x hx => by obtain ⟨i,hix⟩ := (hs x).mp hx; exact ⟨i,function_input hIndices.1.1 hix,hix⟩)
-  have hsV : Subset s V := by
-    intro x hx
-    obtain ⟨i,hix⟩ := (hs x).mp hx
-    exact hIndices.1.2 i x hix
+  have hinf := ExistingCardinalBounds.omega_infinite_l P hZF hw
+  obtain ⟨s,hs,hsV,hsSmall⟩ := ExistingOrdinalImage.exists_bounded_range P hZF hinf.1.1 hinf.2 hNative
   obtain ⟨base,futures,muls,hReordered,hCount,hSub,hBottom⟩ := ConstructionCountableReordering.construction hM
     hChoice hw hz hzw hv hc hJ hStages hT hIndex hCells hNew hData hGraph hD hDc hsV
     ((ForcingSupportSize.native_small hM s w).mpr hsSmall)

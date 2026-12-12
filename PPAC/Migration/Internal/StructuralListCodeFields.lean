@@ -7,27 +7,17 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem head_subst {m} {Γ : Context m} (w h k t n : Fin m) (he : Derives Γ (.equal h k))
     (hc : Derives Γ (consCode w h t n)) : Derives Γ (consCode w k t n) := by
-  have hi : Derives Γ ((consCode w.castSucc (Fin.last m) t.castSucc n.castSucc).instantiate h) := by
-    simpa only [Formula.instantiate, consCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hc
-  have ho := Derives.eqSubst (consCode w.castSucc (Fin.last m) t.castSucc n.castSucc) he hi
-  simpa only [Formula.instantiate, consCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hc at_matrix (consCode w.castSucc (Fin.last m) t.castSucc n.castSucc) via [consCode_rename]
 
 theorem tail_subst {m} {Γ : Context m} (w h t u n : Fin m) (he : Derives Γ (.equal t u))
     (hc : Derives Γ (consCode w h t n)) : Derives Γ (consCode w h u n) := by
-  have hi : Derives Γ ((consCode w.castSucc h.castSucc (Fin.last m) n.castSucc).instantiate t) := by
-    simpa only [Formula.instantiate, consCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hc
-  have ho := Derives.eqSubst (consCode w.castSucc h.castSucc (Fin.last m) n.castSucc) he hi
-  simpa only [Formula.instantiate, consCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hc at_matrix (consCode w.castSucc h.castSucc (Fin.last m) n.castSucc) via [consCode_rename]
 
 theorem heads_equal {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s h t a k u b : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w)) (hk : Derives Γ (.mem k w)) (hu : Derives Γ (.mem u w))
     (ha : Derives Γ (consCode w h t a)) (hb : Derives Γ (consCode w k u b)) (he : Derives Γ (agree w s a b)) : Derives Γ (.equal h k) := by
-  let Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
-  let Δ := Context.add Z (Context.image Formula.raise Γ)
-  have hzEx : Derives Γ (.ex Z) := .conjL (.conjL hw)
-  apply Derives.exE (p := Z) hzEx
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ Z
+  with_zf hZ as hZ1 : obtain_object Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m)) from (show Derives Γ (.ex Z) from .conjL (.conjL hw)) in Δ : Γ
   move_facts (under · Z) with [hw => hw1, hs => hs1 : successor_rename, ha => ha1, hb => hb1,
     he => he1 : agree_rename]
   have hZZ : Derives Δ Z := .hyp (Or.inl rfl)
@@ -43,11 +33,7 @@ theorem tail_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s h t 
     (ha : Derives Γ (consCode w h t a)) (hb : Derives Γ (consCode w k u b)) (he : Derives Γ (agree w s a b))
     (hi : Derives Γ (.mem i r)) : Derives Γ ((field w t i y).iff (field w u i y)) := by
   have hiW := StructuralListTraceOrder.member_member hZ w i r hw hr hi
-  let J := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) i.castSucc)
-  let Δ := Context.add J (Context.image Formula.raise Γ)
-  have hjEx : Derives Γ (.ex J) := .impE (OmegaSyntax.step_at w i (.conjL hw)) hiW
-  apply Derives.exE (p := J) hjEx
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ J
+  with_zf hZ as hZ1 : obtain_object J := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) i.castSucc) from (show Derives Γ (.ex J) from .impE (OmegaSyntax.step_at w i (.conjL hw)) hiW) in Δ : Γ
   move_facts (under · J) with [hw => hw1, hs => hs1 : successor_rename, ha => ha1, hb => hb1,
     he => he1 : agree_rename]
   have hJ : Derives Δ J := .hyp (Or.inl rfl)

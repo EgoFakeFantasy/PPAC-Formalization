@@ -2,20 +2,16 @@
 membership equation. The condition map is an arbitrary definable total
 single-valued relation, with all object parameters retained. The actual
 ConditionAction.actCode is a later instance, not a restriction of this schema. -/
+import PPAC.Migration.ConstructionModelHypotheses
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingNameRecursion
 import PPAC.Migration.GodelDefRecursion
 import YesMetaZFC.SetTheory.ProductConstruction
 
 namespace PPAC.Migration.ForcingMapConditions
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 4096
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def MapRel {n : Nat} (f : Formula (n+2)) (params : Fin n → M.Carrier .set) (x y : M.Carrier .set) : Prop :=
   Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem (Fin.lastCases y (Fin.lastCases x params)) f
@@ -28,10 +24,9 @@ def function {n m : Nat} (f : Formula (n+2)) (rho : Fin n → Fin m) : Formula m
     (.all ((ReplacementPredicates.rel f (paramsUp (paramsUp (paramsUp rho)))
       (Fin.last m).castSucc.castSucc (Fin.last (m+2))).imp (.equal (Fin.last (m+2)) (Fin.last (m+1)).castSucc)))))
 
-theorem rel_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f : Formula (n+2))
-    (rho : Fin n → Fin m) (x y : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (ReplacementPredicates.rel f rho x y) ↔
-      MapRel f (fun i => v (rho i)) (v x) (v y) := by
+source_readback rel_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f : Formula (n+2))
+    (rho : Fin n → Fin m) (x y : Fin m)
+    ReplacementPredicates.rel as_relation MapRel in_model M at_env v on [f, rho, x, y] := by
   rw [ReplacementPredicates.rel, Source.SetLanguage.relation, DefinableMinimaChoice.realize_rename]
   have he : (fun i => v (Fin.lastCases y (Fin.lastCases x rho) i)) =
       Fin.lastCases (v y) (Fin.lastCases (v x) (fun i => v (rho i))) := by
@@ -82,10 +77,9 @@ theorem entry_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f : Formula 
     rel_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
   rfl
 
-theorem equation_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f : Formula (n+2))
-    (rho : Fin n → Fin m) (sigma g output : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (equation f rho sigma g output) ↔
-      Equation f (fun i => v (rho i)) (v sigma) (v g) (v output) := by
+source_readback equation_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f : Formula (n+2))
+    (rho : Fin n → Fin m) (sigma g output : Fin m)
+    equation as_relation Equation in_model M at_env v on [f, rho, sigma, g, output] := by
   simp only [equation, Source.Formula.iff, Formula.Realize, entry_semantics (M := M), paramsUp,
     Fin.lastCases_last, Fin.lastCases_castSucc, Equation]
   exact forall_congr' (fun _ => ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩)
@@ -97,8 +91,7 @@ theorem operator_semantics {n : Nat} (f : Formula (n+2)) (params : Fin n → M.C
   simp only [equation_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
 
 /-- Reuse the exact existing Source-to-Project encoder for functional Replacement. -/
-theorem binary_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (f : Formula (n+2)) (params : Fin n → M.Carrier .set) (default x y : M.Carrier .set) :
+family_theorem binary_semantics ⟪binaryRelationModelAssignment [R => f]⟫ (default x y : M.Carrier .set) :
     (ProjectSyntax.binary f).denote
       ({ bound := fun i => params i.rev, free := fun _ => default } :
         SetTheory.Env (Definitional.Project.FirstOrderSemantics.reduct M) n) x y ↔ MapRel f params x y := by
@@ -131,8 +124,7 @@ theorem coordinate_bound (hM : FirstOrder.Theory.Models M nativeZF) (g : M.Carri
     exact (hV z).mpr ⟨part, (hU part).mpr ⟨code, hMem, hPart⟩, hZ⟩
   exact ⟨hb x (Or.inl rfl), hb y (Or.inr rfl)⟩
 
-theorem equation_exists (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (f : Formula (n+2)) (params : Fin n → M.Carrier .set) (hf : IsFunction f params)
+family_theorem equation_exists ⟪binaryRelationModelAssignment [R => f]⟫ (hf : IsFunction f params)
     (sigma g : M.Carrier .set) : ∃ output, Equation f params sigma g output := by
   let E := (Definitional.Project.FirstOrderSemantics.reduct M).mem
   have hZF := ModelTransfer.project_models_iff.mp hM
@@ -174,8 +166,7 @@ theorem equation_exists (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
       (hMappedBound mappedCondition).mpr ⟨condition, (hConditionBound tau condition he).2, (hRel condition mappedCondition).mpr hfValue⟩,
       hCode⟩
 
-theorem operator_facts (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (f : Formula (n+2)) (params : Fin n → M.Carrier .set) (hf : IsFunction f params) :
+family_theorem operator_facts ⟪binaryRelationModelAssignment [R => f]⟫ (hf : IsFunction f params) :
     ForcingNameRecursion.OperatorFacts (operator f) params := by
   constructor
   · intro sigma g
@@ -212,24 +203,19 @@ def mapping {n m : Nat} (f : Formula (n+2)) (rho : Fin n → Fin m) (sigma outpu
 def Mapped {n : Nat} (f : Formula (n+2)) (params : Fin n → M.Carrier .set) (sigma output : M.Carrier .set) : Prop :=
   ForcingNameRecursion.Value (operator f) params sigma output
 
-theorem mapping_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f : Formula (n+2))
-    (rho : Fin n → Fin m) (sigma output : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (mapping f rho sigma output) ↔
-      Mapped f (fun i => v (rho i)) (v sigma) (v output) :=
-  ForcingNameRecursion.value_semantics v (operator f) rho sigma output
+source_readback mapping_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f : Formula (n+2))
+    (rho : Fin n → Fin m) (sigma output : Fin m)
+    mapping as_relation Mapped in_model M at_env v on [f, rho, sigma, output] := ForcingNameRecursion.value_semantics v (operator f) rho sigma output
 
-theorem exists_mapping (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (f : Formula (n+2)) (params : Fin n → M.Carrier .set) (hf : IsFunction f params) (sigma : M.Carrier .set) :
+family_theorem exists_mapping ⟪binaryRelationModelAssignment [R => f]⟫ (hf : IsFunction f params) (sigma : M.Carrier .set) :
     ∃ output, Mapped f params sigma output :=
   ForcingNameRecursion.exists_value hM (operator f) params (operator_facts hM f params hf) sigma
 
-theorem unique (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {f : Formula (n+2)} {params : Fin n → M.Carrier .set} (hf : IsFunction f params)
+model_theorem unique ⟪binaryMapModelAssignment⟫ (hf : IsFunction f params)
     {sigma x y : M.Carrier .set} (hx : Mapped f params sigma x) (hy : Mapped f params sigma y) : x = y :=
   ForcingNameRecursion.unique hM (operator_facts hM f params hf) hx hy
 
-theorem mem_mapping (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {f : Formula (n+2)} {params : Fin n → M.Carrier .set} (hf : IsFunction f params)
+model_theorem mem_mapping ⟪binaryMapModelAssignment⟫ (hf : IsFunction f params)
     {sigma output : M.Carrier .set} (hs : Mapped f params sigma output) (z : M.Carrier .set) :
     (Definitional.Project.FirstOrderSemantics.reduct M).mem z output ↔
       ∃ tau condition childValue mappedCondition, PureKuratowski.PairMember M tau condition sigma ∧
@@ -247,8 +233,7 @@ theorem mem_mapping (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     have heq' := unique hM hf hv ⟨g, hg, hw⟩
     exact (heq z).mpr ⟨tau, condition, v, q, he, heq'.symm ▸ hw, hfValue, hCode⟩
 
-theorem edge_mapping (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {f : Formula (n+2)} {params : Fin n → M.Carrier .set} (hf : IsFunction f params)
+model_theorem edge_mapping ⟪binaryMapModelAssignment⟫ (hf : IsFunction f params)
     {sigma output : M.Carrier .set} (hs : Mapped f params sigma output) (child condition : M.Carrier .set) :
     PureKuratowski.PairMember M child condition output ↔
       ∃ tau p, PureKuratowski.PairMember M tau p sigma ∧ Mapped f params tau child ∧ MapRel f params p condition := by
@@ -275,8 +260,7 @@ theorem edgeEntry_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f : Form
     rel_semantics (M := M), paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc]
   rfl
 
-theorem empty_mapping (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {f : Formula (n+2)} {params : Fin n → M.Carrier .set} (hf : IsFunction f params)
+model_theorem empty_mapping ⟪binaryMapModelAssignment⟫ (hf : IsFunction f params)
     (empty : M.Carrier .set) (hEmpty : ∀ x, ¬ (Definitional.Project.FirstOrderSemantics.reduct M).mem x empty) :
     Mapped f params empty empty := by
   obtain ⟨output, hs⟩ := exists_mapping hM f params hf empty

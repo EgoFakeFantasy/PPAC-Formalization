@@ -4,6 +4,7 @@ Consumers: ConcreteSystem.label_available_center/labelFiberEmbedding and the
 already migrated actual ComponentGluing, not a second quotient backend. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingComponentGluing
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ForcingLabelSystem
 ppac_model M in_universe u
@@ -28,10 +29,7 @@ theorem exists_range (hM : FirstOrder.Theory.Models M nativeZF)
   have hn := (ForcingSupportSize.native_injection hM D I r).mp hr
   obtain ⟨O,hO⟩ := ZF.exists_range_of_setFunction (ModelTransfer.project_models_iff.mp hM)
     (KuratowskiZF.interpretation hM) hn.1.1 hn.1.2.1
-  exact ⟨O,fun y => ⟨fun hy => by
-    obtain ⟨x,hxy⟩ := (hO y).mp hy
-    exact ⟨x,ForcingConditionGraphs.function_input hr.1.1 hxy,hxy⟩,
-    fun ⟨x,_,hxy⟩ => (hO y).mpr ⟨x,hxy⟩⟩⟩
+  exact ⟨O,SetFunctionRange.read hn.1 hO⟩
 
 theorem range_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {D r O P : M.Carrier .set} (hO : Range D r O) (hP : Range D r P) : O = P :=
@@ -154,9 +152,8 @@ theorem exists_maps (hM : FirstOrder.Theory.Models M nativeZF)
     (hObj : MapsTo diagrams image objects) (hObjects : Objects D diagrams objects)
     (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S) :
     ∃ mapImage maps, MapsTo S mapImage maps ∧ Maps objects S maps := by
-  let schema : Project.BinarySchema 1 := { body := mapRow 2 1 0, freeClosed := mapRow_freeClosed _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 1 := { bound := fun _ => objects, free := fun _ => S }
-  have he z f : schema.denote env z f ↔ MapRow objects z f := mapRow_semantics hM ((env.push z).push f) 2 1 0
+  bind_model_schema schema env he := mapRow [objects]
+    free_at S in_model M using hM (z f) => MapRow objects z f
   have ht : ∀ z, (Project.FirstOrderSemantics.reduct M).mem z S → ∃ f, schema.denote env z f := by
     intro z hz
     obtain ⟨r,s,hr,hs,hle,hz⟩ := (hS z).mp hz

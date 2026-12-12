@@ -21,11 +21,11 @@ abbrev body23 : Expr 4 := imp (.var 3) (exE (.var 1))
 abbrev body25 : Expr 6 := imp (eqE (.var 1) (.var 2)) (imp (.var 4) (.var 5))
 
 include hM in
-theorem read20 {m} (v : Fin m → (V).Domain) (W Z a row : Fin m) {ys : Fin 3 → (V).Domain}
+private theorem readInstance (universal : Bool) {m} (v : Fin m → (V).Domain) (W Z a row : Fin m) {ys : Fin 3 → (V).Domain}
     (ow : ConstructibleParameters.omegaValue (V).mem (v W)) (ez : ∀ i, ¬ (V).mem i (v Z)) (scope : ys 0 = v a)
-    (head : Head (M := M) 0 (v W) ys (v row)) (accepted : Source.Formula.Realize (V).mem v (rowAt 20 W row)) :
+    (head : Head (M := M) 0 (v W) ys (v row)) (accepted : Source.Formula.Realize (V).mem v (LogicalInstantiateNodeSyntax.node4 universal W row)) :
     ∃ xs : Fin 4 → (V).Domain, ∃ one, (∀ i, (V).mem (xs i) (v W)) ∧ (V).SuccessorOf one (v Z) ∧
-      Value (M := M) body20 (v W) xs (ys 2) ∧
+      Value (M := M) (if universal then body20 else body23) (v W) xs (ys 2) ∧
       HenkinRebase.Typed (M := M) (v W) one (v a) (xs 1) ∧
       Term (M := M) (v W) (v Z) (v a) (xs 2) ∧
       Inst (M := M) (v W) (v Z) (v a) one (xs 2) (xs 1) (xs 3) := by
@@ -36,13 +36,18 @@ theorem read20 {m} (v : Fin m → (V).Domain) (W Z a row : Fin m) {ys : Fin 3 �
   let E := SourceInterpretation.zf hM e
   have empty : Source.Formula.Realize (V).mem e (OmegaSyntax.empty (r Z)) := by
     simpa only [OmegaSyntax.empty,Source.Formula.Realize,Fin.lastCases_castSucc,Fin.lastCases_last,save] using ez
-  have norm := SourceInterpretation.read e (.impE (.conjL (LogicalInstantiateNode.matrix4_iff E true (r W) (r Z) (r row) s
+  have norm := SourceInterpretation.read e (.impE (.conjL (LogicalInstantiateNode.matrix4_iff E universal (r W) (r Z) (r row) s
     (.hyp ((ConstructibleParameters.omega_at _ e (r W)).mpr ((save W) ▸ ow))) (.hyp empty))) (.hyp matrix))
   have nat := environment (M := M) e (r W) s matrix.1
   rw [save W] at nat
-  have graph := (value_at (M := M) e ObjectLogicalAxiom.rule20.head (r W) s (r row)).mp matrix.2.2.1
+  have graph := (value_at (M := M) e (LogicalInstantiateNodeSyntax.head4 universal) (r W) s (r row)).mp matrix.2.2.1
   rw [save W,save row] at graph
-  obtain ⟨free,root⟩ := CheckerPropositional.scope_output hM 20 _ (.var 0) body20 ow nat graph head
+  have parts : Value (M := M) (.var (0 : Fin 4)) (v W) (e ∘ s) (ys 0) ∧
+      Value (M := M) (if universal then body20 else body23) (v W) (e ∘ s) (ys 2) := by
+    cases universal
+    · exact CheckerPropositional.scope_output hM 23 _ (.var 0) body23 ow nat graph head
+    · exact CheckerPropositional.scope_output hM 20 _ (.var 0) body20 ow nat graph head
+  obtain ⟨free,root⟩ := parts
   have slot : e (s 0) = v a := (show ys 0 = e (s 0) from free.2).symm.trans scope
   obtain ⟨one,unit,data⟩ := norm.2.2
   let d := Fin.lastCases (motive := fun _ => (V).Domain) one e
@@ -56,6 +61,17 @@ theorem read20 {m} (v : Fin m → (V).Domain) (W Z a row : Fin m) {ys : Fin 3 �
   exact ⟨e ∘ s,one,nat,su,root,tp,tx,ix⟩
 
 include hM in
+theorem read20 {m} (v : Fin m → (V).Domain) (W Z a row : Fin m) {ys : Fin 3 → (V).Domain}
+    (ow : ConstructibleParameters.omegaValue (V).mem (v W)) (ez : ∀ i, ¬ (V).mem i (v Z)) (scope : ys 0 = v a)
+    (head : Head (M := M) 0 (v W) ys (v row)) (accepted : Source.Formula.Realize (V).mem v (rowAt 20 W row)) :
+    ∃ xs : Fin 4 → (V).Domain, ∃ one, (∀ i, (V).mem (xs i) (v W)) ∧ (V).SuccessorOf one (v Z) ∧
+      Value (M := M) body20 (v W) xs (ys 2) ∧
+      HenkinRebase.Typed (M := M) (v W) one (v a) (xs 1) ∧
+      Term (M := M) (v W) (v Z) (v a) (xs 2) ∧
+      Inst (M := M) (v W) (v Z) (v a) one (xs 2) (xs 1) (xs 3) :=
+  readInstance hM true v W Z a row ow ez scope head accepted
+
+include hM in
 theorem read23 {m} (v : Fin m → (V).Domain) (W Z a row : Fin m) {ys : Fin 3 → (V).Domain}
     (ow : ConstructibleParameters.omegaValue (V).mem (v W)) (ez : ∀ i, ¬ (V).mem i (v Z)) (scope : ys 0 = v a)
     (head : Head (M := M) 0 (v W) ys (v row)) (accepted : Source.Formula.Realize (V).mem v (rowAt 23 W row)) :
@@ -63,32 +79,8 @@ theorem read23 {m} (v : Fin m → (V).Domain) (W Z a row : Fin m) {ys : Fin 3 �
       Value (M := M) body23 (v W) xs (ys 2) ∧
       HenkinRebase.Typed (M := M) (v W) one (v a) (xs 1) ∧
       Term (M := M) (v W) (v Z) (v a) (xs 2) ∧
-      Inst (M := M) (v W) (v Z) (v a) one (xs 2) (xs 1) (xs 3) := by
-  let r := @HornBinderSyntax.old m 4
-  let s := @HornBinderSyntax.slot m 4
-  obtain ⟨e,keep,matrix⟩ := CheckerAtomReading.unpack 4 accepted
-  have save (i : Fin m) : e (r i) = v i := keep i
-  let E := SourceInterpretation.zf hM e
-  have empty : Source.Formula.Realize (V).mem e (OmegaSyntax.empty (r Z)) := by
-    simpa only [OmegaSyntax.empty,Source.Formula.Realize,Fin.lastCases_castSucc,Fin.lastCases_last,save] using ez
-  have norm := SourceInterpretation.read e (.impE (.conjL (LogicalInstantiateNode.matrix4_iff E false (r W) (r Z) (r row) s
-    (.hyp ((ConstructibleParameters.omega_at _ e (r W)).mpr ((save W) ▸ ow))) (.hyp empty))) (.hyp matrix))
-  have nat := environment (M := M) e (r W) s matrix.1
-  rw [save W] at nat
-  have graph := (value_at (M := M) e ObjectLogicalAxiom.rule23.head (r W) s (r row)).mp matrix.2.2.1
-  rw [save W,save row] at graph
-  obtain ⟨free,root⟩ := CheckerPropositional.scope_output hM 23 _ (.var 0) body23 ow nat graph head
-  have slot : e (s 0) = v a := (show ys 0 = e (s 0) from free.2).symm.trans scope
-  obtain ⟨one,unit,data⟩ := norm.2.2
-  let d := Fin.lastCases (motive := fun _ => (V).Domain) one e
-  let up := @Fin.castSucc (m+4)
-  let j := Fin.last (m+4)
-  have su := (HenkinRebase.succ_at hM d j (up (r Z))).mp unit
-  have tp := (HenkinRebase.typed_at d (up (r W)) j (up (s 0)) (up (s 1))).mp data.1
-  have tx := (term_at d (up (r W)) (up (r Z)) (up (s 0)) (up (s 2))).mp data.2.1
-  have ix := (inst_at d (up (r W)) (up (r Z)) (up (s 0)) j (up (s 2)) (up (s 1)) (up (s 3))).mp data.2.2
-  simp only [d,up,j,Fin.lastCases_castSucc,Fin.lastCases_last,save,slot] at su tp tx ix
-  exact ⟨e ∘ s,one,nat,su,root,tp,tx,ix⟩
+      Inst (M := M) (v W) (v Z) (v a) one (xs 2) (xs 1) (xs 3) :=
+  readInstance hM false v W Z a row ow ez scope head accepted
 
 include hM in
 theorem read25 {m} (v : Fin m → (V).Domain) (W Z a row : Fin m) {ys : Fin 3 → (V).Domain}

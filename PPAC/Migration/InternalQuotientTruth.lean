@@ -14,18 +14,8 @@ private abbrev conv := PureKuratowskiProject.convention
 
 structure Data (A : Type u) where
   ground : GroundData A
-  w : A
-  P : A
-  R : A
-  assignments : A
-  pairs : A
-  Q : A
-  membership : A
-  classAssignments : A
-  program : A
-  len : A
-  forceHistory : A
-  truthHistory : A
+  (w P R assignments pairs Q : A)
+  (membership classAssignments program len forceHistory truthHistory : A)
 
 def Data.map {A B} (t : Data A) (f : A → B) : Data B :=
   ⟨t.ground.map f,f t.w,f t.P,f t.R,f t.assignments,f t.pairs,f t.Q,f t.membership,

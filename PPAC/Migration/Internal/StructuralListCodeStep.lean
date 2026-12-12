@@ -12,15 +12,11 @@ theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b : Fin
     (he : Derives Γ (agree w s a b)) : Derives Γ (.equal a b) := by
   have hva := StructuralListCodeLength.successor_view hZ w a r s hw hr hs ha
   have hvb := StructuralListCodeLength.successor_view hZ w b r s hw hr hs hb
-  let A := consViewBody w a r
-  let Ξ := Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_view w a r _ hva
-  have hA : Derives Ξ A := .hyp (Or.inl rfl)
+  obtain_objects 2, A := consViewBody w a r in Ξ : Γ
+    via (eliminate_view w a r _ hva) recording hA
   carry_facts Ξ via (OrderedPairElimination.under_two · A) with [hvb ⇒ hvb2 normalize [Formula.raise, consView_rename]]
-  let B := consViewBody w.castSucc.castSucc b.castSucc.castSucc r.castSucc.castSucc
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Ξ))
-  apply eliminate_view w.castSucc.castSucc b.castSucc.castSucc r.castSucc.castSucc _ hvb2
-  have hZ4 : ZFContext.Evidence Δ := ZFContext.under_two (ZFContext.under_two hZ A) B
+  with_zf (ZFContext.under_two hZ A) as hZ4 : obtain_objects 2, B := consViewBody w.castSucc.castSucc b.castSucc.castSucc r.castSucc.castSucc in Δ : Ξ
+    via (eliminate_view w.castSucc.castSucc b.castSucc.castSucc r.castSucc.castSucc _ hvb2)
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ p.raise.raise.raise.raise :=
     OrderedPairElimination.under_two (OrderedPairElimination.under_two hp A) B
   move_facts lift with [hw => hw4, hs => hs4 : successor_rename, hi => hi4 : property_rename,

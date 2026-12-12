@@ -8,22 +8,14 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem subst_source_bound_size {m} {Γ : Context m} (w r s a b c d A C K H V : Fin m)
     (he : Derives Γ (.equal A V)) (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A C K H)) :
     Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w r s a b c d V C K H) := by
-  let P := raised_coords% SyntaxCodedMixedBinderSyntax.lifted 1 (w r s a b c d) (Fin.last m) C.castSucc K.castSucc H.castSucc
-  have e0 : P.instantiate A = SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A C K H := by
-    simp only [P, Formula.instantiate, SyntaxCodedMixedBinderSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate V = SyntaxCodedMixedBinderSyntax.lifted w r s a b c d V C K H := by
-    simp only [P, Formula.instantiate, SyntaxCodedMixedBinderSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hl))
+  subst_object he in hl at_matrix
+    (raised_coords% SyntaxCodedMixedBinderSyntax.lifted 1 (w r s a b c d) (Fin.last m) C.castSucc K.castSucc H.castSucc) via [SyntaxCodedMixedBinderSyntax.lifted_rename]
 
 theorem subst_target_bound_size {m} {Γ : Context m} (w r s a b c d A C K H V : Fin m)
     (he : Derives Γ (.equal C V)) (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A C K H)) :
     Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A V K H) := by
-  let P := raised_coords% SyntaxCodedMixedBinderSyntax.lifted 1 (w r s a b c d A) (Fin.last m) K.castSucc H.castSucc
-  have e0 : P.instantiate C = SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A C K H := by
-    simp only [P, Formula.instantiate, SyntaxCodedMixedBinderSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate V = SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A V K H := by
-    simp only [P, Formula.instantiate, SyntaxCodedMixedBinderSyntax.lifted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hl))
+  subst_object he in hl at_matrix
+    (raised_coords% SyntaxCodedMixedBinderSyntax.lifted 1 (w r s a b c d A) (Fin.last m) K.castSucc H.castSucc) via [SyntaxCodedMixedBinderSyntax.lifted_rename]
 
 theorem all_targets_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c d A C K H U V L M : Fin m)
     (hw : Derives Γ (omega w)) (hL : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A C K H))

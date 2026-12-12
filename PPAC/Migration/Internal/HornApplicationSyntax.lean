@@ -5,16 +5,14 @@ namespace PPAC.Migration.Internal.HornApplicationSyntax
 open Source SourceAlgebra SourceLogic HornBinderSyntax HornExprSyntax HornExprBounds HornRuleSyntax
 open YesMetaZFC.Automation.ObjectHorn (Rule)
 
-def boundedMatrix {m} (rule : Rule) (w row trace : Fin m) (env : Fin rule.arity → Fin m) : Formula m :=
+source_relation boundedMatrix {m k} (rule : Rule) (w row trace : Fin m) (env : Fin rule.arity → Fin m) via ρ :=
   (environmentNat rule.arity w env).conj ((environmentBound rule.arity row env).conj (matrix rule w row trace env))
+  naturality_by simp only [boundedMatrix, Formula.rename, environmentNat_rename, environmentBound_rename, matrix_rename]
 
 def body {m} (rule : Rule) (w row trace : Fin m) : Formula (m+rule.arity) :=
   boundedMatrix rule (old rule.arity w) (old rule.arity row) (old rule.arity trace) (slot rule.arity)
 
 def application {m} (rule : Rule) (w row trace : Fin m) : Formula m := existsMany rule.arity (body rule w row trace)
-
-derive_rename boundedMatrix {m k} (rule : Rule) (w row trace : Fin m) (env : Fin rule.arity → Fin m) (ρ : Fin m → Fin k) by
-  simp only [boundedMatrix, Formula.rename, environmentNat_rename, environmentBound_rename, matrix_rename]
 
 theorem body_lift {m k} (rule : Rule) (w row trace : Fin m) (ρ : Fin m → Fin k) :
     (body rule w row trace).rename (lift rule.arity ρ) = body rule (ρ w) (ρ row) (ρ trace) := by

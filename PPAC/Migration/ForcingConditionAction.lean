@@ -1,19 +1,14 @@
 /- Pinned ForcingNames.ConditionAction.actCode and Name.act.
 An internal permutation graph acts on its condition set and is extended by
 identity on every other set code, exactly as in source lines 361-393. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingConditionGraphs
 
 namespace PPAC.Migration.ForcingConditionAction
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
 open ForcingMapConditions (MapRel IsFunction Mapped mapping)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 4096
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def act {m : Nat} (P r x y : Fin m) : Formula m :=
   ((Formula.mem x P).conj (Source.SetLanguage.edge r x y)).disj
@@ -23,9 +18,8 @@ def Act (P r x y : M.Carrier .set) : Prop :=
   ((Definitional.Project.FirstOrderSemantics.reduct M).mem x P ∧ PureKuratowski.PairMember M x y r) ∨
     (¬ (Definitional.Project.FirstOrderSemantics.reduct M).mem x P ∧ x = y)
 
-theorem act_semantics {m : Nat} (v : Fin m → M.Carrier .set) (P r x y : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (act P r x y) ↔
-      Act (v P) (v r) (v x) (v y) := by
+source_readback act_semantics {m : Nat} (v : Fin m → M.Carrier .set) (P r x y : Fin m)
+    act as_relation Act in_model M at_env v on [P, r, x, y] := by
   simp only [act, Source.Formula.neg, Formula.Realize, KuratowskiZF.source_edge, Act]
 
 def actFormula {n : Nat} (P r : Fin n) : Formula (n+2) :=
@@ -101,23 +95,20 @@ theorem act_inverse {P r s : M.Carrier .set} (hr : Endomap P r) (hs : Endomap P 
       exact Or.inr ⟨hy, rfl⟩
 
 /-- Actual Name.act uses the extended condition formula, not an assumed action. -/
-theorem name_preservation (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (params : Fin n → M.Carrier .set) (P r : Fin n) (hr : Endomap (params P) (params r))
+family_theorem name_preservation ⟪forcingModelAssignment [env => params]⟫ (P r : Fin n) (hr : Endomap (params P) (params r))
     {sigma output : M.Carrier .set} (hn : ForcingNames.IsName (params P) sigma)
     (hm : Mapped (actFormula P r) params sigma output) : ForcingNames.IsName (params P) output :=
   ForcingMapLaws.name_preservation hM (act_function params P r hr) (params P) (params P)
     (fun x y hx hy => act_into hr hx ((relation_semantics params P r x y).mp hy)) hn hm
 
-theorem name_identity (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (params : Fin n → M.Carrier .set) (P r : Fin n) (hr : IdentityGraph (params P) (params r))
+family_theorem name_identity ⟪forcingModelAssignment [env => params]⟫ (P r : Fin n) (hr : IdentityGraph (params P) (params r))
     (sigma : M.Carrier .set) (hn : ForcingNames.IsName (params P) sigma) :
     Mapped (actFormula P r) params sigma sigma := by
   have he : ∀ x y, MapRel (actFormula P r) params x y ↔ MapRel (ForcingMapLaws.identityRelation n) params x y :=
     fun x y => (relation_semantics params P r x y).trans ((act_identity hr x y).trans (ForcingMapLaws.identity_rel params x y).symm)
   exact (ForcingMapLaws.mapping_congr he sigma sigma).mpr (ForcingMapLaws.identity_mapping hM params (params P) sigma hn)
 
-theorem name_composition (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (params : Fin n → M.Carrier .set) (P r s t : Fin n)
+family_theorem name_composition ⟪forcingModelAssignment [env => params]⟫ (P r s t : Fin n)
     (hr : Endomap (params P) (params r)) (hs : Endomap (params P) (params s))
     (hc : CompositionGraph (params P) (params r) (params s) (params t))
     {sigma mid output : M.Carrier .set} (hm : Mapped (actFormula P s) params sigma mid)
@@ -130,8 +121,7 @@ theorem name_composition (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   exact (ForcingMapLaws.mapping_congr he sigma output).mp
     (ForcingMapLaws.composition_mapping hM (act_function params P r hr) (act_function params P s hs) hm ho)
 
-theorem name_inverse (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (params : Fin n → M.Carrier .set) (P r s : Fin n)
+family_theorem name_inverse ⟪forcingModelAssignment [env => params]⟫ (P r s : Fin n)
     (hr : Endomap (params P) (params r)) (hs : Endomap (params P) (params s))
     (hi : InverseGraph (params r) (params s)) {sigma mid output : M.Carrier .set}
     (hn : ForcingNames.IsName (params P) sigma) (hm : Mapped (actFormula P r) params sigma mid)

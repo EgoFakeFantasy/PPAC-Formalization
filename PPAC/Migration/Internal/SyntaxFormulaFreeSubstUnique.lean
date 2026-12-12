@@ -13,10 +13,8 @@ theorem at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b a c L n 
     (hw : Derives Γ (omega w)) (hR : Derives Γ (identityCode w b R))
     (hS : Derives Γ (codeConversion w a c L S)) (hq : Derives Γ (substituted w b a c L n q)) :
     Derives Γ (renamed w R S b a b c n q) := by
-  let H := body w b a c L n q
-  let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_substituted w b a c L n q _ hq
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ H
+  with_zf hZ as hZ2 : obtain_objects 2, H := body w b a c L n q in Δ : Γ
+    via (eliminate_substituted w b a c L n q _ hq)
   carry_facts Δ via (SyntaxRenameBinders.under_2 · H) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename],
     hR ⇒ hr2 normalize [Formula.raise, identityCode_rename],
     hS ⇒ hs2 normalize [Formula.raise, codeConversion_rename]]
@@ -30,10 +28,8 @@ theorem at_codes_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b a c 
     (hw : Derives Γ (omega w)) (hR : Derives Γ (identityCode w b R))
     (hS : Derives Γ (codeConversion w a c L S)) :
     Derives Γ ((substituted w b a c L n q).iff (renamed w R S b a b c n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact at_codes (ZFContext.add hZ _) w b a c L n q R S (add hw _) (add hR _) (add hS _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact intro_substituted w b a c L n q R S (add hR _) (add hS _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact at_codes (ZFContext.add hZ _) w b a c L n q R S (add hw _) (add hR _) (add hS _) (.hyp (Or.inl rfl))
+  · exact intro_substituted w b a c L n q R S (add hR _) (add hS _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.SyntaxFormulaFreeSubstUnique

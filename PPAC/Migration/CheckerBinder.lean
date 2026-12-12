@@ -11,17 +11,14 @@ context. The compiler records the successor depth as an internal object. -/
 private theorem read_depth {m} {Γ : Context m} (bit : Bool) (w z d D free x c t : Fin m)
     (eqn : Derives Γ (.equal d D)) (given : Derives Γ (reads bit w z d free x c t)) :
     Derives Γ (reads bit w z D free x c t) := by
-  let pred := reads bit w.castSucc z.castSucc (Fin.last m) free.castSucc x.castSucc c.castSucc t.castSucc
-  have atValue (v : Fin m) : pred.instantiate v = reads bit w z v free x c t := by
-    simp only [pred,Formula.instantiate,reads_rename,Fin.lastCases_castSucc,Fin.lastCases_last,id_eq]
-  exact of_eq (atValue D) (.eqSubst pred eqn (of_eq (atValue d).symm given))
+  subst_object eqn in given at_matrix
+    (reads bit w.castSucc z.castSucc (Fin.last m) free.castSucc x.castSucc c.castSucc t.castSucc) via [reads_rename]
 
 def allAssignments {m : Nat} (w z D free x U R c : Fin m) : Formula m := .all
   ((existsEvaluationInputAt w.castSucc U.castSucc R.castSucc c.castSucc (Fin.last m)).imp
     (coherent w.castSucc z.castSucc D.castSucc free.castSucc x.castSucc c.castSucc (Fin.last m)))
 
-private theorem allAssignments_rename {m l} (w z D free x U R c : Fin m) (s : Fin m → Fin l) :
-    (allAssignments w z D free x U R c).rename s = allAssignments (s w) (s z) (s D) (s free) (s x) (s U) (s R) (s c) := by
+derive_rename private allAssignments {m l} (w z D free x U R c : Fin m) (s : Fin m → Fin l) by
   simp only [allAssignments,Formula.rename,existsEvaluationInputAt_rename,coherent_rename,Formula.liftRen,Fin.lastCases_castSucc,Fin.lastCases_last]
 
 private theorem atAssignment {m} {Γ : Context m} (w z D free x U R c t : Fin m)
@@ -60,9 +57,7 @@ theorem existential_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ} {m : Nat}
           D.castSucc.castSucc free.castSucc.castSucc x.castSucc.castSucc c.castSucc.castSucc (Fin.last (m+1))) :=
   assignment_exists_realizes hM v U t index (assignedChild w z D free x c)
 
-private theorem existentialReading_rename {m l} (w z D free x c U t index : Fin m) (s : Fin m → Fin l) :
-    (existentialReading w z D free x c U t index).rename s =
-      existentialReading (s w) (s z) (s D) (s free) (s x) (s c) (s U) (s t) (s index) := by
+derive_rename private existentialReading {m l} (w z D free x c U t index : Fin m) (s : Fin m → Fin l) by
   change (.ex (.ex ((Formula.mem (Fin.last m).castSucc U.castSucc.castSucc).conj
     ((assignmentUpdate.rename (existsEvalSlots t.castSucc.castSucc index.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))).conj
       (assignedChild w z D free x c)))) : Formula m).rename s = _
@@ -72,10 +67,8 @@ private theorem existentialReading_rename {m l} (w z D free x c U t index : Fin 
 private theorem normalize_index {m} {Γ : Context m} (w child i index parent : Fin m)
     (eqn : Derives Γ (.equal i index)) (run : Derives Γ (existsEvaluation.rename (existsEvalSlots w child i parent))) :
     Derives Γ (existsEvaluation.rename (existsEvalSlots w child index parent)) := by
-  let pred := existsEvaluation.rename (existsEvalSlots w.castSucc child.castSucc (Fin.last m) parent.castSucc)
-  have atValue (v : Fin m) : pred.instantiate v = existsEvaluation.rename (existsEvalSlots w child v parent) := by
-    simp only [pred,Formula.instantiate,rename_comp,existsEvalSlots_comp,Fin.lastCases_castSucc,Fin.lastCases_last,id_eq]
-  exact of_eq (atValue index) (.eqSubst pred eqn (of_eq (atValue i).symm run))
+  subst_object eqn in run at_matrix
+    (existsEvaluation.rename (existsEvalSlots w.castSucc child.castSucc (Fin.last m) parent.castSucc)) via [rename_comp, existsEvalSlots_comp]
 
 attribute [local irreducible] reads assignmentRootTruth assignmentUpdate existsEvaluationInputAt
 set_option maxHeartbeats 900000 in

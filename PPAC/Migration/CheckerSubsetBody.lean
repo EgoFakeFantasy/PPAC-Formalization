@@ -100,11 +100,8 @@ theorem binary (e : Entry (M := M)) (x y : (V).Domain) (ow : ConstructibleParame
 
 include hM in
 theorem same_width {w b free i j} (ow : ConstructibleParameters.omegaValue (V).mem w) (bw : (V).mem b w)
-    (l : HenkinIndex.Sum (M := M) w free b i) (r : HenkinIndex.Sum (M := M) w free b j) : i = j := by
-  let v : Fin 5 → (V).Domain := w ::: free ::: b ::: i ::: j ::: Fin.elim0
-  exact SourceInterpretation.read v (ZFArithmetic.add_unique (SourceInterpretation.zf hM v) 0 1 2 3 4
-    (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp bw)
-    (.hyp ((HenkinIndex.sum_at v 0 1 2 3).mpr l)) (.hyp ((HenkinIndex.sum_at v 0 1 2 4).mpr r)))
+    (l : HenkinIndex.Sum (M := M) w free b i) (r : HenkinIndex.Sum (M := M) w free b j) : i = j :=
+  HenkinIndex.sum_unique hM ow bw l r
 
 theorem same_value {w b free n s s' Q B t} (ow : ConstructibleParameters.omegaValue (V).mem w) (bw : (V).mem b w)
     (one : Layout (M := M) w b free n s) (two : Layout (M := M) w b free n s') :
@@ -131,10 +128,7 @@ theorem checked_body_value {w b free root D Q B c t} {s : Template (V).Domain} (
       SetTheory.Internal.Satisfies_d I w c child.code g) ↔ Value hM s Q B t := by
   obtain ⟨W,step,_⟩ := (ForcingSeparationTrace.source_omega hM (fun _ : Fin 1 => w) 0 ow).1.2 s.width layout.width_nat
   have full := CheckerSubsetSlots.sum_succ hM ow fw bw layout.sum next step
-  let v : Fin 3 → (V).Domain := w ::: b ::: D ::: Fin.elim0
-  have dw : (V).mem (D) w := SourceInterpretation.read v (OmegaStructureAlgebra.successor_member 0 2 1
-    (ZFContext.arithmetic (SourceInterpretation.zf hM v)).base.extensionality
-    (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp bw) (.hyp ((HenkinRebase.succ_at hM v 2 1).mpr next)))
+  have dw : (V).mem (D) w := HenkinIndex.successor_mem_omega hM ow bw next
   have atBody := binary hM child s.leftAtom s.rightAtom (atChild.omega.symm ▸ ow)
     (by rw [atChild.omega,atChild.head]; exact layout.implication)
   rw [atChild.omega,atChild.bound,atChild.free] at atBody

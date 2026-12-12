@@ -1,3 +1,4 @@
+import PPAC.Migration.ProofTransport
 import PPAC.Migration.ForcingProofContext
 import PPAC.Migration.ForcingCodeBinary
 import PPAC.Migration.NativeProofQuotation
@@ -23,11 +24,8 @@ private def point {m} (test : Formula 1) (w z a f b G : Fin m)
   ((substituted w (R 0) (S 0) a f z b (n 0) P).conj
     (substituted w (R 1) (S 1) a f z b (n 1) Q)).imp
       ((implication test w z b G P).imp (implication test w z b G Q))
-private theorem point_rename {m l} (test : Formula 1) (w z a f b G : Fin m)
-    (R S n : Fin 2 → Fin m) (P Q : Fin m) (ρ : Fin m → Fin l) :
-    (point test w z a f b G R S n P Q).rename ρ =
-      point test (ρ w) (ρ z) (ρ a) (ρ f) (ρ b) (ρ G)
-        (ρ ∘ R) (ρ ∘ S) (ρ ∘ n) (ρ P) (ρ Q) := by
+derive_rename private point {m l} (test : Formula 1) (w z a f b G : Fin m)
+    (R S n : Fin 2 → Fin m) (P Q : Fin m) (ρ : Fin m → Fin l) reindex [R := ρ ∘ R, S := ρ ∘ S, n := ρ ∘ n] by
   simp only [point, Formula.rename, substituted_rename, implication_rename, Function.comp_apply]
 private def body {m} (test : Formula 1) (w z a f b G : Fin m)
     (R S n : Fin 2 → Fin m) : Formula (m+2) :=
@@ -105,10 +103,9 @@ theorem apply_transfer {m} {Γ : Context m} (test : Formula 1) (w z a f b G : Fi
     Derives Γ (implication test w z b G Q) :=
   apply_transfer_between test w z a f b G R S (fun _ => n) P Q hi hP hQ hp
 
-private theorem at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
+private model_theorem at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
     (w z a f b G : Fin m) (R S x y : Fin 2 → Fin m) (P Q X Y U V : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hg : Derives Γ (formulaCode w G z b))
+    ⟪omegaZeroAndFormulaCode⟫
     (htP : Derives Γ (formulaCode w P z b))
     (h0 : Derives Γ (ForcingFormulaDiagram.binaryData 0 w (R 0) (S 0) a f z b (x 0) (y 0) P X Y))
     (h1 : Derives Γ (ForcingFormulaDiagram.binaryData 0 w (R 1) (S 1) a f z b (x 1) (y 1) Q U V))
@@ -128,10 +125,9 @@ private theorem at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (te
   have gv := apply_transfer_between test w z a f b G R S y Y V hy (.conjR (.conjR h0)) (.conjR (.conjR h1)) gy
   exact ForcingProofContext.join hZ test w z b G U V Q hw hz hg htU htV (.conjL h1) gu gv
 
-private theorem after_left {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
+private model_theorem after_left {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
     (w z a f b G : Fin m) (R S n x y : Fin 2 → Fin m) (P Q X Y : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hg : Derives Γ (formulaCode w G z b)) (htP : Derives Γ (formulaCode w P z b))
+    ⟪omegaZeroAndFormulaCode⟫ (htP : Derives Γ (formulaCode w P z b))
     (hc : Derives Γ (SyntaxLogicalSyntax.binaryCode 0 w (x 1) (y 1) (n 1)))
     (h0 : Derives Γ (ForcingFormulaDiagram.binaryData 0 w (R 0) (S 0) a f z b (x 0) (y 0) P X Y))
     (hQ : Derives Γ (substituted w (R 1) (S 1) a f z b (n 1) Q))
@@ -139,11 +135,7 @@ private theorem after_left {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (te
     (hy : Derives Γ (transferBetween test w z a f b G R S y))
     (hp : Derives Γ (implication test w z b G P)) :
     Derives Γ (implication test w z b G Q) := by
-  let E := ForcingFormulaDiagram.binaryBody 0 w (R 1) (S 1) a f z b (x 1) (y 1) Q
-  let Δ := Context.add E (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 E _
-    (ForcingFormulaDiagram.binary_output hZ 0 w (R 1) (S 1) a f z b (n 1) (x 1) (y 1) Q hw hc hQ)
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_objects 2, hE : E := ForcingFormulaDiagram.binaryBody 0 w (R 1) (S 1) a f z b (x 1) (y 1) Q from (ForcingFormulaDiagram.binary_output hZ 0 w (R 1) (S 1) a f z b (n 1) (x 1) (y 1) Q hw hc hQ) in Δ : Γ
   exact of_eq (implication_rename test w z b G Q (old 2)).symm
     (at_outputs (HornBinderRules.zf_body 2 hZ E) test
       (old 2 w) (old 2 z) (old 2 a) (old 2 f) (old 2 b) (old 2 G)
@@ -161,10 +153,9 @@ private theorem after_left {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (te
 
 /-- Consume BOTH actual whole-parent queries. Their FOUR child outputs are
 generated/eliminated by the existing mixed-query rule, never supplied. -/
-theorem derive_between {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
+model_theorem derive_between {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
     (w z a f b G : Fin m) (R S n x y : Fin 2 → Fin m) (P Q : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hg : Derives Γ (formulaCode w G z b))
+    ⟪omegaZeroAndFormulaCode⟫
     (hc : ∀ i, Derives Γ (SyntaxLogicalSyntax.binaryCode 0 w (x i) (y i) (n i)))
     (hP : Derives Γ (substituted w (R 0) (S 0) a f z b (n 0) P))
     (hQ : Derives Γ (substituted w (R 1) (S 1) a f z b (n 1) Q))
@@ -172,11 +163,7 @@ theorem derive_between {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test :
     (hy : Derives Γ (transferBetween test w z a f b G R S y))
     (hp : Derives Γ (implication test w z b G P)) :
     Derives Γ (implication test w z b G Q) := by
-  let E := ForcingFormulaDiagram.binaryBody 0 w (R 0) (S 0) a f z b (x 0) (y 0) P
-  let Δ := Context.add E (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 E _
-    (ForcingFormulaDiagram.binary_output hZ 0 w (R 0) (S 0) a f z b (n 0) (x 0) (y 0) P hw (hc 0) hP)
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_objects 2, hE : E := ForcingFormulaDiagram.binaryBody 0 w (R 0) (S 0) a f z b (x 0) (y 0) P from (ForcingFormulaDiagram.binary_output hZ 0 w (R 0) (S 0) a f z b (n 0) (x 0) (y 0) P hw (hc 0) hP) in Δ : Γ
   exact of_eq (implication_rename test w z b G Q (old 2)).symm
     (after_left (HornBinderRules.zf_body 2 hZ E) test
       (old 2 w) (old 2 z) (old 2 a) (old 2 f) (old 2 b) (old 2 G)
@@ -194,10 +181,9 @@ theorem derive_between {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test :
       (of_eq (transferBetween_rename test w z a f b G R S y (old 2)) (HornBinderRules.under_body 2 hy E))
       (of_eq (implication_rename test w z b G P (old 2)) (HornBinderRules.under_body 2 hp E)))
 
-theorem derive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
+model_theorem derive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
     (w z a f b G : Fin m) (R S : Fin 2 → Fin m) (n x y P Q : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hg : Derives Γ (formulaCode w G z b))
+    ⟪omegaZeroAndFormulaCode⟫
     (hc : Derives Γ (SyntaxLogicalSyntax.binaryCode 0 w x y n))
     (hP : Derives Γ (substituted w (R 0) (S 0) a f z b n P))
     (hQ : Derives Γ (substituted w (R 1) (S 1) a f z b n Q))
@@ -208,10 +194,9 @@ theorem derive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula
   derive_between hZ test w z a f b G R S (fun _ => n) (fun _ => x) (fun _ => y) P Q
     hw hz hg (fun _ => hc) hP hQ hx hy hp
 
-theorem conjunction_between {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
+model_theorem conjunction_between {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
     (w z a f b G : Fin m) (R S n x y : Fin 2 → Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hg : Derives Γ (formulaCode w G z b))
+    ⟪omegaZeroAndFormulaCode⟫
     (hc : ∀ i, Derives Γ (SyntaxLogicalSyntax.binaryCode 0 w (x i) (y i) (n i)))
     (hx : Derives Γ (transferBetween test w z a f b G R S x))
     (hy : Derives Γ (transferBetween test w z a f b G R S y)) :
@@ -310,8 +295,7 @@ private theorem implication_comparison {k m l : Nat} {base : Context m} {Γ : Co
     left right (comparisonAt matrix ρ P Q) ?_
   intro p Δ s u v hZ₁ carry dataL dataR
   let r := s ∘ ρ
-  have proofAt {F : Formula m} (h : Derives base F) : Derives Δ (F.rename r) :=
-    of_eq (rename_comp F ρ s) (carry (baseProof h))
+  have proofAt : ProofTransport.Along base Δ r := ProofTransport.compose ρ s @baseProof @carry
   move_facts carry with [hX => pX, hY => pY]
   have negY := rules.negative r (s Y) (s Y') (u 0) (v 0) hZ₁ proofAt (.conjL dataL) (.conjL dataR) pY
   have body := rules.conjunction r (s X) (s X') (u 0) (v 0) (u 1) (v 1) hZ₁ proofAt
@@ -335,8 +319,7 @@ private theorem disjunction_comparison {k m l : Nat} {base : Context m} {Γ : Co
     left right (comparisonAt matrix ρ P Q) ?_
   intro p Δ s u v hZ₁ carry dataL dataR
   let r := s ∘ ρ
-  have proofAt {F : Formula m} (h : Derives base F) : Derives Δ (F.rename r) :=
-    of_eq (rename_comp F ρ s) (carry (baseProof h))
+  have proofAt : ProofTransport.Along base Δ r := ProofTransport.compose ρ s @baseProof @carry
   have negX := rules.negative r (s X) (s X') (u 0) (v 0) hZ₁ proofAt (.conjL dataL) (.conjL dataR)
     (of_eq (comparisonAt_rename _ _ _ _ s) (carry hX))
   have negY := rules.negative r (s Y) (s Y') (u 1) (v 1) hZ₁ proofAt (.conjL (.conjR dataL)) (.conjL (.conjR dataR))
@@ -370,8 +353,7 @@ theorem binary_comparison {k m l : Nat} {base : Context m} {Γ : Context l} (hZ 
       left right (comparisonAt matrix ρ P Q) ?_
     intro p Δ s u v hZ₁ carry dataL dataR
     let r := s ∘ ρ
-    have proofAt {F : Formula m} (h : Derives base F) : Derives Δ (F.rename r) :=
-      of_eq (rename_comp F ρ s) (carry (baseProof h))
+    have proofAt : ProofTransport.Along base Δ r := ProofTransport.compose ρ s @baseProof @carry
     move_facts carry with [hX => pX, hY => pY]
     have mp := implication_comparison hZ₁ rules r proofAt (s X) (s X') (s Y) (s Y') (u 0) (v 0)
       (.conjL dataL) (.conjL dataR) pX pY
@@ -412,8 +394,7 @@ theorem from_binary_compilations {k m : Nat} {Γ : Context m} (hZ : ZFContext.Ev
     (of_eq (ForcingCodeRecursion.compiled_renameFor _ _ _ _ _ _ _ _ _ _ r) (carry right)) (out.rename r) ?_
   intro l₁ Ξ s U V hZ₂ move _ atU atV shapeR
   let ρ := s ∘ r
-  have pass {F : Formula m} (p : Derives Γ F) : Derives Ξ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry p))
+  have pass : ProofTransport.Along Γ Ξ ρ := ProofTransport.compose r s @carry @move
   have hx := child ρ (ρ x) (s X) U hZ₂ pass (move (.conjL bounds))
     (of_eq (ForcingCodeRecursion.compiled_renameFor _ _ _ _ _ _ _ _ _ _ s) (move atX)) atU
   have hy := child ρ (ρ y) (s Y) V hZ₂ pass (move (.conjR bounds))
@@ -601,10 +582,9 @@ theorem guardedRules {k m : Nat} {Γ : Context m} (test : Formula 1)
         (of_eq (guardedMatrix_at test w z a f guard r X X') childX)
         (of_eq (guardedMatrix_at test w z a f guard r Y Y') childY))
 
-theorem conjunction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
+model_theorem conjunction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
     (w z a f b G : Fin m) (R S : Fin 2 → Fin m) (n x y : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hg : Derives Γ (formulaCode w G z b))
+    ⟪omegaZeroAndFormulaCode⟫
     (hc : Derives Γ (SyntaxLogicalSyntax.binaryCode 0 w x y n))
     (hx : Derives Γ (transfer test w z a f b G R S x))
     (hy : Derives Γ (transfer test w z a f b G R S y)) :

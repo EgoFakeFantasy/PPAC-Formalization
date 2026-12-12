@@ -6,6 +6,7 @@ This is the actual successor-map update, not the completed ordinal tower. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRoundSelection
 import PPAC.Migration.ConstructionDirectedCocone
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionTowerSuccessor
 ppac_model M in_universe u
@@ -117,14 +118,8 @@ theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
     (hD : FunctionOn J Domains) (hK : WeightFamily J Domains N K) (hO : MapsTo N W O) :
     ∃ Out, Graph J Domains K O W Out ∧ WeightFamily J Domains W Out ∧ CompositeFamily J K O Out ∧
       ∀ other, FunctionOn J other → Graph J Domains K O W other → other = Out := by
-  let schema : Project.BinarySchema 4 := {
-    body := value 2 3 4 5 1 0
-    freeClosed := value_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 := {
-    bound := Fin.cases Domains (Fin.cases K (Fin.cases O (fun _ => W)))
-    free := fun _ => J }
-  have he (i out) : schema.denote env i out ↔ Value Domains K O W i out :=
-    value_semantics hM ((env.push i).push out) 2 3 4 5 1 0
+  bind_model_schema schema env he := value [Domains, K, O, W]
+    free_at J in_model M using hM (i out) => Value Domains K O W i out
   have ht : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i J → ∃ out, schema.denote env i out := by
     intro i hi
     obtain ⟨D,hDi,_⟩ := hD.2 i hi
@@ -134,10 +129,7 @@ theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
   have hu : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i J → ∀ x y,
       schema.denote env i x → schema.denote env i y → x = y :=
     fun _ _ _ _ hx hy => value_unique hM hD hK.1 ((he _ _).mp hx) ((he _ _).mp hy)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨A,hA⟩ := ZF.exists_functionalImageOn hZF schema env J ht hu
-  obtain ⟨Out,hOut,hG⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (KuratowskiZF.interpretation hM)
-    schema env ht hu (fun i out hi hv => (hA out).mpr ⟨i,hi,hv⟩)
+  obtain ⟨A,Out,hA,hOut,hG,_⟩ := DefinableOperation.schema_image_graph hM schema env J ht hu
   have hFn := ((ForcingSupportSize.native_mapsTo hM J A Out).mpr hOut).1
   have hGraph : Graph J Domains K O W Out :=
     fun i out => (hG i out).trans (and_congr_right fun _ => he i out)
@@ -248,13 +240,7 @@ model_theorem exists_extended ⟪constructibleOrderModel⟫
     {w Q R top zero one u D mul e mark H C N mulN eN markN HN CN f request
       J E Domains F Muls Units Marks Heights Costs K Origins : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (htop : ConstructionRealCuts.Principal hM w Q u top)
-    (hObjD : ObjectFields hM w Q R top D mul e mark H C)
-    (hObjN : ObjectFields hM w Q R top N mulN eN markN HN CN)
-    (hf : MapFields hM w Q D N mul mulN e eN mark markN H C HN CN f)
+    ⟪ConstructionRoundFresh.freshMap⟫
     (hq : ConstructionRequestSchedule.Request w D mul e zero one request)
     (hK : WeightFamily J Domains N K) (hStable : Stable J E Domains F K)
     (hFull : FullLegs hM w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN)

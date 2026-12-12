@@ -5,6 +5,7 @@ import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeHeadTransport
 import PPAC.Migration.ConstructionProbeSharedIntersections
 import PPAC.Migration.ConstructionProbeTransportHom
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeSharedGates
 ppac_model M in_universe u
@@ -84,21 +85,14 @@ model_theorem exists_simulated_gate_of_exit (hM : FirstOrder.Theory.Models M nat
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
     ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : MapsTo W WN H) (hGraph : WordGraph w D S SN f g W H)
-    (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
-    (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
+    ⟪conservativeComparison⟫ :
     ∀ x, Raw w D S x → SharedGateAt w D N S SN zero mul mulN A AN W WN G GN f g H x := by
   have hbD := function_input hf.1.1.1 hb
   have hfbN := hf.1.1.2 b fb hb
   have hDiv := ConstructionProbeAlphabetMap.division_reflection hm hmN hf.1 hPres hf.2.1
   have hShared {x y fx fy z : M.Carrier .set} := shared_headDiv_intersection hM (x := x) (y := y) (fx := fx) (fy := fy) (z := z) hw hz hzw hm hmN hAlpha hAlphaN hW hWN hbD hfbN hG hGN hO hON hJ hf hA hC
-  let schema : Project.UnarySchema 17 := {
-    body := sharedGateAt 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 0
-    freeClosed := sharedGateAt_freeClosed _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 17 :=
-    { bound := Fin.cases w (Fin.cases D (Fin.cases N (Fin.cases S (Fin.cases SN (Fin.cases zero (Fin.cases mul (Fin.cases mulN (Fin.cases A (Fin.cases AN (Fin.cases W (Fin.cases WN (Fin.cases G (Fin.cases GN (Fin.cases f (Fin.cases g (fun _ => H)))))))))))))))),
-      free := fun _ => w }
-  have he (x) : schema.denote env x ↔ SharedGateAt w D N S SN zero mul mulN A AN W WN G GN f g H x :=
-    sharedGateAt_semantics hM (env.push x) 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 0
+  bind_model_schema schema env he := sharedGateAt [w, D, N, S, SN, zero, mul, mulN, A, AN, W, WN, G, GN, f, g, H]
+    free_at w in_model M using hM (x) => SharedGateAt w D N S SN zero mul mulN A AN W WN G GN f g H x
   have hAll : ∀ x, Raw w D S x → schema.denote env x := by
     apply ConstructionProbeEvaluationLaws.raw_induction hM env schema hw hz hzw
     · intro y x hx

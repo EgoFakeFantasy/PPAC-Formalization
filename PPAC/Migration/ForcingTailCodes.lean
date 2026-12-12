@@ -20,12 +20,10 @@ def Entry (v : Fin 7 → M.Carrier .set) (G F bound vertex sigma : M.Carrier .se
   ∃ r a U A H, Code vertex r a U ∧ ForcingSupportedNames.Range (v 0) r A ∧
     ForcingLabelPermutations.Fixing G A H ∧ ForcingLocalNames.LocalName v G F bound H sigma
 
-def entry {m : Nat} (rho : Fin 7 → Fin m) (G F bound vertex sigma : Fin m) : Project.Formula 1 m :=
+model_formula entry {m : Nat} (rho : Fin 7 → Fin m) (G F bound vertex sigma : Fin m) : Project.Formula 1 m :=
   (.existsE ((.existsE ((.existsE ((.existsE ((.existsE ((.conj (ConstructionComponentCarrier.code (vertex).succ.succ.succ.succ.succ 4 3 2) (.conj (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0).succ.succ.succ.succ.succ 4 1)) (.conj (ProjectSyntax.encode id (ForcingLabelPermutations.fixing (G).succ.succ.succ.succ.succ 1 0)) (ProjectSyntax.encode id (ForcingLocalNames.localName (fun j => (rho j).succ.succ.succ.succ.succ) (G).succ.succ.succ.succ.succ (F).succ.succ.succ.succ.succ (bound).succ.succ.succ.succ.succ 0 (sigma).succ.succ.succ.succ.succ)))))))))))))))
-
-theorem entry_freeClosed {m : Nat} (rho : Fin 7 → Fin m) (G F bound vertex sigma : Fin m) :
-    (entry rho G F bound vertex sigma).FreeClosed := by
-  simp -implicitDefEqProofs [entry,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionComponentCarrier.code_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [entry,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionComponentCarrier.code_freeClosed]
 
 model_theorem entry_semantics ⟪modelFormulaEnvironment⟫ (rho : Fin 7 → Fin m) (G F bound vertex sigma : Fin m) :
     Project.Formula.satisfies env (entry rho G F bound vertex sigma) ↔
@@ -39,12 +37,10 @@ def ChainCode (v : Fin 7 → M.Carrier .set) (G F bound w names chain a : M.Carr
   MapsTo w names a ∧ ∀ i sigma, PureKuratowski.PairMember M i sigma a →
     ∃ vertex, PureKuratowski.PairMember M i vertex chain ∧ Entry v G F bound vertex sigma
 
-def chainCode {m : Nat} (rho : Fin 7 → Fin m) (G F bound w names chain a : Fin m) : Project.Formula 1 m :=
+model_formula chainCode {m : Nat} (rho : Fin 7 → Fin m) (G F bound w names chain a : Fin m) : Project.Formula 1 m :=
   .conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo a w names)) (.forallE ((.forallE ((.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (a).succ.succ 1 0)) (.existsE ((.conj (ProjectSyntax.encode id (Source.SetLanguage.edge (chain).succ.succ.succ 2 0)) (entry (fun j => (rho j).succ.succ.succ) (G).succ.succ.succ (F).succ.succ.succ (bound).succ.succ.succ 0 1)))))))))
-
-theorem chainCode_freeClosed {m : Nat} (rho : Fin 7 → Fin m) (G F bound w names chain a : Fin m) :
-    (chainCode rho G F bound w names chain a).FreeClosed := by
-  simp -implicitDefEqProofs [chainCode,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,entry_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [chainCode,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,entry_freeClosed]
 
 model_theorem chainCode_semantics ⟪modelFormulaEnvironment⟫ (rho : Fin 7 → Fin m) (G F bound w names chain a : Fin m) :
     Project.Formula.satisfies env (chainCode rho G F bound w names chain a) ↔
@@ -57,13 +53,11 @@ model_theorem chainCode_semantics ⟪modelFormulaEnvironment⟫ (rho : Fin 7 →
 def Carrier (v : Fin 7 → M.Carrier .set) (G F bound w names chain codes : M.Carrier .set) : Prop :=
   ∀ a, (Project.FirstOrderSemantics.reduct M).mem a codes ↔ ChainCode v G F bound w names chain a
 
-def carrier {m : Nat} (rho : Fin 7 → Fin m) (G F bound w names chain codes : Fin m) : Project.Formula 1 m :=
+model_formula carrier {m : Nat} (rho : Fin 7 → Fin m) (G F bound w names chain codes : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound codes.succ))
     (chainCode (fun j => (rho j).succ) G.succ F.succ bound.succ w.succ names.succ chain.succ 0))
-
-theorem carrier_freeClosed {m : Nat} (rho : Fin 7 → Fin m) (G F bound w names chain codes : Fin m) :
-    (carrier rho G F bound w names chain codes).FreeClosed := by
-  simp -implicitDefEqProofs [carrier,Definitional.Formula.FreeClosed,chainCode_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [carrier,Definitional.Formula.FreeClosed,chainCode_freeClosed]
 
 model_theorem carrier_semantics ⟪modelFormulaEnvironment⟫ (rho : Fin 7 → Fin m) (G F bound w names chain codes : Fin m) :
     Project.Formula.satisfies env (carrier rho G F bound w names chain codes) ↔
@@ -82,13 +76,8 @@ model_theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagr
   let penv : SetTheory.Env (Project.FirstOrderSemantics.reduct M) k := { bound := env, free := fun _ => env w }
   have he a : schema.denote penv a ↔ ChainCode (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) a :=
     chainCode_semantics hM (penv.push a) _ _ _ _ _ _ _ _
-  obtain ⟨codes,hCodes⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema penv space
-  refine ⟨codes,fun a => ?_⟩
-  constructor
-  · intro ha
-    exact (he a).mp ((hCodes a).mp ha).2
-  · intro ha
-    exact (hCodes a).mpr ⟨(hSpace a).mpr ((ForcingSupportSize.native_mapsTo hM _ _ _).mp ha.1),(he a).mpr ha⟩
+  exact ExactSeparation.bounded (ModelTransfer.project_models_iff.mp hM) schema penv space he
+    (fun a ha => (hSpace a).mpr ((ForcingSupportSize.native_mapsTo hM _ _ _).mp ha.1))
 
 
 def At {k : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
@@ -128,14 +117,12 @@ model_theorem at_total ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fi
   obtain ⟨_,p,hp,hpb⟩ := (hf.2 x b).mp hxb
   exact ⟨sigma,r,index,U,A,H,X,T,pr,O,V,x,p,hCommon,hCode,hD,hr,hV,hx,hs,hp,hpb⟩
 
-def atName {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1)) (base : Fin k → Fin m) (rho : Fin 7 → Fin m)
+model_formula atName {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1)) (base : Fin k → Fin m) (rho : Fin 7 → Fin m)
     (I G F mul g q bound labels E objects maps root gluePr vertex sigma b : Fin m) : Project.Formula 1 m :=
   (.existsE ((.existsE ((.existsE ((.existsE ((.existsE ((.existsE ((.existsE ((.existsE ((.existsE ((.existsE ((.existsE ((.existsE ((.conj (ConstructionComponentCofinal.encodedCommon (rho 0).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (I).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (mul).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (q).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (root).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (vertex).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.conj (ConstructionComponentCarrier.code (vertex).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 11 10 9) (.conj (ProjectSyntax.encode id (ForcingEligibleFamily.data R Hdom (fun j => (base j).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (fun j => (rho j).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (G).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (F).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (mul).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (g).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (q).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (bound).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (labels).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (E).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 11 8 7 6 5 4 3)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge (objects).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 11 3)) (.conj (ProjectSyntax.encode id (ForcingSystemFibers.fiber (rho 0).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (mul).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (objects).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (maps).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 11 3 10 9 2)) (.conj (.mem (.bound 1) (.bound 2)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge 4 (sigma).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 1)) (.conj (ProjectSyntax.encode id (PairSyntax.ordered 0 (vertex).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 1)) (ProjectSyntax.encode id (Source.SetLanguage.edge (gluePr).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 0 (b).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))))))))))))))))))))))))))))))))))
-
-theorem atName_freeClosed {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1)) (base : Fin k → Fin m) (rho : Fin 7 → Fin m)
-    (I G F mul g q bound labels E objects maps root gluePr vertex sigma b : Fin m) : (atName R Hdom base rho I G F mul g q bound labels E objects maps root gluePr vertex sigma b).FreeClosed := by
-  simp -implicitDefEqProofs [atName,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionComponentCofinal.encodedCommon_freeClosed,ConstructionComponentCarrier.code_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [atName,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      ConstructionComponentCofinal.encodedCommon_freeClosed,ConstructionComponentCarrier.code_freeClosed]
 
 theorem atName_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (R : Formula (k+2)) (Hdom : Formula (k+1))
@@ -159,13 +146,11 @@ def Represents {k : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
       At R Hdom env v I G F mul g q bound labels E objects maps root gluePr vertex sigma b
 
 
-def represents {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1)) (base : Fin k → Fin m) (rho : Fin 7 → Fin m)
+model_formula represents {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1)) (base : Fin k → Fin m) (rho : Fin 7 → Fin m)
     (I G F mul g q bound labels E objects maps root gluePr w chain a b : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (.mem (.bound 0) (.bound w.succ)) (.forallE (.imp (.mem (.bound 0) (.bound (w).succ.succ)) (.imp (.disj (Project.Formula.extensionalEq (.bound 1) (.bound 0)) (.mem (.bound 1) (.bound 0))) (.existsE ((.existsE ((.conj (ProjectSyntax.encode id (Source.SetLanguage.edge (chain).succ.succ.succ.succ 2 1)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge (a).succ.succ.succ.succ 2 0)) (atName R Hdom (fun j => (base j).succ.succ.succ.succ) (fun j => (rho j).succ.succ.succ.succ) (I).succ.succ.succ.succ (G).succ.succ.succ.succ (F).succ.succ.succ.succ (mul).succ.succ.succ.succ (g).succ.succ.succ.succ (q).succ.succ.succ.succ (bound).succ.succ.succ.succ (labels).succ.succ.succ.succ (E).succ.succ.succ.succ (objects).succ.succ.succ.succ (maps).succ.succ.succ.succ (root).succ.succ.succ.succ (gluePr).succ.succ.succ.succ 1 0 (b).succ.succ.succ.succ)))))))))))
-
-theorem represents_freeClosed {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1)) (base : Fin k → Fin m) (rho : Fin 7 → Fin m)
-    (I G F mul g q bound labels E objects maps root gluePr w chain a b : Fin m) : (represents R Hdom base rho I G F mul g q bound labels E objects maps root gluePr w chain a b).FreeClosed := by
-  simp -implicitDefEqProofs [represents,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,atName_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [represents,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,atName_freeClosed]
 
 theorem represents_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (R : Formula (k+2)) (Hdom : Formula (k+1))

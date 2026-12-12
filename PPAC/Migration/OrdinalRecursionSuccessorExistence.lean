@@ -6,9 +6,8 @@ open Source SourceAlgebra SourceLogic GraphSyntax RestrictionSyntax OrdinalSynta
 open OrdinalRecursionTotal OrdinalRecursionSuccessorSyntax
 open ReplacementPredicates (paramsUp)
 
-theorem exists_extension {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f d : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hfoundation : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
+model_theorem exists_extension {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f d : Fin m)
+    ⟪extensionalityAndFoundation⟫
     (hp : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
     (hu : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
     (ht : Derives Γ (total p ρ)) (hd : Derives Γ (ordinal d)) (hf : Derives Γ (recursor p ρ f d)) :
@@ -24,14 +23,8 @@ theorem exists_extension {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n 
   let Ψ := Context.add W (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Ξ)))
   have hout : Derives Ξ (extensionExists p (paramsUp ρ) f.castSucc d.castSucc) := by
     apply GraphInsertElimination.eliminate f.castSucc d.castSucc d.castSucc (Fin.last m) _ hG
-    have heW : Derives Ψ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-      simpa only [Formula.raise, closed_rename] using GraphInsertElimination.under_three he' W
-    have hfoundationW : Derives Ψ (Source.SetLanguage.foundation.rename Fin.elim0) := by
-      simpa only [Formula.raise, closed_rename] using GraphInsertElimination.under_three hfoundation' W
-    have hdW : Derives Ψ (ordinal d.castSucc.castSucc.castSucc.castSucc) := by
-      simpa only [Formula.raise, ordinal_rename] using GraphInsertElimination.under_three hd' W
-    have hfW : Derives Ψ (recursor p (paramsUp (paramsUp (paramsUp (paramsUp ρ)))) f.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc) := by
-      simpa only [Formula.raise, recursor_rename] using GraphInsertElimination.under_three hf' W
+    move_facts (GraphInsertElimination.under_three · W) with [he' => heW : closed_rename,
+      hfoundation' => hfoundationW : closed_rename, hd' => hdW : ordinal_rename, hf' => hfW : recursor_rename]
     have hVW : Derives Ψ (operator p (paramsUp (paramsUp (paramsUp (paramsUp ρ))))
         d.castSucc.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc) := by
       simpa only [Formula.raise, V, operator_rename] using GraphInsertElimination.under_three hV W
@@ -63,13 +56,10 @@ theorem successor_from_extension {n m} {Γ : Context m} (p : Formula (n+3)) (ρ 
   have hg := intro_successor p (paramsUp (paramsUp ρ)) d.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc
     (.conjL hE) (.conjL (.conjR (.conjR hE)))
   have hr : Derives Γg (successorExists p (paramsUp (paramsUp ρ)) d.castSucc.castSucc) := by
-    apply Derives.exI (Fin.last (m+1))
-    simpa only [Formula.instantiate, successorGraph_rename, paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hg
+    supply_objects [(Fin.last (m+1))] by_matrix [successorGraph_rename, paramsUp] using hg
   simpa only [Formula.raise, successorExists_rename] using hr
 
-theorem successor_of_exists {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hfoundation : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
+family_theorem successor_of_exists {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) ⟪ordinalFamilyAxioms [c => d, hf => hfoundation]⟫
     (hp : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
     (hu : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
     (ht : Derives Γ (total p ρ)) (hd : Derives Γ (ordinal d)) (hf : Derives Γ (recursorExists p ρ d)) :

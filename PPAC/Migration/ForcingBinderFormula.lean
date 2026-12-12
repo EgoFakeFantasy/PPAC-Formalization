@@ -1,7 +1,4 @@
-import PPAC.Migration.ForcingBinderInstantiation
-import PPAC.Migration.ForcingFormulaInduction
-import PPAC.Migration.Internal.SyntaxIdentityInduction
-import PPAC.Migration.Internal.IndexFormulaRenameBridge
+import PPAC.Migration.ForcingDiagonalSubstitution
 
 /-! One actual lifted opening followed by native instantiation equals the
 original mixed substitution with the prefixed closed bound table. The
@@ -17,37 +14,17 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 private def four {α : Type} (a b c d : α) : Fin 4 → α :=
   Fin.cases a (Fin.cases b (Fin.cases c (fun _ => d)))
 
-private theorem identity_term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+model_hypotheses identityShiftTermTables :=
+  (hI : Derives Γ (SyntaxIdentityMapSyntax.identityCode w A I))
+  (hJ : Derives Γ (SyntaxIdentityMapSyntax.identityCode w f J))
+  (he : Derives Γ (IndexTermImageCodeSyntax.environment w I J B F A f A f))
+
+private family_theorem identity_term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a b I J R S x u : Fin m) (hw : Derives Γ (omega w))
-    (hI : Derives Γ (SyntaxIdentityMapSyntax.identityCode w a I))
-    (hJ : Derives Γ (SyntaxIdentityMapSyntax.identityCode w b J))
-    (he : Derives Γ (IndexTermImageCodeSyntax.environment w I J R S a b a b))
+    ⟪identityShiftTermTables [A => a, f => b, B => R, F => S]⟫
     (hq : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w R S a b a b x u)) :
-    Derives Γ (.equal x u) := by
-  let B := (SyntaxMapCodeSyntax.encoded w.castSucc (Fin.last m) a.castSucc a.castSucc I.castSucc).conj
-    (SyntaxRenameTermIdentity.diagonal (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hI
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hJ1 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w b J Fin.castSucc) (under hJ B)
-  let E := (SyntaxMapCodeSyntax.encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc b.castSucc.castSucc J.castSucc.castSucc).conj
-    (SyntaxRenameTermIdentity.diagonal (Fin.last (m+1)))
-  let Ξ := Context.add E (Context.image Formula.raise Δ)
-  apply Derives.exE (p := E) hJ1
-  have hE : Derives Ξ E := .hyp (Or.inl rfl)
-  have hB2 : Derives Ξ ((SyntaxMapCodeSyntax.encoded w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc a.castSucc.castSucc I.castSucc.castSucc).conj
-    (SyntaxRenameTermIdentity.diagonal (Fin.last m).castSucc)) := of_eq
-    (by simp only [B, Formula.raise, Formula.rename, SyntaxMapCodeSyntax.encoded_rename, SyntaxRenameTermIdentity.diagonal_rename]) (under hB E)
-  have hZ2 := ZFContext.under (ZFContext.under hZ B) E
-  have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw B) E)
-  have he2 : Derives Ξ (raised_coords% IndexTermImageCodeSyntax.environment 2 (w I J R S a b a b)) := of_eq (by simp only [Formula.raise, IndexTermImageCodeSyntax.environment_rename]) (under (under he B) E)
-  have hq2 : Derives Ξ (raised_coords% SyntaxCodedMixedTermSyntax.substituted 2 (w R S a b a b x u)) := of_eq (by simp only [Formula.raise, SyntaxCodedMixedTermSyntax.substituted_rename]) (under (under hq B) E)
-  have hp := Derives.impE (Derives.conjR (raised_coords% (TermTransformProgramCorrectness.checked_iff hZ2) 2 (w R S a b a b x u) hw2)) hq2
-  have hr := Derives.impE (Derives.conjL (raised_coords% (IndexTermImageEnvironment.term_program_iff hZ2) 2 (w I J R S a b a b)
-    (Fin.last m).castSucc (Fin.last (m+1)) x.castSucc.castSucc u.castSucc.castSucc hw2 he2 (Derives.conjL hB2) (Derives.conjL hE))) hp
-  exact SyntaxRenameTermIdentity.identity hZ2 w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    a.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc x.castSucc.castSucc u.castSucc.castSucc
-    hw2 (Derives.conjR hB2) (Derives.conjR hE) hr
+    Derives Γ (.equal x u) :=
+  ForcingScopeIdentity.diagonal_substitution hZ w a b a b I J R S x u hw hI hJ he hq
 
 private theorem term_input {m} {Γ : Context m} (w R S a b c d x y u : Fin m)
     (he : Derives Γ (.equal x y))
@@ -61,12 +38,10 @@ private theorem term_input {m} {Γ : Context m} (w R S a b c d x y u : Fin m)
     (Derives.eqSubst F he h0)
 
 
-private theorem term_diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem term_diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z a f T A C R S K H P r s D I J B F : Fin m)
     (hf : Derives Γ (ForcingBinderInstantiation.frame w z a f T A C R S K H P r s D))
-    (hI : Derives Γ (SyntaxIdentityMapSyntax.identityCode w A I))
-    (hJ : Derives Γ (SyntaxIdentityMapSyntax.identityCode w f J))
-    (he : Derives Γ (IndexTermImageCodeSyntax.environment w I J B F A f A f)) :
+    ⟪identityShiftTermTables⟫ :
     Derives Γ (ForcingTermDiagram.diagram w (four A A C z) (four f f T T)
       (four B K r D) (four F H s S)) := by
   apply OriginalUniversalBlock.intro_many 5
@@ -83,12 +58,10 @@ private theorem term_diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (slot 5 0) (slot 5 2) (slot 5 3) (slot 5 4) hf5
     (Derives.conjI hFirst (Derives.conjI (Derives.conjL (Derives.conjR (Derives.conjR hE))) (Derives.conjR (Derives.conjR (Derives.conjR hE)))))
 
-private theorem at_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem at_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z a f T A C R S K H P r s D I J B F n u v y : Fin m)
     (hf : Derives Γ (ForcingBinderInstantiation.frame w z a f T A C R S K H P r s D))
-    (hI : Derives Γ (SyntaxIdentityMapSyntax.identityCode w A I))
-    (hJ : Derives Γ (SyntaxIdentityMapSyntax.identityCode w f J))
-    (he : Derives Γ (IndexTermImageCodeSyntax.environment w I J B F A f A f))
+    ⟪identityShiftTermTables⟫
     (h1 : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w K H A f C T n u))
     (h2 : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w r s C T z T u v))
     (h3 : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w D S A f z T n y)) :
@@ -119,9 +92,8 @@ private theorem at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hp : Derives Γ (path w z f T A C S K H r s D n u v y)) : Derives Γ (.equal v y) := by
   have he := IndexTermImageEnvironment.exists_environment hZ w I J A f A f (Derives.conjL hf)
     (SyntaxIdentityCode.map_code w A I hI) (SyntaxIdentityCode.map_code w f J hJ)
-  obtain_objects 2, hE : E := IndexTermImageCodeSyntax.environment (old 2 w) (old 2 I) (old 2 J) (slot 2 0) (slot 2 1) (old 2 A) (old 2 f) (old 2 A) (old 2 f)
+  with_zf hZ as hZ2 : obtain_objects 2, hE : E := IndexTermImageCodeSyntax.environment (old 2 w) (old 2 I) (old 2 J) (slot 2 0) (slot 2 1) (old 2 A) (old 2 f) (old 2 A) (old 2 f)
     from he in Δ : Γ
-  have hZ2 := HornBinderRules.zf_body 2 hZ E
   move_facts (HornBinderRules.under_body 2 · E) with [hf => hf2 : ForcingBinderInstantiation.frame_rename,
     hI => hI2 : SyntaxIdentityMapSyntax.identityCode_rename, hJ => hJ2 : SyntaxIdentityMapSyntax.identityCode_rename,
     hp => hp2 : path_rename]
@@ -140,13 +112,11 @@ theorem formula {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hl := Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR hf)))
   have hLists := SyntaxCodedMixedBinderTyping.output_lists w R S a f z T A C K H hl
   have hi := SyntaxIdentityCode.exists_code hZ w A hw (Derives.conjL (Derives.conjL hLists))
-  obtain_object hE : E from hi in Δ : Γ
-  have hZ1 := ZFContext.under hZ E
+  with_zf hZ as hZ1 : obtain_object hE : E from hi in Δ : Γ
   move_facts (under · E) with [hw => hw1, hf => hf1 : ForcingBinderInstantiation.frame_rename]
   have hfw1 : Derives Δ (.mem f.castSucc w.castSucc) := under (Derives.conjL (Derives.conjR hLists)) E
   have hj := SyntaxIdentityCode.exists_code hZ1 w.castSucc f.castSucc hw1 hfw1
-  obtain_object hB : B from hj in Ξ : Δ
-  have hZ2 := ZFContext.under hZ1 B
+  with_zf hZ1 as hZ2 : obtain_object hB : B from hj in Ξ : Δ
   have hf2 := of_eq (raised_coords% ForcingBinderInstantiation.frame_rename 1 (w z a f T A C R S K H P r s D) Fin.castSucc) (under hf1 B)
   have hI2 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w.castSucc A.castSucc (Fin.last m) Fin.castSucc) (under hE B)
   carry_facts Ξ via (under · B) with [(under hp E) ⇒ hp2 normalize [Formula.raise, path_rename]]
@@ -168,9 +138,8 @@ theorem native {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hi : Derives Γ (SyntaxTopFormulaSyntax.instantiated w z T C P u v))
     (h3 : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w D S A f z T n y)) :
     Derives Γ (.equal v y) := by
-  obtain_objects 2, hE : E := mapped_coords% SyntaxTopFormulaSyntax.instantiateState [old 2] (w z T C P u v) (slot 2 0) (slot 2 1)
+  with_zf hZ as hZ2 : obtain_objects 2, hE : E := mapped_coords% SyntaxTopFormulaSyntax.instantiateState [old 2] (w z T C P u v) (slot 2 0) (slot 2 1)
     from hi in Δ : Γ
-  have hZ2 := HornBinderRules.zf_body 2 hZ E
   move_facts (HornBinderRules.under_body 2 · E) with [hw => hw2, hz => hz2 : empty_rename,
     hLists => hLists2 : SyntaxMixedImageCodeSyntax.termLists_rename,
     hl => hl2 : SyntaxCodedMixedBinderSyntax.lifted_rename, hc => hc2,
@@ -187,11 +156,9 @@ theorem native {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 
 /-- Public access to the existing identity-term proof. The original private
 proof is reused verbatim; no second identity argument or decoder is added. -/
-theorem identity_term_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+family_theorem identity_term_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a b I J R S x u : Fin m) (hw : Derives Γ (omega w))
-    (hI : Derives Γ (SyntaxIdentityMapSyntax.identityCode w a I))
-    (hJ : Derives Γ (SyntaxIdentityMapSyntax.identityCode w b J))
-    (he : Derives Γ (IndexTermImageCodeSyntax.environment w I J R S a b a b))
+    ⟪identityShiftTermTables [A => a, f => b, B => R, F => S]⟫
     (hq : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w R S a b a b x u)) :
     Derives Γ (.equal x u) :=
   identity_term hZ w a b I J R S x u hw hI hJ he hq

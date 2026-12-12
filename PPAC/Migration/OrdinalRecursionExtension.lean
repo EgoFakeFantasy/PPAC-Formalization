@@ -10,21 +10,11 @@ theorem equations_preserved {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin
     (hd : Derives Γ (ordinal d)) (hf : Derives Γ (recursor p ρ f d))
     (hw : Derives Γ (GraphInsertSyntax.witness g s c f d d y))
     (hy : Derives Γ (operator p ρ d f y)) : Derives Γ (equations p ρ g s) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
-  have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc he
-  have hd' : Derives Δ (ordinal d.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using Derives.rename Fin.castSucc hd
-  have hf' : Derives Δ (recursor p (paramsUp ρ) f.castSucc d.castSucc) := by
-    simpa only [Formula.raise, recursor_rename] using Derives.rename Fin.castSucc hf
-  have hw' : Derives Δ (raised_coords% GraphInsertSyntax.witness 1 (g s c f d d y)) := by
-    simpa only [Formula.raise, GraphInsertSyntax.witness_rename] using Derives.rename Fin.castSucc hw
-  have hy' : Derives Δ (operator p (paramsUp ρ) d.castSucc f.castSucc y.castSucc) := by
-    simpa only [Formula.raise, operator_rename] using Derives.rename Fin.castSucc hy
+  open_universals 1 in Δ : Γ
+  raise_facts 1 with [he => he' : closed_rename, hd => hd' : ordinal_rename, hf => hf' : recursor_rename,
+    hw => hw' : GraphInsertSyntax.witness_rename, hy => hy' : operator_rename]
   assume_object X : Formula.mem (Fin.last m) s.castSucc in_context Γx := Δ with_fact hx
-  apply Derives.allI
-  let Γy := Context.image Formula.raise Γx
+  open_universals 1 in Γy : Γx
   have heY : Derives Γy (Source.SetLanguage.extensionality.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (add he' X)
   have hdY : Derives Γy (ordinal d.castSucc.castSucc) := by

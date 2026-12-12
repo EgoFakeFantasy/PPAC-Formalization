@@ -50,21 +50,7 @@ theorem tail_fixed {v : Fin 7 → M.Carrier .set}
 model_theorem represents_same_code ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
     {I K B w G F mu pi inv c act ai mul e g gT q bound labels E objects maps targets targetMaps
       objImage targetImage appImage apps root rootT gluePr gluePrT Q Z phi b bT zero vertices chain names code : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (v 0) mul e)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (v 0) mul)
-    (hData : ForcingProductCovariance.SystemData v I K B w G F mu pi inv c act ai)
-    (hBound : ForcingSupportedNames.Supported v G bound)
-    (hq : Injection (v 0) I q) (hFix : CompositionGraph (v 0) pi q q)
-    (hObjMap : MapsTo (v 4) objImage objects) (hTargetMap : MapsTo (v 4) targetImage targets)
-    (hObj : ForcingEligibleFamily.Family R Hdom env v G F mul g q bound labels E (v 4) objects)
-    (hTarget : ForcingEligibleFamily.Family R Hdom env v G F mul gT q bound labels E (v 4) targets)
-    (hAppMap : MapsTo (v 4) appImage apps)
-    (hFamily : ForcingEligibleReindex.Family R Hdom env v G F mul g gT q bound labels E pi act apps)
-    (hPres : ForcingReindexSystem.PreservesAvailability (v 0) mul pi objects maps targets targetMaps apps)
-    (hAll : ForcingComponentGluing.AllFiberMaps (v 0) I mul q objects maps root Q gluePr)
-    (hAllT : ForcingComponentGluing.AllFiberMaps (v 0) I mul q targets targetMaps root Z gluePrT)
-    (hNat : ForcingGluedTransport.Naturality (v 0) I mul q pi objects maps targets targetMaps apps root Q Z gluePr gluePrT phi)
-    (hPhi : Injection Q Z phi) (hRoot : Move (v 0) I mul q pi root rootT)
+    ⟪ForcingTailTransport.tailTransport⟫
     (hStab : EncodedCommon (v 0) I mul q root rootT)
     (hbbT : PureKuratowski.PairMember M b bT phi)
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)

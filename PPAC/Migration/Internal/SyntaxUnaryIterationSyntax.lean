@@ -34,12 +34,7 @@ derive_rename fiber {m l} (tag : Nat) (w a n : Fin m) (ρ : Fin m → Fin l) by
 theorem forallClosure_rename {m l} (w a n y : Fin m) (ρ : Fin m → Fin l) :
     (forallClosure w a n y).rename ρ = forallClosure (ρ w) (ρ a) (ρ n) (ρ y) := iterate_rename 9 w a n y ρ
 
-theorem output_subst {m} {Γ : Context m} (tag : Nat) (w a n y z : Fin m)
-    (he : Derives Γ (.equal y z)) (hy : Derives Γ (iterate tag w a n y)) : Derives Γ (iterate tag w a n z) := by
-  let P := iterate tag w.castSucc a.castSucc n.castSucc (Fin.last m)
-  have h0 : P.instantiate y = iterate tag w a n y := by simp only [P, Formula.instantiate, iterate_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate z = iterate tag w a n z := by simp only [P, Formula.instantiate, iterate_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hy))
+object_subst_rule output_subst (tag : Nat) for iterate (tag) [w a n y] along y => z using he hy
 
 theorem intro_exists {m} {Γ : Context m} (tag : Nat) (w a n y : Fin m)
     (hn : Derives Γ (.mem y w)) (hy : Derives Γ (iterate tag w a n y)) : Derives Γ (existsIteration tag w a n) := by

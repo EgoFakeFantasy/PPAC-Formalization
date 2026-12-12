@@ -1,3 +1,4 @@
+import PPAC.Migration.ConstructionFiniteFold
 /- Pinned ProbeWords.Raw.eval, using the existing native bounded recursion.
    A reversed letter sequence f:n->S is evaluated in a Word-valued history
    of length n+1. No external List or well-foundedness assumption is used. -/
@@ -14,31 +15,18 @@ open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo)
 set_option maxRecDepth 8192
 
-def Step (w D S zero mul A b W E f x input H y : M.Carrier .set) : Prop := ∃ k,
-  (Project.FirstOrderSemantics.reduct M).mem k w ∧ MapsTo k W H ∧
-  (((∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i k) ∧ OldAct w D S zero mul A x input y) ∨
-    ∃ j s v, (Project.FirstOrderSemantics.reduct M).SuccessorOf k j ∧
-      PureKuratowski.PairMember M j s f ∧ PureKuratowski.PairMember M j v H ∧
-        LetterAct w D S zero mul A b W E s v y)
+def Step (w D S zero mul A b W E f x input H y : M.Carrier .set) : Prop :=
+  ConstructionFiniteFold.Step w W f (OldAct w D S zero mul A x input) (LetterAct w D S zero mul A b W E) H y
 
-theorem step_at (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem step_at (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E f x input H y k : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hk : (Project.FirstOrderSemantics.reduct M).mem k w) (hH : MapsTo k W H) :
+    ⟪omegaAndIndex [hn => hk, n => k]⟫ (hH : MapsTo k W H) :
     Step w D S zero mul A b W E f x input H y ↔
       (((∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i k) ∧ OldAct w D S zero mul A x input y) ∨
         ∃ j s v, (Project.FirstOrderSemantics.reduct M).SuccessorOf k j ∧
           PureKuratowski.PairMember M j s f ∧ PureKuratowski.PairMember M j v H ∧
             LetterAct w D S zero mul A b W E s v y) := by
-  constructor
-  · rintro ⟨k',hk',hH',hy⟩
-    have hZF := ModelTransfer.project_models_iff.mp hM
-    have he := SetTheory.Structure.IsSequenceOfLength.length_eq hZF.1
-      (native_sequence hM (hw.members_areOrdinals hZF k hk) hH)
-      (native_sequence hM (hw.members_areOrdinals hZF k' hk') hH')
-    subst k'
-    exact hy
-  · exact fun hy => ⟨k,hk,hH,hy⟩
+  exact ConstructionFiniteFold.at_length (f := f) (initial := (OldAct w D S zero mul A x input)) (next := (LetterAct w D S zero mul A b W E)) hM hw hk hH
 
 theorem step_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E f x input H y z e I n : M.Carrier .set}
@@ -48,24 +36,8 @@ theorem step_unique (hM : FirstOrder.Theory.Models M nativeZF)
     (hf : MapsTo n S f)
     (hy : Step w D S zero mul A b W E f x input H y)
     (hzv : Step w D S zero mul A b W E f x input H z) : y = z := by
-  obtain ⟨k,hk,hH,hy⟩ := hy
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  have hkOrd := hw.members_areOrdinals hZF k hk
-  have hzv := (step_at hM hw hk hH).mp hzv
-  rcases hy with ⟨hempty,hy⟩ | ⟨j,s,v,hkj,hjs,hjv,hy⟩
-  · rcases hzv with ⟨_,hzv⟩ | ⟨j,s,v,hkj,_,_,_⟩
-    · exact oldAct_unique hM hw hz hm hAlpha.2.1 hy hzv
-    · exact (hempty j hkj.predecessor_mem).elim
-  · rcases hzv with ⟨hempty,_⟩ | ⟨j',s',v',hkj',hjs',hjv',hzv⟩
-    · exact (hempty j hkj.predecessor_mem).elim
-    · have he := SetTheory.Structure.SuccessorOf.predecessor_eq hZF.1
-        (hkOrd.mem hkj.predecessor_mem) hkj hkj'
-      subst j'
-      have he := ForcingConditionGraphs.function_unique hf.1 hjs hjs'
-      subst s'
-      have he := ForcingConditionGraphs.function_unique hH.1 hjv hjv'
-      subst v'
-      exact letterAct_unique hM hw hz hm hAlpha hy hzv
+  exact ConstructionFiniteFold.unique (initial := (OldAct w D S zero mul A x input)) (next := (LetterAct w D S zero mul A b W E)) hM hw hf
+    (fun _ _ => oldAct_unique hM hw hz hm hAlpha.2.1) (fun _ _ _ _ => letterAct_unique hM hw hz hm hAlpha) hy hzv
 
 model_theorem step_word (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E f x input H y : M.Carrier .set}
@@ -85,29 +57,12 @@ model_theorem step_total (hM : FirstOrder.Theory.Models M nativeZF)
     (hW : WordCarrier w D S mul A b W)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
-    (hi : (Project.FirstOrderSemantics.reduct M).mem input W)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
-    (hmw : (Project.FirstOrderSemantics.reduct M).mem m w)
-    (hSucc : (Project.FirstOrderSemantics.reduct M).SuccessorOf m n) (hf : MapsTo n S f)
+    ⟪probeEvaluationStep⟫ (hf : MapsTo n S f)
     (hH : (Project.FirstOrderSemantics.reduct M).IsSequenceInBelow (KuratowskiZF.interpretation hM) H m W) :
     ∃ y, Step w D S zero mul A b W E f x input H y := by
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨_,k,hkm,hH⟩ := hH
-  have hk : (Project.FirstOrderSemantics.reduct M).mem k w := (hw.isOrdinal hZF).transitive m hmw k hkm
-  have hMaps : MapsTo k W H := (ForcingSupportSize.native_mapsTo hM k W H).mpr hH.2
-  by_cases hne : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i k
-  · obtain ⟨j,hjw,hkj⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF hk hne
-    have hjn : (Project.FirstOrderSemantics.reduct M).mem j n := by
-      rcases (hSucc k).mp hkm with hkn | heq
-      · exact (hw.members_areOrdinals hZF n hn).transitive k hkn j hkj.predecessor_mem
-      · have he : k = n := (ModelTransfer.extensionality hM).eq_of_same_members k n heq
-        exact he ▸ hkj.predecessor_mem
-    obtain ⟨s,hjs,_⟩ := hf.1.2 j hjn
-    obtain ⟨v,hjv,_⟩ := hMaps.1.2 j hkj.predecessor_mem
-    obtain ⟨y,hy⟩ := letterAct_total hM hw hz hzw hm hAlpha hW hb (hf.2 j s hjs) (hMaps.2 j v hjv)
-    exact ⟨y,k,hk,hMaps,Or.inr ⟨j,s,v,hkj,hjs,hjv,hy⟩⟩
-  · obtain ⟨y,hy⟩ := oldAct_total hM hw hz hzw hm hAlpha.1 hAlpha.2.1 hx (word_raw hW hi)
-    exact ⟨y,k,hk,hMaps,Or.inl ⟨fun i hi => hne ⟨i,hi⟩,hy⟩⟩
+  exact ConstructionFiniteFold.total (initial := (OldAct w D S zero mul A x input)) (next := (LetterAct w D S zero mul A b W E)) hM hw hn hmw hSucc hf
+    (oldAct_total hM hw hz hzw hm hAlpha.1 hAlpha.2.1 hx (word_raw hW hi))
+    (fun _ _ => letterAct_total hM hw hz hzw hm hAlpha hW hb) hH
 
 
 def step {m : Nat} (w D S zero mul A b W E f x input H y : Fin m) : Project.Formula 1 m :=
@@ -140,8 +95,7 @@ model_theorem stepSchema_semantics ⟪modelFormulaEnvironment⟫
 
 def History (hM : FirstOrder.Theory.Models M nativeZF)
     (w D S zero mul A b W E f x input H m : M.Carrier .set) : Prop :=
-  (Project.FirstOrderSemantics.reduct M).IsRecursiveSequenceIn (KuratowskiZF.interpretation hM)
-    (Step w D S zero mul A b W E f x input) H m W
+  ConstructionFiniteFold.History hM w W f (OldAct w D S zero mul A x input) (LetterAct w D S zero mul A b W E) H m
 
 model_theorem history_existsUnique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E f x input n m e I : M.Carrier .set}
@@ -149,10 +103,7 @@ model_theorem history_existsUnique (hM : FirstOrder.Theory.Models M nativeZF)
     (hW : WordCarrier w D S mul A b W)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
-    (hi : (Project.FirstOrderSemantics.reduct M).mem input W)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
-    (hmw : (Project.FirstOrderSemantics.reduct M).mem m w)
-    (hSucc : (Project.FirstOrderSemantics.reduct M).SuccessorOf m n) (hf : MapsTo n S f) :
+    ⟪probeEvaluationStep⟫ (hf : MapsTo n S f) :
     ∃ H, History hM w D S zero mul A b W E f x input H m ∧
       ∀ H', History hM w D S zero mul A b W E f x input H' m → H' = H := by
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 12 := {
@@ -162,30 +113,14 @@ model_theorem history_existsUnique (hM : FirstOrder.Theory.Models M nativeZF)
   have he : schema.denote env = Step w D S zero mul A b W E f x input := by
     funext H y
     exact propext (stepSchema_semantics hM env 0 1 2 3 4 5 6 7 8 9 10 11 H y)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  have hOperator : (Project.FirstOrderSemantics.reduct M).IsClassFunctionOnSequencesInBelow
-      (KuratowskiZF.interpretation hM) (schema.denote env) m W := by
-    rw [he]
-    intro H hH
-    obtain ⟨y,hy⟩ := step_total hM hw hz hzw hm hAlpha hW hb hx hi hn hmw hSucc hf hH
-    exact ⟨y,hy,fun z hzv => step_unique hM hw hz hm hAlpha hf hzv hy⟩
-  have hMaps : (Project.FirstOrderSemantics.reduct M).MapsSequencesInBelowInto
-      (KuratowskiZF.interpretation hM) (schema.denote env) m W := by
-    rw [he]
-    exact fun H y _ hy => step_word hM hw hz hzw hW hi hy
-  obtain ⟨H,hH,huniq⟩ := ZF.recursiveSequenceIn_existsUnique hZF
-    (KuratowskiZF.interpretation hM) env schema (hw.members_areOrdinals hZF m hmw) hOperator hMaps
-  rw [he] at hH huniq
-  exact ⟨H,hH,fun H' hH' => huniq H' hH'⟩
+  exact ConstructionFiniteFold.history hM schema env he (hw.members_areOrdinals (ModelTransfer.project_models_iff.mp hM) m hmw)
+    (fun _ => step_total hM hw hz hzw hm hAlpha hW hb hx hi hn hmw hSucc hf)
+    (fun _ _ _ => step_unique hM hw hz hm hAlpha hf) (fun _ _ => step_word hM hw hz hzw hW hi)
 
 def Eval (hM : FirstOrder.Theory.Models M nativeZF)
     (w D S zero mul A b W E q input y : M.Carrier .set) : Prop :=
-  (Project.FirstOrderSemantics.reduct M).mem input W ∧ ∃ n m f x H,
-    (Project.FirstOrderSemantics.reduct M).mem n w ∧
-    (Project.FirstOrderSemantics.reduct M).mem m w ∧
-    (Project.FirstOrderSemantics.reduct M).SuccessorOf m n ∧ MapsTo n S f ∧
-    (Project.FirstOrderSemantics.reduct M).mem x D ∧ PureKuratowski.Code M q f x ∧
-    History hM w D S zero mul A b W E f x input H m ∧ PureKuratowski.PairMember M n y H
+  (Project.FirstOrderSemantics.reduct M).mem input W ∧
+    ConstructionFiniteFold.Eval hM w D S W (fun x => OldAct w D S zero mul A x input) (LetterAct w D S zero mul A b W E) q y
 
 model_theorem eval_total (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E q input e I : M.Carrier .set}
@@ -218,9 +153,7 @@ model_theorem eval_unique (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨_,n',m',f',x',H',hn',_,hmn',hf',_,hq',hH',hzv⟩ := hzv
   obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
   have hZF := ModelTransfer.project_models_iff.mp hM
-  have he := SetTheory.Structure.IsSequenceOfLength.length_eq hZF.1
-    (native_sequence hM (hw.members_areOrdinals hZF n hn) hf)
-    (native_sequence hM (hw.members_areOrdinals hZF n' hn') hf')
+  have he := ForcingConditionGraphs.function_domain_unique hM hf.1 hf'.1
   subst n'
   have he := SetTheory.Structure.SuccessorOf.eq hZF.1 hmn hmn'
   subst m'
@@ -243,19 +176,7 @@ theorem eval_old_forward (hM : FirstOrder.Theory.Models M nativeZF)
     (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
     (hOld : Old zero D x q) (hy : Eval hM w D S zero mul A b W E q input y) :
     OldAct w D S zero mul A x input y := by
-  obtain ⟨_,n,m,f,x',H,hn,_,hmn,hf,_,hq,hH,hy⟩ := hy
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hOld.2 hq
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  have he := SetTheory.Structure.IsSequenceOfLength.length_eq hZF.1
-    (native_sequence hM (hw.members_areOrdinals hZF n hn) hf)
-    (SetTheory.Structure.IsSequenceOfLength.empty (KuratowskiZF.interpretation hM) hz)
-  subst n
-  obtain ⟨R,hR,hStep⟩ := hH.2 zero hmn.predecessor_mem y hy
-  have hHR := hH.restriction hmn.predecessor_mem hR
-  have hMaps : MapsTo zero W R := (ForcingSupportSize.native_mapsTo hM zero W R).mpr hHR.1.2
-  rcases (step_at hM hw hn hMaps).mp hStep with ⟨_,ha⟩ | ⟨j,s,v,hj,_,_,_⟩
-  · exact ha
-  · exact (hz j hj.predecessor_mem).elim
+  exact ConstructionFiniteFold.old (start := (fun x => OldAct w D S zero mul A x input)) (next := (LetterAct w D S zero mul A b W E)) hM hw hz hOld hy.2
 
 model_theorem eval_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E q input y x e I : M.Carrier .set}
@@ -275,42 +196,8 @@ theorem eval_cons_forward (hM : FirstOrder.Theory.Models M nativeZF)
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hCons : Cons w D S s t q) (hy : Eval hM w D S zero mul A b W E q input y) :
     ∃ v, Eval hM w D S zero mul A b W E t input v ∧ LetterAct w D S zero mul A b W E s v y := by
-  obtain ⟨n,m,f,g,x,hn,hmw,hmn,hf,hg,hx,_,ht,hq,happend⟩ := hCons
-  obtain ⟨hi,m',p,g',x',H,hmw',_,hpm,hg',_,hq',hH,hy⟩ := hy
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  have hnOrd := hw.members_areOrdinals hZF n hn
-  have he := SetTheory.Structure.IsSequenceOfLength.length_eq hZF.1
-    (native_sequence hM (hw.members_areOrdinals hZF m hmw) hg)
-    (native_sequence hM (hw.members_areOrdinals hZF m' hmw') hg')
-  subst m'
-  have hDec := cons_decomposition hM hw hn hmw hmn hf hg happend
-  obtain ⟨Q,hQ,hStep⟩ := hH.2 m hpm.predecessor_mem y hy
-  have hHQ := hH.restriction hpm.predecessor_mem hQ
-  have hMaps : MapsTo m W Q := (ForcingSupportSize.native_mapsTo hM m W Q).mpr hHQ.1.2
-  have hTail : History hM w D S zero mul A b W E f x input Q m := by
-    refine ⟨hHQ.1,?_⟩
-    intro k hk v hkv
-    obtain ⟨R,hR,hs⟩ := hHQ.2 k hk v hkv
-    have hkw := (hw.isOrdinal hZF).transitive m hmw k hk
-    have hHR := hHQ.restriction hk hR
-    have hMR : MapsTo k W R := (ForcingSupportSize.native_mapsTo hM k W R).mpr hHR.1.2
-    refine ⟨R,hR,(step_at hM hw hkw hMR).mpr ?_⟩
-    rcases (step_at hM hw hkw hMR).mp hs with hzero | ⟨j,a,z,hkj,hja,hjz,hletter⟩
-    · exact Or.inl hzero
-    · have hjn : (Project.FirstOrderSemantics.reduct M).mem j n := by
-        rcases (hmn k).mp hk with hkn | heq
-        · exact hnOrd.transitive k hkn j hkj.predecessor_mem
-        · have he : k = n := (ModelTransfer.extensionality hM).eq_of_same_members k n heq
-          exact he ▸ hkj.predecessor_mem
-      exact Or.inr ⟨j,a,z,hkj,(hDec.prefix_restriction.2 j a).mpr ⟨hjn,hja⟩,hjz,hletter⟩
-  rcases (step_at hM hw hmw hMaps).mp hStep with ⟨hempty,_⟩ | ⟨j,a,v,hmj,hja,hjv,hletter⟩
-  · exact (hempty n hmn.predecessor_mem).elim
-  · have he := SetTheory.Structure.SuccessorOf.predecessor_eq hZF.1 hnOrd hmn hmj
-    subst j
-    have he := ForcingConditionGraphs.function_unique hg.1 hja hDec.last_value
-    subst a
-    exact ⟨v,⟨hi,n,m,f,x,Q,hn,hmw,hmn,hf,hx,ht,hTail,hjv⟩,hletter⟩
+  obtain ⟨v,hv,hl⟩ := ConstructionFiniteFold.cons (start := (fun x => OldAct w D S zero mul A x input)) (next := (LetterAct w D S zero mul A b W E)) hM hw hCons hy.2
+  exact ⟨v,⟨hy.1,hv⟩,hl⟩
 
 model_theorem eval_cons_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E q input y s t e I : M.Carrier .set}

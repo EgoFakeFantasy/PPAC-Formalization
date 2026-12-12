@@ -11,52 +11,31 @@ theorem four_map {α β : Type} (a b c d : α) (f : α → β) : (fun i => f (fo
   funext i
   exact Fin.cases rfl (fun j => Fin.cases rfl (fun k => Fin.cases rfl (fun l => Fin.cases rfl (fun z => Fin.elim0 z) l) k) j) i
 
-def termRow {m} (w b f n r : Fin m) : Formula m := SyntaxNodeSyntax.constructor 3 0 w (SyntaxAtomSyntax.three b f n) r
+source_relation termRow {m l} (w b f n r : Fin m) via ρ := SyntaxNodeSyntax.constructor 3 0 w (SyntaxAtomSyntax.three b f n) r
+  naturality_by simp only [termRow, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.three_map]
 
-def argumentRow {m} (w b f k n r : Fin m) : Formula m := SyntaxNodeSyntax.constructor 4 1 w (four b f k n) r
+source_relation argumentRow {m l} (w b f k n r : Fin m) via ρ := SyntaxNodeSyntax.constructor 4 1 w (four b f k n) r
+  naturality_by simp only [argumentRow, SyntaxNodeSyntax.constructor_rename, four_map]
 
-def formulaRow {m} (w b f n r : Fin m) : Formula m := SyntaxNodeSyntax.constructor 3 4 w (SyntaxAtomSyntax.three b f n) r
+source_relation formulaRow {m l} (w b f n r : Fin m) via ρ := SyntaxNodeSyntax.constructor 3 4 w (SyntaxAtomSyntax.three b f n) r
+  naturality_by simp only [formulaRow, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.three_map]
 
-def closed {m} (w R : Fin m) : Formula m := .all
+source_relation closed {m l} (w R : Fin m) via ρ := .all
   ((Formula.mem (Fin.last m) R.castSucc).imp (HornStepSyntax.step PureSyntaxRules.rules w.castSucc (Fin.last m) R.castSucc))
+  naturality_by simp only [closed, Formula.rename, HornStepSyntax.step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def witness {m} (w r R : Fin m) : Formula m := (RestrictionSyntax.subset R w).conj ((Formula.mem r R).conj (closed w R))
+source_relation witness {m l} (w r R : Fin m) via ρ :=
+  ⟪RestrictionSyntax.subset(R, w) ∧ (r ∈ R ∧ closed(w, R))⟫
 
-def condition {m} (w r : Fin m) : Formula m := .ex (witness w.castSucc r.castSucc (Fin.last m))
+source_relation condition {m l} (w r : Fin m) via ρ := ⟪∃ x, witness(w, r, x)⟫
 
-def term {m} (w b f n : Fin m) : Formula m := .ex
-  ((termRow w.castSucc b.castSucc f.castSucc n.castSucc (Fin.last m)).conj (condition w.castSucc (Fin.last m)))
+source_relation term {m l} (w b f n : Fin m) via ρ := ⟪∃ x, (termRow(w, b, f, n, x) ∧ condition(w, x))⟫
 
-def arguments {m} (w b f k n : Fin m) : Formula m := .ex
-  ((argumentRow w.castSucc b.castSucc f.castSucc k.castSucc n.castSucc (Fin.last m)).conj (condition w.castSucc (Fin.last m)))
+source_relation arguments {m l} (w b f k n : Fin m) via ρ :=
+  ⟪∃ x, (argumentRow(w, b, f, k, n, x) ∧ condition(w, x))⟫
 
-def formula {m} (w b f n : Fin m) : Formula m := .ex
-  ((formulaRow w.castSucc b.castSucc f.castSucc n.castSucc (Fin.last m)).conj (condition w.castSucc (Fin.last m)))
-
-derive_rename termRow {m l} (w b f n r) with ρ using [SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.three_map]
-
-derive_rename argumentRow {m l} (w b f k n r) with ρ using [SyntaxNodeSyntax.constructor_rename, four_map]
-
-derive_rename formulaRow {m l} (w b f n r) with ρ using [SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.three_map]
-
-derive_rename closed {m l} (w R) with ρ using
-  [Formula.rename, HornStepSyntax.step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename witness {m l} (w r R) with ρ using [Formula.rename, RestrictionSyntax.subset_rename, closed_rename]
-
-derive_rename condition {m l} (w r) with ρ using
-  [Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename term {m l} (w b f n) with ρ using
-  [Formula.rename, termRow_rename, condition_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem arguments_rename {m l} (w b f k n : Fin m) (ρ : Fin m → Fin l) :
-    (arguments w b f k n).rename ρ = arguments (ρ w) (ρ b) (ρ f) (ρ k) (ρ n) := by
-  simp only [arguments, Formula.rename, argumentRow_rename, condition_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem formula_rename {m l} (w b f n : Fin m) (ρ : Fin m → Fin l) :
-    (formula w b f n).rename ρ = formula (ρ w) (ρ b) (ρ f) (ρ n) := by
-  simp only [formula, Formula.rename, formulaRow_rename, condition_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation formula {m l} (w b f n : Fin m) via ρ :=
+  ⟪∃ x, (formulaRow(w, b, f, n, x) ∧ condition(w, x))⟫
 
 theorem closed_at {m} {Γ : Context m} (w R r : Fin m) (hc : Derives Γ (closed w R)) (hr : Derives Γ (.mem r R)) :
     Derives Γ (HornStepSyntax.step PureSyntaxRules.rules w r R) := by

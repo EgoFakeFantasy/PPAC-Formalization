@@ -33,8 +33,7 @@ private theorem reified_position {w z a n N tab term target t X}
   have hs : Source.Derives Γ (SyntaxCodedMixedTermSyntax.substituted 0 (env 2) (env 3) 1 2 2 1 5 6) :=
     .hyp ((mixedTerm_at v 0 (env 2) (env 3) 1 2 2 1 5 6).mpr mix)
   have om : Source.Derives Γ (OmegaSyntax.omega 0) := .hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)
-  have field := Source.Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field E false 0 (env 2) (env 3) 1 2 2 1 5 6 7 om
-    (.conjL (SyntaxCodedMixedTermTyping.input_of_substituted _ _ _ _ _ _ _ _ _ hs)) (.hyp ((variable_at v false 0 7 5).mpr vx)))) hs
+  have field := SyntaxCodedMixedTermFields.field_of_substituted E false om (.hyp ((variable_at v false 0 7 5).mpr vx)) hs
   have bound := (variable_at v true 0 7 6).mp (SourceInterpretation.read v
     (ForcingProofReification.reification_identity_bound_code E 0 1 2 (env 1) (env 3) 7 6 (.hyp st.2.1) (.hyp st.2.2.1.2) field))
   have pw := ((ForcingSeparationTrace.source_omega hM v 0 ((ConstructibleParameters.omega_at _ v 0).mpr ow)).isOrdinal

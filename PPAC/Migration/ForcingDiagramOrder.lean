@@ -3,34 +3,21 @@ The multiplication table is an internal graph of ((n,x),y), not a host
 multiplication function. Translation invariance holds for every such table;
 the source monoid construction later supplies its algebraic laws. No
 partial-order/monoid existence is inferred from this invariant alone. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingDiagramCarrier
 
 namespace PPAC.Migration.ForcingDiagramOrder
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
 open ForcingSupportSize (Injection)
 open ForcingDiagramCarrier (Carrier Graph carrier graph)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Product (mul n x y : M.Carrier .set) : Prop :=
   ∃ p, PureKuratowski.Code M p n x ∧ PureKuratowski.PairMember M p y mul
 
-def product {m : Nat} (mul n x y : Fin m) : Formula m :=
-  .ex ((PairSyntax.ordered (Fin.last m) n.castSucc x.castSucc).conj
-    (Source.SetLanguage.edge mul.castSucc (Fin.last m) y.castSucc))
-
-theorem product_semantics {m : Nat} (env : Fin m → M.Carrier .set) (mul n x y : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (product mul n x y) ↔
-      Product (env mul) (env n) (env x) (env y) := by
-  simp only [product, Product, Formula.Realize, KuratowskiZF.source_code, KuratowskiZF.source_edge,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-  rfl
+source_model product {m} (mul n x y) ↔ Product in_model M at_env env
+  using [KuratowskiZF.source_code, KuratowskiZF.source_edge]
 
 /-- Literal source sub r n x = r (n*x), with all values internal to D. -/
 def Sub (D mul r n s : M.Carrier .set) : Prop :=
@@ -39,32 +26,13 @@ def Sub (D mul r n s : M.Carrier .set) : Prop :=
       (Definitional.Project.FirstOrderSemantics.reduct M).mem y D ∧ Product mul n x y ∧
         PureKuratowski.PairMember M y z r
 
-def sub {m : Nat} (D mul r n s : Fin m) : Formula m :=
-  .all (.all ((Source.SetLanguage.edge s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    ((Formula.mem (Fin.last m).castSucc D.castSucc.castSucc).conj (.ex
-      ((Formula.mem (Fin.last (m+2)) D.castSucc.castSucc.castSucc).conj
-        ((product mul.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc
-          (Fin.last m).castSucc.castSucc (Fin.last (m+2))).conj
-          (Source.SetLanguage.edge r.castSucc.castSucc.castSucc (Fin.last (m+2)) (Fin.last (m+1)).castSucc)))))))
-
-theorem sub_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul r n s : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (sub D mul r n s) ↔
-      Sub (env D) (env mul) (env r) (env n) (env s) := by
-  simp only [sub, Sub, Source.Formula.iff, Formula.Realize, KuratowskiZF.source_edge,
-    product_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact ⟨fun h x z => ⟨(h x z).1, (h x z).2⟩, fun h x z => ⟨(h x z).mp, (h x z).mpr⟩⟩
+source_model sub {m} (D mul r n s) ↔ Sub in_model M at_env env
+  using [KuratowskiZF.source_edge, product_semantics (M := M)]
 
 def Le (D mul r s : M.Carrier .set) : Prop :=
   ∃ n, (Definitional.Project.FirstOrderSemantics.reduct M).mem n D ∧ Sub D mul r n s
 
-def le {m : Nat} (D mul r s : Fin m) : Formula m :=
-  .ex ((Formula.mem (Fin.last m) D.castSucc).conj
-    (sub D.castSucc mul.castSucc r.castSucc (Fin.last m) s.castSucc))
-
-theorem le_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul r s : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (le D mul r s) ↔
-      Le (env D) (env mul) (env r) (env s) := by
-  simp only [le, Le, Formula.Realize, sub_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
+source_model le {m} (D mul r s) ↔ Le in_model M at_env env using [sub_semantics (M := M)]
 
 /-- The fixed-left multiplication contract supplied by source LeftCancelMonoid. -/
 def LeftInjection (D mul n : M.Carrier .set) : Prop :=
@@ -76,25 +44,7 @@ def LeftInjection (D mul n : M.Carrier .set) : Prop :=
     (Definitional.Project.FirstOrderSemantics.reduct M).mem y D →
     Product mul n x z → Product mul n y z → x = y)
 
-def leftInjection {m : Nat} (D mul n : Fin m) : Formula m :=
-  let up : Fin m → Fin (m+3) := fun i => i.castSucc.castSucc.castSucc
-  let x := (Fin.last m).castSucc.castSucc
-  let y := (Fin.last (m+1)).castSucc
-  let z := Fin.last (m+2)
-  (Formula.all ((Formula.mem (Fin.last m) D.castSucc).imp (.ex
-    ((Formula.mem (Fin.last (m+1)) D.castSucc.castSucc).conj
-      (product mul.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))).conj
-  ((Formula.all (Formula.all (Formula.all ((Formula.mem x (up D)).imp ((product (up mul) (up n) x y).imp
-    ((product (up mul) (up n) x z).imp (.equal y z))))))).conj
-  (Formula.all (Formula.all (Formula.all ((Formula.mem x (up D)).imp ((Formula.mem y (up D)).imp
-    ((product (up mul) (up n) x z).imp ((product (up mul) (up n) y z).imp (.equal x y)))))))))
-
-theorem leftInjection_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul n : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (leftInjection D mul n) ↔
-      LeftInjection (env D) (env mul) (env n) := by
-  simp only [leftInjection, LeftInjection, Formula.Realize, product_semantics (M := M),
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-  rfl
+source_model leftInjection {m} (D mul n) ↔ LeftInjection in_model M at_env env using [product_semantics (M := M)]
 
 /-- Construct source sub from actual multiplication entries, using the donor twice. -/
 theorem exists_sub (hM : FirstOrder.Theory.Models M nativeZF) {D I mul n r : M.Carrier .set}

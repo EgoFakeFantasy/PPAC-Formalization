@@ -5,12 +5,10 @@ namespace PPAC.Migration.Internal.ProofTreeTraceEquation
 open Source SourceAlgebra SourceLogic
 open SyntaxRenameQuerySyntax (of_eq)
 
-def equation {m} (test : Formula 1) (w r : Fin m) : Formula m :=
+source_relation equation {m l} (test : Formula 1) (w r : Fin m) via ρ :=
   (Formula.mem r w).conj ((ProofTreeTracedStep.step test YesMetaZFC.Automation.ObjectProofTree.rules w r).conj
     (ProofTreeRowLocalSyntax.localCondition test w r))
-
-derive_rename equation {m l} (test : Formula 1) (w r : Fin m) (ρ : Fin m → Fin l) by
-  simp only [equation, Formula.rename, ProofTreeTracedStep.step_rename, ProofTreeRowLocalSyntax.localCondition_rename]
+  naturality_by simp only [equation, Formula.rename, ProofTreeTracedStep.step_rename, ProofTreeRowLocalSyntax.localCondition_rename]
 
 theorem at_value_iff {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Evidence Γ) (w V r : Fin m)
     (hv : Derives Γ (ProofTreeUniversalSyntax.value test w V)) :

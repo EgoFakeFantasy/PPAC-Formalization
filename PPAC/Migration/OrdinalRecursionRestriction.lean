@@ -5,21 +5,15 @@ namespace PPAC.Migration.OrdinalRecursionRestriction
 open Source SourceAlgebra SourceLogic GraphSyntax RestrictionSyntax OrdinalSyntax OrdinalRecursionSyntax
 open ReplacementPredicates (paramsUp)
 
-def restrictedExists {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f b : Fin m) : Formula m := .ex
+source_relation restrictedExists {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f b : Fin m) via r := .ex
   ((restrict (Fin.last m) f.castSucc b.castSucc).conj (recursor p (paramsUp ρ) (Fin.last m) b.castSucc))
-
-derive_rename restrictedExists {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f b : Fin m) (r : Fin m → Fin k) by
-  simp only [restrictedExists, Formula.rename, restrict_rename, recursor_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+  naturality_by simp only [restrictedExists, Formula.rename, restrict_rename, recursor_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem history_restrict {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (g f b x y : Fin m)
     (hs : Derives Γ (subset x b)) (hg : Derives Γ (restrict g f b))
     (hh : Derives Γ (history p ρ f x y)) : Derives Γ (history p ρ g x y) := by
-  let H := (restrict (Fin.last m) f.castSucc x.castSucc).conj
-    (operator p (paramsUp ρ) x.castSucc (Fin.last m) y.castSucc)
-  let Ξ := Context.add H (Context.image Formula.raise Γ)
-  change Derives Γ (.ex H) at hh
-  apply Derives.exE (p := H) hh
+  obtain_object [change] H := (restrict (Fin.last m) f.castSucc x.castSucc).conj
+    (operator p (paramsUp ρ) x.castSucc (Fin.last m) y.castSucc) from hh in Ξ : Γ
   move_facts (under · H) with [hs => hs' : subset_rename, hg => hg' : restrict_rename]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
   have hr := RestrictionHistory.through (Fin.last m) g.castSucc f.castSucc b.castSucc x.castSucc hs' hg' (.conjL hH)
@@ -28,16 +22,14 @@ theorem history_restrict {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n 
 theorem equations_restrict {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (g f b d : Fin m)
     (ht : Derives Γ (transitiveSet b)) (hs : Derives Γ (subset b d))
     (hg : Derives Γ (restrict g f b)) (hf : Derives Γ (equations p ρ f d)) : Derives Γ (equations p ρ g b) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [ht ⇒ ht' normalize [Formula.raise, transitiveSet_rename],
     hs ⇒ hs' normalize [Formula.raise, subset_rename], hg ⇒ hg' normalize [Formula.raise, restrict_rename],
     hf ⇒ hf' : (equations p (paramsUp ρ) f.castSucc d.castSucc) by_simp [Formula.raise, equations_rename]]
   assume_object X : Formula.mem (Fin.last m) b.castSucc in_context Γx := Δ with_fact hx
   have hxd : Derives Γx (.mem (Fin.last m) d.castSucc) := .impE (add (subset_at b.castSucc d.castSucc (Fin.last m) hs') _) hx
   have hxb := OrdinalTransitivity.subset_of_member b.castSucc (Fin.last m) (add ht' X) hx
-  apply Derives.allI
-  let Γy := Context.image Formula.raise Γx
+  open_universals 1 in Γy : Γx
   have hfY : Derives Γy (equations p (paramsUp (paramsUp ρ)) f.castSucc.castSucc d.castSucc.castSucc) := by
     simpa only [Formula.raise, equations_rename] using Derives.rename Fin.castSucc (add hf' X)
   have hgY : Derives Γy (restrict g.castSucc.castSucc f.castSucc.castSucc b.castSucc.castSucc) := by
@@ -69,8 +61,7 @@ theorem exists_restricted {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n
   have hr : Derives Ξ R := .hyp (Or.inl rfl)
   have hrec := recursor_restrict p (paramsUp ρ) (Fin.last m) f.castSucc b.castSucc d.castSucc ht' hs' hr hf'
   have hout : Derives Ξ (restrictedExists p (paramsUp ρ) f.castSucc b.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, Formula.rename, restrict_rename, recursor_rename, paramsUp,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hr hrec
+    supply_objects [(Fin.last m)] by_matrix [Formula.rename, restrict_rename, recursor_rename, paramsUp] using
+      Derives.conjI hr hrec
   simpa only [Formula.raise, restrictedExists_rename] using hout
 end PPAC.Migration.OrdinalRecursionRestriction

@@ -2,6 +2,7 @@
 The source relation is represented by the internal graph (p,(a,b)).
 Reuse the donor CCC fiber proof and ExistingSmallUnion uniformization:
 all selected maps and all injections are sets of the object model. -/
+import PPAC.Migration.SetFunctionRange
 import PPAC.Migration.ExistingSmallUnion
 import PPAC.Migration.ConstructibleSource
 
@@ -42,23 +43,14 @@ theorem cardinal_le (hZF : M.Models ZF) {P C ν D c : M.Domain}
     (hc : ChainBound I P C ν) (hmap : M.IsSetFunctionFromTo I c D P)
     (hsingle : ∀ x y p q, M.PairMember I x p c → M.PairMember I y q c →
       M.PairMember I p q C → x = y) : M.CardinalLessOrEqual I D ν := by
-  obtain ⟨T, hT⟩ := ZF.exists_range_of_setFunction hZF I hmap.1 hmap.2.1
-  have hTP : M.MemberSubset T P := by
-    intro p hp
-    obtain ⟨x, hx⟩ := (hT p).mp hp
-    exact hmap.output_mem_of_pairMember hx
+  obtain ⟨T, hT, hmapT, _, hTP⟩ := SetFunctionRange.exists_factor hZF hmap
   have hanti : ∀ p, M.mem p T → ∀ q, M.mem q T → M.PairMember I p q C → p = q := by
     intro p hp q hq hpq
     obtain ⟨x, hx⟩ := (hT p).mp hp
     obtain ⟨y, hy⟩ := (hT q).mp hq
     exact hmap.1.2 x p q hx (hsingle x y p q hx hy hpq ▸ hy)
   have hinj : M.IsSetInjectionFromTo I c D T := by
-    refine ⟨⟨hmap.1, hmap.2.1, ?_⟩, ?_⟩
-    · intro x hx
-      obtain ⟨p, _, hxp⟩ := hmap.2.2 x hx
-      exact ⟨p, (hT p).mpr ⟨x, hxp⟩, hxp⟩
-    · intro x y p hx hy
-      exact hsingle x y p p hx hy (hrefl p (hmap.output_mem_of_pairMember hx))
+    exact ⟨hmapT, fun x y p hx hy => hsingle x y p p hx hy (hrefl p (hmap.output_mem_of_pairMember hx))⟩
   obtain ⟨f, hf⟩ := hc T hTP hanti
   exact ZF.exists_compositionInjection hZF I hinj hf
 

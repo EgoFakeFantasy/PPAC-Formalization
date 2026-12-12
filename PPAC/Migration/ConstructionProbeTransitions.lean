@@ -11,9 +11,8 @@ open ConstructionFractionOrder (NatLe)
 open ConstructionProbePath
 set_option maxRecDepth 8192
 
-theorem product_closed {D mul e x y z : M.Carrier .set} (hm : LeftCancelMonoid D mul e)
-    (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y D) (hp : Product mul x y z) :
+family_theorem product_closed {D mul e x y z : M.Carrier .set} (hm : LeftCancelMonoid D mul e)
+    ⟪twoOmegaMembers [w => D]⟫ (hp : Product mul x y z) :
     (Project.FirstOrderSemantics.reduct M).mem z D := by
   obtain ⟨z',hz,hp'⟩ := (hm.2.1 x hx).1 y hy
   exact ((hm.2.1 x hx).2.1 y z' z hy hp' hp) ▸ hz
@@ -21,11 +20,10 @@ theorem product_closed {D mul e x y z : M.Carrier .set} (hm : LeftCancelMonoid D
 def Transition (D mul F i j x y : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem x D ∧ ∃ f, Product F i j f ∧ Product mul x f y
 
-theorem transition_total {w D mul e zero a node F i j x : M.Carrier .set}
+family_theorem transition_total {w D mul e zero a node F i j x : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hp : Path w D mul e zero a node)
     (hF : FactorTable w D mul node F)
-    (hi : (Project.FirstOrderSemantics.reduct M).mem i w)
-    (hj : (Project.FirstOrderSemantics.reduct M).mem j w) (hij : NatLe i j)
+    ⟪twoOmegaMembers [hx => hi, x => i, hy => hj, y => j]⟫ (hij : NatLe i j)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x D) :
     ∃ y, (Project.FirstOrderSemantics.reduct M).mem y D ∧ Transition D mul F i j x y := by
   obtain ⟨f,hf⟩ := hp.2.2.2.1 i j hi hj hij
@@ -137,11 +135,9 @@ theorem meets_left {w D mul e node F i j b x y bx byv : M.Carrier .set}
   obtain ⟨bz,_,hbz⟩ := (hm.2.1 b hb).1 z (transition_closed hm hF hxz)
   exact ⟨k,bz,hk,transition_left hm hF hb hbx hbz hxz,transition_left hm hF hb hby hbz hyz⟩
 
-theorem meets_reflect_left {w D mul e node F i j b x y bx byv : M.Carrier .set}
+family_theorem meets_reflect_left {w D mul e node F i j b x y bx byv : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hF : FactorTable w D mul node F)
-    (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y D)
+    ⟪probeConeMembership [hx => hb, x => b, hy => hx, y => x, hj => hy, j => y]⟫
     (hbx : Product mul b x bx) (hby : Product mul b y byv)
     (h : Meets w D mul F i bx j byv) : Meets w D mul F i x j y := by
   obtain ⟨k,z,hk,hbxz,hbyz⟩ := h

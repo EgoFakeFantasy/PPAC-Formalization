@@ -58,13 +58,10 @@ theorem relation_semantics {k m : Nat} (v : Fin m → M.Carrier .set) (Q : Formu
       · refine Fin.lastCases ?_ (fun j => ?_) j <;> simp only [Fin.lastCases_last,Fin.lastCases_castSucc]
   rw [he]
 
-theorem move_entries (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
+model_theorem move_entries (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (Q : Formula (k+3)) (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (I K B w G F mul t X Y : Fin k) {pi a J f : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪supportedArrowAction⟫
     (hpi : ForcingConditionGraphs.Permutation (env I) pi)
     (ha : MapRel actionFormula (fun j => env (rho j)) pi a)
     (ht : ForcingWithTopCarrier.Empty (env t))
@@ -109,13 +106,10 @@ theorem move_entries (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (ForcingRelationGraph.testFormula_semantics (orderFormula (rho 0) mul) Q env (rho 6) X Y j q).mpr
       ⟨a',b',x',c',y',d',hjcode,hxa,hyb,hMX',hMY',hQ'⟩⟩
 
-theorem permutes (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
+model_theorem permutes (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (Q : Formula (k+3)) (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (I K B w G F H mul t X Y : Fin k)
-    (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪supportedArrowAction⟫
     (hH : ForcingConjugationGraph.Subgroup (env I) (env G) (env H))
     (ht : ForcingWithTopCarrier.Empty (env t))
     (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
@@ -132,13 +126,10 @@ theorem permutes (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ((hG g).mp (hH.1 g hg)) ha ht hX hY (hfixX g hg a ha) (hfixY g hg a ha)
     (hmove g hg a ha) hJ hf
 
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
+model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (Q : Formula (k+3)) (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (I K B w G F H mul t X Y : Fin k)
-    (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪supportedArrowAction⟫
     (hH : ForcingConjugationGraph.Subgroup (env I) (env G) (env H))
     (ht : ForcingWithTopCarrier.Empty (env t))
     (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))

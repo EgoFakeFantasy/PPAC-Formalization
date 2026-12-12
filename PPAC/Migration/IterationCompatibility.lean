@@ -4,9 +4,8 @@ import PPAC.Migration.IterationInduction
 namespace PPAC.Migration.IterationCompatibility
 open Source SourceAlgebra SourceLogic OmegaSyntax OmegaStructureSyntax GraphSyntax IterationSyntax RestrictionSyntax
 
-theorem values_at {m} {Γ : Context m} (f g d e w x u v : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (functionOn f d)) (hg : Derives Γ (functionOn g e))
+model_theorem values_at {m} {Γ : Context m} (f g d e w x u v : Fin m)
+    ⟪extensionalFunctionGraph⟫ (hg : Derives Γ (functionOn g e))
     (hb : Derives Γ (subset d w)) (hh : Derives Γ (allCommon f g d e w))
     (hu : Derives Γ (edge f x u)) (hv : Derives Γ (edge g x v)) : Derives Γ (.equal u v) := by
   have hxd := GraphProperties.domain_of_edge f d x u he hf hu
@@ -16,14 +15,10 @@ theorem values_at {m} {Γ : Context m} (f g d e w x u v : Fin m)
     .impE (.impE (IterationInduction.common_at f g d e w x hh hxw) hxd) hxe
   exact .impE (.impE (agreesAt_at f g x u v ha) hu) hv
 
-theorem from_common {m} {Γ : Context m} (f g d e w : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (functionOn f d)) (hg : Derives Γ (functionOn g e))
+model_theorem from_common {m} {Γ : Context m} (f g d e w : Fin m)
+    ⟪extensionalFunctionGraph⟫ (hg : Derives Γ (functionOn g e))
     (hb : Derives Γ (subset d w)) (hh : Derives Γ (allCommon f g d e w)) : Derives Γ (GraphFamilySyntax.agrees f g) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))
+  open_universals 3 in Δ : Γ
   have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using
       Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc he))

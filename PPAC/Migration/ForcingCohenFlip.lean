@@ -17,12 +17,11 @@ variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def SomePair (a b x : M.Carrier .set) : Prop := ∃ z, PureKuratowski.Code M z a b ∧ Single x z
 
-def somePair {m} (a b x : Fin m) : Project.Formula 1 m := .existsE (.conj
+model_formula somePair {m} (a b x : Fin m) : Project.Formula 1 m := .existsE (.conj
   (PureKuratowskiProject.code .newest (.bound a.succ) (.bound b.succ))
   (Project.Formula.isSingleton (.bound x.succ) .newest))
-theorem somePair_freeClosed {m} (a b x : Fin m) : (somePair a b x).FreeClosed := by
-  simp -implicitDefEqProofs [somePair,Definitional.Formula.FreeClosed,PureKuratowskiProject.code]
-
+  closed_by by
+    simp -implicitDefEqProofs [somePair,Definitional.Formula.FreeClosed,PureKuratowskiProject.code]
 theorem somePair_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m}
     (ρ : Env (Project.FirstOrderSemantics.reduct M) m) (a b x : Fin m) :
     Project.Formula.satisfies ρ (somePair a b x) ↔ SomePair (ρ.bound a) (ρ.bound b) (ρ.bound x) := by
@@ -82,13 +81,12 @@ theorem two_cases (hM : FirstOrder.Theory.Models M nativeZF) {z o B b : M.Carrie
 def Flip (z o x y : M.Carrier .set) : Prop := (Empty x ∧ Empty y) ∨
   ∃ a b c, SomePair a b x ∧ Toggle z o b c ∧ SomePair a c y
 
-def flip {m} (z o x y : Fin m) : Project.Formula 1 m := .disj
+model_formula flip {m} (z o x y : Fin m) : Project.Formula 1 m := .disj
   (.conj (Project.Formula.isEmpty (.bound x)) (Project.Formula.isEmpty (.bound y)))
   (.existsE (.existsE (.existsE (.conj (somePair (2 : Fin (m+3)) 1 x.succ.succ.succ)
     (.conj (toggle z.succ.succ.succ o.succ.succ.succ 1 0) (somePair 2 0 y.succ.succ.succ))))))
-theorem flip_freeClosed {m} (z o x y : Fin m) : (flip z o x y).FreeClosed := by
-  simp -implicitDefEqProofs [flip,Definitional.Formula.FreeClosed,somePair_freeClosed,toggle_freeClosed]
-
+  closed_by by
+    simp -implicitDefEqProofs [flip,Definitional.Formula.FreeClosed,somePair_freeClosed,toggle_freeClosed]
 theorem flip_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m}
     (ρ : Env (Project.FirstOrderSemantics.reduct M) m) (z o x y : Fin m) :
     Project.Formula.satisfies ρ (flip z o x y) ↔ Flip (ρ.bound z) (ρ.bound o) (ρ.bound x) (ρ.bound y) := by

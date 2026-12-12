@@ -88,20 +88,16 @@ def IsSelected {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k
     (ForcingPersistentCodes.Same (orderFormula (rho 0) mul) env (env (rho 6)) (env w) (env chain))
     (env (rho 3)) (env codes) (env order) a d
 
-def selected {k m : Nat} (rho : Fin 7 → Fin k)
+model_formula selected {k m : Nat} (rho : Fin 7 → Fin k)
     (I G F mul q bound labels E root w chain codes order : Fin k)
     (base : Fin k → Fin m) (a d : Fin m) : Project.Formula 1 m :=
   ForcingPersistentSelection.selected ForcingPersistentWorks.lower
     (ForcingPersistentWorks.working rho I G F mul q bound labels E root w chain)
     (ForcingPersistentWorks.equalAt rho mul w chain) base (base (rho 3)) (base codes) (base order) a d
-
-theorem selected_freeClosed {k m : Nat} (rho : Fin 7 → Fin k)
-    (I G F mul q bound labels E root w chain codes order : Fin k)
-    (base : Fin k → Fin m) (a d : Fin m) :
-    (selected rho I G F mul q bound labels E root w chain codes order base a d).FreeClosed := by
-  simp [selected,ForcingPersistentSelection.selected,ForcingPersistentSelection.rel2,
-    ForcingPersistentSelection.rel3,ForcingPersistentWorks.lower,Definitional.Formula.FreeClosed,
-    ProjectSyntax.freeClosed,ForcingPersistentWorks.working_freeClosed,ForcingPersistentWorks.equalAt_freeClosed]
+  closed_by by
+    simp [selected,ForcingPersistentSelection.selected,ForcingPersistentSelection.rel2,
+      ForcingPersistentSelection.rel3,ForcingPersistentWorks.lower,Definitional.Formula.FreeClosed,
+      ProjectSyntax.freeClosed,ForcingPersistentWorks.working_freeClosed,ForcingPersistentWorks.equalAt_freeClosed]
 
 theorem selected_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (rho : Fin 7 → Fin k)
@@ -149,9 +145,7 @@ model_theorem monotone (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssi
 
 model_theorem isSelected_covariance ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order group : Fin k) (code : M.Carrier .set)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
+    ⟪ForcingWorksCovariance.covarianceSystem⟫
     ⟪omegaAndHartogsCardinal⟫
     ⟪smallDiagramAndOmega⟫
     ⟪mergersAndRows⟫

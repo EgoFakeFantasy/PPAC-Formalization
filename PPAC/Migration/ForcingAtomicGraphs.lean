@@ -2,20 +2,15 @@
 The concrete step is ForcingAtomicStep. Pair induction is the already accepted
 left/right/swap schema, not an external well-foundedness assumption. This file
 proves compatibility and uniqueness; existence of closed graphs is separate. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingAtomicStep
 import PPAC.Migration.ForcingPairInduction
 
 namespace PPAC.Migration.ForcingAtomicGraphs
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ReplacementPredicates (paramsUp)
 open ForcingAtomicStep (Row Equation)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def lookup {m : Nat} (g x y output : Fin m) : Formula m :=
   .ex ((PairSyntax.ordered (Fin.last m) x.castSucc y.castSucc).conj
@@ -24,9 +19,8 @@ def lookup {m : Nat} (g x y output : Fin m) : Formula m :=
 def Lookup (g x y output : M.Carrier .set) : Prop :=
   ∃ key, PureKuratowski.Code M key x y ∧ PureKuratowski.PairMember M key output g
 
-theorem lookup_semantics {m : Nat} (v : Fin m → M.Carrier .set) (g x y output : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (lookup g x y output) ↔
-      Lookup (v g) (v x) (v y) (v output) := by
+source_readback lookup_semantics {m : Nat} (v : Fin m → M.Carrier .set) (g x y output : Fin m)
+    lookup as_relation Lookup in_model M at_env v on [g, x, y, output] := by
   simp only [lookup, Lookup, Formula.Realize, KuratowskiZF.source_code, KuratowskiZF.source_edge,
     Fin.lastCases_last, Fin.lastCases_castSucc]
   rfl
@@ -52,9 +46,8 @@ theorem below_semantics {m : Nat} (v : Fin m → M.Carrier .set) (swap : Bool) (
   cases swap <;> simp only [below, Formula.Realize, KuratowskiZF.source_edge, lookup_semantics (M := M),
     Bool.false_eq_true, if_false, if_true, Fin.lastCases_last, Fin.lastCases_castSucc] <;> rfl
 
-theorem covered_semantics {m : Nat} (v : Fin m → M.Carrier .set) (g x y : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (covered g x y) ↔
-      Covered (v g) (v x) (v y) := by
+source_readback covered_semantics {m : Nat} (v : Fin m → M.Carrier .set) (g x y : Fin m)
+    covered as_relation Covered in_model M at_env v on [g, x, y] := by
   simp only [covered, Covered, Formula.Realize, below_semantics (M := M), Bool.false_eq_true, if_true, if_false]
 
 def good {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (P g : Fin m) : Formula m :=
@@ -68,10 +61,9 @@ def good {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (P g : Fin m) :
 def Good {n : Nat} (R : Formula (n+2)) (params : Fin n → M.Carrier .set) (P g : M.Carrier .set) : Prop :=
   ∀ x y output, Lookup g x y output → Covered g x y ∧ Equation R params P g x y output
 
-theorem good_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (P g : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (good R rho P g) ↔
-      Good R (fun i => v (rho i)) (v P) (v g) := by
+source_readback good_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
+    (rho : Fin n → Fin m) (P g : Fin m)
+    good as_relation Good in_model M at_env v on [R, rho, P, g] := by
   simp only [good, Good, Formula.Realize, lookup_semantics (M := M), covered_semantics (M := M),
     ForcingAtomicStep.equation_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
   rfl
@@ -143,10 +135,9 @@ def value {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (P x y output 
 def Value {n : Nat} (R : Formula (n+2)) (params : Fin n → M.Carrier .set)
     (P x y output : M.Carrier .set) : Prop := ∃ g, Good R params P g ∧ Lookup g x y output
 
-theorem value_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (P x y output : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (value R rho P x y output) ↔
-      Value R (fun i => v (rho i)) (v P) (v x) (v y) (v output) := by
+source_readback value_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
+    (rho : Fin n → Fin m) (P x y output : Fin m)
+    value as_relation Value in_model M at_env v on [R, rho, P, x, y, output] := by
   simp only [value, Value, Formula.Realize, good_semantics (M := M), lookup_semantics (M := M),
     paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc]
   rfl

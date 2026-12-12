@@ -4,6 +4,7 @@ The carrier is actual Merger Raw, not the Probe-specific WordCarrier.
 Rotate the affine expression back to the literal source v+(1-v)*theta. -/
 import PPAC.Migration.ConstructionMergerWordParameters
 import PPAC.Migration.ConstructionProbeWeightBounds
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionMergerWordHeights
 ppac_model M in_universe u
@@ -27,24 +28,7 @@ theorem raw_lift_graph (hM : FirstOrder.Theory.Models M nativeZF)
     (hJ : Representatives N N J) (hG : MapsTo J N G) (hH : MapsTo D N H) (hId : MapsTo S N Id)
     (hW : ConstructionProbeRaw.Carrier w D S W) :
     ∃ L, MapsTo W N L ∧ LiftGraph hM w D S N G H Id W L := by
-  let schema : Project.BinarySchema 7 := {
-    body := ConstructionProbeHomEvaluationSyntax.eval 2 3 4 5 6 7 8 1 0
-    freeClosed := ConstructionProbeHomEvaluationSyntax.eval_freeClosed _ _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 7 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases S (Fin.cases N (Fin.cases G (Fin.cases H (fun _ => Id)))))), free := fun _ => w }
-  have he (q y : M.Carrier .set) : schema.denote env q y ↔ Eval hM w D S N G H Id q y :=
-    ConstructionProbeHomEvaluationSyntax.eval_semantics hM ((env.push q).push y) 2 3 4 5 6 7 8 1 0
-  obtain ⟨L,hL,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := W) (target := N) (by
-      intro q hq
-      obtain ⟨y,hy⟩ := ConstructionProbeHomEvaluation.eval_total hM hw hJ hG hH hId ((hW q).mp hq)
-      exact ⟨y,(he q y).mpr hy⟩) (by
-      intro q _ y z hy hz
-      exact ConstructionProbeHomEvaluation.eval_unique hM hw hJ hG hH hId ((he _ _).mp hy) ((he _ _).mp hz)) (by
-      intro q y _ hy
-      exact ConstructionProbeHomEvaluation.eval_range hM ((he _ _).mp hy))
-  exact ⟨L,(ForcingSupportSize.native_mapsTo hM W N L).mpr hL,
-    fun q y => (hGraph q y).trans (and_congr_right (fun _ => he q y))⟩
+  exact ConstructionProbeHomEvaluationSyntax.lift_graph_on_raw hM hw hJ hG hH hId (fun q => (hW q).mp)
 
 model_theorem raw_height_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero W Q R H O V N J G Id L : M.Carrier .set}
@@ -95,14 +79,17 @@ model_theorem exists_height (hM : FirstOrder.Theory.Models M nativeZF)
   have hLR : MapsTo W R L := ⟨hL.1,fun q y hy => ConstructionProbeHeightFold.eval_range hM hH hG ((hl q y).mp hy).2⟩
   exact ⟨L,hLR,raw_height_laws hM hw hz hzw hW hSN hRN hJ hG hGN hH hHN hId hi hg hl⟩
 
+model_hypotheses fractionalWordCost :=
+  (hu : ConstructionFractionOrder.Coordinates w u one one)
+  (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
+  (hunit : ConstructionRealCuts.Principal hM w Q u unit)
+
 /-- The existing affine bound invariant, on actual Merger Raw and source parameters. -/
 model_theorem height_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W H HD CD O V B HL unit one u four quarter eighth : M.Carrier .set}
     ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u unit)
+    ⟪fractionalWordCost⟫
     (hW : ConstructionProbeRaw.Carrier w D S W) (hHL : MapsTo W R HL)
     (hO : MapsTo S R O) (hV : MapsTo S R V) (hB : MapsTo S R B)
     (hOB : ConstructionCutWeights.RangeBound unit O)
@@ -111,14 +98,8 @@ model_theorem height_bounds (hM : FirstOrder.Theory.Models M nativeZF)
       PureKuratowski.PairMember M s factor B → Recipe hM w Q four unit quarter eighth HD CD s theta sigma factor)
     (hHB : ConstructionCutWeights.RangeBound unit H)
     (hLaws : Laws hM w D S zero W Q H O V HL) : ConstructionCutWeights.RangeBound unit HL := by
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {
-    bound := Fin.cases unit (fun _ => HL), free := fun _ => w }
-  let p : Project.UnarySchema 2 := {
-    body := ConstructionProbeWeightBounds.boundAt 1 2 0
-    freeClosed := ConstructionProbeWeightBounds.boundAt_freeClosed _ _ _ }
-  have he (q : M.Carrier .set) : p.denote env q ↔ ∀ y,
-      PureKuratowski.PairMember M q y HL → ConstructionCutWeights.BoundedPositive y unit :=
-    ConstructionProbeWeightBounds.boundAt_semantics hM (env.push q) 1 2 0
+  bind_model_schema p env he := ConstructionProbeWeightBounds.boundAt [unit, HL]
+    free_at w in_model M using hM (q) => ∀ y, PureKuratowski.PairMember M q y HL → ConstructionCutWeights.BoundedPositive y unit
   have hUnit := ConstructionRealCuts.principal_cut hM hw hQ ((hQ u).mpr ⟨one,one,hu⟩) hunit
   have hAll := ConstructionProbeEvaluationLaws.raw_induction hM env p hw hz hzw (by
     intro x q hOld
@@ -145,12 +126,10 @@ model_theorem height_bounds (hM : FirstOrder.Theory.Models M nativeZF)
   exact (he q).mp (hAll q ((hW q).mp (ForcingConditionGraphs.function_input hHL.1 hy))) y hy
 
 /-- v+(1-v)*theta = theta+(1-theta)*v by EXISTING cut distributivity. -/
-theorem rotate_affine (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem rotate_affine (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q one u unit theta sigma v room p out y : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u unit)
+    ⟪fractionalWordCost⟫
     (hTheta : Cut hM w Q theta) (hSigma : Cut hM w Q sigma) (hv : Cut hM w Q v) (hRoom : Cut hM w Q room)
     (hComp : SumCut hM w Q theta sigma unit) (hVRoom : SumCut hM w Q v room unit)
     (hp : ConstructionCutProduct.Value hM w Q sigma v p) (hOut : ConstructionCutProduct.Value hM w Q room theta out)
@@ -173,9 +152,7 @@ def LiteralStep (hM : FirstOrder.Theory.Models M nativeZF) (w Q unit O letter v 
 
 model_theorem affine_literal_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R S one u unit O V letter v y : M.Carrier .set}
-    ⟪rationalCutCarrier⟫ (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u unit)
+    ⟪rationalCutCarrier⟫ ⟪fractionalWordCost⟫
     (hO : MapsTo S R O) (hV : MapsTo S R V)
     (hComp : ∀ s theta sigma, PureKuratowski.PairMember M s theta O → PureKuratowski.PairMember M s sigma V → SumCut hM w Q theta sigma unit)
     (hs : (Project.FirstOrderSemantics.reduct M).mem letter S) (hv : Cut hM w Q v) (hvUnit : Subset v unit) :
@@ -208,9 +185,7 @@ def LiteralLaws (hM : FirstOrder.Theory.Models M nativeZF) (w Q D S zero unit H 
 
 model_theorem literal_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W one u unit H O V HL : M.Carrier .set}
-    ⟪rationalCutCarrier⟫ (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u unit)
+    ⟪rationalCutCarrier⟫ ⟪fractionalWordCost⟫
     (hW : ConstructionProbeRaw.Carrier w D S W) (hO : MapsTo S R O) (hV : MapsTo S R V)
     (hHL : MapsTo W R HL) (hHB : ConstructionCutWeights.RangeBound unit HL)
     (hComp : ∀ s theta sigma, PureKuratowski.PairMember M s theta O → PureKuratowski.PairMember M s sigma V → SumCut hM w Q theta sigma unit)

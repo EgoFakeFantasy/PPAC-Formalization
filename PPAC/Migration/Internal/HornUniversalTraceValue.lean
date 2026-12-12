@@ -22,11 +22,9 @@ theorem condition_natural {m} {Γ : Context m} (w r : Fin m)
 theorem member_iff {m} {Γ : Context m} (w V r : Fin m) (hv : Derives Γ (value w V)) :
     Derives Γ ((Formula.mem r V).iff (HornLookupConditionSyntax.condition w r)) := by
   have he := value_at w V r hv
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .conjR (.impE (add (.conjL he) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    have hc : Derives (Context.add (HornLookupConditionSyntax.condition w r) Γ) (HornLookupConditionSyntax.condition w r) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · exact .conjR (.impE (add (.conjL he) _) (.hyp (Or.inl rfl)))
+  · have hc : Derives (Context.add (HornLookupConditionSyntax.condition w r) Γ) (HornLookupConditionSyntax.condition w r) := .hyp (Or.inl rfl)
     exact .impE (add (.conjR he) _) (.conjI (condition_natural w r hc) hc)
 
 theorem subtrace_included {m} {Γ : Context m} (w V R : Fin m) (hv : Derives Γ (value w V))

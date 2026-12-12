@@ -14,22 +14,8 @@ theorem unique_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f g a 
   StructuralListFieldGraphFiber.unique hZ w L a f g
     (.conjL (.conjR (.conjR (.conjR hf)))) (.conjL (.conjR (.conjR (.conjR hg))))
 
-theorem subst_graph {m} {Γ : Context m} (w f a c d L V : Fin m)
-    (he : Derives Γ (.equal f V)) (hc : Derives Γ (encoded w f a c d L)) : Derives Γ (encoded w V a c d L) := by
-  let P := encoded w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc L.castSucc
-  have e0 : P.instantiate f = encoded w f a c d L := by
-    simp only [P, Formula.instantiate, encoded_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate V = encoded w V a c d L := by
-    simp only [P, Formula.instantiate, encoded_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hc))
+object_subst_rule subst_graph for encoded () [w f a c d L] along f => V using he hc
 
-theorem subst_code {m} {Γ : Context m} (w f a c d L V : Fin m)
-    (he : Derives Γ (.equal L V)) (hc : Derives Γ (encoded w f a c d L)) : Derives Γ (encoded w f a c d V) := by
-  let P := encoded w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m)
-  have e0 : P.instantiate L = encoded w f a c d L := by
-    simp only [P, Formula.instantiate, encoded_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate V = encoded w f a c d V := by
-    simp only [P, Formula.instantiate, encoded_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hc))
+object_subst_rule subst_code for encoded () [w f a c d L] along L => V using he hc
 
 end PPAC.Migration.Internal.SyntaxMixedImageCodeUnique

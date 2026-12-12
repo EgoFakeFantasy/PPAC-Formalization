@@ -41,18 +41,15 @@ theorem matrix_rel {m} (head : Bool) (ρ : Fin 1 → Fin m) (x y : Fin m) :
 
 theorem intro_selected {m} {Γ : Context m} (head : Bool) (w x y a : Fin m)
     (hb : Derives Γ (body head w x y a)) : Derives Γ (selected head w x y) := by
-  apply Derives.exI a
-  simpa only [Formula.instantiate, body_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hb
+  supply_objects [a] by_matrix [body_rename] using hb
 
 theorem intro_hasCons {m} {Γ : Context m} (head : Bool) (w x y : Fin m)
     (hy : Derives Γ (selected head w x y)) : Derives Γ (hasCons head w x) := by
-  apply Derives.exI y
-  simpa only [Formula.instantiate, selected_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
+  supply_objects [y] by_matrix [selected_rename] using hy
 
 theorem intro_value {m} {Γ : Context m} (head : Bool) (w x y : Fin m)
     (hy : Derives Γ (step head w x y)) : Derives Γ (hasStep head w x) := by
-  apply Derives.exI y
-  simpa only [Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
+  supply_objects [y] by_matrix [step_rename] using hy
 
 def params {m} (w : Fin m) : Fin 1 → Fin m := fun _ => w
 

@@ -5,36 +5,20 @@ import PPAC.Migration.LayerCoverSyntax
 namespace PPAC.Migration.LayerRankSyntax
 open Source SourceAlgebra SourceLogic LayerCoverSyntax
 
-def rank {m} (x a : Fin m) : Formula m := OrdinalLeastSyntax.least containsMatrix (fun _ => x) a
+source_relation rank {m k} (x a : Fin m) via r := OrdinalLeastSyntax.least containsMatrix (fun _ => x) a
+  naturality_by simp only [rank, OrdinalLeastSyntax.least_rename]
 
-def uniqueRank {m} (x a : Fin m) : Formula m := .all
-  ((rank x.castSucc (Fin.last m)).imp (.equal (Fin.last m) a.castSucc))
+source_relation uniqueRank {m k} (x a : Fin m) via r := ⟪∀ y, (rank(x, y) → y = a)⟫
 
-def fiber {m} (x : Fin m) : Formula m := .ex
-  ((rank x.castSucc (Fin.last m)).conj (uniqueRank x.castSucc (Fin.last m)))
+source_relation fiber {m k} (x : Fin m) via r := ⟪∃ y, (rank(x, y) ∧ uniqueRank(x, y))⟫
 
 def matrix : Formula 2 := rank 0 1
 
-def image {m} (x a : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) x.castSucc).conj (rank (Fin.last m) a.castSucc))
+source_relation image {m k} (x a : Fin m) via r := ⟪∃ y, (y ∈ x ∧ rank(y, a))⟫
 
-def range {m} (c x : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) c.castSucc).iff (image x.castSucc (Fin.last m)))
+source_relation range {m k} (c x : Fin m) via r := ⟪∀ y, (y ∈ c ↔ image(x, y))⟫
 
 def rangeExists {m} (x : Fin m) : Formula m := .ex (range (Fin.last m) x.castSucc)
-
-derive_rename rank {m k} (x a) with r using [OrdinalLeastSyntax.least_rename]
-
-derive_rename uniqueRank {m k} (x a) with r using
-  [Formula.rename, rank_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename fiber {m k} (x) with r using
-  [Formula.rename, rank_rename, uniqueRank_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename image {m k} (x a) with r using [Formula.rename, rank_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename range {m k} (c x) with r using
-  [Formula.rename, Formula.iff, image_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem least_fiber {m} (x : Fin m) :
     OrdinalLeastSyntax.fiber containsMatrix (fun _ => x) = fiber x := by

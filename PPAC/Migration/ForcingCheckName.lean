@@ -3,17 +3,12 @@ This is a specialized internal graph for that exact range equation. It consumes
 existing native set induction, Collection/Separation, pair/product constructors,
 and the accepted graph union/insertion lemmas. It does not assume external
 WellFounded, introduce a generic recursion backend, or rebuild ordinal recursion. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingUnionAction
 
 namespace PPAC.Migration.ForcingCheckName
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
+ppac_model M in_universe u qualified_project source_formulas
 set_option maxRecDepth 4096
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Application of the existing full native membership-induction schema. -/
 theorem formula_induction (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
@@ -77,9 +72,8 @@ theorem entry_semantics {m : Nat} (v : Fin m → M.Carrier .set) (t x g z : Fin 
     Fin.lastCases_last, Fin.lastCases_castSucc, Entry]
   rfl
 
-theorem equation_semantics {m : Nat} (v : Fin m → M.Carrier .set) (t x g output : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (equation t x g output) ↔
-      Equation (v t) (v x) (v g) (v output) := by
+source_readback equation_semantics {m : Nat} (v : Fin m → M.Carrier .set) (t x g output : Fin m)
+    equation as_relation Equation in_model M at_env v on [t, x, g, output] := by
   simp only [equation, Source.Formula.iff, Formula.Realize, entry_semantics (M := M),
     Fin.lastCases_last, Fin.lastCases_castSucc, Equation]
   exact forall_congr' (fun _ => ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩)
@@ -90,9 +84,8 @@ theorem good_semantics {m : Nat} (v : Fin m → M.Carrier .set) (t g : Fin m) :
     equation_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc, Good]
   rfl
 
-theorem checkName_semantics {m : Nat} (v : Fin m → M.Carrier .set) (t x output : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (checkName t x output) ↔
-      Checked (v t) (v x) (v output) := by
+source_readback checkName_semantics {m : Nat} (v : Fin m → M.Carrier .set) (t x output : Fin m)
+    checkName as_relation Checked in_model M at_env v on [t, x, output] := by
   simp only [checkName, Formula.Realize, good_semantics (M := M), KuratowskiZF.source_edge,
     Fin.lastCases_last, Fin.lastCases_castSucc, Checked]
   rfl

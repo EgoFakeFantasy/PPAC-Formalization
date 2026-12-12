@@ -1,3 +1,4 @@
+import PPAC.Migration.ProofTransport
 import PPAC.Migration.NativeProofQuotation
 import PPAC.Migration.Internal.ProjectCompilerCompleteConstructors
 import PPAC.Migration.SetInduction
@@ -22,20 +23,12 @@ open NaturalAdditionBounds (below below_rename)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 set_option maxRecDepth 32768
 
-private def closureBoundPoint {m} (w count core result : Fin m) : Formula m :=
-  (Formula.mem core w).imp
-    ((SyntaxUnaryIterationSyntax.forallClosure w core count result).imp (below core result))
+source_relation private closureBoundPoint {m l} (w count core result : Fin m) via r :=
+  ⟪core ∈ w → (SyntaxUnaryIterationSyntax.forallClosure(w, core, count, result) → below(core, result))⟫
 
-private theorem closureBoundPoint_rename {m l} (w count core result : Fin m) (r : Fin m → Fin l) :
-    (closureBoundPoint w count core result).rename r = closureBoundPoint (r w) (r count) (r core) (r result) := by
-  simp only [closureBoundPoint, Formula.rename, SyntaxUnaryIterationSyntax.forallClosure_rename, below_rename]
-
-private def closureBoundProperty {m} (w count : Fin m) : Formula m :=
+source_relation private closureBoundProperty {m l} (w count : Fin m) via r :=
   OriginalUniversalBlock.allMany 2 (closureBoundPoint (old 2 w) (old 2 count) (slot 2 0) (slot 2 1))
-
-private theorem closureBoundProperty_rename {m l} (w count : Fin m) (r : Fin m → Fin l) :
-    (closureBoundProperty w count).rename r = closureBoundProperty (r w) (r count) := by
-  simp only [closureBoundProperty, OriginalUniversalBlock.allMany_rename, closureBoundPoint_rename, lift_old, lift_slot]
+  naturality_by simp only [closureBoundProperty, OriginalUniversalBlock.allMany_rename, closureBoundPoint_rename, lift_old, lift_slot]
 
 private theorem closure_bound_at {m} {Γ : Context m} (w count core result : Fin m)
     (h : Derives Γ (closureBoundProperty w count)) (hm : Derives Γ (.mem core w))
@@ -104,26 +97,13 @@ theorem closure_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     exact .disjL (eq_symm (.impE (add (.conjL eq) _) (.hyp (Or.inl rfl))))
   have step : Derives Γ (OmegaInductionSyntax.step matrix params w) := by
     simp only [OmegaInductionSyntax.step, eval, params, ReplacementPredicates.paramsUp]
-    apply Derives.allI
-    apply Derives.allI
     let r : Fin m → Fin (m+2) := old 2
     let k := slot (m := m) 2 0
     let s := slot (m := m) 2 1
     let W := r w
-    have hw₁ := of_eq (omega_rename _ r) (HornBinderRules.under_many 2 hw)
-    have hZ₁ := HornBinderRules.zf_many 2 hZ
-    let A := Formula.mem k W
-    let B := closureBoundProperty W k
-    let C := successor s k
-    apply Derives.impI
-    apply Derives.impI
-    apply Derives.impI
-    let Δ := Context.add C (Context.add B (Context.add A (raisedContext 2 Γ)))
-    have hZ₂ : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add hZ₁ A) B) C
-    have hw₂ : Derives Δ (omega W) := add (add (add hw₁ A) B) C
-    have hk : Derives Δ A := .hyp (Or.inr (Or.inr (Or.inl rfl)))
-    have hi : Derives Δ B := .hyp (Or.inr (Or.inl rfl))
-    have hs : Derives Δ C := .hyp (Or.inl rfl)
+    apply ZFContext.successor_clause hZ
+    intro Δ hZ₂ carry hk hi hs
+    move_facts carry with [hw => hw₂ : omega_rename]
     apply OriginalUniversalBlock.intro_many 2
     let t : Fin (m+2) → Fin (m+2+2) := old 2
     let p := slot (m := m+2) 2 0
@@ -139,13 +119,9 @@ theorem closure_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       (add (add (of_eq (successor_rename _ _ t) (HornBinderRules.under_many 2 hs)) D) E)
       (add (add (of_eq (closureBoundProperty_rename _ _ t) (HornBinderRules.under_many 2 hi)) D) E)
       (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-  have all := ZFArithmetic.induction hZ matrix params w hw base step
-  have stepAt : Derives Γ ((Formula.mem count w).imp (closureBoundProperty w count)) := by
-    have instantiated := Derives.allE count all
-    simpa only [OmegaInductionSyntax.holds, eval, params, ReplacementPredicates.paramsUp,
-      Formula.instantiate, Formula.rename, closureBoundProperty_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using instantiated
-  exact closure_bound_at w count core result (.impE stepAt hc) hm close
+  have point : Derives Γ (closureBoundProperty w count) := by
+    simpa only [eval, params] using ZFArithmetic.induction_at hZ hw base step hc
+  exact closure_bound_at w count core result point hm close
 
 /-- Use the exact internal parameter count, source body, renamed matrices and
 unclosed shell from the checked schema row. The supplied sentence is the
@@ -283,8 +259,7 @@ theorem with_forced_schema_matrix {k m} {Γ : Context m} (hZ : ZFContext.Evidenc
     (s (r w)) (s (r z)) (s (r f)) (s (r j)) (s a) (s x) (v 0)) produced (out.rename r) ?_
   intro l₁ Δ₁ s v hZ₂ move compiled
   let ρ := s ∘ r
-  have pass {J : Formula m} (hJ : Derives Γ J) : Derives Δ₁ (J.rename ρ) :=
-    of_eq (rename_comp J r s) (move (carry hJ))
+  have pass : ProofTransport.Along Γ Δ₁ ρ := ProofTransport.compose r s @carry @move
   have second₁ : Derives Δ₁ (if collection then SchemaAxiomCompilation.compiledMatrix 2
       (ρ w) (s count) (s zero) (s raw) (s y) (s ∘ scopes) else .equal (s y) (s x)) := by
     cases collection <;>
@@ -339,10 +314,8 @@ theorem reified_at_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (out.rename s) ?_
   intro l₂ Δ₂ t env hZ₃ next images
   let q := t ∘ s
-  have pass {F : Formula l} (hF : Derives Δ F) : Derives Δ₂ (F.rename q) :=
-    of_eq (rename_comp F s t) (next (move hF))
-  have hw₃ := of_eq (omega_rename W q) (pass hw₁)
-  have hz₃ := of_eq (empty_rename Z q) (pass hz₁)
+  have pass : ProofTransport.Along Δ Δ₂ q := ProofTransport.compose s t @move @next
+  move_facts pass with [hw₁ => hw₃ : omega_rename, hz₁ => hz₃ : empty_rename]
   have id₃ := of_eq (SyntaxIdentityMapSyntax.identityCode_rename _ _ _ t) (next idCode)
   have actual := of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ q) (pass lists)
   have expected := IndexTermImageCodeTyping.environment_lists (q W) (t I) (t I) (env 0) (env 1)
@@ -367,9 +340,7 @@ theorem reified_at_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 original compiler graph, at the two scopes specified by the schema. -/
 structure CollectionReads {k m} (Γ : Context m) (R : Formula (k+2)) (H : Formula (k+1))
     (w z f j n parent a x F b y : Fin m) where
-  secondForced : Fin m
-  limit : Fin m
-  graph : Fin m
+  (secondForced limit graph : Fin m)
   natural : Derives Γ (.mem limit w)
   inRange : Derives Γ (.mem n limit)
   history : Derives Γ (ForcingCodeRecursion.graph R H w z f j graph limit)
@@ -381,8 +352,7 @@ structure CollectionReads {k m} (Γ : Context m) (R : Formula (k+2)) (H : Formul
 def preimage {m} (w b n : Fin m) : Formula m :=
   .ex (compiled w.castSucc (Fin.last m) b.castSucc n.castSucc)
 
-private theorem preimage_rename {m l} (w b n : Fin m) (r : Fin m → Fin l) :
-    (preimage w b n).rename r = preimage (r w) (r b) (r n) := by
+derive_rename private preimage {m l} (w b n : Fin m) (r : Fin m → Fin l) by
   simp only [preimage, Formula.rename, compiled_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 private theorem intro_preimage {m} {Γ : Context m} (w b n p : Fin m)
@@ -450,9 +420,8 @@ private theorem atomic_preimage {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
         .conjI (move hb) (.conjI (bound_branch _ _ _ _ z2 (.conjL (.conjR (.conjL t))))
           (.conjI (bound_branch _ _ _ _ z2 (.conjR (.conjR (.conjL t)))) (.conjR node)))
       have target : Derives Ξ (ProjectAtomicSyntax.memberResult (s (r w)) (s (v 1)) (s (v 2)) (s (r n))) := by
-        apply Derives.exI (s (v 0))
-        simpa only [Formula.instantiate, Formula.rename, SyntaxAtomSyntax.zeroScalar_rename, SyntaxAtomSyntax.memberCode_rename,
-          Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI (.conjL (.conjL t)) (.conjR t)
+        supply_objects [(s (v 0))] by_matrix [Formula.rename, SyntaxAtomSyntax.zeroScalar_rename, SyntaxAtomSyntax.memberCode_rename] using
+          Derives.conjI (.conjL (.conjL t)) (.conjR t)
       have case0 := ProjectCompilerCaseIntro.atomic_case 0 (s (r w)) (s (r b)) (s (r z))
         (s (v 1)) (s (v 2)) (y 0) (s (r n)) (.conjI source target)
       have comp := ProjectCompilerCompleteIntro.of_cases hZ2 (s (r w)) (y 0) (s (r b)) (s (r n)) (s (r z))
@@ -479,21 +448,10 @@ private theorem atomic_preimage {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
         (ProjectCompilerCaseIntro.atomic_cases 1 codeMatrix (parameters (r w)) _ _ _ _ _ eqCase)
       exact of_eq (preimage_rename w b n r).symm (intro_preimage _ _ _ _ comp)
 
-private def correct {m} (w z n : Fin m) : Formula m :=
-  .all ((formulaCode w.castSucc n.castSucc (Fin.last m) z.castSucc).imp
-    (preimage w.castSucc (Fin.last m) n.castSucc))
+source_relation private correct {m l} (w z n : Fin m) via r :=
+  ⟪∀ x, (formulaCode(w, n, x, z) → preimage(w, x, n))⟫
 
-private theorem correct_rename {m l} (w z n : Fin m) (r : Fin m → Fin l) :
-    (correct w z n).rename r = correct (r w) (r z) (r n) := by
-  simp only [correct, Formula.rename, formulaCode_rename, preimage_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-private def below {m} (w z n : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) n.castSucc).imp (correct w.castSucc z.castSucc (Fin.last m)))
-
-private theorem below_rename {m l} (w z n : Fin m) (r : Fin m → Fin l) :
-    (below w z n).rename r = below (r w) (r z) (r n) := by
-  simp only [below, Formula.rename, correct_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation private below {m l} (w z n : Fin m) via r := ⟪∀ x, (x ∈ n → correct(w, z, x))⟫
 
 private theorem at_scope {m} {Γ : Context m} (w z b n : Fin m)
     (hc : Derives Γ (correct w z n)) (ht : Derives Γ (formulaCode w n b z)) :
@@ -538,8 +496,7 @@ private theorem single_at_depth {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   intro k Θ s u hZ2 move parent
   let e := s ∘ r
   let code := u 0
-  have carry {p : Formula m} (hp : Derives Γ p) : Derives Θ (p.rename e) :=
-    of_eq (rename_comp p r s) (move (lift hp))
+  have carry : ProofTransport.Along Γ Θ e := ProofTransport.compose r s @lift @move
   move_facts carry with [hw => hw2, hz => hz2 : empty_rename]
   have actual := of_eq (compiled_rename _ _ _ _ s) (move comp)
   have member := SyntaxConstructors.child_member hZ2 1 tag (e w) (fun _ => s raw) code 0 hw2 (.conjR parent)
@@ -629,8 +586,7 @@ private theorem binary_preimage {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   intro g Λ a y hZ4 shift parent
   let d := a ∘ e
   let p := y 0
-  have pass {P : Formula m} (hP : Derives Γ P) : Derives Λ (P.rename d) :=
-    of_eq (rename_comp P e a) (shift (carry hP))
+  have pass : ProofTransport.Along Γ Λ d := ProofTransport.compose e a @carry @shift
   have hw4 := of_eq (omega_rename w d) (pass hw)
   have member₁ := SyntaxConstructors.child_member hZ4 2 (SyntaxLogicalSyntax.binaryTag kind) (d w)
     (SyntaxAtomSyntax.two (a (t (u 0))) (a (q 0))) p 0 hw4 (.conjR parent)
@@ -729,10 +685,8 @@ def schemaProofData {m} (collection : Bool) (w z count n p q : Fin m)
     ((SchemaAxiomCompilation.schemaResult collection w count z p q scopes).conj
       (InternalAxiomProof.provable false w q))
 
-private theorem schemaProofData_rename {m l} (collection : Bool) (w z count n p q : Fin m)
-    (scopes : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (schemaProofData collection w z count n p q scopes).rename r =
-      schemaProofData collection (r w) (r z) (r count) (r n) (r p) (r q) (r ∘ scopes) := by
+derive_rename private schemaProofData {m l} (collection : Bool) (w z count n p q : Fin m)
+    (scopes : Fin 4 → Fin m) (r : Fin m → Fin l) reindex [scopes := r ∘ scopes] by
   simp only [schemaProofData, Formula.rename, compiled_rename, Function.comp_def, SchemaIndexSyntax.sourceScope_map,
     SchemaAxiomCompilation.schemaResult_rename, InternalAxiomProof.provable_rename]
 

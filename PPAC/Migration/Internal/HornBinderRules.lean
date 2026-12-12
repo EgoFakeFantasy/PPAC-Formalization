@@ -5,18 +5,6 @@ namespace PPAC.Migration.Internal.HornBinderRules
 open Source SourceAlgebra SourceLogic HornBinderSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem under_many {m} {Γ : Context m} {p : Formula m} (n : Nat) (hp : Derives Γ p) :
-    Derives (raisedContext n Γ) (p.rename (old n)) := by
-  induction n with
-  | zero => exact of_eq (Reverse.source_rename_id p).symm hp
-  | succ n ih => exact of_eq (raise_old n p) (Derives.rename Fin.castSucc ih)
-
-theorem zf_many {m} {Γ : Context m} (n : Nat) (hZ : ZFContext.Evidence Γ) :
-    ZFContext.Evidence (raisedContext n Γ) := by
-  induction n with
-  | zero => exact hZ
-  | succ n ih => exact ZFContext.rename ih Fin.castSucc
-
 theorem under_body {m} {Γ : Context m} {p : Formula m} (n : Nat) (hp : Derives Γ p) (B : Formula (m+n)) :
     Derives (Context.add B (raisedContext n Γ)) (p.rename (old n)) := add (under_many n hp) B
 
@@ -46,9 +34,6 @@ theorem eliminate_many {m} {Γ : Context m} (n : Nat) (B : Formula (m+n)) (p : F
     let Ξ := Context.add (.ex B) (raisedContext n Γ)
     apply Derives.exE (Derives.hyp (Γ := Ξ) (Or.inl rfl))
     apply of_eq (raise_old n p).symm
-    refine Derives.weaken ?_ hc
-    rintro q (hb | ⟨s, hs, hq⟩)
-    · exact Or.inl hb
-    · exact Or.inr ⟨s, Or.inr hs, hq⟩
+    weaken_witnesses 1 using hc
 
 end PPAC.Migration.Internal.HornBinderRules

@@ -1,5 +1,7 @@
+import PPAC.Migration.DefinableBinaryOperation
 /- Source Word.mul_assoc/mul_one and the actual LeftCancelMonoid instance. -/
 import PPAC.Migration.ConstructionProbeEvaluationLaws
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeWordMonoid
 ppac_model M in_universe u
@@ -92,23 +94,18 @@ model_theorem rightUnit_semantics ⟪modelFormulaEnvironment⟫ (w D S zero mul 
   simp only [rightUnit,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,
     Project.Term.eval_bound,ConstructionProbeEvaluationSyntax.eval_semantics hM]
 
+model_hypotheses probeGeneratorPresentation :=
+  (hAlpha : Alphabet D mul e S I A E)
+  (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
+  (hUnit : Old zero D e unit)
+
 /-- Same reduced-cons step as the pinned Word.mul_one proof. -/
 model_theorem eval_one (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I unit q : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hUnit : Old zero D e unit) (hq : (Project.FirstOrderSemantics.reduct M).mem q W) :
+    ⟪omegaZeroAndMonoid⟫ ⟪probeGeneratorPresentation⟫ (hq : (Project.FirstOrderSemantics.reduct M).mem q W) :
     Eval hM w D S zero mul A b W E q unit q := by
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 10 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases S (Fin.cases zero (Fin.cases mul
-      (Fin.cases A (Fin.cases b (Fin.cases W (Fin.cases E (fun _ => unit)))))))))
-    free := fun _ => w }
-  let p : Project.UnarySchema 10 := {
-    body := rightUnit 1 2 3 4 5 6 7 8 9 10 0
-    freeClosed := rightUnit_freeClosed _ _ _ _ _ _ _ _ _ _ _ }
-  have he (q : M.Carrier .set) : p.denote env q ↔
-      ((Project.FirstOrderSemantics.reduct M).mem q W → Eval hM w D S zero mul A b W E q unit q) :=
-    rightUnit_semantics hM (env.push q) 1 2 3 4 5 6 7 8 9 10 0
+  bind_model_schema p env he := rightUnit [w, D, S, zero, mul, A, b, W, E, unit]
+    free_at w in_model M using hM (q) => ((Project.FirstOrderSemantics.reduct M).mem q W → Eval hM w D S zero mul A b W E q unit q)
   have hUnitW := (hW unit).mpr (ConstructionProbeReduced.reduced_old hM hz hzw hUnit)
   have hAll := raw_induction hM env p hw hz hzw (by
     intro x q hOld
@@ -158,49 +155,19 @@ model_theorem exists_multiplication (hM : FirstOrder.Theory.Models M nativeZF)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D) :
     ∃ J G, Representatives W W J ∧ MapsTo J W G ∧ MultiplicationGraph hM w D S zero mul A b W E G := by
   obtain ⟨J,hJ⟩ := exists_representatives hM W W
-  let schema : Project.BinarySchema 9 := {
-    body := multiplicationPair 2 3 4 5 6 7 8 9 10 1 0
-    freeClosed := multiplicationPair_freeClosed _ _ _ _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 9 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases S (Fin.cases zero (Fin.cases mul
-      (Fin.cases A (Fin.cases b (Fin.cases W (fun _ => E))))))))
-    free := fun _ => w }
-  have he (pair y : M.Carrier .set) : schema.denote env pair y ↔
-      ∃ q input, PureKuratowski.Code M pair q input ∧ (Project.FirstOrderSemantics.reduct M).mem q W ∧
-        Eval hM w D S zero mul A b W E q input y :=
-    multiplicationPair_semantics hM ((env.push pair).push y) 2 3 4 5 6 7 8 9 10 1 0
-  obtain ⟨G,hG,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := J) (target := W) (by
-      intro pair hp
-      obtain ⟨q,input,hq,hi,hcode⟩ := (hJ pair).mp hp
-      obtain ⟨y,hy⟩ := eval_total hM hw hz hzw hm hAlpha hW hb (word_raw hW hq) hi
-      exact ⟨y,(he pair y).mpr ⟨q,input,hcode,hq,hy⟩⟩) (by
-      intro pair _ y z hy hzv
-      obtain ⟨q,input,hcode,_,hy⟩ := (he pair y).mp hy
-      obtain ⟨q',input',hcode',_,hzv⟩ := (he pair z).mp hzv
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-      exact eval_unique hM hw hz hzw hm hAlpha hW hb hy hzv) (by
-      intro pair y _ hy
-      obtain ⟨q,input,_,_,hy⟩ := (he pair y).mp hy
-      exact eval_word hM hy)
-  refine ⟨J,G,hJ,(ForcingSupportSize.native_mapsTo hM J W G).mpr hG,fun q input y => ?_⟩
-  constructor
-  · rintro ⟨pair,hcode,hpy⟩
-    obtain ⟨_,hval⟩ := (hgraph pair y).mp hpy
-    obtain ⟨q',input',hcode',hq,hy⟩ := (he pair y).mp hval
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-    exact ⟨hq,hy⟩
-  · rintro ⟨hq,hy⟩
-    obtain ⟨pair,hcode⟩ := KuratowskiZF.exists_code hM q input
-    exact ⟨pair,hcode,(hgraph pair y).mpr
-      ⟨(hJ pair).mpr ⟨q,input,hq,hy.1,hcode⟩,(he pair y).mpr ⟨q,input,hcode,hq,hy⟩⟩⟩
+  bind_model_schema schema env he := multiplicationPair [w, D, S, zero, mul, A, b, W, E]
+    free_at w in_model M using hM (pair y) => ∃ q input, PureKuratowski.Code M pair q input ∧ (Project.FirstOrderSemantics.reduct M).mem q W ∧ Eval hM w D S zero mul A b W E q input y
+  obtain ⟨G,hG,table⟩ := DefinableOperation.binary_graph hM schema env he hJ (by
+    intro q input hq hi
+    obtain ⟨y,hy⟩ := eval_total hM hw hz hzw hm hAlpha hW hb (word_raw hW hq) hi
+    exact ⟨y,hq,hy⟩) (fun _ _ _ _ hy hzv => eval_unique hM hw hz hzw hm hAlpha hW hb hy.2 hzv.2)
+    (fun _ _ _ hy => ⟨hy.1,hy.2.1,eval_word hM hy.2⟩)
+  exact ⟨J,G,hJ,hG,table⟩
 
 /-- Actual multiplication graph satisfies the source LeftCancelMonoid contract. -/
 model_theorem monoid_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I unit G : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G) :
+    ⟪omegaZeroAndMonoid⟫ ⟪probeGeneratorPresentation⟫ (hG : MultiplicationGraph hM w D S zero mul A b W E G) :
     LeftCancelMonoid W G unit := by
   have hUnitW := (hW unit).mpr (ConstructionProbeReduced.reduced_old hM hz hzw hUnit)
   refine ⟨⟨hUnitW,?_⟩,?_,?_⟩

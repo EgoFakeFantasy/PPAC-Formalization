@@ -8,9 +8,8 @@ theorem forward {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence Γ)
     (hsep : Derives Γ ((Source.SetLanguage.separation RestrictionSyntax.matrix).rename Fin.elim0))
     (a h z : Fin m) (ha : Derives Γ (ordinal a)) (hh : Derives Γ (graph h a))
     (hz : Derives Γ (graphMember a h z)) : Derives Γ (layerMember a z) := by
-  let W := graphMemberWitnesses a h z
-  let Ξ := Context.add W (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_graphMember a h z _ hz
+  obtain_objects 2, W := graphMemberWitnesses a h z in Ξ : Γ
+    via (eliminate_graphMember a h z _ hz)
   have hAW := OrdinalRecursionContext.under_two hA W
   move_facts (OrderedPairElimination.under_two · W) with [hsep => hsepW : closed_rename, ha => haW : ordinal_rename,
     hh => hhW : graph_rename]
@@ -25,9 +24,8 @@ theorem backward {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence Γ)
     (hd : Derives Γ (OrdinalRecursionDeterminism.deterministic PowerUnionSyntax.matrix Fin.elim0))
     (ha : Derives Γ (ordinal a)) (hh : Derives Γ (graph h a))
     (hz : Derives Γ (layerMember a z)) : Derives Γ (graphMember a h z) := by
-  let W := layerMemberWitnesses a z
-  let Ξ := Context.add W (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_layerMember a z _ hz
+  obtain_objects 2, W := layerMemberWitnesses a z in Ξ : Γ
+    via (eliminate_layerMember a z _ hz)
   have hAW := OrdinalRecursionContext.under_two hA W
   have hdW : Derives Ξ (OrdinalRecursionDeterminism.deterministic PowerUnionSyntax.matrix Fin.elim0) := by
     simpa only [Formula.raise, OrdinalRecursionDeterminism.deterministic_rename, empty_parameters] using OrderedPairElimination.under_two hd W

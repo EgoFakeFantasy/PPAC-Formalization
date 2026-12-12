@@ -7,12 +7,11 @@ ppac_model M in_universe u
 open ConstructionCutArithmetic
 set_option maxRecDepth 8192
 
-def maxCut {m : Nat} (a b c : Fin m) : Project.Formula 1 m :=
+model_formula maxCut {m : Nat} (a b c : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound (0 : Fin (m+1))) (.bound c.succ)) (.disj (.mem (.bound (0 : Fin (m+1)))
   (.bound a.succ)) (.mem (.bound (0 : Fin (m+1))) (.bound b.succ)))))
-
-theorem maxCut_freeClosed {m : Nat} (a b c : Fin m) : (maxCut a b c).FreeClosed := by
-  simp -implicitDefEqProofs [maxCut,Definitional.Formula.FreeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [maxCut,Definitional.Formula.FreeClosed]
 
 theorem maxCut_semantics {m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (a b c : Fin m) :

@@ -5,9 +5,7 @@ All conditions, families, graphs and arbitrary-rank names are internal sets. -/
 import PPAC.Migration.ForcingMaximalAntichain
 
 namespace PPAC.Migration.ForcingLocalizedMaximum
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingFormula (Force)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
@@ -19,12 +17,9 @@ open ForcingCohenConditions (Condition)
 open ForcingConditionGraphs (FunctionOn)
 open ForcingSupportingRoot (Code)
 open ConstructionCohenCompatibility (Restricted Compatible)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 1600000
-universe u v1 v2
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v1 v2
 
 private theorem lastCases_map {a : Type v1} {b : Type v2} {n : Nat} (f : a → b) (x : a) (v : Fin n → a) :
     (fun j => f (Fin.lastCases x v j)) = Fin.lastCases (f x) (fun j => f (v j)) := by
@@ -37,18 +32,15 @@ def ChoiceAt {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (env : Fin k �
   ForcingHS.HS actionFormula rho G (rho 6) F nu ∧ Supported rho Hq nu ∧
     ∃ z, Code z a q ∧ Force R H env (Fin.lastCases nu v) (rho 6) z phi
 
-def choiceAt {k n m : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m)
+model_formula choiceAt {k n m : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m)
     (rho : Fin 7 → Fin m) (G F q Hq a nu : Fin m) (v : Fin n → Fin m) (phi : Formula (n+1)) : Project.Formula 1 m :=
   .conj (ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F nu))
     (.conj (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho Hq nu))
       (.existsE (.conj (ProjectSyntax.encode id (ForcingSupportingRoot.code 0 a.succ q.succ))
         (ProjectSyntax.encode id (ForcingFormula.formula R H (fun j => (base j).succ)
           (Fin.lastCases nu.succ (fun j => (v j).succ)) (rho 6).succ 0 phi)))))
-
-theorem choiceAt_freeClosed {k n m : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m)
-    (rho : Fin 7 → Fin m) (G F q Hq a nu : Fin m) (v : Fin n → Fin m) (phi : Formula (n+1)) :
-    (choiceAt R H base rho G F q Hq a nu v phi).FreeClosed := by
-  simp -implicitDefEqProofs [choiceAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [choiceAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
 theorem choiceAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k n m : Nat}
     (env : Env (Project.FirstOrderSemantics.reduct M) m) (R : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m)
@@ -92,8 +84,7 @@ model_theorem choose_family ⟪modelWithDirectedChoice⟫ {k n : Nat}
 
 /-- The source dense family D as an actual separated subset of the SAME
 Cohen carrier. No family or member witnesses are supplied. -/
-theorem candidates (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul w q Hq d0 : Fin k)
+model_theorem candidates ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul w q Hq d0 : Fin k)
     (v : Fin n → Fin k) (phi : Formula (n+1))
     (hX : ForcingCohenConditions.Carrier (env (rho 2)) (env w) (env (rho 3))) :
     ∃ D, ∀ a, (Project.FirstOrderSemantics.reduct M).mem a D ↔
@@ -215,18 +206,6 @@ private theorem compatible_root (hM : FirstOrder.Theory.Models M nativeZF)
   subst coord'
   exact hb.2.1 coord bit bit' ⟨z,hz,hcb z hzc⟩ ⟨z',hz',hzb⟩
 
-private theorem force_reindex {k l n : Nat} (env : Fin k → M.Carrier .set) (other : Fin l → M.Carrier .set)
-    (up : Fin k → Fin l) (he : ∀ j, other (up j) = env j) (rho : Fin 7 → Fin k) (G F mul : Fin k)
-    (phi : Formula n) (v : Fin n → M.Carrier .set) (p : M.Carrier .set) :
-    Force (orderFormula (rho 0) mul) (domain rho G F) env v (env (rho 6)) p phi ↔
-      Force (orderFormula (up (rho 0)) (up mul)) (domain (fun j => up (rho j)) (up G) (up F))
-        other v (env (rho 6)) p phi := by
-  apply ForcingSeparation.force_congr ?_ ?_ phi v _ p
-  · intro x y
-    simp only [orderFormula_semantics,he]
-  · intro x
-    simp only [domain_semantics,he]
-
 /-- Full pinned localized_maximum: actual internal antichain, selected names,
 activation graph and HS mixture. Cohen d0 and the predetermined q stay fixed. -/
 model_theorem localized_maximum ⟪modelWithDirectedChoice⟫ {k n : Nat}
@@ -314,14 +293,14 @@ model_theorem localized_maximum ⟪modelWithDirectedChoice⟫ {k n : Nat}
     fun i j bit he => (hJq i).mp (hWithinC i j bit he)
   let other : Fin (k+1) → M.Carrier .set := Fin.cases c env
   have he j : other j.succ = env j := rfl
-  have hf' := (force_reindex env other Fin.succ he rho G F mul (.ex phi) (fun j => env (v j)) (env z0)).mp hf
+  have hf' := (ForcingLocalizedExistential.force_reindex env other Fin.succ he rho G F mul (.ex phi) (fun j => env (v j)) (env z0)).mp hf
   obtain ⟨d,witness,zd,hd,hcd,hdq,hWHS,hWSupport,hzd,hWForce⟩ :=
     ForcingLocalizedExistential.localized_existential hM hChoice other (fun j => (rho j).succ)
       w.succ mu.succ history.succ kappa.succ unit.succ mark.succ H.succ C.succ incoming.succ base.succ
       I.succ K.succ B.succ G.succ F.succ mul.succ index.succ p.succ q.succ d0.succ 0 Jp.succ Hp.succ Jq.succ Hq.succ z0.succ
       phi (fun j => env (v j)) hw hMu hI hD hCard hMergers hRow hm hPres hG hFilter hMark hProbes hIndex hp hq hSubQ
       hJp hHp hJq hHq hv hd0 hc hc0 hcq hz0 hf'
-  have hWForce' := (force_reindex env other Fin.succ he rho G F mul phi (Fin.lastCases witness (fun j => env (v j))) zd).mpr hWForce
+  have hWForce' := (ForcingLocalizedExistential.force_reindex env other Fin.succ he rho G F mul phi (Fin.lastCases witness (fun j => env (v j))) zd).mpr hWForce
   have hdD : (Project.FirstOrderSemantics.reduct M).mem d D := (hCandidates d).mpr
     ⟨hd,fun z hz => hcd z (hc0 z hz),hdq,witness,hWHS,hWSupport,zd,hzd,hWForce'⟩
   obtain ⟨a,b,ha,hb,hdb,hab⟩ := hPred d hdD

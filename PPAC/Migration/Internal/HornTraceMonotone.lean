@@ -55,11 +55,7 @@ theorem originalStep {m} {Γ : Context m} (w r R S : Fin m)
 
 theorem row_subst {m} {Γ : Context m} (w r s R : Fin m) (he : Derives Γ (.equal r s))
     (hr : Derives Γ (HornStepSyntax.originalStep w r R)) : Derives Γ (HornStepSyntax.originalStep w s R) := by
-  let P := HornStepSyntax.originalStep w.castSucc (Fin.last m) R.castSucc
-  have h0 : P.instantiate r = HornStepSyntax.originalStep w r R := by
-    simp only [P, Formula.instantiate, HornStepSyntax.originalStep_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate s = HornStepSyntax.originalStep w s R := by
-    simp only [P, Formula.instantiate, HornStepSyntax.originalStep_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hr))
+  subst_object he in hr at_matrix
+    (HornStepSyntax.originalStep w.castSucc (Fin.last m) R.castSucc) via [HornStepSyntax.originalStep_rename]
 
 end PPAC.Migration.Internal.HornTraceMonotone

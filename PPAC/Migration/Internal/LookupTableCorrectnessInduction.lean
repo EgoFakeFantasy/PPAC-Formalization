@@ -1,4 +1,4 @@
-import PPAC.Migration.SourceFormulaDSL
+import PPAC.Migration.Internal.BoundedInductionRules
 import PPAC.Migration.Internal.LookupTableCorrectnessPoint
 
 /-! 原 Foundation/Separation 关闭任意内部公式码的全部内部索引的查找程序对应归纳。 -/
@@ -7,42 +7,18 @@ open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax Lookup
 open ReplacementPredicates (paramsUp)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def matrix : Formula 2 := property (0 : Fin 1).castSucc (Fin.last 1)
-
-source_relation curried {m k} (w n : Fin m) via ρ := ⟪∀ u, u ∈ w → u ∈ n → property(w, u)⟫
-
-theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) x := by
-  simp only [matrix, MinimalPredicates.pred, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem earlier_of_curried {m} {Γ : Context m} (w n : Fin m) (hc : Derives Γ (curried w n)) : Derives Γ (earlier w n) := by
-  assume_object [1] C in_context Δ with_fact hC
-  have hc1 : Derives Δ (curried w.castSucc n.castSucc) := of_eq (curried_rename w n Fin.castSucc) (under hc C)
-  have hh : Derives Δ ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp (property w.castSucc (Fin.last m)))) :=
-    of_eq (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.allE (Fin.last m) hc1)
-  exact .impE (.impE hh (.conjL hC)) (.conjR hC)
+use_formula_proofs BoundedCourse.matrix []
 
 theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (BoundedInduction.progressive matrix (fun _ : Fin 1 => w) w) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, matrix_pred, paramsUp]
-  assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
-  assume_object I in_context Δ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (add (add (Derives.rename Fin.castSucc hw) M) I)
-  have he := earlier_of_curried w.castSucc (Fin.last m) (Derives.hyp (Or.inl rfl) : Derives Δ I)
-  exact LookupTableCorrectnessPoint.property_from_earlier hZ1 w.castSucc (Fin.last m) hw1 (.hyp (Or.inr (Or.inl rfl))) he
+  apply BoundedInductionRules.step hZ
+  intro Δ hZ1 carry member prior
+  move_facts carry with [hw => hw1 : omega_rename]
+  have he := earlier_of_curried w.castSucc (Fin.last m) prior
+  exact LookupTableCorrectnessPoint.property_from_earlier hZ1 w.castSucc (Fin.last m) hw1 member he
 
-theorem all_properties {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
-    Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (property w.castSucc (Fin.last m)))) := by
-  have hh := BoundedInduction.induction_on_set matrix (fun _ : Fin 1 => w) w
-    (ZFContext.separation hZ matrix.neg) (ZFContext.arithmetic hZ).base.foundation (progressive hZ w hw)
-  exact of_eq (by simp only [BoundedInduction.holds, matrix_pred, paramsUp]) hh
-
-theorem at_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) : Derives Γ (property w n) := by
-  have hp : Derives Γ ((Formula.mem n w).imp (property w n)) := of_eq
-    (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (Derives.allE n (all_properties hZ w hw))
-  exact .impE hp hn
+use_formula_proofs BoundedCourse.close []
 
 
 theorem execution_iff_at_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y : Fin m)

@@ -13,11 +13,9 @@ theorem subset_antisymm {m} {Γ : Context m} (w v : Fin m)
     simpa only [Formula.raise, subset_rename] using Derives.rename Fin.castSucc hw
   have hv' : Derives (Context.image Formula.raise Γ) (subset v.castSucc w.castSucc) := by
     simpa only [Formula.raise, subset_rename] using Derives.rename Fin.castSucc hv
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (subset_at w.castSucc v.castSucc (Fin.last m) (add hw' _)) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact .impE (subset_at v.castSucc w.castSucc (Fin.last m) (add hv' _)) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact .impE (subset_at w.castSucc v.castSucc (Fin.last m) (add hw' _)) (.hyp (Or.inl rfl))
+  · exact .impE (subset_at v.castSucc w.castSucc (Fin.last m) (add hv' _)) (.hyp (Or.inl rfl))
 
 theorem unique {m} {Γ : Context m} (w v : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))

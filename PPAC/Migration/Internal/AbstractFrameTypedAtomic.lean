@@ -6,6 +6,7 @@ namespace PPAC.Migration.Internal.AbstractFrameTypedAtomic
 open Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax AbstractOperationFrameSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
+formula_proofs AbstractFrameTypedAtomic.membership_iff {
 theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q : Fin m)
     (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
     (hS : Derives Γ (SyntaxAtomSyntax.membership w a b n)) :
@@ -20,7 +21,9 @@ theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode
     .conjI (.conjL (.conjR (.conjL hB))) (.conjI (.conjR (.conjR (.conjL hB))) (.eqRefl (old 3 w)))
   have hh := mapped_coords% (AbstractFrameAtomicExisting.membership_at hZ3) [old 3] (w mode depth P a b c e R S n q) (slot 3 1) (slot 3 2) (slot 3 0) hw3 hf3 (.conjL (.conjL hB)) (.conjR hB) hT
   exact of_eq (by simp only [old, Formula.raise, Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, FormulaTransformAtomSyntax.membership_rename]) hh
+}
 
+formula_proofs AbstractFrameTypedAtomic.equality_iff {
 theorem equality_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q : Fin m)
     (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
     (hS : Derives Γ (SyntaxAtomSyntax.equality w a b n)) :
@@ -35,5 +38,6 @@ theorem equality_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode d
     .conjI (.conjL (.conjL hB)) (.conjI (.conjR (.conjL hB)) (.eqRefl (old 2 w)))
   have hh := mapped_coords% (AbstractFrameAtomicExisting.equality_at hZ2) [old 2] (w mode depth P a b c e R S n q) (slot 2 0) (slot 2 1) hw2 hf2 (.conjR hB) hT
   exact of_eq (by simp only [old, Formula.raise, Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, FormulaTransformAtomSyntax.equality_rename]) hh
+}
 
 end PPAC.Migration.Internal.AbstractFrameTypedAtomic

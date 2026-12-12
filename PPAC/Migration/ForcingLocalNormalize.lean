@@ -20,8 +20,7 @@ set_option maxHeartbeats 1600000
 
 /-- The source common-support argument, specialized to an arbitrary internal
 subgroup. The actual separated name is constructed; its support is proved. -/
-model_theorem separate_supported (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul sigma : Fin k)
+model_theorem separate_supported ⟪twoArityModelAssignment⟫ (rho : Fin 7 → Fin k) (G F mul sigma : Fin k)
     {I K B w H : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -99,9 +98,7 @@ model_theorem actual_normalize (hM : FirstOrder.Theory.Models M nativeZF) ⟪dia
     {I K B w mu c t b J H bound e : M.Carrier .set}
     ⟪infiniteOmegaCardinal⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
+    ⟪indexedFailurePresentation⟫
     (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
     (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)
     (hs : ForcingLabelSet.LabelSet (env (rho 6)) I K c t b (env sigma))
@@ -126,19 +123,20 @@ model_theorem actual_normalize (hM : FirstOrder.Theory.Models M nativeZF) ⟪dia
   exact ⟨name,hn,hsep,fun _ hp hsub => normalize_eq hM env rho G F mul hpre hnu hn hsep hp hsub⟩
 
 
+model_hypotheses classProfileBounds :=
+  (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)
+  (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c t b labels)
+  (hBound : ForcingLabelBound.LabelBound (env (rho 6)) I K c t b nameBound)
+
 /-- Value-slot adaptation of the proved concrete normalization. Reuse the
 existing relation/domain congruence; this introduces no new normalization. -/
-model_theorem normalize_at_values (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
+family_theorem normalize_at_values (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w mu c t b J H bound e sigma nu : M.Carrier .set}
     ⟪infiniteOmegaCardinal⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
+    ⟪indexedFailurePresentation⟫
     (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
-    (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)
-    (hs : ForcingLabelSet.LabelSet (env (rho 6)) I K c t b sigma)
-    (hb : ForcingLabelBound.LabelBound (env (rho 6)) I K c t b bound)
+    ⟪classProfileBounds [hLabels => hs, labels => sigma, hBound => hb, nameBound => bound]⟫
     (hJI : Subset J I) (hFix : ForcingLabelPermutations.Fixing (env G) J H)
     (hnu : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) nu)
     (hnfixed : Supported (fun j => env (rho j)) H nu) :

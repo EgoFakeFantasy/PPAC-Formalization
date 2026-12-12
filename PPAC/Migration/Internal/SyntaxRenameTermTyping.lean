@@ -8,19 +8,16 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem source_branch {m} {Γ : Context m} (bound : Bool) (w r a n q : Fin m)
     (hh : Derives Γ (branch bound w r a n q)) : Derives Γ (SyntaxTermSyntax.branch bound w a n) := by
-  let B := branchBody bound w r a n q
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_branch bound w r a n q _ hh
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 2, B := branchBody bound w r a n q in Δ : Γ
+    via (eliminate_branch bound w r a n q _ hh) recording hB
   close_raised [SyntaxTermSyntax.branch_rename] from SyntaxTermSyntax.intro_branch bound w.castSucc.castSucc
     a.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (.conjL hB) (.conjL (.conjR (.conjR hB)))
 
 theorem target_branch {m} {Γ : Context m} (bound : Bool) (w r a c n q : Fin m)
     (hm : Derives Γ (indexMap w r a c)) (hh : Derives Γ (branch bound w r a n q)) :
     Derives Γ (SyntaxTermSyntax.branch bound w c q) := by
-  let B := branchBody bound w r a n q
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_branch bound w r a n q _ hh
+  obtain_objects 2, B := branchBody bound w r a n q in Δ : Γ
+    via (eliminate_branch bound w r a n q _ hh)
   carry_facts Δ via (OrderedPairElimination.under_two · B) with [hm ⇒ hm2 normalize [Formula.raise, indexMap_rename]]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hj := edge_target _ _ _ _ _ _ hm2 (.conjL (.conjR hB))

@@ -1,7 +1,6 @@
 /- Pinned ConservativeExtensions.OverlapPrescription.map/valid_map_iff
 consumed by MonoidRounds.MergerData.map. Pure native-ZF producer quantifies
 all internal indices, starts, target elements and exact mapped graphs. -/
-import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerPrescriptionMap
 
 namespace PPAC.Migration.ConstructionMergerPrescriptionMapSyntax

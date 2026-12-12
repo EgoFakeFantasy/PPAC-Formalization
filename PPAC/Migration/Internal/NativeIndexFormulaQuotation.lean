@@ -25,12 +25,9 @@ source_theorem formula_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       (PureQuotationSyntax.formula (input.substituteMapped (fun entry => .bvar (ρ entry)) (fun entry => .fvar (τ entry))) w q)) := by
   have he := IndexTermImageEnvironment.exists_environment hZ w I J a b c d hw
     (SyntaxMapCodeSyntax.intro_code w r a c I hr) (SyntaxMapCodeSyntax.intro_code w s b d J hs)
-  let B := IndexTermImageCodeSyntax.environment w.castSucc.castSucc I.castSucc.castSucc J.castSucc.castSucc
-    (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ he
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := IndexTermImageCodeSyntax.environment w.castSucc.castSucc I.castSucc.castSucc J.castSucc.castSucc
+    (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ he) recording hB
   carry_facts Δ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise,omega_rename] ,
     ha ⇒ ha2 normalize [Formula.raise,SyntaxNumeralSyntax.numeral_rename] ,
     hb ⇒ hb2 normalize [Formula.raise,SyntaxNumeralSyntax.numeral_rename] ,

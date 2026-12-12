@@ -13,11 +13,8 @@ def codeBody {m} (w a b B : Fin m) : Formula (m+2) :=
   (identityCode w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc).conj
     (shiftCode w.castSucc.castSucc b.castSucc.castSucc B.castSucc.castSucc (Fin.last (m+1)))
 
-def actualCodes {m} (w a b B : Fin m) : Formula m := .ex (.ex (codeBody w a b B))
-
-derive_rename actualCodes {m k} (w a b B) with ρ using
-  [codeBody, Formula.rename, identityCode_rename, shiftCode_rename, Formula.liftRen, Fin.lastCases_last,
-   Fin.lastCases_castSucc]
+source_relation actualCodes {m k} (w a b B : Fin m) via ρ := .ex (.ex (codeBody w a b B))
+  naturality_by simp only [actualCodes, codeBody, Formula.rename, identityCode_rename, shiftCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem actual_codes_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b B : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w))
@@ -30,8 +27,7 @@ theorem actual_codes_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
   have hr : Derives Ξ R := .hyp (Or.inl rfl)
   carry_facts Δ via (under · S) with [hr ⇒ hr2 normalize [R, Formula.raise, identityCode_rename]]
   have ho : Derives Δ (raised_coords% actualCodes 2 (w a b B)) := by
-    apply Derives.exI (Fin.last m).castSucc
-    apply Derives.exI (Fin.last (m+1))
+    supply_objects [(Fin.last m).castSucc, (Fin.last (m+1))]
     simp only [codeBody, Formula.instantiate, Formula.rename, identityCode_rename, shiftCode_rename,
       Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
     exact .conjI hr2 hs2
@@ -78,8 +74,7 @@ theorem quantified_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (univer
     hq ⇒ hq2 normalize [Formula.raise, singleCode_rename]]
   have huN := OmegaStructureAlgebra.successor_member w.castSucc.castSucc u.castSucc.castSucc a.castSucc.castSucc
     (ZFContext.arithmetic hZ2).base.extensionality hw2 (SyntaxRenameBinders.under_2 ha C) hu2
-  obtain_object hL : L from (SyntaxIdentityCode.exists_code hZ2 w.castSucc.castSucc u.castSucc.castSucc hw2 huN) in Ξ : Δ
-  have hZ3 := ZFContext.under hZ2 L
+  with_zf hZ2 as hZ3 : obtain_object hL : L from (SyntaxIdentityCode.exists_code hZ2 w.castSucc.castSucc u.castSucc.castSucc hw2 huN) in Ξ : Δ
   move_facts (under · L) with [hw2 => hw3, hu2 => hu3 : successor_rename, hn2 => hn3 : singleCode_rename,
     hq2 => hq3 : singleCode_rename]
   have hr3 : Derives Ξ (identityCode w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc) :=

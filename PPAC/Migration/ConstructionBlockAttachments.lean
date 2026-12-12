@@ -67,14 +67,11 @@ theorem trace_steps (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Actual source blockStage_step: the target object and full afterRound
 map follow from the original outer history, not extra caller assumptions. -/
-theorem realized_steps (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem realized_steps (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one K mu B history P outerF kappa
       V GV unitV markV HV CV terminalLegs baseV i code next N W fromBase after
       J Domains E F L Out Images : M.Carrier .set}
-    (hv : Valid hM w Q R top D mul e mark H C B history)
-    (hs : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : Matrix B history zero P outerF)
-    (hr : Row history kappa V GV unitV markV HV CV terminalLegs baseV kappa)
+    ⟪successorHistoryRow⟫
     (ht : ConstructionBlockTraces.At hM w Q R top zero one K mu history outerF i code)
     (hd : Realized history outerF kappa V zero i code next N W fromBase after J Domains E F L Out Images) :
     Steps hM w Q R top zero one code V GV unitV J Out Images := by
@@ -98,14 +95,11 @@ theorem realized_steps (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Every original selected outer round and every realization of its
 literal range family have the required internal successor attachments. -/
-theorem family_steps (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem family_steps (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one K mu B history P outerF kappa
       V GV unitV markV HV CV terminalLegs baseV traces i code next N W fromBase after
       J Domains E F L Out Images : M.Carrier .set}
-    (hv : Valid hM w Q R top D mul e mark H C B history)
-    (hs : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : Matrix B history zero P outerF)
-    (hr : Row history kappa V GV unitV markV HV CV terminalLegs baseV kappa)
+    ⟪successorHistoryRow⟫
     (ht : ConstructionBlockTraces.Family hM w Q R top zero one K mu history outerF kappa traces)
     (hcode : PureKuratowski.PairMember M i code traces)
     (hd : Realized history outerF kappa V zero i code next N W fromBase after J Domains E F L Out Images) :

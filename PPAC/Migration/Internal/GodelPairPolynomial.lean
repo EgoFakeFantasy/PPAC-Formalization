@@ -9,10 +9,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem lower_range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p : Fin m)
     (hw : Derives Γ (omega w)) (hp : Derives Γ (lower w a b p)) : Derives Γ (.mem p w) := by
-  let L := lowerWitness w a b p
-  let Ξ := Context.add L (Context.image Formula.raise Γ)
-  apply eliminate_lower w a b p _ hp
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ L
+  with_zf hZ as hZ1 : obtain_objects 1, L := lowerWitness w a b p in Ξ : Γ
+    via (eliminate_lower w a b p _ hp)
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw L
   have hL : Derives Ξ L := .hyp (Or.inl rfl)
   have hqW := mul_range hZ1 _ _ _ _ hw1 (.conjL hL)
@@ -20,10 +18,8 @@ theorem lower_range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p :
 
 theorem upper_range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p : Fin m)
     (hw : Derives Γ (omega w)) (hp : Derives Γ (upper w a b p)) : Derives Γ (.mem p w) := by
-  let U := upperWitness w a b p
-  let Δ := Context.add U (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_upper w a b p _ hp
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ U
+  with_zf hZ as hZ2 : obtain_objects 2, U := upperWitness w a b p in Δ : Γ
+    via (eliminate_upper w a b p _ hp)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw U
   have hU : Derives Δ U := .hyp (Or.inl rfl)
   have hqW := mul_range hZ2 _ _ _ _ hw2 (.conjL hU)
@@ -49,14 +45,11 @@ theorem upper_value_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
 theorem lower_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p r : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w))
     (hp : Derives Γ (lower w a b p)) (hr : Derives Γ (lower w a b r)) : Derives Γ (.equal p r) := by
-  let L := lowerWitness w a b p
-  let Ξ := Context.add L (Context.image Formula.raise Γ)
-  apply eliminate_lower w a b p _ hp
+  obtain_objects 1, L := lowerWitness w a b p in Ξ : Γ
+    via (eliminate_lower w a b p _ hp)
   have hr1 : Derives Ξ (lower w.castSucc a.castSucc b.castSucc r.castSucc) := by simpa only [Formula.raise, lower_rename] using under hr L
-  let R := lowerWitness w.castSucc a.castSucc b.castSucc r.castSucc
-  let Δ := Context.add R (Context.image Formula.raise Ξ)
-  apply eliminate_lower w.castSucc a.castSucc b.castSucc r.castSucc _ hr1
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ L) R
+  with_zf (ZFContext.under hZ L) as hZ2 : obtain_objects 1, R := lowerWitness w.castSucc a.castSucc b.castSucc r.castSucc in Δ : Ξ
+    via (eliminate_lower w.castSucc a.castSucc b.castSucc r.castSucc _ hr1)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw L) R
   have hL : Derives Ξ L := .hyp (Or.inl rfl)
   carry_facts Δ via (under · R) with [hL ⇒ hL2 normalize [L, lowerWitness, Formula.raise, Formula.rename, product_rename, sum_rename]]
@@ -66,9 +59,8 @@ theorem lower_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p 
 theorem upper_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p r : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w))
     (hp : Derives Γ (upper w a b p)) (hr : Derives Γ (upper w a b r)) : Derives Γ (.equal p r) := by
-  let U := upperWitness w a b p
-  let Ξ := Context.add U (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_upper w a b p _ hp
+  obtain_objects 2, U := upperWitness w a b p in Ξ : Γ
+    via (eliminate_upper w a b p _ hp)
   carry_facts Ξ via (OrderedPairElimination.under_two · U) with [hr ⇒ hr2 normalize [Formula.raise, upper_rename]]
   let V := raised_coords% upperWitness 2 (w a b r)
   let Δ := Context.add V (Context.image Formula.raise (Context.image Formula.raise Ξ))

@@ -28,18 +28,8 @@ theorem range_inverse (hM : FirstOrder.Theory.Models M nativeZF)
       ∃ x, PureKuratowski.PairMember M x y f) ∧ MapsTo R D inv ∧
       ∀ y x, PureKuratowski.PairMember M y x inv ↔ PureKuratowski.PairMember M x y f := by
   have hZF := ModelTransfer.project_models_iff.mp hM
-  let pair := KuratowskiZF.interpretation hM
   have hn := (ForcingSupportSize.native_injection hM D N f).mp hf
-  obtain ⟨R,hR⟩ := ZF.exists_range_of_setFunction hZF pair hn.1.1 hn.1.2.1
-  have hb : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo pair f D R := by
-    refine ⟨⟨⟨hn.1.1,hn.1.2.1,?_⟩,hn.2⟩,?_⟩
-    · intro x hx
-      obtain ⟨y,_,hxy⟩ := hn.1.2.2 x hx
-      exact ⟨y,(hR y).mpr ⟨x,hxy⟩,hxy⟩
-    · intro y hy
-      obtain ⟨x,hxy⟩ := (hR y).mp hy
-      exact ⟨x,hn.1.input_mem_of_pairMember hxy,hxy⟩
-  obtain ⟨inv,hi,he⟩ := ZF.exists_inverseBijectionWithPairs hZF pair hb
+  obtain ⟨R,inv,hR,_,_,hi,he⟩ := SetFunctionRange.exists_inverse hZF hn
   exact ⟨R,inv,hR,(ForcingSupportSize.native_mapsTo hM R D inv).mpr hi.1.1,he⟩
 
 /-- Exactly the three displayed parameters and every internal path node. -/

@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.ObtainObjects
 import PPAC.Migration.Internal.ProjectionGetLocal
 import PPAC.Migration.Internal.ProjectionRuleDispatch
 
@@ -18,9 +19,7 @@ theorem tail_empty_index_absurd {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
 theorem zero_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y row R : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (ProjectionTraceSyntax.getRow w x i y row))
     (ha : Derives Γ (HornApplicationSyntax.application ObjectProjection.getZero w row R)) : Derives Γ (RawCodeGetSyntax.get w x i y) := by
-  let B := HornApplicationSyntax.body ObjectProjection.getZero w row R
-  let Δ := Context.add B (raisedContext 1 Γ)
-  apply HornApplicationRules.eliminate_application ObjectProjection.getZero w row R _ ha
+  obtain_objects 1, B := HornApplicationSyntax.body ObjectProjection.getZero w row R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 1 · B) with [hw => hw1, hr => hr1 : ProjectionTraceSyntax.getRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := ProjectionGetLocal.zero_sound (HornBinderRules.zf_body 1 hZ B) _ _ _ _ _ _ hw1 (.conjL hB) (.conjL (.conjR (.conjR hB))) hr1
@@ -29,9 +28,7 @@ theorem zero_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x 
 theorem head_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y row R : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (ProjectionTraceSyntax.getRow w x i y row))
     (ha : Derives Γ (HornApplicationSyntax.application ObjectProjection.getHead w row R)) : Derives Γ (RawCodeGetSyntax.get w x i y) := by
-  let B := HornApplicationSyntax.body ObjectProjection.getHead w row R
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornApplicationRules.eliminate_application ObjectProjection.getHead w row R _ ha
+  obtain_objects 3, B := HornApplicationSyntax.body ObjectProjection.getHead w row R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hr => hr1 : ProjectionTraceSyntax.getRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := ProjectionGetLocal.head_sound (HornBinderRules.zf_body 3 hZ B) _ _ _ _ _ _ hw1 (.conjL hB) (.conjL (.conjR (.conjR hB))) hr1
@@ -40,9 +37,7 @@ theorem head_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x 
 theorem tail_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y row R : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty i)) (hr : Derives Γ (ProjectionTraceSyntax.getRow w x i y row))
     (ha : Derives Γ (HornApplicationSyntax.application ObjectProjection.getTail w row R)) : Derives Γ .bot := by
-  let B := HornApplicationSyntax.body ObjectProjection.getTail w row R
-  let Δ := Context.add B (raisedContext 5 Γ)
-  apply HornApplicationRules.eliminate_application ObjectProjection.getTail w row R _ ha
+  obtain_objects 5, B := HornApplicationSyntax.body ObjectProjection.getTail w row R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 5 · B) with [hw => hw1, hr => hr1 : ProjectionTraceSyntax.getRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hz1 : Derives Δ (empty (old 5 i)) := of_eq (empty_rename i (old 5)) (HornBinderRules.under_body 5 hz B)
@@ -64,10 +59,8 @@ theorem condition_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i
 theorem checked_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty i)) (hq : Derives Γ (ProjectionTraceSyntax.get w x i y)) :
     Derives Γ (RawCodeGetSyntax.get w x i y) := by
-  let B := (ProjectionTraceSyntax.getRow w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m)).conj
-    (ProjectionTraceSyntax.condition w.castSucc (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hq
+  obtain_object B := (ProjectionTraceSyntax.getRow w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m)).conj
+    (ProjectionTraceSyntax.condition w.castSucc (Fin.last m)) from hq in Δ : Γ
   move_facts (under · B) with [hw => hw1, hz => hz1 : empty_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := condition_sound (ZFContext.under hZ B) w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m) hw1 hz1 (.conjL hB) (.conjR hB)
@@ -76,19 +69,15 @@ theorem checked_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y
 theorem positive_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m)
     (hw : Derives Γ (omega w)) (hx : Derives Γ (.mem x w)) (hz : Derives Γ (empty i)) (hpos : Derives Γ (empty x).neg)
     (hy : Derives Γ (RawCodeGetSyntax.get w x i y)) : Derives Γ (ProjectionTraceSyntax.get w x i y) := by
-  let B := StructuralNodeDecodeSyntax.witness w.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Ξ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply StructuralNodeDecodeSyntax.eliminate_preimage w x _ (StructuralNodeDecodeExistence.preimage_exists hZ w x hw hx hpos)
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := StructuralNodeDecodeSyntax.witness w.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) in Ξ : Γ
+    via (StructuralNodeDecodeSyntax.eliminate_preimage w x _ (StructuralNodeDecodeExistence.preimage_exists hZ w x hw hx hpos))
   carry_facts Ξ via (SyntaxRenameBinders.under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename] ,
     hz ⇒ hz2 normalize [Formula.raise, empty_rename] , hy ⇒ hy2 normalize [Formula.raise, RawCodeGetSyntax.get_rename]]
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have he := GodelUnpairExistence.preimage_exists hZ2 w.castSucc.castSucc (Fin.last (m+1)) hw2 (.conjR (.conjL hB))
-  let C := GodelUnpairSyntax.witness w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc
-    (Fin.last (m+2)).castSucc (Fin.last (m+3))
-  let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Ξ))
-  apply GodelUnpairSyntax.eliminate_preimage w.castSucc.castSucc (Fin.last (m+1)) _ he
-  have hZ4 := SyntaxRenameBinders.zf_under_2 hZ2 C
+  with_zf hZ2 as hZ4 : obtain_objects 2, C := GodelUnpairSyntax.witness w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc
+    (Fin.last (m+2)).castSucc (Fin.last (m+3)) in Δ : Ξ
+    via (GodelUnpairSyntax.eliminate_preimage w.castSucc.castSucc (Fin.last (m+1)) _ he)
   carry_facts Δ via (SyntaxRenameBinders.under_2 · C) with [hw2 ⇒ hw4 normalize [Formula.raise, omega_rename] ,
     hz2 ⇒ hz4 normalize [Formula.raise, empty_rename] ,
     hy2 ⇒ hy4 normalize [Formula.raise, RawCodeGetSyntax.get_rename] ,
@@ -114,13 +103,11 @@ theorem checked_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x 
 theorem checked_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty i)) :
     Derives Γ ((ProjectionTraceSyntax.get w x i y).iff ((Formula.mem x w).conj (RawCodeGetSyntax.get w x i y))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    have hq : Derives (Context.add (ProjectionTraceSyntax.get w x i y) Γ) (ProjectionTraceSyntax.get w x i y) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · have hq : Derives (Context.add (ProjectionTraceSyntax.get w x i y) Γ) (ProjectionTraceSyntax.get w x i y) := .hyp (Or.inl rfl)
     exact .conjI (ProjectionNodeFields.get_natural_at (ZFContext.add hZ _) w x i y 0 (add hw _) hq)
       (checked_sound (ZFContext.add hZ _) w x i y (add hw _) (add hz _) hq)
-  · apply Derives.impI
-    have hB : Derives (Context.add ((Formula.mem x w).conj (RawCodeGetSyntax.get w x i y)) Γ)
+  · have hB : Derives (Context.add ((Formula.mem x w).conj (RawCodeGetSyntax.get w x i y)) Γ)
         ((Formula.mem x w).conj (RawCodeGetSyntax.get w x i y)) := .hyp (Or.inl rfl)
     exact checked_complete (ZFContext.add hZ _) w x i y (add hw _) (.conjL hB) (add hz _) (.conjR hB)
 

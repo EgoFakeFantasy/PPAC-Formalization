@@ -36,7 +36,8 @@ def listBody {m} (w a c L : Fin m) : Formula (m+1) :=
   (encoding w.castSucc (Fin.last m) a.castSucc L.castSucc).conj
     (termGraph w.castSucc (Fin.last m) a.castSucc c.castSucc)
 
-def termList {m} (w a c L : Fin m) : Formula m := .ex (listBody w a c L)
+source_relation termList {m k} (w a c L : Fin m) via ρ := .ex (listBody w a c L)
+  naturality_by simp only [termList, listBody, Formula.rename, encoding_rename, termGraph_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 def codeBody {m} (w a c L S : Fin m) : Formula (m+2) :=
   (encoding w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc L.castSucc.castSucc).conj
@@ -64,10 +65,6 @@ derive_rename encodedGraph {m k} (w r a f : Fin m) (ρ : Fin m → Fin k) by
   rfl
 
 derive_rename conversion {m k} (w f a c r) with ρ using [Formula.rename, termGraph_rename, indexMap_rename, decodedGraph_rename]
-
-derive_rename termList {m k} (w a c L) with ρ using
-  [listBody, Formula.rename, encoding_rename, termGraph_rename, Formula.liftRen, Fin.lastCases_last,
-   Fin.lastCases_castSucc]
 
 derive_rename codeConversion {m k} (w a c L S) with ρ using
   [codeBody, Formula.rename, encoding_rename, conversion_rename, SyntaxMapCodeSyntax.encoded_rename,
@@ -99,8 +96,7 @@ theorem intro_list {m} {Γ : Context m} (w a c L f : Fin m)
 theorem intro_code_conversion {m} {Γ : Context m} (w a c L S f r : Fin m)
     (hL : Derives Γ (encoding w f a L)) (hf : Derives Γ (conversion w f a c r))
     (hS : Derives Γ (SyntaxMapCodeSyntax.encoded w r a c S)) : Derives Γ (codeConversion w a c L S) := by
-  apply Derives.exI f
-  apply Derives.exI r
+  supply_objects [f, r]
   exact of_eq (by simp only [codeBody, Formula.instantiate, Formula.rename, encoding_rename, conversion_rename,
     SyntaxMapCodeSyntax.encoded_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
       (.conjI hL (.conjI hf hS))

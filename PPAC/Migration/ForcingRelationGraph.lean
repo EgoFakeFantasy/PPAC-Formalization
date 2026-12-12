@@ -5,16 +5,10 @@ import PPAC.Migration.ForcingProductEntries
 import PPAC.Migration.ForcingOrderedPairForcing
 
 namespace PPAC.Migration.ForcingRelationGraph
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingAtomicRelations (Forces)
 open ForcingMapConditions (MapRel)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Test {n : Nat} (R : Formula (n+2)) (Q : Formula (n+3))
     (env : Fin n → M.Carrier .set) (P X Y i p : M.Carrier .set) : Prop :=

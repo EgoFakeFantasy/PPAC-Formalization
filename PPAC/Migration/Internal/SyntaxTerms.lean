@@ -19,12 +19,10 @@ theorem member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) 
 
 theorem scope_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w b f n i : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (code bound w i n)) : Derives Γ ((term w b f n).iff (scope bound w b f i)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    have ht : Derives (Context.add (term w b f n) Γ) (term w b f n) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · have ht : Derives (Context.add (term w b f n) Γ) (term w b f n) := .hyp (Or.inl rfl)
     exact .conjI (.conjL ht) (member (ZFContext.add hZ _) bound _ _ _ _ _ (add hw _) (add hc _) ht)
-  · apply Derives.impI
-    exact intro_term bound _ _ _ _ _ (.hyp (Or.inl rfl)) (add hc _)
+  · exact intro_term bound _ _ _ _ _ (.hyp (Or.inl rfl)) (add hc _)
 
 theorem range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f n : Fin m)
     (hw : Derives Γ (omega w)) (ht : Derives Γ (term w b f n)) : Derives Γ (.mem n w) := by

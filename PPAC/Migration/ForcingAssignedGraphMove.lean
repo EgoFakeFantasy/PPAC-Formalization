@@ -39,8 +39,7 @@ private model_theorem assigned_move_values (hM : FirstOrder.Theory.Models M nati
   have ho := ForcingAssignedTransport.assigned_permute hM other (fun j => up (rho j)) (up I) (up G) (up F) (up mul) (up q) (up bound) (up labels) (up E) (up w) (up top) (up K) (up B) (up zero) (up Q) (up s) (up sAct) 8 7 6 5 4 3 2 1 0 (fun j => up (families j)) hp hq hs hsFix hsAct hsCohen hsD hsVertex hsLabel hsTau hi
   exact (ForcingAssigned.assigned_reindex hM env other up he rho I G F mul q bound labels E w top K B zero Q families e movedVertex movedLabel movedTau).mp ho
 
-private theorem entry_move (hM : FirstOrder.Theory.Models M nativeZF)
-    {v : Fin 7 → M.Carrier .set} {I K B w G F mu pi inv c a ai bound mul q vertex movedVertex tau movedTau : M.Carrier .set}
+private model_theorem entry_move ⟪sevenPlaceModelAssignment⟫ {I K B w G F mu pi inv c a ai bound mul q vertex movedVertex tau movedTau : M.Carrier .set}
     (hData : SystemData v I K B w G F mu pi inv c a ai)
     (hBound : ForcingSupportedNames.Supported v G bound)
     (hMove : ForcingComponentMove.Move (v 0) I mul q pi vertex movedVertex)
@@ -55,18 +54,21 @@ private theorem entry_move (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨R,index0,U0,JT,HT,hMoved,ForcingLocalNameTransport.range_image hRange hComp hImage,hHT,
     ForcingLocalNameTransport.local_name_move hM hData hBound (ForcingTailGroup.range_subset hVertex.1 hRange) hImage hFixing hHT hLocal hTau⟩
 
+model_hypotheses graphMoveWitness :=
+  (I G F mul q bound labels E w top K B zero Q labelMap bit mu pi inv c a ai : Fin k) (families : Fin 16 → Fin k)
+  {p p' x x' y y' : M.Carrier .set}
+  (hData : SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env a) (env ai))
+  (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
+  (hFix : CompositionGraph (env (rho 0)) (env pi) (env q) (env q))
+  (hBound : ForcingSupportedNames.Supported (fun j => env (rho j)) (env G) (env bound))
+  (hLabelMap : ForcingConditionGraphs.FunctionOn (env K) (env labelMap))
+  (hTop : ForcingWithTopCarrier.Empty (env top))
+  (hpp : PureKuratowski.PairMember M p p' (env a))
+  (hxx : ForcingStabilizer.Action (env (rho 6)) (env a) x x')
+  (hyy : ForcingStabilizer.Action (env (rho 6)) (env a) y y')
+
 model_theorem witness_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
-    (I G F mul q bound labels E w top K B zero Q labelMap bit mu pi inv c a ai : Fin k) (families : Fin 16 → Fin k)
-    {p p' x x' y y' : M.Carrier .set}
-    (hData : SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env a) (env ai))
-    (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
-    (hFix : CompositionGraph (env (rho 0)) (env pi) (env q) (env q))
-    (hBound : ForcingSupportedNames.Supported (fun j => env (rho j)) (env G) (env bound))
-    (hLabelMap : ForcingConditionGraphs.FunctionOn (env K) (env labelMap))
-    (hTop : ForcingWithTopCarrier.Empty (env top))
-    (hpp : PureKuratowski.PairMember M p p' (env a))
-    (hxx : ForcingStabilizer.Action (env (rho 6)) (env a) x x')
-    (hyy : ForcingStabilizer.Action (env (rho 6)) (env a) y y')
+    ⟪graphMoveWitness⟫
     (h : Witness hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p x y) :
     Witness hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p' x' y' := by
   have hp := hData.1
@@ -108,17 +110,7 @@ model_theorem witness_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
       ((ForcingNameConjugacy.action_iff env (rho 6) a tau tau').mpr hTau) hpW hppRel).2.mp hy
 
 model_theorem holds_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
-    (I G F mul q bound labels E w top K B zero Q labelMap bit mu pi inv c a ai : Fin k) (families : Fin 16 → Fin k)
-    {p p' x x' y y' : M.Carrier .set}
-    (hData : SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env a) (env ai))
-    (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
-    (hFix : CompositionGraph (env (rho 0)) (env pi) (env q) (env q))
-    (hBound : ForcingSupportedNames.Supported (fun j => env (rho j)) (env G) (env bound))
-    (hLabelMap : ForcingConditionGraphs.FunctionOn (env K) (env labelMap))
-    (hTop : ForcingWithTopCarrier.Empty (env top))
-    (hpp : PureKuratowski.PairMember M p p' (env a))
-    (hxx : ForcingStabilizer.Action (env (rho 6)) (env a) x x')
-    (hyy : ForcingStabilizer.Action (env (rho 6)) (env a) y y')
+    ⟪graphMoveWitness⟫
     (h : Holds hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p x y) :
     Holds hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p' x' y' := by
   have hA := hData.2.2.2.2.2.2.2.1

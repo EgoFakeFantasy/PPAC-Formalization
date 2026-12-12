@@ -10,10 +10,8 @@ theorem at_typed_branch {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBou
     (hw : Derives Γ (omega w)) (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a b c d R S))
     (ht : Derives Γ (SyntaxTermSyntax.branch isBound w (SyntaxTermSyntax.limit isBound a b) n)) :
     Derives Γ ((run termProgram w R S n q).iff (SyntaxCodedMixedTermSyntax.substituted w R S a b c d n q)) := by
-  let B := SyntaxTermSyntax.branchWitness isBound w (SyntaxTermSyntax.limit isBound a b) n
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply SyntaxTermSyntax.eliminate_branch isBound w (SyntaxTermSyntax.limit isBound a b) n _ ht
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_objects 1, B := SyntaxTermSyntax.branchWitness isBound w (SyntaxTermSyntax.limit isBound a b) n in Δ : Γ
+    via (SyntaxTermSyntax.eliminate_branch isBound w (SyntaxTermSyntax.limit isBound a b) n _ ht)
   move_facts (under · B) with [hw => hw1, hL => hL1 : SyntaxMixedImageCodeSyntax.termLists_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hBN : Derives Δ ((Formula.mem (Fin.last m) (SyntaxTermSyntax.limit isBound a.castSucc b.castSucc)).conj

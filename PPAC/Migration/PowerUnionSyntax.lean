@@ -19,7 +19,5 @@ theorem matrix_operator {m} (ρ : Fin 0 → Fin m) (a h y : Fin m) :
 
 theorem intro_operation {m} {Γ : Context m} (c a h y : Fin m)
     (hr : Derives Γ (PowerValueSyntax.range c a h)) (hu : Derives Γ (unionOf y c)) : Derives Γ (operation a h y) := by
-  apply Derives.exI c
-  simpa only [Formula.instantiate, Formula.rename, PowerValueSyntax.range_rename, unionOf_rename,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hr hu
+  supply_objects [c] by_matrix [Formula.rename, PowerValueSyntax.range_rename, unionOf_rename] using Derives.conjI hr hu
 end PPAC.Migration.PowerUnionSyntax

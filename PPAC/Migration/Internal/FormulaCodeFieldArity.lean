@@ -10,8 +10,7 @@ theorem forest_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat
     (hw : Derives Γ (omega w)) (hf : Derives Γ (forest k w xs p)) (hl : Derives Γ (hasLength w p l)) :
     Derives Γ (numeral k l) := by
   have he := SyntaxNumerals.exists_numeral hZ k w hw
-  obtain_object hL : L from he in Δ : Γ
-  have hZ1 := ZFContext.under hZ L
+  with_zf hZ as hZ1 : obtain_object hL : L from he in Δ : Γ
   move_facts (under · L) with [hw => hw1, hf => hf1 : forest_rename, hl => hl1]
   have hn := SyntaxForestLength.at_numeral hZ1 k w.castSucc (fun i => (xs i).castSucc) p.castSucc (Fin.last m)
     hw1 hf1 (.conjR hL)

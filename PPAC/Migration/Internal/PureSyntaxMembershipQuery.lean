@@ -12,8 +12,7 @@ theorem condition_from_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
     (hr : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) n r))
     (hp : Derives Γ (PureSyntaxTrace.argumentRow w (env 0) (env 1) len (env 2) p))
     (hc : Derives Γ (PureSyntaxTrace.condition w p)) : Derives Γ (PureSyntaxTrace.condition w r) := by
-  obtain_object hB : B from hc in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from hc in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hd => hd1 : PureSyntaxMembershipInput.data_rename, hl => hl1 : SyntaxNumeralSyntax.numeral_rename,
     hr => hr1 : PureSyntaxTrace.formulaRow_rename, hp => hp1 : PureSyntaxTrace.argumentRow_rename]
@@ -32,8 +31,7 @@ theorem from_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n len p : 
   have hnn := HornExprRange.range hZ PureSyntaxMembershipInput.input w n env hw hn (PureSyntaxMembershipInput.graph_of_data w n env hn hd)
   have hi := SyntaxForestSyntax.intro_inputs 3 w (SyntaxAtomSyntax.three (env 0) (env 1) n)
     (fun i => Fin.cases (environmentNat_at w env hn 0) (fun j => Fin.cases (environmentNat_at w env hn 1) (fun k => Fin.cases hnn (fun z => Fin.elim0 z) k) j) i)
-  obtain_object hB : B from (SyntaxConstructors.exists_constructor hZ 3 4 w (SyntaxAtomSyntax.three (env 0) (env 1) n) hw hi) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from (SyntaxConstructors.exists_constructor hZ 3 4 w (SyntaxAtomSyntax.three (env 0) (env 1) n) hw hi) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hd => hd1 : PureSyntaxMembershipInput.data_rename, hl => hl1 : SyntaxNumeralSyntax.numeral_rename,
     hp => hp1 : PureSyntaxTrace.argumentRow_rename, hc => hc1 : PureSyntaxTrace.condition_rename]
@@ -52,8 +50,7 @@ theorem checked_from_list {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b
   have hen : Derives Γ (environmentNat 3 w env) := HornApplicationRules.intro_nat w env
     (fun i => Fin.cases hbn (fun j => Fin.cases hfn (fun k => Fin.cases han (fun z => Fin.elim0 z) k) j) i)
   have hq := PureSyntaxArgumentInduction.checked_complete hZ w b f len args hw ht
-  obtain_object hB : B from hq in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from hq in Δ : Γ
   move_facts (under · B) with [hw => hw1, hen => hn1 : environmentNat_rename,
     hd => hd1 : PureSyntaxMembershipInput.data_rename, hl => hl1 : SyntaxNumeralSyntax.numeral_rename]
   have hout := from_row hZ1 w.castSucc n.castSucc len.castSucc (Fin.last m) (fun i => (env i).castSucc) hw1 hn1 hd1 hl1 (.conjL hB) (.conjR hB)

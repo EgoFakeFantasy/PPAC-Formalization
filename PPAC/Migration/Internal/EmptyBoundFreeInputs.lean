@@ -1,5 +1,4 @@
 import PPAC.Migration.Internal.SyntaxMixedImageCodeExistence
-import PPAC.Migration.Internal.SyntaxFreeSubstCode
 
 /-! 纯成员签名下空绑定界的全部内部项列表，恰是自由变量像表；所有解码图均内部存在。 -/
 namespace PPAC.Migration.Internal.EmptyBoundFreeInputs
@@ -74,10 +73,8 @@ theorem list_mixed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a z c L 
 theorem list_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a z c L : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) :
     Derives Γ ((SyntaxMixedImageCodeSyntax.termList w a z c L).iff (SyntaxFreeSubstSyntax.termList w a c L)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact list_free (ZFContext.add hZ _) w a z c L (add hw _) (add hz _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact list_mixed (ZFContext.add hZ _) w a z c L (add hw _) (add hz _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact list_free (ZFContext.add hZ _) w a z c L (add hw _) (add hz _) (.hyp (Or.inl rfl))
+  · exact list_mixed (ZFContext.add hZ _) w a z c L (add hw _) (add hz _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.EmptyBoundFreeInputs

@@ -21,9 +21,7 @@ set_option maxHeartbeats 6000000
 model_theorem selected_record ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq zero root vertices chain names r index U coordS localS codes order : Fin k) (d a : M.Carrier .set)
     ⟪assignedDiagramAndLabels⟫
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
-    (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
-    (hChain : Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
+    ⟪linkedCodeChain⟫
     (hd : (Project.FirstOrderSemantics.reduct M).mem d (env (rho 3)))
     (_ha : ChainCode (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) a)
     (hSelected : ForcingCodeSelection.IsSelected env rho I G F mul q bound labels E root w chain codes order a d)

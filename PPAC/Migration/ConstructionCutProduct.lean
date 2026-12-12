@@ -4,6 +4,7 @@ Separation and existing function constructors are used for the sets/graphs. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionFractionProduct
 import PPAC.Migration.ConstructionCutArithmetic
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionCutProduct
 ppac_model M in_universe u
@@ -36,8 +37,7 @@ theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b : M.Car
   let schema : Project.UnarySchema 3 := { body := member 1 2 3 0, freeClosed := member_freeClosed _ _ _ _ }
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
     bound := Fin.cases w (Fin.cases a (fun _ => b)), free := fun _ => w }
-  obtain ⟨c,hc⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env Q
-  exact ⟨c,fun p => (hc p).trans (and_congr_right (fun _ => member_semantics hM (env.push p) 1 2 3 0))⟩
+  exact ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) schema env Q (fun p => member_semantics hM (env.push p) 1 2 3 0)
 
 theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c d : M.Carrier .set}
     (hc : Value hM w Q a b c) (hd : Value hM w Q a b d) : c = d :=
@@ -130,38 +130,11 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) {w Q R : M.Carri
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q) (hR : CutCarrier hM w Q R) :
     ∃ I G, Representatives R R I ∧ MapsTo I R G ∧ Graph hM w Q R G := by
   obtain ⟨I,hI⟩ := ConstructionProbeLetters.exists_representatives hM R R
-  let schema : Project.BinarySchema 2 := { body := pairValue 2 3 1 0, freeClosed := pairValue_freeClosed _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {
-    bound := Fin.cases w (fun _ => Q), free := fun _ => w }
-  have he (p c : M.Carrier .set) : schema.denote env p c ↔ ∃ a b,
-      PureKuratowski.Code M p a b ∧ Value hM w Q a b c := pairValue_semantics hM ((env.push p).push c) 2 3 1 0
-  obtain ⟨G,hG,hg⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := I) (target := R) (by
-      intro p hp
-      obtain ⟨a,b,ha,hb,hp⟩ := (hI p).mp hp
-      obtain ⟨c,_,hc⟩ := exists_product hM hw hQ ((hR a).mp ha) ((hR b).mp hb)
-      exact ⟨c,(he p c).mpr ⟨a,b,hp,hc⟩⟩) (by
-      intro p _ c d hc hd
-      obtain ⟨a,b,hp,hc⟩ := (he p c).mp hc
-      obtain ⟨a',b',hp',hd⟩ := (he p d).mp hd
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-      exact value_unique hM hc hd) (by
-      intro p c hp hc
-      obtain ⟨a,b,ha,hb,hp'⟩ := (hI p).mp hp
-      obtain ⟨a',b',hp'',hc⟩ := (he p c).mp hc
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp' hp''
-      exact (hR c).mpr (value_cut hM hw hQ ((hR a).mp ha) ((hR b).mp hb) hc))
-  refine ⟨I,G,hI,(ForcingSupportSize.native_mapsTo hM I R G).mpr hG,?_⟩
-  intro a b c
-  constructor
-  · rintro ⟨p,hp,hpc⟩
-    obtain ⟨a',b',ha,hb,hp'⟩ := (hI p).mp ((hg p c).mp hpc).1
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-    obtain ⟨a',b',hp',hc⟩ := (he p c).mp ((hg p c).mp hpc).2
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-    exact ⟨ha,hb,hc⟩
-  · rintro ⟨ha,hb,hc⟩
-    obtain ⟨p,hp⟩ := KuratowskiZF.exists_code hM a b
-    exact ⟨p,hp,(hg p c).mpr ⟨(hI p).mpr ⟨a,b,ha,hb,hp⟩,(he p c).mpr ⟨a,b,hp,hc⟩⟩⟩
+  bind_model_schema schema env he := pairValue [w, Q]
+    free_at w in_model M using hM (p c) => ∃ a b, PureKuratowski.Code M p a b ∧ Value hM w Q a b c
+  obtain ⟨G,hG,hGraph⟩ := DefinableOperation.bounded_binary_graph hM schema env he hI (fun a b ha hb => by
+    obtain ⟨c,hc,hValue⟩ := exists_product hM hw hQ ((hR a).mp ha) ((hR b).mp hb)
+    exact ⟨c,(hR c).mpr hc,hValue⟩) (fun _ _ _ _ _ _ hc hd => value_unique hM hc hd)
+  exact ⟨I,G,hI,hG,hGraph⟩
 
 end PPAC.Migration.ConstructionCutProduct

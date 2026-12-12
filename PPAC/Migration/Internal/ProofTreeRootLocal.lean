@@ -9,10 +9,8 @@ theorem node_one {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Evidenc
     (w tag r : Fin m) (xs : Fin k → Fin m) (hw : Derives Γ (omega w))
     (ht : Derives Γ (SyntaxNumeralSyntax.numeral 1 tag)) (hr : Derives Γ (SyntaxNodeSyntax.node k w tag xs r)) :
     Derives Γ (ProofTreeRowLocalSyntax.localCondition test w r) := by
-  let B := SyntaxNodeSyntax.nodeBody k w tag xs r
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply SyntaxNodeSyntax.eliminate_node k w tag xs r _ hr
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_objects 1, B := SyntaxNodeSyntax.nodeBody k w tag xs r in Δ : Γ
+    via (SyntaxNodeSyntax.eliminate_node k w tag xs r _ hr)
   move_facts (under · B) with [hw => hw1, ht => ht1 : SyntaxNumeralSyntax.numeral_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hp := SyntaxForests.range hZ1 k w.castSucc (fun i => (xs i).castSucc) (Fin.last m) hw1 (.conjL (.conjR hB))
@@ -31,10 +29,8 @@ theorem node_one {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Evidenc
 theorem constructor_one {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Evidence Γ) (k : Nat)
     (w r : Fin m) (xs : Fin k → Fin m) (hw : Derives Γ (omega w))
     (hr : Derives Γ (SyntaxNodeSyntax.constructor k 1 w xs r)) : Derives Γ (ProofTreeRowLocalSyntax.localCondition test w r) := by
-  let B := SyntaxNodeSyntax.constructorBody k 1 w xs r
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply SyntaxNodeSyntax.eliminate_constructor k 1 w xs r _ hr
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 1, B := SyntaxNodeSyntax.constructorBody k 1 w xs r in Δ : Γ
+    via (SyntaxNodeSyntax.eliminate_constructor k 1 w xs r _ hr) recording hB
   have ho := node_one test (ZFContext.under hZ B) k w.castSucc (Fin.last m) r.castSucc (fun i => (xs i).castSucc)
     (of_eq (omega_rename w Fin.castSucc) (under hw B)) (.conjL hB) (.conjR hB)
   exact of_eq (ProofTreeRowLocalSyntax.localCondition_rename test w r Fin.castSucc).symm ho

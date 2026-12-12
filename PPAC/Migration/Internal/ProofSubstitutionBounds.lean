@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.LogicalHeadContracts
 import PPAC.Migration.Internal.RawCodeFieldBounds
 import PPAC.Migration.Internal.ProofSubstitutionAllQueries
 
@@ -10,8 +11,7 @@ open YesMetaZFC.Automation
 
 theorem atOne_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w p y : Fin m)
     (hw : Derives Γ (omega w)) (hp : Derives Γ (.mem p w)) (ho : Derives Γ (atOne w p y)) : Derives Γ (below y p) := by
-  obtain_object hB : B from ho in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from ho in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hi := SyntaxNumerals.range hZ1 1 w.castSucc (Fin.last m) hw1 (.conjL hB)
   have hb := RawCodeFieldBounds.bound hZ1 _ _ _ _ hw1 (under hp B) hi (.conjR hB)
@@ -41,11 +41,7 @@ theorem environment_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r
 theorem head_constructor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w row : Fin m) (env : Fin 6 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 6 w env)) :
     Derives Γ ((graph ObjectProofNode.substitutionShape.head w env row).iff
-      (SyntaxNodeSyntax.constructor 5 5 w (fun j : Fin 5 => env j.castSucc) row)) := by
-  have he : ObjectProofNode.substitutionShape.head = YesMetaZFC.Automation.ObjectHorn.Expr.node (.literal 5)
-      (List.ofFn (fun j : Fin 5 => YesMetaZFC.Automation.ObjectHorn.Expr.var j.castSucc)) := rfl
-  rw [he]
-  exact HornExprConstructor.constructor_iff hZ 5 5 (fun j : Fin 5 => .var j.castSucc) w row env (fun j : Fin 5 => env j.castSucc) hw hn
-    (fun j => .conjI (environmentNat_at w env hn j.castSucc) (.eqRefl _))
+      (SyntaxNodeSyntax.constructor 5 5 w (fun j : Fin 5 => env j.castSucc) row)) :=
+  (logical_head_program% ObjectProofNode.substitutionShape.head : LogicalHeadNormalization.Program 6 0 0).head_iff hZ w row env hw hn
 
 end PPAC.Migration.Internal.ProofSubstitutionBounds

@@ -2,18 +2,13 @@
 This consumes the accepted Child graph recursion and the original membership
 equation. No set containing the condition class is assumed. This schema does
 not identify an arbitrary external generic filter with a ground-model class. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingMapLaws
 
 namespace PPAC.Migration.ForcingClassEvaluation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 4096
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Predicate {n : Nat} (p : Formula (n+1)) (params : Fin n → M.Carrier .set) (x : M.Carrier .set) : Prop :=
   Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem (Fin.lastCases x params) p
@@ -52,10 +47,9 @@ theorem activeValue_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
     paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc]
   rfl
 
-theorem equation_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
-    (p : Formula (n+1)) (rho : Fin n → Fin m) (sigma g output : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (equation p rho sigma g output) ↔
-      Equation p (fun i => v (rho i)) (v sigma) (v g) (v output) := by
+source_readback equation_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
+    (p : Formula (n+1)) (rho : Fin n → Fin m) (sigma g output : Fin m)
+    equation as_relation Equation in_model M at_env v on [p, rho, sigma, g, output] := by
   simp only [equation, Source.Formula.iff, Formula.Realize, activeValue_semantics (M := M),
     paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, Equation]
   exact forall_congr' (fun _ => ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩)

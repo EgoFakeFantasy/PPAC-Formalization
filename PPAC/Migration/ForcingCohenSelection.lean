@@ -126,7 +126,7 @@ theorem exists_fixed_ranks (hM : FirstOrder.Theory.Models M nativeZF) {n m : Nat
   ForcingOrdinalFixed.exists_fixed_ranks hM (liftRelation R rp (ra 0) I (ra 2) w) env
     (fun j => env (ra j)) hpres hG hF hH hHF (lift_invariant hM R rp env ra I w hpres hR) hOrder
 
-def covariant {n m : Nat} (R : Formula (n+2)) (rp : Fin n → Fin m)
+model_formula covariant {n m : Nat} (R : Formula (n+2)) (rp : Fin n → Fin m)
     (S w H X : Fin m) : Project.Formula 1 m :=
   let up : Fin m → Fin (m+4) := fun j => j.succ.succ.succ.succ
   .forallE (.forallE (.forallE (.forallE (.imp
@@ -137,11 +137,9 @@ def covariant {n m : Nat} (R : Formula (n+2)) (rp : Fin n → Fin m)
     (ConstructionCohenCompatibility.moved 3 1 0) (.imp
     (ProjectSyntax.encode id (rel R (fun j => up (rp j)) 2 1))
     (ProjectSyntax.encode id (rel R (fun j => up (rp j)) 2 0)))))))))))
-
-theorem covariant_freeClosed {n m : Nat} (R : Formula (n+2)) (rp : Fin n → Fin m)
-    (S w H X : Fin m) : (covariant R rp S w H X).FreeClosed := by
-  simp -implicitDefEqProofs [covariant,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionCohenCompatibility.moved_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [covariant,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      ConstructionCohenCompatibility.moved_freeClosed]
 
 theorem covariant_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n m : Nat}
     (R : Formula (n+2)) (rp : Fin n → Fin m)

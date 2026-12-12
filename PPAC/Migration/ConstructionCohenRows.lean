@@ -2,8 +2,10 @@
 The actual total internal graph on C = I x K, with von Neumann false/true.
 Unassigned coordinates default to false; only assigned values persist.
 Consumer: GermSelectors.rawPattern and StableSelectors.Complete.pattern_eq. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingCohenFlip
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionCohenRows
 ppac_model M in_universe u
@@ -37,24 +39,16 @@ project_model rows {m} (C B z o p R) ↔ Rows
 theorem exists_rows (hM : FirstOrder.Theory.Models M nativeZF) {C B z o p : M.Carrier .set}
     (hzB : (Project.FirstOrderSemantics.reduct M).mem z B)
     (hoB : (Project.FirstOrderSemantics.reduct M).mem o B) : ∃ R, Rows C B z o p R := by
-  let schema : Project.BinarySchema 3 := { body := value 2 3 4 1 0, freeClosed := value_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 := {
-    bound := Fin.cases z (Fin.cases o (fun _ => p)), free := fun _ => p }
-  have he a b : schema.denote env a b ↔ Value z o p a b := value_semantics hM ((env.push a).push b) 2 3 4 1 0
-  obtain ⟨R,hR,hEdge⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := C) (target := B) (by
+  bind_model_schema schema env he := value [z, o, p]
+    free_at p in_model M using hM (a b) => Value z o p a b
+  exact ConstructionValueGraphs.of_typed (D := C) (B := B) hM schema env he
+    (by
       intro a _
       classical
       by_cases h : PureKuratowski.PairMember M a o p
-      · exact ⟨o,(he a o).mpr (Or.inl ⟨h,rfl⟩)⟩
-      · exact ⟨z,(he a z).mpr (Or.inr ⟨h,rfl⟩)⟩)
-    (fun a _ b c hb hc => value_unique ((he a b).mp hb) ((he a c).mp hc)) (by
-      intro a b _ hb
-      rcases (he a b).mp hb with ⟨_,rfl⟩ | ⟨_,rfl⟩
-      · exact hoB
-      · exact hzB)
-  exact ⟨R,(ForcingSupportSize.native_mapsTo hM C B R).mpr hR,
-    fun a b => (hEdge a b).trans (and_congr Iff.rfl (he a b))⟩
+      · exact ⟨o,hoB,Or.inl ⟨h,rfl⟩⟩
+      · exact ⟨z,hzB,Or.inr ⟨h,rfl⟩⟩)
+    (fun _ _ _ _ => value_unique)
 
 theorem value_of_mem (hM : FirstOrder.Theory.Models M nativeZF) {z o B p a b : M.Carrier .set}
     (hz : ForcingWithTopCarrier.Empty z)

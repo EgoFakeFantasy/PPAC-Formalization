@@ -22,13 +22,12 @@ def Candidate (A p q : M.Carrier .set) : Prop :=
   ((Project.FirstOrderSemantics.reduct M).mem q A ∧ Compatible p q) ∨
   ((¬ ∃ r, (Project.FirstOrderSemantics.reduct M).mem r A ∧ Compatible p r) ∧ Empty q)
 
-def candidate {m} (A p q : Fin m) : Project.Formula 1 m :=
+model_formula candidate {m} (A p q : Fin m) : Project.Formula 1 m :=
   .disj (.conj (.mem (.bound q) (.bound A)) (ConstructionCompatiblePlacement.compatible p q))
     (.conj (.neg (.existsE (.conj (.mem .newest (.bound A.succ))
       (ConstructionCompatiblePlacement.compatible p.succ 0)))) (Project.Formula.isEmpty (.bound q)))
-
-theorem candidate_freeClosed {m} (A p q : Fin m) : (candidate A p q).FreeClosed := by
-  simp -implicitDefEqProofs [candidate,Definitional.Formula.FreeClosed,ConstructionCompatiblePlacement.compatible_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [candidate,Definitional.Formula.FreeClosed,ConstructionCompatiblePlacement.compatible_freeClosed]
 
 theorem candidate_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m}
     (ρ : Env (Project.FirstOrderSemantics.reduct M) m) (A p q : Fin m) :
@@ -47,8 +46,7 @@ def selection {m} (A P F : Fin m) : Project.Formula 1 m :=
       (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 1) .newest (.bound F.succ.succ))
       (candidate A.succ.succ 1 0))))
 
-theorem exists_selection (hM : FirstOrder.Theory.Models M nativeZF)
-    (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC) {S w P A : M.Carrier .set}
+model_theorem exists_selection ⟪nativeZFAndChoiceModel⟫ {S w P A : M.Carrier .set}
     (hP : ForcingCohenConditions.Carrier S w P)
     (hA : (Project.FirstOrderSemantics.reduct M).MemberSubset A P) : ∃ F, Selection A P F := by
   let ρ : Env (Project.FirstOrderSemantics.reduct M) 1 := ⟨fun _ => A,fun _ => A⟩

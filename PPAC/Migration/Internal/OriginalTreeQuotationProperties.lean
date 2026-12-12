@@ -11,10 +11,9 @@ theorem tree_range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input : Tr
     (hw : Derives Γ (omega w)) (hn : Derives Γ (tree input w n)) : Derives Γ (.mem n w) := by
   cases input with
   | node tag children =>
-    let C := nodeBody tag children w n
-    let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
     rw [tree] at hn
-    apply SyntaxRenameBinders.eliminate_2 C _ hn
+    obtain_objects 2, C := nodeBody tag children w n in Δ : Γ
+      via (SyntaxRenameBinders.eliminate_2 C _ hn)
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw C)
     have hC : Derives Δ C := .hyp (Or.inl rfl)
     exact StructuralNodeProperties.range (SyntaxRenameBinders.zf_under_2 hZ C) _ _ _ _ hw2 (.conjR (.conjR hC))
@@ -24,10 +23,9 @@ theorem forest_range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input : 
   cases input with
   | nil => exact StructuralNil.range hZ w n hw (of_eq (by simp only [forest]) hn)
   | cons head tail =>
-    let C := consBody head tail w n
-    let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
     rw [forest] at hn
-    apply SyntaxRenameBinders.eliminate_2 C _ hn
+    obtain_objects 2, C := consBody head tail w n in Δ : Γ
+      via (SyntaxRenameBinders.eliminate_2 C _ hn)
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw C)
     have hC : Derives Δ C := .hyp (Or.inl rfl)
     exact StructuralConsCore.range (SyntaxRenameBinders.zf_under_2 hZ C) _ _ _ _ hw2 (.conjR (.conjR hC))

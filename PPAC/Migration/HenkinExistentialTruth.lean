@@ -17,11 +17,7 @@ def Inst (w z B a t U W : (V).Domain) := Source.Formula.Realize (V).mem (w ::: z
 theorem inst_at {n} (v : Fin n → (V).Domain) (w z B a t U W : Fin n) :
     Source.Formula.Realize (V).mem v (SyntaxTopFormulaSyntax.instantiated w z B a t U W) ↔
       Inst (M := M) (v w) (v z) (v B) (v a) (v t) (v U) (v W) := by
-  let r : Fin 7 → Fin n := w ::: z ::: B ::: a ::: t ::: U ::: W ::: Fin.elim0
-  have e := SyntaxTopFormulaSyntax.instantiated_rename (0 : Fin 7) 1 2 3 4 5 6 r
-  change _ = SyntaxTopFormulaSyntax.instantiated w z B a t U W at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Inst,map_cons,map_nil]
+  read_tuple Inst ((V).mem, v) [w z B a t U W] using SyntaxTopFormulaSyntax.instantiated_rename
 
 include hM
 theorem provable {w z F H P T X E R b n} (d : Data hM w z F H P T X E R) (reach : Reached hM H b)

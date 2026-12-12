@@ -9,10 +9,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem forward_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (earlier w n))
     (hs : Derives Γ (LookupTableRecursiveSyntax.successorCase w n i y)) : Derives Γ (StrictLookupSyntax.returned w n i y) := by
-  let B := LookupTableRecursiveSyntax.successorBody w n i y
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ hs
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := LookupTableRecursiveSyntax.successorBody w n i y in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ hs)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have he2 : Derives Δ (earlier w.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (SyntaxRenameBinders.under_2 he B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -29,8 +27,7 @@ theorem reverse_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n
     Derives Γ (LookupTableRecursiveSyntax.successorCase w n i y) := by
   have hiW := OmegaStructureAlgebra.successor_member w i j (ZFContext.arithmetic hZ).base.extensionality hw hj hi
   have hx := LookupTableProgramFacts.tail_of_returned hZ w n i y hw hiW hy
-  obtain_object hT : T from hx in Δ : Γ
-  have hZ1 := ZFContext.under hZ T
+  with_zf hZ as hZ1 : obtain_object hT : T from hx in Δ : Γ
   move_facts (under · T) with [hw => hw1, he => he1 : earlier_rename, hi => hi1 : successor_rename,
     hy => hy1 : StrictLookupSyntax.returned_rename]
   have htW := StructuralListProjection.selected_range false w.castSucc n.castSucc (Fin.last m) hT
@@ -63,9 +60,8 @@ theorem reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y : Fin
       have hd := OmegaStructureAlgebra.decomposition_at w i
         (OmegaStructureInduction.decomposition w (ZFContext.separation (ZFContext.add hZ Z) OmegaStructureSyntax.splitMatrix) (add hw Z)) (add hi Z)
       have hp := OmegaStructureAlgebra.nonzero_predecessor w i hd (Derives.hyp (Γ := Context.add Z Γ) (Or.inl rfl))
-      let J := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m))
-      let Δ := Context.add J (Context.image Formula.raise (Context.add Z Γ))
-      apply Derives.exE (p := J) hp
+      obtain_objects 1, J := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m)) in Δ : (Context.add Z Γ)
+        via (Derives.exE (p := J) hp)
       have lift {p : Formula m} (hh : Derives Γ p) : Derives Δ p.raise := under (add hh Z) J
       move_facts lift with [hw => hw1, he => he1 : earlier_rename, hy => hy1 : StrictLookupSyntax.returned_rename]
       have hJ : Derives Δ J := .hyp (Or.inl rfl)
@@ -82,10 +78,8 @@ theorem property_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw I)
   have hn2 : Derives Δ (.mem n.castSucc.castSucc w.castSucc.castSucc) := SyntaxRenameBinders.under_2 hn I
   have he2 : Derives Δ (earlier w.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (SyntaxRenameBinders.under_2 he I)
-  apply Derives.conjI
-  · apply Derives.impI
-    exact forward (ZFContext.add hZ2 _) w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (add hw2 _) (add he2 _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact reverse (ZFContext.add hZ2 _) w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (add hw2 _) (add hn2 _) (add hI _) (add he2 _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact forward (ZFContext.add hZ2 _) w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (add hw2 _) (add he2 _) (.hyp (Or.inl rfl))
+  · exact reverse (ZFContext.add hZ2 _) w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (add hw2 _) (add hn2 _) (add hI _) (add he2 _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.LookupTableCorrectnessPoint

@@ -13,30 +13,24 @@ theorem indices_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a 
 
 theorem list_of_conversion {m} {Γ : Context m} (w a c L S : Fin m)
     (hc : Derives Γ (codeConversion w a c L S)) : Derives Γ (termList w a c L) := by
-  let H := codeBody w a c L S
-  let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_code_conversion w a c L S _ hc
-  have hH : Derives Δ H := .hyp (Or.inl rfl)
+  obtain_objects 2, H := codeBody w a c L S in Δ : Γ
+    via (eliminate_code_conversion w a c L S _ hc) recording hH
   close_raised [termList_rename] using raised_coords% intro_list 2 (w a c L) (Fin.last m).castSucc (.conjL hH) (.conjL (.conjL (.conjR hH)))
 
 theorem map_of_conversion {m} {Γ : Context m} (w a c L S : Fin m)
     (hc : Derives Γ (codeConversion w a c L S)) : Derives Γ (mapCode w a c S) := by
-  let H := codeBody w a c L S
-  let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_code_conversion w a c L S _ hc
-  have hH : Derives Δ H := .hyp (Or.inl rfl)
+  obtain_objects 2, H := codeBody w a c L S in Δ : Γ
+    via (eliminate_code_conversion w a c L S _ hc) recording hH
   have ho := SyntaxMapCodeSyntax.intro_code w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc S.castSucc.castSucc (.conjR (.conjR hH))
   exact of_eq (by simp only [Formula.raise, mapCode_rename]) ho
 
 theorem from_list {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c L : Fin m)
     (hw : Derives Γ (omega w)) (hL : Derives Γ (termList w a c L)) :
     Derives Γ (.ex (codeConversion w.castSucc a.castSucc c.castSucc L.castSucc (Fin.last m))) := by
-  obtain_object hF : F from hL in Ξ : Γ
-  have hZ1 := ZFContext.under hZ F
+  with_zf hZ as hZ1 : obtain_object hF : F from hL in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw F)
-  obtain_object R := conversion w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc (Fin.last (m+1))
+  with_zf hZ1 as hZ2 : obtain_object R := conversion w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc (Fin.last (m+1))
     from (SyntaxFreeSubstGraph.decode_exists hZ1 _ _ _ _ hw1 (.conjR hF)) in Δ : Ξ
-  have hZ2 := ZFContext.under hZ1 R
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (omega_rename _ Fin.castSucc) (under hw1 R)
   have hR : Derives Δ R := .hyp (Or.inl rfl)
   obtain_object S := encoded w.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc (Fin.last (m+2))
@@ -53,14 +47,10 @@ theorem from_list {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c L : F
 theorem from_map {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c S : Fin m)
     (hw : Derives Γ (omega w)) (hS : Derives Γ (mapCode w a c S)) :
     Derives Γ (.ex (codeConversion w.castSucc a.castSucc c.castSucc (Fin.last m) S.castSucc)) := by
-  obtain_object hR : R from hS in Ξ : Γ
-  have hZ1 := ZFContext.under hZ R
+  with_zf hZ as hZ1 : obtain_object hR : R from hS in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw R)
-  let F := (encodedGraph w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc (Fin.last (m+1))).conj
-    (termGraph w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc)
-  let Δ := Context.add F (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := F) (SyntaxFreeSubstGraph.encode_exists hZ1 _ _ _ _ hw1 (.conjR hR))
-  have hZ2 := ZFContext.under hZ1 F
+  with_zf hZ1 as hZ2 : obtain_object F := (encodedGraph w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc (Fin.last (m+1))).conj
+    (termGraph w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc) from (SyntaxFreeSubstGraph.encode_exists hZ1 _ _ _ _ hw1 (.conjR hR)) in Δ : Ξ
   carry_facts Δ via (under · F) with [hw1 ⇒ hw2 : (omega w.castSucc.castSucc) := (omega_rename _ Fin.castSucc),
     hR ⇒ hr2 normalize [R, Formula.raise, encoded_rename]]
   have hF : Derives Δ F := .hyp (Or.inl rfl)

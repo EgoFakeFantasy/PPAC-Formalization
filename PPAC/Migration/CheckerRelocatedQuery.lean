@@ -116,11 +116,7 @@ def Move (w z a offset f A select cond raw placed : (V).Domain) :=
 theorem move_at {m} (v : Fin m → (V).Domain) (w z a off f A s c raw placed : Fin m) :
     Formula.Realize (V).mem v (CheckerSeparationCompiler.relocated w z a off f A s c raw placed) ↔
     Move (M := M) (v w) (v z) (v a) (v off) (v f) (v A) (v s) (v c) (v raw) (v placed) := by
-  let r : Fin 10 → Fin m := w ::: z ::: a ::: off ::: f ::: A ::: s ::: c ::: raw ::: placed ::: Fin.elim0
-  have eq := CheckerSeparationCompiler.relocated_map (0 : Fin 10) 1 2 3 4 5 6 7 8 9 r
-  change _ = CheckerSeparationCompiler.relocated w z a off f A s c raw placed at eq
-  rw [← eq,DefinableMinimaChoice.realize_rename]
-  simp only [Move,r,map_cons,map_nil]
+  read_tuple Move ((V).mem, v) [w z a off f A s c raw placed] using CheckerSeparationCompiler.relocated_map
 
 include hM in
 theorem original {w z a offset f A selected cond raw placed b out bound free}
@@ -152,11 +148,7 @@ theorem compiled_at {m} (v : Fin m → (V).Domain) (order : Formula 42) (names :
     (w z f j a raw out : Fin m) :
     Formula.Realize (V).mem v (ForcingCodeRecursion.compiled order names w z f j a raw out) ↔
     Compiled (M := M) order names (v w) (v z) (v f) (v j) (v a) (v raw) (v out) := by
-  let r : Fin 7 → Fin m := w ::: z ::: f ::: j ::: a ::: raw ::: out ::: Fin.elim0
-  have eq := ForcingCodeRecursion.compiled_rename order names (0 : Fin 7) 1 2 3 4 5 6 r
-  change _ = ForcingCodeRecursion.compiled order names w z f j a raw out at eq
-  rw [← eq,DefinableMinimaChoice.realize_rename]
-  simp only [Compiled,r,map_cons,map_nil]
+  read_tuple Compiled ((V).mem, v) [w z f j a raw out] using (ForcingCodeRecursion.compiled_rename order names)
 
 include hM in
 /-- Recover both actual pre-relocation formulas and their two maps from the

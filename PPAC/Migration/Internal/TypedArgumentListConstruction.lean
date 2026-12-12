@@ -5,12 +5,7 @@ namespace PPAC.Migration.Internal.TypedArgumentListConstruction
 open Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem term_output_subst {m} {Γ : Context m} (w a b x y : Fin m) (he : Derives Γ (.equal x y))
-    (hx : Derives Γ (SyntaxTermSyntax.term w a b x)) : Derives Γ (SyntaxTermSyntax.term w a b y) := by
-  let P := SyntaxTermSyntax.term w.castSucc a.castSucc b.castSucc (Fin.last m)
-  have h0 : P.instantiate x = SyntaxTermSyntax.term w a b x := by simp only [P, Formula.instantiate, SyntaxTermSyntax.term_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate y = SyntaxTermSyntax.term w a b y := by simp only [P, Formula.instantiate, SyntaxTermSyntax.term_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hx))
+object_subst_rule term_output_subst for SyntaxTermSyntax.term () [w a b x] along x => y using he hx
 
 theorem nil_typed_fields {m} {Γ : Context m} (w z a b n : Fin m) (hz : Derives Γ (empty z)) :
     Derives Γ (SyntaxMixedImageCodeSyntax.typedFields w z a b n) := by
@@ -18,9 +13,8 @@ theorem nil_typed_fields {m} {Γ : Context m} (w z a b n : Fin m) (hz : Derives 
   have hz2 : Derives Δ (empty z.castSucc.castSucc) := of_eq (by simp only [Formula.raise, empty_rename]) (OrderedPairElimination.under_two hz A)
   exact .botE (.impE (empty_at _ _ hz2) (.conjL (.hyp (Or.inl rfl))))
 
-theorem nil_list {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z a b n : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hctx : Derives Γ (SyntaxTermSyntax.contexts w a b))
-    (hn : Derives Γ (StructuralListSyntax.nilCode w n)) : Derives Γ (SyntaxMixedImageCodeSyntax.termList w z a b n) :=
+family_theorem nil_list {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z a b n : Fin m)
+    (hw : Derives Γ (omega w)) ⟪emptyArgumentContext [k => z, c => a, d => b]⟫ : Derives Γ (SyntaxMixedImageCodeSyntax.termList w z a b n) :=
   .conjI (OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic hZ).base.extensionality hw hz)
     (.conjI hctx (.conjI (.conjI (StructuralNil.range hZ w n hw hn) (StructuralListLengthConstruct.nil_length hZ w n z hw hn hz)) (nil_typed_fields w z a b n hz)))
 
@@ -46,15 +40,11 @@ theorem cons_typed_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w e
       (add hw2 E) (add (lift hhN) E) (add (lift htN) E) (add hc2 E) (.hyp (Or.inl rfl)) (add (.conjR hA) E)
     exact term_output_subst _ _ _ _ _ (eq_symm heq) (add hh2 E)
   · let E := OmegaStructureSyntax.predecessor w.castSucc.castSucc (Fin.last m).castSucc
-    let Q := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj (successor (Fin.last m).castSucc.castSucc (Fin.last (m+2)))
-    let Ξ := Context.add Q (Context.image Formula.raise (Context.add E Δ))
-    apply Derives.exE (p := Q) (.hyp (Or.inl rfl))
-    have hZ3 := ZFContext.under (ZFContext.add hZ2 E) Q
+    with_zf (ZFContext.add hZ2 E) as hZ3 : obtain_objects 1, Q := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj (successor (Fin.last m).castSucc.castSucc (Fin.last (m+2))) in Ξ : (Context.add E Δ)
+      via (Derives.exE (p := Q) (.hyp (Or.inl rfl)))
     have lift3 {p : Formula (m+2)} (hp : Derives Δ p) : Derives Ξ p.raise := under (add hp E) Q
-    have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename _ Fin.castSucc) (lift3 hw2)
-    have hT3 : Derives Ξ (raised_coords% SyntaxMixedImageCodeSyntax.termList 3 (w ell a b t)) := of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ Fin.castSucc) (lift3 hT2)
-    have hc3 : Derives Ξ (raised_coords% StructuralListSyntax.consCode 3 (w h t n)) := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ Fin.castSucc) (lift3 hc2)
-    have hs3 : Derives Ξ (successor k.castSucc.castSucc.castSucc ell.castSucc.castSucc.castSucc) := of_eq (successor_rename _ _ Fin.castSucc) (lift3 hs2)
+    move_facts lift3 with [hw2 => hw3 : omega_rename, hT2 => hT3 : SyntaxMixedImageCodeSyntax.termList_rename,
+      hc2 => hc3 : StructuralListSyntax.consCode_rename, hs2 => hs3 : successor_rename]
     have hf3 : Derives Ξ (StructuralListFieldSyntax.field w.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc) := of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ Fin.castSucc) (lift3 (.conjR hA))
     have hQ : Derives Ξ Q := .hyp (Or.inl rfl)
     have hj := SyntaxIndexLiftOrder.predecessor_member hZ3 w.castSucc.castSucc.castSucc ell.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2)) hw3 (.conjL hT3) hs3 (lift3 (.conjL hA)) (.conjR hQ)

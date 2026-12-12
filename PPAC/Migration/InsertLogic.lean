@@ -6,9 +6,7 @@ open Source SourceAlgebra SourceLogic PairSyntax InsertSyntax GraphLogic Unorder
 
 theorem fiber_intro {m} {Γ : Context m} (a z w : Fin m)
     (hw : Derives Γ (.mem w a)) (hz : Derives Γ (.mem z w)) : Derives Γ (unionFiber a z) := by
-  apply Derives.exI w
-  simpa only [Formula.instantiate, Formula.rename,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hw hz
+  supply_objects [w] by_matrix [Formula.rename] using Derives.conjI hw hz
 
 theorem forward {m} {Γ : Context m} (b a x s p z : Fin m)
     (hs : Derives Γ (pair s x x)) (hp : Derives Γ (pair p a s)) (hu : Derives Γ (unionOf b p))
@@ -44,12 +42,10 @@ theorem from_union {m} {Γ : Context m} (b a x s p : Fin m)
     simpa only [Formula.raise, pair_rename] using Derives.rename Fin.castSucc hp
   have hu' : Derives (Context.image Formula.raise Γ) (unionOf b.castSucc p.castSucc) := by
     simpa only [Formula.raise, unionOf_rename] using Derives.rename Fin.castSucc hu
-  apply Derives.conjI
-  · apply Derives.impI
-    exact forward b.castSucc a.castSucc x.castSucc s.castSucc p.castSucc (Fin.last m)
+  apply Derives.conjImpI
+  · exact forward b.castSucc a.castSucc x.castSucc s.castSucc p.castSucc (Fin.last m)
       (add hs' _) (add hp' _) (add hu' _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact backward b.castSucc a.castSucc x.castSucc s.castSucc p.castSucc (Fin.last m)
+  · exact backward b.castSucc a.castSucc x.castSucc s.castSucc p.castSucc (Fin.last m)
       (add hs' _) (add hp' _) (add hu' _) (.hyp (Or.inl rfl))
 
 theorem old_member {m} {Γ : Context m} (b a x z : Fin m)
@@ -73,11 +69,9 @@ theorem same_members {m} {Γ : Context m} (b c a x : Fin m)
     simpa only [Formula.raise, insert_rename] using Derives.rename Fin.castSucc hc
   have hbm := insert_at b.castSucc a.castSucc x.castSucc (Fin.last m) hb'
   have hcm := insert_at c.castSucc a.castSucc x.castSucc (Fin.last m) hc'
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (.conjR (add hcm _)) (.impE (.conjL (add hbm _)) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (.conjR (add hbm _)) (.impE (.conjL (add hcm _)) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .impE (.conjR (add hcm _)) (.impE (.conjL (add hbm _)) (.hyp (Or.inl rfl)))
+  · exact .impE (.conjR (add hbm _)) (.impE (.conjL (add hcm _)) (.hyp (Or.inl rfl)))
 
 theorem unique {m} {Γ : Context m} (b c a x : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))

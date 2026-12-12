@@ -27,10 +27,9 @@ def outside {k n : Nat} (R : Formula (k+2)) (base : Fin k → Fin n)
     ((ReplacementPredicates.rel R (fun i => (base i).castSucc) (Fin.last n) z.castSucc).imp
       ((ForcingAtomicRelations.forces false R (fun i => (base i).castSucc) W.castSucc sigma.castSucc list.castSucc (Fin.last n)).imp .bot)))
 
-theorem outside_semantics {k n : Nat} (env : Fin n → M.Carrier .set)
-    (R : Formula (k+2)) (base : Fin k → Fin n) (W z sigma list : Fin n) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (outside R base W z sigma list) ↔
-      Outside R (fun i => env (base i)) (env W) (env z) (env sigma) (env list) := by
+source_readback outside_semantics {k n : Nat} (env : Fin n → M.Carrier .set)
+    (R : Formula (k+2)) (base : Fin k → Fin n) (W z sigma list : Fin n)
+    outside as_relation Outside in_model M at_env env on [R, base, W, z, sigma, list] := by
   simp only [outside,Outside,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
     ForcingAtomicRelations.forces_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
 

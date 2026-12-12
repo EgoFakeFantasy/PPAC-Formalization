@@ -53,13 +53,10 @@ theorem forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w k a b n : F
     have he := Derives.impE (.conjL (nil_iff (ZFContext.add hZ E) w k a b n (add hw E) hE)) (add hL E)
     exact .disjL (.conjI hE he)
   · let E := StructuralListDecodeSyntax.tailCase w n
-    let T := (StructuralListTraceSyntax.valid w.castSucc (Fin.last m)).conj (StructuralListTraceSyntax.step w.castSucc (Fin.last m) n.castSucc)
-    let Δ := Context.add T (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := T) (.hyp (Or.inl rfl))
-    have hT : Derives Δ T := .hyp (Or.inl rfl)
-    obtain_object hS : S := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (StructuralListSyntax.consCode w.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc)
+    obtain_objects 1, T := (StructuralListTraceSyntax.valid w.castSucc (Fin.last m)).conj (StructuralListTraceSyntax.step w.castSucc (Fin.last m) n.castSucc) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := T) (.hyp (Or.inl rfl))) recording hT
+    with_zf (ZFContext.under (ZFContext.add hZ E) T) as hZ2 : obtain_object hS : S := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (StructuralListSyntax.consCode w.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc)
       from (.conjR hT) in Ξ : Δ
-    have hZ2 := ZFContext.under (ZFContext.under (ZFContext.add hZ E) T) S
     have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under (add hw E) T) S)
     have hL2 : Derives Ξ (raised_coords% SyntaxMixedImageCodeSyntax.termList 2 (w k a b n)) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termList_rename]) (under (under (add hL E) T) S)
     have ht2 : Derives Ξ (.mem (Fin.last m).castSucc w.castSucc.castSucc) := under (StructuralListValidity.range _ _ (.conjL hT)) S

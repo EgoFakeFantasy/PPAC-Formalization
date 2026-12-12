@@ -93,7 +93,7 @@ theorem parameter_pullback {k l : Nat} (env : Fin k → M.Carrier .set) (other :
 /-- Exact pinned source composition: actual candidate function, actual support
 intersection and full actual graph assembly. No candidate family or new
 common support is supplied; the original SliceData parent support is retained. -/
-theorem presentation_reverse_injection (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
+model_theorem presentation_reverse_injection (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
     (hChoice : ConstructionDirectedCardinality.Choice (M := M))
     (env : Fin k → M.Carrier .set) (root : Fin 40 → Fin k)
@@ -107,12 +107,7 @@ theorem presentation_reverse_injection (hM : FirstOrder.Theory.Models M nativeZF
     (hFixed : ∀ j, ForcingSupportedNames.Supported (fun a => env (coreRho root a)) (env S)
       (env (ForcingMapCalculus.five f s (root 37) X Y j)))
     {p : M.Carrier .set}
-    (hO : ForcingCheckName.Checked (env (root 1)) (env O) (env checkedO))
-    (hCart : ForcingRelationGraph.Graph (orderFormula (coreRho root 0) (root 18)) ForcingCompletionGraph.trueRelation
-      env (coreRho root 6) (root 1) (root 37) checkedO (env Cart))
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (coreRho root 6)))
-    (hs : MapForce env (coreRho root) (root 34) (root 35) (root 18) (env s) (env Cart) (env X) p (Source.SetLanguage.surjection 0 1 2))
-    (hf : MapForce env (coreRho root) (root 34) (root 35) (root 18) (env f) (env X) (env Y) p (Source.SetLanguage.surjection 0 1 2)) :
+    ⟪checkedSliceCandidate⟫ :
     ForcingWellorderedTarget.Result env (coreRho root) (root 34) (root 35) (root 18) (env X) (env Y) p := by
   obtain ⟨q,Hq,choices,hq,hqp,hHq,hHqF,hChoices,hSelected⟩ := ForcingSliceCandidate.candidate_family hM hOrder hChoice
     env root S f s X Y O checkedO Cart hCore hS hSF hNames hFixed hO hCart hp hs hf

@@ -29,18 +29,14 @@ theorem build_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l g i 
 
 theorem edge_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l g i y : Fin m)
     (hg : Derives Γ (graph w n l g)) : Derives Γ ((edge g i y).iff ((Formula.mem i l).conj (field w n i y))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact decode_edge (ZFContext.add hZ _) _ _ _ _ _ _ (add hg _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    have h : Derives (Context.add ((Formula.mem i l).conj (field w n i y)) Γ) ((Formula.mem i l).conj (field w n i y)) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · exact decode_edge (ZFContext.add hZ _) _ _ _ _ _ _ (add hg _) (.hyp (Or.inl rfl))
+  · have h : Derives (Context.add ((Formula.mem i l).conj (field w n i y)) Γ) ((Formula.mem i l).conj (field w n i y)) := .hyp (Or.inl rfl)
     exact build_edge (ZFContext.add hZ _) _ _ _ _ _ _ (add hg _) (.conjL h) (.conjR h)
 
 theorem full_law {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l g : Fin m)
     (hg : Derives Γ (graph w n l g)) : Derives Γ (edgeLaw w n l g) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   have hZ2 : ZFContext.Evidence Δ := ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc
   carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hg) ⇒ hg2 normalize [Formula.raise, graph_rename]]
   exact edge_iff hZ2 _ _ _ _ _ _ hg2

@@ -10,10 +10,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem zero_property {m} {Γ : Context m} (w a b p n : Fin m) (hp : Derives Γ (product w a b p))
     (hn : Derives Γ (empty n)) : Derives Γ (property w a b p n) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))
+  open_universals 3 in Δ : Γ
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise.raise := OrdinalRestriction.raise_three h
   move_facts lift with [hp => hp' : product_rename, hn => hn' : empty_rename]
   apply Derives.impI
@@ -26,10 +23,7 @@ theorem step_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
     (hp : Derives Γ (product w a b p)) (hi : Derives Γ (property w a b p n)) (hs : Derives Γ (successor s n)) :
     Derives Γ (property w a b p s) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))
+  open_universals 3 in Δ : Γ
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise.raise := OrdinalRestriction.raise_three h
   have hZ' := ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc
   move_facts lift with [hw => hw', hp => hp' : product_rename, hi => hi' : property_rename,
@@ -45,27 +39,20 @@ theorem step_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p
 theorem base {m} {Γ : Context m} (w a b p : Fin m) (hp : Derives Γ (product w a b p)) :
     Derives Γ (OmegaInductionSyntax.base NaturalMultiplicationDistributiveSyntax.matrix (params4 w a b p)) := by
   simp only [OmegaInductionSyntax.base, NaturalMultiplicationDistributiveSyntax.matrix_pred, paramsUp, params4_0, params4_1, params4_2, params4_3]
-  apply Derives.allI
-  have hp' : Derives (Context.image Formula.raise Γ) (product w.castSucc a.castSucc b.castSucc p.castSucc) := by simpa only [Formula.raise, product_rename] using Derives.rename Fin.castSucc hp
-  apply Derives.impI
-  exact zero_property _ _ _ _ _ (add hp' _) (.hyp (Or.inl rfl))
+  refine OmegaInduction.zero_case fun carry zero => ?_
+  move_facts carry with [hp => hp' : product_rename]
+  exact zero_property _ _ _ _ _ hp' zero
 
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hp : Derives Γ (product w a b p)) :
     Derives Γ (OmegaInductionSyntax.step NaturalMultiplicationDistributiveSyntax.matrix (params4 w a b p) w) := by
   simp only [OmegaInductionSyntax.step, NaturalMultiplicationDistributiveSyntax.matrix_pred, paramsUp, params4_0, params4_1, params4_2, params4_3]
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)
-  have hZ' := ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc
-  move_facts lift with [hw => hw', hp => hp' : product_rename]
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact step_property (ZFContext.add (ZFContext.add (ZFContext.add hZ' _) _) _) _ _ _ _ _ _
-    (add (add (add hw' _) _) _) (add (add (add (lift ha) _) _) _) (add (add (add (lift hb) _) _) _) (.hyp (Or.inr (Or.inr (Or.inl rfl))))
-    (add (add (add hp' _) _) _) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
+  apply ZFContext.successor_clause hZ
+  intro Δ frame carry member previous next
+  move_facts carry with [hw => hw', hp => hp' : product_rename]
+  exact step_property frame _ _ _ _ _ _
+    hw' (carry ha) (carry hb) member
+    hp' previous next
 
 theorem all_distributive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hp : Derives Γ (product w a b p)) :
@@ -77,10 +64,7 @@ theorem distribute {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p n 
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
     (hp : Derives Γ (product w a b p)) (hd : Derives Γ (sum w b n d)) (hq : Derives Γ (product w a n q))
     (hr : Derives Γ (sum w p q r)) : Derives Γ (product w a d r) := by
-  have hi := Derives.allE n (all_distributive hZ w a b p hw ha hb hp)
-  have hi' : Derives Γ ((Formula.mem n w).imp (property w a b p n)) := by
-    simpa only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
-  exact property_at w a b p n d q r (.impE hi' hn) hd hq hr
+  exact property_at w a b p n d q r (omega_instance% hn from (all_distributive hZ w a b p hw ha hb hp) with [property_rename]) hd hq hr
 
 theorem distribute_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p n d q r : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
@@ -89,9 +73,8 @@ theorem distribute_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
   have hpW := mul_range hZ _ _ _ _ hw hp
   have hqW := mul_range hZ _ _ _ _ hw hq
   have ht := add_exists hZ w p q hw hpW hqW
-  obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc p.castSucc q.castSucc (Fin.last m))
+  with_zf hZ as hZT : obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc p.castSucc q.castSucc (Fin.last m))
     from ht in Ξ : Γ
-  have hZT : ZFContext.Evidence Ξ := ZFContext.under hZ T
   move_facts (under · T) with [hw => hwT, hp => hpT : product_rename, hd => hdT : sum_rename,
     hq => hqT : product_rename, hr => hrT : product_rename]
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
@@ -104,9 +87,7 @@ theorem distributive_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a 
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
     (hp : Derives Γ (product w a b p)) (hd : Derives Γ (sum w b n d)) (hq : Derives Γ (product w a n q)) :
     Derives Γ ((product w a d r).iff (sum w p q r)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact distribute_backward (ZFContext.add hZ _) _ _ _ _ _ _ _ _ (add hw _) (add ha _) (add hb _) (add hn _) (add hp _) (add hd _) (add hq _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact distribute (ZFContext.add hZ _) _ _ _ _ _ _ _ _ (add hw _) (add ha _) (add hb _) (add hn _) (add hp _) (add hd _) (add hq _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact distribute_backward (ZFContext.add hZ _) _ _ _ _ _ _ _ _ (add hw _) (add ha _) (add hb _) (add hn _) (add hp _) (add hd _) (add hq _) (.hyp (Or.inl rfl))
+  · exact distribute (ZFContext.add hZ _) _ _ _ _ _ _ _ _ (add hw _) (add ha _) (add hb _) (add hn _) (add hp _) (add hd _) (add hq _) (.hyp (Or.inl rfl))
 end PPAC.Migration.Internal.NaturalMultiplicationDistributive

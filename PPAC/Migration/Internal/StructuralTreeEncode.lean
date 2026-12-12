@@ -7,8 +7,6 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem raw_payload_subst {m} {Γ : Context m} (w tag p q n : Fin m) (he : Derives Γ (.equal p q))
     (hr : Derives Γ (StructuralNodeSyntax.raw w tag p n)) : Derives Γ (StructuralNodeSyntax.raw w tag q n) := by
-  have hi : Derives Γ ((StructuralNodeSyntax.raw w.castSucc tag.castSucc (Fin.last m) n.castSucc).instantiate p) := by
-    simpa only [Formula.instantiate, StructuralNodeSyntax.raw_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hr
-  have ho := Derives.eqSubst (StructuralNodeSyntax.raw w.castSucc tag.castSucc (Fin.last m) n.castSucc) he hi
-  simpa only [Formula.instantiate, StructuralNodeSyntax.raw_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hr at_matrix
+    (StructuralNodeSyntax.raw w.castSucc tag.castSucc (Fin.last m) n.castSucc) via [StructuralNodeSyntax.raw_rename]
 end PPAC.Migration.Internal.StructuralTreeEncode

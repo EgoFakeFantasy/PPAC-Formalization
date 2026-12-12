@@ -62,15 +62,11 @@ theorem intro_succ {m n} {Γ : Context m} (e : Expr n) (w y x : Fin m) (env : Fi
 theorem intro_pair {m n} {Γ : Context m} (e f : Expr n) (w y a b : Fin m) (env : Fin n → Fin m)
     (ha : Derives Γ (graph e w env a)) (hb : Derives Γ (graph f w env b))
     (hy : Derives Γ (GodelPairSyntax.code w a b y)) : Derives Γ (graph (.pair e f) w env y) := by
-  apply Derives.exI a
-  apply Derives.exI b
+  supply_objects [a, b]
   exact of_eq (by simp only [Formula.instantiate, Formula.rename, graph_rename, GodelPairSyntax.code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI ha (.conjI hb hy))
 
 theorem output_subst {m n} {Γ : Context m} (e : Expr n) (w x y : Fin m) (env : Fin n → Fin m)
     (he : Derives Γ (.equal x y)) (hx : Derives Γ (graph e w env x)) : Derives Γ (graph e w env y) := by
-  let P := graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)
-  have h0 : P.instantiate x = graph e w env x := by simp only [P, Formula.instantiate, graph_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate y = graph e w env y := by simp only [P, Formula.instantiate, graph_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hx))
+  subst_object he in hx at_matrix (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)) via [graph_rename]
 
 end PPAC.Migration.Internal.HornExprSyntax

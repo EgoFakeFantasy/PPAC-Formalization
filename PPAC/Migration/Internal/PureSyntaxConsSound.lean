@@ -52,9 +52,7 @@ theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b
     (hr : Derives Γ (PureSyntaxTrace.argumentRow w b f k n r))
     (ha : Derives Γ (HornApplicationSyntax.application ObjectTermSyntax.consRule w r R)) :
     Derives Γ (SyntaxMixedImageCodeSyntax.termList w k b f n) := by
-  let B := HornApplicationSyntax.body ObjectTermSyntax.consRule w r R
-  let Δ := Context.add B (raisedContext 5 Γ)
-  apply HornApplicationRules.eliminate_application ObjectTermSyntax.consRule w r R _ ha
+  obtain_objects 5, B := HornApplicationSyntax.body ObjectTermSyntax.consRule w r R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 5 · B) with [hw => hw1, hi => hi1 : allIH_rename,
     hs => hs1 : RestrictionSyntax.subset_rename, hc => hc1 : PureSyntaxTrace.closed_rename,
     hr => hr1 : PureSyntaxTrace.argumentRow_rename]

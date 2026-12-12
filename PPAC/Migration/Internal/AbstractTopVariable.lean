@@ -28,9 +28,8 @@ theorem numeric_field_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bou
     · exact AbstractTopVariablePoint.free_at_zero (ZFContext.add hZ _) w z a b A B R S i q
         (add hw _) (add hz _) (add he _) (add hi _) (.hyp (Or.inl rfl))
     · let E := OmegaStructureSyntax.predecessor w i
-      let D := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m))
-      let Δ := Context.add D (Context.image Formula.raise (Context.add E Γ))
-      apply Derives.exE (p := D) (.hyp (Or.inl rfl))
+      obtain_objects 1, D := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m)) in Δ : (Context.add E Γ)
+        via (Derives.exE (p := D) (.hyp (Or.inl rfl)))
       have hw1 := of_eq (omega_rename w Fin.castSucc) (under (add hw E) D)
       have he1 := of_eq (SyntaxTopCodedEnvironmentSyntax.abstractCoded_rename w a b A B R S Fin.castSucc) (under (add he E) D)
       have hi1 : Derives Δ (.mem i.castSucc B.castSucc) := under (add hi E) D

@@ -31,10 +31,8 @@ theorem unique {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m)
     simpa only [Formula.raise, separated_rename] using Derives.rename Fin.castSucc hu
   have left := members v hv
   have right := members t ht
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjR right) _) (.impE (add (.conjL left) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (add (.conjR left) _) (.impE (add (.conjL right) _) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .impE (add (.conjR right) _) (.impE (add (.conjL left) _) (.hyp (Or.inl rfl)))
+  · exact .impE (add (.conjR left) _) (.impE (add (.conjL right) _) (.hyp (Or.inl rfl)))
 
 end PPAC.Migration.Internal.SeparatedState

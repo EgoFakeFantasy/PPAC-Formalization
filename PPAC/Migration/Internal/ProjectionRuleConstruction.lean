@@ -18,17 +18,13 @@ theorem premises_shape (rule : Rule) (hr : rule ∈ YesMetaZFC.Automation.Object
   rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals first | exact Or.inl rfl | exact Or.inr ⟨_, rfl⟩
 
-theorem head_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
-    (hr : rule ∈ YesMetaZFC.Automation.ObjectProjection.rules) (w r : Fin m) (env : Fin rule.arity → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat rule.arity w env))
-    (hh : Derives Γ (graph rule.head w env r)) : Derives Γ (HornExprBounds.environmentBound rule.arity r env) :=
+model_theorem head_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
+    (hr : rule ∈ YesMetaZFC.Automation.ObjectProjection.rules) (w r : Fin m) ⟪scalarRuleEnvironment⟫ : Derives Γ (HornExprBounds.environmentBound rule.arity r env) :=
   HornExprBounds.intro_environmentBound r env (fun i => HornExprBounds.variable_bound hZ rule.head i
     (YesMetaZFC.Automation.ObjectProjection.head_variables rule hr i) w r env hw hn hh)
 
-theorem application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
-    (hr : rule ∈ YesMetaZFC.Automation.ObjectProjection.rules) (w r R : Fin m) (env : Fin rule.arity → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat rule.arity w env))
-    (hh : Derives Γ (graph rule.head w env r)) (hp : Derives Γ (HornRuleSyntax.premises rule.premises w R env)) :
+model_theorem application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
+    (hr : rule ∈ YesMetaZFC.Automation.ObjectProjection.rules) (w r R : Fin m) ⟪scalarRuleEnvironment⟫ (hp : Derives Γ (HornRuleSyntax.premises rule.premises w R env)) :
     Derives Γ (HornApplicationSyntax.application rule w r R) := by
   have hg : Derives Γ (HornRuleSyntax.guards rule.guards w env) := by
     rw [no_guards rule hr]
@@ -36,28 +32,21 @@ theorem application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Ru
   exact HornApplicationRules.intro_application rule w r R env hn (head_bound hZ rule hr w r env hw hn hh)
     (.conjI hh (.conjI hg hp))
 
-theorem leaf {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
+model_theorem leaf {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
     (hr : rule ∈ YesMetaZFC.Automation.ObjectProjection.rules) (he : rule.premises = [])
-    (w r : Fin m) (env : Fin rule.arity → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat rule.arity w env))
-    (hh : Derives Γ (graph rule.head w env r)) : Derives Γ (ProjectionTraceSyntax.condition w r) := by
+    (w r : Fin m) ⟪scalarRuleEnvironment⟫ : Derives Γ (ProjectionTraceSyntax.condition w r) := by
   have hp : Derives Γ (HornRuleSyntax.premises rule.premises w w env) := by
     rw [he]
     exact HornRuleSyntax.truth_proved
   exact ProjectionTraceRules.premise_free_condition hZ rule hr he w r
     (HornExprRange.range hZ rule.head w r env hw hn hh) (application hZ rule hr w r w env hw hn hh hp)
 
-theorem unary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
+model_theorem unary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
     (hr : rule ∈ YesMetaZFC.Automation.ObjectProjection.rules) (e : Expr rule.arity) (he : rule.premises = [e])
-    (w r : Fin m) (env : Fin rule.arity → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat rule.arity w env))
-    (hh : Derives Γ (graph rule.head w env r)) (hq : Derives Γ (ProjectionExprQuery.query e w env)) :
+    (w r : Fin m) ⟪scalarRuleEnvironment⟫ (hq : Derives Γ (ProjectionExprQuery.query e w env)) :
     Derives Γ (ProjectionTraceSyntax.condition w r) := by
-  let B := (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj
-    (ProjectionTraceSyntax.condition w.castSucc (Fin.last m))
-  let Ξ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hq
-  have hB : Derives Ξ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj
+    (ProjectionTraceSyntax.condition w.castSucc (Fin.last m)) from hq in Ξ : Γ
   obtain_object hT : T := ProjectionTraceSyntax.witness w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
     from (.conjR hB) in Δ : Ξ
   have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise.raise := under (under h B) T
@@ -77,10 +66,8 @@ theorem unary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
   close_raised [ProjectionTraceSyntax.condition_rename] using ProjectionTraceExtension.condition hZ2 _ _ _ (.conjL hT)
     (HornExprRange.range hZ2 rule.head _ _ _ hw2 hn2 hh2) (.conjR (.conjR hT)) hs
 
-theorem condition_from_rule {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
-    (hr : rule ∈ YesMetaZFC.Automation.ObjectProjection.rules) (w r : Fin m) (env : Fin rule.arity → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat rule.arity w env))
-    (hh : Derives Γ (graph rule.head w env r)) (hp : Derives Γ (ProjectionExprQuery.premises rule.premises w env)) :
+model_theorem condition_from_rule {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
+    (hr : rule ∈ YesMetaZFC.Automation.ObjectProjection.rules) (w r : Fin m) ⟪scalarRuleEnvironment⟫ (hp : Derives Γ (ProjectionExprQuery.premises rule.premises w env)) :
     Derives Γ (ProjectionTraceSyntax.condition w r) := by
   rcases premises_shape rule hr with he | ⟨e, he⟩
   · exact leaf hZ rule hr he w r env hw hn hh
@@ -93,8 +80,7 @@ theorem query_from_rule {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule 
     (hp : Derives Γ (ProjectionExprQuery.premises rule.premises w env)) :
     Derives Γ (ProjectionExprQuery.query rule.head w env) := by
   have he := HornExprExistence.exists_value hZ rule.head w env hw hn
-  obtain_object hB : B from he in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from he in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hp => hp1 : ProjectionExprQuery.premises_rename]
   have hc := condition_from_rule hZ1 rule hr _ _ _ hw1 hn1 (.conjR hB) hp1

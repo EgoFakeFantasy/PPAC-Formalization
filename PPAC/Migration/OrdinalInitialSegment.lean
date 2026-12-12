@@ -7,8 +7,7 @@ open Source SourceAlgebra SourceLogic RestrictionSyntax OrdinalSyntax OrdinalDif
 theorem subset_minimal {m} {Γ : Context m} (a b u : Fin m)
     (hb : Derives Γ (transitiveSet b)) (hs : Derives Γ (subset b a))
     (hc : Derives Γ (comparable a)) (hm : Derives Γ (minimal a b u)) : Derives Γ (subset b u) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [hb ⇒ hb' normalize [Formula.raise, transitiveSet_rename],
     hs ⇒ hs' normalize [Formula.raise, subset_rename], hc ⇒ hc' normalize [Formula.raise, comparable_rename],
     hm ⇒ hm' normalize [Formula.raise, minimal_rename]]
@@ -39,11 +38,14 @@ theorem equal_minimal {m} {Γ : Context m} (a b u : Fin m)
     (subset_minimal a b u hb hs (.conjR (.conjR (.conjL (.conjR ha)))) hm)
     (minimal_subset a b u (.conjL ha) hm)
 
-theorem proper_member {m} {Γ : Context m} (a b : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
-    (hsep : Derives Γ ((Source.SetLanguage.separation outsideMatrix).rename Fin.elim0))
-    (ha : Derives Γ (ordinal a)) (hb : Derives Γ (transitiveSet b))
+model_hypotheses ordinalComparisonAxioms :=
+  {m} {Γ : Context m} (a b : Fin m)
+  (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
+  (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
+  (hs : Derives Γ ((Source.SetLanguage.separation outsideMatrix).rename Fin.elim0))
+  (ha : Derives Γ (ordinal a))
+
+family_theorem proper_member ⟪ordinalComparisonAxioms [hs => hsep]⟫ (hb : Derives Γ (transitiveSet b))
     (hs : Derives Γ (subset b a)) (hn : Derives Γ (subset a b).neg) : Derives Γ (.mem b a) := by
   have hex := exists_minimal a b hsep hf (has_of_not_subset a b hn)
   obtain_object hm : M from hex in Ξ : Γ
@@ -53,11 +55,7 @@ theorem proper_member {m} {Γ : Context m} (a b : Fin m)
   exact mem_subst (eq_symm heq) (.conjL (.conjL hm))
 
 /-- 双向包含分支由外延性给相等；否则实际取差性质极小元。 -/
-theorem initial_segment {m} {Γ : Context m} (a b : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
-    (hsep : Derives Γ ((Source.SetLanguage.separation outsideMatrix).rename Fin.elim0))
-    (ha : Derives Γ (ordinal a)) (hb : Derives Γ (transitiveSet b))
+family_theorem initial_segment ⟪ordinalComparisonAxioms [hs => hsep]⟫ (hb : Derives Γ (transitiveSet b))
     (hs : Derives Γ (subset b a)) : Derives Γ ((Formula.equal b a).disj (.mem b a)) := by
   apply Derives.classical
   let R := (Formula.equal b a).disj (.mem b a)

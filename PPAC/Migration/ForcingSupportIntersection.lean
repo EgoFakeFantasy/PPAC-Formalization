@@ -1,37 +1,24 @@
 /- Pinned OpenAI SupportFilter.inf_mem. Reuse the newer native finite-union
 bound and the already migrated fixing subgroups, without object Choice. -/
-import PPAC.Migration.ExistingCardinalBounds
+import PPAC.Migration.ProjectFromModel
+import PPAC.Migration.SmallCardinalBounds
 import PPAC.Migration.ForcingSupportFilter
 
 namespace PPAC.Migration.ForcingSupportIntersection
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
 open ForcingLabelPermutations (Carrier carrier Fixing fixing)
 open ForcingConjugationGraph (Subgroup subgroup)
 open ForcingSupportSize (Small small)
 open ForcingSupportFilter (Supported Filter filter)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Intersection (H K L : M.Carrier .set) : Prop :=
   ∀ x, (Definitional.Project.FirstOrderSemantics.reduct M).mem x H ↔
     (Definitional.Project.FirstOrderSemantics.reduct M).mem x K ∧
       (Definitional.Project.FirstOrderSemantics.reduct M).mem x L
 
-def intersection {m : Nat} (H K L : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) H.castSucc).iff
-    ((Formula.mem (Fin.last m) K.castSucc).conj (.mem (Fin.last m) L.castSucc)))
-
-theorem intersection_semantics {m : Nat} (env : Fin m → M.Carrier .set) (H K L : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (intersection H K L) ↔
-      Intersection (env H) (env K) (env L) := by
-  simp only [intersection,Intersection,Source.Formula.iff,Formula.Realize,Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h x => ⟨(h x).1,(h x).2⟩,fun h x => ⟨(h x).mp,(h x).mpr⟩⟩
+source_model intersection {m} (H K L) ↔ Intersection in_model M at_env env using []
 
 theorem subgroup_intersection (hM : FirstOrder.Theory.Models M nativeZF) {I G K L H : M.Carrier .set}
     (hG : Carrier I G) (hK : Subgroup I G K) (hL : Subgroup I G L)
@@ -61,9 +48,7 @@ theorem small_union (hM : FirstOrder.Theory.Models M nativeZF) {w mu J K U : M.C
     (hmu : (Definitional.Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
     (hJ : Small J mu) (hK : Small K mu)
     (hU : (Definitional.Project.FirstOrderSemantics.reduct M).IsUnionOfTwo U J K) : Small U mu :=
-  (ForcingSupportSize.native_small hM U mu).mpr (ExistingCardinalBounds.infinite_union_two_l
-    (KuratowskiZF.interpretation hM) (ModelTransfer.project_models_iff.mp hM) hw hmu
-    ((ForcingSupportSize.native_small hM J mu).mp hJ) ((ForcingSupportSize.native_small hM K mu).mp hK) hU)
+  SmallCardinalBounds.union hM hw hmu hJ hK hU
 
 theorem intersection_supported (hM : FirstOrder.Theory.Models M nativeZF) {I G w mu K L H : M.Carrier .set}
     (hw : (Definitional.Project.FirstOrderSemantics.reduct M).IsOmega w)

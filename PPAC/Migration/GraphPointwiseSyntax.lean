@@ -15,12 +15,7 @@ theorem edgeIncluded_at {m} {Γ : Context m} (f g x y : Fin m) (h : Derives Γ (
   simpa only [Formula.instantiate, Formula.rename, edge_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
 
-theorem edge_subst_output {m} {Γ : Context m} (f x y z : Fin m)
-    (he : Derives Γ (.equal y z)) (hy : Derives Γ (edge f x y)) : Derives Γ (edge f x z) := by
-  have hi : Derives Γ ((edge f.castSucc x.castSucc (Fin.last m)).instantiate y) := by
-    simpa only [Formula.instantiate, edge_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
-  have h := Derives.eqSubst (edge f.castSucc x.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, edge_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
+object_subst_rule edge_subst_output for edge () [f x y] along y => z using he hy
 
 theorem agrees_symm {m} {Γ : Context m} (f g : Fin m) (ha : Derives Γ (agrees f g)) : Derives Γ (agrees g f) := by
   apply Derives.allI

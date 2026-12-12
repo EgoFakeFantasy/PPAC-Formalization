@@ -85,13 +85,10 @@ def Realized (history outerF kappa V zero i code j N W fromBase after J Domains 
   ConstructionActualBlocks.Data code W after V J Domains E F L Out Images ∧ Base N fromBase zero Images
 
 /-- Actual caller: discharge the bottom equation for the selected round. -/
-theorem at_realized (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem at_realized (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one K mu B history P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV i code : M.Carrier .set}
-    (hv : Valid hM w Q R top D mul e mark H C B history)
-    (hs : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : Matrix B history zero P outerF)
-    (hr : Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa)
+    ⟪successorHistoryRow [GV => mulV]⟫
     (ht : ConstructionBlockTraces.At hM w Q R top zero one K mu history outerF i code) :
     ∃ j N W fromBase after J Domains E F L Out Images,
       Realized history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images := by
@@ -132,13 +129,10 @@ theorem at_realized (hM : FirstOrder.Theory.Models M nativeZF)
     (ConstructionTowerTransitions.matrix_at hv.1 hf hj hk bjk (row_field 6 hr)).mpr hafter,
     hd,trace_base hM htrace hd hm.1.1.1.1 hc⟩
 
-theorem family_realized (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem family_realized (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one K mu B history P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV traces : M.Carrier .set}
-    (hv : Valid hM w Q R top D mul e mark H C B history)
-    (hs : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : Matrix B history zero P outerF)
-    (hr : Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa)
+    ⟪successorHistoryRow [GV => mulV]⟫
     (ht : ConstructionBlockTraces.Family hM w Q R top zero one K mu history outerF kappa traces) :
     ∀ i code, PureKuratowski.PairMember M i code traces →
       ∃ j N W fromBase after J Domains E F L Out Images,

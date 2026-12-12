@@ -5,29 +5,7 @@ namespace PPAC.Migration.Internal.SyntaxMixedFormulaFiberUnique
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax SyntaxMixedFormulaOutputSyntax SyntaxMixedFormulaJudgmentSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem at_unique {m} {Γ : Context m} (w r s a b c d n q v : Fin m)
-    (hu : Derives Γ (uniqueOutput w r s a b c d n v)) (hq : Derives Γ (substituted w r s a b c d n q)) :
-    Derives Γ (.equal q v) := by
-  have hh := Derives.allE q hu
-  have hp : Derives Γ ((substituted w r s a b c d n q).imp (.equal q v)) :=
-    of_eq (by simp only [Formula.instantiate, Formula.rename, substituted_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hh
-  exact .impE hp hq
-
-theorem fiber_unique {m} {Γ : Context m} (w r s a b c d n q v : Fin m)
-    (hf : Derives Γ (fiber w r s a b c d n)) (hq : Derives Γ (substituted w r s a b c d n q))
-    (hv : Derives Γ (substituted w r s a b c d n v)) : Derives Γ (.equal q v) := by
-  let B := (raised_coords% substituted 1 (w r s a b c d n) (Fin.last m)).conj
-    (raised_coords% uniqueOutput 1 (w r s a b c d n) (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hf
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  move_facts (under · B) with [hq => hq1 : substituted_rename, hv => hv1 : substituted_rename]
-  exact eq_trans (at_unique _ _ _ _ _ _ _ _ _ _ (.conjR hB) hq1) (eq_symm (at_unique _ _ _ _ _ _ _ _ _ _ (.conjR hB) hv1))
-
-theorem property_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c d n q v : Fin m)
-    (hw : Derives Γ (omega w)) (hp : Derives Γ (property w n))
-    (hq : Derives Γ (substituted w r s a b c d n q)) (hv : Derives Γ (substituted w r s a b c d n v)) : Derives Γ (.equal q v) := by
-  have hi := SyntaxMixedFormulaOutput.input_of_substituted hZ w r s a b c d n q hw hq
-  have hf := Derives.impE (property_at w n r s a b c d hp) hi
-  exact fiber_unique w r s a b c d n q v hf hq hv
+use_formula_proofs FiberUnique.at_unique [SyntaxRenameOutput.input_of_renamed => SyntaxMixedFormulaOutput.input_of_substituted,
+    renamed => substituted,
+    renamed_rename => substituted_rename]
 end PPAC.Migration.Internal.SyntaxMixedFormulaFiberUnique

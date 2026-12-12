@@ -10,11 +10,7 @@ open ReplacementPredicates (paramsUp)
 set_option maxRecDepth 16384
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-private theorem successor_base_subst {m} {Γ : Context m} (s x y : Fin m)
-    (he : Derives Γ (.equal x y)) (hs : Derives Γ (successor s x)) : Derives Γ (successor s y) := by
-  let P := successor s.castSucc (Fin.last m)
-  exact of_eq (by simp only [P, Formula.instantiate, successor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (.eqSubst P he (of_eq (by simp only [P, Formula.instantiate, successor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hs))
+object_subst_rule private successor_base_subst for successor () [s x] along x => y using he hs
 
 private theorem step_subst {k m} {Γ : Context m}
     (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j g n : Fin m) (v u : Fin 5 → Fin m)
@@ -102,11 +98,8 @@ private theorem evaluation_step {k m} {Γ : Context m} (φ : ForcingAtomCode.Tem
     (hv : Derives Γ (ForcingCodeRecursion.evaluationFor φ R H w z f j n v))
     (ht : Derives Γ (.mem t v)) (hs : Derives Γ (ForcingCodeStep.state w a f Q t)) :
     Derives Γ (ForcingCodeStep.stepFor φ R H w z f j a A B C g n Q) := by
-  let T := (ForcingCodeRecursion.graphFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) n.castSucc).conj
-    (ForcingCodeRecursion.valueFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc (Fin.last m) v.castSucc)
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) hv
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := (ForcingCodeRecursion.graphFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) n.castSucc).conj
+    (ForcingCodeRecursion.valueFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc (Fin.last m) v.castSucc) from hv in Δ : Γ
   have hg1 := of_eq (ForcingCodeRecursion.graph_renameFor φ R H w z f j g n Fin.castSucc) (under hg T)
   have hn1 := of_eq (OrdinalSyntax.ordinal_rename n Fin.castSucc) (under hn T)
   have eg := ForcingCodeRecursion.graph_uniqueFor φ (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc
@@ -124,18 +117,13 @@ private theorem evaluation_step {k m} {Γ : Context m} (φ : ForcingAtomCode.Tem
     (of_eq (successor_rename C B Fin.castSucc) (under hC T)) hrow
     (of_eq (ForcingCodeStep.state_rename w a f Q t Fin.castSucc) (under hs T))
 
-theorem compiled_stepFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n g a A B C Q : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (OrdinalSyntax.ordinal n))
+family_theorem compiled_stepFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) ⟪atomicRejectionBackground [a => n, A => g, B => a, C => A, h => B, n => C]⟫ (hn : Derives Γ (OrdinalSyntax.ordinal n))
     (hA : Derives Γ (successor A a)) (hB : Derives Γ (successor B A)) (hC : Derives Γ (successor C B))
     (hg : Derives Γ (ForcingCodeRecursion.graphFor φ R H w z f j g n))
     (hq : Derives Γ (ForcingCodeRecursion.compiledFor φ R H w z f j a n Q)) :
     Derives Γ (ForcingCodeStep.stepFor φ R H w z f j a A B C g n Q) := by
-  let T := (ForcingCodeRecursion.evaluationFor φ R H (old 2 w) (old 2 z) (old 2 f) (old 2 j) (old 2 n) (slot 2 0)).conj
-    ((Formula.mem (slot 2 1) (slot 2 0)).conj (ForcingCodeStep.state (old 2 w) (old 2 a) (old 2 f) (old 2 Q) (slot 2 1)))
-  let Δ := Context.add T (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 T _ hq
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_objects 2, hT : T := (ForcingCodeRecursion.evaluationFor φ R H (old 2 w) (old 2 z) (old 2 f) (old 2 j) (old 2 n) (slot 2 0)).conj
+    ((Formula.mem (slot 2 1) (slot 2 0)).conj (ForcingCodeStep.state (old 2 w) (old 2 a) (old 2 f) (old 2 Q) (slot 2 1))) from hq in Δ : Γ
   apply of_eq (ForcingCodeStep.stepFor_rename φ R H w z f j a A B C g n Q (old 2)).symm
   exact evaluation_step φ (HornBinderRules.zf_body 2 hZ T) R H
     (old 2 w) (old 2 z) (old 2 f) (old 2 j) (old 2 n) (old 2 g) (slot 2 0) (slot 2 1) (old 2 a) (old 2 A) (old 2 B) (old 2 C) (old 2 Q)
@@ -155,9 +143,7 @@ theorem row_step {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (ForcingCodeStep.step R H w z f j a A B C g n Q) :=
   row_stepFor (ForcingAtomCode.originalTemplates R) hZ R H w z f j n g t a A B C Q hw hA hB hC hr ht
 
-theorem compiled_step {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n g a A B C Q : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (OrdinalSyntax.ordinal n))
+family_theorem compiled_step {k m} {Γ : Context m} ⟪atomicRejectionBackground [a => n, A => g, B => a, C => A, h => B, n => C]⟫ (hn : Derives Γ (OrdinalSyntax.ordinal n))
     (hA : Derives Γ (successor A a)) (hB : Derives Γ (successor B A)) (hC : Derives Γ (successor C B))
     (hg : Derives Γ (ForcingCodeRecursion.graph R H w z f j g n))
     (hq : Derives Γ (ForcingCodeRecursion.compiled R H w z f j a n Q)) :
@@ -179,8 +165,7 @@ theorem with_compiled_casesFor {k m} {Γ : Context m} (atoms : ForcingAtomCode.T
       Derives Δ (out.rename r)) : Derives Γ out := by
   let r : Fin m → Fin (m+1) := Fin.castSucc
   let g := Fin.last m
-  obtain_object graph : G from (ForcingCodeRecursion.exists_graphFor atoms hZ R H w z f j n hn) in Δ : Γ
-  have hZ₁ := ZFContext.under hZ G
+  with_zf hZ as hZ₁ : obtain_object graph : G from (ForcingCodeRecursion.exists_graphFor atoms hZ R H w z f j n hn) in Δ : Γ
   have carry {F : Formula m} (p : Derives Γ F) : Derives Δ (F.rename r) := under p G
   have step := compiled_stepFor atoms hZ₁ R H (r w) (r z) (r f) (r j) (r n) g (r a) (r A) (r B) (r C) (r Q)
     (of_eq (omega_rename _ r) (carry hw)) (of_eq (OrdinalSyntax.ordinal_rename _ r) (carry hn))

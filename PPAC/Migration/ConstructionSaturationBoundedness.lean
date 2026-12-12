@@ -9,11 +9,13 @@ ppac_model M in_universe u
 open ForcingSupportSize (Small)
 set_option maxRecDepth 8192
 
-theorem countable_subset_bounded (hM : FirstOrder.Theory.Models M nativeZF)
+/-- A cofinal subset of a regular cardinal cannot inject into a set which
+does not admit an injection from the cardinal. -/
+theorem bounded_of_no_injection (hM : FirstOrder.Theory.Models M nativeZF)
     {w kappa A : M.Carrier .set}
-    (hHartogs : ConstructionSaturationIndex.Hartogs hM w kappa)
     (hRegular : (Project.FirstOrderSemantics.reduct M).IsRegularCardinal (KuratowskiZF.interpretation hM) kappa)
-    (hSmall : Small A w)
+    (hNo : ¬ (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) kappa w)
+    (hSmall : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) A w)
     (hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset A kappa) :
     (Project.FirstOrderSemantics.reduct M).IsBoundedSubsetOfOrdinal A kappa := by
   have hZF := ModelTransfer.project_models_iff.mp hM
@@ -22,17 +24,27 @@ theorem countable_subset_bounded (hM : FirstOrder.Theory.Models M nativeZF)
   · exact hBounded
   · apply False.elim
     obtain ⟨relation,orderType,hRelation,hOrder,hType⟩ :=
-      ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hHartogs.1 hSub
+      ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hRegular.isCardinal.1 hSub
     have hOrdinal := hType.isOrdinal hZF I hOrder
     obtain ⟨toA,hToA⟩ := (hType.equinumerous hZF I hOrder).symm hZF I
-    obtain ⟨toW,hToW⟩ := (ForcingSupportSize.native_small hM A w).mp hSmall
+    obtain ⟨toW,hToW⟩ := hSmall
     obtain ⟨typeToW,hTypeToW⟩ := ZF.exists_compositionInjection hZF I hToA.1 hToW
     rcases hCofinal.cofinality_le_orderType hZF I hRelation hOrder hType hRegular with he | hlt
     · subst orderType
-      exact hHartogs.not_cardinalLessOrEqual (ZF.modelsKP hZF) ⟨typeToW,hTypeToW⟩
+      exact hNo ⟨typeToW,hTypeToW⟩
     · obtain ⟨inclusion,hInclusion⟩ := ZF.exists_inclusionInjection hZF I (hOrdinal.transitive kappa hlt)
-      exact hHartogs.not_cardinalLessOrEqual (ZF.modelsKP hZF)
+      exact hNo
         (ZF.exists_compositionInjection hZF I hInclusion hTypeToW)
+
+theorem countable_subset_bounded (hM : FirstOrder.Theory.Models M nativeZF)
+    {w kappa A : M.Carrier .set}
+    (hHartogs : ConstructionSaturationIndex.Hartogs hM w kappa)
+    (hRegular : (Project.FirstOrderSemantics.reduct M).IsRegularCardinal (KuratowskiZF.interpretation hM) kappa)
+    (hSmall : Small A w)
+    (hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset A kappa) :
+    (Project.FirstOrderSemantics.reduct M).IsBoundedSubsetOfOrdinal A kappa := by
+  exact bounded_of_no_injection hM hRegular (hHartogs.not_cardinalLessOrEqual
+    (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM))) ((ForcingSupportSize.native_small hM A w).mp hSmall) hSub
 
 theorem countable_range_bounded (hM : FirstOrder.Theory.Models M nativeZF)
     {w kappa A f range : M.Carrier .set}
@@ -45,23 +57,10 @@ theorem countable_range_bounded (hM : FirstOrder.Theory.Models M nativeZF)
     (Project.FirstOrderSemantics.reduct M).IsBoundedSubsetOfOrdinal range kappa := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let I := KuratowskiZF.interpretation hM
-  have hFunctionRange : (Project.FirstOrderSemantics.reduct M).IsSetFunctionFromTo I f A range := by
-    refine ⟨hFunction.1,hFunction.2.1,?_⟩
-    intro a ha
-    obtain ⟨b,_,hab⟩ := hFunction.2.2 a ha
-    exact ⟨b,(hRange b).mpr ⟨a,hab⟩,hab⟩
-  have hSurjective : (Project.FirstOrderSemantics.reduct M).IsSetSurjectiveOnto I f A range := by
-    intro b hb
-    obtain ⟨a,hab⟩ := (hRange b).mp hb
-    exact ⟨a,hFunction.input_mem_of_pairMember hab,hab⟩
-  have hRangeSmall := ExistingOrdinalImage.ordinal_image_bound_l I hZF
-    (ExistingCardinalBounds.omega_cardinal_l I hZF hw).1
-    ((ForcingSupportSize.native_small hM A w).mp hSmall) hFunctionRange hSurjective
-  apply countable_subset_bounded hM hHartogs hRegular
-    ((ForcingSupportSize.native_small hM range w).mpr hRangeSmall)
-  intro b hb
-  obtain ⟨a,hab⟩ := (hRange b).mp hb
-  exact hFunction.output_mem_of_pairMember hab
+  obtain ⟨hSub,hRangeSmall⟩ := ExistingOrdinalImage.range_bound I hZF (hw.isOrdinal hZF)
+    ((ForcingSupportSize.native_small hM A w).mp hSmall) hFunction hRange
+  exact countable_subset_bounded hM hHartogs hRegular
+    ((ForcingSupportSize.native_small hM range w).mpr hRangeSmall) hSub
 
 
 /-- The exact source consumer: an actual internal bound for every internal

@@ -16,10 +16,8 @@ theorem index_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i s : Fin
     (hs : Derives Γ (scalar w i s)) : Derives Γ ((zeroScalar w s).iff (numeral 0 i)) := by
   apply Derives.conjI
   · assume_object Z : zeroScalar w s in_context Ξ := Γ
-    let C := constructorBody 0 0 w Fin.elim0 s
-    let Δ := Context.add C (Context.image Formula.raise Ξ)
-    apply eliminate_constructor 0 0 w Fin.elim0 s _ (.hyp (Or.inl rfl))
-    have hZ1 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.add hZ Z) C
+    with_zf (ZFContext.add hZ Z) as hZ1 : obtain_objects 1, C := constructorBody 0 0 w Fin.elim0 s in Δ : Ξ
+      via (eliminate_constructor 0 0 w Fin.elim0 s _ (.hyp (Or.inl rfl)))
     have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw Z) C
     have hs1 : Derives Δ (scalar w.castSucc i.castSucc s.castSucc) := by simpa only [Formula.raise, scalar_rename] using under (add hs Z) C
     have hC : Derives Δ C := .hyp (Or.inl rfl)

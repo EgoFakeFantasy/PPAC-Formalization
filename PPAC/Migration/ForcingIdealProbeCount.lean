@@ -2,7 +2,6 @@
 probes and outsideClass_copies before applying the full internal OrdinalCount. -/
 import PPAC.Migration.ForcingConcreteOrdinalCount
 import PPAC.Migration.ConstructionIdealProbes
-import PPAC.Migration.ForcingLocalList
 
 namespace PPAC.Migration.ForcingIdealProbeCount
 ppac_model M in_universe u
@@ -104,12 +103,7 @@ model_theorem source_construct ⟪modelWithDirectedChoice⟫
     (hEnum : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo (KuratowskiZF.interpretation hM) (env enum) (env ordinal) (env XP))
     (hList : ForcingCollectedName.Collected ForcingPowerName.trueTest Fin.elim0 (env ordinal) (env enum) (env (rho 6)) (env list))
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hzero : ForcingWithTopCarrier.Empty (env zero))
-    (hNames : ForcingPowerName.Candidates (fun j => env (rho j)) (env G) (env F) (env bound) (env names))
-    (hChain : Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
-    (hRoot : Code (env root) (env r) (env a) (env U))
-    (hAr : ForcingSupportedNames.Range (env (rho 0)) (env r) (env Ar))
-    (hHr : ForcingLabelPermutations.Fixing (env G) (env Ar) (env Hr))
+    ⟪ForcingStableCodes.relationCounting⟫
     (hCarrier : ForcingTailCodes.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) (env codes))
     ⟪rankedCohenSelection⟫
     (hIncl : ForcingPowerName.Subset (env Hr) (env group))

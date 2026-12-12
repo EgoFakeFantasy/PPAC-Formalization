@@ -138,8 +138,7 @@ model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     (hJoins : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
     (hP : ConstructionMergerRelations.Prescription n D P) (hValid : ConstructionMergerRelations.Valid n D mul P)
     (hR : CutCarrier hM w Q R) (hHeight : MapsTo D R Height)
-    (hHB : ConstructionCutWeights.RangeBound top Height) (hCost : MapsTo D R Cost)
-    (hCB : ConstructionProbeGateCap.Bounds top Cost) (htop : (Project.FirstOrderSemantics.reduct M).mem top R)
+    ⟪mergerHeightCostBounds⟫ (htop : (Project.FirstOrderSemantics.reduct M).mem top R)
     (hUniform : UniformMargins hM w Q D mul Height Cost) :
     ∃ C L projection K A W I T B H unit, (Representatives n D C ∧ MapsTo C L projection ∧
       ConstructionMergerCopies.Copies n D mul P C L ∧ ConstructionMergerCopies.Projection n D mul P C projection ∧

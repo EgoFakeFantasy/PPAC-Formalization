@@ -15,18 +15,14 @@ theorem at_numeral {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (children :
     have hNil : Derives Γ (StructuralListSyntax.nilCode w n) := of_eq (by simp only [forest]) hn
     exact StructuralListLengthConstruct.nil_length hZ w n l hw hNil hl
   | cons head tail ih =>
-    let C := consBody head tail w n
-    let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
     rw [forest] at hn
-    apply SyntaxRenameBinders.eliminate_2 C _ hn
-    have hZ2 := SyntaxRenameBinders.zf_under_2 hZ C
+    with_zf hZ as hZ2 : obtain_objects 2, C := consBody head tail w n in Δ : Γ
+      via (SyntaxRenameBinders.eliminate_2 C _ hn)
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw C)
     have hl2 : Derives Δ (SyntaxNumeralSyntax.numeral (tail.length+1) l.castSucc.castSucc) :=
       of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename, List.length_cons]) (SyntaxRenameBinders.under_2 hl C)
-    let L := (SyntaxNumeralSyntax.numeral tail.length (Fin.last (m+2))).conj (successor l.castSucc.castSucc.castSucc (Fin.last (m+2)))
-    let Ξ := Context.add L (Context.image Formula.raise Δ)
-    apply SyntaxNumeralSyntax.eliminate_succ tail.length l.castSucc.castSucc _ hl2
-    have hZ3 := ZFContext.under hZ2 L
+    with_zf hZ2 as hZ3 : obtain_objects 1, L := (SyntaxNumeralSyntax.numeral tail.length (Fin.last (m+2))).conj (successor l.castSucc.castSucc.castSucc (Fin.last (m+2))) in Ξ : Δ
+      via (SyntaxNumeralSyntax.eliminate_succ tail.length l.castSucc.castSucc _ hl2)
     have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 L)
     have hC : Derives Δ C := .hyp (Or.inl rfl)
     carry_facts Ξ via (under · L) with [hC ⇒ hC3 normalize [C, consBody, Formula.raise, consState_rename]]

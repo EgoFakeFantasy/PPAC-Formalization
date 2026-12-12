@@ -8,10 +8,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem input_of_converted {m} {Γ : Context m} (isBound : Bool) (w I T a c d : Fin m)
     (hc : Derives Γ (converted isBound w I T a c d)) : Derives Γ (input isBound w I a c d) := by
-  let B := body isBound w I T a c d
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ hc
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 2, B := body isBound w I T a c d in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ hc) recording hB
   have hm := Derives.conjL (Derives.conjR hB)
   have ho : Derives Δ (raised_coords% (input isBound) 2 (w I a c d)) :=
     .conjI (.conjL (.conjL hm)) (SyntaxMapCodeSyntax.intro_code w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc (SyntaxTermSyntax.limit isBound c.castSucc.castSucc d.castSucc.castSucc) I.castSucc.castSucc (.conjL hB))
@@ -19,10 +17,8 @@ theorem input_of_converted {m} {Γ : Context m} (isBound : Bool) (w I T a c d : 
 
 theorem term_list {m} {Γ : Context m} (isBound : Bool) (w I T a c d : Fin m)
     (hc : Derives Γ (converted isBound w I T a c d)) : Derives Γ (SyntaxMixedImageCodeSyntax.termList w a c d T) := by
-  let B := body isBound w I T a c d
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ hc
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 2, B := body isBound w I T a c d in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ hc) recording hB
   have ho := SyntaxMixedImageCodeFields.term_list w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc T.castSucc.castSucc (.conjR (.conjR hB))
   exact of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termList_rename]) ho
 
@@ -30,10 +26,8 @@ theorem at_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound : Bo
     (hc : Derives Γ (converted isBound w I T a c d))
     (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a (SyntaxTermSyntax.limit isBound c d) I)) :
     Derives Γ (atGraph isBound w r T a c d) := by
-  let B := body isBound w I T a c d
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ hc
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := body isBound w I T a c d in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ hc)
   have hr2 : Derives Δ (SyntaxMapCodeSyntax.encoded w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc (SyntaxTermSyntax.limit isBound c.castSucc.castSucc d.castSucc.castSucc) I.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise, SyntaxMapCodeSyntax.encoded_rename, SyntaxTermSyntax.limit_map]) (SyntaxRenameBinders.under_2 hr B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)

@@ -7,9 +7,7 @@ open Source SourceAlgebra SourceLogic OmegaSyntax
 source_theorem replace_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w mode depth a b c L I R n q x y s : Fin m)
     ⟪termReplacementFrame⟫
-    (hs : Derives Γ (SyntaxAtomSyntax.zeroScalar w s))
-    (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
-    (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
+    ⟪atomReplacementTables⟫ :
     Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth L n q).iff (FormulaTransformAtomSyntax.membership w R L a b a c n q)) := by
   have hR := IndexTermImageCodeTyping.term_list true w I R a a c h4
   have hMaps : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a b a c R L) := .conjI hR h5
@@ -19,9 +17,7 @@ source_theorem replace_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 source_theorem weaken_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w mode depth parameter a b B I J R S n q x y s : Fin m)
     ⟪termWeakeningFrame⟫
-    (hs : Derives Γ (SyntaxAtomSyntax.zeroScalar w s))
-    (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
-    (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
+    ⟪atomReplacementTables⟫ :
     Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth parameter n q).iff (FormulaTransformAtomSyntax.membership w R S a b a B n q)) := by
   have hR := IndexTermImageCodeTyping.term_list true w I R a a B h5
   have hS := IndexTermImageCodeTyping.term_list false w J S b a B h6

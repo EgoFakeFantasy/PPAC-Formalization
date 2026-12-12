@@ -16,18 +16,12 @@ theorem exists_range {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → 
 
 theorem ordinals {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (c a : Fin m)
     (hr : Derives Γ (range p ρ c a)) : Derives Γ (OrdinalFamilySyntax.ordinals c) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
-  have hr' : Derives Δ (range p (paramsUp ρ) c.castSucc a.castSucc) := by
-    simpa only [Formula.raise, range_rename] using Derives.rename Fin.castSucc hr
+  open_universals 1 in Δ : Γ
+  raise_facts 1 with [hr => hr' : range_rename]
   assume_object M : Formula.mem (Fin.last m) c.castSucc in_context Γb := Δ with_fact hm
   have hi := Derives.impE (.conjL (add (range_at p (paramsUp ρ) c.castSucc a.castSucc (Fin.last m) hr') M)) hm
-  let X := (Formula.mem (Fin.last (m+1)) a.castSucc.castSucc).conj
-    (least p (paramsUp (paramsUp ρ)) (Fin.last (m+1)) (Fin.last m).castSucc)
-  let Ξ := Context.add X (Context.image Formula.raise Γb)
-  change Derives Γb (.ex X) at hi
-  apply Derives.exE (p := X) hi
-  have hX : Derives Ξ X := .hyp (Or.inl rfl)
+  obtain_object [change] hX : X := (Formula.mem (Fin.last (m+1)) a.castSucc.castSucc).conj
+    (least p (paramsUp (paramsUp ρ)) (Fin.last (m+1)) (Fin.last m).castSucc) from hi in Ξ : Γb
   have ho : Derives Ξ (ordinal (Fin.last m).castSucc) :=
     .conjL (least_property p (paramsUp (paramsUp ρ)) (Fin.last (m+1)) (Fin.last m).castSucc (.conjR hX))
   simpa only [Formula.raise, ordinal_rename] using ho

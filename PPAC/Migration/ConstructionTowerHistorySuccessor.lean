@@ -37,48 +37,31 @@ theorem parents (hM : FirstOrder.Theory.Models M nativeZF)
   have heq := (ModelTransfer.extensionality hM).eq_of_same_members next J
     (fun x => (hNext x).trans (hSucc x).symm)
   subst next
+  have charts := hCharts
   obtain ⟨cD,cm,ce,ca,cH,cC,cK,cB,cT⟩ := hCharts
-  have charts : Charts J S Domains Muls Units Marks Heights Costs Incoming Origins Times :=
-    ⟨cD,cm,ce,ca,cH,cC,cK,cB,cT⟩
   have before (i) (hi : (Project.FirstOrderSemantics.reduct M).mem i J) : Before i prev := by
     rcases (hSucc i).mp hi with hi | he
     · exact Or.inl hi
     · exact Or.inr ((ModelTransfer.extensionality hM).eq_of_same_members i prev he)
-  have get (i : M.Carrier .set) (hi : (Project.FirstOrderSemantics.reduct M).mem i J) :=
-    ConstructionTowerValidity.stage_at hM hV charts hi
   have hFull : FullLegs hM w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN := by
     refine ⟨cD.1,cm.1,ce.1,ca.1,cH.1,cC.1,?_⟩
     intro i A m u a W V ki hi hA hm hu ha hW hV0 hki
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    have eqDi := function_unique cD.1 d_i hA
-    subst Di
-    have eqmi := function_unique cm.1 m_i hm
-    subst mi
-    have eqei := function_unique ce.1 u_i hu
-    subst ei
-    have eqai := function_unique ca.1 a_i ha
-    subst ai
-    have eqHi := function_unique cH.1 h_i hW
-    subst Hi
-    have eqCi := function_unique cC.1 c_i hV0
-    subst Ci
-    exact (hV.2.2.1 i prev A m u a W V Ki fi N mulN eN markN HN CN K f ki
+    obtain ⟨values_i,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (domain := .observed cD.1 hA)
+      (prod := .observed cm.1 hm) (unit := .observed ce.1 hu) (point := .observed ca.1 ha) (height := .observed cH.1 hW)
+      (cost := .observed cC.1 hV0)
+    exact (hV.2.2.1 i prev A m u a W V (values_i 6) (values_i 7) N mulN eN markN HN CN K f ki
       hi hp (before i hi) r_i hRow hki).1
   have hWeight : WeightFamily J Domains N K := by
     refine ⟨hKF,?_⟩
     intro i A ki hi hA hki
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    have eqDi := function_unique cD.1 d_i hA
-    subst Di
-    exact (hFull.2.2.2.2.2.2 i A mi ei ai Hi Ci ki hi hA m_i u_i a_i h_i c_i hki).1.1.1
+    obtain ⟨values_i,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (domain := .observed cD.1 hA)
+    obtain ⟨_,m_i,u_i,a_i,h_i,c_i,_,_,_⟩ := ConstructionTowerHistory.charts_row charts hi r_i
+    exact (hFull.2.2.2.2.2.2 i A (values_i 1) (values_i 2) (values_i 3) (values_i 4) (values_i 5) ki hi hA m_i u_i a_i h_i c_i hki).1.1.1
   have hProfile : ProfileLegs w J Domains Muls K N mulN := by
     intro i A m ki hi hA hm hki
-    obtain ⟨Di,mi,ei,ai,Hi,Ci,Ki,fi,r_i,d_i,m_i,u_i,a_i,h_i,c_i,k_i,f_i,o_i,b_i,p_i,self_i⟩ := get i hi
-    have eqDi := function_unique cD.1 d_i hA
-    subst Di
-    have eqmi := function_unique cm.1 m_i hm
-    subst mi
-    exact (hV.2.2.1 i prev A m ei ai Hi Ci Ki fi N mulN eN markN HN CN K f ki
+    obtain ⟨values_i,r_i⟩ := ConstructionTowerValidity.read_row hM hV charts hi (domain := .observed cD.1 hA)
+      (prod := .observed cm.1 hm)
+    exact (hV.2.2.1 i prev A m (values_i 2) (values_i 3) (values_i 4) (values_i 5) (values_i 6) (values_i 7) N mulN eN markN HN CN K f ki
       hi hp (before i hi) r_i hRow hki).2
   have hStable : Stable J E Domains F K := by
     intro i j x y r ki kj hij hxy hki hkj hxr
@@ -149,26 +132,7 @@ model_theorem value_unique ⟪constructibleOrderModel⟫
     N,mulN,eN,markN,HN,CN,K,f,next,hCharts,hE,hF,hRow,hNext,hx⟩ := hx
   obtain ⟨Domains',Muls',Units',Marks',Heights',Costs',Incoming',Origins',Times',E',P',F',
     N',mulN',eN',markN',HN',CN',K',f',next',hCharts',hE',hF',hRow',hNext',hy⟩ := hy
-  obtain ⟨cD,cm,ce,ca,cH,cC,cI,cO,cT⟩ := hCharts
-  obtain ⟨cD',cm',ce',ca',cH',cC',cI',cO',cT'⟩ := hCharts'
-  have eqDomains := ConstructionTowerHistory.chart_unique hM 0 cD' cD
-  subst Domains'
-  have eqMuls := ConstructionTowerHistory.chart_unique hM 1 cm' cm
-  subst Muls'
-  have eqUnits := ConstructionTowerHistory.chart_unique hM 2 ce' ce
-  subst Units'
-  have eqMarks := ConstructionTowerHistory.chart_unique hM 3 ca' ca
-  subst Marks'
-  have eqHeights := ConstructionTowerHistory.chart_unique hM 4 cH' cH
-  subst Heights'
-  have eqCosts := ConstructionTowerHistory.chart_unique hM 5 cC' cC
-  subst Costs'
-  have eqIncoming := ConstructionTowerHistory.chart_unique hM 6 cI' cI
-  subst Incoming'
-  have eqOrigins := ConstructionTowerHistory.chart_unique hM 7 cO' cO
-  subst Origins'
-  have eqTimes := ConstructionTowerHistory.chart_unique hM 8 cT' cT
-  subst Times'
+  obtain ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩ := ConstructionTowerHistory.charts_unique hM hCharts hCharts'
   have eqE := ConstructionTowerTransitions.order_unique hM hE' hE
   subst E'
   obtain ⟨eqP,eqF⟩ := ConstructionTowerTransitions.matrix_unique hM hF' hF

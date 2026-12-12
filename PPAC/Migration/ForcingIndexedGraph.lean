@@ -9,9 +9,7 @@ import PPAC.Migration.ForcingCheckReflection
 import PPAC.Migration.ForcingLabelNames
 
 namespace PPAC.Migration.ForcingIndexedGraph
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingConditionGraphs (FunctionOn)
 open ForcingCheckName (Checked)
@@ -26,12 +24,9 @@ open ForcingFormula (Force)
 open ForcingAtomicRelations (Forces)
 open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingPairUnion (domain domain_semantics)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 1400000
-universe u v1 v2
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v1 v2
 
 def PairValue (t f i pair : M.Carrier .set) : Prop :=
   ∃ checked nu, Checked t i checked ∧ PureKuratowski.PairMember M i nu f ∧ OrderedPairName t checked nu pair
@@ -54,8 +49,7 @@ def PairFamily (X t f pairs : M.Carrier .set) : Prop :=
 
 /-- Both the check-name and ordered-pair witnesses are actually constructed.
 Native Collection provides a bound; uniqueness builds the internal function. -/
-theorem exists_pairFamily (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (t f : Fin k) (X : M.Carrier .set) (hf : FunctionOn X (env f)) :
+family_theorem exists_pairFamily ⟪forcingModelAssignment [n => k]⟫ (t f : Fin k) (X : M.Carrier .set) (hf : FunctionOn X (env f)) :
     ∃ pairs, PairFamily X (env t) (env f) pairs := by
   let schema : Project.BinarySchema k := {body := pairValue t.succ.succ f.succ.succ 1 0,freeClosed := pairValue_freeClosed ..}
   let penv : Env (Project.FirstOrderSemantics.reduct M) k := ⟨env,fun _ => env t⟩
@@ -89,8 +83,7 @@ def Graph (P X t f name : M.Carrier .set) : Prop :=
 
 /-- Literal source collectRaw graph; the selected family and collector are
 actual outputs, not hypothetical inputs to the existence conclusion. -/
-theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (P t f : Fin k) (X : M.Carrier .set) (hf : FunctionOn X (env f)) :
+family_theorem exists_graph ⟪forcingModelAssignment [n => k]⟫ (P t f : Fin k) (X : M.Carrier .set) (hf : FunctionOn X (env f)) :
     ∃ pairs name, PairFamily X (env t) (env f) pairs ∧
       ForcingCollectedName.Collected collectTest Fin.elim0 X pairs (env P) name ∧ Graph (env P) X (env t) (env f) name := by
   obtain ⟨pairs,hPairs⟩ := exists_pairFamily hM env t f X hf
@@ -137,13 +130,8 @@ model_theorem hs_and_fixed (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7
     (hPairs : PairFamily X t f pairs)
     (hName : ForcingCollectedName.Collected collectTest Fin.elim0 X pairs (v 6) name) :
     HS actionFormula v G (v 6) F name ∧ Supported v H name := by
-  have htW := (hp.2.2.2.2.2 t).mpr (Or.inl ht)
   have hCheck x checked (hc : Checked t x checked) : HS actionFormula v G (v 6) F checked := by
-    apply ForcingHSCheck.check_hs hM actionFormula v G (v 6) F t hF.1 htW ?_ x checked hc
-    intro pi hpi
-    obtain ⟨act,ha⟩ := ForcingProductFamily.exists_action hM hp ((hG pi).mp hpi)
-    exact ⟨act,(mapRel_action v pi act).mpr ha,(ForcingProductFamily.action_permutation ha).1,
-      Or.inl ⟨htW,ForcingProductFamily.top_fixed hp ht ha⟩⟩
+    exact ForcingLabelNames.checked_hs hM v hp hG hF ht hc
   have hPairHS : ForcingCollectedHS.FamilyHS v G (v 6) F X pairs := by
     intro i pair hi hip
     obtain ⟨ci,nu,hci,hif,hPair⟩ := hPairs.2 i pair hip
@@ -160,17 +148,6 @@ model_theorem hs_and_fixed (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7
     exact ⟨(ForcingProductFamily.action_permutation ha).1.2 p q hpq,i,hi,hip,collectTest_true i q⟩
   exact ⟨ForcingCollectedHS.collect_HS hM collectTest Fin.elim0 v hp hG hF hH hHF hPairHS hPerm hName,
     fun pi hpi act hAct => ForcingCollectedHS.fixed hM collectTest Fin.elim0 v hp hG hH hPairHS hPerm hName hpi hAct⟩
-
-private model_theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
-    {I K B w G F t x checked : M.Carrier .set}
-    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
-    (ht : ForcingWithTopCarrier.Empty t) (hc : Checked t x checked) : HS actionFormula v G (v 6) F checked := by
-  have htW := (hp.2.2.2.2.2 t).mpr (Or.inl ht)
-  apply ForcingHSCheck.check_hs hM actionFormula v G (v 6) F t hF.1 htW ?_ x checked hc
-  intro pi hpi
-  obtain ⟨act,ha⟩ := ForcingProductFamily.exists_action hM hp ((hG pi).mp hpi)
-  exact ⟨act,(mapRel_action v pi act).mpr ha,(ForcingProductFamily.action_permutation ha).1,
-    Or.inl ⟨htW,ForcingProductFamily.top_fixed hp ht ha⟩⟩
 
 def MemValue {k : Nat} (R : Formula (k+2)) (env : Fin k → M.Carrier .set) (P X t f nu p : M.Carrier .set) : Prop :=
   ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p →
@@ -203,12 +180,9 @@ def AppValue {k : Nat} (R : Formula (k+2)) (env : Fin k → M.Carrier .set) (P X
         Checked t i ci ∧ PureKuratowski.PairMember M i nu f ∧ Forces true R env P x ci r ∧ Forces true R env P y nu r
 
 /-- Complete source app_indexedGraph, retaining both forced equalities. -/
-theorem app_graph (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul t : Fin k)
+family_theorem app_graph ⟪twoArityModelAssignment [n => m]⟫ (rho : Fin 7 → Fin k) (G F mul t : Fin k)
     (v : Fin m → M.Carrier .set) (graph x y : Fin m) {I K B w X f p : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedGraphGroup⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (ht : ForcingWithTopCarrier.Empty (env t))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hGraph : Graph (env (rho 6)) X (env t) f (v graph))
@@ -234,11 +208,9 @@ theorem app_graph (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     exact ⟨r,hr,hrq,i,hi,pair',⟨ci,nu,hci,hif,hPair'⟩,
       ForcingOrderedPairForcing.eq_opair_congr hM hpre htW htop hPair hPair' hx hy⟩
 
-model_theorem app_at (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul t : Fin k)
+family_theorem app_at (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul t : Fin k)
     {I K B w X f graph i ci nu p : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedFailurePresentation [hp => hPres]⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (ht : ForcingWithTopCarrier.Empty (env t))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hGraph : Graph (env (rho 6)) X (env t) f graph)
@@ -247,19 +219,16 @@ model_theorem app_at (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssign
     (hif : PureKuratowski.PairMember M i nu f) (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :
     Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 graph ci nu) (env (rho 6)) p (Source.SetLanguage.edge 0 1 2) := by
   apply (app_graph hM env rho G F mul t (args3 graph ci nu) 0 1 2 hPres hG hF ht hpre hGraph
-    (checked_hs hM (fun j => env (rho j)) hPres hG hF ht hci) (hFamily i nu hi hif) hp).mpr
+    (ForcingLabelNames.checked_hs hM (fun j => env (rho j)) hPres hG hF ht hci) (hFamily i nu hi hif) hp).mpr
   intro q hq _
   exact ⟨q,hq,hpre.1 q hq,i,hi,ci,nu,hci,hif,ForcingAtomicBasic.eq_refl hM hpre ci q hq,
     ForcingAtomicBasic.eq_refl hM hpre nu q hq⟩
 
 /-- Full source indexedGraph_functionOn, including every graph member's
 ordered-pair shape and the unique value for each member of check(X). -/
-theorem functionOn (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul t : Fin k)
+family_theorem functionOn ⟪twoArityModelAssignment [n => m]⟫ (rho : Fin 7 → Fin k) (G F mul t : Fin k)
     (v : Fin m → M.Carrier .set) (graph d : Fin m) {I K B w X f p : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedGraphGroup⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (ht : ForcingWithTopCarrier.Empty (env t))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hf : FunctionOn X f) (hChecked : Checked (env t) X (v d))
@@ -285,7 +254,7 @@ theorem functionOn (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     apply (ForcingFormula.force_ex R H env _ W q _).mpr
     intro r hr hrq
     obtain ⟨s,hs,hsr,i,hi,pair,⟨ci,value,hci,hif,hPair⟩,he⟩ := (mem_graph hM htW htop hGraph hq).mp hMem r hr hrq
-    have hCiHS := checked_hs hM (fun j => env (rho j)) hPres hG hF ht hci
+    have hCiHS := ForcingLabelNames.checked_hs hM (fun j => env (rho j)) hPres hG hF ht hci
     have hValueHS := hFamily i value hi hif
     refine ⟨s,hs,hsr,ci,(domain_semantics env rho G F ci).mpr hCiHS,?_⟩
     apply (ForcingFormula.force_ex R H env _ W s _).mpr

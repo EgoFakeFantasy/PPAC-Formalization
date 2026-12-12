@@ -7,32 +7,14 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem successors {m} {Γ : Context m} (w a c k u v l : Fin m)
     (hl : Derives Γ (codedLift w a c k u v l)) : Derives Γ ((successor u a).conj (successor v c)) := by
-  let B := SyntaxMapLiftSyntax.body w a c k u v l
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_lift w a c k u v l _ hl
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 2, B := SyntaxMapLiftSyntax.body w a c k u v l in Δ : Γ
+    via (eliminate_lift w a c k u v l _ hl) recording hB
   have hL := Derives.conjL (.conjR hB)
   close_raised [Formula.rename, successor_rename] using Derives.conjI (.conjL (.conjR hL)) (.conjL (.conjR (.conjR hL)))
 
-theorem subst_u {m} {Γ : Context m} (w a c k u v l u1 : Fin m)
-    (he : Derives Γ (.equal u u1)) (hl : Derives Γ (codedLift w a c k u v l)) :
-    Derives Γ (codedLift w a c k u1 v l) := by
-  let P := codedLift w.castSucc a.castSucc c.castSucc k.castSucc (Fin.last m) v.castSucc l.castSucc
-  have e0 : P.instantiate u = codedLift w a c k u v l := by
-    simp only [P, Formula.instantiate, codedLift_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate u1 = codedLift w a c k u1 v l := by
-    simp only [P, Formula.instantiate, codedLift_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hl))
+object_subst_rule subst_u for codedLift () [w a c k u v l] along u => u1 using he hl
 
-theorem subst_v {m} {Γ : Context m} (w a c k u v l v1 : Fin m)
-    (he : Derives Γ (.equal v v1)) (hl : Derives Γ (codedLift w a c k u v l)) :
-    Derives Γ (codedLift w a c k u v1 l) := by
-  let P := codedLift w.castSucc a.castSucc c.castSucc k.castSucc u.castSucc (Fin.last m) l.castSucc
-  have e0 : P.instantiate v = codedLift w a c k u v l := by
-    simp only [P, Formula.instantiate, codedLift_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate v1 = codedLift w a c k u v1 l := by
-    simp only [P, Formula.instantiate, codedLift_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hl))
+object_subst_rule subst_v for codedLift () [w a c k u v l] along v => v1 using he hl
 
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c k u v l U V L : Fin m)
     (hw : Derives Γ (omega w)) (hl : Derives Γ (codedLift w a c k u v l))

@@ -8,12 +8,10 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a b c d n q : Fin m)
     (hr : Derives Γ (encoded w r a c R)) (hs : Derives Γ (encoded w s b d S)) :
     Derives Γ ((localRename w R S a b c d n q).iff (SyntaxRenameRecursiveSyntax.cases w R S r s a b c d n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let L := localRename w R S a b c d n q
-    let B := localRenameBody w R S a b c d n q
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.add L Γ)))
-    apply eliminate_2 B _ (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · let L := localRename w R S a b c d n q
+    obtain_objects 2, B := localRenameBody w R S a b c d n q in Δ : (Context.add L Γ)
+      via (eliminate_2 B _ (.hyp (Or.inl rfl)))
     carry_facts Δ via (under_2 · B) with [(add hr L) ⇒ hr2 normalize [Formula.raise, encoded_rename],
       (add hs L) ⇒ hs2 normalize [Formula.raise, encoded_rename]]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -22,8 +20,7 @@ theorem at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a
     have h0 := SyntaxRenameAtomicSubst.cases_r _ _ _ (Fin.last m).castSucc (Fin.last (m+1)) _ _ _ _ _ _ r.castSucc.castSucc er (.conjR (.conjR hB))
     have h1 := SyntaxRenameAtomicSubst.cases_s _ _ _ r.castSucc.castSucc (Fin.last (m+1)) _ _ _ _ _ _ s.castSucc.castSucc es h0
     exact of_eq (by simp only [Formula.raise, cases_rename]) h1
-  · apply Derives.impI
-    exact intro_localRename w R S a b c d n q r s (.conjI (add hr _) (.conjI (add hs _) (.hyp (Or.inl rfl))))
+  · exact intro_localRename w R S a b c d n q r s (.conjI (add hr _) (.conjI (add hs _) (.hyp (Or.inl rfl))))
 
 theorem cases_of_renamed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a b c d n q : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (encoded w r a c R)) (hs : Derives Γ (encoded w s b d S))
@@ -32,9 +29,7 @@ theorem cases_of_renamed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R 
   have hk := Derives.impE (.conjL (SyntaxRenameRecursive.recursive_iff hZ w R S a b c d n q hw)) hn
   exact .impE (.conjL (at_graphs hZ w R S r s a b c d n q hr hs)) (.conjR (.conjR (.conjR hk)))
 
-theorem atomic_of_renamed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (arity : Nat)
-    (w R S r s a b c d n q : Fin m) (xs : Fin arity → Fin m)
-    (hw : Derives Γ (omega w)) (hr : Derives Γ (encoded w r a c R)) (hs : Derives Γ (encoded w s b d S))
+model_theorem atomic_of_renamed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) ⟪renamedAtomicInput⟫ (hr : Derives Γ (encoded w r a c R)) (hs : Derives Γ (encoded w s b d S))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor arity kind.val w xs n))
     (hn : Derives Γ (SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q)) :
     Derives Γ (SyntaxRenameAtomicCases.atomicCase kind w r s a b c d n q) :=

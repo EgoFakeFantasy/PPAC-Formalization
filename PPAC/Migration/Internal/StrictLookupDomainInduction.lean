@@ -16,11 +16,9 @@ theorem empty_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : 
   move_facts lift with [hw => hw3, hz => hz3 : empty_rename]
   have hNil := StructuralListLengthConstruct.nil_of_empty_length hZ3 w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc r.castSucc.castSucc.castSucc (.hyp (Or.inr (Or.inl rfl))) hz3
   have hReject := StrictLookupFailure.nil_rejected hZ3 w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc hw3 (.hyp (Or.inl rfl)) hNil
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .botE (.impE (add hReject _) (intro_hasOutput w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) (.hyp (Or.inl rfl))))
-  · apply Derives.impI
-    exact .botE (.impE (empty_at r.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc (add hz3 _)) (.conjL (.hyp (Or.inl rfl))))
+  apply Derives.conjImpI
+  · exact .botE (.impE (add hReject _) (intro_hasOutput w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) (.hyp (Or.inl rfl))))
+  · exact .botE (.impE (empty_at r.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc (add hz3 _)) (.conjL (.hyp (Or.inl rfl))))
 
 theorem successor_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
@@ -35,35 +33,27 @@ theorem successor_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
 theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (OmegaInductionSyntax.base StrictLookupDomainSyntax.matrix (fun _ : Fin 1 => w)) := by
   simp only [OmegaInductionSyntax.base, StrictLookupDomainSyntax.matrix_pred, paramsUp]
-  apply Derives.allI
-  apply Derives.impI
-  let Z := empty (Fin.last m)
-  have hw1 : Derives (Context.add Z (Context.image Formula.raise Γ)) (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw Z)
-  exact empty_property (ZFContext.under hZ Z) w.castSucc (Fin.last m) hw1 (.hyp (Or.inl rfl))
+  refine OmegaInduction.zero_case fun carry zero => ?_
+  move_facts carry with [hw => hw1 : omega_rename]
+  exact empty_property (ZFContext.under hZ _) w.castSucc (Fin.last m) hw1 zero
 
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (OmegaInductionSyntax.step StrictLookupDomainSyntax.matrix (fun _ : Fin 1 => w) w) := by
   simp only [OmegaInductionSyntax.step, StrictLookupDomainSyntax.matrix_pred, paramsUp]
-  assume_object [2] M
-  assume_object I : property w.castSucc.castSucc (Fin.last m).castSucc
-  assume_object S in_context Δ
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) M) I) S
-  carry_facts Δ via (add · S) with [(add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)) M) I) ⇒ hw2 normalize [omega_rename]]
-  exact successor_property hZ2 w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hw2
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inl rfl)) (.hyp (Or.inr (Or.inl rfl)))
+  apply ZFContext.successor_clause hZ
+  intro Δ frame carry member previous next
+  move_facts carry with [hw => hw2 : omega_rename]
+  exact successor_property frame w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hw2
+    member next previous
 
 theorem all_domains {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (property w.castSucc (Fin.last m)))) := by
-  have hh := OmegaInduction.induction_on_omega StrictLookupDomainSyntax.matrix (fun _ : Fin 1 => w) w
-    (ZFContext.separation hZ StrictLookupDomainSyntax.matrix) hw (base hZ w hw) (step hZ w hw)
+  have hh := ZFArithmetic.induction hZ _ _ _ hw (base hZ w hw) (step hZ w hw)
   exact of_eq (by simp only [OmegaInductionSyntax.holds, StrictLookupDomainSyntax.matrix_pred, paramsUp]) hh
 
 theorem at_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r i y : Fin m)
     (hw : Derives Γ (omega w)) (hl : Derives Γ (StructuralListLengthSyntax.hasLength w n r)) (hi : Derives Γ (.mem i w)) :
     Derives Γ ((returned w n i y).iff ((Formula.mem i r).conj (StructuralListFieldSyntax.field w n i y))) := by
-  have hh : Derives Γ ((Formula.mem r w).imp (property w r)) := of_eq
-    (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (Derives.allE r (all_domains hZ w hw))
-  exact at_field w r n i y (.impE hh (StructuralListLengthBasic.length_member w n r hl)) hl hi
+  exact at_field w r n i y (omega_instance% (StructuralListLengthBasic.length_member w n r hl) from (all_domains hZ w hw) with [property_rename]) hl hi
 
 end PPAC.Migration.Internal.StrictLookupDomainInduction

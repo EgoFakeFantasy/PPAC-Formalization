@@ -2,22 +2,18 @@
 apply the conjugation clause of the normal filter. All hypotheses concern
 condition graphs, group-code permutations and filter membership, never HS or
 forced target axioms. Concrete ProductNames.actionHom must supply these data. -/
+import PPAC.Migration.ProjectFromModel
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingNameConjugacy
 
 namespace PPAC.Migration.ForcingStabilizerTransport
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
 open ForcingStabilizer (Action Fixed Stabilizer Symmetric)
 open ForcingConditionGraphs (Permutation Endomap InverseGraph)
 open ForcingNameConjugacy (Conjugate)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The source action supplies a condition permutation at every group code. -/
 def Family {k : Nat} (A : Formula (k+2)) (params : Fin k → M.Carrier .set) (G P : M.Carrier .set) : Prop :=
@@ -58,9 +54,8 @@ def Image (c S T : M.Carrier .set) : Prop :=
   ∀ h, (Definitional.Project.FirstOrderSemantics.reduct M).mem h T ↔
     ∃ g, (Definitional.Project.FirstOrderSemantics.reduct M).mem g S ∧ PureKuratowski.PairMember M g h c
 
-theorem image_semantics {m : Nat} (env : Fin m → M.Carrier .set) (c S T : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (image c S T) ↔
-      Image (env c) (env S) (env T) := by
+source_readback image_semantics {m : Nat} (env : Fin m → M.Carrier .set) (c S T : Fin m)
+    image as_relation Image in_model M at_env env on [c, S, T] := by
   simp only [image,Image,Source.Formula.iff,Formula.Realize,KuratowskiZF.source_edge,
     Fin.lastCases_last,Fin.lastCases_castSucc]
   exact ⟨fun h x => ⟨(h x).1,(h x).2⟩,fun h x => ⟨(h x).mp,(h x).mpr⟩⟩
@@ -70,16 +65,7 @@ def NormalImage (F c : M.Carrier .set) : Prop :=
   ∀ S T, (Definitional.Project.FirstOrderSemantics.reduct M).mem S F → Image c S T →
     (Definitional.Project.FirstOrderSemantics.reduct M).mem T F
 
-def normalImage {m : Nat} (F c : Fin m) : Formula m :=
-  .all (.all ((Formula.mem (Fin.last m).castSucc F.castSucc.castSucc).imp
-    ((image c.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp
-      (.mem (Fin.last (m+1)) F.castSucc.castSucc))))
-
-theorem normalImage_semantics {m : Nat} (env : Fin m → M.Carrier .set) (F c : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (normalImage F c) ↔
-      NormalImage (env F) (env c) := by
-  simp only [normalImage,NormalImage,Formula.Realize,image_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
+source_model normalImage {m} (F c) ↔ NormalImage in_model M at_env env using [image_semantics (M := M)]
 
 /-- No name/stabilizer/HS preservation assertion occurs in this algebraic context. -/
 def Context {k : Nat} (A : Formula (k+2)) (params : Fin k → M.Carrier .set)
@@ -92,8 +78,7 @@ def context {k m : Nat} (A : Formula (k+2)) (rho : Fin k → Fin m) (G P F c r i
     ((ForcingConditionGraphs.permutation P r).conj ((ForcingConditionGraphs.endomap P i).conj
       ((ForcingConditionGraphs.inverseGraph r i).conj ((covariance A rho G P c r i).conj (normalImage F c))))))
 
-theorem fixed_transport (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {A : Formula (k+2)} {params : Fin k → M.Carrier .set} {G P c r i sigma out g h : M.Carrier .set}
+family_theorem fixed_transport ⟪binaryMapModelAssignment [n => k, f => A]⟫ {G P c r i sigma out g h : M.Carrier .set}
     (hf : Family A params G P) (hr : Permutation P r) (hi : Endomap P i) (hri : InverseGraph r i)
     (hc : Covariance A params G P c r i) (hg : (Definitional.Project.FirstOrderSemantics.reduct M).mem g G)
     (hh : (Definitional.Project.FirstOrderSemantics.reduct M).mem h G) (hgh : PureKuratowski.PairMember M g h c)
@@ -109,8 +94,7 @@ theorem fixed_transport (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     exact ⟨s,hgs,(ForcingNameConjugacy.fixed_conjugacy hM hr hi (hf.2 g s hg hgs).1
       (hf.2 h t hh hht).1 hri (hc g h s t hg hh hgh hgs hht) hn ha).mpr hfix⟩
 
-theorem stabilizer_image (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {A : Formula (k+2)} {params : Fin k → M.Carrier .set} {G P F c r i sigma out S T : M.Carrier .set}
+family_theorem stabilizer_image ⟪binaryMapModelAssignment [n => k, f => A]⟫ {G P F c r i sigma out S T : M.Carrier .set}
     (hc : Context A params G P F c r i) (hn : ForcingNames.IsName P sigma) (ha : Action P r sigma out)
     (hS : Stabilizer A params G P sigma S) (hT : Stabilizer A params G P out T) : Image c S T := by
   obtain ⟨hf,hcperm,hr,hi,hri,hcov,_⟩ := hc
@@ -125,8 +109,7 @@ theorem stabilizer_image (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     have hh := hcperm.1.2 g h hgh
     exact (hT h).mpr ⟨hh,(fixed_transport hM hf hr hi hri hcov hg hh hgh hn ha).mp hfix⟩
 
-theorem symmetric_transport (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {A : Formula (k+2)} {params : Fin k → M.Carrier .set} {G P F c r i sigma out : M.Carrier .set}
+family_theorem symmetric_transport ⟪binaryMapModelAssignment [n => k, f => A]⟫ {G P F c r i sigma out : M.Carrier .set}
     (hc : Context A params G P F c r i) (hn : ForcingNames.IsName P sigma) (ha : Action P r sigma out)
     (hs : Symmetric A params G P F sigma) : Symmetric A params G P F out := by
   obtain ⟨S,hS,hSF⟩ := hs

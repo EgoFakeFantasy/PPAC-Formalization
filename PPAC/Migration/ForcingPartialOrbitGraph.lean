@@ -6,9 +6,7 @@ import PPAC.Migration.ForcingSupportOrbit
 import PPAC.Migration.ForcingLabelSeparation
 
 namespace PPAC.Migration.ForcingPartialOrbitGraph
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args2 args3)
 open ForcingMapConditions (MapRel)
@@ -23,12 +21,9 @@ open ForcingOrderedPairName (OrderedPairName)
 open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingFormula (Force)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 1600000
-universe u v1 v2
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v1 v2
 
 def Entry (v : Fin 7 → M.Carrier .set) (G seed z child p : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem p (v 6) ∧ ∃ g,
@@ -46,8 +41,7 @@ private theorem activation_semantics (a i p : M.Carrier .set) :
   simp only [MapRel,activation,KuratowskiZF.source_edge]
   rfl
 
-private theorem admissible_iff (hM : FirstOrder.Theory.Models M nativeZF)
-    {v : Fin 7 → M.Carrier .set} {G seed z f a child p : M.Carrier .set}
+private model_theorem admissible_iff ⟪sevenPlaceModelAssignment⟫ {G seed z f a child p : M.Carrier .set}
     (hf : NameFamily v G seed f) (ha : ActivationFamily v G z a) :
     Admissible activation (fun _ : Fin 1 => a) G f (v 6) child p ↔ Entry v G seed z child p := by
   constructor
@@ -61,14 +55,12 @@ private theorem admissible_iff (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨hp,g,hg,(hf g child).mpr ⟨hg,act,hAct,hName⟩,
       (activation_semantics a g p).mpr ((ha g p).mpr ⟨hg,act,hAct,hCond⟩)⟩
 
-private theorem collected_iff (hM : FirstOrder.Theory.Models M nativeZF)
-    {v : Fin 7 → M.Carrier .set} {G seed z f a graph : M.Carrier .set}
+private model_theorem collected_iff ⟪sevenPlaceModelAssignment⟫ {G seed z f a graph : M.Carrier .set}
     (hf : NameFamily v G seed f) (ha : ActivationFamily v G z a) :
     Collected activation (fun _ : Fin 1 => a) G f (v 6) graph ↔ Graph v G seed z graph := by
   simp only [Collected,ForcingCollectedName.Entry,Graph,admissible_iff hM hf ha]
 
-theorem edge_graph (hM : FirstOrder.Theory.Models M nativeZF)
-    {v : Fin 7 → M.Carrier .set} {G seed z graph child p : M.Carrier .set}
+model_theorem edge_graph ⟪sevenPlaceModelAssignment⟫ {G seed z graph child p : M.Carrier .set}
     (h : Graph v G seed z graph) : PureKuratowski.PairMember M child p graph ↔ Entry v G seed z child p := by
   constructor
   · rintro ⟨e,he,hm⟩
@@ -151,17 +143,14 @@ private theorem pair_mapped (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 
     ((ForcingNameConjugacy.action_iff params (0 : Fin 2) 1 seed child).mpr hChild)
 
 /-- Exact source app_orbitGraph, with no replacement by an evaluated universe. -/
-model_theorem app_graph (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top : Fin k)
+family_theorem app_graph (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top : Fin k)
     {I K B w left sigma seed z graph x y p : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedFailurePresentation [hp => hPres]⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hPair : OrderedPairName (env top) left sigma seed)
     (hGraph : Graph (fun j => env (rho j)) (env G) seed z graph)
-    (hx : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) x)
-    (hy : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) y)
+    ⟪symmetricNamesForPower [hs => hx, sigma => x, hnu => hy, nu => y]⟫
     (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :
     Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 graph x y) (env (rho 6)) p (Source.SetLanguage.edge 0 1 2) ↔
       AppValue (orderFormula (rho 0) mul) env (fun j => env (rho j)) (env G) left sigma z x y p := by
@@ -193,17 +182,14 @@ model_theorem app_graph (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAss
 
 
 /-- Source identity copy, retaining its actual activation condition. -/
-model_theorem app_self (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top : Fin k)
+family_theorem app_self (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top : Fin k)
     {I K B w left sigma seed z graph : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedFailurePresentation [hp => hPres]⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hPair : OrderedPairName (env top) left sigma seed)
     (hGraph : Graph (fun j => env (rho j)) (env G) seed z graph)
-    (hLeft : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) left)
-    (hSigma : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) sigma)
+    ⟪symmetricNamesForPower [hs => hLeft, sigma => left, hnu => hSigma, nu => sigma]⟫
     (hz : (Project.FirstOrderSemantics.reduct M).mem z (env (rho 6))) :
     Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 graph left sigma) (env (rho 6)) z (Source.SetLanguage.edge 0 1 2) := by
   apply (app_graph hM env rho G F mul top hPres hG hF ht hpre hPair hGraph hLeft hSigma hz).mpr
@@ -242,11 +228,9 @@ theorem eq_of_common_center (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Pinned orbitGraph_unique. Input labels are separated at a common stronger
 condition; actual moved diagram centers then identify the moved arbitrary-rank
 names by the ALREADY ACCEPTED name_eq_of_same_diagram theorem. -/
-model_theorem unique (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top : Fin k)
+family_theorem unique (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top : Fin k)
     {I K B w one values c lo hi root J H sigma left seed d0 z graph j x y out p : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedFailurePresentation [hp => hPres]⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hK : ¬ ForcingSupportSize.Small K w)
     (hc : ForcingSupportSize.Injection K values c) (ht : ForcingWithTopCarrier.Empty (env top))

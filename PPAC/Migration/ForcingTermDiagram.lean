@@ -17,22 +17,14 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 private def src : Fin 4 → Fin 4 := Fin.cases 0 (Fin.cases 1 (Fin.cases 2 (fun _ => 0)))
 private def dst : Fin 4 → Fin 4 := Fin.cases 1 (Fin.cases 2 (Fin.cases 3 (fun _ => 3)))
 
-def step {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (edge : Fin 4) (x y : Fin m) : Formula m :=
+source_relation step {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (edge : Fin 4) (x y : Fin m) via r :=
   substituted w (R edge) (S edge) (a (src edge)) (b (src edge)) (a (dst edge)) (b (dst edge)) x y
+  naturality_by simp only [step, substituted_rename]
 
-derive_rename step {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (edge : Fin 4) (x y : Fin m) (r : Fin m → Fin l) by
-  simp only [step, substituted_rename]
-
-private def runs {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m) : Formula m :=
-  (step w a b R S 0 x u).conj ((step w a b R S 1 u t).conj ((step w a b R S 2 t y).conj (step w a b R S 3 x o)))
-private theorem runs_rename {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m) (r : Fin m → Fin l) :
-    (runs w a b R S x u t y o).rename r = runs (r w) (fun i => r (a i)) (fun i => r (b i)) (fun i => r (R i)) (fun i => r (S i)) (r x) (r u) (r t) (r y) (r o) := by
-  simp only [runs, Formula.rename, step_rename]
-private def point {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m) : Formula m :=
-  (runs w a b R S x u t y o).imp (.equal y o)
-private theorem point_rename {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m) (r : Fin m → Fin l) :
-    (point w a b R S x u t y o).rename r = point (r w) (fun i => r (a i)) (fun i => r (b i)) (fun i => r (R i)) (fun i => r (S i)) (r x) (r u) (r t) (r y) (r o) := by
-  simp only [point, Formula.rename, runs_rename]
+source_relation private runs {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m) via r :=
+  ⟪step(w, a, b, R, S, 0, x, u) ∧ (step(w, a, b, R, S, 1, u, t) ∧ (step(w, a, b, R, S, 2, t, y) ∧ step(w, a, b, R, S, 3, x, o)))⟫
+source_relation private point {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m) via r :=
+  ⟪runs(w, a, b, R, S, x, u, t, y, o) → y = o⟫
 private def diagramBody {m} (w : Fin m) (a b R S : Fin 4 → Fin m) : Formula (m+5) :=
   point (old 5 w) (fun i => old 5 (a i)) (fun i => old 5 (b i)) (fun i => old 5 (R i)) (fun i => old 5 (S i))
     (slot 5 0) (slot 5 1) (slot 5 2) (slot 5 3) (slot 5 4)
@@ -53,12 +45,9 @@ theorem apply_diagram {m} {Γ : Context m} (w : Fin m) (a b R S : Fin 4 → Fin 
     (OriginalUniversalBlock.at_many 5 _ (HornRowFields.five x u t y o) hd)
   exact .impE hp (.conjI h0 (.conjI h1 (.conjI h2 h3)))
 
-private def liftAt {m} (w : Fin m) (a b A R S K H : Fin 4 → Fin m) (e : Fin 4) : Formula m :=
+source_relation private liftAt {m l} (w : Fin m) (a b A R S K H : Fin 4 → Fin m) (e : Fin 4) via r :=
   SyntaxCodedMixedBinderSyntax.lifted w (R e) (S e) (a (src e)) (b (src e)) (a (dst e)) (b (dst e)) (A (src e)) (A (dst e)) (K e) (H e)
-private theorem liftAt_rename {m l} (w : Fin m) (a b A R S K H : Fin 4 → Fin m) (e : Fin 4) (r : Fin m → Fin l) :
-    (liftAt w a b A R S K H e).rename r = liftAt (r w) (fun i => r (a i)) (fun i => r (b i)) (fun i => r (A i))
-      (fun i => r (R i)) (fun i => r (S i)) (fun i => r (K i)) (fun i => r (H i)) e := by
-  simp only [liftAt, SyntaxCodedMixedBinderSyntax.lifted_rename]
+  naturality_by simp only [liftAt, SyntaxCodedMixedBinderSyntax.lifted_rename]
 
 private structure Basic {m} (Γ : Context m) (w : Fin m) (a b A R S K H : Fin 4 → Fin m) : Prop where
   zf : ZFContext.Evidence Γ
@@ -207,9 +196,8 @@ private theorem fresh_step {m} {Γ : Context m} {w : Fin m} {a b A R S K H U V :
     (hs : Derives Γ (step w A b K H e x y)) : Derives Γ (SyntaxVariableSyntax.code true w z y) := by
   have hi := SyntaxCodedMixedBinderTyping.input_of_lifted _ _ _ _ _ _ _ _ _ _ _ (h.lifts e)
   have hc := Derives.conjL (.conjR (.conjL (.conjL hi)))
-  obtain_objects 2, hE : E := SyntaxMixedImageHead.head (old 2 w) (old 2 (A (dst e))) (old 2 (b (dst e))) (slot 2 0) (slot 2 1)
+  with_zf h.zf as hZ2 : obtain_objects 2, hE : E := SyntaxMixedImageHead.head (old 2 w) (old 2 (A (dst e))) (old 2 (b (dst e))) (slot 2 0) (slot 2 1)
     from (SyntaxMixedImageHead.exists_head h.zf w (a (dst e)) (A (dst e)) (b (dst e)) h.omega (.conjL hc) (.conjR hc) (.conjR (.conjR hi))) in Δ : Γ
-  have hZ2 := HornBinderRules.zf_body 2 h.zf E
   have hw2 := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 h.omega E)
   have hz2 := of_eq (empty_rename z (old 2)) (HornBinderRules.under_body 2 hz E)
   have hez := OmegaUniversal.empty_unique (slot 2 0) (old 2 z) (ZFContext.arithmetic hZ2).base.extensionality (.conjL hE) hz2
@@ -275,10 +263,8 @@ private theorem at_candidate {m} {Γ : Context m} {w X I J Y O : Fin m} {a b A R
   have ht := SyntaxCodedMixedTermTyping.source_type w (K 0) (H 0) (A 0) (b 0) (A 1) (b 1) X I path.first
   apply Derives.disjE (.conjR ht)
   · let E := SyntaxTermSyntax.branch true w (A 0) X
-    let B := SyntaxTermSyntax.branchWitness true w (A 0) X
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply SyntaxTermSyntax.eliminate_branch true w (A 0) X _ (.hyp (Or.inl rfl))
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
+    obtain_objects 1, B := SyntaxTermSyntax.branchWitness true w (A 0) X in Δ : (Context.add E Γ)
+      via (SyntaxTermSyntax.eliminate_branch true w (A 0) X _ (.hyp (Or.inl rfl))) recording hB
     have h1 := (h.add E).under B
     have maps1 := (maps.add E).under B
     have path1 := (path.add E).under B
@@ -287,10 +273,8 @@ private theorem at_candidate {m} {Γ : Context m} {w X I J Y O : Fin m} {a b A R
     apply Derives.disjE (OmegaStructureAlgebra.decomposition_at w.castSucc (Fin.last m) split hn)
     · exact fresh_path (h1.add _) (maps1.add _) (path1.add _) (Fin.last m) (.hyp (Or.inl rfl)) (add (.conjR hB) _)
     · let E' := OmegaStructureSyntax.predecessor w.castSucc (Fin.last m)
-      let F := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last m).castSucc (Fin.last (m+1)))
-      let Ξ := Context.add F (Context.image Formula.raise (Context.add E' Δ))
-      apply Derives.exE (p := F) (.hyp (Or.inl rfl))
-      have hF : Derives Ξ F := .hyp (Or.inl rfl)
+      obtain_objects 1, F := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last m).castSucc (Fin.last (m+1))) in Ξ : (Context.add E' Δ)
+        via (Derives.exE (p := F) (.hyp (Or.inl rfl))) recording hF
       have h2 := (h1.add E').under F
       have maps2 := (maps1.add E').under F
       have path2 := (path1.add E').under F
@@ -300,10 +284,8 @@ private theorem at_candidate {m} {Γ : Context m} {w X I J Y O : Fin m} {a b A R
       have hc := of_eq (SyntaxVariableSyntax.code_rename true w.castSucc (Fin.last m) X.castSucc Fin.castSucc) (under (add (.conjR hB) E') F)
       exact at_old_variable h2 maps2 path2 true (Fin.last (m+1)) (Fin.last m).castSucc hc hi (.conjR hF)
   · let E := SyntaxTermSyntax.branch false w (b 0) X
-    let B := SyntaxTermSyntax.branchWitness false w (b 0) X
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply SyntaxTermSyntax.eliminate_branch false w (b 0) X _ (.hyp (Or.inl rfl))
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
+    obtain_objects 1, B := SyntaxTermSyntax.branchWitness false w (b 0) X in Δ : (Context.add E Γ)
+      via (SyntaxTermSyntax.eliminate_branch false w (b 0) X _ (.hyp (Or.inl rfl))) recording hB
     have hs : Derives Δ (ForcingOpenLift.step false (Fin.last m) (Fin.last m)) := .impI (.hyp (Or.inl rfl))
     exact at_old_variable ((h.add E).under B) ((maps.add E).under B) ((path.add E).under B) false (Fin.last m) (Fin.last m) (.conjR hB) (.conjL hB) hs
 

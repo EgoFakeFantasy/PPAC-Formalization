@@ -171,9 +171,8 @@ theorem transport {w z a f b B D S raw q Q} (ow : ConstructibleParameters.omegaV
   have start : State hM w z a f b D S raw q b :=
     ⟨D,S,q,HenkinRebase.rebase_start hM ow (HenkinMixedHeads.typed mix),mix,Retains.refl,Retains.refl⟩
   have all := hw.induction (fun d => b = d ∨ (V).mem b d → State hM w z a f b D S raw q d) (by
-    obtain ⟨T,cut⟩ := ZF.separation_exists_d zf φ env w
-    refine ⟨T,fun d => (cut d).trans (and_congr Iff.rfl ?_)⟩
-    simp only [φ,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_mem_iff,
+    refine ExactSeparation.restrict zf φ env w (fun d => ?_)
+    simp only [Project.UnarySchema.denote,φ,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_mem_iff,
       Project.Formula.satisfies_extensionalEq_iff_eq zf.1,state_at hM]
     rfl) (by
     intro e empty edge

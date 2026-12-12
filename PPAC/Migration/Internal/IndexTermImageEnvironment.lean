@@ -12,16 +12,11 @@ theorem exists_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   have hcd : Derives Γ (SyntaxTermSyntax.contexts w c d) := .conjI
     (.conjR (SyntaxMapCodeDecode.contexts w a c I hi)) (.conjR (SyntaxMapCodeDecode.contexts w b d J hj))
   have hr := IndexTermImageCodeExistence.exists_code hZ true w I a c d hw (.conjI hcd hi)
-  let R := converted true w.castSucc I.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc
-  let Δ := Context.add R (Context.image Formula.raise Γ)
-  apply Derives.exE hr
-  have hZ1 := ZFContext.under hZ R
+  with_zf hZ as hZ1 : obtain_object R := converted true w.castSucc I.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc from hr in Δ : Γ
   move_facts (under · R) with [hw => hw1, hcd => hcd1 : SyntaxTermSyntax.contexts_rename,
     hj => hj1 : SyntaxMapCodeSyntax.mapCode_rename]
   have hs := IndexTermImageCodeExistence.exists_code hZ1 false w.castSucc J.castSucc b.castSucc c.castSucc d.castSucc hw1 (.conjI hcd1 hj1)
-  let S := converted false w.castSucc.castSucc J.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc
-  let Ξ := Context.add S (Context.image Formula.raise Δ)
-  apply Derives.exE hs
+  obtain_object S := converted false w.castSucc.castSucc J.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc from hs in Ξ : Δ
   have hR : Derives Δ R := .hyp (Or.inl rfl)
   have hR2 : Derives Ξ (converted true w.castSucc.castSucc I.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) := of_eq (by simp only [R, Formula.raise, converted_rename]) (under hR S)
   have hS : Derives Ξ S := .hyp (Or.inl rfl)
@@ -39,17 +34,12 @@ theorem realization_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
     (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a c I)) (hs : Derives Γ (SyntaxMapCodeSyntax.encoded w s b d J)) :
     Derives Γ (realizationExists w r s a b c d R S) := by
   have hf := IndexTermImageCodeTyping.at_graph hZ true w I R a c d r (.conjL he) hr
-  let F := (SyntaxVariableImageSyntax.mapped true w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m)).conj
-    (SyntaxMixedImageCodeSyntax.encoded w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc R.castSucc)
-  let Δ := Context.add F (Context.image Formula.raise Γ)
-  apply Derives.exE hf
-  have hZ1 := ZFContext.under hZ F
+  with_zf hZ as hZ1 : obtain_object F := (SyntaxVariableImageSyntax.mapped true w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m)).conj
+    (SyntaxMixedImageCodeSyntax.encoded w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc R.castSucc) from hf in Δ : Γ
   move_facts (under · F) with [he => he1 : environment_rename, hs => hs1 : SyntaxMapCodeSyntax.encoded_rename]
   have hg := raised_coords% (IndexTermImageCodeTyping.at_graph hZ1 false) 1 (w J S b c d s) (.conjR he1) hs1
-  let G := (raised_coords% (SyntaxVariableImageSyntax.mapped false) 2 (w s b c d) (Fin.last (m+1))).conj
-    (SyntaxMixedImageCodeSyntax.encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc S.castSucc.castSucc)
-  let Ξ := Context.add G (Context.image Formula.raise Δ)
-  apply Derives.exE hg
+  obtain_object G := (raised_coords% (SyntaxVariableImageSyntax.mapped false) 2 (w s b c d) (Fin.last (m+1))).conj
+    (SyntaxMixedImageCodeSyntax.encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc S.castSucc.castSucc) from hg in Ξ : Δ
   have hF : Derives Δ F := .hyp (Or.inl rfl)
   have hF2 : Derives Ξ ((raised_coords% (SyntaxVariableImageSyntax.mapped true) 2 (w r a c d) (Fin.last m).castSucc).conj
     (SyntaxMixedImageCodeSyntax.encoded w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc)) :=
@@ -64,9 +54,8 @@ theorem term_program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w I 
     (hw : Derives Γ (omega w)) (he : Derives Γ (environment w I J R S a b c d))
     (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a c I)) (hs : Derives Γ (SyntaxMapCodeSyntax.encoded w s b d J)) :
     Derives Γ ((TermTransformProgramSyntax.checked w R S a b c d n q).iff (SyntaxRenameTermSyntax.renamed w r s a b c d n q)) := by
-  let B := realization w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ (realization_exists hZ w I J R S a b c d r s he hr hs)
+  obtain_objects 2, B := realization w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ (realization_exists hZ w I J R S a b c d r s he hr hs))
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have ho := IndexTermRenameTransport.program_iff (SyntaxRenameBinders.zf_under_2 hZ B) w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc hw2 (.hyp (Or.inl rfl))
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, TermTransformProgramSyntax.checked_rename, SyntaxRenameTermSyntax.renamed_rename]) ho

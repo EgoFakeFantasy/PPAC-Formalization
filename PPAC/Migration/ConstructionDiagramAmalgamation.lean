@@ -2,7 +2,6 @@
 Use SAME literal prescription and actual roots; glue their right-cone labels
 and extend the resulting INTERNAL partial injection to the WHOLE carrier.
 All graph, cardinal, Choice and permutation backends are existing. -/
-import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionDiagramPrescription
 
 namespace PPAC.Migration.ConstructionDiagramAmalgamation
@@ -200,10 +199,7 @@ theorem common_extension {n D I mul F roots r : M.Carrier .set}
 model_theorem amalgamate ⟪modelWithDirectedChoice⟫
     {w mu history kappa D mul e mark H C incoming base n I F : M.Carrier .set}
     ⟪infiniteOmegaCardinal⟫
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
-    (hD : Small D mu)
-    (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
-    (hRow : ConstructionTowerHistory.Row history kappa D mul e mark H C incoming base kappa)
+    ⟪smallDiagramTowerRow⟫
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hm : LeftCancelMonoid D mul e)
     (hF : Family n D I F) (hExact : ExactFamily n D I mul F) :
     ∃ P identity roots r, Result n D I mul F P identity roots r := by

@@ -5,9 +5,7 @@ namespace PPAC.Migration.Internal.SyntaxMixedFormulaSelectedIff
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem source_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 11) (arity : Nat)
-    (w R S a b c d n q : Fin m) (xs : Fin arity → Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (SyntaxMixedFormulaOutputSyntax.input w R S a b c d n))
+model_theorem source_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 11) ⟪mixedAtomicInput⟫ (hi : Derives Γ (SyntaxMixedFormulaOutputSyntax.input w R S a b c d n))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor arity kind.val w xs n)) :
     Derives Γ ((SyntaxMixedFormulaJudgmentSyntax.substituted w R S a b c d n q).iff
       (SyntaxMixedFormulaTagCases.tagBranch kind w R S a b c d n q)) := by

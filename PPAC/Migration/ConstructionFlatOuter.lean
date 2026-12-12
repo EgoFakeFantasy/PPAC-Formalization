@@ -15,12 +15,10 @@ open ForcingSupportedNames (Range)
 set_option maxRecDepth 8192
 
 /-- Read the SAME outer matrix leg in the actual outer range graph. -/
-theorem outer_range (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem outer_range (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q values top D mul e mark H C B history zero P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV ODomains OE OImages i N f A : M.Carrier .set}
-    (hv : ConstructionTowerValidity.Valid hM w Q values top D mul e mark H C B history)
-    (hB : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
+    ⟪ConstructionFlatStages.outerRange⟫
     (hr : Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa)
     (ho : ConstructionBlockContinuity.OuterData B history outerF terminalLegs V ODomains OE OImages)
     (hN : Field 0 history i N) (hp : ForcingDiagramOrder.Product outerF i kappa f)
@@ -32,13 +30,11 @@ theorem outer_range (hM : FirstOrder.Theory.Models M nativeZF)
   exact ConstructionBlockStages.range_at ho.1.1 ho.2.2.1.1 ho.2.2.2.2.1 hD hleg hA
 
 /-- The bottom of EVERY actual round is the literal outer-stage range. -/
-theorem base_at (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem base_at (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q values top D mul e mark H C B history zero P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV ODomains OE OImages
       i code next N W fromBase after J Domains E F L Out Images x : M.Carrier .set}
-    (hv : ConstructionTowerValidity.Valid hM w Q values top D mul e mark H C B history)
-    (hB : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
+    ⟪ConstructionFlatStages.outerRange⟫
     (hr : Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa)
     (ho : ConstructionBlockContinuity.OuterData B history outerF terminalLegs V ODomains OE OImages)
     (hb : Realized history outerF kappa V zero i code next N W fromBase after J Domains E F L Out Images)
@@ -96,15 +92,12 @@ def Covers (V I R S : M.Carrier .set) : Prop :=
   ∀ terminal, Empty (M := M) terminal → ∀ x, (Project.FirstOrderSemantics.reduct M).mem x V →
     ∃ c, (Project.FirstOrderSemantics.reduct M).mem c I ∧ PureKuratowski.PairMember M c terminal R ∧ At S c x
 
-theorem align_bottoms (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem align_bottoms (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q values top D mul e mark H C zero one K mu B history P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R S ODomains OE OImages : M.Carrier .set}
-    (hv : ConstructionTowerValidity.Valid hM w Q values top D mul e mark H C B history)
-    (hB : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
+    ⟪ConstructionFlatStages.outerRange⟫
     (hr : Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa)
-    (ht : ConstructionBlockTraces.Family hM w Q values top zero one K mu history outerF kappa traces)
-    (hd : ConstructionBlockIndex.Data hM kappa traces Indices A r I R)
+    ⟪blockTraceIndex⟫
     (hg : ConstructionFlatStages.Graph history outerF kappa V zero traces I S)
     (ho : ConstructionBlockContinuity.OuterData B history outerF terminalLegs V ODomains OE OImages) :
     Bottoms kappa zero S OImages := by
@@ -139,14 +132,13 @@ theorem outer_top (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Strictly earlier coverage of the final top, using existing continuity
 at the actual regular terminal limit; the top itself is NEVER the witness. -/
-theorem strict_cover (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem strict_cover (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q values top D mul e mark H C zero one K mu B history outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R S ODomains OE OImages : M.Carrier .set}
     (hv : ConstructionTowerValidity.Valid hM w Q values top D mul e mark H C B history)
     (hindex : ConstructionSaturationIndex.Data hM w mu kappa B)
     (hr : Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa)
-    (ht : ConstructionBlockTraces.Family hM w Q values top zero one K mu history outerF kappa traces)
-    (hd : ConstructionBlockIndex.Data hM kappa traces Indices A r I R)
+    ⟪blockTraceIndex⟫
     (ho : ConstructionBlockContinuity.OuterData B history outerF terminalLegs V ODomains OE OImages)
     (hb : Bottoms kappa zero S OImages) : Covers V I R S := by
   intro terminal hterminal x hx
@@ -164,15 +156,18 @@ theorem strict_cover (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨c,hcI,(hR c terminal).mpr ⟨hcI,htI,Or.inl ⟨ForcingWithTopCarrier.single_nonempty hs,hterminal⟩⟩,
     (hb i c hi hc x).mpr hxi⟩
 
-theorem assembly (hM : FirstOrder.Theory.Models M nativeZF)
+model_hypotheses ConstructionFlatOuter.flatOuter :=
+  (hv : ConstructionTowerValidity.Valid hM w Q values top D mul e mark H C B history)
+  (hindex : ConstructionSaturationIndex.Data hM w mu kappa B)
+  (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
+  (hr : Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa)
+  (ht : ConstructionBlockTraces.Family hM w Q values top zero one K mu history outerF kappa traces)
+  (hd : ConstructionBlockIndex.Data hM kappa traces Indices A r I R)
+
+model_theorem assembly (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q values top D mul e mark H C zero one K mu B history P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R S ODomains OE OImages : M.Carrier .set}
-    (hv : ConstructionTowerValidity.Valid hM w Q values top D mul e mark H C B history)
-    (hindex : ConstructionSaturationIndex.Data hM w mu kappa B)
-    (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
-    (hr : Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa)
-    (ht : ConstructionBlockTraces.Family hM w Q values top zero one K mu history outerF kappa traces)
-    (hd : ConstructionBlockIndex.Data hM kappa traces Indices A r I R)
+    ⟪ConstructionFlatOuter.flatOuter⟫
     (hg : ConstructionFlatStages.Graph history outerF kappa V zero traces I S)
     (ho : ConstructionBlockContinuity.OuterData B history outerF terminalLegs V ODomains OE OImages) :
     Bottoms kappa zero S OImages ∧ Covers V I R S := by
@@ -184,11 +179,7 @@ saved recursion. Choice/order are discharged by the existing L interpretation. -
 model_theorem construction ⟪orderedModelWithDirectedChoice⟫
     {w Q values top D mul e mark H C zero one u K mu B history P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV : M.Carrier .set}
-    (hctx : ConstructionSaturationIterationCases.Context hM w Q values top D mul e mark H C zero one u K mu B)
-    (hrec : ConstructionSaturationIteration.Recursive hM w Q values top D mul e mark H C zero one K mu B B history)
-    (hindex : ConstructionSaturationIndex.Data hM w mu kappa B)
-    (hf : ConstructionTowerTransitions.Matrix B history zero P outerF)
-    (hr : Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa) :
+    ⟪recursiveTowerRow⟫ :
     ∃ traces Indices A r I R S ODomains OE OImages,
       ConstructionBlockTraces.Family hM w Q values top zero one K mu history outerF kappa traces ∧
       ConstructionBlockIndex.Data hM kappa traces Indices A r I R ∧

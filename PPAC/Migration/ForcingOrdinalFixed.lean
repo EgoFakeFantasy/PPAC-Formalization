@@ -26,10 +26,9 @@ def fixed {m : Nat} (ra : Fin 7 → Fin m) (G F H name : Fin m) : Formula m :=
         (ForcingStabilizer.action (ra 6).castSucc.castSucc (Fin.last (m+1))
           name.castSucc.castSucc name.castSucc.castSucc)))))
 
-theorem fixed_semantics {m : Nat} (env : Fin m → M.Carrier .set) (ra : Fin 7 → Fin m)
-    (G F H name : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (fixed ra G F H name) ↔
-      Fixed (fun i => env (ra i)) (env G) (env F) (env H) (env name) := by
+source_readback fixed_semantics {m : Nat} (env : Fin m → M.Carrier .set) (ra : Fin 7 → Fin m)
+    (G F H name : Fin m)
+    fixed as_relation Fixed in_model M at_env env on [ra, G, F, H, name] := by
   simp only [fixed,Fixed,Formula.Realize,ForcingHS.hs_semantics (M := M),
     ForcingMapConditions.rel_semantics (M := M),ForcingStabilizer.action_semantics (M := M),
     paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
@@ -73,8 +72,7 @@ def Invariant {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set)
     MapRel R env i p → MapRel R env i q
 
 /-- Exact use of FixedName.collect: same index, same child, moved condition. -/
-model_theorem collected_fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
+family_theorem collected_fixed ⟪binaryRelationModelAssignment [params => env]⟫ (v : Fin 7 → M.Carrier .set)
     {I K B w G F H J history name : M.Carrier .set}
     ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (hH : ForcingConjugationGraph.Subgroup I G H)
@@ -108,8 +106,7 @@ model_theorem rank_collected ⟪modelRelation⟫ {env : Fin n → M.Carrier .set
   · rintro ⟨child,p,⟨hp,b,hb,hbc,hR⟩,hc⟩
     exact ⟨child,p,⟨hp,b,((hJ b).mp hb).1,((hJ b).mp hb).2,hbc,hR⟩,hc⟩
 
-model_theorem ranks_fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
+family_theorem ranks_fixed ⟪binaryRelationModelAssignment [params => env]⟫ (v : Fin 7 → M.Carrier .set)
     {I K B w G F H X order history : M.Carrier .set}
     ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (hH : ForcingConjugationGraph.Subgroup I G H)
@@ -140,8 +137,7 @@ model_theorem ranks_fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (rank_collected hM hRanks ha hav hJ)
 
 /-- Joint source construction: all ranks and the total type share H literally. -/
-model_theorem exists_fixed_ranks (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
+family_theorem exists_fixed_ranks ⟪binaryRelationModelAssignment [params => env]⟫ (v : Fin 7 → M.Carrier .set)
     {I K B w G F H X order : M.Carrier .set}
     ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (hH : ForcingConjugationGraph.Subgroup I G H)

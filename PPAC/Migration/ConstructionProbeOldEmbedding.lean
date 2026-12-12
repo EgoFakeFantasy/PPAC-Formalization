@@ -1,6 +1,8 @@
 /- Pinned ProbeWords.Word.oldHom, factor and divisibility reflection.
 The actual set graph is constructed by the existing native function interface. -/
+import PPAC.Migration.DefinableOperation
 import PPAC.Migration.ConstructionProbeWordMonoidSyntax
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeOldEmbedding
 ppac_model M in_universe u
@@ -37,11 +39,14 @@ theorem oldAct_eq_old_iff {w D S zero mul A x y input oy : M.Carrier .set}
   · rintro ⟨hx,z,hi,hprod⟩
     exact ⟨hx,Or.inl ⟨z,y,hi,hprod,hy⟩⟩
 
+model_hypotheses cellDescentPresentation :=
+  (hAlpha : Alphabet D mul e S I A E)
+  (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
+  (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+
 model_theorem old_mul_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G x ox input y : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hx : Old zero D x ox) (hi : (Project.FirstOrderSemantics.reduct M).mem input W) :
     Product G ox input y ↔ OldAct w D S zero mul A x input y := by
   rw [hG ox input y,eval_old_iff hM hw hz hzw hm hAlpha hW hb hx hi]
@@ -49,9 +54,7 @@ model_theorem old_mul_iff (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem old_mul_eq_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G x y ox oy input : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hx : Old zero D x ox) (hy : Old zero D y oy)
     (hi : (Project.FirstOrderSemantics.reduct M).mem input W) :
     Product G ox input oy ↔ ∃ z, Old zero D z input ∧ Product mul x z y := by
@@ -60,9 +63,7 @@ model_theorem old_mul_eq_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem old_mul (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G x y z ox oy oz : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hx : Old zero D x ox) (hy : Old zero D y oy) (hzv : Old zero D z oz)
     (hprod : Product mul x y z) : Product G ox oy oz :=
   (old_mul_eq_old_iff hM hw hz hzw hm hAlpha hW hb hG hx hzv
@@ -70,9 +71,7 @@ model_theorem old_mul (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem old_dvd_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G x y ox oy : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hx : Old zero D x ox) (hy : Old zero D y oy) :
     Divides W G ox oy ↔ Divides D mul x y := by
   constructor
@@ -85,9 +84,7 @@ model_theorem old_dvd_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem old_dvd_iff_headDiv (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G x ox q : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hx : Old zero D x ox) (hq : (Project.FirstOrderSemantics.reduct M).mem q W) :
     Divides W G ox q ↔ HeadDiv w D S zero mul A x q := by
   rw [ConstructionProbeWord.headDiv_iff hM hw hz hzw hW hx.1 hq]
@@ -100,33 +97,24 @@ model_theorem old_dvd_iff_headDiv (hM : FirstOrder.Theory.Models M nativeZF)
 def OldGraph (zero D H : M.Carrier .set) : Prop := ∀ x q,
   PureKuratowski.PairMember M x q H ↔ Old zero D x q
 
+/-- The empty-word embedding is the same injection for every carrier containing its old words. -/
+theorem old_graph_on (hM : FirstOrder.Theory.Models M nativeZF) {zero D W : M.Carrier .set}
+    (into : ∀ x q, Old zero D x q → (Project.FirstOrderSemantics.reduct M).mem q W) :
+    ∃ H, Injection D W H ∧ OldGraph zero D H := by
+  bind_model_schema schema env he := old [zero, D]
+    free_at zero in_model M using hM (x q) => Old zero D x q
+  let op : DefinableOperation (M := M) D (Old zero D) :=
+    ⟨_,schema,env,he,fun _ hx => exists_old hM hx,fun _ _ _ _ => old_unique hM⟩
+  obtain ⟨H,hH,edges⟩ := op.graph hM (fun x q _ => into x q)
+  have hg : OldGraph zero D H := fun x q => (edges x q).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
+  exact ⟨H,⟨hH,fun x y q hx hy => old_injective ((hg x q).mp hx) ((hg y q).mp hy)⟩,hg⟩
+
 theorem exists_old_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W : M.Carrier .set}
     (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
     (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
     (hW : WordCarrier w D S mul A b W) : ∃ H, Injection D W H ∧ OldGraph zero D H := by
-  let schema : Project.BinarySchema 2 := {
-    body := old 2 3 1 0
-    freeClosed := old_freeClosed _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {
-    bound := Fin.cases zero (fun _ => D), free := fun _ => zero }
-  have he (x q : M.Carrier .set) : schema.denote env x q ↔ Old zero D x q :=
-    old_semantics hM ((env.push x).push q) 2 3 1 0
-  obtain ⟨H,hH,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := D) (target := W) (by
-      intro x hx
-      obtain ⟨q,hq⟩ := exists_old hM hx (zero := zero)
-      exact ⟨q,(he x q).mpr hq⟩) (by
-      intro x _ q r hq hr
-      exact old_unique hM ((he x q).mp hq) ((he x r).mp hr)) (by
-      intro x q _ hq
-      exact old_word hM hz hzw hW ((he x q).mp hq))
-  have hg : OldGraph zero D H := by
-    intro x q
-    exact (hgraph x q).trans ⟨fun h => (he x q).mp h.2,fun h => ⟨h.1,(he x q).mpr h⟩⟩
-  refine ⟨H,⟨(ForcingSupportSize.native_mapsTo hM D W H).mpr hH,?_⟩,hg⟩
-  intro x y q hx hy
-  exact old_injective ((hg x q).mp hx) ((hg y q).mp hy)
+  exact old_graph_on hM (fun _ _ => old_word hM hz hzw hW)
 
 theorem exit_ne_one {D mul e S I A E s z : M.Carrier .set}
     (hAlpha : Alphabet D mul e S I A E)

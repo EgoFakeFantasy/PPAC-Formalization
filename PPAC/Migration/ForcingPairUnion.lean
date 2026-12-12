@@ -6,9 +6,7 @@ import PPAC.Migration.ForcingProductHSUnion
 import PPAC.Migration.ForcingProductPoset
 
 namespace PPAC.Migration.ForcingPairUnion
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces)
 open ForcingAtomicBasic (PreorderOn)
@@ -16,11 +14,7 @@ open ForcingFormula (Force)
 open ForcingHS (HS)
 open ForcingProductFamily (Presentation)
 open ForcingProductSymmetry (orderFormula orderFormula_semantics)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Source SymmetricSystem.codeOrder is false outside actual condition codes. -/
 def codeOrder {n : Nat} (R : Formula (n+2)) (P : Fin n) : Formula (n+2) :=
@@ -80,9 +74,7 @@ model_theorem mem_pair ⟪modelRelation⟫ {params : Fin n → M.Carrier .set}
     · exact ⟨r,sigma,t,hr,hrq,ht,(ForcingPairName.edge_pairName hM hn sigma t).mpr ⟨Or.inl rfl,rfl⟩,htop r hr,heq⟩
     · exact ⟨r,tau,t,hr,hrq,ht,(ForcingPairName.edge_pairName hM hn tau t).mpr ⟨Or.inr rfl,rfl⟩,htop r hr,heq⟩
 
-theorem mem_union (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {A : Formula (k+2)} {aenv : Fin k → M.Carrier .set}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set}
+family_theorem mem_union ⟪twoBinaryModelRelations [L => A, lp => aenv, rp => params]⟫
     {G P F sigma name nu p : M.Carrier .set} (hpre : PreorderOn R params P)
     (hs : HS A aenv G P F sigma) (hn : ForcingUnionName.UnionName R params P sigma name)
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P) :
@@ -127,11 +119,12 @@ theorem domain_semantics {n : Nat} (env : Fin n → M.Carrier .set) (rho : Fin 7
     ForcingHS.hs_semantics (M := M) (Fin.lastCases sigma env) ForcingProductFamily.actionFormula
       (fun j => (rho j).castSucc) G.castSucc (rho 6).castSucc F.castSucc (Fin.last n)
 
-model_theorem forces_pairing (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul : Fin n)
-    {I K B w p : M.Carrier .set}
-    (hpresentation : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+model_hypotheses indexedGraphPresentation :=
+  (f d e : Fin m) {I K B w p : M.Carrier .set}
+  (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
+    (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+
+family_theorem forces_pairing ⟪forcingModelAssignment⟫ (rho : Fin 7 → Fin n) ⟪indexedGraphPresentation [f => G, d => F, e => mul, m => n, hpres => hpresentation]⟫
     ⟪actionAndFilter⟫
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :
@@ -169,11 +162,7 @@ model_theorem forces_pairing (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat
     intro r hr _ hdisj
     exact (mem_pair hM hn htW htop hr).mpr ((ForcingFormula.force_disj R H env _ W r _ _).mp hdisj)
 
-model_theorem forces_union (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul : Fin n)
-    {I K B w p : M.Carrier .set}
-    (hpresentation : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+family_theorem forces_union ⟪forcingModelAssignment⟫ (rho : Fin 7 → Fin n) ⟪indexedGraphPresentation [f => G, d => F, e => mul, m => n, hpres => hpresentation]⟫
     ⟪actionAndFilter⟫
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :

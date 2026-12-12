@@ -135,9 +135,7 @@ theorem divides_trans {W G unit x y z : M.Carrier .set}
 from the actual suffix/old-b intersection b*u, rather than assume a gate. -/
 model_theorem gate_of_suffix_intersection (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s Y q u j ex g : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫ (hUnit : Old zero D e unit)
     (hCons : Cons w D S s Y q) (hY : (Project.FirstOrderSemantics.reduct M).mem Y W)
     (hnot : ¬ HeadDiv w D S zero mul A b Y)
     (hu : (Project.FirstOrderSemantics.reduct M).mem u D) (hbu : Product mul b u j)

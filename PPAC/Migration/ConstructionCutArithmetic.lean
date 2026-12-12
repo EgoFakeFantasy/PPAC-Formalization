@@ -2,6 +2,7 @@
 and Word-height formulas. Reuse the accepted principal bound, bounded sum,
 cartesian product and native definable-function graph constructors. -/
 import PPAC.Migration.ConstructionBasePointBound
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionCutArithmetic
 ppac_model M in_universe u
@@ -120,41 +121,12 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) {w Q R : M.Carri
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q) (hR : CutCarrier hM w Q R) :
     ∃ I G, Representatives R R I ∧ MapsTo I R G ∧ Graph hM w Q R G ∧ Laws R G := by
   obtain ⟨I,hI⟩ := ConstructionProbeLetters.exists_representatives hM R R
-  let schema : Project.BinarySchema 2 := { body := pairSum 2 3 1 0, freeClosed := pairSum_freeClosed _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {
-    bound := Fin.cases w (fun _ => Q), free := fun _ => w }
-  have he (p c : M.Carrier .set) : schema.denote env p c ↔ ∃ a b,
-      PureKuratowski.Code M p a b ∧ SumCut hM w Q a b c := pairSum_semantics hM ((env.push p).push c) 2 3 1 0
-  obtain ⟨G,hG,hg⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := I) (target := R) (by
-      intro p hp
-      obtain ⟨a,b,ha,hb,hp⟩ := (hI p).mp hp
-      obtain ⟨c,_,hc⟩ := exists_sum hM hw hQ ((hR a).mp ha) ((hR b).mp hb)
-      exact ⟨c,(he p c).mpr ⟨a,b,hp,hc⟩⟩) (by
-      intro p _ c d hc hd
-      obtain ⟨a,b,hp,hc⟩ := (he p c).mp hc
-      obtain ⟨a',b',hp',hd⟩ := (he p d).mp hd
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-      exact ConstructionCutAddition.sum_unique hM hc hd) (by
-      intro p c hp hc
-      obtain ⟨a,b,ha,hb,hp'⟩ := (hI p).mp hp
-      obtain ⟨a',b',hp'',hc⟩ := (he p c).mp hc
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp' hp''
-      obtain ⟨d,hd,hdSum⟩ := exists_sum hM hw hQ ((hR a).mp ha) ((hR b).mp hb)
-      exact (ConstructionCutAddition.sum_unique hM hdSum hc) ▸ ((hR d).mpr hd))
-  have hGraph : Graph hM w Q R G := by
-    intro a b c
-    constructor
-    · rintro ⟨p,hp,hpc⟩
-      obtain ⟨a',b',ha,hb,hp'⟩ := (hI p).mp ((hg p c).mp hpc).1
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-      obtain ⟨a',b',hp',hc⟩ := (he p c).mp ((hg p c).mp hpc).2
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-      exact ⟨ha,hb,hc⟩
-    · rintro ⟨ha,hb,hc⟩
-      obtain ⟨p,hp⟩ := KuratowskiZF.exists_code hM a b
-      exact ⟨p,hp,(hg p c).mpr ⟨(hI p).mpr ⟨a,b,ha,hb,hp⟩,(he p c).mpr ⟨a,b,hp,hc⟩⟩⟩
-  refine ⟨I,G,hI,(ForcingSupportSize.native_mapsTo hM I R G).mpr hG,hGraph,?_,?_,?_,?_⟩
+  bind_model_schema schema env he := pairSum [w, Q]
+    free_at w in_model M using hM (p c) => ∃ a b, PureKuratowski.Code M p a b ∧ SumCut hM w Q a b c
+  obtain ⟨G,hG,hGraph⟩ := DefinableOperation.bounded_binary_graph hM schema env he hI (fun a b ha hb => by
+    obtain ⟨c,hc,hValue⟩ := exists_sum hM hw hQ ((hR a).mp ha) ((hR b).mp hb)
+    exact ⟨c,(hR c).mpr hc,hValue⟩) (fun _ _ _ _ _ _ hc hd => ConstructionCutAddition.sum_unique hM hc hd)
+  refine ⟨I,G,hI,hG,hGraph,?_,?_,?_,?_⟩
   · intro a b c hc
     obtain ⟨ha,hb,hc⟩ := (hGraph a b c).mp hc
     exact (hGraph b a c).mpr ⟨hb,ha,sum_comm hM hw hc⟩

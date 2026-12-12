@@ -1,5 +1,5 @@
 import PPAC.Migration.Internal.SmallModeFormulaConstantApplication
-import PPAC.Migration.Internal.OriginalFormulaTraceEquation
+import PPAC.Migration.Internal.OriginalFormulaBinderApplication
 
 /-! 原全部十一分支outcomes在每个固定mode<4的整条闭trace方程，使用原子Run查询及原深度递增。 -/
 namespace PPAC.Migration.Internal.SmallModeFormulaTrace
@@ -7,19 +7,27 @@ open Source SourceAlgebra SourceLogic OmegaSyntax OriginalFormulaCaseSyntax
 open OriginalFormulaTraceEquation (outcomes outcomes_rename)
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem at_row_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
-    (w mode depth parameter input output r V : Fin m) (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral modeIndex mode))
-    (hc : Derives Γ (OriginalTransformRowSyntax.row 3 w mode depth parameter input output r))
-    (hv : Derives Γ (HornUniversalTraceSyntax.value w V)) :
+family_theorem at_row_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
+    (w mode depth parameter input output r V : Fin m) ⟪smallModeNumeral⟫
+    ⟪transformRowAndTrace [n => input, q => output]⟫ :
     Derives Γ ((HornLookupConditionSyntax.condition w r).iff (outcomes w mode depth parameter input output)) := by
   apply SyntaxTypeLocalTransfer.iff_trans (OriginalFormulaDispatch.trace_iff_selected hZ w r V (HornRowFields.five mode depth parameter input output) hw hc hv)
   change Derives Γ ((HornStepSyntax.step OriginalFormulaClasses.selected w r V).iff (outcomes w mode depth parameter input output))
-  exact SyntaxTypeLocalTransfer.disj_congr (SmallModeFormulaConstantApplication.constant_iff hZ modeIndex hSmall 0 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hm hc hv) (SyntaxTypeLocalTransfer.disj_congr (SmallModeFormulaConstantApplication.constant_iff hZ modeIndex hSmall 1 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hm hc hv) (SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaArityApplications.application_iff hZ w mode depth parameter input output r V hw hc hv) (SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaArityApplications.binary_iff hZ 3 1 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) (SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaArityApplications.nonbinder_iff hZ 4 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) (SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaArityApplications.binary_iff hZ 5 3 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) (SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaArityApplications.binary_iff hZ 6 3 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) (SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaArityApplications.binary_iff hZ 7 3 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) (SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaArityApplications.binary_iff hZ 8 3 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) (SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaBinderApplication.application_iff hZ 9 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) (SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaBinderApplication.application_iff hZ 10 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) (SyntaxTypeLocalTransfer.iff_refl .bot)))))))))))
+  exact SyntaxTypeLocalTransfer.disj_congr (SmallModeFormulaConstantApplication.constant_iff hZ modeIndex hSmall 0 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hm hc hv) <|
+    SyntaxTypeLocalTransfer.disj_congr (SmallModeFormulaConstantApplication.constant_iff hZ modeIndex hSmall 1 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hm hc hv) <|
+    SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaArityApplications.application_iff hZ w mode depth parameter input output r V hw hc hv) <|
+    SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaArityApplications.binary_iff hZ 3 1 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) <|
+    SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaArityApplications.nonbinder_iff hZ 4 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) <|
+    SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaArityApplications.binary_iff hZ 5 3 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) <|
+    SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaArityApplications.binary_iff hZ 6 3 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) <|
+    SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaArityApplications.binary_iff hZ 7 3 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) <|
+    SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaArityApplications.binary_iff hZ 8 3 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) <|
+    SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaBinderApplication.application_iff hZ 9 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) <|
+    SyntaxTypeLocalTransfer.disj_congr (OriginalFormulaBinderApplication.application_iff hZ 10 (by simp [OriginalFormulaClasses.selected]) w mode depth parameter input output r V hw hc hv) <|
+    SyntaxTypeLocalTransfer.iff_refl .bot
 
-theorem at_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
-    (w mode depth parameter input output r : Fin m) (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral modeIndex mode))
+model_theorem at_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
+    (w mode depth parameter input output r : Fin m) ⟪smallModeNumeral⟫
     (hc : Derives Γ (OriginalTransformRowSyntax.row 3 w mode depth parameter input output r)) :
     Derives Γ ((HornLookupConditionSyntax.condition w r).iff (outcomes w mode depth parameter input output)) := by
   obtain_object hB : B from (HornUniversalTraceValue.exists_value hZ w) in Δ : Γ

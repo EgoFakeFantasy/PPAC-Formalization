@@ -5,9 +5,7 @@ import PPAC.Migration.ForcingSliceCandidate
 import PPAC.Migration.ForcingSectionInjection
 
 namespace PPAC.Migration.ForcingSliceAssembly
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args2 args3)
 open ForcingMapConditions (MapRel)
@@ -20,12 +18,9 @@ open ForcingPairUnion (domain domain_semantics)
 open ForcingHS (HS)
 open ForcingSupportedNames (Supported)
 open ForcingRelationGraphForcing (Holds)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 400000
-universe u v
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v
 
 private def five {α : Type v} (c a b x y : α) : Fin 5 → α :=
   Fin.lastCases y (Fin.lastCases x (args3 c a b))
@@ -129,8 +124,7 @@ theorem mono {k : Nat} {R : Formula (k+2)} {H : Formula (k+1)} {Q : Formula (k+3
     (hpre : ForcingAtomicBasic.PreorderOn R env P)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
     (hqp : MapRel R env q p) (h : Union R H Q env P O choices p x y) : Union R H Q env P O choices q x y := by
-  intro r hr hrq
-  exact h r hr (hpre.2 r q p hr hq hp hrq hqp)
+  exact ForcingAtomicBasic.DenseBelow.restrict hpre hp hq hqp h
 
 theorem regular {k : Nat} {R : Formula (k+2)} {H : Formula (k+1)} {Q : Formula (k+3)}
     {env : Fin k → M.Carrier .set} {P O choices p x y : M.Carrier .set}
@@ -138,10 +132,7 @@ theorem regular {k : Nat} {R : Formula (k+2)} {H : Formula (k+1)} {Q : Formula (
     (h : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p → ∃ r,
       (Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R env r q ∧ Union R H Q env P O choices r x y) :
     Union R H Q env P O choices p x y := by
-  intro q hq hqp
-  obtain ⟨r,hr,hrq,hRel⟩ := h q hq hqp
-  obtain ⟨s,hs,hsr,i,hi,c,hc,a,b,hQ,hPart⟩ := hRel r hr (hpre.1 r hr)
-  exact ⟨s,hs,hpre.2 s r q hs hr hq hsr hrq,i,hi,c,hc,a,b,hQ,hPart⟩
+  exact ForcingAtomicBasic.DenseBelow.flatten hpre h
 
 model_theorem congruent ⟪modelRelationArity⟫ {H : Formula (k+1)} {Q : Formula (k+3)}
     {env : Fin k → M.Carrier .set} {P O choices p x y x' y' : M.Carrier .set}
@@ -363,11 +354,8 @@ private theorem union_one {choices p q x y z : M.Carrier .set}
       env (env (rho 6)) (env O) choices q x z) :
     Forces true (orderFormula (rho 0) mul) env (env (rho 6)) y z q := by
   apply ForcingAtomicBasic.eq_of_dense hM hpre hq
-  intro r hr hrq
-  obtain ⟨stage,hs,hsr,i,hi,c,hc,a,b,hQ,hPart⟩ := hU r hr hrq
-  have hsq := hpre.2 stage r q hs hr hq hsr hrq
-  obtain ⟨t,ht,hts,j,_hj,c',hc',a',b',hQ',hPart'⟩ := hU' stage hs hsq
-  have htq := hpre.2 t stage q ht hs hq hts hsq
+  apply ForcingAtomicBasic.DenseBelow.compare hpre hq hU hU'
+  rintro stage hs ⟨i,hi,c,hc,a,b,hQ,hPart⟩ t ht hts htq ⟨j,_hj,c',hc',a',b',hQ',hPart'⟩
   have htp := hpre.2 t q p ht hq hp htq hqp
   have hPart := (part_iff hM hpre hs).mp hPart
   have hPart' := (part_iff hM hpre ht).mp hPart'
@@ -383,8 +371,8 @@ private theorem union_one {choices p q x y z : M.Carrier .set}
   have hcc := (hUnique c hc).trans (hUnique c' hc').symm
   cases hcc
   have hMap := ForcingIndexedImage.injection_mapsTo hM hpre hp (hFamily i c hi hc a b hQ)
-  exact ⟨t,ht,hpre.2 t stage r ht hs hr hts hsr,ForcingKernelImage.mapsTo_unique_reuse hM hpre hp ht htp hMap hx hy hz hxA
-    (ForcingFormula.mono hM hpre _ _ hs ht hts hPart.2.2) hPart'.2.2⟩
+  exact ForcingKernelImage.mapsTo_unique_reuse hM hpre hp ht htp hMap hx hy hz hxA
+    (ForcingFormula.mono hM hpre _ _ hs ht hts hPart.2.2) hPart'.2.2
 
 /-- The source injectivity case uses disjoint source pieces, without claiming
 that those pieces cover X and without requiring candidates to section f. -/
@@ -404,11 +392,8 @@ private theorem union_injective {choices p q x y z : M.Carrier .set}
       env (env (rho 6)) (env O) choices q y z) :
     Forces true (orderFormula (rho 0) mul) env (env (rho 6)) x y q := by
   apply ForcingAtomicBasic.eq_of_dense hM hpre hq
-  intro r hr hrq
-  obtain ⟨stage,hs,hsr,i,hi,c,hc,a,b,hQ,hPart⟩ := hU r hr hrq
-  have hsq := hpre.2 stage r q hs hr hq hsr hrq
-  obtain ⟨t,ht,hts,j,_hj,c',hc',a',b',hQ',hPart'⟩ := hU' stage hs hsq
-  have htq := hpre.2 t stage q ht hs hq hts hsq
+  apply ForcingAtomicBasic.DenseBelow.compare hpre hq hU hU'
+  rintro stage hs ⟨i,hi,c,hc,a,b,hQ,hPart⟩ t ht hts htq ⟨j,_hj,c',hc',a',b',hQ',hPart'⟩
   have htp := hpre.2 t q p ht hq hp htq hqp
   have hPart := (part_iff hM hpre hs).mp hPart
   have hPart' := (part_iff hM hpre ht).mp hPart'
@@ -421,9 +406,9 @@ private theorem union_injective {choices p q x y z : M.Carrier .set}
   obtain ⟨chosen,_hChosen,hUnique⟩ := hChoices.2 i hi
   have hcc := (hUnique c hc).trans (hUnique c' hc').symm
   cases hcc
-  exact ⟨t,ht,hpre.2 t stage r ht hs hr hts hsr,ForcingIndexedImage.injection_one hM hpre hp (hFamily i c hi hc a b hQ)
+  exact ForcingIndexedImage.injection_one hM hpre hp (hFamily i c hi hc a b hQ)
     hx hy hz ht htp (ForcingAtomicBasic.mem_mono hM hpre ht hts hPart.1) hPart'.1
-    (ForcingFormula.mono hM hpre _ _ hs ht hts hPart.2.2) hPart'.2.2⟩
+    (ForcingFormula.mono hM hpre _ _ hs ht hts hPart.2.2) hPart'.2.2
 
 
 /-- Source totality uses the ALREADY accepted dense occurrence cover and
@@ -487,7 +472,7 @@ end ActualPieces
 support are exactly the source inputs. The ACTUAL Q equations discharge the
 partition/subset/disjointness consumers; the EXISTING collector constructs
 the one graph and full source injection, including functionOn and no junk. -/
-model_theorem assemble (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
+family_theorem assemble (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F S H mul top O f s A X Y checkedO Cart choices p : Fin k)
     ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
@@ -508,9 +493,7 @@ model_theorem assemble (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssi
     (hCandidates : ∀ i c, (Project.FirstOrderSemantics.reduct M).mem i (env O) → PureKuratowski.PairMember M i c (env choices) →
       ForcingUniformMaximum.Selected env rho G F mul (env H) (env p)
         (ForcingSliceParameters.parameterFormula rho G F S mul top O f s A X Y) (Source.SetLanguage.injection 2 0 1) i c)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem (env p) (env (rho 6)))
-    (hs : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env s) (env Cart) (env X))
-      (env (rho 6)) (env p) (Source.SetLanguage.surjection 0 1 2))
+    ⟪indexedImageForce [hf => hs, f => s, X => Cart, Y => X]⟫
     (hf : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env f) (env X) (env Y))
       (env (rho 6)) (env p) (Source.SetLanguage.surjection 0 1 2)) :
     ∃ graph, ForcingRelationGraph.Graph (orderFormula (rho 0) mul)
@@ -570,9 +553,7 @@ model_theorem assemble (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssi
     intro p' x y _hpW _hx _hy hDense
     apply (relation_semantics env R HC Q (rho 6) O choices p' x y).mpr
     apply regular hpre
-    intro q hq hqp
-    obtain ⟨r,hr,hrq,hRel⟩ := hDense q hq hqp
-    exact ⟨r,hr,hrq,(relation_semantics env R HC Q (rho 6) O choices r x y).mp hRel⟩
+    exact ForcingAtomicBasic.DenseBelow.map hDense (fun r hr hRel => (relation_semantics env R HC Q (rho 6) O choices r x y).mp hRel)
   have hTotal : ForcingRelationGraphFunctions.Total R (ForcingRelationGraphApplication.actionAt rho) U env W (env G) (env F) (env Y) (env X) (env p) := by
     intro x hx q hq hqp hxY r hr hrq
     have hx' := (domain_semantics env rho G F x).mpr ((ForcingRelationGraphApplication.hs_actionAt env rho _ _ _ _).mp hx)

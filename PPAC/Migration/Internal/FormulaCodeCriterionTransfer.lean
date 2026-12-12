@@ -6,6 +6,7 @@ open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxTermSyntax SyntaxLogical
 open SyntaxTypeJudgmentSyntax FormulaCodeSyntax FormulaCodeCongruence
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
+formula_proofs FormulaCodeCriterionTransfer.constructor_criteria {
 theorem typed_iff_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n b f : Fin m)
     (hc : Derives Γ (carrier w a c)) : Derives Γ ((typed w c n b f).iff (formulaCode w n b f)) := by
   have hh := FormulaCodeCarrier.code_iff_typed hZ w a c n b f hc
@@ -50,7 +51,9 @@ theorem single_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat)
     simpa only [carrier_rename] using Derives.rename Fin.castSucc hc
   exact single_fields_iff (ZFContext.rename hZ Fin.castSucc) tag advance
     w.castSucc a.castSucc c.castSucc b.castSucc f.castSucc (Fin.last m) n.castSucc hc1
+}
 
+formula_proofs FormulaCodeCriterionTransfer.binary_iff {
 theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w a c b f n : Fin m)
     (hc : Derives Γ (carrier w a c)) :
     Derives Γ ((SyntaxTypeRecursiveSyntax.binaryCase kind w c b f n).iff (FormulaCodeRecursiveSyntax.binaryCase kind w b f n)) := by
@@ -63,7 +66,9 @@ theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin
   exact binary_fields_iff (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) kind
     w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc
     (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc hc2
+}
 
+formula_proofs FormulaCodeCriterionTransfer.all_iff {
 theorem all_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n b f : Fin m)
     (hc : Derives Γ (carrier w a c)) :
     Derives Γ ((SyntaxTypeRecursiveSyntax.allCases w c n b f).iff (FormulaCodeRecursiveSyntax.allCases w n b f)) := by
@@ -76,6 +81,7 @@ theorem all_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n b f :
             (disj_congr (binary_iff hZ 3 w a c b f n hc)
               (disj_congr (single_iff hZ 9 true w a c b f n hc)
                 (single_iff hZ 10 true w a c b f n hc)))))))
+}
 
 theorem criterion_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n b f : Fin m)
     (hc : Derives Γ (carrier w a c)) :

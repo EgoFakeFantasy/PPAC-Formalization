@@ -11,24 +11,18 @@ def check {m} (advance : Bool) (w h x r s a b c d q : Fin m) : Formula m :=
 derive_rename check {m k} (advance : Bool) (w h x r s a b c d q : Fin m) (ρ : Fin m → Fin k) by
   cases advance <;> simp only [check, Bool.false_eq_true, ↓reduceIte, read_rename, advanced_rename]
 
-def singleData {m} (tag : Nat) (advance : Bool) (w h r s a b c d n q x X : Fin m) : Formula m :=
-  (singleCode tag w x n).conj ((Formula.mem x n).conj ((singleCode tag w X q).conj (check advance w h x r s a b c d X)))
+source_relation singleData {m k} (tag : Nat) (advance : Bool) (w h r s a b c d n q x X : Fin m) via ρ :=
+  ⟪singleCode(tag, w, x, n) ∧ (x ∈ n ∧ (singleCode(tag, w, X, q) ∧ check(advance, w, h, x, r, s, a, b, c, d, X)))⟫
 
 def singleBody {m} (tag : Nat) (advance : Bool) (w h r s a b c d n q : Fin m) : Formula (m+2) :=
   singleData tag advance w.castSucc.castSucc h.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
 
-def single {m} (tag : Nat) (advance : Bool) (w h r s a b c d n q : Fin m) : Formula m := .ex (.ex (singleBody tag advance w h r s a b c d n q))
-
-derive_rename singleData {m k} (tag : Nat) (advance : Bool) (w h r s a b c d n q x X : Fin m) (ρ : Fin m → Fin k) by
-  simp only [singleData, Formula.rename, singleCode_rename, check_rename]
-
-derive_rename single {m k} (tag : Nat) (advance : Bool) (w h r s a b c d n q : Fin m) (ρ : Fin m → Fin k) by
-  simp only [single, singleBody, Formula.rename, singleData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation single {m k} (tag : Nat) (advance : Bool) (w h r s a b c d n q : Fin m) via ρ := .ex (.ex (singleBody tag advance w h r s a b c d n q))
+  naturality_by simp only [single, singleBody, Formula.rename, singleData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_single {m} {Γ : Context m} (tag : Nat) (advance : Bool) (w h r s a b c d n q x X : Fin m)
     (hd : Derives Γ (singleData tag advance w h r s a b c d n q x X)) : Derives Γ (single tag advance w h r s a b c d n q) := by
-  apply Derives.exI x
-  apply Derives.exI X
+  supply_objects [x, X]
   simpa only [singleBody, Formula.instantiate, Formula.rename, singleData_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hd
 
@@ -39,17 +33,12 @@ source_relation binaryData {m k} (kind : Fin 4) (w h r s a b c d n q x y X Y : F
 def binaryBody {m} (kind : Fin 4) (w h r s a b c d n q : Fin m) : Formula (m+4) :=
   binaryData kind w.castSucc.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
 
-def binary {m} (kind : Fin 4) (w h r s a b c d n q : Fin m) : Formula m := .ex (.ex (.ex (.ex (binaryBody kind w h r s a b c d n q))))
-
-derive_rename binary {m k} (kind : Fin 4) (w h r s a b c d n q : Fin m) (ρ : Fin m → Fin k) by
-  simp only [binary, binaryBody, Formula.rename, binaryData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation binary {m k} (kind : Fin 4) (w h r s a b c d n q : Fin m) via ρ := .ex (.ex (.ex (.ex (binaryBody kind w h r s a b c d n q))))
+  naturality_by simp only [binary, binaryBody, Formula.rename, binaryData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_binary {m} {Γ : Context m} (kind : Fin 4) (w h r s a b c d n q x y X Y : Fin m)
     (hd : Derives Γ (binaryData kind w h r s a b c d n q x y X Y)) : Derives Γ (binary kind w h r s a b c d n q) := by
-  apply Derives.exI x
-  apply Derives.exI y
-  apply Derives.exI X
-  apply Derives.exI Y
+  supply_objects [x, y, X, Y]
   simpa only [binaryBody, Formula.instantiate, Formula.rename, binaryData_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hd
 

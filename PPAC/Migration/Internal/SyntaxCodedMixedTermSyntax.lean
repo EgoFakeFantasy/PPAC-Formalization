@@ -26,8 +26,7 @@ derive_rename existsOutput {m k} (w R S a b c d n) with ρ using
 theorem intro_substituted {m} {Γ : Context m} (w R S a b c d n q r s : Fin m)
     (he : Derives Γ (SyntaxMixedImageCodeSyntax.encodings w r s a b c d R S))
     (hq : Derives Γ (SyntaxMixedTermSyntax.substituted w r s a b c d n q)) : Derives Γ (substituted w R S a b c d n q) := by
-  apply Derives.exI r
-  apply Derives.exI s
+  supply_objects [r, s]
   exact of_eq (by simp only [body, Formula.instantiate, Formula.rename, SyntaxMixedImageCodeSyntax.encodings_rename,
     SyntaxMixedTermSyntax.substituted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI he hq)
 

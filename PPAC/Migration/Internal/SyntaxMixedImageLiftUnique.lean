@@ -8,20 +8,15 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem prefixed_subst_table {m} {Γ : Context m} (w f F a c d z A g : Fin m)
     (he : Derives Γ (.equal f F)) (hp : Derives Γ (SyntaxTermImagePrefixSyntax.prefixed w f a c d z A g)) :
     Derives Γ (SyntaxTermImagePrefixSyntax.prefixed w F a c d z A g) := by
-  let P := SyntaxTermImagePrefixSyntax.prefixed w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc z.castSucc A.castSucc g.castSucc
-  have e0 : P.instantiate f = SyntaxTermImagePrefixSyntax.prefixed w f a c d z A g := by
-    simp only [P, Formula.instantiate, SyntaxTermImagePrefixSyntax.prefixed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate F = SyntaxTermImagePrefixSyntax.prefixed w F a c d z A g := by
-    simp only [P, Formula.instantiate, SyntaxTermImagePrefixSyntax.prefixed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hp))
+  subst_object he in hp at_matrix
+    (SyntaxTermImagePrefixSyntax.prefixed w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc z.castSucc A.castSucc g.castSucc) via [SyntaxTermImagePrefixSyntax.prefixed_rename]
 
 theorem unique_pair {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a b c d A C n k h K H : Fin m)
     (hl : Derives Γ (lifted w R S r s a b c d A C n k h))
     (hL : Derives Γ (lifted w R S r s a b c d A C n K H)) : Derives Γ ((Formula.equal k K).conj (Formula.equal h H)) := by
   obtain_object B := body w R S r s a b c d A C n k h from hl in Ξ : Γ
   carry_facts Ξ via (under · B) with [hL ⇒ hL1 := (lifted_rename w R S r s a b c d A C n K H Fin.castSucc)]
-  obtain_object hD : D from hL1 in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ B) D
+  with_zf (ZFContext.under hZ B) as hZ2 : obtain_object hD : D from hL1 in Δ : Ξ
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have hb2 : Derives Δ ((raised_coords% SyntaxTermImagePushBoth.both 2 (w R S c d C d r s a b) (Fin.last m).castSucc h.castSucc.castSucc).conj
       (SyntaxTermImagePrefixSyntax.prefixed w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc C.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc A.castSucc.castSucc k.castSucc.castSucc)) :=

@@ -1,3 +1,4 @@
+import PPAC.Migration.ProofTransport
 import PPAC.Migration.ForcingDensityGuards
 
 /-! OpenAI 1581d4c, the two witnesses in `SymmetricNames.separationTest`
@@ -68,11 +69,7 @@ theorem from_openings {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (implication test w z b G Q) := by
   let out := implication test w z b G Q
   have base := Derives.conjL hLeft
-  have hw := Derives.conjL base
-  have hz := Derives.conjL (.conjR base)
-  have one := Derives.conjL (.conjR (.conjR (.conjR base)))
-  have big := Derives.conjL (.conjR (.conjR (.conjR (.conjR base))))
-  have term := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR base))))))
+  read_conjunction base as ⟨hw, hz, _, one, big, _, term, _⟩
   have left := read_opened false w z a f alpha b A B t T S n x P v u hLeft
   have right := read_opened false w z a f alpha b A B t T S q y Q v s hRight
   have same := StructuralConsUnique.unique hZ w t (v 8) (s 7) (u 7) hw
@@ -104,8 +101,7 @@ theorem from_openings {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     of_eq (rename_comp F r t') (move (carry p))
   have law := Derives.conjL (.conjR hK)
   have localType := Derives.conjR (.conjR hK)
-  have hw₂ := of_eq (omega_rename _ ρ) (pass hw)
-  have hz₂ := of_eq (empty_rename _ ρ) (pass hz)
+  move_facts pass with [hw => hw₂ : omega_rename, hz => hz₂ : empty_rename]
   have weakened := of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ t') (move weak)
   have project := ForcingRelationGuardProof.project hZ₂ test true (ρ w) (ρ z) (ρ B)
     (t' (e 0)) (ρ (u 8)) (k 0) hw₂ hz₂
@@ -165,8 +161,7 @@ theorem with_paired_openings {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence
     (s (r t)) (s (r T)) (s (r S)) (s (r n)) (s (r x)) (s (r P)) (s ∘ v) u)
     left (out.rename r) ?_
   intro l₁ Δ₁ s u hZ₂ move openedLeft
-  have raisedRight := of_eq (ForcingFreshParentOpening.quantifiedAtImages_rename universal
-    _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ s) (move right)
+  move_facts move with [right => raisedRight : ForcingFreshParentOpening.quantifiedAtImages_rename]
   refine of_eq (rename_comp out r s).symm ?_
   let e := s ∘ r
   refine eliminate_objects hZ₂ 9 (fun t' p => quantifiedData universal
@@ -177,8 +172,7 @@ theorem with_paired_openings {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence
   let ρ := t' ∘ e
   have pass {F : Formula m} (pr : Derives Γ F) : Derives Δ₂ (F.rename ρ) :=
     of_eq (rename_comp F e t') (next (of_eq (rename_comp F r s) (move (carry pr))))
-  have openedLeft' := of_eq (quantifiedData_rename universal _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ t')
-    (next openedLeft)
+  move_facts next with [openedLeft => openedLeft' : quantifiedData_rename]
   exact of_eq (rename_comp out e t').symm
     (use ρ (t' ∘ s ∘ v) (t' ∘ u) p hZ₃ pass openedLeft' openedRight)
 
@@ -207,8 +201,7 @@ theorem with_fresh_term {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
       (SyntaxTermSyntax.term (s (r w)) (s (r z)) (s B) (tv 0)))) fresh (out.rename r) ?_
   intro l₁ Δ₁ s ts hZ₂ move term
   let ρ := s ∘ r
-  have pass {F : Formula m} (pr : Derives Γ F) : Derives Δ₁ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry pr))
+  have pass : ProofTransport.Along Γ Δ₁ ρ := ProofTransport.compose r s @carry @move
   refine of_eq (rename_comp out r s).symm ?_
   refine InternalProofTemplates.eliminate_successor hZ₂ (ρ w) (ρ z)
     (of_eq (omega_rename _ ρ) (pass hw)) (pass w0) (out.rename ρ) ?_
@@ -253,14 +246,6 @@ theorem with_paired_query_openings {m : Nat} {Γ : Context m} (hZ : ZFContext.Ev
   exact of_eq (rename_comp out r s).symm (use (s ∘ r) (s A) (s B) (s t) v u v' zf
     (fun h => of_eq (rename_comp _ r s) (move (carry h))) left right)
 
-theorem witness_proof_output {m} {Γ : Context m}
-    (w z b G A B : Fin m) (e : Derives Γ (.equal A B))
-    (h : Derives Γ (implication test w z b G A)) :
-    Derives Γ (implication test w z b G B) := by
-  let P := implication test w.castSucc z.castSucc b.castSucc G.castSucc (Fin.last m)
-  exact of_eq (by simp only [P, Formula.instantiate, implication_rename,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (.eqSubst P e (of_eq (by simp only [P, Formula.instantiate, implication_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) h))
+object_subst_rule witness_proof_output for implication (test) [w z b G A] along A => B using e h
 
 end PPAC.Migration.ForcingExistentialTransfer

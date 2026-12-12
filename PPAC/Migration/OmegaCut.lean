@@ -14,9 +14,7 @@ theorem zero_cut {m} {Γ : Context m} (w i : Fin m)
   have hu := empty_universal (Fin.last m) heZ (.conjR hZ)
   have hw := Derives.impE (.conjR (cut_at w.castSucc i.castSucc (Fin.last m) hcZ)) (.conjI (.conjL hZ) hu)
   have hr : Derives Γz (zeroIn w.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, Formula.rename, empty_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hw (Derives.conjR hZ)
+    supply_objects [(Fin.last m)] by_matrix [Formula.rename, empty_rename] using Derives.conjI hw (Derives.conjR hZ)
   simpa only [Formula.raise, zeroIn_rename] using hr
 
 theorem step_cut {m} {Γ : Context m} (w i x : Fin m)
@@ -33,9 +31,7 @@ theorem step_cut {m} {Γ : Context m} (w i x : Fin m)
   have hu := successor_universal (Fin.last m) x.castSucc heT (.conjR hT) hxT
   have hw := Derives.impE (.conjR (cut_at w.castSucc i.castSucc (Fin.last m) hcT)) (.conjI (.conjL hT) hu)
   have hr : Derives Γt (stepIn w.castSucc x.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, Formula.rename, successor_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hw (Derives.conjR hT)
+    supply_objects [(Fin.last m)] by_matrix [Formula.rename, successor_rename] using Derives.conjI hw (Derives.conjR hT)
   simpa only [Formula.raise, stepIn_rename] using hr
 
 theorem cut_is_inductive {m} {Γ : Context m} (w i : Fin m)

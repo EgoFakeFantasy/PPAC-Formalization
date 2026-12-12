@@ -80,19 +80,12 @@ model_theorem exists_selected_table ⟪modelWithDirectedChoice⟫ (n D I mul F :
   let domainSchema : Project.UnarySchema 5 := {
     body := .existsE (candidate 2 3 4 5 6 1 0)
     freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,candidate_freeClosed] }
-  obtain ⟨U,hU⟩ := ZF.separation_exists_d hZF domainSchema env NN
-  have hDomain : KeyDomain n D I mul F U := by
-    intro key
-    have hd : domainSchema.denote env key ↔ ∃ ab, Candidate n D I mul F key ab := by
-      simpa only [Project.UnarySchema.denote,domainSchema,Project.Formula.satisfies_exists_iff] using!
-        exists_congr (fun ab => candidate_semantics hM ((env.push key).push ab) 2 3 4 5 6 1 0)
-    constructor
-    · intro hk
-      exact hd.mp ((hU key).mp hk).2
-    · rintro ⟨ab,h⟩
-      have hSaved := h
-      obtain ⟨i,j,a,b,r,s,hkey,_,hi,hj,_⟩ := h
-      exact (hU key).mpr ⟨(hNN key).mpr ⟨i,hi,j,hj,hkey⟩,hd.mpr ⟨ab,hSaved⟩⟩
+  have hd key : domainSchema.denote env key ↔ ∃ ab, Candidate n D I mul F key ab := by
+    simpa only [Project.UnarySchema.denote,domainSchema,Project.Formula.satisfies_exists_iff] using!
+      exists_congr (fun ab => candidate_semantics hM ((env.push key).push ab) 2 3 4 5 6 1 0)
+  obtain ⟨U,hDomain⟩ := ExactSeparation.bounded hZF domainSchema env NN hd (by
+    rintro key ⟨_,i,j,a,b,r,s,hkey,_,hi,hj,_⟩
+    exact (hNN key).mpr ⟨i,hi,j,hj,hkey⟩)
   obtain ⟨P,hP,hSelect⟩ := ExistingSmallUnion.uniformize_formula_l pair
     (ConstructionDirectedCardinality.models_zfc hM hChoice) schema env (X := U) (Y := DD) (by
       intro key hk

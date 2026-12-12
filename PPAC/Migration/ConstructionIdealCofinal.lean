@@ -97,8 +97,7 @@ model_theorem directed_cofinal_sequence ⟪modelWithDirectedChoice⟫
         freeClosed := monotoneAt_freeClosed _ _ _ _ }
       let ρ : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 :=
         { bound := Fin.cases node (Fin.cases mul (fun _ => D)), free := fun _ => D }
-      obtain ⟨S,hS⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) φ ρ w
-      exact ⟨S,fun j => (hS j).trans (and_congr_right (fun _ => monotoneAt_semantics hM (ρ.push j) 3 2 1 0))⟩
+      exact ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) φ ρ w (fun j => monotoneAt_semantics hM (ρ.push j) 3 2 1 0)
     · intro z hz i x y hij hix hzy
       rcases hij with rfl | hmem
       · have he := function_unique hNode.1 hix hzy

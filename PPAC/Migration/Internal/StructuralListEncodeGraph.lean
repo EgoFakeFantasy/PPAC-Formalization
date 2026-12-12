@@ -19,16 +19,10 @@ theorem pair_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (f p i y :
 theorem member_image {m} {Γ : Context m} (w f l n p : Fin m)
     (hf : Derives Γ (functionOn f l)) (hr : Derives Γ (reading w f l n)) (hp : Derives Γ (.mem p f)) : Derives Γ (image w n l p) := by
   have he := Derives.impE (entries_at f l p (.conjL hf)) hp
-  let I := Formula.ex ((Formula.mem (Fin.last m).castSucc l.castSucc.castSucc).conj
-    (ordered p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
-  let Ξ := Context.add I (Context.image Formula.raise Γ)
-  change Derives Γ (.ex I) at he
-  apply Derives.exE (p := I) he
-  let Y := (Formula.mem (Fin.last m).castSucc l.castSucc.castSucc).conj
-    (ordered p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-  let Δ := Context.add Y (Context.image Formula.raise Ξ)
-  have hy : Derives Ξ (.ex Y) := .hyp (Or.inl rfl)
-  apply Derives.exE (p := Y) hy
+  obtain_object [change] I := Formula.ex ((Formula.mem (Fin.last m).castSucc l.castSucc.castSucc).conj
+    (ordered p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))) from he in Ξ : Γ
+  obtain_object Y := (Formula.mem (Fin.last m).castSucc l.castSucc.castSucc).conj
+    (ordered p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))) from (show Derives Ξ (.ex Y) from .hyp (Or.inl rfl)) in Δ : Ξ
   carry_facts Δ via (under · Y) with [(under hr I) ⇒ hr2 normalize [Formula.raise, reading_rename]]
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
   have he2 := GraphLogic.edge_intro _ _ _ _ (under (under hp I) Y) (.conjR hY)
@@ -41,12 +35,8 @@ theorem image_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l n 
     (hr : Derives Γ (reading w f l n)) (hp : Derives Γ (image w n l p)) : Derives Γ (.mem p f) := by
   obtain_object [change] hI : I := (Formula.mem (Fin.last m) l.castSucc).conj (entry w.castSucc n.castSucc (Fin.last m) p.castSucc)
     from hp in Ξ : Γ
-  let Y := (field w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).conj
-    (ordered p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-  let Δ := Context.add Y (Context.image Formula.raise Ξ)
-  have hy : Derives Ξ (.ex Y) := .conjR hI
-  apply Derives.exE (p := Y) hy
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ I) Y
+  with_zf (ZFContext.under hZ I) as hZ2 : obtain_object Y := (field w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).conj
+    (ordered p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))) from (show Derives Ξ (.ex Y) from .conjR hI) in Δ : Ξ
   carry_facts Δ via (under · Y) with [(under hr I) ⇒ hr2 normalize [Formula.raise, reading_rename]]
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
   have hread := reading_at _ _ _ _ _ (Fin.last (m+1)) hr2 (under (.conjL hI) Y)
@@ -55,16 +45,12 @@ theorem image_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l n 
 
 theorem graph_from_reading {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l n : Fin m)
     (hf : Derives Γ (functionOn f l)) (hr : Derives Γ (reading w f l n)) : Derives Γ (graph w n l f) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
+  open_universals 1 in Δ : Γ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.rename hZ Fin.castSucc
-  have hf1 : Derives Δ (functionOn f.castSucc l.castSucc) := by simpa only [Formula.raise, functionOn_rename] using Derives.rename Fin.castSucc hf
-  have hr1 : Derives Δ (reading w.castSucc f.castSucc l.castSucc n.castSucc) := by simpa only [Formula.raise, reading_rename] using Derives.rename Fin.castSucc hr
-  apply Derives.conjI
-  · apply Derives.impI
-    exact member_image _ _ _ _ _ (add hf1 _) (add hr1 _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact image_member (ZFContext.add hZ1 _) _ _ _ _ _ (add hr1 _) (.hyp (Or.inl rfl))
+  raise_facts 1 with [hf => hf1 : functionOn_rename, hr => hr1 : reading_rename]
+  apply Derives.conjImpI
+  · exact member_image _ _ _ _ _ (add hf1 _) (add hr1 _) (.hyp (Or.inl rfl))
+  · exact image_member (ZFContext.add hZ1 _) _ _ _ _ _ (add hr1 _) (.hyp (Or.inl rfl))
 
 theorem zero_reading {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l z n : Fin m)
     (hw : Derives Γ (omega w)) (hl : Derives Γ (.mem l w)) (hz : Derives Γ (empty z))

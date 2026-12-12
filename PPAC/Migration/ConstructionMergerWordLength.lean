@@ -33,14 +33,10 @@ theorem length_unique (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨hnw,f,x,hf,_,hq⟩ := hn
   obtain ⟨hmw,f',x',hf',_,hq'⟩ := hm
   obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  exact SetTheory.Structure.IsSequenceOfLength.length_eq hZF.1
-    (ConstructionProbeRaw.native_sequence hM (hw.members_areOrdinals hZF n hnw) hf)
-    (ConstructionProbeRaw.native_sequence hM (hw.members_areOrdinals hZF m hmw) hf')
+  exact ForcingConditionGraphs.function_domain_unique hM hf.1 hf'.1
 
-theorem old_length (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D L zero x q n : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
+model_theorem old_length (hM : FirstOrder.Theory.Models M nativeZF)
+    {w D L zero x q n : M.Carrier .set} ⟪omegaAndEmptySet⟫
     (hOld : Old zero D x q) (hn : Length w D L q n) : n = zero := by
   obtain ⟨hnw,f,x',hf,_,hq⟩ := hn
   obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hOld.2 hq
@@ -63,10 +59,9 @@ theorem cons_length (hM : FirstOrder.Theory.Models M nativeZF)
   have heM := length_unique hM hw hm' hm
   exact heM ▸ heN ▸ hsucc
 
-theorem act_length (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem act_length (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A q x out n m : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
+    ⟪omegaAndEmptySet⟫
     (ha : Act w D L zero mul A q x out) (hn : Length w D L q n) (hm : Length w D L out m) : n = m := by
   rcases ha.2 with ⟨a,ax,hOld,_,hOut⟩ | ⟨s,t,sx,hCons,_,hOut⟩
   · exact (old_length hM hw hz hOld hn).trans (old_length hM hw hz hOut hm).symm
@@ -84,7 +79,7 @@ interpret_project_formula length {m0} (w D L q n) ↔ Length
   interpreted_with [KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
     ForcingSupportSize.mapsTo_semantics (M := M)]
 
-def lengthProductAt {m0 : Nat} (w D L W plus H q : Fin m0) : Project.Formula 1 m0 :=
+model_formula lengthProductAt {m0 : Nat} (w D L W plus H q : Fin m0) : Project.Formula 1 m0 :=
   (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 4) (.bound
   W.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product
   H.succ.succ.succ.succ.succ 4 q.succ.succ.succ.succ.succ 3)) (.imp (length w.succ.succ.succ.succ.succ
@@ -92,9 +87,8 @@ def lengthProductAt {m0 : Nat} (w D L W plus H q : Fin m0) : Project.Formula 1 m
   D.succ.succ.succ.succ.succ L.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ 1) (.imp (length
   w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ L.succ.succ.succ.succ.succ 3 0)
   (ProjectSyntax.encode id (ForcingDiagramOrder.product plus.succ.succ.succ.succ.succ 2 1 0))))))))))))
-
-theorem lengthProductAt_freeClosed {m0 : Nat} (w D L W plus H q : Fin m0) : (lengthProductAt w D L W plus H q).FreeClosed := by
-  simp -implicitDefEqProofs [lengthProductAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,length_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [lengthProductAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,length_freeClosed]
 
 theorem lengthProductAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (w D L W plus H q : Fin m0) :

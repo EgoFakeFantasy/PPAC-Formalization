@@ -18,11 +18,9 @@ theorem at_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h n i y v :
   have h3 := LookupTableLocalTransfer.run_iff hZ w h n i y hw hn hg
   have hh := SyntaxTypeLocalTransfer.iff_trans h1 (SyntaxTypeLocalTransfer.iff_trans h2
     (FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl (LookupTableProgramSyntax.legal w i y)) h3))
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .conjI (add hn _) (.impE (add (.conjL hh) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (add (.conjR hh) _) (.conjR (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .conjI (add hn _) (.impE (add (.conjL hh) _) (.hyp (Or.inl rfl)))
+  · exact .impE (add (.conjR hh) _) (.conjR (.hyp (Or.inl rfl)))
 
 theorem at_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y v : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w))
@@ -30,11 +28,8 @@ theorem at_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y v : 
     Derives Γ ((executed w n i y).iff (criterion w n i y)) := by
   have ho := NaturalOrderBasic.ordinal hZ w n hw hn
   have hh := LookupTableHistory.from_value hZ w n v ho hv
-  let B := (LookupTableRecursionSyntax.graph w.castSucc (Fin.last m) n.castSucc).conj
-    (LookupTableOperatorSyntax.value w.castSucc n.castSucc (Fin.last m) v.castSucc)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hh
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object B := (LookupTableRecursionSyntax.graph w.castSucc (Fin.last m) n.castSucc).conj
+    (LookupTableOperatorSyntax.value w.castSucc n.castSucc (Fin.last m) v.castSucc) from hh in Δ : Γ
   move_facts (under · B) with [hw => hw1, hv => hv1 : LookupTableEvaluationSyntax.evaluation_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ht := at_step hZ1 w.castSucc (Fin.last m) n.castSucc i.castSucc y.castSucc v.castSucc hw1 (under hn B) hv1 (.conjL hB) (.conjR hB)
@@ -48,8 +43,7 @@ theorem recursive_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y
     let Ξ := Context.add N Γ
     have hn : Derives Ξ N := .hyp (Or.inl rfl)
     have he := LookupTableEvaluationExistence.at_natural (ZFContext.add hZ N) w n (add hw N) hn
-    obtain_object hV : V from he in Δ : Ξ
-    have hZ1 := ZFContext.under (ZFContext.add hZ N) V
+    with_zf (ZFContext.add hZ N) as hZ1 : obtain_object hV : V from he in Δ : Ξ
     have hw1 := of_eq (omega_rename w Fin.castSucc) (under (add hw N) V)
     close_raised [Formula.iff, Formula.rename, executed_rename, criterion_rename] using at_value hZ1 w.castSucc
       n.castSucc i.castSucc y.castSucc (Fin.last m) hw1 (under hn V) hV

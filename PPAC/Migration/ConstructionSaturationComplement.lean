@@ -1,7 +1,6 @@
 /- Pinned SaturatedMonoids.Saturation.complement_probes:180.
 Consume the SAME final Probe family at a=unit, b=mark, using the existing
 internal constant path. No new recursion or choice backend. -/
-import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSaturationMergers
 
 namespace PPAC.Migration.ConstructionSaturationComplement

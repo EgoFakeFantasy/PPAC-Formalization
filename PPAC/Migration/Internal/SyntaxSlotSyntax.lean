@@ -6,11 +6,8 @@ open Source SourceAlgebra SourceLogic GraphSyntax SyntaxNumeralSyntax
 
 def body {m} (g : Fin m) (j : Nat) (y : Fin m) : Formula (m+1) :=
   (numeral j (Fin.last m)).conj (edge g.castSucc (Fin.last m) y.castSucc)
-def slot {m} (g : Fin m) (j : Nat) (y : Fin m) : Formula m := .ex (body g j y)
-
-derive_rename slot {m n} (g : Fin m) (j : Nat) (y : Fin m) (r : Fin m → Fin n) by
-  simp only [slot, body, Formula.rename, numeral_rename, edge_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation slot {m n} (g : Fin m) (j : Nat) (y : Fin m) via r := .ex (body g j y)
+  naturality_by simp only [slot, body, Formula.rename, numeral_rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_slot {m} {Γ : Context m} (g : Fin m) (j : Nat) (y i : Fin m)
     (hi : Derives Γ (numeral j i)) (he : Derives Γ (edge g i y)) : Derives Γ (slot g j y) := by

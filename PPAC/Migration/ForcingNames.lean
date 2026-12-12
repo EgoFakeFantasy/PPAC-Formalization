@@ -4,18 +4,13 @@ The recursive predicate is represented by an internal closed-set witness.
 Collection and Separation assemble witnesses without choosing a family.
 All conclusions are returned to the original nativeZF derivation kernel.
 This does not implement evaluate, mapConditions or atomic forcing. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingNameInduction
 import PPAC.Migration.CollectionSyntax
 
 namespace PPAC.Migration.ForcingNames
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
+ppac_model M in_universe u qualified_project source_formulas
 set_option maxRecDepth 4096
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Every entry has the original ordered-pair shape, with a child in S. -/
 def entry {m : Nat} (P z S : Fin m) : Formula m :=
@@ -52,15 +47,13 @@ theorem entry_semantics {m : Nat} (v : Fin m → M.Carrier .set) (P z S : Fin m)
     Fin.lastCases_last, Fin.lastCases_castSucc]
   rfl
 
-theorem closed_semantics {m : Nat} (v : Fin m → M.Carrier .set) (P S : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (closed P S) ↔
-      Closed (v P) (v S) := by
+source_readback closed_semantics {m : Nat} (v : Fin m → M.Carrier .set) (P S : Fin m)
+    closed as_relation Closed in_model M at_env v on [P, S] := by
   simp only [closed, Formula.Realize, entry_semantics (M := M),
     Fin.lastCases_last, Fin.lastCases_castSucc, Closed]
 
-theorem isName_semantics {m : Nat} (v : Fin m → M.Carrier .set) (P sigma : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (isName P sigma) ↔
-      IsName (v P) (v sigma) := by
+source_readback isName_semantics {m : Nat} (v : Fin m → M.Carrier .set) (P sigma : Fin m)
+    isName as_relation IsName in_model M at_env v on [P, sigma] := by
   simp only [isName, Formula.Realize, closed_semantics (M := M),
     Fin.lastCases_last, Fin.lastCases_castSucc, IsName]
 
@@ -72,6 +65,22 @@ theorem edges {P sigma : M.Carrier .set} (h : IsName P sigma) :
   intro z hz
   obtain ⟨tau, condition, hCode, hCondition, hTau⟩ := hClosed sigma hSigma z hz
   exact ⟨tau, condition, hCode, hCondition, S, hTau, hClosed⟩
+
+/-- Equality of the child/condition edge relations determines actual equality
+of two names. Every member of a name is a Kuratowski code for such an edge. -/
+theorem eq_of_edges (hM : FirstOrder.Theory.Models M nativeZF) {P a b : M.Carrier .set}
+    (ha : IsName P a) (hb : IsName P b)
+    (agree : ∀ child p, PureKuratowski.PairMember M child p a ↔ PureKuratowski.PairMember M child p b) : a = b := by
+  have includeMembers {x y : M.Carrier .set} (hx : IsName P x)
+      (carry : ∀ child p, PureKuratowski.PairMember M child p x → PureKuratowski.PairMember M child p y)
+      (z : M.Carrier .set) (hz : (Definitional.Project.FirstOrderSemantics.reduct M).mem z x) :
+      (Definitional.Project.FirstOrderSemantics.reduct M).mem z y := by
+    obtain ⟨child,p,code,_,_⟩ := edges hx z hz
+    obtain ⟨z',code',member⟩ := carry child p ⟨z,code,hz⟩
+    exact (KuratowskiZF.code_unique hM code code').symm ▸ member
+  exact (ModelTransfer.extensionality hM).eq_of_same_members a b (fun z =>
+    ⟨includeMembers ha (fun child p => (agree child p).mp) z,
+     includeMembers hb (fun child p => (agree child p).mpr) z⟩)
 
 theorem child_condition {P sigma tau condition : M.Carrier .set} (h : IsName P sigma)
     (he : PureKuratowski.PairMember M tau condition sigma) :

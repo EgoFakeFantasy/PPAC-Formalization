@@ -39,9 +39,7 @@ theorem member_members {m} {Γ : Context m} (u c x y : Fin m)
 
 theorem transitive {m} {Γ : Context m} (u c : Fin m)
     (hu : Derives Γ (unionOf u c)) (hc : Derives Γ (ordinals c)) : Derives Γ (transitiveSet u) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hu) ⇒ hu' normalize [Formula.raise, unionOf_rename],
     (Derives.rename Fin.castSucc hc) ⇒ hc' normalize [Formula.raise, ordinals_rename]]
   apply Derives.impI
@@ -49,16 +47,13 @@ theorem transitive {m} {Γ : Context m} (u c : Fin m)
   exact member_members u.castSucc.castSucc c.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
     (add (add hu' _) _) (add (add hc' _) _) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 
-theorem ordinal {m} {Γ : Context m} (u c : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
+family_theorem ordinal {m} {Γ : Context m} (u c : Fin m)
+    ⟪extensionalityAndFoundation [hfoundation => hf]⟫
     (hs : Derives Γ ((Source.SetLanguage.separation OrdinalDifference.outsideMatrix).rename Fin.elim0))
     (hu : Derives Γ (unionOf u c)) (hc : Derives Γ (ordinals c)) : Derives Γ (OrdinalSyntax.ordinal u) :=
   OrdinalFamilyOrder.ordinal_of_transitive u he hf hs (transitive u c hu hc) (members u c hu hc)
 
-theorem exists_union {m} {Γ : Context m} (c : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
+model_theorem exists_union {m} {Γ : Context m} ⟪ordinalFamilyAxioms⟫
     (hs : Derives Γ ((Source.SetLanguage.separation OrdinalDifference.outsideMatrix).rename Fin.elim0))
     (hu : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
     (hc : Derives Γ (ordinals c)) : Derives Γ (ordinalUnionExists c) := by
@@ -70,8 +65,7 @@ theorem exists_union {m} {Γ : Context m} (c : Fin m)
   have ho := ordinal (Fin.last m) c.castSucc he' hf' hs' hU hc'
   have hl := UnionUpperBounds.least (Fin.last m) c.castSucc hU
   have hr : Derives Ξ (ordinalUnionExists c.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, Formula.rename, unionOf_rename, ordinal_rename, leastUpper_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hU (Derives.conjI ho hl)
+    supply_objects [(Fin.last m)] by_matrix [Formula.rename, unionOf_rename, ordinal_rename, leastUpper_rename] using
+      Derives.conjI hU (Derives.conjI ho hl)
   simpa only [Formula.raise, ordinalUnionExists_rename] using hr
 end PPAC.Migration.OrdinalUnion

@@ -1,3 +1,5 @@
+import PPAC.Migration.ObtainObject
+import PPAC.Migration.ObjectWitnessIntroduction
 import PPAC.Migration.ReplacementInstances
 
 /-! Collection与分离推出原始源Replacement的实质对象证明。 -/
@@ -6,16 +8,11 @@ open Source SourceAlgebra SourceLogic ReplacementPredicates ReplacementInstances
 
 theorem fiber_value {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m)
     (x : Fin m) (hf : Derives Γ (fiber p ρ x)) : Derives Γ (hasValue p ρ x) := by
-  let U : Formula (m+1) := (rel p (paramsUp ρ) x.castSucc (Fin.last m)).conj
-    (unique p (paramsUp ρ) x.castSucc (Fin.last m))
-  let Γu := Context.add U (Context.image Formula.raise Γ)
-  change Derives Γ (.ex U) at hf
-  apply Derives.exE (p := U) hf
+  obtain_object [change] U := ((rel p (paramsUp ρ) x.castSucc (Fin.last m)).conj
+    (unique p (paramsUp ρ) x.castSucc (Fin.last m)) : Formula (m+1)) from hf in Γu : Γ
   have hr : Derives Γu (rel p (paramsUp ρ) x.castSucc (Fin.last m)) := .conjL (.hyp (Or.inl rfl))
   have hv : Derives Γu (hasValue p (paramsUp ρ) x.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, rel_rename, paramsUp, Fin.lastCases_last,
-      Fin.lastCases_castSucc, id_eq] using hr
+    supply_objects [(Fin.last m)] by_matrix [rel_rename, paramsUp] using hr
   simpa only [Formula.raise, hasValue_rename] using hv
 
 theorem total_relation {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m)
@@ -34,30 +31,21 @@ theorem image_exists {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → 
     (ht : Derives Γ (total p ρ a)) : Derives Γ (imageExists p ρ a) := by
   have hcol : Derives Γ (collects p ρ a) :=
     .impE (collection_instance p ρ a hc) (total_relation p ρ a ht)
-  let W : Formula (m+1) := covered p (paramsUp ρ) a.castSucc (Fin.last m)
-  let Γw := Context.add W (Context.image Formula.raise Γ)
-  change Derives Γ (.ex W) at hcol
-  apply Derives.exE (p := W) hcol
+  obtain_object [change] W := (covered p (paramsUp ρ) a.castSucc (Fin.last m) : Formula (m+1)) from hcol in Γw : Γ
   have hcase : Derives Γw (imageExists p (paramsUp ρ) a.castSucc) := by
     carry_facts Γw via (under · W) with [ht ⇒ ht' : (total p (paramsUp ρ) a.castSucc) by_simp [Formula.raise, total_rename]]
     have hb : Derives Γw W := .hyp (Or.inl rfl)
-    have hs' : Derives Γw ((Source.SetLanguage.separation (imageMatrix p)).rename Fin.elim0) := by
-      simpa only [Formula.raise, closed_rename] using under hs W
+    move_facts (under · W) with [hs => hs' : closed_rename]
     have hsep := separation_instance p (paramsUp ρ) a.castSucc (Fin.last m) hs'
-    let C : Formula (m+2) := separated p (paramsUp (paramsUp ρ)) a.castSucc.castSucc
-      (Fin.last m).castSucc (Fin.last (m+1))
-    let Γc := Context.add C (Context.image Formula.raise Γw)
-    change Derives Γw (.ex C) at hsep
-    apply Derives.exE (p := C) hsep
+    obtain_object [change] C := (separated p (paramsUp (paramsUp ρ)) a.castSucc.castSucc
+      (Fin.last m).castSucc (Fin.last (m+1)) : Formula (m+2)) from hsep in Γc : Γw
     carry_facts Γc via (under · C) with [ht' ⇒ ht'' : (total p (paramsUp (paramsUp ρ)) a.castSucc.castSucc) by_simp [Formula.raise, total_rename],
       hb ⇒ hb' : (covered p (paramsUp (paramsUp ρ)) a.castSucc.castSucc (Fin.last m).castSucc) by_simp [Formula.raise, W, covered_rename]]
     have hs'' : Derives Γc C := .hyp (Or.inl rfl)
     have hexact := ExactImage.exact_image p (paramsUp (paramsUp ρ)) a.castSucc.castSucc
       (Fin.last m).castSucc (Fin.last (m+1)) ht'' hb' hs''
     have himage : Derives Γc (imageExists p (paramsUp (paramsUp ρ)) a.castSucc.castSucc) := by
-      apply Derives.exI (Fin.last (m+1))
-      simpa only [Formula.instantiate, exactImage_rename, paramsUp,
-        Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hexact
+      supply_objects [(Fin.last (m+1))] by_matrix [exactImage_rename, paramsUp] using hexact
     simpa only [Formula.raise, imageExists_rename] using himage
   simpa only [Formula.raise, imageExists_rename] using hcase
 

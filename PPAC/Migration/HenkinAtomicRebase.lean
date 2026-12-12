@@ -87,9 +87,8 @@ theorem rebase_operands {member leftBound rightBound : Bool} {w a b p l r x y B 
   let φ : Project.UnarySchema 6 := ⟨reached member leftBound rightBound 6 5 4 3 2 1 0,by
     cases member <;> simp -implicitDefEqProofs [reached,operand_closed,atom_m,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]⟩
   have all := hw.induction (fun d => b = d ∨ (V).mem b d → S d) (by
-    obtain ⟨T,cut⟩ := ZF.separation_exists_d zf φ v w
-    refine ⟨T,fun d => (cut d).trans (and_congr Iff.rfl ?_)⟩
-    simp only [φ,reached,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_disj_iff,
+    refine ExactSeparation.restrict zf φ v w (fun d => ?_)
+    simp only [Project.UnarySchema.denote,φ,reached,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_disj_iff,
       Project.Formula.satisfies_extensionalEq_iff_eq zf.1,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_exists_iff,
       Project.Formula.satisfies_conj_iff,operand_at hM,atom_at hM,HenkinRebase.rebase_at hM]
     rfl) (by

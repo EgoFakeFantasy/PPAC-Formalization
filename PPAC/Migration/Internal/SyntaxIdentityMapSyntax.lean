@@ -8,7 +8,8 @@ open Source SourceAlgebra SourceLogic SyntaxRenameTermIdentity SyntaxIndexMapSyn
 
 def matrix : Formula 2 := .equal 0 1
 
-def graph {m} (a r : Fin m) : Formula m := RelationGraphSyntax.functionGraph matrix (Fin.elim0 : Fin 0 → Fin m) a r
+source_relation graph {m k} (a r : Fin m) via ρ := RelationGraphSyntax.functionGraph matrix (Fin.elim0 : Fin 0 → Fin m) a r
+  naturality_by simp only [graph, RelationGraphSyntax.functionGraph_rename, SyntaxAtomSyntax.zero_map]
 
 source_relation identityMap {m k} (w a r : Fin m) via ρ := ⟪indexMap(w, r, a, a) ∧ diagonal(r)⟫
 
@@ -21,8 +22,6 @@ source_relation existsCode {m k} (w a : Fin m) via ρ := ⟪∃ x, identityCode(
 theorem matrix_rel {m} (ρ : Fin 0 → Fin m) (x y : Fin m) : ReplacementPredicates.rel matrix ρ x y = Formula.equal x y := by
   simp (disch := decide) only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, Formula.rename,
     MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
-
-derive_rename graph {m k} (a r) with ρ using [RelationGraphSyntax.functionGraph_rename, SyntaxAtomSyntax.zero_map]
 
 theorem intro_code {m} {Γ : Context m} (w a r R : Fin m)
     (he : Derives Γ (encoded w r a a R)) (hd : Derives Γ (diagonal r)) : Derives Γ (identityCode w a R) := by

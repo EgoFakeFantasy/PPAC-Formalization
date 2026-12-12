@@ -1,6 +1,5 @@
 import PPAC.Migration.CheckerTreeInduction
 import PPAC.Migration.ProofTreeRootFields
-import PPAC.Migration.CheckerTheoryCertificate
 
 namespace PPAC.Migration.CheckerClosedRoot
 open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.SetTheory

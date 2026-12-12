@@ -18,10 +18,9 @@ open ForcingSupportSize (MapsTo)
 set_option maxRecDepth 8192
 
 /-- Both literal max branches lie strictly below the new height. -/
-theorem bound_below_height (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem bound_below_height (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q hx floor gap delta offset product hy lower bound sum : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (hFloor : Cut hM w Q floor) (hGap : Cut hM w Q gap) (hDelta : Cut hM w Q delta)
+    ⟪cutInOmegaCarrier [ha => hFloor, a => floor]⟫ (hGap : Cut hM w Q gap) (hDelta : Cut hM w Q delta)
     (hOffset : Cut hM w Q offset) (hProduct : Cut hM w Q product)
     (hHXFloor : Subset hx floor) (hGapSum : SumCut hM w Q hx gap floor)
     (hLower : SumCut hM w Q floor delta lower) (hLowerOffset : Strict lower offset)
@@ -43,12 +42,10 @@ theorem bound_below_height (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source old-to-new margin on the SAME actual Word and mapped weights.
 No gap, maximum, margin or missed-cost bound is supplied as an oracle. -/
-model_theorem uniform_margin_old_new (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem uniform_margin_old_new (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul S A b zero W Emb H C Off V B F K E one u unit four e G unitW HL LC Cap x ox z s hx hy : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hUnit : Principal hM w Q u unit)
+    (hQ : Carrier w Q) ⟪principalUnitCut [top => unit]⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hmW : ForcingDiagramPoset.LeftCancelMonoid W G unitW)
     (hCon : ForcingDiagramPoset.Conical D mul e) (hW : WordCarrier w D S mul A b W)

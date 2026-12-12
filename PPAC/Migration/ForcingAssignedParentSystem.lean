@@ -47,11 +47,7 @@ model_theorem construct ⟪orderedModelWithDirectedChoice⟫ ⟪diagramAssignmen
     (hRow : ConstructionTowerHistory.Row (env history) (env K) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env K))
     ⟪boundedLabels⟫
     ⟪stabilizerSupport⟫
-    (hctx : ConstructionSaturationIterationCases.Context hM (env w) (env Q) (env values) (env groundTop) (env w) (env seedMul) (env seedUnit) (env seedMark) (env seedH) (env seedC) (env zero) (env ordinalOne) (env u) (env seedK) (env mu) (env stageBound))
-    (hrec : ConstructionSaturationIteration.Recursive hM (env w) (env Q) (env values) (env groundTop) (env w) (env seedMul) (env seedUnit) (env seedMark) (env seedH) (env seedC) (env zero) (env ordinalOne) (env seedK) (env mu) (env stageBound) (env stageBound) (env history))
-    (hindex : ConstructionSaturationIndex.Data hM (env w) (env mu) (env K) (env stageBound))
-    (hf : ConstructionTowerTransitions.Matrix (env stageBound) (env history) (env zero) (env P) (env outerF))
-    (hHigh : (Project.FirstOrderSemantics.reduct M).SuccessorOf (env high) (env zero))
+    ⟪ForcingOrbitParameterRecord.highOrbit⟫
     (hBits : (Project.FirstOrderSemantics.reduct M).SuccessorOf (env B) (env high))
     (hCoords : ForcingCohenCoordinates.Cartesian (env I) (env K) (env (rho 1)))
     (hSpace : ForcingCohenCoordinates.Cartesian (env (rho 1)) (env B) (env (rho 2)))

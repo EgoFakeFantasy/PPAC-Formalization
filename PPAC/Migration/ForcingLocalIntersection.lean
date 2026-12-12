@@ -15,27 +15,28 @@ open ForcingSupportingRoot (Code code_mem exists_code code_le restricted_conditi
 set_option maxRecDepth 8192
 
 
+model_hypotheses eligibleIntersectionSystem :=
+  (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
+  (hX0 : ForcingLocalNames.Carrier (fun i => env (rho i)) (env G) (env F) nameBound fixing0 X0)
+  (hX1 : ForcingLocalNames.Carrier (fun i => env (rho i)) (env G) (env F) nameBound fixing1 X1)
+  (hXP : ForcingLocalNames.Carrier (fun i => env (rho i)) (env G) (env F) nameBound fixingP XP)
+  (hpr0 : MapsTo X0 Q0 pr0) (hpr1 : MapsTo X1 Q1 pr1)
+  (hQP : Classes (orderFormula (rho 0) mul) env (env (rho 6)) g p XP QP)
+  (hPr0 : Projection (orderFormula (rho 0) mul) env (env (rho 6)) g s0 X0 pr0)
+  (hPr1 : Projection (orderFormula (rho 0) mul) env (env (rho 6)) g s1 X1 pr1)
+  (hPrP : Projection (orderFormula (rho 0) mul) env (env (rho 6)) g p XP prP)
+  (hPrv : Projection (orderFormula (rho 0) mul) env (env (rho 6)) g v XV prv)
+  (hF0 : Restriction pr0 prv f0) (hF1 : Restriction pr1 prv f1)
+  (hK0 : Restriction prP pr0 k0)
+
 model_theorem intersection ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {w mu history kappa e mark H C incoming base I K B p s0 s1 v
       A0 A1 Ap fixing0 fixing1 fixingP c t b labels nameBound g
       X0 X1 XP XV Q0 Q1 QP pr0 pr1 prP prv f0 f1 k0 k1 x0 x1 y : M.Carrier .set}
     ⟪activeDiagramSystem⟫ ⟪intersectionPlacement⟫
 
-    (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c t b labels)
-    (hBound : ForcingLabelBound.LabelBound (env (rho 6)) I K c t b nameBound)
-    (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
-    (hX0 : ForcingLocalNames.Carrier (fun i => env (rho i)) (env G) (env F) nameBound fixing0 X0)
-    (hX1 : ForcingLocalNames.Carrier (fun i => env (rho i)) (env G) (env F) nameBound fixing1 X1)
-    (hXP : ForcingLocalNames.Carrier (fun i => env (rho i)) (env G) (env F) nameBound fixingP XP)
-    (hpr0 : MapsTo X0 Q0 pr0) (hpr1 : MapsTo X1 Q1 pr1)
-    (hQP : Classes (orderFormula (rho 0) mul) env (env (rho 6)) g p XP QP)
-    (hPr0 : Projection (orderFormula (rho 0) mul) env (env (rho 6)) g s0 X0 pr0)
-    (hPr1 : Projection (orderFormula (rho 0) mul) env (env (rho 6)) g s1 X1 pr1)
-    (hPrP : Projection (orderFormula (rho 0) mul) env (env (rho 6)) g p XP prP)
-    (hPrv : Projection (orderFormula (rho 0) mul) env (env (rho 6)) g v XV prv)
-    (hF0 : Restriction pr0 prv f0) (hF1 : Restriction pr1 prv f1)
-    (hK0 : Restriction prP pr0 k0) (hK1 : Restriction prP pr1 k1)
+    ⟪classProfileBounds⟫
+    ⟪eligibleIntersectionSystem⟫ (hK1 : Restriction prP pr1 k1)
     (hE0 : PureKuratowski.PairMember M x0 y f0) (hE1 : PureKuratowski.PairMember M x1 y f1) :
     ∃ x, (Project.FirstOrderSemantics.reduct M).mem x QP ∧
       PureKuratowski.PairMember M x x0 k0 ∧ PureKuratowski.PairMember M x x1 k1 := by

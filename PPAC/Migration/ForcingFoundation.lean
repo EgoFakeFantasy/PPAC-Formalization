@@ -1,12 +1,11 @@
 /- Pinned SymmetricNames.minimal_member -> forces_foundation.
 The source Child descent is instantiated by a pure object formula in the
 already proved internal name induction. No external WellFounded assumption. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingBasicSetAxioms
 
 namespace PPAC.Migration.ForcingFoundation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces forces)
 open ForcingAtomicBasic (PreorderOn)
@@ -16,11 +15,7 @@ open ReplacementPredicates (paramsUp rel)
 open MinimalPredicates (pred)
 open ForcingProductSymmetry (orderFormula)
 open ForcingPairUnion (domain domain_semantics)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def minimal {n m : Nat} (R : Formula (n+2)) (H : Formula (n+1))
     (rho : Fin n → Fin m) (P sigma tau q : Fin m) : Formula m :=
@@ -38,10 +33,9 @@ def Minimal {n : Nat} (R : Formula (n+2)) (H : Formula (n+1))
     (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r q →
     Forces false R env P nu tau r → ¬Forces false R env P nu sigma r
 
-theorem minimal_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
-    (R : Formula (n+2)) (H : Formula (n+1)) (rho : Fin n → Fin m) (P sigma tau q : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (minimal R H rho P sigma tau q) ↔
-      Minimal R H (fun i => v (rho i)) (v P) (v sigma) (v tau) (v q) := by
+source_readback minimal_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
+    (R : Formula (n+2)) (H : Formula (n+1)) (rho : Fin n → Fin m) (P sigma tau q : Fin m)
+    minimal as_relation Minimal in_model M at_env v on [R, H, rho, P, sigma, tau, q] := by
   simp only [minimal,Minimal,Formula.Realize,ForcingNameInduction.pred_semantics,
     ForcingMapConditions.rel_semantics (M := M),ForcingAtomicRelations.forces_semantics (M := M),
     paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
@@ -62,10 +56,9 @@ def Witness {n : Nat} (R : Formula (n+2)) (H : Formula (n+1))
   ∃ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P ∧ MapRel R env q p ∧
     ∃ tau, Predicate H env tau ∧ Forces false R env P tau sigma q ∧ Minimal R H env P sigma tau q
 
-theorem witness_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
-    (R : Formula (n+2)) (H : Formula (n+1)) (rho : Fin n → Fin m) (P sigma p : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (witness R H rho P sigma p) ↔
-      Witness R H (fun i => v (rho i)) (v P) (v sigma) (v p) := by
+source_readback witness_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
+    (R : Formula (n+2)) (H : Formula (n+1)) (rho : Fin n → Fin m) (P sigma p : Fin m)
+    witness as_relation Witness in_model M at_env v on [R, H, rho, P, sigma, p] := by
   simp only [witness,Witness,Formula.Realize,ForcingNameInduction.pred_semantics,
     ForcingMapConditions.rel_semantics (M := M),ForcingAtomicRelations.forces_semantics (M := M),
     minimal_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
@@ -127,8 +120,7 @@ theorem minimal_member (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
       exact hn ⟨r,hr,hrp,y,hy,hyx,hys⟩)
   exact (hm nu).mp (hall nu) hnu p hmem
 
-theorem forces_foundation (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul : Fin n)
+model_theorem forces_foundation ⟪forcingModelAssignment⟫ (rho : Fin 7 → Fin n) (G F mul : Fin n)
     {p : M.Carrier .set}
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :

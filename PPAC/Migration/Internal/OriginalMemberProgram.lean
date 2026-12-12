@@ -4,12 +4,15 @@ import PPAC.Migration.Internal.OriginalMemberRunDispatch
 namespace PPAC.Migration.Internal.OriginalMemberProgram
 open Source SourceAlgebra SourceLogic OmegaSyntax
 
+model_hypotheses atomReplacementTables :=
+  (hs : Derives Γ (SyntaxAtomSyntax.zeroScalar w s))
+  (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
+  (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y)))
+
 source_theorem replace_application_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w mode depth a b c L I R n q x y s : Fin m)
     ⟪termReplacementFrame⟫
-    (hs : Derives Γ (SyntaxAtomSyntax.zeroScalar w s))
-    (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
-    (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
+    ⟪atomReplacementTables⟫ :
     Derives Γ ((OriginalFormulaCaseSyntax.applicationCase w mode depth L n q).iff (MemberProgramSyntax.returned w R L a c s x y q)) := by
   have hAgreement := MemberPairAgreement.replace_agreement hZ w mode depth a b c L I R x y h0 h1 h2 h3 h4 h5 hT
   have hInputs := MemberProgramSyntax.inputs_from_types hZ w a b x y h0 hT
@@ -18,9 +21,7 @@ source_theorem replace_application_iff {m} {Γ : Context m} (hZ : ZFContext.Evid
 source_theorem replace_run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w mode depth a b c L I R n q x y s : Fin m)
     ⟪termReplacementFrame⟫
-    (hs : Derives Γ (SyntaxAtomSyntax.zeroScalar w s))
-    (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
-    (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
+    ⟪atomReplacementTables⟫ :
     Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth L n q).iff (MemberProgramSyntax.returned w R L a c s x y q)) := by
   have hDispatch := OriginalMemberRunDispatch.run_iff_application hZ true w mode depth L s x y n q h0 h1 (.conjL h2) (.conjR h2) hn
   exact SyntaxTypeLocalTransfer.iff_trans hDispatch (replace_application_iff hZ w mode depth a b c L I R n q x y s h0 h1 h2 h3 h4 h5 hs hn hT)
@@ -28,9 +29,7 @@ source_theorem replace_run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 source_theorem weaken_application_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w mode depth parameter a b B I J R S n q x y s : Fin m)
     ⟪termWeakeningFrame⟫
-    (hs : Derives Γ (SyntaxAtomSyntax.zeroScalar w s))
-    (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
-    (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
+    ⟪atomReplacementTables⟫ :
     Derives Γ ((OriginalFormulaCaseSyntax.applicationCase w mode depth parameter n q).iff (MemberProgramSyntax.returned w R S a B s x y q)) := by
   have hAgreement := MemberPairAgreement.weaken_agreement hZ w mode depth parameter a b B I J R S x y h0 h1 h2 h3 h4 h5 h6 hT
   have hInputs := MemberProgramSyntax.inputs_from_types hZ w a b x y h0 hT
@@ -39,9 +38,7 @@ source_theorem weaken_application_iff {m} {Γ : Context m} (hZ : ZFContext.Evide
 source_theorem weaken_run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w mode depth parameter a b B I J R S n q x y s : Fin m)
     ⟪termWeakeningFrame⟫
-    (hs : Derives Γ (SyntaxAtomSyntax.zeroScalar w s))
-    (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
-    (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
+    ⟪atomReplacementTables⟫ :
     Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth parameter n q).iff (MemberProgramSyntax.returned w R S a B s x y q)) := by
   have hDispatch := OriginalMemberRunDispatch.run_iff_application hZ false w mode depth parameter s x y n q h0 h1 (.conjL h2) (.conjR h2) hn
   exact SyntaxTypeLocalTransfer.iff_trans hDispatch (weaken_application_iff hZ w mode depth parameter a b B I J R S n q x y s h0 h1 h2 h3 h4 h5 h6 hs hn hT)

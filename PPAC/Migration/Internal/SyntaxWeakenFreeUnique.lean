@@ -13,10 +13,8 @@ theorem at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b B n q 
     (hw : Derives Γ (omega w)) (hR : Derives Γ (identityCode w a R))
     (hS : Derives Γ (shiftCode w b B S)) (hq : Derives Γ (weakened w a b B n q)) :
     Derives Γ (renamed w R S a b a B n q) := by
-  let H := body w a b B n q
-  let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_weakened w a b B n q _ hq
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ H
+  with_zf hZ as hZ2 : obtain_objects 2, H := body w a b B n q in Δ : Γ
+    via (eliminate_weakened w a b B n q _ hq)
   carry_facts Δ via (SyntaxRenameBinders.under_2 · H) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename],
     hR ⇒ hr2 normalize [Formula.raise, identityCode_rename], hS ⇒ hs2 normalize [Formula.raise, shiftCode_rename]]
   have hH : Derives Δ H := .hyp (Or.inl rfl)
@@ -29,19 +27,15 @@ theorem at_codes_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b B 
     (hw : Derives Γ (omega w)) (hR : Derives Γ (identityCode w a R))
     (hS : Derives Γ (shiftCode w b B S)) :
     Derives Γ ((weakened w a b B n q).iff (renamed w R S a b a B n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact at_codes (ZFContext.add hZ _) w a b B n q R S (add hw _) (add hR _) (add hS _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact intro_weakened w a b B n q R S (add hR _) (add hS _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact at_codes (ZFContext.add hZ _) w a b B n q R S (add hw _) (add hR _) (add hS _) (.hyp (Or.inl rfl))
+  · exact intro_weakened w a b B n q R S (add hR _) (add hS _) (.hyp (Or.inl rfl))
 
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b B n q v : Fin m)
     (hw : Derives Γ (omega w)) (hq : Derives Γ (weakened w a b B n q))
     (hv : Derives Γ (weakened w a b B n v)) : Derives Γ (.equal q v) := by
-  let H := body w a b B n q
-  let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_weakened w a b B n q _ hq
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ H
+  with_zf hZ as hZ2 : obtain_objects 2, H := body w a b B n q in Δ : Γ
+    via (eliminate_weakened w a b B n q _ hq)
   carry_facts Δ via (SyntaxRenameBinders.under_2 · H) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename],
     hv ⇒ hv2 normalize [Formula.raise, weakened_rename]]
   have hH : Derives Δ H := .hyp (Or.inl rfl)

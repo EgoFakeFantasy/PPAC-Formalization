@@ -1,3 +1,4 @@
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingTermDiagram
 import PPAC.Migration.ForcingMixedUnary
@@ -20,11 +21,8 @@ def step {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (e : Fin 4) (x y : Fin m) :
 derive_rename step {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (e : Fin 4) (x y : Fin m) (r : Fin m → Fin l) by
   simp only [step, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
 
-private def path {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m) : Formula m :=
-  (step w a b R S 0 x u).conj ((step w a b R S 1 u t).conj ((step w a b R S 2 t y).conj (step w a b R S 3 x o)))
-private theorem path_rename {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m) (r : Fin m → Fin l) :
-    (path w a b R S x u t y o).rename r = path (r w) (fun i => r (a i)) (fun i => r (b i)) (fun i => r (R i)) (fun i => r (S i)) (r x) (r u) (r t) (r y) (r o) := by
-  simp only [path, Formula.rename, step_rename]
+source_relation private path {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m) via r :=
+  ⟪step(w, a, b, R, S, 0, x, u) ∧ (step(w, a, b, R, S, 1, u, t) ∧ (step(w, a, b, R, S, 2, t, y) ∧ step(w, a, b, R, S, 3, x, o)))⟫
 private def sourceBody {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (x : Fin m) : Formula (m+4) :=
   (path (old 4 w) (fun i => old 4 (a i)) (fun i => old 4 (b i)) (fun i => old 4 (R i)) (fun i => old 4 (S i)) (old 4 x)
     (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3)).imp (.equal (slot 4 2) (slot 4 3))
@@ -45,26 +43,20 @@ theorem apply_atSource {m} {Γ : Context m} (w : Fin m) (a b R S : Fin 4 → Fin
     (OriginalUniversalBlock.at_many 4 _ ((Fin.cases u (Fin.cases t (Fin.cases y (fun _ => o))))) hc)
   exact .impE hp (.conjI h0 (.conjI h1 (.conjI h2 h3)))
 
-private def singleData {m} (tag : Nat) (advance : Bool) (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o U T Y O : Fin m) : Formula m :=
+source_relation private singleData {m l} (tag : Nat) (advance : Bool) (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o U T Y O : Fin m) via r :=
   (SyntaxLogicalSyntax.singleCode tag w U u).conj ((SyntaxLogicalSyntax.singleCode tag w T t).conj
     ((SyntaxLogicalSyntax.singleCode tag w Y y).conj ((SyntaxLogicalSyntax.singleCode tag w O o).conj
       ((SyntaxMixedFormulaRecursiveSyntax.check advance w x (R 0) (S 0) (a 0) (b 0) (a 1) (b 1) U).conj
         ((SyntaxMixedFormulaRecursiveSyntax.check advance w U (R 1) (S 1) (a 1) (b 1) (a 2) (b 2) T).conj
           ((SyntaxMixedFormulaRecursiveSyntax.check advance w T (R 2) (S 2) (a 2) (b 2) (a 3) (b 3) Y).conj
             (SyntaxMixedFormulaRecursiveSyntax.check advance w x (R 3) (S 3) (a 0) (b 0) (a 3) (b 3) O)))))))
-private theorem singleData_rename {m l} (tag : Nat) (advance : Bool) (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o U T Y O : Fin m) (r : Fin m → Fin l) :
-    (singleData tag advance w a b R S x u t y o U T Y O).rename r =
-      singleData tag advance (r w) (fun i => r (a i)) (fun i => r (b i)) (fun i => r (R i)) (fun i => r (S i)) (r x) (r u) (r t) (r y) (r o) (r U) (r T) (r Y) (r O) := by
-  simp only [singleData, Formula.rename, SyntaxLogicalSyntax.singleCode_rename, SyntaxMixedFormulaRecursiveSyntax.check_rename]
+  naturality_by simp only [singleData, Formula.rename, SyntaxLogicalSyntax.singleCode_rename, SyntaxMixedFormulaRecursiveSyntax.check_rename]
 private def singleBody {m} (tag : Nat) (advance : Bool) (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m) : Formula (m+4) :=
   singleData tag advance (old 4 w) (fun i => old 4 (a i)) (fun i => old 4 (b i)) (fun i => old 4 (R i)) (fun i => old 4 (S i))
     (old 4 x) (old 4 u) (old 4 t) (old 4 y) (old 4 o) (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3)
-private def singleOutputs {m} (tag : Nat) (advance : Bool) (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m) : Formula m :=
+source_relation private singleOutputs {m l} (tag : Nat) (advance : Bool) (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m) via r :=
   existsMany 4 (singleBody tag advance w a b R S x u t y o)
-private theorem singleOutputs_rename {m l} (tag : Nat) (advance : Bool) (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m) (r : Fin m → Fin l) :
-    (singleOutputs tag advance w a b R S x u t y o).rename r =
-      singleOutputs tag advance (r w) (fun i => r (a i)) (fun i => r (b i)) (fun i => r (R i)) (fun i => r (S i)) (r x) (r u) (r t) (r y) (r o) := by
-  simp only [singleOutputs, existsMany_rename, singleBody, singleData_rename, lift_old, lift_slot]
+  naturality_by simp only [singleOutputs, existsMany_rename, singleBody, singleData_rename, lift_old, lift_slot]
 
 private theorem unary_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
     (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
@@ -72,36 +64,21 @@ private theorem unary_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxLogicalSyntax.singleCode tag w x n))
     (hp : Derives Γ (path w a b R S n u t y o)) : Derives Γ (singleOutputs tag advance w a b R S x u t y o) := by
   have he0 := ForcingMixedUnary.single_output hZ tag advance valid w (R 0) (S 0) (a 0) (b 0) (a 1) (b 1) n x u hw hc (.conjL hp)
-  let E0 := (SyntaxLogicalSyntax.singleCode tag w.castSucc (Fin.last m) u.castSucc).conj
-    (SyntaxMixedFormulaRecursiveSyntax.check advance w.castSucc x.castSucc (R 0).castSucc (S 0).castSucc (a 0).castSucc (b 0).castSucc (a 1).castSucc (b 1).castSucc (Fin.last m))
-  let Δ1 := Context.add E0 (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E0) he0
-  have hE0 : Derives Δ1 E0 := .hyp (Or.inl rfl)
-  have hZ1 := ZFContext.under hZ E0
+  with_zf hZ as hZ1 : obtain_object hE0 : E0 := (SyntaxLogicalSyntax.singleCode tag w.castSucc (Fin.last m) u.castSucc).conj
+    (SyntaxMixedFormulaRecursiveSyntax.check advance w.castSucc x.castSucc (R 0).castSucc (S 0).castSucc (a 0).castSucc (b 0).castSucc (a 1).castSucc (b 1).castSucc (Fin.last m)) from he0 in Δ1 : Γ
   move_facts (under · E0) with [hw => hw1, hp => hp1 : path_rename]
   have he1 := ForcingMixedUnary.single_output hZ1 tag advance valid w.castSucc (R 1).castSucc (S 1).castSucc (a 1).castSucc (b 1).castSucc (a 2).castSucc (b 2).castSucc u.castSucc (Fin.last m) t.castSucc hw1 (.conjL hE0) (.conjL (.conjR hp1))
-  let E1 := (SyntaxLogicalSyntax.singleCode tag w.castSucc.castSucc (Fin.last (m+1)) t.castSucc.castSucc).conj
-    (SyntaxMixedFormulaRecursiveSyntax.check advance w.castSucc.castSucc ((Fin.last m)).castSucc (R 1).castSucc.castSucc (S 1).castSucc.castSucc (a 1).castSucc.castSucc (b 1).castSucc.castSucc (a 2).castSucc.castSucc (b 2).castSucc.castSucc (Fin.last (m+1)))
-  let Δ2 := Context.add E1 (Context.image Formula.raise Δ1)
-  apply Derives.exE (p := E1) he1
-  have hE1 : Derives Δ2 E1 := .hyp (Or.inl rfl)
-  have hZ2 := ZFContext.under hZ1 E1
+  with_zf hZ1 as hZ2 : obtain_object hE1 : E1 := (SyntaxLogicalSyntax.singleCode tag w.castSucc.castSucc (Fin.last (m+1)) t.castSucc.castSucc).conj
+    (SyntaxMixedFormulaRecursiveSyntax.check advance w.castSucc.castSucc ((Fin.last m)).castSucc (R 1).castSucc.castSucc (S 1).castSucc.castSucc (a 1).castSucc.castSucc (b 1).castSucc.castSucc (a 2).castSucc.castSucc (b 2).castSucc.castSucc (Fin.last (m+1))) from he1 in Δ2 : Δ1
   move_facts (under · E1) with [hw1 => hw2, hp1 => hp2 : path_rename]
   have he2 := ForcingMixedUnary.single_output hZ2 tag advance valid w.castSucc.castSucc (R 2).castSucc.castSucc (S 2).castSucc.castSucc (a 2).castSucc.castSucc (b 2).castSucc.castSucc (a 3).castSucc.castSucc (b 3).castSucc.castSucc t.castSucc.castSucc (Fin.last (m+1)) y.castSucc.castSucc hw2 (.conjL hE1) (.conjL (.conjR (.conjR hp2)))
-  let E2 := (SyntaxLogicalSyntax.singleCode tag w.castSucc.castSucc.castSucc (Fin.last (m+2)) y.castSucc.castSucc.castSucc).conj
-    (SyntaxMixedFormulaRecursiveSyntax.check advance w.castSucc.castSucc.castSucc ((Fin.last (m+1))).castSucc (R 2).castSucc.castSucc.castSucc (S 2).castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc (Fin.last (m+2)))
-  let Δ3 := Context.add E2 (Context.image Formula.raise Δ2)
-  apply Derives.exE (p := E2) he2
-  have hE2 : Derives Δ3 E2 := .hyp (Or.inl rfl)
-  have hZ3 := ZFContext.under hZ2 E2
+  with_zf hZ2 as hZ3 : obtain_object hE2 : E2 := (SyntaxLogicalSyntax.singleCode tag w.castSucc.castSucc.castSucc (Fin.last (m+2)) y.castSucc.castSucc.castSucc).conj
+    (SyntaxMixedFormulaRecursiveSyntax.check advance w.castSucc.castSucc.castSucc ((Fin.last (m+1))).castSucc (R 2).castSucc.castSucc.castSucc (S 2).castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc (Fin.last (m+2))) from he2 in Δ3 : Δ2
   move_facts (under · E2) with [hw2 => hw3, hp2 => hp3 : path_rename]
   have hc3 : Derives Δ3 (SyntaxLogicalSyntax.singleCode tag w.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxLogicalSyntax.singleCode_rename]) (under (under (under hc E0) E1) E2)
   have he3 := ForcingMixedUnary.single_output hZ3 tag advance valid w.castSucc.castSucc.castSucc (R 3).castSucc.castSucc.castSucc (S 3).castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc (b 0).castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc o.castSucc.castSucc.castSucc hw3 hc3 (.conjR (.conjR (.conjR hp3)))
-  let E3 := (SyntaxLogicalSyntax.singleCode tag w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)) o.castSucc.castSucc.castSucc.castSucc).conj
-    (SyntaxMixedFormulaRecursiveSyntax.check advance w.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc (R 3).castSucc.castSucc.castSucc.castSucc (S 3).castSucc.castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc.castSucc (b 0).castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)))
-  let Δ4 := Context.add E3 (Context.image Formula.raise Δ3)
-  apply Derives.exE (p := E3) he3
-  have hE3 : Derives Δ4 E3 := .hyp (Or.inl rfl)
+  obtain_object hE3 : E3 := (SyntaxLogicalSyntax.singleCode tag w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)) o.castSucc.castSucc.castSucc.castSucc).conj
+    (SyntaxMixedFormulaRecursiveSyntax.check advance w.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc (R 3).castSucc.castSucc.castSucc.castSucc (S 3).castSucc.castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc.castSucc (b 0).castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc (Fin.last (m+3))) from he3 in Δ4 : Δ3
   have hB0 := (under (under (under hE0 E1) E2) E3)
   have hB1 := (under (under hE1 E2) E3)
   have hB2 := (under hE2 E3)
@@ -128,15 +105,11 @@ private theorem negation_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxLogicalSyntax.singleCode 4 w x n))
     (hchild : Derives Γ (atSource w a b R S x))
     (hp : Derives Γ (path w a b R S n u t y o)) : Derives Γ (.equal y o) := by
-  obtain_objects 4, B := singleBody 4 false w a b R S x u t y o
+  with_zf hZ as hZ4 : obtain_objects 4, B := singleBody 4 false w a b R S x u t y o
     from (unary_outputs hZ 4 false (Or.inl ⟨rfl, rfl⟩) w a b R S n x u t y o hw hc hp) in Δ : Γ
-  have hZ4 := HornBinderRules.zf_body 4 hZ B
   move_facts (HornBinderRules.under_body 4 · B) with [hw => hw4, hchild => hc4 : atSource_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have h0 := Derives.conjL (.conjR (.conjR (.conjR (.conjR hB))))
-  have h1 := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR hB)))))
-  have h2 := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hB))))))
-  have h3 := Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hB))))))
+  read_conjunction hB as ⟨_, _, _, _, h0, h1, h2, h3⟩
   have q0 := h0
   have q1 := h1
   have q2 := h2
@@ -169,15 +142,11 @@ private theorem quantified_point {m} {Γ : Context m} (hZ : ZFContext.Evidence �
     (hchild : Derives Γ (atSource w A b K H x))
     (hl : Derives Γ (ForcingTermDiagram.lifts w a b A R S K H))
     (hp : Derives Γ (path w a b R S n u t y o)) : Derives Γ (.equal y o) := by
-  obtain_objects 4, B := singleBody (SyntaxLogicalSyntax.quantifierTag universal) true w a b R S x u t y o
+  with_zf hZ as hZ4 : obtain_objects 4, B := singleBody (SyntaxLogicalSyntax.quantifierTag universal) true w a b R S x u t y o
     from (unary_outputs hZ (SyntaxLogicalSyntax.quantifierTag universal) true (by cases universal <;> simp [SyntaxLogicalSyntax.quantifierTag]) w a b R S n x u t y o hw hc hp) in Δ : Γ
-  have hZ4 := HornBinderRules.zf_body 4 hZ B
   move_facts (HornBinderRules.under_body 4 · B) with [hw => hw4, hchild => hc4 : atSource_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have h0 := Derives.conjL (.conjR (.conjR (.conjR (.conjR hB))))
-  have h1 := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR hB)))))
-  have h2 := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hB))))))
-  have h3 := Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hB))))))
+  read_conjunction hB as ⟨_, _, _, _, h0, h1, h2, h3⟩
   have hl4 := of_eq (ForcingTermDiagram.lifts_rename w a b A R S K H (old 4)) (HornBinderRules.under_body 4 hl B)
   have q0 := Derives.impE (.conjL (SyntaxMixedFormulaAdvancedOutput.at_lift hZ4 (old 4 w) (old 4 x) (old 4 (R 0)) (old 4 (S 0)) (old 4 (a 0)) (old 4 (b 0)) (old 4 (a 1)) (old 4 (b 1)) (slot 4 0) (old 4 (A 0)) (old 4 (A 1)) (old 4 (K 0)) (old 4 (H 0)) hw4 (.conjL hl4))) h0
   have q1 := Derives.impE (.conjL (SyntaxMixedFormulaAdvancedOutput.at_lift hZ4 (old 4 w) (slot 4 0) (old 4 (R 1)) (old 4 (S 1)) (old 4 (a 1)) (old 4 (b 1)) (old 4 (a 2)) (old 4 (b 2)) (slot 4 1) (old 4 (A 1)) (old 4 (A 2)) (old 4 (K 1)) (old 4 (H 1)) hw4 (.conjL (.conjR hl4)))) h1
@@ -222,8 +191,7 @@ theorem binary_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : 
     (hp : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w R S a b c d n q)) :
     Derives Γ (binaryOutput kind w R S a b c d x y q) := by
   have hs := SyntaxMixedFormulaLogicalKnown.binary_of_substituted hZ kind w R S a b c d n q x y hw hc hp
-  obtain_objects 4, B := SyntaxMixedFormulaRecursiveSyntax.binaryBody kind w R S a b c d n q from hs in Δ : Γ
-  have hZ4 := HornBinderRules.zf_body 4 hZ B
+  with_zf hZ as hZ4 : obtain_objects 4, B := SyntaxMixedFormulaRecursiveSyntax.binaryBody kind w R S a b c d n q from hs in Δ : Γ
   move_facts (HornBinderRules.under_body 4 · B) with [hw => hw4, hc => hc4 : SyntaxLogicalSyntax.binaryCode_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have es := SyntaxLogicalFields.binary_fields hZ4 kind (old 4 w) (slot 4 0) (slot 4 1) (old 4 x) (old 4 y) (old 4 n) hw4 (.conjL hB) hc4
@@ -257,18 +225,15 @@ private theorem binary_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (hx : Derives Γ (atSource w a b R S x)) (hz : Derives Γ (atSource w a b R S z))
     (hp : Derives Γ (path w a b R S n u t y o)) : Derives Γ (.equal y o) := by
   have he0 := binary_output hZ kind w (R 0) (S 0) (a 0) (b 0) (a 1) (b 1) n x z u hw hc (.conjL hp)
-  obtain_objects 2, hE0 : E0 := binaryBody kind w (R 0) (S 0) (a 0) (b 0) (a 1) (b 1) x z u from he0 in Δ1 : Γ
-  have hZ1 := HornBinderRules.zf_body 2 hZ E0
+  with_zf hZ as hZ1 : obtain_objects 2, hE0 : E0 := binaryBody kind w (R 0) (S 0) (a 0) (b 0) (a 1) (b 1) x z u from he0 in Δ1 : Γ
   move_facts (HornBinderRules.under_body 2 · E0) with [hw => hw1, hp => hp1 : path_rename]
   have he1 := binary_output hZ1 kind w.castSucc.castSucc (R 1).castSucc.castSucc (S 1).castSucc.castSucc (a 1).castSucc.castSucc (b 1).castSucc.castSucc (a 2).castSucc.castSucc (b 2).castSucc.castSucc u.castSucc.castSucc (slot 2 0 (m := m+0)) (slot 2 1 (m := m+0)) t.castSucc.castSucc hw1 (.conjL hE0) (.conjL (.conjR hp1))
-  obtain_objects 2, hE1 : E1 := binaryBody kind w.castSucc.castSucc (R 1).castSucc.castSucc (S 1).castSucc.castSucc (a 1).castSucc.castSucc (b 1).castSucc.castSucc (a 2).castSucc.castSucc (b 2).castSucc.castSucc (slot 2 0 (m := m+0)) (slot 2 1 (m := m+0)) t.castSucc.castSucc
+  with_zf hZ1 as hZ2 : obtain_objects 2, hE1 : E1 := binaryBody kind w.castSucc.castSucc (R 1).castSucc.castSucc (S 1).castSucc.castSucc (a 1).castSucc.castSucc (b 1).castSucc.castSucc (a 2).castSucc.castSucc (b 2).castSucc.castSucc (slot 2 0 (m := m+0)) (slot 2 1 (m := m+0)) t.castSucc.castSucc
     from he1 in Δ2 : Δ1
-  have hZ2 := HornBinderRules.zf_body 2 hZ1 E1
   move_facts (HornBinderRules.under_body 2 · E1) with [hw1 => hw2, hp1 => hp2 : path_rename]
   have he2 := binary_output hZ2 kind w.castSucc.castSucc.castSucc.castSucc (R 2).castSucc.castSucc.castSucc.castSucc (S 2).castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc t.castSucc.castSucc.castSucc.castSucc (slot 2 0 (m := m+2)) (slot 2 1 (m := m+2)) y.castSucc.castSucc.castSucc.castSucc hw2 (.conjL hE1) (.conjL (.conjR (.conjR hp2)))
-  obtain_objects 2, hE2 : E2 := binaryBody kind w.castSucc.castSucc.castSucc.castSucc (R 2).castSucc.castSucc.castSucc.castSucc (S 2).castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc (slot 2 0 (m := m+2)) (slot 2 1 (m := m+2)) y.castSucc.castSucc.castSucc.castSucc
+  with_zf hZ2 as hZ3 : obtain_objects 2, hE2 : E2 := binaryBody kind w.castSucc.castSucc.castSucc.castSucc (R 2).castSucc.castSucc.castSucc.castSucc (S 2).castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc (slot 2 0 (m := m+2)) (slot 2 1 (m := m+2)) y.castSucc.castSucc.castSucc.castSucc
     from he2 in Δ3 : Δ2
-  have hZ3 := HornBinderRules.zf_body 2 hZ2 E2
   move_facts (HornBinderRules.under_body 2 · E2) with [hw2 => hw3, hp2 => hp3 : path_rename]
   have hc3 : Derives Δ3 (raised_coords% (SyntaxLogicalSyntax.binaryCode kind) 6 (w x z n)) := of_eq (by simp only [SyntaxLogicalSyntax.binaryCode_rename]; rfl) (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 hc E0) E1) E2)
   have he3 := binary_output hZ3 kind w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (R 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (S 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc o.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc hw3 hc3 (.conjR (.conjR (.conjR hp3)))

@@ -5,16 +5,10 @@ import PPAC.Migration.ForcingMapConditions
 import PPAC.Migration.ForcingNames
 
 namespace PPAC.Migration.ForcingMapLaws
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ReplacementPredicates (paramsUp)
 open ForcingMapConditions (MapRel IsFunction Mapped mapping)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 4096
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Convenience application of the already proved original Child schema. -/
 theorem formula_induction (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
@@ -56,8 +50,7 @@ theorem identityAt_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
       (ForcingNames.IsName (v P) (v sigma) → Mapped (identityRelation n) (fun i => v (rho i)) (v sigma) (v sigma)) := by
   simp only [identityAt, Formula.Realize, ForcingNames.isName_semantics, ForcingMapConditions.mapping_semantics]
 
-theorem identity_mapping (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (params : Fin n → M.Carrier .set) (P sigma : M.Carrier .set) (hName : ForcingNames.IsName P sigma) :
+family_theorem identity_mapping ⟪forcingModelAssignment [env => params]⟫ (P sigma : M.Carrier .set) (hName : ForcingNames.IsName P sigma) :
     Mapped (identityRelation n) params sigma sigma := by
   let inputs : Fin (n+1) → M.Carrier .set := Fin.lastCases P params
   let q := identityAt (fun i : Fin n => i.castSucc.castSucc) (Fin.last n).castSucc (Fin.last (n+1))
@@ -190,8 +183,7 @@ theorem preservesAt_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
     ForcingMapConditions.mapping_semantics (M := M), paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc]
   rfl
 
-theorem name_preservation (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {f : Formula (n+2)} {params : Fin n → M.Carrier .set} (hf : IsFunction f params)
+model_theorem name_preservation ⟪binaryMapModelAssignment⟫ (hf : IsFunction f params)
     (P Q : M.Carrier .set)
     (hInto : ∀ p q, (Definitional.Project.FirstOrderSemantics.reduct M).mem p P →
       MapRel f params p q → (Definitional.Project.FirstOrderSemantics.reduct M).mem q Q)

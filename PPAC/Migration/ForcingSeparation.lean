@@ -1,14 +1,13 @@
 /- Pinned SymmetricNames.entry_permute/separationTest_permute/separate.
 The source indexed family is the first-coordinate graph on the original raw
 name. Existing atomic/formula symmetry and collect_HS are the proof engines. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingTupleStabilizer
 import PPAC.Migration.ForcingCollectedHS
 import PPAC.Migration.ForcingPairUnion
 
 namespace PPAC.Migration.ForcingSeparation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel Mapped)
 open ForcingStabilizer (Action)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
@@ -16,11 +15,7 @@ open ForcingConditionGraphs (Endomap Permutation InverseGraph)
 open ForcingFormula (Basic BasicForce Force)
 open ForcingClassEvaluation (Predicate)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Adding internal graph parameters leaves the same atomic recursion witnesses. -/
 theorem atomic_congr {k l : Nat} {R : Formula (k+2)} {S : Formula (l+2)}
@@ -31,12 +26,15 @@ theorem atomic_congr {k l : Nat} {R : Formula (k+2)} {S : Formula (l+2)}
   simp only [ForcingAtomicRelations.Forces, ForcingAtomicGraphs.Good, ForcingAtomicStep.Equation,
     ForcingAtomicStep.MemBody, ForcingAtomicStep.EqBody, ForcingAtomicStep.EqHalf, hR]
 
+model_hypotheses classCoverReindexing :=
+  {J : Formula (l+1)}
+  {env : Fin k → M.Carrier .set} {other : Fin l → M.Carrier .set}
+  (hR : ∀ x y, MapRel R env x y ↔ MapRel S other x y)
+  (hH : ∀ x, Predicate H env x ↔ Predicate J other x)
+
 /-- Only the presentation changes; the quantifier domain and forcing stay exact. -/
-theorem basic_congr {k l n : Nat} {R : Formula (k+2)} {S : Formula (l+2)}
-    {H : Formula (k+1)} {J : Formula (l+1)}
-    {env : Fin k → M.Carrier .set} {other : Fin l → M.Carrier .set}
-    (hR : ∀ x y, MapRel R env x y ↔ MapRel S other x y)
-    (hH : ∀ x, Predicate H env x ↔ Predicate J other x)
+model_theorem basic_congr {k l n : Nat} {R : Formula (k+2)} {S : Formula (l+2)}
+    {H : Formula (k+1)} ⟪classCoverReindexing⟫
     (phi : Basic n) (v : Fin n → M.Carrier .set) (P p : M.Carrier .set) :
     BasicForce R H env v P p phi ↔ BasicForce S J other v P p phi := by
   induction phi generalizing p with
@@ -47,11 +45,8 @@ theorem basic_congr {k l n : Nat} {R : Formula (k+2)} {S : Formula (l+2)}
   | neg a ia => simp only [BasicForce,hR,ia]
   | ex a ia => simp only [BasicForce,hR,hH,ia]
 
-theorem force_congr {k l n : Nat} {R : Formula (k+2)} {S : Formula (l+2)}
-    {H : Formula (k+1)} {J : Formula (l+1)}
-    {env : Fin k → M.Carrier .set} {other : Fin l → M.Carrier .set}
-    (hR : ∀ x y, MapRel R env x y ↔ MapRel S other x y)
-    (hH : ∀ x, Predicate H env x ↔ Predicate J other x)
+model_theorem force_congr {k l n : Nat} {R : Formula (k+2)} {S : Formula (l+2)}
+    {H : Formula (k+1)} ⟪classCoverReindexing⟫
     (phi : Formula n) (v : Fin n → M.Carrier .set) (P p : M.Carrier .set) :
     Force R H env v P p phi ↔ Force S J other v P p phi :=
   basic_congr hR hH (ForcingFormula.toBasic phi) v P p
@@ -194,18 +189,8 @@ def Family (sigma f : M.Carrier .set) : Prop :=
   ∀ i child, PureKuratowski.PairMember M i child f ↔
     (Definitional.Project.FirstOrderSemantics.reduct M).mem i sigma ∧ ∃ c, PureKuratowski.Code M i child c
 
-def family {m : Nat} (sigma f : Fin m) : Formula m :=
-  .all (.all ((Source.SetLanguage.edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    ((Formula.mem (Fin.last m).castSucc sigma.castSucc.castSucc).conj
-      (.ex (PairSyntax.ordered (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)))))))
-
-theorem family_semantics {m : Nat} (env : Fin m → M.Carrier .set) (sigma f : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (family sigma f) ↔
-      Family (env sigma) (env f) := by
-  simp only [family,Family,Source.Formula.iff,Formula.Realize,KuratowskiZF.source_edge,
-    KuratowskiZF.source_code,Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h i child => ⟨(h i child).1,(h i child).2⟩,
-    fun h i child => ⟨(h i child).mp,(h i child).mpr⟩⟩
+source_model family {m} (sigma f) ↔ Family in_model M at_env env
+  using [KuratowskiZF.source_edge, KuratowskiZF.source_code]
 
 def familyEntry {m : Nat} (sigma z : Fin m) : Formula m :=
   .ex (.ex (((Formula.mem (Fin.last m).castSucc sigma.castSucc.castSucc).conj

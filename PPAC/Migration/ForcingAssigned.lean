@@ -32,7 +32,7 @@ def Fields {k : Nat} (env : Fin k → M.Carrier .set) (families : Fin 16 → Fin
     PureKuratowski.PairMember M a detector (env (families 14)) ∧
     PureKuratowski.PairMember M a patternOrder (env (families 15))
 
-def fields {k : Nat} (families : Fin 16 → Fin k) (a root chain codes order ranks selection rankBound labelSet tab r germGroup quotient nonidentity high detector patternOrder : Fin k) : Project.Formula 1 k :=
+model_formula fields {k : Nat} (families : Fin 16 → Fin k) (a root chain codes order ranks selection rankBound labelSet tab r germGroup quotient nonidentity high detector patternOrder : Fin k) : Project.Formula 1 k :=
   (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge (families 0) a root))
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge (families 1) a chain))
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge (families 2) a codes))
@@ -49,10 +49,8 @@ def fields {k : Nat} (families : Fin 16 → Fin k) (a root chain codes order ran
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge (families 13) a high))
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge (families 14) a detector))
     (ProjectSyntax.encode id (Source.SetLanguage.edge (families 15) a patternOrder)))))))))))))))))
-
-theorem fields_freeClosed {k : Nat} (families : Fin 16 → Fin k) (a root chain codes order ranks selection rankBound labelSet tab r germGroup quotient nonidentity high detector patternOrder : Fin k) :
-    (fields families a root chain codes order ranks selection rankBound labelSet tab r germGroup quotient nonidentity high detector patternOrder).FreeClosed := by
-  simp -implicitDefEqProofs [fields,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [fields,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
 theorem fields_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) k) (families : Fin 16 → Fin k)
@@ -81,7 +79,7 @@ def Functions {k : Nat} (env : Fin k → M.Carrier .set) (families : Fin 16 → 
     ForcingConditionGraphs.FunctionOn Q (env (families 14)) ∧
     ForcingConditionGraphs.FunctionOn Q (env (families 15))
 
-def functions {k : Nat} (families : Fin 16 → Fin k) (Q : Fin k) : Project.Formula 1 k :=
+model_formula functions {k : Nat} (families : Fin 16 → Fin k) (Q : Fin k) : Project.Formula 1 k :=
   (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn (families 0) Q))
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn (families 1) Q))
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn (families 2) Q))
@@ -98,10 +96,8 @@ def functions {k : Nat} (families : Fin 16 → Fin k) (Q : Fin k) : Project.Form
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn (families 13) Q))
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn (families 14) Q))
     (ProjectSyntax.encode id (Source.SetLanguage.functionOn (families 15) Q)))))))))))))))))
-
-theorem functions_freeClosed {k : Nat} (families : Fin 16 → Fin k) (Q : Fin k) :
-    (functions families Q).FreeClosed := by
-  simp -implicitDefEqProofs [functions,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [functions,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
 theorem functions_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) k) (families : Fin 16 → Fin k) (Q : Fin k) :
@@ -122,18 +118,15 @@ def Assigned (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     Fields env families a root chain codes order ranks selection rankBound labelSet tab r germGroup quotient nonidentity high detector patternOrder ∧
     OrbitAssignment hM (context env a root chain codes order ranks selection rankBound labelSet tab r germGroup quotient nonidentity high detector patternOrder) (fun j => up (rho j)) (up I) (up G) (up F) (up mul) (up q) (up bound) (up labels) (up E) 15 (up w) 14 13 12 11 10 (up top) 9 8 7 6 (up K) (up B) (up zero) 5 4 3 2 1 0 d vertex label tau
 
-def assigned {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q : Fin k)
+model_formula assigned {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q : Fin k)
     (families : Fin 16 → Fin k) (d vertex label tau : Fin k) : Project.Formula 1 k :=
   let up : Fin k → Fin (k+17) := fun i => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
   .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE ((.conj (.mem (.bound 16) (.bound (up Q)))
     (.conj (fields (fun i => up (families i)) 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0)
       (orbitAssignment (fun j => up (rho j)) (up I) (up G) (up F) (up mul) (up q) (up bound) (up labels) (up E) 15 (up w) 14 13 12 11 10 (up top) 9 8 7 6 (up K) (up B) (up zero) 5 4 3 2 1 0 id (up d) (up vertex) (up label) (up tau)))))))))))))))))))))
-
-theorem assigned_freeClosed {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q : Fin k)
-    (families : Fin 16 → Fin k) (d vertex label tau : Fin k) :
-    (assigned rho I G F mul q bound labels E w top K B zero Q families d vertex label tau).FreeClosed := by
-  simp -implicitDefEqProofs [assigned,Definitional.Formula.FreeClosed,
-    fields_freeClosed,ForcingOrbitAssignment.orbitAssignment_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [assigned,Definitional.Formula.FreeClosed,
+      fields_freeClosed,ForcingOrbitAssignment.orbitAssignment_freeClosed]
 
 theorem assigned_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) k) (rho : Fin 7 → Fin k)
@@ -196,6 +189,11 @@ def germs {k : Nat} (D I mul q roots germs : Fin k) : Project.Formula 1 k :=
 
 infer_project_contract germs {k} (D I mul q roots germFamily) ↔ Germs
 
+model_hypotheses ForcingAssigned.assignedIndex :=
+  (hFunctions : Functions env families (env Q))
+  (hGerms : Germs (env (rho 0)) (env I) (env mul) (env q) (env (families 0)) (env (families 10)))
+  (hIndex : PureKuratowski.PairMember M (env vertex) (env a) (env pr))
+
 model_theorem assigned_iff_at (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices Q pr a d vertex label tau : Fin k)
     (families : Fin 16 → Fin k)
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
@@ -203,17 +201,13 @@ model_theorem assigned_iff_at (hM : FirstOrder.Theory.Models M nativeZF) ⟪diag
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
     (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
     ⟪orbitRepresentatives⟫
-    (hFunctions : Functions env families (env Q))
-    (hGerms : Germs (env (rho 0)) (env I) (env mul) (env q) (env (families 0)) (env (families 10)))
-    (hIndex : PureKuratowski.PairMember M (env vertex) (env a) (env pr))
+    ⟪ForcingAssigned.assignedIndex⟫
     (hFields : Fields env families (env a) (env root) (env chain) (env codes) (env order) (env ranks) (env selection) (env rankBound) (env labelSet) (env tab) (env r) (env germGroup) (env quotient) (env nonidentity) (env high) (env detector) (env patternOrder)) :
     Assigned hM env rho I G F mul q bound labels E w top K B zero Q families (env d) (env vertex) (env label) (env tau) ↔
       OrbitAssignment hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder (env d) (env vertex) (env label) (env tau) := by
   constructor
   · rintro ⟨b,x0,x1,x2,x3,x4,x5,x6,x7,x8,x9,x10,x11,x12,x13,x14,x15,hb,hValues,hOrbit⟩
-    obtain ⟨chosenRoot,hChosenRoot,hChosenChain⟩ := hChains.2 b x1 hValues.2.1
-    have hRootEq := ForcingConditionGraphs.function_unique hFunctions.1 hChosenRoot hValues.1
-    have hChain := hRootEq ▸ hChosenChain
+    have hChain := ForcingOrbitChains.chain_at_root hChains hFunctions.1 hValues.1 hValues.2.1
     have hGerm := hGerms b x0 x10 hValues.1 hValues.2.2.2.2.2.2.2.2.2.2.1
     let other := context env b x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15
     let up : Fin k → Fin (k+17) := fun i => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ

@@ -5,16 +5,13 @@ namespace PPAC.Migration.Internal.SyntaxRenameCodeFields
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax SyntaxMapCodeSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem single_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
-    (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
-    (w R S a b c d n q x X : Fin m) (hw : Derives Γ (omega w))
+family_theorem single_iff ⟪mixedLogicalUniqueness [v => x, x => X]⟫
     (hr : Derives Γ (mapCode w a c R)) (hs : Derives Γ (mapCode w b d S))
     (hc : Derives Γ (SyntaxLogicalSyntax.singleCode tag w x n)) (hd : Derives Γ (SyntaxLogicalSyntax.singleCode tag w X q)) :
     Derives Γ ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q).iff (SyntaxRenameRecursiveSyntax.check advance w x R S a b c d X)) := by
   obtain_object G from hr in Ξ : Γ
   have hs1 : Derives Ξ (mapCode w.castSucc b.castSucc d.castSucc S.castSucc) := of_eq (mapCode_rename w b d S Fin.castSucc) (under hs G)
-  obtain_object H from hs1 in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ G) H
+  with_zf (ZFContext.under hZ G) as hZ2 : obtain_object H from hs1 in Δ : Ξ
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw G) H)
   have hc2 : Derives Δ (SyntaxLogicalSyntax.singleCode tag w.castSucc.castSucc x.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxLogicalSyntax.singleCode_rename]) (under (under hc G) H)
   have hd2 : Derives Δ (SyntaxLogicalSyntax.singleCode tag w.castSucc.castSucc X.castSucc.castSucc q.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxLogicalSyntax.singleCode_rename]) (under (under hd G) H)
@@ -30,8 +27,7 @@ theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin
     Derives Γ ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q).iff ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d x X).conj (SyntaxRenameJudgmentSyntax.renamed w R S a b c d y Y))) := by
   obtain_object G from hr in Ξ : Γ
   have hs1 : Derives Ξ (mapCode w.castSucc b.castSucc d.castSucc S.castSucc) := of_eq (mapCode_rename w b d S Fin.castSucc) (under hs G)
-  obtain_object H from hs1 in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ G) H
+  with_zf (ZFContext.under hZ G) as hZ2 : obtain_object H from hs1 in Δ : Ξ
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw G) H)
   have hc2 : Derives Δ (raised_coords% (SyntaxLogicalSyntax.binaryCode kind) 2 (w x y n)) := of_eq (by simp only [Formula.raise, SyntaxLogicalSyntax.binaryCode_rename]) (under (under hc G) H)
   have hd2 : Derives Δ (raised_coords% (SyntaxLogicalSyntax.binaryCode kind) 2 (w X Y q)) := of_eq (by simp only [Formula.raise, SyntaxLogicalSyntax.binaryCode_rename]) (under (under hd G) H)

@@ -15,8 +15,7 @@ private def operands {m} (w z i n : Fin m) (x : Fin 3 → Fin m) : Source.Formul
   (SyntaxAtomSyntax.zeroScalar w (x 0)).conj ((SyntaxVariableSyntax.code true w z (x 1)).conj
     ((SyntaxVariableSyntax.code true w i (x 2)).conj (SyntaxAtomSyntax.memberCode w (x 0) (x 1) (x 2) n)))
 
-private theorem operands_rename {m l} (w z i n : Fin m) (x : Fin 3 → Fin m) (r : Fin m → Fin l) :
-    (operands w z i n x).rename r = operands (r w) (r z) (r i) (r n) (r ∘ x) := by
+derive_rename private operands {m l} (w z i n : Fin m) (x : Fin 3 → Fin m) (r : Fin m → Fin l) reindex [x := r ∘ x] by
   simp only [operands,Source.Formula.rename,SyntaxAtomSyntax.zeroScalar_rename,
     SyntaxVariableSyntax.code_rename,SyntaxAtomSyntax.memberCode_rename,Function.comp_apply]
 
@@ -124,16 +123,11 @@ def Matches (w : (V).Domain) : Action (V).Domain → Operation (V).Domain → Pr
   | _,_ => False
 
 include hM
-theorem next_num {k a A} (na : Num (M := M) k a) (sa : (V).SuccessorOf A a) : Num (M := M) (k+1) A := by
-  let v := a ::: A ::: Fin.elim0
-  exact (num_at v (k+1) 1).mp (SourceInterpretation.read v (SyntaxNumeralSyntax.intro_succ
-    (Γ := SourceInterpretation.valuation (V).mem v) k 1 0 (.hyp ((num_at v k 0).mpr na))
-      (.hyp ((HenkinRebase.succ_at hM v 1 0).mpr sa))))
+theorem next_num {k a A} (na : Num (M := M) k a) (sa : (V).SuccessorOf A a) : Num (M := M) (k+1) A :=
+  HenkinAssignment.numeral_successor hM na sa
 
-private theorem same_num {k a b} (na : Num (M := M) k a) (nb : Num (M := M) k b) : a = b := by
-  let v := a ::: b ::: Fin.elim0
-  exact SourceInterpretation.read v (SyntaxNumerals.unique (SourceInterpretation.zf hM v) k 0 1
-    (.hyp ((num_at v k 0).mpr na)) (.hyp ((num_at v k 1).mpr nb)))
+private theorem same_num {k a b} (na : Num (M := M) k a) (nb : Num (M := M) k b) : a = b :=
+  HenkinAssignment.numeral_unique hM na nb
 
 private theorem lift_succ {w R S a b c d A C K H} (h : Lift (M := M) w R S a b c d A C K H) :
     (V).SuccessorOf C c := by
@@ -224,9 +218,7 @@ private theorem at_move {w depth b B l r p q op} (ow : ConstructibleParameters.o
     obtain ⟨rfl,rfl,na⟩ := tag
     obtain ⟨a',na',x,y,⟨i,iw,li,xi⟩,⟨j,jw,rj,yj⟩,hp,tp⟩ := source
     obtain rfl := same_num hM na na'
-    let v := w ::: a ::: Fin.elim0
-    have aw := SourceInterpretation.read v (SyntaxNumerals.range (SourceInterpretation.zf hM v) depth 0 1
-      (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp ((num_at v depth 1).mpr na)))
+    have aw := HenkinAssignment.numeral_mem_omega hM ow na
     obtain ⟨X,Y,hx,hy,hq⟩ := HenkinAtomicRebase.rebase_operands hM ow aw iw jw xi yj hp tp walk
     exact ⟨a,na,X,Y,⟨i,iw,li,hx⟩,⟨j,jw,rj,hy⟩,hq,HenkinRebase.rebased_typed hM walk⟩
 

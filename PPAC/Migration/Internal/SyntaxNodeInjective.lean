@@ -12,14 +12,11 @@ theorem tag_natural {m} {Γ : Context m} (k : Nat) (w tag : Fin m) (xs : Fin k �
 
 theorem input_eq {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w a b : Fin m) (xs ys : Fin k → Fin m) (n : Fin m) (i : Fin k)
     (hw : Derives Γ (omega w)) (hx : Derives Γ (node k w a xs n)) (hy : Derives Γ (node k w b ys n)) : Derives Γ (.equal (xs i) (ys i)) := by
-  let X := nodeBody k w a xs n
-  let Ξ := Context.add X (Context.image Formula.raise Γ)
-  apply eliminate_node k w a xs n _ hx
+  obtain_objects 1, X := nodeBody k w a xs n in Ξ : Γ
+    via (eliminate_node k w a xs n _ hx)
   have hy1 : Derives Ξ (node k w.castSucc b.castSucc (fun i => (ys i).castSucc) n.castSucc) := by simpa only [Formula.raise, node_rename] using under hy X
-  let Y := nodeBody k w.castSucc b.castSucc (fun i => (ys i).castSucc) n.castSucc
-  let Δ := Context.add Y (Context.image Formula.raise Ξ)
-  apply eliminate_node k w.castSucc b.castSucc (fun i => (ys i).castSucc) n.castSucc _ hy1
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ X) Y
+  with_zf (ZFContext.under hZ X) as hZ2 : obtain_objects 1, Y := nodeBody k w.castSucc b.castSucc (fun i => (ys i).castSucc) n.castSucc in Δ : Ξ
+    via (eliminate_node k w.castSucc b.castSucc (fun i => (ys i).castSucc) n.castSucc _ hy1)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw X) Y
   have hX : Derives Ξ X := .hyp (Or.inl rfl)
   have hX2 : Derives Δ ((Formula.mem a.castSucc.castSucc w.castSucc.castSucc).conj
@@ -35,14 +32,11 @@ theorem input_eq {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w 
 
 theorem constructor_input_eq {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k a b : Nat) (w : Fin m) (xs ys : Fin k → Fin m) (n : Fin m) (i : Fin k)
     (hw : Derives Γ (omega w)) (hx : Derives Γ (constructor k a w xs n)) (hy : Derives Γ (constructor k b w ys n)) : Derives Γ (.equal (xs i) (ys i)) := by
-  let X := constructorBody k a w xs n
-  let Ξ := Context.add X (Context.image Formula.raise Γ)
-  apply eliminate_constructor k a w xs n _ hx
+  obtain_objects 1, X := constructorBody k a w xs n in Ξ : Γ
+    via (eliminate_constructor k a w xs n _ hx)
   have hy1 : Derives Ξ (constructor k b w.castSucc (fun i => (ys i).castSucc) n.castSucc) := by simpa only [Formula.raise, constructor_rename] using under hy X
-  let Y := constructorBody k b w.castSucc (fun i => (ys i).castSucc) n.castSucc
-  let Δ := Context.add Y (Context.image Formula.raise Ξ)
-  apply eliminate_constructor k b w.castSucc (fun i => (ys i).castSucc) n.castSucc _ hy1
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ X) Y
+  with_zf (ZFContext.under hZ X) as hZ2 : obtain_objects 1, Y := constructorBody k b w.castSucc (fun i => (ys i).castSucc) n.castSucc in Δ : Ξ
+    via (eliminate_constructor k b w.castSucc (fun i => (ys i).castSucc) n.castSucc _ hy1)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw X) Y
   have hX : Derives Ξ X := .hyp (Or.inl rfl)
   have hX2 : Derives Δ ((SyntaxNumeralSyntax.numeral a (Fin.last m).castSucc).conj
@@ -53,26 +47,18 @@ theorem constructor_input_eq {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
 
 theorem constructor_range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (constructor k tag w xs n)) : Derives Γ (.mem n w) := by
-  let N := constructorBody k tag w xs n
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  apply eliminate_constructor k tag w xs n _ hn
+  obtain_objects 1, N := constructorBody k tag w xs n in Δ : Γ
+    via (eliminate_constructor k tag w xs n _ hn)
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw N
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   exact SyntaxNodes.range (ZFContext.under hZ N) k _ _ _ _ hw1 (.conjR hN)
 
-theorem scalar_output_subst {m} {Γ : Context m} (w i n r : Fin m) (he : Derives Γ (.equal n r))
-    (hn : Derives Γ (scalar w i n)) : Derives Γ (scalar w i r) := by
-  have hi : Derives Γ ((scalar w.castSucc i.castSucc (Fin.last m)).instantiate n) := by
-    simpa only [Formula.instantiate, scalar_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hn
-  have ho := Derives.eqSubst (scalar w.castSucc i.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, scalar_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+object_subst_rule scalar_output_subst for scalar () [w i n] along n => r using he hn
 theorem raw_tag_eq {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w a b p : Fin m) (xs : Fin k → Fin m) (n : Fin m)
     (hw : Derives Γ (omega w)) (hb : Derives Γ (.mem b w)) (hp : Derives Γ (.mem p w))
     (hn : Derives Γ (node k w a xs n)) (hr : Derives Γ (StructuralNodeSyntax.raw w b p n)) : Derives Γ (.equal a b) := by
-  let N := nodeBody k w a xs n
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  apply eliminate_node k w a xs n _ hn
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ N
+  with_zf hZ as hZ1 : obtain_objects 1, N := nodeBody k w a xs n in Δ : Γ
+    via (eliminate_node k w a xs n _ hn)
   move_facts (under · N) with [hw => hw1, hr => hr1 : StructuralNodeSyntax.raw_rename]
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   have hq := SyntaxForests.range hZ1 k _ _ _ hw1 (.conjL (.conjR hN))

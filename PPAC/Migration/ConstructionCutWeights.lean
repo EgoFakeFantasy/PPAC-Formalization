@@ -1,6 +1,7 @@
 /- Interpret the pinned Base.height/cost fraction graphs as principal cuts.
 The old exact exponent offsets n+1 and n+3 are preserved. This supplies actual
 set-valued graphs on internal omega; real arithmetic and margin remain separate. -/
+import PPAC.Migration.DefinableOperation
 import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionRealCuts
 import PPAC.Migration.ForcingSupportSize
@@ -14,13 +15,11 @@ def Value (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
     (w one two offset Q n c : M.Carrier .set) : Prop :=
   ∃ q, ConstructionBaseWeights.Weight hM height w one two offset n q ∧ Principal hM w Q q c
 
-def value {m : Nat} (height : Bool) (w one two offset Q n c : Fin m) : Project.Formula 1 m :=
+model_formula value {m : Nat} (height : Bool) (w one two offset Q n c : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (ConstructionBaseWeights.weight height w.succ one.succ two.succ offset.succ n.succ 0)
     (principal w.succ Q.succ 0 c.succ))
-
-theorem value_freeClosed {m : Nat} (height : Bool) (w one two offset Q n c : Fin m) :
-    (value height w one two offset Q n c).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ConstructionBaseWeights.weight_freeClosed,principal_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ConstructionBaseWeights.weight_freeClosed,principal_freeClosed]
 
 model_theorem value_semantics ⟪modelFormulaEnvironment⟫ (height : Bool) (w one two offset Q n c : Fin m) :
     Project.Formula.satisfies env (value height w one two offset Q n c) ↔
@@ -47,9 +46,8 @@ def Graph (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
 def RangeCuts (R f : M.Carrier .set) : Prop :=
   ∀ n c, PureKuratowski.PairMember M n c f → (Project.FirstOrderSemantics.reduct M).mem c R
 
-theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF) {height : Bool}
-    {w one two offset Q n c d : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (ht : (Project.FirstOrderSemantics.reduct M).mem two w) (ho : (Project.FirstOrderSemantics.reduct M).mem offset w)
+family_theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF) {height : Bool}
+    {w one two offset Q n c d : M.Carrier .set} ⟪omegaAndIndex [hn => ht, n => two]⟫ (ho : (Project.FirstOrderSemantics.reduct M).mem offset w)
     (hc : Value hM height w one two offset Q n c) (hd : Value hM height w one two offset Q n d) : c = d := by
   obtain ⟨q,hq,hc⟩ := hc
   obtain ⟨r,hr,hd⟩ := hd
@@ -57,9 +55,8 @@ theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF) {height : Bool}
   subst r
   exact principal_unique hM hc hd
 
-theorem exists_graph_with_map (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
-    {w one two offset Q R : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hone : (Project.FirstOrderSemantics.reduct M).mem one w) (ht : (Project.FirstOrderSemantics.reduct M).mem two w)
+family_theorem exists_graph_with_map (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
+    {w one two offset Q R : M.Carrier .set} ⟪omegaAndIndex [hn => hone, n => one]⟫ (ht : (Project.FirstOrderSemantics.reduct M).mem two w)
     (htn : ∃ a, (Project.FirstOrderSemantics.reduct M).mem a two) (ho : (Project.FirstOrderSemantics.reduct M).mem offset w)
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hrange : ∀ n q, (Project.FirstOrderSemantics.reduct M).mem n w →
@@ -71,24 +68,17 @@ theorem exists_graph_with_map (hM : FirstOrder.Theory.Models M nativeZF) (height
       Value hM height w one two offset Q n c → (Project.FirstOrderSemantics.reduct M).mem c R := by
     rintro n c hn ⟨q,hq,hc⟩
     exact (hR c).mpr (principal_cut hM hw hQ (hrange n q hn hq) hc)
-  obtain ⟨f,hMap,hf⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) (valueSchema height) env (source := w) (target := R) (by
-      intro n hn
-      obtain ⟨q,hq⟩ := ConstructionBaseWeights.weight_exists hM height hw hone ht htn ho hn
-      obtain ⟨c,hc⟩ := exists_principal hM w Q q
-      exact ⟨c,(valueSchema_semantics hM height env n c).mpr ⟨q,hq,hc⟩⟩) (by
-      intro n _ c d hc hd
-      exact value_unique hM hw ht ho ((valueSchema_semantics hM height env n c).mp hc)
-        ((valueSchema_semantics hM height env n d).mp hd)) (by
-      intro n c hn hc
-      exact hValueRange n c hn ((valueSchema_semantics hM height env n c).mp hc))
-  have hg : Graph hM height w one two offset Q f := fun n c =>
-    (hf n c).trans (and_congr Iff.rfl (valueSchema_semantics hM height env n c))
-  exact ⟨f,(ForcingSupportSize.native_mapsTo hM w R f).mpr hMap,hg,fun n c hc => hValueRange n c ((hg n c).mp hc).1 ((hg n c).mp hc).2⟩
+  let op : DefinableOperation (M := M) w (Value hM height w one two offset Q) := by
+    refine ⟨_,valueSchema height,env,valueSchema_semantics hM height env,?_,fun _ _ _ _ => value_unique hM hw ht ho⟩
+    intro n hn
+    obtain ⟨q,hq⟩ := ConstructionBaseWeights.weight_exists hM height hw hone ht htn ho hn
+    obtain ⟨c,hc⟩ := exists_principal hM w Q q
+    exact ⟨c,q,hq,hc⟩
+  obtain ⟨f,hMap,edges⟩ := op.graph hM hValueRange
+  exact ⟨f,hMap,edges,fun n c hc => hValueRange n c ((edges n c).mp hc).1 ((edges n c).mp hc).2⟩
 
-theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
-    {w one two offset Q R : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hone : (Project.FirstOrderSemantics.reduct M).mem one w) (ht : (Project.FirstOrderSemantics.reduct M).mem two w)
+family_theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
+    {w one two offset Q R : M.Carrier .set} ⟪omegaAndIndex [hn => hone, n => one]⟫ (ht : (Project.FirstOrderSemantics.reduct M).mem two w)
     (htn : ∃ a, (Project.FirstOrderSemantics.reduct M).mem a two) (ho : (Project.FirstOrderSemantics.reduct M).mem offset w)
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hrange : ∀ n q, (Project.FirstOrderSemantics.reduct M).mem n w →
@@ -97,8 +87,7 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
   obtain ⟨f,_,hg,hr⟩ := exists_graph_with_map hM height hw hone ht htn ho hQ hR hrange
   exact ⟨f,hg,hr⟩
 
-theorem exists_weights (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
+model_theorem exists_weights ⟪modelOmega⟫ :
     ∃ one two three Q R height cost, ConstructionBaseWeights.Digits w one two three ∧
       ConstructionFractionOrder.Carrier w Q ∧ CutCarrier hM w Q R ∧
       Graph hM true w one two one Q height ∧ Graph hM false w one two three Q cost ∧
@@ -118,12 +107,11 @@ theorem exists_weights (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier
 def BoundedPositive (c unit : M.Carrier .set) : Prop :=
   (∃ p, (Project.FirstOrderSemantics.reduct M).mem p c) ∧ Subset c unit ∧ ¬ Subset unit c
 
-def boundedPositive {m : Nat} (c unit : Fin m) : Project.Formula 1 m :=
+model_formula boundedPositive {m : Nat} (c unit : Fin m) : Project.Formula 1 m :=
   .conj (.existsE (.mem (.bound 0) (.bound c.succ)))
     (.conj (Project.Formula.subset (.bound c) (.bound unit)) (.neg (Project.Formula.subset (.bound unit) (.bound c))))
-
-theorem boundedPositive_freeClosed {m : Nat} (c unit : Fin m) : (boundedPositive c unit).FreeClosed := by
-  simp -implicitDefEqProofs [boundedPositive,Definitional.Formula.FreeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [boundedPositive,Definitional.Formula.FreeClosed]
 
 theorem boundedPositive_semantics {m : Nat} (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
     (c unit : Fin m) : Project.Formula.satisfies env (boundedPositive c unit) ↔
@@ -188,8 +176,7 @@ theorem weights_bounded (hM : FirstOrder.Theory.Models M nativeZF) {w one two th
     exact proper_cut_bounds hM hw hQ hd.2.2.2.1 hu hunit
       (ConstructionBaseWeights.weight_proper hM hw hd.2.2.2.1 hd.2.1 hd.2.2.2.2.1.predecessor_mem hd.2.2.1 hthn hn hq) hprincipal
 
-theorem exists_bounded_weights (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
+model_theorem exists_bounded_weights ⟪modelOmega⟫ :
     ∃ one two three Q R height cost unitCode unit, ConstructionBaseWeights.Digits w one two three ∧
       ConstructionFractionOrder.Carrier w Q ∧ CutCarrier hM w Q R ∧
       Graph hM true w one two one Q height ∧ Graph hM false w one two three Q cost ∧

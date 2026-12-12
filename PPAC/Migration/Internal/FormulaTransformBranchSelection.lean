@@ -20,11 +20,9 @@ theorem program_iff_selected {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (SyntaxMixedFormulaLocalTransfer.all_iff hZ w R S a b c d h n q ho oldGraph)
   have hf : Derives Γ ((SyntaxMixedFormulaRecursiveSyntax.cases w R S a b c d n q).iff
       (SyntaxMixedFormulaTagCases.tagBranch kind w R S a b c d n q)) := by
-    apply Derives.conjI
-    · apply Derives.impI
-      exact SyntaxMixedFormulaTagCases.filter (ZFContext.add hZ _) kind arity w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact SyntaxMixedFormulaBranchIntro.intro_cases kind w R S a b c d n q (.hyp (Or.inl rfl))
+    apply Derives.conjImpI
+    · exact SyntaxMixedFormulaTagCases.filter (ZFContext.add hZ _) kind arity w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl))
+    · exact SyntaxMixedFormulaBranchIntro.intro_cases kind w R S a b c d n q (.hyp (Or.inl rfl))
   exact iff_trans hp hf
 
 theorem full_from_atomic {m} {Γ : Context m} (w R S a b c d h n q : Fin m)
@@ -91,10 +89,8 @@ theorem atomic_program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (ha : Derives Γ (SyntaxAtomSyntax.atomic w a b n)) :
     Derives Γ ((FormulaAtomicProgramSyntax.run w R S a b c d n q).iff
       (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c d h n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact full_from_atomic w R S a b c d h n q (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact atomic_from_full (ZFContext.add hZ _) w R S a b c d h n q (add hw _) (add ho _) (add hg _) (add ha _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact full_from_atomic w R S a b c d h n q (.hyp (Or.inl rfl))
+  · exact atomic_from_full (ZFContext.add hZ _) w R S a b c d h n q (add hw _) (add ho _) (add hg _) (add ha _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.FormulaTransformBranchSelection

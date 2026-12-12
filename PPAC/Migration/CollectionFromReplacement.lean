@@ -5,12 +5,10 @@ namespace PPAC.Migration.CollectionFromReplacement
 open Source SourceAlgebra SourceLogic WitnessRankSyntax
 open ReplacementPredicates (paramsUp)
 
-theorem collects {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m)
+model_theorem collects {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (a : Fin m)
     (hRank : Derives Γ (ObjectRankCover.rankSentence.rename Fin.elim0))
     (hMin : Derives Γ ((ObjectOrdinalLeast.uniquenessSentence (predicate p)).rename Fin.elim0))
-    (hBound : Derives Γ (ObjectOrdinalUnion.strictSentence.rename Fin.elim0))
-    (hEx : Derives Γ (ObjectCumulativeHierarchy.existenceSentence.rename Fin.elim0))
-    (hMem : Derives Γ (ObjectHierarchyAlgebra.membershipSentence.rename Fin.elim0))
+    ⟪replacementCollectionFrame⟫
     (hRep : Derives Γ ((Source.SetLanguage.replacement (matrix p)).rename Fin.elim0))
     (ht : Derives Γ (ReplacementPredicates.totalRelation p ρ a)) : Derives Γ (ReplacementPredicates.collects p ρ a) := by
   have htotal := WitnessRankFibers.total_least p ρ a hRank hMin ht

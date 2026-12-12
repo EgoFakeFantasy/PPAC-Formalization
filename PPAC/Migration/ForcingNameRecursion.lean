@@ -2,19 +2,14 @@
 ForcingNames.evaluate and mapConditions. Reuses accepted Child induction and
 set graph operations. This lemma is consumed with proved operator obligations;
 its hypotheses are not assertions that the PPAC mathematics has been proved. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingEvaluation
 import PPAC.Migration.OrdinalRecursionSyntax
 
 namespace PPAC.Migration.ForcingNameRecursion
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 4096
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Existing three-slot substitution: current name, partial graph, output. -/
 abbrev op {n m : Nat} (p : Formula (n+3)) (rho : Fin n → Fin m) (sigma g value : Fin m) : Formula m :=
@@ -53,10 +48,9 @@ structure OperatorFacts {n : Nat} (p : Formula (n+3)) (params : Fin n → M.Carr
     ∀ x, PureKuratowski.PairMember M tau x g ↔ PureKuratowski.PairMember M tau x h) →
     ∀ output, Step p params sigma g output ↔ Step p params sigma h output
 
-theorem op_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (p : Formula (n+3))
-    (rho : Fin n → Fin m) (sigma g output : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (op p rho sigma g output) ↔
-      Step p (fun i => v (rho i)) (v sigma) (v g) (v output) := by
+source_readback op_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (p : Formula (n+3))
+    (rho : Fin n → Fin m) (sigma g output : Fin m)
+    op as_relation Step in_model M at_env v on [p, rho, sigma, g, output] := by
   rw [op, OrdinalRecursionSyntax.operator, DefinableMinimaChoice.realize_rename]
   have he : (fun i => v (Fin.lastCases output (Fin.lastCases g (Fin.lastCases sigma rho)) i)) =
       Fin.lastCases (v output) (Fin.lastCases (v g) (Fin.lastCases (v sigma) (fun i => v (rho i)))) := by
@@ -70,18 +64,16 @@ theorem op_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (p : Formula (n+
   rw [he]
   rfl
 
-theorem good_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (p : Formula (n+3))
-    (rho : Fin n → Fin m) (g : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (good p rho g) ↔
-      Good p (fun i => v (rho i)) (v g) := by
+source_readback good_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (p : Formula (n+3))
+    (rho : Fin n → Fin m) (g : Fin m)
+    good as_relation Good in_model M at_env v on [p, rho, g] := by
   simp only [good, Formula.Realize, KuratowskiZF.source_edge, ForcingEvaluation.covered_semantics (M := M),
     op_semantics (M := M), paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, Good]
   rfl
 
-theorem value_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (p : Formula (n+3))
-    (rho : Fin n → Fin m) (sigma output : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (value p rho sigma output) ↔
-      Value p (fun i => v (rho i)) (v sigma) (v output) := by
+source_readback value_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (p : Formula (n+3))
+    (rho : Fin n → Fin m) (sigma output : Fin m)
+    value as_relation Value in_model M at_env v on [p, rho, sigma, output] := by
   simp only [value, Formula.Realize, good_semantics (M := M), KuratowskiZF.source_edge,
     paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, Value]
   rfl

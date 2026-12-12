@@ -23,10 +23,8 @@ theorem check_source_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (adv
   cases advance
   · exact SyntaxRenameRecursive.source_type hZ w r s a b c d x q hw hc
   · change Derives Γ (FormulaCodeRecursiveSyntax.advancedCode w x a b)
-    let B := SyntaxRenameRecursiveSyntax.advancedBody w x r s a b c d q
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-    apply SyntaxRenameAdvancedKnown.eliminate_advanced w x r s a b c d q _ hc
-    have hZ3 := SyntaxAtomLogic.zf_under_three hZ B
+    with_zf hZ as hZ3 : obtain_objects 3, B := SyntaxRenameRecursiveSyntax.advancedBody w x r s a b c d q in Δ : Γ
+      via (SyntaxRenameAdvancedKnown.eliminate_advanced w x r s a b c d q _ hc)
     have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxAtomLogic.under_three hw B)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hs := SyntaxMapLiftParameters.successors _ _ _ _ _ _ _ (.conjL hB)
@@ -52,9 +50,7 @@ theorem membership_input {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R 
   have ht := Derives.impE (.conjR (FormulaCodeKnownAtomic.member_iff hZ w a b z x y n hw hc)) (.conjI (.conjL hp) (.conjI hx hy))
   exact input_of_code w R S r s a b c d n hr hs ht
 
-theorem single_input {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
-    (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
-    (w R S r s a b c d n x X : Fin m) (hw : Derives Γ (omega w))
+model_theorem single_input ⟪renamedSingleInput⟫
     (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a c R)) (hs : Derives Γ (SyntaxMapCodeSyntax.encoded w s b d S))
     (hc : Derives Γ (SyntaxLogicalSyntax.singleCode tag w x n))
     (hp : Derives Γ (SyntaxRenameRecursiveSyntax.check advance w x R S a b c d X)) : Derives Γ (SyntaxRenameOutputSyntax.input w R S a b c d n) := by

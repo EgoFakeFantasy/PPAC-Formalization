@@ -1,3 +1,4 @@
+import PPAC.Migration.ProofTransport
 import PPAC.Migration.CheckerBinder
 import PPAC.Migration.CheckerConstant
 import PPAC.Migration.CheckerAtomReading
@@ -120,7 +121,7 @@ theorem good_forall {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (v : Fin 5
   refine NativeProofQuotation.eliminate_objects zf₁ 1 (fun s u => (Formula.mem (u 0) (s w)).conj (successor (u 0) (s d))) next out ?_
   intro k Ξ s D zf₂ lift step
   let e := s ∘ r
-  have carry {P : Formula m} (h : Derives Γ P) : Derives Ξ (P.rename e) := of_eq (rename_comp P r s) (lift (move h))
+  have carry : ProofTransport.Along Γ Ξ e := ProofTransport.compose r s @move @lift
   have subs := specialize (e ∘ v) (e x) (D 0) (s f) (of_eq (good_rename v x e) (carry body)) (.conjL step) (lift hf)
   have result := CheckerUniversalTruth.universal_coherent zf₂ _ _ (s d) (D 0) (s f) (e root) (e x) _ _ _ (s t)
     (of_eq (omega_rename _ e) (carry hw)) (of_eq (empty_rename _ e) (carry hz)) (lift hd) (lift hf) (.conjR step)
@@ -295,8 +296,7 @@ def handled {m} (w z root : Fin m) : Formula m :=
       ((bottom w root).disj ((truth w root).disj ((atomHead false w root).disj
         ((atomHead true w root).disj (unreadable w z root))))))))))
 
-private theorem handled_rename {m l} (w z root : Fin m) (r : Fin m → Fin l) :
-    (handled w z root).rename r = handled (r w) (r z) (r root) := by
+derive_rename private handled {m l} (w z root : Fin m) (r : Fin m → Fin l) by
   simp only [handled,binaryHead,singleHead,bottom,truth,atomHead_move,unreadable_move,PureQuotationSyntax.formula_rename,Formula.rename,HornBinderSyntax.existsMany_rename,
     SyntaxLogicalSyntax.binaryCode_rename,SyntaxLogicalSyntax.singleCode_rename,lift_old,lift_slot,
     Formula.liftRen,Fin.lastCases_castSucc,Fin.lastCases_last]

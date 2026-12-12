@@ -15,51 +15,66 @@ def Num (k : Nat) (j : (V).Domain) := Source.Formula.Realize (V).mem (j ::: Fin.
 
 theorem num_at {n} (v : Fin n → (V).Domain) (k : Nat) (j : Fin n) :
     Source.Formula.Realize (V).mem v (SyntaxNumeralSyntax.numeral k j) ↔ Num (M := M) k (v j) := by
-  let r : Fin 1 → Fin n := j ::: Fin.elim0
-  have e := SyntaxNumeralSyntax.numeral_rename k (0 : Fin 1) r
-  change _ = SyntaxNumeralSyntax.numeral k j at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Num,map_cons,map_nil]
+  read_tuple Num ((V).mem, v) [j] using (SyntaxNumeralSyntax.numeral_rename k)
+
+section
+include hM
+
+theorem numeral_mem_omega {k w x} (ow : ConstructibleParameters.omegaValue (V).mem w)
+    (hx : Num (M := M) k x) : (V).mem x w := by
+  let v := w ::: x ::: Fin.elim0
+  exact SourceInterpretation.read v (SyntaxNumerals.range (SourceInterpretation.zf hM v) k 0 1
+    (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp ((num_at v k 1).mpr hx)))
+
+theorem numeral_unique {k a b} (na : Num (M := M) k a) (nb : Num (M := M) k b) : a = b := by
+  let v := a ::: b ::: Fin.elim0
+  exact SourceInterpretation.read v (SyntaxNumerals.unique (SourceInterpretation.zf hM v) k 0 1
+    (.hyp ((num_at v k 0).mpr na)) (.hyp ((num_at v k 1).mpr nb)))
+
+theorem numeral_lt {i n : Nat} {j a : (V).Domain} (lt : i < n)
+    (ij : Num (M := M) i j) (na : Num (M := M) n a) : (V).mem j a := by
+  let v := j ::: a ::: Fin.elim0
+  exact SourceInterpretation.read v (SyntaxNumerals.less (SourceInterpretation.zf hM v) i n lt 0 1
+    (.hyp ((num_at v i 0).mpr ij)) (.hyp ((num_at v n 1).mpr na)))
+
+theorem numeral_successor {k a A} (na : Num (M := M) k a) (sa : (V).SuccessorOf A a) : Num (M := M) (k+1) A := by
+  let v := a ::: A ::: Fin.elim0
+  exact (num_at v (k+1) 1).mp (SourceInterpretation.read v (SyntaxNumeralSyntax.intro_succ
+    (Γ := SourceInterpretation.valuation (V).mem v) k 1 0 (.hyp ((num_at v k 0).mpr na))
+      (.hyp ((HenkinRebase.succ_at hM v 1 0).mpr sa))))
+end
 
 def Table (w l a b L : (V).Domain) := Source.Formula.Realize (V).mem (w ::: l ::: a ::: b ::: L ::: Fin.elim0) (SyntaxMixedImageCodeSyntax.termList 0 1 2 3 4)
 
 theorem table_at {n} (v : Fin n → (V).Domain) (w l a b L : Fin n) :
     Source.Formula.Realize (V).mem v (SyntaxMixedImageCodeSyntax.termList w l a b L) ↔ Table (M := M) (v w) (v l) (v a) (v b) (v L) := by
-  let r : Fin 5 → Fin n := w ::: l ::: a ::: b ::: L ::: Fin.elim0
-  have e := SyntaxMixedImageCodeSyntax.termList_rename (0 : Fin 5) 1 2 3 4 r
-  change _ = SyntaxMixedImageCodeSyntax.termList w l a b L at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Table,map_cons,map_nil]
+  read_tuple Table ((V).mem, v) [w l a b L] using SyntaxMixedImageCodeSyntax.termList_rename
 
 def Field (w L i t : (V).Domain) := Source.Formula.Realize (V).mem (w ::: L ::: i ::: t ::: Fin.elim0) (StructuralListFieldSyntax.field 0 1 2 3)
 
 theorem field_at {n} (v : Fin n → (V).Domain) (w L i t : Fin n) :
     Source.Formula.Realize (V).mem v (StructuralListFieldSyntax.field w L i t) ↔ Field (M := M) (v w) (v L) (v i) (v t) := by
-  let r : Fin 4 → Fin n := w ::: L ::: i ::: t ::: Fin.elim0
-  have e := StructuralListFieldSyntax.field_rename (0 : Fin 4) 1 2 3 r
-  change _ = StructuralListFieldSyntax.field w L i t at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Field,map_cons,map_nil]
+  read_tuple Field ((V).mem, v) [w L i t] using StructuralListFieldSyntax.field_rename
+
+include hM in
+theorem field_unique {w D j x y} (ow : ConstructibleParameters.omegaValue (V).mem w)
+    (jw : (V).mem j w) (hx : Field (M := M) w D j x) (hy : Field (M := M) w D j y) : x = y := by
+  let v := w ::: D ::: j ::: x ::: y ::: Fin.elim0
+  exact SourceInterpretation.read v (StructuralListFieldValues.unique (SourceInterpretation.zf hM v) 0 1 2 3 4
+    (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp jw)
+    (.hyp ((field_at v 0 1 2 3).mpr hx)) (.hyp ((field_at v 0 1 2 4).mpr hy)))
 
 def Mixed (w R S a c z b p q : (V).Domain) := Source.Formula.Realize (V).mem (w ::: R ::: S ::: a ::: c ::: z ::: b ::: p ::: q ::: Fin.elim0) (SyntaxMixedFormulaJudgmentSyntax.substituted 0 1 2 3 4 5 6 7 8)
 
 theorem mixed_at {n} (v : Fin n → (V).Domain) (w R S a c z b p q : Fin n) :
     Source.Formula.Realize (V).mem v (SyntaxMixedFormulaJudgmentSyntax.substituted w R S a c z b p q) ↔ Mixed (M := M) (v w) (v R) (v S) (v a) (v c) (v z) (v b) (v p) (v q) := by
-  let r : Fin 9 → Fin n := w ::: R ::: S ::: a ::: c ::: z ::: b ::: p ::: q ::: Fin.elim0
-  have e := SyntaxMixedFormulaJudgmentSyntax.substituted_rename (0 : Fin 9) 1 2 3 4 5 6 7 8 r
-  change _ = SyntaxMixedFormulaJudgmentSyntax.substituted w R S a c z b p q at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Mixed,map_cons,map_nil]
+  read_tuple Mixed ((V).mem, v) [w R S a c z b p q] using SyntaxMixedFormulaJudgmentSyntax.substituted_rename
 
 def Proven (w z b p : (V).Domain) := Source.Formula.Realize (V).mem (w ::: z ::: b ::: p ::: Fin.elim0) (InternalProofConjunction.proved (OriginalAxiomCodeTest.test false) 0 1 2 3)
 
 theorem proven_at {n} (v : Fin n → (V).Domain) (w z b p : Fin n) :
     Source.Formula.Realize (V).mem v (InternalProofConjunction.proved (OriginalAxiomCodeTest.test false) w z b p) ↔ Proven (M := M) (v w) (v z) (v b) (v p) := by
-  let r : Fin 4 → Fin n := w ::: z ::: b ::: p ::: Fin.elim0
-  have e := InternalProofConjunction.proved_rename (OriginalAxiomCodeTest.test false) (0 : Fin 4) 1 2 3 r
-  change _ = InternalProofConjunction.proved (OriginalAxiomCodeTest.test false) w z b p at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Proven,map_cons,map_nil]
+  read_tuple Proven ((V).mem, v) [w z b p] using (InternalProofConjunction.proved_rename (OriginalAxiomCodeTest.test false))
 
 include hM
 theorem numeral (k : Nat) {w} (ow : ConstructibleParameters.omegaValue (V).mem w) :

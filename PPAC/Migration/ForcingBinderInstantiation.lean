@@ -3,7 +3,6 @@ import PPAC.Migration.ForcingOpenLift
 import PPAC.Migration.Internal.AbstractBinderRename
 import PPAC.Migration.Internal.SyntaxTopCodedEnvironmentFields
 import PPAC.Migration.Internal.StructuralListFieldCons
-import PPAC.Migration.Internal.TypedArgumentListConstruction
 
 /-! Original lifted opening followed by actual native instantiation. Earlier
 instances insert closed terms into the bound image list. Such values are not
@@ -27,11 +26,8 @@ theorem closed_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hi : Derives Γ (substituted w r s C T z T u v)) : Derives Γ (.equal v t) := by
   have hclosed := InstantiateOperationFrameSyntax.intro_closedParameter w T t z hz ht
   have hfree := InstantiateOperationFrameSyntax.closedParameter_free w T t hclosed
-  let E := SyntaxTermSyntax.branchWitness false w T t
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply SyntaxTermSyntax.eliminate_branch false w T t _ hfree
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have hZ1 := ZFContext.under hZ E
+  with_zf hZ as hZ1 : obtain_objects 1, E := SyntaxTermSyntax.branchWitness false w T t in Δ : Γ
+    via (SyntaxTermSyntax.eliminate_branch false w T t _ hfree) recording hE
   move_facts (under · E) with [hw => hw1, he => he1]
   have hu1 : Derives Δ (.equal u.castSucc t.castSucc) := under hu E
   have hi1 := of_eq (substituted_rename w r s C T z T u v Fin.castSucc) (under hi E)
@@ -58,20 +54,12 @@ private theorem free_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hf : Derives Γ (frame w z a f T A C R S K H P r s D)) (hp : Derives Γ (path w z a f T A C R S K H P r s D x u v y))
     (hc : Derives Γ (SyntaxVariableSyntax.code false w i x))
     : Derives Γ (.equal v y) := by
-  have f0 := (Derives.conjL hf)
-  have f1 := (Derives.conjL (Derives.conjR hf))
-  have f2 := (Derives.conjL (Derives.conjR (Derives.conjR hf)))
-  have f3 := (Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR hf))))
-  have f4 := (Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hf)))))
-  have f5 := (Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hf))))))
-  have f6 := (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hf))))))
-  have p0 := (Derives.conjL hp)
-  have p1 := (Derives.conjL (Derives.conjR hp))
-  have p2 := (Derives.conjR (Derives.conjR hp))
+  read_conjunction hf as ⟨f0, f1, f2, f3, f4, f5, f6⟩
+  read_conjunction hp as ⟨p0, p1, p2⟩
   have hDirectLists := Derives.conjI f6 (Derives.conjR f2)
   have hLiftLists := SyntaxCodedMixedBinderTyping.output_lists w R S a f z T A C K H f3
-  have hD := Derives.impE (Derives.conjL (SyntaxCodedMixedTermFields.at_field hZ false w D S A f z T x y i f0 hDirectLists hc)) p2
-  have hL := Derives.impE (Derives.conjL (SyntaxCodedMixedTermFields.at_field hZ false w K H A f C T x u i f0 hLiftLists hc)) p0
+  have hD := SyntaxCodedMixedTermFields.field_of_substituted hZ false f0 hc p2
+  have hL := SyntaxCodedMixedTermFields.field_of_substituted hZ false f0 hc p0
   have hs : Derives Γ (ForcingOpenLift.step false i i) := .impI (.hyp (Or.inl rfl))
   have heq := Derives.impE (Derives.conjL (ForcingOpenLift.old_fields_from_lists hZ false w z a f T A C R S K H i i y u
     f0 f1 f2 f3 (Derives.conjL hD) (Derives.conjR hD) hs)) hL
@@ -84,25 +72,16 @@ private theorem zero_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hc : Derives Γ (SyntaxVariableSyntax.code true w i x))
     (hi : Derives Γ (empty i))
     : Derives Γ (.equal v y) := by
-  have f0 := (Derives.conjL hf)
-  have f1 := (Derives.conjL (Derives.conjR hf))
-  have f2 := (Derives.conjL (Derives.conjR (Derives.conjR hf)))
-  have f3 := (Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR hf))))
-  have f4 := (Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hf)))))
-  have f5 := (Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hf))))))
-  have f6 := (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hf))))))
-  have p0 := (Derives.conjL hp)
-  have p1 := (Derives.conjL (Derives.conjR hp))
-  have p2 := (Derives.conjR (Derives.conjR hp))
+  read_conjunction hf as ⟨f0, f1, f2, f3, f4, f5, f6⟩
+  read_conjunction hp as ⟨p0, p1, p2⟩
   have hDirectLists := Derives.conjI f6 (Derives.conjR f2)
   have hLiftLists := SyntaxCodedMixedBinderTyping.output_lists w R S a f z T A C K H f3
-  have hD := Derives.impE (Derives.conjL (SyntaxCodedMixedTermFields.at_field hZ true w D S A f z T x y i f0 hDirectLists hc)) p2
+  have hD := SyntaxCodedMixedTermFields.field_of_substituted hZ true f0 hc p2
   have hiz := OmegaUniversal.empty_unique i z (ZFContext.arithmetic hZ).base.extensionality hi f1
   have hcodeZ := SyntaxVariableImagePoint.code_subst_index true w i x z hiz hc
-  have hL := Derives.impE (Derives.conjL (SyntaxCodedMixedTermFields.at_field hZ true w K H A f C T x u z f0 hLiftLists hcodeZ)) p0
+  have hL := SyntaxCodedMixedTermFields.field_of_substituted hZ true f0 hcodeZ p0
   have hHead := ForcingOpenLift.zero_code_from_lists hZ w z a f T A C R S K H u f0 f1 f2 f3 hL
-  have hN := Derives.impE (Derives.conjL (SyntaxCodedMixedTermFields.at_field hZ true w r s C T z T u v z f0
-    (SyntaxTopCodedEnvironmentTyping.instantiate_lists w z T C P r s f4) hHead)) p1
+  have hN := SyntaxCodedMixedTermFields.field_of_substituted hZ true f0 hHead p1
   have hv := Derives.impE (Derives.conjL (SyntaxTopCodedEnvironmentFields.instantiate_zero hZ w z T C P r s z v f0 f4 f1)) hN
   have htP := Derives.conjL (SyntaxTopCodedEnvironmentTyping.instantiate_input w z T C P r s f4)
   have hPn := SyntaxTerms.range hZ w z T P f0 htP
@@ -116,26 +95,18 @@ private theorem successor_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     (hc : Derives Γ (SyntaxVariableSyntax.code true w i x))
     (hj : Derives Γ (.mem j w)) (hij : Derives Γ (successor i j))
     : Derives Γ (.equal v y) := by
-  have f0 := (Derives.conjL hf)
-  have f1 := (Derives.conjL (Derives.conjR hf))
-  have f2 := (Derives.conjL (Derives.conjR (Derives.conjR hf)))
-  have f3 := (Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR hf))))
-  have f4 := (Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hf)))))
-  have f5 := (Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hf))))))
-  have f6 := (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hf))))))
-  have p0 := (Derives.conjL hp)
-  have p1 := (Derives.conjL (Derives.conjR hp))
-  have p2 := (Derives.conjR (Derives.conjR hp))
+  read_conjunction hf as ⟨f0, f1, f2, f3, f4, f5, f6⟩
+  read_conjunction hp as ⟨p0, p1, p2⟩
   have hDirectLists := Derives.conjI f6 (Derives.conjR f2)
   have hLiftLists := SyntaxCodedMixedBinderTyping.output_lists w R S a f z T A C K H f3
-  have hD := Derives.impE (Derives.conjL (SyntaxCodedMixedTermFields.at_field hZ true w D S A f z T x y i f0 hDirectLists hc)) p2
+  have hD := SyntaxCodedMixedTermFields.field_of_substituted hZ true f0 hc p2
   have htP := Derives.conjL (SyntaxTopCodedEnvironmentTyping.instantiate_input w z T C P r s f4)
   have hPn := SyntaxTerms.range hZ w z T P f0 htP
   have hRn := Derives.conjL (Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjL f2))))
   have hTail := StructuralListFieldCons.successor_forward hZ w P R D j i y f0 hPn hRn hj hij f5 (Derives.conjR hD)
   have hA := Derives.conjL (Derives.conjR (SyntaxCodedMixedBinderTyping.input_of_lifted w R S a f z T A C K H f3))
   have hja := SyntaxIndexLiftOrder.predecessor_member hZ w a A i j f0 (Derives.conjL (Derives.conjL f2)) hA (Derives.conjL hD) hij
-  have hL := Derives.impE (Derives.conjL (SyntaxCodedMixedTermFields.at_field hZ true w K H A f C T x u i f0 hLiftLists hc)) p0
+  have hL := SyntaxCodedMixedTermFields.field_of_substituted hZ true f0 hc p0
   have heq := Derives.impE (Derives.conjL (ForcingOpenLift.old_fields_from_lists hZ true w z a f T A C R S K H j i y u
     f0 f1 f2 f3 hja hTail hij)) hL
   have ht := SyntaxMixedImageCodeFields.field_type w a z T R j y (Derives.conjL f2) hja hTail
@@ -151,11 +122,8 @@ theorem term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have ht := SyntaxCodedMixedTermTyping.source_type w D S A f z T x y (Derives.conjR (Derives.conjR hp))
   apply Derives.disjE (Derives.conjR ht)
   · let E := SyntaxTermSyntax.branch true w A x
-    let B := SyntaxTermSyntax.branchWitness true w A x
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply SyntaxTermSyntax.eliminate_branch true w A x _ (.hyp (Or.inl rfl))
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) B
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_objects 1, B := SyntaxTermSyntax.branchWitness true w A x in Δ : (Context.add E Γ)
+      via (SyntaxTermSyntax.eliminate_branch true w A x _ (.hyp (Or.inl rfl))) recording hB
     have hf1 := of_eq (frame_rename w z a f T A C R S K H P r s D Fin.castSucc) (under (add hf E) B)
     have hp1 := of_eq (path_rename w z a f T A C R S K H P r s D x u v y Fin.castSucc) (under (add hp E) B)
     have hw1 := Derives.conjL hf1
@@ -169,21 +137,16 @@ theorem term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
         R.castSucc S.castSucc K.castSucc H.castSucc P.castSucc r.castSucc s.castSucc D.castSucc x.castSucc u.castSucc v.castSucc y.castSucc (Fin.last m)
         (add hf1 _) (add hp1 _) (add (Derives.conjR hB) _) (.hyp (Or.inl rfl))
     · let E2 := OmegaStructureSyntax.predecessor w.castSucc (Fin.last m)
-      let B2 := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last m).castSucc (Fin.last (m+1)))
-      let Ξ := Context.add B2 (Context.image Formula.raise (Context.add E2 Δ))
-      apply Derives.exE (p := B2) (.hyp (Or.inl rfl))
-      have hB2 : Derives Ξ B2 := .hyp (Or.inl rfl)
-      have hZ2 := ZFContext.under (ZFContext.add hZ1 E2) B2
+      with_zf (ZFContext.add hZ1 E2) as hZ2 : obtain_objects 1, B2 := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last m).castSucc (Fin.last (m+1))) in Ξ : (Context.add E2 Δ)
+        via (Derives.exE (p := B2) (.hyp (Or.inl rfl))) recording hB2
       have hf2 := of_eq (raised_coords% frame_rename 1 (w z a f T A C R S K H P r s D) Fin.castSucc) (under (add hf1 E2) B2)
       have hp2 := of_eq (raised_coords% path_rename 1 (w z a f T A C R S K H P r s D x u v y) Fin.castSucc) (under (add hp1 E2) B2)
       have hc2 := of_eq (SyntaxVariableSyntax.code_rename true w.castSucc (Fin.last m) x.castSucc Fin.castSucc) (under (add (Derives.conjR hB) E2) B2)
       exact raised_coords% (successor_point hZ2) 2 (w z a f T A C R S K H P r s D x u v y)
         (Fin.last m).castSucc (Fin.last (m+1)) hf2 hp2 hc2 (Derives.conjL hB2) (Derives.conjR hB2)
   · let E := SyntaxTermSyntax.branch false w f x
-    let B := SyntaxTermSyntax.branchWitness false w f x
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply SyntaxTermSyntax.eliminate_branch false w f x _ (.hyp (Or.inl rfl))
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
+    obtain_objects 1, B := SyntaxTermSyntax.branchWitness false w f x in Δ : (Context.add E Γ)
+      via (SyntaxTermSyntax.eliminate_branch false w f x _ (.hyp (Or.inl rfl))) recording hB
     have hf1 := of_eq (frame_rename w z a f T A C R S K H P r s D Fin.castSucc) (under (add hf E) B)
     have hp1 := of_eq (path_rename w z a f T A C R S K H P r s D x u v y Fin.castSucc) (under (add hp E) B)
     exact free_point (ZFContext.under (ZFContext.add hZ E) B) w.castSucc z.castSucc a.castSucc f.castSucc T.castSucc A.castSucc C.castSucc

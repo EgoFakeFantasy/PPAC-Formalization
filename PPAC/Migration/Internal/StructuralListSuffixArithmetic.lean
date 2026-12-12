@@ -6,11 +6,9 @@ open Source SourceAlgebra SourceLogic OmegaSyntax NaturalAdditionSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem iff_trans {m} {Γ : Context m} {p q r : Formula m} (hp : Derives Γ (p.iff q)) (hq : Derives Γ (q.iff r)) : Derives Γ (p.iff r) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjL hq) _) (.impE (add (.conjL hp) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (add (.conjR hp) _) (.impE (add (.conjR hq) _) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .impE (add (.conjL hq) _) (.impE (add (.conjL hp) _) (.hyp (Or.inl rfl)))
+  · exact .impE (add (.conjR hp) _) (.impE (add (.conjR hq) _) (.hyp (Or.inl rfl)))
 
 theorem predecessor_inside {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s p i : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))

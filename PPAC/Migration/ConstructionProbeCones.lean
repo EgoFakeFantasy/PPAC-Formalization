@@ -44,12 +44,10 @@ theorem inCone_letter_iff (hM : FirstOrder.Theory.Models M nativeZF)
 theorem one_inCone {mul e L A c : M.Carrier .set} (hA : ActionLaws mul e L A)
     (hc : (Project.FirstOrderSemantics.reduct M).mem c L) : InCone L A e c := ⟨c,hc,hA.1 c hc⟩
 
-theorem inCone_of_dvd (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem inCone_of_dvd (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e node F C L projection A x y c : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hF : FactorTable w D mul node F)
-    (hC : Representatives w D C) (hL : Letters w D mul F C L)
-    (hp : MapsTo C L projection) (hProjection : Projection w D mul F C projection)
-    (hE : EqualityLaw w D mul F projection) (hA : ActionTable D mul projection A)
+    ⟪probeActionProjection⟫ (hA : ActionTable D mul projection A)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
     (hxy : Divides D mul x y) (hyc : InCone L A y c) : InCone L A x c := by
   obtain ⟨v,hv,hxv⟩ := hxy
@@ -64,16 +62,12 @@ def JoinProperty (D mul x y j : M.Carrier .set) : Prop := ∀ z,
   (Project.FirstOrderSemantics.reduct M).mem z D →
     (Divides D mul x z ∧ Divides D mul y z ↔ Divides D mul j z)
 
-theorem inCone_intersection (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem inCone_intersection (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e node F C L projection A x y j c : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hF : FactorTable w D mul node F)
-    (hC : Representatives w D C) (hL : Letters w D mul F C L)
-    (hp : MapsTo C L projection) (hProjection : Projection w D mul F C projection)
-    (hE : EqualityLaw w D mul F projection) (hMeets : ConstructionProbeTransitions.MeetsLaws w D mul F)
+    ⟪probeActionProjection⟫ (hMeets : ConstructionProbeTransitions.MeetsLaws w D mul F)
     (hA : ActionTable D mul projection A)
-    (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y D)
-    (hj : (Project.FirstOrderSemantics.reduct M).mem j D)
+    ⟪probeConeMembership⟫
     (hJoin : JoinProperty D mul x y j) : InCone L A x c ∧ InCone L A y c ↔ InCone L A j c := by
   constructor
   · rintro ⟨⟨t,_,hxt⟩,⟨v,_,hyv⟩⟩
@@ -148,13 +142,11 @@ def ConeLaws (w D mul e zero node F L projection A : M.Carrier .set) : Prop :=
   (∀ b c, (Project.FirstOrderSemantics.reduct M).mem b D → Product projection zero e c →
     (InCone L A b c ↔ InitialProfile w D mul node b))
 
-theorem cone_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem cone_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e zero a node F T C L projection I A K : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hPath : Path w D mul e zero a node)
     (hF : FactorTable w D mul node F) (hTable : TableLaws w mul e zero a node F T)
-    (hC : Representatives w D C) (hL : Letters w D mul F C L)
-    (hp : MapsTo C L projection) (hProjection : Projection w D mul F C projection)
-    (hE : EqualityLaw w D mul F projection) (hMeets : ConstructionProbeTransitions.MeetsLaws w D mul F)
+    ⟪probeActionProjection⟫ (hMeets : ConstructionProbeTransitions.MeetsLaws w D mul F)
     (hI : Representatives D L I) (hAMap : MapsTo I L A) (hA : ActionTable D mul projection A)
     (hAction : ActionLaws mul e L A) (hK : MapsTo L D K)
     (hTarget : ConstructionProbeTarget.TargetLaws mul projection T A K) :

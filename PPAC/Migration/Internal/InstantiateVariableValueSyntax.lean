@@ -26,10 +26,8 @@ theorem intro_boundTail {m} {Γ : Context m} (w depth idx y k : Fin m)
 
 theorem tail_output_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w depth idx y : Fin m)
     (hw : Derives Γ (omega w)) (ht : Derives Γ (boundTail w depth idx y)) : Derives Γ (.mem y w) := by
-  let B := (successor idx.castSucc (Fin.last m)).conj ((Formula.mem depth.castSucc idx.castSucc).conj
-    (SyntaxVariableSyntax.code true w.castSucc (Fin.last m) y.castSucc))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) ht
+  obtain_object B := (successor idx.castSucc (Fin.last m)).conj ((Formula.mem depth.castSucc idx.castSucc).conj
+    (SyntaxVariableSyntax.code true w.castSucc (Fin.last m) y.castSucc)) from ht in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact HornVariableValue.code_natural (ZFContext.under hZ B) true _ _ _ hw1 (.conjR (.conjR hB))

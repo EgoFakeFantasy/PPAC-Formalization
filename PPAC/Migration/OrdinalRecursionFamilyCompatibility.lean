@@ -52,16 +52,10 @@ theorem compatible {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence
     (p : Formula (n+3)) (ρ : Fin n → Fin m) (c a : Fin m)
     (hdet : Derives Γ (deterministic p ρ)) (ha : Derives Γ (ordinal a))
     (hr : Derives Γ (range p ρ c a)) : Derives Γ (GraphFamilySyntax.compatible c) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   have hA' := OrdinalRecursionContext.rename (OrdinalRecursionContext.rename hA Fin.castSucc) Fin.castSucc
-  have hdet' : Derives Δ (deterministic p (paramsUp (paramsUp ρ))) := by
-    simpa only [Formula.raise, deterministic_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hdet)
-  have ha' : Derives Δ (ordinal a.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc ha)
-  have hr' : Derives Δ (range p (paramsUp (paramsUp ρ)) c.castSucc.castSucc a.castSucc.castSucc) := by
-    simpa only [Formula.raise, range_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hr)
+  raise_facts 2 with [hdet => hdet' : deterministic_rename, ha => ha' : ordinal_rename,
+    hr => hr' : range_rename]
   apply Derives.impI
   apply Derives.impI
   exact pair_compatible (OrdinalRecursionContext.add (OrdinalRecursionContext.add hA' _) _) p (paramsUp (paramsUp ρ))

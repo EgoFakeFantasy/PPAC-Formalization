@@ -33,19 +33,15 @@ theorem reduced_raw {w D S mul A b q : M.Carrier .set} (h : Reduced w D S mul A 
   exact ⟨f,x,⟨n,hn,hf⟩,hx,hq⟩
 
 /-- The same internal word has the same sequence, terminal and length. -/
-theorem reduced_iff_at (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem reduced_iff_at (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S mul A b q n f x : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hf : MapsTo n S f)
+    ⟪omegaAndIndex⟫ (hf : MapsTo n S f)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x D) (hq : PureKuratowski.Code M q f x) :
     Reduced w D S mul A b q ↔ Good D S mul A b n f x := by
   constructor
   · rintro ⟨m,g,y,hm,hg,_,hq',hGood⟩
     obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
-    have hZF := ModelTransfer.project_models_iff.mp hM
-    have he := SetTheory.Structure.IsSequenceOfLength.length_eq hZF.1
-      (native_sequence hM (hw.members_areOrdinals hZF n hn) hf)
-      (native_sequence hM (hw.members_areOrdinals hZF m hm) hg)
+    have he := ForcingConditionGraphs.function_domain_unique hM hf.1 hg.1
     subst m
     exact hGood
   · intro hGood

@@ -1,8 +1,10 @@
 /- Pinned ProbeWords.Path.exit, dvd_target_of_inCone, head_separation and alphabet.
 The action and quotient are the already constructed source objects. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeTarget
 import PPAC.Migration.ConstructionBaseMonoid
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeAlphabet
 ppac_model M in_universe u
@@ -32,32 +34,22 @@ theorem exists_exit (hM : FirstOrder.Theory.Models M nativeZF) {D mul e L K d : 
     (hm : LeftCancelMonoid D mul e) (hK : MapsTo L D K)
     (hd : (Project.FirstOrderSemantics.reduct M).mem d D) :
     ∃ E, MapsTo L D E ∧ ExitGraph mul K d E := by
-  let schema : Project.BinarySchema 3 :=
-    { body := exitValue 2 3 4 1 0, freeClosed := exitValue_freeClosed _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 3 :=
-    { bound := Fin.cases mul (Fin.cases K (fun _ => d)), free := fun _ => D }
-  have he : ∀ c z, schema.denote env c z ↔ ExitValue mul K d c z :=
-    fun c z => exitValue_semantics hM ((env.push c).push z) 2 3 4 1 0
-  obtain ⟨E,hE,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := L) (target := D) (by
+  bind_model_schema schema env he := exitValue [mul, K, d]
+    free_at D in_model M using hM (c z) => ExitValue mul K d c z
+  obtain ⟨E,hE,edges⟩ := ConstructionValueGraphs.of_typed (D := L) (B := D) hM schema env he
+    (by
       intro c hc
       obtain ⟨t,ht,_⟩ := hK.1.2 c hc
-      obtain ⟨z,_,hz⟩ := (hm.2.1 t (hK.2 c t ht)).1 d hd
-      exact ⟨z,(he c z).mpr ⟨t,ht,hz⟩⟩) (by
-      intro c _ z v hz hv
-      obtain ⟨t,ht,hz⟩ := (he c z).mp hz
-      obtain ⟨r,hr,hv⟩ := (he c v).mp hv
-      have htr := ForcingConditionGraphs.function_unique hK.1 hr ht
+      obtain ⟨z,hzD,hz⟩ := (hm.2.1 t (hK.2 c t ht)).1 d hd
+      exact ⟨z,hzD,t,ht,hz⟩)
+    (by
+      rintro c _ z v ⟨t,ht,hz⟩ ⟨r,hr,hv⟩
+      have e := ForcingConditionGraphs.function_unique hK.1 hr ht
       subst r
-      exact (hm.2.1 t (hK.2 c t ht)).2.1 d z v hd hz hv) (by
-      intro c z _ hz
-      obtain ⟨t,ht,hz⟩ := (he c z).mp hz
-      exact ConstructionProbeTransitions.product_closed hm (hK.2 c t ht) hd hz)
-  refine ⟨E,(ForcingSupportSize.native_mapsTo hM L D E).mpr hE,fun c z => ?_⟩
-  refine (hgraph c z).trans ⟨fun h => (he c z).mp h.2,fun h => ?_⟩
-  have hcopy := h
-  obtain ⟨t,ht,_⟩ := hcopy
-  exact ⟨ForcingConditionGraphs.function_input hK.1 ht,(he c z).mpr h⟩
+      exact (hm.2.1 t (hK.2 c t ht)).2.1 d z v hd hz hv)
+  refine ⟨E,hE,fun c z => (edges c z).trans ⟨And.right,fun h => ⟨?_,h⟩⟩⟩
+  obtain ⟨t,ht,_⟩ := h
+  exact ForcingConditionGraphs.function_input hK.1 ht
 
 def InCone (L A b c : M.Carrier .set) : Prop :=
   ∃ t, (Project.FirstOrderSemantics.reduct M).mem t L ∧ Product A b t c

@@ -120,14 +120,16 @@ theorem pack_injection (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨K,(ForcingSupportSize.native_injection hM A SY K).mp ⟨hMap,fun p q f hp hq =>
     ForcingCohenCodes.family_injective hM h.2.1 ((hK.2 p f).mp hp).2 ((hK.2 q f).mp hq).2⟩⟩
 
+model_hypotheses cohenAntichainCardinal :=
+  (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
+  (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+  (hPower : (Project.FirstOrderSemantics.reduct M).IsFunctionSpace (KuratowskiZF.interpretation hM) Power w mu)
+  (hPow : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) Power mu)
+
 /-- Entire source antichain theorem. All operations/hull/selection/pack witnesses are constructed. -/
-theorem cardinal_le (hM : FirstOrder.Theory.Models M nativeZF)
-    (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC)
+model_theorem cardinal_le ⟪nativeZFAndChoiceModel⟫
     {w mu Coord B S P A Power : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hPower : (Project.FirstOrderSemantics.reduct M).IsFunctionSpace (KuratowskiZF.interpretation hM) Power w mu)
-    (hPow : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) Power mu)
+    ⟪cohenAntichainCardinal⟫
     (hTwo : ∃ o, (Project.FirstOrderSemantics.reduct M).IsOrdinalOne o ∧ (Project.FirstOrderSemantics.reduct M).SuccessorOf B o)
     (hS : ForcingCohenCoordinates.Cartesian Coord B S) (hP : ForcingCohenConditions.Carrier S w P)
     (hA : (Project.FirstOrderSemantics.reduct M).MemberSubset A P) (hanti : Antichain A) :

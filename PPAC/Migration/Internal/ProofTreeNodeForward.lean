@@ -14,8 +14,7 @@ theorem matrix_forward {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.E
     (hm : Derives Γ (ProofTreeTracedStep.matrix test (ObjectProofTree.branch (shape kind) root) w r env)) :
     Derives Γ (ProofTreeNodeSyntax.payloadCases test w code) := by
   let s := shape kind
-  obtain_object hB : B from (HornExprExistence.exists_value hZ (ObjectProofTree.payload s) w env hw hn) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from (HornExprExistence.exists_value hZ (ObjectProofTree.payload s) w env hw hn) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
     hr => hr1 : SyntaxNodeSyntax.constructor_rename, hm => hm1 : ProofTreeTracedStep.matrix_rename]
   have ho : Derives Δ (ProofTreeNodeSyntax.payloadCases test w.castSucc code.castSucc) := by
@@ -49,11 +48,8 @@ theorem application_forward {m} {Γ : Context m} (test : Formula 1) (hZ : ZFCont
 theorem node_forward {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Evidence Γ) (w code : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (ProofTreeEntrySyntax.node test w code)) :
     Derives Γ (ProofTreeNodeSyntax.normalized test w code) := by
-  let B := (SyntaxNodeSyntax.constructor 1 0 w.castSucc (fun _ => code.castSucc) (Fin.last m)).conj
-    (ProofTreeTraceSyntax.condition test w.castSucc (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hr
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object B := (SyntaxNodeSyntax.constructor 1 0 w.castSucc (fun _ => code.castSucc) (Fin.last m)).conj
+    (ProofTreeTraceSyntax.condition test w.castSucc (Fin.last m)) from hr in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hEq := Derives.impE (.conjL (ProofTreeTraceEquation.recursive_iff test hZ1 w.castSucc (Fin.last m))) (.conjR hB)

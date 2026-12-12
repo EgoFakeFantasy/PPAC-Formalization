@@ -39,12 +39,15 @@ theorem matrix_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f n 
   have ht := Derives.impE (.conjR (FormulaCodeKnownAtomic.equal_iff hZ w (env 0) (env 1) (env 2) (env 3) n hw heq)) (.conjI hx hy)
   exact PureSyntaxFormulaGraph.contexts_subst w b f (env 0) (env 1) n (eq_symm (.conjL hs)) (eq_symm (.conjL (.conjR hs))) ht
 
-theorem matrix_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r R p q : Fin m) (env : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env))
-    (he : Derives Γ (SyntaxAtomSyntax.equalCode w (env 2) (env 3) n))
-    (hr : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) n r))
-    (hp : Derives Γ (PureSyntaxTrace.termRow w (env 0) (env 1) (env 2) p))
-    (hq : Derives Γ (PureSyntaxTrace.termRow w (env 0) (env 1) (env 3) q))
+model_hypotheses equalityCompletionRow :=
+  (env : Fin 4 → Fin m)
+  (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env))
+  (he : Derives Γ (SyntaxAtomSyntax.equalCode w (env 2) (env 3) n))
+  (hr : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) n r))
+  (hp : Derives Γ (PureSyntaxTrace.termRow w (env 0) (env 1) (env 2) p))
+  (hq : Derives Γ (PureSyntaxTrace.termRow w (env 0) (env 1) (env 3) q))
+
+model_theorem matrix_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r R p q : Fin m) ⟪equalityCompletionRow⟫
     (hpm : Derives Γ (.mem p R)) (hqm : Derives Γ (.mem q R)) :
     Derives Γ (HornRuleSyntax.matrix ObjectFormulaSyntax.equalityRule w r R env) := by
   have hi := Derives.impE (.conjR (input_iff hZ w n env hw hn)) he
@@ -56,12 +59,7 @@ theorem matrix_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r
   exact .conjI (of_eq (congrArg (fun e => graph e w env r) actual_head.symm) hg)
     (.conjI HornRuleSyntax.truth_proved (.conjI pp (.conjI pq HornRuleSyntax.truth_proved)))
 
-theorem application_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r R p q : Fin m) (env : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env))
-    (he : Derives Γ (SyntaxAtomSyntax.equalCode w (env 2) (env 3) n))
-    (hr : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) n r))
-    (hp : Derives Γ (PureSyntaxTrace.termRow w (env 0) (env 1) (env 2) p))
-    (hq : Derives Γ (PureSyntaxTrace.termRow w (env 0) (env 1) (env 3) q))
+model_theorem application_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r R p q : Fin m) ⟪equalityCompletionRow⟫
     (hpm : Derives Γ (.mem p R)) (hqm : Derives Γ (.mem q R)) :
     Derives Γ (HornApplicationSyntax.application ObjectFormulaSyntax.equalityRule w r R) := by
   have hm := matrix_complete hZ w n r R p q env hw hn he hr hp hq hpm hqm
@@ -74,9 +72,7 @@ theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b
     (hr : Derives Γ (PureSyntaxTrace.formulaRow w b f n r))
     (ha : Derives Γ (HornApplicationSyntax.application ObjectFormulaSyntax.equalityRule w r R)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w n b f) := by
-  let B := HornApplicationSyntax.body ObjectFormulaSyntax.equalityRule w r R
-  let Δ := Context.add B (raisedContext 4 Γ)
-  apply HornApplicationRules.eliminate_application ObjectFormulaSyntax.equalityRule w r R _ ha
+  obtain_objects 4, B := HornApplicationSyntax.body ObjectFormulaSyntax.equalityRule w r R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 4 · B) with [hw => hw1, hc => hc1 : PureSyntaxTrace.closed_rename,
     hr => hr1 : PureSyntaxTrace.formulaRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)

@@ -5,54 +5,12 @@ namespace PPAC.Migration.Internal.ProjectSourceTypeRecursive
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax PowerSetSyntax ProjectSourceTypeRecursionSyntax ProjectSourceTypeStateSyntax ProjectSourceTypeEvaluationSyntax ProjectSourceTypeJudgmentSyntax ProjectSourceTypeRecursiveSyntax ProjectSourceTypeLocalTransfer
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem at_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c b f h n v : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (powerOf a w)) (hc : Derives Γ (powerOf c a))
-    (hn : Derives Γ (.mem n w)) (hg : Derives Γ (graph w c h n)) (hs : Derives Γ (state w c n h v)) :
-    Derives Γ ((edge v b f).iff (criterion w c n b f)) := by
-  have hh := iff_trans (ProjectSourceTypeStateMembership.edge_iff hZ w a c n h v b f ha hc hs)
-    (all_iff hZ w c b f h n hw hn hg)
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .conjI (add hn _) (.impE (add (.conjL hh) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (add (.conjR hh) _) (.conjR (.hyp (Or.inl rfl)))
+use_formula_proofs SyntaxTypeRecursive.at_state [
+  SyntaxTypeStateMembership => ProjectSourceTypeStateMembership]
 
-theorem at_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n v b f : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (powerOf a w)) (hc : Derives Γ (powerOf c a))
-    (hn : Derives Γ (.mem n w)) (hv : Derives Γ (evaluation w c n v)) :
-    Derives Γ ((typed w c n b f).iff (criterion w c n b f)) := by
-  have ho := NaturalOrderBasic.ordinal hZ w n hw hn
-  have hh := ProjectSourceTypeHistory.from_value hZ w c n v ho hv
-  let H := (graph w.castSucc c.castSucc (Fin.last m) n.castSucc).conj
-    (state w.castSucc c.castSucc n.castSucc (Fin.last m) v.castSucc)
-  let Δ := Context.add H (Context.image Formula.raise Γ)
-  apply Derives.exE (p := H) hh
-  have hZ1 := ZFContext.under hZ H
-  move_facts (under · H) with [hw => hw1, ha => ha1 : powerOf_rename, hc => hc1 : powerOf_rename,
-    ho => ho1 : OrdinalSyntax.ordinal_rename, hv => hv1 : evaluation_rename]
-  have hH : Derives Δ H := .hyp (Or.inl rfl)
-  have ht := raised_coords% (ProjectSourceTypeJudgment.at_value hZ1) 1 (w c n b f v) ho1 (under hn H) hv1
-  have hs := at_state hZ1 w.castSucc a.castSucc c.castSucc b.castSucc f.castSucc (Fin.last m) n.castSucc v.castSucc hw1 ha1 hc1 (under hn H) (.conjL hH) (.conjR hH)
-  close_raised [Formula.iff, Formula.rename, typed_rename, criterion_rename] from iff_trans ht hs
+use_formula_proofs SyntaxTypeRecursive.at_value [SyntaxTypeHistory => ProjectSourceTypeHistory,
+  SyntaxTypeJudgment => ProjectSourceTypeJudgment]
 
-theorem recursive_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n b f : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (powerOf a w)) (hc : Derives Γ (powerOf c a)) :
-    Derives Γ ((typed w c n b f).iff (criterion w c n b f)) := by
-  apply SourcePropositional.by_cases (Formula.mem n w)
-  · let N := Formula.mem n w
-    let Ξ := Context.add N Γ
-    have hn : Derives Ξ N := .hyp (Or.inl rfl)
-    have he := ProjectSourceTypeEvaluationExistence.at_natural (ZFContext.add hZ N) w c n (add hw N) hn
-    obtain_object hV : V from he in Δ : Ξ
-    have hZ1 := ZFContext.under (ZFContext.add hZ N) V
-    have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw N) V
-    have ha1 : Derives Δ (powerOf a.castSucc w.castSucc) := by simpa only [Formula.raise, powerOf_rename] using under (add ha N) V
-    have hc1 : Derives Δ (powerOf c.castSucc a.castSucc) := by simpa only [Formula.raise, powerOf_rename] using under (add hc N) V
-    close_raised [Formula.iff, Formula.rename, typed_rename, criterion_rename] from at_value hZ1 w.castSucc
-      a.castSucc c.castSucc n.castSucc (Fin.last m) b.castSucc f.castSucc hw1 ha1 hc1 (under hn V) hV
-  · apply Derives.conjI
-    · apply Derives.impI
-      exact .botE (.impE (.hyp (Or.inr (Or.inl rfl))) (.conjL (.hyp (Or.inl rfl))))
-    · apply Derives.impI
-      exact .botE (.impE (.hyp (Or.inr (Or.inl rfl))) (.conjL (.hyp (Or.inl rfl))))
+use_formula_proofs SyntaxTypeRecursive.recursive_iff [
+  SyntaxTypeEvaluationExistence => ProjectSourceTypeEvaluationExistence]
 end PPAC.Migration.Internal.ProjectSourceTypeRecursive

@@ -40,12 +40,5 @@ theorem intro_row {m} {Γ : Context m} (w n h p b f : Fin m) (hp : Derives Γ (o
   simp only [rowBody, Formula.instantiate, Formula.rename, ordered_rename, localStep_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI hp hl
 
-theorem eliminate_row {m} {Γ : Context m} (w n h p : Fin m) (q : Formula m) (hr : Derives Γ (row w n h p))
-    (hc : Derives (Context.add (rowBody w n h p) (Context.image Formula.raise (Context.image Formula.raise Γ))) q.raise.raise) : Derives Γ q := by
-  apply Derives.exE hr
-  apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro q (hq | ⟨s, hs, he⟩)
-  · exact Or.inl hq
-  · exact Or.inr ⟨s, Or.inr hs, he⟩
+use_formula_proofs SyntaxTypeStateSyntax.eliminate_row []
 end PPAC.Migration.Internal.ProjectCompilerStateSyntax

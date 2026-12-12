@@ -30,15 +30,7 @@ def Operation (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Exact domain equality of the SAME actual set-function graph. -/
 theorem length_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {J K S : M.Carrier .set} (hJ : FunctionOn J S) (hK : FunctionOn K S) : J = K := by
-  apply (ModelTransfer.extensionality hM).eq_of_same_members
-  intro i
-  constructor
-  · intro hi
-    obtain ⟨v,hv,_⟩ := hJ.2 i hi
-    exact ForcingConditionGraphs.function_input hK hv
-  · intro hi
-    obtain ⟨v,hv,_⟩ := hK.2 i hi
-    exact ForcingConditionGraphs.function_input hJ hv
+  exact ForcingConditionGraphs.function_domain_unique hM hJ hK
 
 model_theorem total_unique ⟪constructibleOrderModel⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u lengthBound Schedule)

@@ -5,18 +5,12 @@ The existing atomic recursion and regularity laws supply the source proof. -/
 import PPAC.Migration.ForcingMixName
 
 namespace PPAC.Migration.ForcingMixLaws
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces forces)
 open ForcingAtomicBasic (PreorderOn)
 open ForcingMixName (Mix)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Activations (P J a : M.Carrier .set) : Prop :=
   ∀ i t, (Definitional.Project.FirstOrderSemantics.reduct M).mem i J →

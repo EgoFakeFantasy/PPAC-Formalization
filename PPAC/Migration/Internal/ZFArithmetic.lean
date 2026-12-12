@@ -41,14 +41,15 @@ theorem add_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a z : Fin 
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hz : Derives Γ (empty z)) : Derives Γ (sum w a z a) :=
   NaturalAdditionLaws.zero_value (ZFContext.arithmetic hZ) w a z (ZFContext.recAdd hZ) hw ha hz
 
-theorem add_succ_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n s y z : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
-    (hs : Derives Γ (successor s n)) (hy : Derives Γ (sum w a n y)) (hz : Derives Γ (sum w a s z)) : Derives Γ (successor z y) :=
+model_hypotheses unaryIterationStep :=
+  (w a n s y z : Fin m)
+  (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
+  (hs : Derives Γ (successor s n))
+
+model_theorem add_succ_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) ⟪unaryIterationStep⟫ (hy : Derives Γ (sum w a n y)) (hz : Derives Γ (sum w a s z)) : Derives Γ (successor z y) :=
   NaturalAdditionLaws.successor_forward (ZFContext.arithmetic hZ) w a n s y z (ZFContext.recAdd hZ) hw ha hn hs hy hz
 
-theorem add_succ_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n s y z : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
-    (hs : Derives Γ (successor s n)) (hy : Derives Γ (sum w a n y)) (hz : Derives Γ (successor z y)) : Derives Γ (sum w a s z) :=
+model_theorem add_succ_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) ⟪unaryIterationStep⟫ (hy : Derives Γ (sum w a n y)) (hz : Derives Γ (successor z y)) : Derives Γ (sum w a s z) :=
   NaturalAdditionLaws.successor_backward (ZFContext.arithmetic hZ) w a n s y z (ZFContext.recAdd hZ) hw ha hn hs hy hz
 
 theorem mul_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n : Fin m)
@@ -65,15 +66,11 @@ theorem mul_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n y z 
     (hy : Derives Γ (NaturalMultiplicationSyntax.product w a n y)) (hz : Derives Γ (NaturalMultiplicationSyntax.product w a n z)) : Derives Γ (.equal y z) :=
   NaturalMultiplicationCore.unique (ZFContext.arithmetic hZ) w a n y z (ZFContext.recAdd hZ) (ZFContext.recMul hZ) hw ha hn hy hz
 
-theorem mul_succ_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n s y z : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
-    (hs : Derives Γ (successor s n)) (hy : Derives Γ (NaturalMultiplicationSyntax.product w a n y))
+model_theorem mul_succ_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) ⟪unaryIterationStep⟫ (hy : Derives Γ (NaturalMultiplicationSyntax.product w a n y))
     (hz : Derives Γ (NaturalMultiplicationSyntax.product w a s z)) : Derives Γ (sum w y a z) :=
   NaturalMultiplicationLaws.successor_forward (ZFContext.arithmetic hZ) w a n s y z (ZFContext.recAdd hZ) (ZFContext.recMul hZ) hw ha hn hs hy hz
 
-theorem mul_succ_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n s y z : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
-    (hs : Derives Γ (successor s n)) (hy : Derives Γ (NaturalMultiplicationSyntax.product w a n y))
+model_theorem mul_succ_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) ⟪unaryIterationStep⟫ (hy : Derives Γ (NaturalMultiplicationSyntax.product w a n y))
     (hz : Derives Γ (sum w y a z)) : Derives Γ (NaturalMultiplicationSyntax.product w a s z) :=
   NaturalMultiplicationLaws.successor_backward (ZFContext.arithmetic hZ) w a n s y z (ZFContext.recAdd hZ) (ZFContext.recMul hZ) hw ha hn hs hy hz
 
@@ -86,4 +83,11 @@ theorem induction {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (p : Formu
     (hw : Derives Γ (omega w)) (hb : Derives Γ (OmegaInductionSyntax.base p ρ))
     (hs : Derives Γ (OmegaInductionSyntax.step p ρ w)) : Derives Γ (OmegaInductionSyntax.holds p ρ w) :=
   OmegaInduction.induction_on_omega p ρ w (ZFContext.separation hZ p) hw hb hs
+
+theorem induction_at {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {p : Formula (n+1)}
+    {ρ : Fin n → Fin m} {w x : Fin m} (hw : Derives Γ (omega w))
+    (base : Derives Γ (OmegaInductionSyntax.base p ρ)) (step : Derives Γ (OmegaInductionSyntax.step p ρ w))
+    (hx : Derives Γ (.mem x w)) : Derives Γ (MinimalPredicates.pred p ρ x) :=
+  OmegaInduction.induction_at (ZFContext.separation hZ p) hw base step hx
+
 end PPAC.Migration.Internal.ZFArithmetic

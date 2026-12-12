@@ -50,9 +50,8 @@ theorem finite_range {w f L R seed} (ow : (V).IsOmega w) (hs : (V).mem seed L)
         (Project.Formula.orderedPairMem PureKuratowskiProject.convention .newest (.bound 1) (.bound 4))))))),
     by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]⟩
   apply ow.induction prop
-  · obtain ⟨cut,spec⟩ := ZF.separation_exists_d zf test env w
-    refine ⟨cut,fun n => (spec n).trans (and_congr Iff.rfl ?_)⟩
-    simp only [test,Project.Formula.satisfies_existsMem_iff,Project.Formula.satisfies_conj_iff,
+  · refine ExactSeparation.restrict zf test env w (fun n => ?_)
+    simp only [Project.UnarySchema.denote,test,Project.Formula.satisfies_existsMem_iff,Project.Formula.satisfies_conj_iff,
       Project.Formula.satisfies_forallMem_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_disj_iff,
       Project.Formula.satisfies_extensionalEq_iff_eq zf.1,Project.Formula.satisfies_orderedPairMem_iff I,
       SymmetricQuotient.readGround_correct hM]

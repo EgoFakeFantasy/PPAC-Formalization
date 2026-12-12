@@ -31,9 +31,8 @@ theorem decoded_encode_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (hw : Derives Γ (omega w)) (hf : Derives Γ (termGraph w f a c))
     (hg : Derives Γ (decodedGraph w f a r)) (he : Derives Γ (edge f i t)) : Derives Γ (encodedValue w r i t) := by
   have hb := Derives.impE (values_at w f c i t (.conjR (.conjR hf))) he
-  let J := SyntaxTermSyntax.branchWitness false w c t
-  let Δ := Context.add J (Context.image Formula.raise Γ)
-  apply SyntaxTermSyntax.eliminate_branch false w c t _ hb
+  obtain_objects 1, J := SyntaxTermSyntax.branchWitness false w c t in Δ : Γ
+    via (SyntaxTermSyntax.eliminate_branch false w c t _ hb)
   move_facts (under · J) with [hw => hw1, hf => hf1 : termGraph_rename, hg => hg1 : decodedGraph_rename,
     he => he1 : edge_rename]
   have hJ : Derives Δ J := .hyp (Or.inl rfl)
@@ -54,9 +53,7 @@ theorem encoded_implies_decoded {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     Derives Γ (decodedGraph w f a r) := by
   apply Derives.conjI (.conjL (.conjR hp))
   simp only [RelationGraphSyntax.edgeLaw, decodeMatrix_rel, ReplacementPredicates.paramsUp, PairSyntax.args2_first, PairSyntax.args2_second]
-  apply Derives.allI
-  apply Derives.allI
-  let Ξ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Ξ : Γ
   have hZ2 := ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc
   carry_facts Ξ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hw) ⇒ hw2 normalize [omega_rename],
     (Derives.rename Fin.castSucc hp) ⇒ hp2 normalize [Formula.raise, indexMap_rename],
@@ -75,9 +72,7 @@ theorem decoded_implies_encoded {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     Derives Γ (encodedGraph w r a f) := by
   apply Derives.conjI (.conjL (.conjL (.conjR hp)))
   simp only [RelationGraphSyntax.edgeLaw, encodeMatrix_rel, ReplacementPredicates.paramsUp, PairSyntax.args2_first, PairSyntax.args2_second]
-  apply Derives.allI
-  apply Derives.allI
-  let Ξ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Ξ : Γ
   have hZ2 := ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc
   carry_facts Ξ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hw) ⇒ hw2 normalize [omega_rename],
     (Derives.rename Fin.castSucc hp) ⇒ hp2 normalize [Formula.raise, termGraph_rename],

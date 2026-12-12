@@ -19,12 +19,9 @@ theorem matrix_rel {m} (ρ : Fin 2 → Fin m) (x y : Fin m) : rel matrix ρ x y 
     MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem intro_value {m} {Γ : Context m} (w a x y : Fin m) (hy : Derives Γ (step w a x y)) : Derives Γ (hasStep w a x) := by
-  apply Derives.exI y
-  simpa only [Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
+  supply_objects [y] by_matrix [step_rename] using hy
 
-theorem exists_step {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a x : Fin m)
-    (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) : Derives Γ (hasStep w a x) := by
+family_theorem exists_step ⟪additiveCancellation [b => x]⟫ (ha : Derives Γ (.mem a w)) : Derives Γ (hasStep w a x) := by
   apply SourcePropositional.by_cases (.mem x w) (hasStep w a x)
   · let M := Formula.mem x w
     let Γm := Context.add M Γ
@@ -75,22 +72,15 @@ theorem total {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (ρ : Fi
     (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
     (hw : Derives Γ (omega (ρ 0))) (ha : Derives Γ (.mem (ρ 1) (ρ 0))) : Derives Γ (relationTotal matrix ρ) := by
   simp only [relationTotal, matrix_rel, paramsUp]
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
-  have hc' : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hc
-  have hw' : Derives Δ (omega (ρ 0).castSucc) := by
-    simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc hw
+  open_universals 1 in Δ : Γ
+  raise_facts 1 with [hc => hc' : closed_rename, hw => hw' : omega_rename]
   exact exists_step (ArithmeticContext.rename hA Fin.castSucc) (ρ 0).castSucc (ρ 1).castSucc (Fin.last m) hc' hw' (Derives.rename Fin.castSucc ha)
 
 theorem functional {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (ρ : Fin 2 → Fin m)
     (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
     (hw : Derives Γ (omega (ρ 0))) (ha : Derives Γ (.mem (ρ 1) (ρ 0))) : Derives Γ (relationFunctional matrix ρ) := by
   simp only [relationFunctional, matrix_rel, paramsUp]
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))
+  open_universals 3 in Δ : Γ
   have hA' := ArithmeticContext.rename (ArithmeticContext.rename (ArithmeticContext.rename hA Fin.castSucc) Fin.castSucc) Fin.castSucc
   have hc' : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using OrdinalRestriction.raise_three hc
@@ -107,13 +97,8 @@ theorem range {m} {Γ : Context m} (ρ : Fin 2 → Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0)) (hw : Derives Γ (omega (ρ 0))) :
     Derives Γ (NaturalEvaluationRange.range matrix ρ (ρ 0)) := by
   simp only [NaturalEvaluationRange.range, matrix_rel, paramsUp]
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc he)
-  have hw' : Derives Δ (omega (ρ 0).castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)
+  open_universals 2 in Δ : Γ
+  raise_facts 2 with [he => he' : closed_rename, hw => hw' : omega_rename]
   apply Derives.impI
   exact range_point (ρ 0).castSucc.castSucc (ρ 1).castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (add he' _) (add hw' _) (.hyp (Or.inl rfl))
 end PPAC.Migration.Internal.NaturalMultiplicationStep

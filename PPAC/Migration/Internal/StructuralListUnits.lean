@@ -18,10 +18,7 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (z e s f : Fin 
     (GodelUnpairArithmetic.successor_base_subst _ _ _ hzs he) hf
 
 theorem exists_units {m} {Γ : Context m} (w : Fin m) (hw : Derives Γ (omega w)) : Derives Γ (units m) := by
-  let Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
-  let Ξ := Context.add Z (Context.image Formula.raise Γ)
-  have hz : Derives Γ (.ex Z) := .conjL (.conjL hw)
-  apply Derives.exE (p := Z) hz
+  obtain_object Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m)) from (show Derives Γ (.ex Z) from .conjL (.conjL hw)) in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Z
   have hZ : Derives Ξ Z := .hyp (Or.inl rfl)
   have he := Derives.impE (step_at w.castSucc (Fin.last m) (.conjL hw1)) (.conjL hZ)
@@ -31,8 +28,7 @@ theorem exists_units {m} {Γ : Context m} (w : Fin m) (hw : Derives Γ (omega w)
     simpa only [Z, Formula.raise, Formula.rename, empty_rename] using under hZ E
   have hE : Derives Δ E := .hyp (Or.inl rfl)
   have hout : Derives Δ (units (m+2)) := by
-    apply Derives.exI (Fin.last m).castSucc
-    apply Derives.exI (Fin.last (m+1))
+    supply_objects [(Fin.last m).castSucc, (Fin.last (m+1))]
     simp only [unitWitness, Formula.instantiate, Formula.rename, empty_rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
     exact .conjI (.conjR hZ2) (.conjR hE)
   simpa only [units, unitWitness, Formula.raise, Formula.rename, empty_rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc] using hout
@@ -43,15 +39,10 @@ theorem with_units {m} {Γ : Context m} (w : Fin m) (r : Formula m) (hw : Derive
   change Derives Γ (.ex (.ex _)) at hu
   apply Derives.exE hu
   apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro r (hr | ⟨s, hs, he⟩)
-  · exact Or.inl hr
-  · exact Or.inr ⟨s, Or.inr hs, he⟩
+  weaken_witnesses 1 using hc
 
 theorem payload_subst {m} {Γ : Context m} (w e q p n : Fin m) (he : Derives Γ (.equal q p))
     (hn : Derives Γ (StructuralNodeSyntax.raw w e q n)) : Derives Γ (StructuralNodeSyntax.raw w e p n) := by
-  have hi : Derives Γ ((StructuralNodeSyntax.raw w.castSucc e.castSucc (Fin.last m) n.castSucc).instantiate q) := by
-    simpa only [Formula.instantiate, StructuralNodeSyntax.raw_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hn
-  have ho := Derives.eqSubst (StructuralNodeSyntax.raw w.castSucc e.castSucc (Fin.last m) n.castSucc) he hi
-  simpa only [Formula.instantiate, StructuralNodeSyntax.raw_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hn at_matrix
+    (StructuralNodeSyntax.raw w.castSucc e.castSucc (Fin.last m) n.castSucc) via [StructuralNodeSyntax.raw_rename]
 end PPAC.Migration.Internal.StructuralListUnits

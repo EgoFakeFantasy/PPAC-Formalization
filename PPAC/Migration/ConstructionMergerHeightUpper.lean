@@ -45,7 +45,7 @@ theorem natural_successor_sum (hM : FirstOrder.Theory.Models M nativeZF)
   exact ConstructionPrincipalSumBridge.principal_sum hM hw hQ
     ⟨p,u,s,(hQ p).mpr ⟨n,one,hp⟩,(hQ u).mpr ⟨one,one,hu⟩,hN,hUnit,hSum,hSK ▸ hS⟩
 
-def constantSumAt {m : Nat} (w Q R zero one add Id top q : Fin m) : Project.Formula 1 m :=
+model_formula constantSumAt {m : Nat} (w Q R zero one add Id top q : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 4) (.bound w.succ.succ.succ.succ.succ))
   (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 3 4 R.succ.succ.succ.succ.succ)) (.imp
   (PureKuratowskiProject.code (.bound q.succ.succ.succ.succ.succ) (.bound 3) (.bound
@@ -57,12 +57,10 @@ def constantSumAt {m : Nat} (w Q R zero one add Id top q : Fin m) : Project.Form
   w.succ.succ.succ.succ.succ 1 4 one.succ.succ.succ.succ.succ) (.imp (ConstructionRealCuts.principal
   w.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ 1 0) (Project.Formula.extensionalEq (.bound 2) (.bound
   0))))))))))))))
-
-theorem constantSumAt_freeClosed {m : Nat} (w Q R zero one add Id top q : Fin m) :
-    (constantSumAt w Q R zero one add Id top q).FreeClosed := by
-  simp -implicitDefEqProofs [constantSumAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    PureKuratowskiProject.code,Project.Formula.extensionalEq,ConstructionFractionOrder.coordinates_freeClosed,
-    ConstructionRealCuts.principal_freeClosed,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [constantSumAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      PureKuratowskiProject.code,Project.Formula.extensionalEq,ConstructionFractionOrder.coordinates_freeClosed,
+      ConstructionRealCuts.principal_freeClosed,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
 
 model_theorem constantSumAt_semantics ⟪modelFormulaEnvironment⟫ (w Q R zero one add Id top q : Fin m) :
     Project.Formula.satisfies env (constantSumAt w Q R zero one add Id top q) ↔
@@ -120,15 +118,11 @@ model_theorem constant_eval_natural (hM : FirstOrder.Theory.Models M nativeZF)
     intro s t q hCons ih
     apply (he q).mpr
     intro n f y p N hn hf hq hy hConst hp hN
-    obtain ⟨v,hv,a,hsa,hprod⟩ := ConstructionProbeHomEvaluation.eval_cons_forward hM hw hCons hy
-    have hae := ((hId s a).mp hsa).2
-    subst a
+    obtain ⟨v,hv,hprod⟩ := ConstructionProbeHomEvaluation.eval_identity_cons hM hw hId hCons hy
     obtain ⟨k,m,pref,full,x,hk,hm,hSucc,hpref,hfull,_,_,ht,hcode,happend⟩ := hCons
     have hfx := PureKuratowski.code_injective hcode hq
     have hxzero : x = zero := hfx.2
-    have hnEq : n = m := SetTheory.Structure.IsSequenceOfLength.length_eq hZF.1
-      (ConstructionProbeRaw.native_sequence hM (hw.members_areOrdinals hZF n hn) hf)
-      (hfx.1 ▸ ConstructionProbeRaw.native_sequence hM (hw.members_areOrdinals hZF m hm) hfull)
+    have hnEq : n = m := ForcingConditionGraphs.function_domain_unique hM hf.1 (hfx.1 ▸ hfull.1)
     have hConstPref : ∀ i c, PureKuratowski.PairMember M i c pref → c = top :=
       fun i c hic => hConst i c (hfx.1 ▸ (happend i c).mpr (Or.inl hic))
     have hsTop := hConst k s (hfx.1 ▸ (happend k s).mpr (Or.inr ⟨rfl,rfl⟩))
@@ -168,8 +162,7 @@ by the donor function constructor and evaluated by the accepted evaluator. -/
 model_theorem average_lt_unit (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero one u top n J add Id CH z a : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : Carrier w Q) (hR : CutCarrier hM w Q R) (hu : Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one) (hUnit : Principal hM w Q u top)
+    (hQ : Carrier w Q) ⟪principalUnitCut⟫
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ t, (Project.FirstOrderSemantics.reduct M).mem t n)
     (hJ : Representatives R R J) (hAddMap : MapsTo J R add) (hIdMap : MapsTo R R Id)
     (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
@@ -209,8 +202,7 @@ from the original old height graph. No new coordinate upper-bound oracle. -/
 model_theorem copiesHeight_lt_one (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero one u top n J add Id CH L projection Height Cost CC e unitHeight : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : Carrier w Q) (hR : CutCarrier hM w Q R) (hu : Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one) (hUnit : Principal hM w Q u top)
+    (hQ : Carrier w Q) ⟪principalUnitCut⟫
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ t, (Project.FirstOrderSemantics.reduct M).mem t n)
     (hJ : Representatives R R J) (hAddMap : MapsTo J R add) (hIdMap : MapsTo R R Id)
     (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)

@@ -2,6 +2,7 @@
 Consumers: labelSet and LocalQuotients.labelSet_subsetBound/localName_descent.
 Use the existing check recursion, native functional image/function graph,
 collected-name constructor, concrete Bit and actual condition action. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingProductBits
 import PPAC.Migration.ForcingHSCheck
 
@@ -24,9 +25,8 @@ def value {k : Nat} (c t i name : Fin k) : Formula k :=
   .ex ((Source.SetLanguage.edge c.castSucc i.castSucc (Fin.last k)).conj
     (ForcingCheckName.checkName t.castSucc (Fin.last k) name.castSucc))
 
-theorem value_semantics {k : Nat} (env : Fin k → M.Carrier .set) (c t i name : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (value c t i name) ↔
-      Value (env c) (env t) (env i) (env name) := by
+source_readback value_semantics {k : Nat} (env : Fin k → M.Carrier .set) (c t i name : Fin k)
+    value as_relation Value in_model M at_env env on [c, t, i, name] := by
   simp only [value,Value,Formula.Realize,KuratowskiZF.source_edge,
     ForcingCheckName.checkName_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
@@ -80,49 +80,21 @@ theorem bitPredicate_semantics (W j b i p : M.Carrier .set) :
 def Admissible (W K c t j b child p : M.Carrier .set) : Prop :=
   ∃ i, (Project.FirstOrderSemantics.reduct M).mem i K ∧ Value c t i child ∧ Bit W p j i b
 
-def admissible {k : Nat} (W K c t j b child p : Fin k) : Formula k :=
-  .ex ((Formula.mem (Fin.last k) K.castSucc).conj
-    ((value c.castSucc t.castSucc (Fin.last k) child.castSucc).conj
-      (ForcingProductBits.bit W.castSucc p.castSucc j.castSucc (Fin.last k) b.castSucc)))
-
-theorem admissible_semantics {k : Nat} (env : Fin k → M.Carrier .set)
-    (W K c t j b child p : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (admissible W K c t j b child p) ↔
-      Admissible (env W) (env K) (env c) (env t) (env j) (env b) (env child) (env p) := by
-  simp only [admissible,Admissible,Formula.Realize,value_semantics (M := M),
-    ForcingProductBits.bit_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
+source_model admissible {k} (W K c t j b child p) ↔ Admissible in_model M at_env env
+  using [value_semantics (M := M), ForcingProductBits.bit_semantics (M := M)]
 
 def Entry (W K c t j b z : M.Carrier .set) : Prop :=
   ∃ child p, Admissible W K c t j b child p ∧ PureKuratowski.Code M z child p
 
-def entry {k : Nat} (W K c t j b z : Fin k) : Formula k :=
-  .ex (.ex ((admissible W.castSucc.castSucc K.castSucc.castSucc c.castSucc.castSucc
-    t.castSucc.castSucc j.castSucc.castSucc b.castSucc.castSucc
-    (Fin.last k).castSucc (Fin.last (k+1))).conj
-      (PairSyntax.ordered z.castSucc.castSucc (Fin.last k).castSucc (Fin.last (k+1)))))
-
-theorem entry_semantics {k : Nat} (env : Fin k → M.Carrier .set) (W K c t j b z : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (entry W K c t j b z) ↔
-      Entry (env W) (env K) (env c) (env t) (env j) (env b) (env z) := by
-  simp only [entry,Entry,Formula.Realize,admissible_semantics (M := M),KuratowskiZF.source_code,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
+source_model entry {k} (W K c t j b z) ↔ Entry in_model M at_env env
+  using [admissible_semantics (M := M), KuratowskiZF.source_code]
 
 /-- Literal source label_raw: exactly the checked indices with the given bit.
 There is no rank cutoff, chosen external family or assumed collection name. -/
 def Label (W K c t j b name : M.Carrier .set) : Prop :=
   ∀ z, (Project.FirstOrderSemantics.reduct M).mem z name ↔ Entry W K c t j b z
 
-def label {k : Nat} (W K c t j b name : Fin k) : Formula k :=
-  .all ((Formula.mem (Fin.last k) name.castSucc).iff
-    (entry W.castSucc K.castSucc c.castSucc t.castSucc j.castSucc b.castSucc (Fin.last k)))
-
-theorem label_semantics {k : Nat} (env : Fin k → M.Carrier .set) (W K c t j b name : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (label W K c t j b name) ↔
-      Label (env W) (env K) (env c) (env t) (env j) (env b) (env name) := by
-  simp only [label,Label,Source.Formula.iff,Formula.Realize,entry_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h z => ⟨(h z).1,(h z).2⟩,fun h z => ⟨(h z).mp,(h z).mpr⟩⟩
+source_model label {k} (W K c t j b name) ↔ Label in_model M at_env env using [entry_semantics (M := M)]
 
 theorem admissible_collected_iff {W K c t j b f child p : M.Carrier .set}
     (hf : CheckFamily K c t f) :
@@ -226,6 +198,17 @@ theorem singleton_small (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨f,((ForcingSupportSize.native_mapsTo hM S mu f).mpr hf),fun a b v ha hb =>
     ((hS a).mp (hf.input_mem_of_pairMember ha)).trans ((hS b).mp (hf.input_mem_of_pairMember hb)).symm⟩
 
+model_theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+    {I K B w G F t x checked : M.Carrier .set}
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
+    (ht : ForcingWithTopCarrier.Empty t) (hc : Checked t x checked) : ForcingHS.HS actionFormula v G (v 6) F checked := by
+  have htW := (hp.2.2.2.2.2 t).mpr (Or.inl ht)
+  apply ForcingHSCheck.check_hs hM actionFormula v G (v 6) F t hF.1 htW ?_ x checked hc
+  intro pi hpi
+  obtain ⟨act,ha⟩ := ForcingProductFamily.exists_action hM hp ((hG pi).mp hpi)
+  exact ⟨act,(mapRel_action v pi act).mpr ha,(ForcingProductFamily.action_permutation ha).1,
+    Or.inl ⟨htW,ForcingProductFamily.top_fixed hp ht ha⟩⟩
+
 model_theorem label_HS (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w mu G F c t j b name : M.Carrier .set}
     ⟪permutationPresentation⟫ (hNormal : ForcingNormalFilter.Normal I G F)
@@ -241,15 +224,10 @@ model_theorem label_HS (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 →
   have hSub := ForcingConjugationGraph.fixing_subgroup hM hG hH hSI
   have hHF := (hFilter H).mpr ⟨hSub,S,H,hSI,singleton_small hM hw hSmall hS,hH,fun _ h => h⟩
   obtain ⟨f,hf⟩ := exists_checkFamily hM hc t
-  have htW := (hp.2.2.2.2.2 t).mpr (Or.inl ht)
   have hFamily : ForcingCollectedHS.FamilyHS v G (v 6) F K f := by
     intro i child _ hic
     obtain ⟨x,_,hx⟩ := ((hf.2 i child).mp hic).2
-    exact ForcingHSCheck.check_hs hM actionFormula v G (v 6) F t hNormal.1 htW (by
-      intro g hg
-      obtain ⟨A,hA⟩ := ForcingProductFamily.exists_action hM hp ((hG g).mp hg)
-      exact ⟨A,(mapRel_action v g A).mpr hA,(ForcingProductFamily.action_permutation hA).1,
-        Or.inl ⟨htW,ForcingProductFamily.top_fixed hp ht hA⟩⟩) x child hx
+    exact checked_hs hM v hp hG hNormal ht hx
   have hIndex : ForcingCollectedHS.IndexedPermutes bitPredicate (args3 (v 6) j b) v H K f (v 6) := by
     intro g hg A hga i child p hi hic hpW hbit
     have hAg := (mapRel_action v g A).mp hga

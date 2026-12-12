@@ -2,6 +2,7 @@
 Construct theta=1/4+letterHeight/4, sigma=1-theta and factor=min(1/8,letterCost/4).
 All graphs use native definable-function construction and existing cut arithmetic.
 No new scalar oracle, real field, recursion, finite fold or object Choice. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerHeightCost
 import PPAC.Migration.ConstructionProbeHeightIntervalGraphs
@@ -16,14 +17,12 @@ open ForcingSupportSize (MapsTo)
 set_option maxRecDepth 8192
 
 /-- Source 1/4+h/4 is positive and strictly below the SAME unit cut. -/
-theorem theta_bounds (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem theta_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q one two three four unit quarter h qh theta : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hQ : ConstructionFractionOrder.Carrier w Q)
     (hd : ConstructionBaseWeights.Digits w one two three)
-    (hf : (Project.FirstOrderSemantics.reduct M).SuccessorOf four three)
-    (hfw : (Project.FirstOrderSemantics.reduct M).mem four w)
-    (hUnit : Cut hM w Q unit) (hUnitN : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p unit)
+    ⟪mergerParameterBounds⟫ (hUnitN : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p unit)
     (hH : Cut hM w Q h) (hHUnit : Strict h unit)
     (hQuarter : ConstructionCutDivision.Value hM w Q four unit quarter)
     (hQH : ConstructionCutDivision.Value hM w Q four h qh)
@@ -80,9 +79,7 @@ theorem recipe_unique (hM : FirstOrder.Theory.Models M nativeZF)
 model_theorem recipe_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R S one two three four unit quarter eighth H C s theta sigma factor : M.Carrier .set}
     ⟪rationalCutCarrier⟫ (hd : ConstructionBaseWeights.Digits w one two three)
-    (hf : (Project.FirstOrderSemantics.reduct M).SuccessorOf four three)
-    (hfw : (Project.FirstOrderSemantics.reduct M).mem four w)
-    (hUnit : Cut hM w Q unit) (hUnitN : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p unit)
+    ⟪mergerParameterBounds⟫ (hUnitN : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p unit)
     (hQuarter : ConstructionCutDivision.Value hM w Q four unit quarter)
     (hEighth : Cut hM w Q eighth) (hEighthN : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p eighth)
     (hH : MapsTo S R H) (hC : MapsTo S R C)
@@ -114,9 +111,7 @@ model_theorem recipe_bounds (hM : FirstOrder.Theory.Models M nativeZF)
 model_theorem exists_recipe (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R S one two three four unit quarter eighth H C s : M.Carrier .set}
     ⟪rationalCutCarrier⟫ (hd : ConstructionBaseWeights.Digits w one two three)
-    (hf : (Project.FirstOrderSemantics.reduct M).SuccessorOf four three)
-    (hfw : (Project.FirstOrderSemantics.reduct M).mem four w)
-    (hUnit : Cut hM w Q unit) (hUnitN : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p unit)
+    ⟪mergerParameterBounds⟫ (hUnitN : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p unit)
     (hQuarter : ConstructionCutDivision.Value hM w Q four unit quarter)
     (hEighth : Cut hM w Q eighth) (hH : MapsTo S R H) (hC : MapsTo S R C)
     (hHB : ConstructionCutWeights.RangeBound unit H) (hs : (Project.FirstOrderSemantics.reduct M).mem s S) :
@@ -197,25 +192,8 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
       (Fin.cases eighth (Fin.cases H (fun _ => C))))))), free := fun _ => w }
   have he (s value : M.Carrier .set) : schema.denote env s value ↔ Selected i hM w Q four unit quarter eighth H C s value :=
     selected_semantics hM ((env.push s).push value) i 2 3 4 5 6 7 8 9 1 0
-  obtain ⟨G,hG,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := S) (target := R) (by
-      intro s hs
-      obtain ⟨theta,sigma,factor,hRecipe,_,_,_⟩ := hTotal s hs
-      exact ⟨project i theta sigma factor,(he _ _).mpr ⟨theta,sigma,factor,hRecipe,rfl⟩⟩) (by
-      intro s _ v v' hv hv'
-      exact selected_unique hM i hH hC ((he _ _).mp hv) ((he _ _).mp hv')) (by
-      intro s v hs hv
-      obtain ⟨theta,sigma,factor,hRecipe,hTheta,hSigma,hFactor⟩ := hTotal s hs
-      have ev := selected_value hM i hH hC ((he _ _).mp hv) hRecipe
-      apply (hR v).mpr
-      rw [ev]
-      by_cases h0 : i = 0
-      · simpa [project,h0] using hTheta
-      · by_cases h1 : i = 1
-        · simpa [project,h0,h1] using hSigma
-        · simpa [project,h0,h1] using hFactor)
-  exact ⟨G,(ForcingSupportSize.native_mapsTo hM S R G).mpr hG,
-    fun s v => (hGraph s v).trans (and_congr_right (fun _ => he s v))⟩
+  exact ConstructionProbeHeightIntervalGraphs.projection_graph hM i schema env he hTotal (fun y => (hR y).mpr)
+    (fun _ a b c ht => ⟨a,b,c,ht,rfl⟩) (fun _ _ _ => selected_unique hM i hH hC)
 
 /-- All constants and all three actual parameter graphs, from source bounds. -/
 model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)

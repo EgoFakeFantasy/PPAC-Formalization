@@ -6,25 +6,19 @@ namespace PPAC.Migration.SetInductionSyntax
 open Source SourceAlgebra MinimalPredicates
 open ReplacementPredicates (paramsUp)
 
-def below {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x : Fin m) : Formula m :=
+source_relation below {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x : Fin m) via r :=
   .all ((Formula.mem (Fin.last m) x.castSucc).imp (pred p (paramsUp ρ) (Fin.last m)))
+  naturality_by simp only [below, Formula.rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def progressive {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) : Formula m :=
+source_relation progressive {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) via r :=
   .all ((below p (paramsUp ρ) (Fin.last m)).imp (pred p (paramsUp ρ) (Fin.last m)))
+  naturality_by simp only [progressive, Formula.rename, below_rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def holds {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) : Formula m :=
+source_relation holds {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) via r :=
   .all (pred p (paramsUp ρ) (Fin.last m))
+  naturality_by simp only [holds, Formula.rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 def sentence {n} (p : Formula (n+1)) : Source.Sentence := ((progressive p id).imp (holds p id)).close
-
-derive_rename below {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x : Fin m) (r : Fin m → Fin k) by
-  simp only [below, Formula.rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename progressive {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
-  simp only [progressive, Formula.rename, below_rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename holds {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
-  simp only [holds, Formula.rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem below_at {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x y : Fin m)
     (h : Derives Γ (below p ρ x)) : Derives Γ ((Formula.mem y x).imp (pred p ρ y)) := by

@@ -22,6 +22,10 @@ theorem omega_not_le_finite_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOme
 theorem omega_cardinal_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω) : M.IsCardinal I ω :=
   YesMetaZFC.SetTheory.ZF.omega_cardinal_l I hZF hω
 
+theorem omega_infinite_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω) : M.IsInfiniteCardinal I ω ω := by
+  obtain ⟨f,hf⟩ := ZF.exists_identityBijection hZF I ω
+  exact ⟨omega_cardinal_l I hZF hω,f,hf.1⟩
+
 theorem infinite_product_l (hZF : M.Models ZF) {ω κ X Y W} (hω : M.IsOmega ω)
     (hκ : M.IsInfiniteCardinal I ω κ)
     (hX : M.CardinalLessOrEqual I X κ) (hY : M.CardinalLessOrEqual I Y κ)

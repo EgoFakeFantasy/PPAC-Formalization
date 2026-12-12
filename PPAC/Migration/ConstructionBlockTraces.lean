@@ -1,9 +1,11 @@
+import PPAC.Migration.DefinableOperation
 /- Pinned BlockTowers.Saturation.blockIndex/blockFunctor/blocks: retain one
 actual inner execution per outer stage, independently of the queried word.
 Consume CompleteRound.Built and map_succ_selected; do not rerun the round.
 The existing nine-field Pack and L least-denote/function constructors suffice. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSaturationIterationValidity
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionBlockTraces
 ppac_model M in_universe u
@@ -188,29 +190,15 @@ model_theorem exists_family ⟪constructibleOrderModel⟫
       ∃ j raw, (Project.FirstOrderSemantics.reduct M).SuccessorOf j i ∧
         ConstructionSaturationIterationValidity.SelectedAt hM w Q R top zero one K mu history F i j raw) :
     ∃ traces, Family hM w Q R top zero one K mu history F kappa traces := by
-  let schema : Project.BinarySchema 10 := {
-    body := pickedAt 2 3 4 5 6 7 8 9 10 11 1 0
-    freeClosed := pickedAt_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 10 := {
-    bound := Fin.cases w (Fin.cases Q (Fin.cases R (Fin.cases top (Fin.cases zero
-      (Fin.cases one (Fin.cases K (Fin.cases mu (Fin.cases history (fun _ => F)))))))))
-    free := fun _ => kappa }
-  have he i code : schema.denote env i code ↔ PickedAt hM w Q R top zero one K mu history F i code :=
-    pickedAt_semantics hM ((env.push i).push code) 2 3 4 5 6 7 8 9 10 11 1 0
-  have ht : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i kappa → ∃ code, schema.denote env i code := by
-    intro i hi
-    obtain ⟨j,raw,hs,hSelected⟩ := hSelected i hi
-    obtain ⟨code,hcode⟩ := pickedAt_exists hM hOrder (at_exists hM hs hSelected)
-    exact ⟨code,(he i code).mpr hcode⟩
-  have hu : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i kappa → ∀ x y,
-      schema.denote env i x → schema.denote env i y → x = y :=
-    fun _ _ _ _ hx hy => pickedAt_unique hM hOrder ((he _ _).mp hx) ((he _ _).mp hy)
-  obtain ⟨A,hA⟩ := ZF.exists_functionalImageOn (ModelTransfer.project_models_iff.mp hM) schema env kappa ht hu
-  obtain ⟨traces,hTraces,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote
-    (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM) schema env ht hu
-    (fun i code hi hc => (hA code).mpr ⟨i,hi,hc⟩)
-  exact ⟨traces,((ForcingSupportSize.native_mapsTo hM kappa A traces).mpr hTraces).1,
-    fun i code => (hGraph i code).trans (and_congr_right fun _ => he i code)⟩
+  bind_model_schema schema env he := pickedAt [w, Q, R, top, zero, one, K, mu, history, F]
+    free_at kappa in_model M using hM (i code) => PickedAt hM w Q R top zero one K mu history F i code
+  let op : DefinableOperation (M := M) kappa (PickedAt hM w Q R top zero one K mu history F) := by
+    refine ⟨_,schema,env,he,?_,?_⟩
+    · intro i hi
+      obtain ⟨j,raw,hs,hSelected⟩ := hSelected i hi
+      exact pickedAt_exists hM hOrder (at_exists hM hs hSelected)
+    · exact fun _ _ _ _ hx hy => pickedAt_unique hM hOrder hx hy
+  exact op.graph_on hM
 
 /-- Consume the actual fixed outer recursion and its global matrix. No
 complete-round witnesses or per-stage selection are assumed by the caller. -/
@@ -232,17 +220,35 @@ model_theorem recursive_family ⟪orderedModelWithDirectedChoice⟫
 
 /-- Expose the nine fields from the SAME fixed trace row, ready for the
 existing Field/Chart syntax. No word, finite support or query parameter. -/
-theorem family_row (hM : FirstOrder.Theory.Models M nativeZF)
+theorem family_row_with_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top zero one K mu history F kappa traces i : M.Carrier .set}
     (hf : Family hM w Q R top zero one K mu history F kappa traces) (hi : (Project.FirstOrderSemantics.reduct M).mem i kappa) :
     ∃ J Schedule last inner Finner Steps Events Roots L,
-      Row traces i J Schedule last inner Finner Steps Events Roots L := by
+      Row traces i J Schedule last inner Finner Steps Events Roots L ∧
+      (Project.FirstOrderSemantics.reduct M).IsOrdinal J ∧
+      (Project.FirstOrderSemantics.reduct M).SuccessorOf J last ∧
+      ForcingWithTopCarrier.Empty (M := M) zero ∧ (Project.FirstOrderSemantics.reduct M).mem zero J := by
   obtain ⟨code,hcode,_⟩ := hf.1.2 i hi
   have hAt := ((hf.2 i code).mp hcode).2.1
   obtain ⟨j,raw,Requests,N,mulN,eN,markN,HN,CN,L0,f,W,G,unitW,markW,HW,CW,NewOut,baseW,O,
     _,_,_,_,_,_,_,_,hTrace⟩ := hAt
   obtain ⟨u,A,I,indexTop,default,oldSchedule,oldPlace,r,order,J,collapse,inverse,Schedule,Place,last,
-    inner,P,Finner,Steps,Events,Roots,L,hPack,_⟩ := hTrace
-  exact ⟨J,Schedule,last,inner,Finner,Steps,Events,Roots,L,code,hcode,hPack⟩
+    inner,P,Finner,Steps,Events,Roots,L,hPack,hCtx,hSchedule,_⟩ := hTrace
+  obtain ⟨_,_,_,_,_,_,_,hz,_,hJ,_,_⟩ := hCtx
+  obtain ⟨_,_,_,_,_,_,_,_,_,_,hl,_,_,hs,_⟩ := hSchedule
+  refine ⟨J,Schedule,last,inner,Finner,Steps,Events,Roots,L,⟨code,hcode,hPack⟩,hJ,?_,hz,?_⟩
+  · intro x
+    exact (hs x).trans (or_congr Iff.rfl
+      ⟨by rintro rfl; exact fun _ => Iff.rfl, (ModelTransfer.extensionality hM).eq_of_same_members x last⟩)
+  · exact SetTheory.Structure.IsOrdinal.empty_mem_of_nonempty
+      (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) hJ ⟨last,hl⟩ hz
+
+theorem family_row (hM : FirstOrder.Theory.Models M nativeZF)
+    {w Q R top zero one K mu history F kappa traces i : M.Carrier .set}
+    (hf : Family hM w Q R top zero one K mu history F kappa traces) (hi : (Project.FirstOrderSemantics.reduct M).mem i kappa) :
+    ∃ J Schedule last inner Finner Steps Events Roots L,
+      Row traces i J Schedule last inner Finner Steps Events Roots L := by
+  obtain ⟨J,S,l,T,F',E,V,A,L,hRow,_⟩ := family_row_with_bounds hM hf hi
+  exact ⟨J,S,l,T,F',E,V,A,L,hRow⟩
 
 end PPAC.Migration.ConstructionBlockTraces

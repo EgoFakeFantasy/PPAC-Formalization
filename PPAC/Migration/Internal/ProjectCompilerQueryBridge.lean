@@ -9,10 +9,8 @@ open ProjectCompilerRecursiveSyntax (codeMatrix parameters codeMatrix_at)
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem at_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c h n x b q : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w))
-    (hc : Derives Γ (ProjectCompilerCodeSyntax.carrier w a c))
-    (hg : Derives Γ (ProjectCompilerRecursionSyntax.graph w c h n)) (hx : Derives Γ (.mem x n)) :
+model_theorem at_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c h n x b q : Fin m)
+    ⟪compilerCarrierAndGraph⟫ (hx : Derives Γ (.mem x n)) :
     Derives Γ ((SyntaxContextReadSyntax.read h x b q).iff (ProjectCompilerCodeSyntax.compiled w x b q)) := by
   have ho := NaturalOrderBasic.ordinal hZ w n hw hn
   have hxW := StructuralListTraceOrder.member_member hZ w x n hw hn hx
@@ -20,10 +18,8 @@ theorem at_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c h n x
   have ht := ProjectCompilerCodeCarrier.code_iff_atCarrier hZ w a c x b q hc
   exact ProjectSourceTypeLocalTransfer.iff_trans hr (.conjI (.conjR ht) (.conjL ht))
 
-theorem guarded {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c h n x b q : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w))
-    (hc : Derives Γ (ProjectCompilerCodeSyntax.carrier w a c))
-    (hg : Derives Γ (ProjectCompilerRecursionSyntax.graph w c h n)) :
+model_theorem guarded {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c h n x b q : Fin m)
+    ⟪compilerCarrierAndGraph⟫ :
     Derives Γ ((queried readMatrix (one h) n x b q).iff (queried codeMatrix (parameters w) n x b q)) := by
   have hi : Derives Γ (((Formula.mem x n).conj (SyntaxContextReadSyntax.read h x b q)).iff
       ((Formula.mem x n).conj (ProjectCompilerCodeSyntax.compiled w x b q))) := by
@@ -36,10 +32,8 @@ theorem guarded {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c h n x b
       exact .conjI (.conjL hA) (.impE (.conjR he) (.conjR hA))
   exact of_eq (by simp only [queried, readMatrix_at, codeMatrix_at, one, parameters]) hi
 
-theorem all_queries {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c h n : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w))
-    (hc : Derives Γ (ProjectCompilerCodeSyntax.carrier w a c))
-    (hg : Derives Γ (ProjectCompilerRecursionSyntax.graph w c h n)) :
+model_theorem all_queries {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c h n : Fin m)
+    ⟪compilerCarrierAndGraph⟫ :
     Derives Γ (ProjectCompilerQuerySyntax.equivalent readMatrix (one h) codeMatrix (parameters w) n) := by
   apply Derives.allI
   apply Derives.allI

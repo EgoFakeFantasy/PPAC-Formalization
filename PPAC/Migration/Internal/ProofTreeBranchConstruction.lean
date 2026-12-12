@@ -15,52 +15,35 @@ def shape (kind : Fin 6) : ObjectProofTree.Shape :=
   | 4 => ObjectProofTree.strengtheningShape
   | _ => ObjectProofTree.substitutionShape
 
+theorem indexed_shapes : List.ofFn shape = ObjectProofTree.shapes := rfl
+
 theorem shape_mem (kind : Fin 6) : shape kind ∈ ObjectProofTree.shapes := by
-  rcases kind with ⟨k,hk⟩
-  have hc : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 := by omega
-  rcases hc with rfl | rfl | rfl | rfl | rfl | rfl
-  · change ObjectProofTree.logicalShape ∈ ObjectProofTree.shapes
-    simp [ObjectProofTree.shapes]
-  · change ObjectProofTree.theoryShape ∈ ObjectProofTree.shapes
-    simp [ObjectProofTree.shapes]
-  · change ObjectProofTree.mpShape ∈ ObjectProofTree.shapes
-    simp [ObjectProofTree.shapes]
-  · change ObjectProofTree.forallShape ∈ ObjectProofTree.shapes
-    simp [ObjectProofTree.shapes]
-  · change ObjectProofTree.strengtheningShape ∈ ObjectProofTree.shapes
-    simp [ObjectProofTree.shapes]
-  · change ObjectProofTree.substitutionShape ∈ ObjectProofTree.shapes
-    simp [ObjectProofTree.shapes]
+  rw [← indexed_shapes]
+  exact List.mem_ofFn.mpr ⟨kind, rfl⟩
+
+private theorem variable_of_field {n tag} {xs : List (ObjectHorn.Expr n)} {e : ObjectHorn.Expr n} {i : Fin n}
+    (hx : e ∈ xs) (hi : i ∈ e.variables) : i ∈ (ObjectHorn.Expr.node (.literal tag) xs).variables := by
+  change i ∈ (ObjectHorn.Expr.list xs).variables
+  induction xs with
+  | nil => cases hx
+  | cons x xs ih =>
+    change i ∈ x.variables ++ (ObjectHorn.Expr.list xs).variables
+    rcases List.mem_cons.mp hx with rfl | ht
+    · exact List.mem_append.mpr (Or.inl hi)
+    · exact List.mem_append.mpr (Or.inr (ih ht))
+
+/-- Every coordinate occurs in the payload. Both kinds of branch include that payload in the head. -/
+private theorem branch_variables (s : ObjectProofTree.Shape) (root : Bool) (i : Fin (s.extra+2)) :
+    i ∈ (ObjectProofTree.branch s root).head.variables := by
+  have hp : i ∈ (ObjectProofTree.payload s).variables :=
+    variable_of_field (e := .var i) (List.mem_ofFn.mpr ⟨i, rfl⟩) List.mem_cons_self
+  cases root
+  · exact variable_of_field (e := ObjectProofTree.payload s) List.mem_cons_self hp
+  · exact variable_of_field (e := ObjectProofTree.payload s) List.mem_cons_self hp
 
 theorem head_variables (kind : Fin 6) (root : Bool) :
-    ∀ i, i ∈ (ObjectProofTree.branch (shape kind) root).head.variables := by
-  rcases kind with ⟨k,hk⟩
-  have hc : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 := by omega
-  rcases hc with rfl | rfl | rfl | rfl | rfl | rfl <;> cases root
-  · change ∀ i, i ∈ (ObjectProofTree.branch ObjectProofTree.logicalShape false).head.variables
-    decide
-  · change ∀ i, i ∈ (ObjectProofTree.branch ObjectProofTree.logicalShape true).head.variables
-    decide
-  · change ∀ i, i ∈ (ObjectProofTree.branch ObjectProofTree.theoryShape false).head.variables
-    decide
-  · change ∀ i, i ∈ (ObjectProofTree.branch ObjectProofTree.theoryShape true).head.variables
-    decide
-  · change ∀ i, i ∈ (ObjectProofTree.branch ObjectProofTree.mpShape false).head.variables
-    decide
-  · change ∀ i, i ∈ (ObjectProofTree.branch ObjectProofTree.mpShape true).head.variables
-    decide
-  · change ∀ i, i ∈ (ObjectProofTree.branch ObjectProofTree.forallShape false).head.variables
-    decide
-  · change ∀ i, i ∈ (ObjectProofTree.branch ObjectProofTree.forallShape true).head.variables
-    decide
-  · change ∀ i, i ∈ (ObjectProofTree.branch ObjectProofTree.strengtheningShape false).head.variables
-    decide
-  · change ∀ i, i ∈ (ObjectProofTree.branch ObjectProofTree.strengtheningShape true).head.variables
-    decide
-  · change ∀ i, i ∈ (ObjectProofTree.branch ObjectProofTree.substitutionShape false).head.variables
-    decide
-  · change ∀ i, i ∈ (ObjectProofTree.branch ObjectProofTree.substitutionShape true).head.variables
-    decide
+    ∀ i, i ∈ (ObjectProofTree.branch (shape kind) root).head.variables :=
+  branch_variables (shape kind) root
 
 theorem all_bounds {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 6) (root : Bool)
     (w r : Fin m) (env : Fin ((shape kind).extra+2) → Fin m)

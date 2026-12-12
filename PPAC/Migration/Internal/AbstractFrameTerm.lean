@@ -1,6 +1,5 @@
 import PPAC.Migration.Internal.AbstractOperationFrameBinder
 import PPAC.Migration.Internal.OriginalTermScopeElimination
-import PPAC.Migration.Internal.TermTransformProgramCorrectness
 
 /-! 任意内部深度的真实兼容frame把原Run1接到独立纯项程序及原混合项操作。 -/
 namespace PPAC.Migration.Internal.AbstractFrameTerm
@@ -20,6 +19,7 @@ theorem at_variable {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : B
   have hp := TermTransformProgramVariable.at_variable hZ bound w R S n q i hw hv
   exact SyntaxTypeLocalTransfer.iff_trans hr (SyntaxTypeLocalTransfer.iff_trans hf (.conjI (.conjR hp) (.conjL hp)))
 
+formula_proofs AbstractFrameTerm.program_iff {
 theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q : Fin m)
     (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
     (ht : Derives Γ (SyntaxTermSyntax.term w a b n)) :
@@ -38,5 +38,6 @@ theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode de
   have ho := raised_coords% (at_variable hZ1 bound) 1 (w mode depth P a b c e R S n q) (Fin.last m)
     hw1 hf1 (.conjL hb) (.conjR hb)
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, TermTransformProgramSyntax.run_rename]) ho
+}
 
 end PPAC.Migration.Internal.AbstractFrameTerm

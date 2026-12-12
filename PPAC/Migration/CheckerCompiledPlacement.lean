@@ -42,11 +42,7 @@ def Compiled (w body a pred : (V).Domain) := Source.Formula.Realize (V).mem (w :
 theorem compiled_at {m} (v : Fin m → (V).Domain) (w body a pred : Fin m) :
     Source.Formula.Realize (V).mem v (ProjectCompilerCodeSyntax.compiled w body a pred) ↔
       Compiled (M := M) (v w) (v body) (v a) (v pred) := by
-  let r : Fin 4 → Fin m := w ::: body ::: a ::: pred ::: Fin.elim0
-  have eq := ProjectCompilerCodeSyntax.compiled_rename (0 : Fin 4) 1 2 3 r
-  change _ = ProjectCompilerCodeSyntax.compiled w body a pred at eq
-  rw [← eq,DefinableMinimaChoice.realize_rename]
-  simp only [r,Compiled,map_cons,map_nil]
+  read_tuple Compiled ((V).mem, v) [w body a pred] using ProjectCompilerCodeSyntax.compiled_rename
 
 include hM in
 theorem unique {w body a p q} (ow : ConstructibleParameters.omegaValue (V).mem w)

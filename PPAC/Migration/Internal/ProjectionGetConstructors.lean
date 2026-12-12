@@ -70,13 +70,6 @@ theorem tail_checked {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w tag fi
   have he := ProjectionExprQuery.constructor_query_iff hZ 3 1 tailFields w env (SyntaxAtomSyntax.three x s y) hw hn hfields
   exact .impE (.conjL he) (of_eq (congrArg (fun e => ProjectionExprQuery.query e w env) tail_head) hparent)
 
-theorem output_subst {m} {Γ : Context m} (w x i y z : Fin m) (he : Derives Γ (.equal y z))
-    (hy : Derives Γ (ProjectionTraceSyntax.get w x i y)) : Derives Γ (ProjectionTraceSyntax.get w x i z) := by
-  let P := ProjectionTraceSyntax.get w.castSucc x.castSucc i.castSucc (Fin.last m)
-  have h0 : P.instantiate y = ProjectionTraceSyntax.get w x i y := by
-    simp only [P, Formula.instantiate, ProjectionTraceSyntax.get_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate z = ProjectionTraceSyntax.get w x i z := by
-    simp only [P, Formula.instantiate, ProjectionTraceSyntax.get_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hy))
+object_subst_rule output_subst for ProjectionTraceSyntax.get () [w x i y] along y => z using he hy
 
 end PPAC.Migration.Internal.ProjectionGetConstructors

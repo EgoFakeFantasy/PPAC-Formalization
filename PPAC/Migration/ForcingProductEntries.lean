@@ -1,9 +1,10 @@
+import PPAC.Migration.ProjectFromModel
+import PPAC.Migration.DefinableOperation
 /- Fixed TailGraphs.ProductEntries/productEntry. Build the internal Cartesian
 index set and actual ordered-pair-name function; reuse native functional image
 and set-function construction, then discharge the existing collector FamilyHS. -/
 import PPAC.Migration.ForcingOrderedPairName
 import PPAC.Migration.ForcingCollectedHS
-import PPAC.Migration.ForcingSupportSize
 
 namespace PPAC.Migration.ForcingProductEntries
 open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
@@ -21,18 +22,8 @@ def Value (t i output : M.Carrier .set) : Prop :=
   ∃ a b x p y q, PureKuratowski.Code M i a b ∧ PureKuratowski.Code M a x p ∧
     PureKuratowski.Code M b y q ∧ OrderedPairName t x y output
 
-def value {n : Nat} (t i output : Fin n) : Formula n :=
-  .ex (.ex (.ex (.ex (.ex (.ex ((PairSyntax.ordered i.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last n).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (n+1)).castSucc.castSucc.castSucc.castSucc).conj
-    ((PairSyntax.ordered (Fin.last n).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (n+2)).castSucc.castSucc.castSucc (Fin.last (n+3)).castSucc.castSucc).conj
-    ((PairSyntax.ordered (Fin.last (n+1)).castSucc.castSucc.castSucc.castSucc (Fin.last (n+4)).castSucc (Fin.last (n+5))).conj
-    (ForcingOrderedPairName.orderedPairName t.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (n+2)).castSucc.castSucc.castSucc (Fin.last (n+4)).castSucc output.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc)))))))))
-
-theorem value_semantics {n : Nat} (v : Fin n → M.Carrier .set) (t i output : Fin n) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem v (value t i output) ↔
-      Value (v t) (v i) (v output) := by
-  simp only [value,Value,Formula.Realize,KuratowskiZF.source_code,
-    ForcingOrderedPairName.orderedPairName_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
+source_model value {n} (t i output) ↔ Value in_model M at_env v
+  using [KuratowskiZF.source_code, ForcingOrderedPairName.orderedPairName_semantics (M := M)]
 
 theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {t i v w : M.Carrier .set} (hv : Value t i v) (hw : Value t i w) : v = w := by
@@ -55,19 +46,8 @@ def Graph (t J f : M.Carrier .set) : Prop :=
   ForcingConditionGraphs.FunctionOn J f ∧ ∀ i v,
     PureKuratowski.PairMember M i v f ↔ (Project.FirstOrderSemantics.reduct M).mem i J ∧ Value t i v
 
-def graph {n : Nat} (t J f : Fin n) : Formula n :=
-  (Source.SetLanguage.functionOn f J).conj (.all (.all
-    ((Source.SetLanguage.edge f.castSucc.castSucc (Fin.last n).castSucc (Fin.last (n+1))).iff
-    ((Formula.mem (Fin.last n).castSucc J.castSucc.castSucc).conj
-    (value t.castSucc.castSucc (Fin.last n).castSucc (Fin.last (n+1)))))))
-
-theorem graph_semantics {n : Nat} (v : Fin n → M.Carrier .set) (t J f : Fin n) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem v (graph t J f) ↔ Graph (v t) (v J) (v f) := by
-  simp only [graph,Graph,Source.Formula.iff,Formula.Realize,
-    ForcingConditionGraphs.functionOn_semantics (M := M),KuratowskiZF.source_edge,
-    value_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact and_congr Iff.rfl (forall_congr' fun i => forall_congr' fun v =>
-    ⟨fun h => ⟨h.1,h.2⟩,fun h => ⟨h.mp,h.mpr⟩⟩)
+source_model graph {n} (t J f) ↔ Graph in_model M at_env v
+  using [ForcingConditionGraphs.functionOn_semantics (M := M), KuratowskiZF.source_edge, value_semantics (M := M)]
 
 theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {P t X Y : M.Carrier .set}
     (hX : ForcingNames.IsName P X) (hY : ForcingNames.IsName P Y) :
@@ -79,19 +59,13 @@ theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {P t X Y : M.Carrie
   have he i v : schema.denote e i v ↔ Value t i v := by
     exact (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM) (value (2 : Fin 3) 1 0) id ((e.push i).push v)).trans
       (value_semantics (M := M) ((e.push i).push v).bound 2 1 0)
-  have ht : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i J → ∃ v, schema.denote e i v := by
-    intro i hi
-    obtain ⟨v,hv⟩ := exists_value hM hX hY hJ hi
-    exact ⟨v,(he i v).mpr hv⟩
-  have hu : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i J → ∀ v w,
-      schema.denote e i v → schema.denote e i w → v = w :=
-    fun _ _ _ _ hv hw => value_unique hM ((he _ _).mp hv) ((he _ _).mp hw)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨A,hA⟩ := ZF.exists_functionalImageOn hZF schema e J ht hu
-  obtain ⟨f,hf,hg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (KuratowskiZF.interpretation hM) schema e ht hu
-    (fun i v hi hv => (hA v).mpr ⟨i,hi,hv⟩)
-  exact ⟨J,f,hJ,((ForcingSupportSize.native_mapsTo hM J A f).mpr hf).1,
-    fun i v => (hg i v).trans (and_congr_right fun _ => he i v)⟩
+  let op : DefinableOperation (M := M) J (Value t) := by
+    refine ⟨_,schema,e,he,?_,?_⟩
+    · intro i hi
+      exact exists_value hM hX hY hJ hi
+    · exact fun _ _ _ _ hv hw => value_unique hM hv hw
+  obtain ⟨f,hf,hg⟩ := op.graph_on hM
+  exact ⟨J,f,hJ,hf,hg⟩
 
 theorem family_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F t X Y J f : M.Carrier .set}

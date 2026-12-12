@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.ObtainObjects
 import PPAC.Migration.Internal.ProjectionFieldConstructors
 
 /-! 原field局部应用数值可靠性，实际get子查询由真实原根集合取出。 -/
@@ -40,10 +41,7 @@ theorem zero_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x 
     (hr : Derives Γ (ProjectionTraceSyntax.fieldRow w x i y row))
     (ha : Derives Γ (HornApplicationSyntax.application ObjectProjection.fieldZero w row V)) :
     Derives Γ (RawCodeFieldSyntax.field w x i y) := by
-  let B := HornApplicationSyntax.body ObjectProjection.fieldZero w row V
-  let Δ := Context.add B (raisedContext 1 Γ)
-  apply HornApplicationRules.eliminate_application ObjectProjection.fieldZero w row V _ ha
-  have hZ1 := HornBinderRules.zf_body 1 hZ B
+  with_zf hZ as hZ1 : obtain_objects 1, B := HornApplicationSyntax.body ObjectProjection.fieldZero w row V from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 1 · B) with [hw => hw1, hr => hr1 : ProjectionTraceSyntax.fieldRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := zero_sound hZ1 _ _ _ _ _ _ hw1 (.conjL hB) (.conjL (.conjR (.conjR hB))) hr1
@@ -54,10 +52,7 @@ theorem positive_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (hr : Derives Γ (ProjectionTraceSyntax.fieldRow w x i y row))
     (ha : Derives Γ (HornApplicationSyntax.application ObjectProjection.fieldPositive w row V)) :
     Derives Γ (RawCodeFieldSyntax.field w x i y) := by
-  let B := HornApplicationSyntax.body ObjectProjection.fieldPositive w row V
-  let Δ := Context.add B (raisedContext 4 Γ)
-  apply HornApplicationRules.eliminate_application ObjectProjection.fieldPositive w row V _ ha
-  have hZ1 := HornBinderRules.zf_body 4 hZ B
+  with_zf hZ as hZ1 : obtain_objects 4, B := HornApplicationSyntax.body ObjectProjection.fieldPositive w row V from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 4 · B) with [hw => hw1, hr => hr1 : ProjectionTraceSyntax.fieldRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   carry_facts Δ via (HornBinderRules.under_body 4 · B) with [hv ⇒ hv1 := (ProjectionTraceSetSyntax.value_rename w V (old 4))]

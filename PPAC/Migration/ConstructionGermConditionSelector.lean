@@ -2,6 +2,8 @@
 The domain is separated from the existing full condition carrier. The graph
 uses Selected totality and uniqueness, so there is no additional choice.
 Its common pattern order is supplied by the accepted L construction. -/
+import PPAC.Migration.ModelRelationSchema
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermSelected
 
@@ -50,29 +52,15 @@ theorem exists_selector (hM : FirstOrder.Theory.Models M nativeZF)
     (hNonempty : ∃ c, (Project.FirstOrderSemantics.reduct M).mem c G) :
     ∃ P f, Selector w D chain H G N K C B lo hi det order S P f := by
   obtain ⟨P,hP⟩ := exists_domain hM w D chain H G N K C B lo hi det S
-  let schema : Project.BinarySchema 13 := {
-    body := ConstructionGermSelected.selected 2 3 4 5 6 7 8 9 10 11 12 13 14 1 0,
-    freeClosed := ConstructionGermSelected.selected_freeClosed 2 3 4 5 6 7 8 9 10 11 12 13 14 1 0 }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 13 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases chain (Fin.cases H (Fin.cases G (Fin.cases N (Fin.cases K
-      (Fin.cases C (Fin.cases B (Fin.cases lo (Fin.cases hi (Fin.cases det (fun _ => order)))))))))))), free := fun _ => S }
-  have he p c : schema.denote env p c ↔ Selected w D chain H G N K C B lo hi det order p c :=
-    ConstructionGermSelected.selected_semantics hM ((env.push p).push c) 2 3 4 5 6 7 8 9 10 11 12 13 14 1 0
-  obtain ⟨f,hf,hEdge⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := P) (target := G) (by
-      intro p hp
-      obtain ⟨c,hc⟩ := ConstructionGermSelected.exists_selected hM hK hCover hOrder hNonempty ((hP p).mp hp).2
-      exact ⟨c,(he p c).mpr hc⟩)
-    (fun p _ c d hc hd => ConstructionGermSelected.selected_unique hM hK hCover hOrder ((he p c).mp hc) ((he p d).mp hd))
-    (fun p c _ hc => ConstructionGermSelected.selected_mem ((he p c).mp hc))
-  refine ⟨P,f,hP,(ForcingSupportSize.native_mapsTo hM P G f).mpr hf,?_⟩
-  intro p c
-  apply (hEdge p c).trans
-  constructor
-  · rintro ⟨hp,hc⟩
-    exact ⟨((hP p).mp hp).1,(he p c).mp hc⟩
-  · rintro ⟨hp,hc⟩
-    exact ⟨(hP p).mpr ⟨hp,hc.1⟩,(he p c).mpr hc⟩
+  bind_model_schema schema env he := ConstructionGermSelected.selected [w, D, chain, H, G, N, K, C, B, lo, hi, det, order]
+    free_at S in_model M using hM (p c) => Selected w D chain H G N K C B lo hi det order p c
+  obtain ⟨f,hf,edges⟩ := ConstructionValueGraphs.of_typed (D := P) (B := G) hM schema env he
+    (fun p hp => (ConstructionGermSelected.exists_selected hM hK hCover hOrder hNonempty ((hP p).mp hp).2).imp
+      fun _ h => ⟨ConstructionGermSelected.selected_mem h,h⟩)
+    (fun _ _ _ _ => ConstructionGermSelected.selected_unique hM hK hCover hOrder)
+  refine ⟨P,f,hP,hf,fun p c => (edges p c).trans ⟨?_,?_⟩⟩
+  · exact fun ⟨hp,h⟩ => ⟨((hP p).mp hp).1,h⟩
+  · exact fun ⟨hp,h⟩ => ⟨(hP p).mpr ⟨hp,h.1⟩,h⟩
 
 model_theorem construction ⟪modelWithDirectedChoice⟫
     {w D chain H G N K C B lo hi det S : M.Carrier .set}

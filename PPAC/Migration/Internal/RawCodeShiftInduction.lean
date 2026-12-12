@@ -10,31 +10,29 @@ theorem base {m} {Γ : Context m} (head : Bool) (ρ : Fin 3 → Fin m)
     (hab : Derives Γ (step head (ρ 0) (ρ 1) (ρ 2))) :
     Derives Γ (OmegaInductionSyntax.base (RawCodeShiftSyntax.matrix head) ρ) := by
   simp only [OmegaInductionSyntax.base, RawCodeShiftSyntax.matrix_pred, paramsUp]
-  assume_object [1] E in_context Δ
-  carry_facts Δ via (under · E) with [hab ⇒ hab1 normalize [Formula.raise, step_rename]]
-  exact RawCodeShiftStep.coupled_empty head _ _ _ _ (.hyp (Or.inl rfl)) hab1
+  refine OmegaInduction.zero_case fun carry zero => ?_
+  move_facts carry with [hab => hab1 : step_rename]
+  exact RawCodeShiftStep.coupled_empty head _ _ _ _ zero hab1
 
+formula_proofs RawCodeShiftInduction.step {
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (ρ : Fin 3 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) : Derives Γ (OmegaInductionSyntax.step (RawCodeShiftSyntax.matrix head) ρ (ρ 0)) := by
   simp only [OmegaInductionSyntax.step, RawCodeShiftSyntax.matrix_pred, paramsUp]
-  assume_object [2] M
-  assume_object C
-  assume_object S in_context Δ
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add
-    (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) M) C) S
-  have hw2 : Derives Δ (omega (ρ 0).castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)) M) C) S
-  exact RawCodeShiftStep.coupled_successor hZ2 head _ _ _ _ _ hw2
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inl rfl)) (.hyp (Or.inr (Or.inl rfl)))
+  apply ZFContext.successor_clause hZ
+  intro Δ frame carry member previous next
+  move_facts carry with [hw => hw2 : omega_rename]
+  exact RawCodeShiftStep.coupled_successor frame head _ _ _ _ _ hw2
+    member next previous
+}
 
 theorem all_coupled {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (ρ : Fin 3 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) (hab : Derives Γ (RawCodeProjectionSyntax.step head (ρ 0) (ρ 1) (ρ 2))) :
     Derives Γ (.all ((Formula.mem (Fin.last m) (ρ 0).castSucc).imp
       (coupled head (ρ 0).castSucc (ρ 1).castSucc (ρ 2).castSucc (Fin.last m)))) := by
-  have hi := OmegaInduction.induction_on_omega (RawCodeShiftSyntax.matrix head) ρ (ρ 0)
-    (ZFContext.separation hZ (RawCodeShiftSyntax.matrix head)) hw (base head ρ hab) (step hZ head ρ hw)
+  have hi := ZFArithmetic.induction hZ _ _ _ hw (base head ρ hab) (step hZ head ρ hw)
   simpa only [OmegaInductionSyntax.holds, RawCodeShiftSyntax.matrix_pred, paramsUp] using hi
 
+formula_proofs RawCodeShiftInduction.at_index {
 theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w a b r : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hab : Derives Γ (RawCodeProjectionSyntax.step head w a b)) :
     Derives Γ (coupled head w a b r) := by
@@ -51,8 +49,6 @@ theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool)
   have hw' : Derives Γ (omega (Source.SetLanguage.args3 w a b 0)) := by simpa only [h0] using hw
   have hab' : Derives Γ (RawCodeProjectionSyntax.step head (Source.SetLanguage.args3 w a b 0) (Source.SetLanguage.args3 w a b 1) (Source.SetLanguage.args3 w a b 2)) := by simpa only [h0, h1, h2] using hab
   have hall := all_coupled hZ head (Source.SetLanguage.args3 w a b) hw' hab'
-  have h : Derives Γ ((Formula.mem r w).imp (coupled head w a b r)) := by
-    simpa only [Formula.instantiate, Formula.rename, coupled_rename, Fin.lastCases_last, Fin.lastCases_castSucc,
-      h0, h1, h2, id_eq] using Derives.allE r hall
-  exact .impE h hr
+  exact omega_instance% hr from hall with [coupled_rename, h0, h1, h2]
+}
 end PPAC.Migration.Internal.RawCodeShiftInduction

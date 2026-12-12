@@ -11,9 +11,7 @@ def valueLaw {m} (r a g : Fin m) : Formula m := .all (.all
 
 theorem all_edges {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c u v g : Fin m)
     (hw : Derives Γ (omega w)) (hh : Derives Γ (lifted w r a c u v g)) : Derives Γ (valueLaw r a g) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   carry_facts Δ via (Derives.rename Fin.castSucc) with [(Derives.rename Fin.castSucc hw) ⇒ hw2 normalize [Formula.raise, omega_rename],
     (Derives.rename Fin.castSucc hh) ⇒ hh2 normalize [Formula.raise, lifted_rename]]
   exact SyntaxIndexLift.edge_iff (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc)
@@ -23,12 +21,10 @@ theorem zero_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c u v 
     (hw : Derives Γ (omega w)) (hh : Derives Γ (lifted w r a c u v g)) (hz : Derives Γ (empty z)) :
     Derives Γ ((edge g z y).iff (empty y)) := by
   have he := SyntaxIndexLift.edge_iff hZ w r a c u v g z y hw hh
-  apply Derives.conjI
-  · apply Derives.impI
-    have hv := Derives.impE (add (.conjL he) (edge g z y)) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · have hv := Derives.impE (add (.conjL he) (edge g z y)) (.hyp (Or.inl rfl))
     exact SyntaxIndexLiftPoint.zero_output r a z y (add hz _) hv
-  · apply Derives.impI
-    exact .impE (add (.conjR he) _) (.disjL (.conjI (add hz _) (.hyp (Or.inl rfl))))
+  · exact .impE (add (.conjR he) _) (.disjL (.conjI (add hz _) (.hyp (Or.inl rfl))))
 
 theorem successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c u v g i j k l : Fin m)
     (hw : Derives Γ (omega w)) (hh : Derives Γ (lifted w r a c u v g))
@@ -41,11 +37,7 @@ theorem successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c
     have hkNat := StructuralListTraceOrder.member_member (ZFContext.add hZ E) w k a
       (add hw E) (add (.conjL (.conjL (.conjL hh))) E) (add hk E)
     have hd := SyntaxIndexLiftPoint.at_successor (ZFContext.add hZ E) w r a i j k (add hw E) hkNat (add hi E) hv
-    let T := (edge r.castSucc k.castSucc (Fin.last m)).conj (successor j.castSucc (Fin.last m))
-    let Δ := Context.add T (Context.image Formula.raise Ξ)
-    have hx : Derives Ξ (.ex T) := .conjR hd
-    apply Derives.exE hx
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) T
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_object T := (edge r.castSucc k.castSucc (Fin.last m)).conj (successor j.castSucc (Fin.last m)) from (show Derives Ξ (.ex T) from .conjR hd) in Δ : Ξ
     carry_facts Δ via (under · T) with [(add hw E) ⇒ hw1 normalize [Formula.raise, omega_rename],
       (add (Derives.conjL hh) E) ⇒ hm1 normalize [Formula.raise, indexMap_rename],
       (add hj E) ⇒ hj1 normalize [Formula.raise, successor_rename]]

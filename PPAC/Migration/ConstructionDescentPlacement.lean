@@ -1,7 +1,7 @@
 /- Pinned DiagramPlacements.descent_comparison_placement:491.
 Consume existing three-copy placement, fixed-three diagram amalgamation and
 actual Cohen compatibility/union. No given output lower bound or placement. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.SmallCardinalBounds
 import PPAC.Migration.ConstructionDiagramThree
 import PPAC.Migration.ConstructionCohenCompatibility
 import PPAC.Migration.ForcingProductAction
@@ -64,25 +64,9 @@ theorem diagram_range (hM : FirstOrder.Theory.Models M nativeZF)
   have hZF := ModelTransfer.project_models_iff.mp hM
   let pair := KuratowskiZF.interpretation hM
   have hNative := (ForcingSupportSize.native_injection hM D I r).mp hr
-  obtain ⟨A,hA⟩ := ZF.exists_range_of_setFunction hZF pair hNative.1.1 hNative.1.2.1
-  have hImage : Image r D A := fun y => ⟨fun hy => by
-      obtain ⟨x,hxy⟩ := (hA y).mp hy
-      exact ⟨x,hNative.1.input_mem_of_pairMember hxy,hxy⟩,
-    fun ⟨x,_,hxy⟩ => (hA y).mpr ⟨x,hxy⟩⟩
-  have hFunction : (Project.FirstOrderSemantics.reduct M).IsSetFunctionFromTo pair r D A := by
-    refine ⟨hNative.1.1,hNative.1.2.1,?_⟩
-    intro x hx
-    obtain ⟨y,_,hxy⟩ := hNative.1.2.2 x hx
-    exact ⟨y,(hA y).mpr ⟨x,hxy⟩,hxy⟩
-  have hSurj : (Project.FirstOrderSemantics.reduct M).IsSetSurjectiveOnto pair r D A := by
-    intro y hy
-    exact (hImage y).mp hy
-  exact ⟨A,hImage,fun y hy => by
-    obtain ⟨x,_,hxy⟩ := (hImage y).mp hy
-    exact hr.1.2 x y hxy,
-    (ForcingSupportSize.native_small hM A mu).mpr
-      (ExistingOrdinalImage.ordinal_image_bound_l pair hZF hMu
-        ((ForcingSupportSize.native_small hM D mu).mp hD) hFunction hSurj)⟩
+  obtain ⟨A,hA,hSub,hSmall⟩ := ExistingOrdinalImage.exists_bounded_range pair hZF hMu
+    ((ForcingSupportSize.native_small hM D mu).mp hD) hNative.1
+  exact ⟨A,SetFunctionRange.read hNative.1 hA,hSub,(ForcingSupportSize.native_small hM A mu).mpr hSmall⟩
 
 theorem range_antitone {D mul r s z : M.Carrier .set} (h : ForcingDiagramOrder.Le D mul r s) :
     ImageAt s D z → ImageAt r D z := by
@@ -135,9 +119,7 @@ theorem actual_moved_condition {CC S w pi d q : M.Carrier .set} (h : ActualMoved
 model_theorem descent_comparison_placement ⟪modelWithDirectedChoice⟫
     {w mu history kappa D mul e mark H C incoming base I J B CC S p s0 s1 v alpha beta sa sb d c t : M.Carrier .set}
     ⟪infiniteOmegaCardinal⟫
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
-    (hD : Small D mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
-    (hRow : ConstructionTowerHistory.Row history kappa D mul e mark H C incoming base kappa)
+    ⟪smallDiagramTowerRow⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (h : Inputs I J CC B S w D mul p s0 s1 v alpha beta sa sb d c t) :
     ∃ pi rho q, Result D I mul CC S w s0 s1 v sa sb d c t pi rho q := by
@@ -161,10 +143,7 @@ model_theorem descent_comparison_placement ⟪modelWithDirectedChoice⟫
   obtain ⟨K,hK⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) T supportC
   have hKI : (Project.FirstOrderSemantics.reduct M).MemberSubset K I :=
     fun z hz => ((hK z).mp hz).elim (hTI z) (hSupportCI z)
-  have hKSmall : Small K mu := (ForcingSupportSize.native_small hM K mu).mpr
-    (ExistingCardinalBounds.infinite_union_two_l pair hZF hw hMu
-      ((ForcingSupportSize.native_small hM T mu).mp hTSmall)
-      ((ForcingSupportSize.native_small hM supportC mu).mp hSupportMu) hK)
+  have hKSmall : Small K mu := SmallCardinalBounds.union hM hw hMu hTSmall hSupportMu hK
   have hAV : (Project.FirstOrderSemantics.reduct M).MemberSubset A V :=
     fun z hz => (hV z).mpr (range_antitone hv0 ((hA z).mp hz))
   have hEV : (Project.FirstOrderSemantics.reduct M).MemberSubset E V :=

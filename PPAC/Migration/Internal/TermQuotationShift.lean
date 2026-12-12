@@ -23,8 +23,7 @@ theorem at_index_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound 
     exact renamed_forward (ZFContext.add hZ _) isBound k w U V c d C n q i (add hw _) (add hU _) (add hV _) (add hi _) (add hn _) (.hyp (Or.inl rfl))
   · assume_object P : OriginalTreeQuotationSyntax.tree (.node (SyntaxVariableSyntax.tag isBound) [leaf (shiftIndex isBound k)]) w q
       in_context Ξ := Γ
-    obtain_object hQ : Q from (add hex P) in Δ : Ξ
-    have hZ1 := ZFContext.under (ZFContext.add hZ P) Q
+    with_zf (ZFContext.add hZ P) as hZ1 : obtain_object hQ : Q from (add hex P) in Δ : Ξ
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (add hw P) Q)
     have hU1 : Derives Δ (SyntaxFreeShiftSyntax.shiftMap w.castSucc c.castSucc C.castSucc U.castSucc) := of_eq (by simp only [Formula.raise, SyntaxFreeShiftSyntax.shiftMap_rename]) (under (add hU P) Q)
     have hV1 : Derives Δ (SyntaxIdentityMapSyntax.identityMap w.castSucc d.castSucc V.castSucc) := of_eq (by simp only [Formula.raise, SyntaxIdentityMapSyntax.identityMap_rename]) (under (add hV P) Q)
@@ -45,18 +44,16 @@ theorem variable_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound 
     Derives Γ ((SyntaxRenameTermSyntax.renamed w U V c d C d n q).iff
       (OriginalTreeQuotationSyntax.tree (.node (SyntaxVariableSyntax.tag isBound) [leaf (shiftIndex isBound k)]) w q)) := by
   have hex := SyntaxNumerals.exists_numeral hZ k w hw
-  obtain_object hI : I from hex in Δ : Γ
-  have hZ1 := ZFContext.under hZ I
+  with_zf hZ as hZ1 : obtain_object hI : I from hex in Δ : Γ
   move_facts (under · I) with [hw => hw1, hc => hc1 : SyntaxNumeralSyntax.numeral_rename,
     hd => hd1 : SyntaxNumeralSyntax.numeral_rename, hU => hU1 : SyntaxFreeShiftSyntax.shiftMap_rename,
     hV => hV1 : SyntaxIdentityMapSyntax.identityMap_rename, hn => hn1 : OriginalTreeQuotationSyntax.tree_rename]
   have ho := at_index_iff hZ1 isBound k bLen fLen hlt w.castSucc U.castSucc V.castSucc c.castSucc d.castSucc C.castSucc n.castSucc q.castSucc (Fin.last m) hw1 hc1 hd1 hU1 hV1 (.conjR hI) hn1
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, SyntaxRenameTermSyntax.renamed_rename, OriginalTreeQuotationSyntax.tree_rename]) ho
 
-theorem term_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+family_theorem term_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     {bound free : PureSyntaxQuotation.Ctx} {sort : YesMetaZFC.SetTheory.SetSort} (input : PureSyntaxQuotation.Tm bound free sort)
-    (w U V c d C n q : Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (SyntaxNumeralSyntax.numeral bound.length c)) (hd : Derives Γ (SyntaxNumeralSyntax.numeral free.length d))
+    (w U V c d C n q : Fin m) ⟪omegaBoundQuotation [ha => hc, a => c]⟫ (hd : Derives Γ (SyntaxNumeralSyntax.numeral free.length d))
     (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U)) (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w d V))
     (hn : Derives Γ (PureQuotationSyntax.term input w n)) :
     Derives Γ ((SyntaxRenameTermSyntax.renamed w U V c d C d n q).iff

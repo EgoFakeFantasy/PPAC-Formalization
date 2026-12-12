@@ -104,7 +104,7 @@ model_theorem same_mono (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAss
     ForcingPrincipalFilter.eqF_mono hM env rho mul hm hp he (chain_diagram hChain hv hc) hde hf⟩
 
 
-def same {k m : Nat} (R : Formula (k+2)) (base : Fin k → Fin m)
+model_formula same {k m : Nat} (R : Formula (k+2)) (base : Fin k → Fin m)
     (W w chain d a b : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (.mem (.bound 0) (.bound w.succ))
     (.forallE (.imp (.mem (.bound 0) (.bound w.succ.succ))
@@ -116,11 +116,9 @@ def same {k m : Nat} (R : Formula (k+2)) (base : Fin k → Fin m)
                 (.conj (ConstructionComponentCarrier.code 5 2 1 0)
                   (ForcingPrincipalFilter.eqF R (fun j => (base j).succ.succ.succ.succ.succ.succ.succ.succ)
                     W.succ.succ.succ.succ.succ.succ.succ.succ d.succ.succ.succ.succ.succ.succ.succ.succ 2 4 3)))))))))))))))
-
-theorem same_freeClosed {k m : Nat} (R : Formula (k+2)) (base : Fin k → Fin m)
-    (W w chain d a b : Fin m) : (same R base W w chain d a b).FreeClosed := by
-  simp [same,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionComponentCarrier.code_freeClosed,ForcingPrincipalFilter.eqF_freeClosed]
+  closed_by by
+    simp [same,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      ConstructionComponentCarrier.code_freeClosed,ForcingPrincipalFilter.eqF_freeClosed]
 
 theorem same_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (R : Formula (k+2)) (base : Fin k → Fin m)

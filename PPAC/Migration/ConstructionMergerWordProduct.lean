@@ -1,9 +1,11 @@
+import PPAC.Migration.DefinableBinaryOperation
 /- Pinned MergerWords.Word.product:118 / mul_old:146 / mul_snoc:147.
 Construct the actual product by the EXISTING internal evalHom; old coefficients
 use the actual Word right-action row and each new letter uses actual Raw.Cons.
 No new recursion/sequence/parser backend or supplied multiplication graph. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerWordOperation
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionMergerWordProduct
 ppac_model M in_universe u
@@ -130,39 +132,13 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     (hI : Representatives W D I) (hT : MapsTo I W T) :
     ∃ B H, Representatives W W B ∧ MapsTo B W H ∧ ProductGraph hM w D L W N G Id T H := by
   obtain ⟨B,hB⟩ := exists_representatives hM W W
-  let schema : Project.BinarySchema 8 := {
-    body := pairValue 2 3 4 5 6 7 8 9 1 0
-    freeClosed := pairValue_freeClosed _ _ _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 8 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases L (Fin.cases W (Fin.cases N (Fin.cases G (Fin.cases Id (fun _ => T))))))), free := fun _ => w }
-  have he (p out : M.Carrier .set) : schema.denote env p out ↔
-      ∃ left right, PureKuratowski.Code M p left right ∧ Value hM w D L W N G Id T left right out :=
-    pairValue_semantics hM ((env.push p).push out) 2 3 4 5 6 7 8 9 1 0
-  obtain ⟨H,hH,hg⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := B) (target := W) (by
-      intro p hp
-      obtain ⟨left,right,hl,hr,hcode⟩ := (hB p).mp hp
-      obtain ⟨out,hv⟩ := value_total hM hw hW hJ hG hWN hId hI hT hl hr
-      exact ⟨out,(he p out).mpr ⟨left,right,hcode,hv⟩⟩) (by
-      intro p _ out out' ho ho'
-      obtain ⟨left,right,hcode,hv⟩ := (he p out).mp ho
-      obtain ⟨left',right',hcode',hv'⟩ := (he p out').mp ho'
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-      exact value_unique hM hw hJ hG hWN hId hv hv') (by
-      intro p out _ ho
-      obtain ⟨left,right,_,hv⟩ := (he p out).mp ho
-      exact value_range hM hG hv)
-  refine ⟨B,H,hB,(ForcingSupportSize.native_mapsTo hM B W H).mpr hH,?_⟩
-  intro left right out
-  constructor
-  · rintro ⟨p,hcode,hpo⟩
-    obtain ⟨_,hval⟩ := (hg p out).mp hpo
-    obtain ⟨left',right',hcode',hv⟩ := (he p out).mp hval
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-    exact hv
-  · intro hv
-    obtain ⟨p,hcode⟩ := KuratowskiZF.exists_code hM left right
-    exact ⟨p,hcode,(hg p out).mpr ⟨(hB p).mpr ⟨left,right,hv.1,hv.2.1,hcode⟩,(he p out).mpr ⟨left,right,hcode,hv⟩⟩⟩
+  bind_model_schema schema env he := pairValue [w, D, L, W, N, G, Id, T]
+    free_at w in_model M using hM (p out) => ∃ left right, PureKuratowski.Code M p left right ∧ Value hM w D L W N G Id T left right out
+  obtain ⟨H,hH,table⟩ := DefinableOperation.binary_graph hM schema env he hB
+    (fun _ _ => value_total hM hw hW hJ hG hWN hId hI hT)
+    (fun _ _ _ _ => value_unique hM hw hJ hG hWN hId)
+    (fun _ _ _ hv => ⟨hv.1,hv.2.1,value_range hM hG hv⟩)
+  exact ⟨B,H,hB,hH,table⟩
 
 model_theorem product_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero W N J G Id I T H default : M.Carrier .set}

@@ -19,10 +19,8 @@ theorem condition_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f
 theorem checked_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f n : Fin m)
     (hw : Derives Γ (omega w)) (ht : Derives Γ (PureSyntaxTrace.term w b f n)) :
     Derives Γ (SyntaxTermSyntax.term w b f n) := by
-  let B := (PureSyntaxTrace.termRow w.castSucc b.castSucc f.castSucc n.castSucc (Fin.last m)).conj
-    (PureSyntaxTrace.condition w.castSucc (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) ht
+  obtain_object B := (PureSyntaxTrace.termRow w.castSucc b.castSucc f.castSucc n.castSucc (Fin.last m)).conj
+    (PureSyntaxTrace.condition w.castSucc (Fin.last m)) from ht in Δ : Γ
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact of_eq (SyntaxTermSyntax.term_rename w b f n Fin.castSucc).symm
@@ -32,10 +30,8 @@ theorem branch_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound
     (hw : Derives Γ (omega w)) (ht : Derives Γ (SyntaxTermSyntax.term w b f n))
     (hb : Derives Γ (SyntaxTermSyntax.branch bound w (SyntaxTermSyntax.limit bound b f) n)) :
     Derives Γ (PureSyntaxTrace.term w b f n) := by
-  let B := SyntaxTermSyntax.branchWitness bound w (SyntaxTermSyntax.limit bound b f) n
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply SyntaxTermSyntax.eliminate_branch bound w (SyntaxTermSyntax.limit bound b f) n _ hb
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_objects 1, B := SyntaxTermSyntax.branchWitness bound w (SyntaxTermSyntax.limit bound b f) n in Δ : Γ
+    via (SyntaxTermSyntax.eliminate_branch bound w (SyntaxTermSyntax.limit bound b f) n _ hb)
   move_facts (under · B) with [hw => hw1, ht => ht1 : SyntaxTermSyntax.term_rename]
   have hB0 : Derives Δ B := .hyp (Or.inl rfl)
   have hB : Derives Δ ((Formula.mem (Fin.last m) (SyntaxTermSyntax.limit bound b.castSucc f.castSucc)).conj
@@ -51,11 +47,8 @@ theorem branch_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound
   have hi := StructuralListTraceOrder.member_member hZ1 w.castSucc (Fin.last m) (SyntaxTermSyntax.limit bound b.castSucc f.castSucc) hw1 hlim (.conjL hB)
   have hinputs := SyntaxForestSyntax.intro_inputs 3 w.castSucc (SyntaxAtomSyntax.three b.castSucc f.castSucc n.castSucc)
     (fun j => Fin.cases hbn (fun k => Fin.cases hfn (fun l => Fin.cases hn (fun z => Fin.elim0 z) l) k) j)
-  let C := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (raised_coords% PureSyntaxTrace.termRow 2 (w b f n) (Fin.last (m+1)))
-  let Ξ := Context.add C (Context.image Formula.raise Δ)
-  apply Derives.exE (p := C) (SyntaxConstructors.exists_constructor hZ1 3 0 w.castSucc (SyntaxAtomSyntax.three b.castSucc f.castSucc n.castSucc) hw1 hinputs)
-  have hZ2 := ZFContext.under hZ1 C
+  with_zf hZ1 as hZ2 : obtain_object C := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (raised_coords% PureSyntaxTrace.termRow 2 (w b f n) (Fin.last (m+1))) from (SyntaxConstructors.exists_constructor hZ1 3 0 w.castSucc (SyntaxAtomSyntax.three b.castSucc f.castSucc n.castSucc) hw1 hinputs) in Ξ : Δ
   have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 C)
   have hbn2 : Derives Ξ (.mem b.castSucc.castSucc w.castSucc.castSucc) := under hbn C
   have hfn2 : Derives Ξ (.mem f.castSucc.castSucc w.castSucc.castSucc) := under hfn C
@@ -84,10 +77,8 @@ theorem checked_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b 
 
 theorem checked_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f n : Fin m)
     (hw : Derives Γ (omega w)) : Derives Γ ((PureSyntaxTrace.term w b f n).iff (SyntaxTermSyntax.term w b f n)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact checked_sound (ZFContext.add hZ _) w b f n (add hw _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact checked_complete (ZFContext.add hZ _) w b f n (add hw _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact checked_sound (ZFContext.add hZ _) w b f n (add hw _) (.hyp (Or.inl rfl))
+  · exact checked_complete (ZFContext.add hZ _) w b f n (add hw _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.PureSyntaxTermCorrectness

@@ -1,6 +1,6 @@
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.CheckerGroundInstance
 import PPAC.Migration.HenkinAssignment
-import PPAC.Migration.ForcingTargetTheory
 import PPAC.Migration.ForcingSeparationConstructible
 import PPAC.Migration.ForcingSeparationPoint
 import PPAC.Migration.HenkinBinary
@@ -70,8 +70,7 @@ def filter {m} (R : Formula 42) (w z a f j p : Fin m) : Formula m :=
   let u := @old m 12
   existsMany 12 (filterFields R (u w) (u z) (u a) (u f) (u j) (u p) (slot 12))
 
-private theorem filter_rename {m l} (R : Formula 42) (w z a f j p : Fin m) (r : Fin m → Fin l) :
-    (filter R w z a f j p).rename r = filter R (r w) (r z) (r a) (r f) (r j) (r p) := by
+derive_rename private filter {m l} (R : Formula 42) (w z a f j p : Fin m) (r : Fin m → Fin l) by
   simp only [filter,existsMany_rename,filter_map,lift_old,Function.comp_def,lift_slot]
 
 private theorem encode_filter {m} {Γ : Context m} {R w z a f j p} (row : Filter Γ R w z a f j p) :
@@ -240,11 +239,7 @@ private theorem parameter_count {m} {Γ : Context m} (zf : ZFContext.Evidence Γ
     (src : Derives Γ (schemaFields R H w z f j n x))
     (row : Derives Γ (filterFields R w z (scopes x 2) f j (x 6) y)) :
     Derives Γ ((Formula.mem (x 0) w).conj (NaturalAdditionSyntax.sum w (x 0) f (y 0))) := by
-  have count := Derives.conjL src
-  have chain := Derives.conjL (.conjR (.conjR src))
-  have sn := Derives.conjL chain
-  have sm := Derives.conjL (.conjR chain)
-  have sb := Derives.conjL (.conjR (.conjR chain))
+  read_conjunction src as ⟨count, _, chain @ ⟨sn, sm, sb, _⟩, _⟩
   have sw := OmegaStructureAlgebra.successor_member _ _ _ (ZFContext.arithmetic zf).base.extensionality omega count sn
   have mw := OmegaStructureAlgebra.successor_member _ _ _ (ZFContext.arithmetic zf).base.extensionality omega sw sm
   have sum := Derives.conjL (.conjR (.conjR (.conjR (.conjR row))))

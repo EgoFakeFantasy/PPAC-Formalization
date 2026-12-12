@@ -1,23 +1,19 @@
 /- Actual internal offset/scale/outsideBound graphs for source heightIntervals.
 Use the existing native definable-function constructor and canonical interval
 choices; no object choice function or host family of selected witnesses. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ConstructionProbeIntervalChoices
 
 namespace PPAC.Migration.ConstructionProbeHeightIntervalGraphs
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts ConstructionProbeIntervalChoices
 open ConstructionProbeLetterIntervals (UniformMargins)
 open ConstructionProbeLetterFloor (FloorLaws)
 open ConstructionProbeCostBounds (CostBounds)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u v
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v
 
 /-- The three fixed fields of the source record; no witness extraction. -/
 def project {α : Type v} (i : Fin 3) (offset delta bound : α) : α :=
@@ -62,16 +58,14 @@ model_theorem inside_bounds (hM : FirstOrder.Theory.Models M nativeZF) {w Q R D 
     (ConstructionCutArithmetic.sum_comm hM hw hSum) (ConstructionCutArithmetic.sum_comm hM hw hGapSum)).mp hLe
   exact ⟨gap,hGap,hValue,hGapSum,hCDGap⟩
 
-def selected {m : Nat} (i : Fin 3) (w Q four D mul K E H C F s value : Fin m) : Project.Formula 1 m :=
+model_formula selected {m : Nat} (i : Fin 3) (w Q four D mul K E H C F s value : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.existsE (.conj
     (ConstructionProbeIntervalChoices.choice w.succ.succ.succ Q.succ.succ.succ four.succ.succ.succ
       D.succ.succ.succ mul.succ.succ.succ K.succ.succ.succ E.succ.succ.succ H.succ.succ.succ
       C.succ.succ.succ F.succ.succ.succ s.succ.succ.succ 2 1 0)
     (Project.Formula.extensionalEq (.bound value.succ.succ.succ) (.bound (project i (2 : Fin (m+3)) 1 0))))))
-
-theorem selected_freeClosed {m : Nat} (i : Fin 3) (w Q four D mul K E H C F s value : Fin m) :
-    (selected i w Q four D mul K E H C F s value).FreeClosed := by
-  simp -implicitDefEqProofs [selected,Definitional.Formula.FreeClosed,ConstructionProbeIntervalChoices.choice_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [selected,Definitional.Formula.FreeClosed,ConstructionProbeIntervalChoices.choice_freeClosed]
 
 model_theorem selected_semantics ⟪modelFormulaEnvironment⟫ (i : Fin 3)
     (w Q four D mul K E H C F s value : Fin m) :
@@ -101,8 +95,29 @@ theorem selected_value (hM : FirstOrder.Theory.Models M nativeZF)
     (hChoice : Choice hM w Q four D mul K E H C F s offset delta bound) : value = project i offset delta bound :=
   selected_unique hM i hK hE hH hF h ⟨offset,delta,bound,hChoice,rfl⟩
 
-/-- The native function constructor is applied to a unique definable relation,
-not to an arbitrary family of existential witnesses. -/
+/-- Select a coordinate of the bounded triple. Uniqueness lets the native
+    function constructor build the graph of the resulting definable relation. -/
+theorem projection_graph {n : Nat} (hM : FirstOrder.Theory.Models M nativeZF)
+    {D B : M.Carrier .set} (i : Fin 3) {P : M.Carrier .set → Prop}
+    {T : M.Carrier .set → M.Carrier .set → M.Carrier .set → M.Carrier .set → Prop}
+    {V : M.Carrier .set → M.Carrier .set → Prop}
+    (schema : Project.BinarySchema n) (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) n)
+    (read : ∀ x y, schema.denote env x y ↔ V x y)
+    (total : ∀ x, (Project.FirstOrderSemantics.reduct M).mem x D → ∃ a b c, T x a b c ∧ P a ∧ P b ∧ P c)
+    (bounded : ∀ y, P y → (Project.FirstOrderSemantics.reduct M).mem y B)
+    (select : ∀ x a b c, T x a b c → V x (project i a b c))
+    (unique : ∀ x y z, V x y → V x z → y = z) :
+    ∃ f, MapsTo D B f ∧ ∀ x y, PureKuratowski.PairMember M x y f ↔
+      (Project.FirstOrderSemantics.reduct M).mem x D ∧ V x y := by
+  refine ConstructionValueGraphs.of_typed hM schema env read ?_ (fun x _ => unique x)
+  intro x hx
+  obtain ⟨a,b,c,ht,ha,hb,hc⟩ := total x hx
+  refine ⟨project i a b c,bounded _ ?_,select x a b c ht⟩
+  unfold project
+  split
+  · exact ha
+  · split <;> assumption
+
 theorem exists_coordinate_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q four D mul S R K E H C F : M.Carrier .set} (i : Fin 3)
     (hR : CutCarrier hM w Q R) (hK : MapsTo S D K) (hE : MapsTo S D E) (hH : MapsTo D R H) (hF : MapsTo S R F)
@@ -118,25 +133,8 @@ theorem exists_coordinate_graph (hM : FirstOrder.Theory.Models M nativeZF)
       (Fin.cases K (Fin.cases E (Fin.cases H (Fin.cases C (fun _ => F))))))))), free := fun _ => w }
   have he (s value : M.Carrier .set) : schema.denote env s value ↔ Selected i hM w Q four D mul K E H C F s value :=
     selected_semantics hM ((env.push s).push value) i 2 3 4 5 6 7 8 9 10 11 1 0
-  obtain ⟨G,hG,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := S) (target := R) (by
-      intro s hs
-      obtain ⟨offset,delta,bound,hChoice,_,_,_⟩ := hTotal s hs
-      exact ⟨project i offset delta bound,(he _ _).mpr ⟨offset,delta,bound,hChoice,rfl⟩⟩) (by
-      intro s _ value value' hv hv'
-      exact selected_unique hM i hK hE hH hF ((he _ _).mp hv) ((he _ _).mp hv')) (by
-      intro s value hs hv
-      obtain ⟨offset,delta,bound,hChoice,hu,hd,hb⟩ := hTotal s hs
-      have eV := selected_value hM i hK hE hH hF ((he _ _).mp hv) hChoice
-      apply (hR value).mpr
-      rw [eV]
-      by_cases h0 : i = 0
-      · simpa [project,h0] using hu
-      · by_cases h1 : i = 1
-        · simpa [project,h0,h1] using hd
-        · simpa [project,h0,h1] using hb)
-  exact ⟨G,(ForcingSupportSize.native_mapsTo hM S R G).mpr hG,
-    fun s value => (hGraph s value).trans (and_congr_right (fun _ => he s value))⟩
+  exact projection_graph hM i schema env he hTotal (fun y => (hR y).mpr)
+    (fun _ a b c ht => ⟨a,b,c,ht,rfl⟩) (fun _ _ _ => selected_unique hM i hK hE hH hF)
 
 model_theorem exists_heightIntervals (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul e d S A K E H C F one two three four : M.Carrier .set}

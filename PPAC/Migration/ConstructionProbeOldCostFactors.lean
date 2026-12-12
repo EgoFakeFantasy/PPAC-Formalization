@@ -25,15 +25,18 @@ theorem minimum_of_image {D W mul G Emb x q : M.Carrier .set}
     (hxq : PureKuratowski.PairMember M x q Emb) : OldMinimum D W mul G Emb q x :=
   ⟨ForcingConditionGraphs.function_input hEmb.1 hxq,fun y oy hy => hDiv x y q oy hxq hy⟩
 
+model_hypotheses ConstructionProbeOldCostFactors.costFactors :=
+  (hW : WordCarrier w D S mul A b W) (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
+  (hCon : ForcingDiagramPoset.Conical D mul e) (hEmb : MapsTo D W Emb)
+  (hOld : ConstructionProbeOldEmbedding.OldGraph zero D Emb) (hC : MapsTo D R C) (hCap : MapsTo W R Cap)
+  (hCapG : ConstructionProbeGateCap.Graph D W mul G Emb C unit Cap)
+  (hL : ConstructionProbeCostFold.Laws hM w D S zero W Q C V Cap LC)
+
 /-- The source cap equation and min bound, for every least old right multiple. -/
 model_theorem cost_le_minimum (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Emb C V Cap LC e G unit q g c cg : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hW : WordCarrier w D S mul A b W) (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
-    (hCon : ForcingDiagramPoset.Conical D mul e) (hEmb : MapsTo D W Emb)
-    (hOld : ConstructionProbeOldEmbedding.OldGraph zero D Emb) (hC : MapsTo D R C) (hCap : MapsTo W R Cap)
-    (hCapG : ConstructionProbeGateCap.Graph D W mul G Emb C unit Cap)
-    (hL : ConstructionProbeCostFold.Laws hM w D S zero W Q C V Cap LC)
+    ⟪ConstructionProbeOldCostFactors.costFactors⟫
     (hDiv : Reflection D W mul G Emb)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q W) (hMin : OldMinimum D W mul G Emb q g)
     (hcg : PureKuratowski.PairMember M g cg C) (hqc : PureKuratowski.PairMember M q c LC) : Subset c cg := by
@@ -53,11 +56,7 @@ alternatives and actual old-image profile. All witnesses are internal. -/
 model_theorem cost_old_factor (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Emb C V Cap LC e G unit q y oy c : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hW : WordCarrier w D S mul A b W) (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
-    (hCon : ForcingDiagramPoset.Conical D mul e) (hEmb : MapsTo D W Emb)
-    (hOld : ConstructionProbeOldEmbedding.OldGraph zero D Emb) (hC : MapsTo D R C) (hCap : MapsTo W R Cap)
-    (hCapG : ConstructionProbeGateCap.Graph D W mul G Emb C unit Cap)
-    (hL : ConstructionProbeCostFold.Laws hM w D S zero W Q C V Cap LC)
+    ⟪ConstructionProbeOldCostFactors.costFactors⟫
     (hDiv : Reflection D W mul G Emb) (hGates : ConstructionPersistentProfiles.HasOldGates D W mul G Emb)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q W) (hy : PureKuratowski.PairMember M y oy Emb)
     (hqy : Divides W G q oy) (hqc : PureKuratowski.PairMember M q c LC) :

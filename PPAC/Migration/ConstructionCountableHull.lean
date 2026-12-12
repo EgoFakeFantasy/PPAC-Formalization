@@ -195,17 +195,12 @@ theorem exists_hull (hZFC : M.Models ZFC) {ω X XX P F A : M.Domain}
     · intro i hi ih j hji D hj
       obtain ⟨C, hC, hiC⟩ := hQ.2.2 i hi
       exact step_countable I hZFC hω hXX hF hval ((hP C).mp hC) (ih C hiC) (succ hji hiC hj)
-  obtain ⟨Y, hY⟩ := ZF.exists_range_of_setFunction hZF I hQ.1 hQ.2.1
+  obtain ⟨Y, hY, hQY, hOnto, _⟩ := SetFunctionRange.exists_factor hZF hQ
   obtain ⟨N, hN⟩ := KP.exists_union (ZF.modelsKP hZF) Y
   have hu : Cc_union_d I Q N := fun z => (hN z).trans
     ⟨fun ⟨C, hC, hzC⟩ => (hY C).mp hC |>.elim fun i hi => ⟨i, C, hi, hzC⟩,
       fun ⟨i, C, hi, hzC⟩ => ⟨C, (hY C).mpr ⟨i, hi⟩, hzC⟩⟩
-  have hQY : M.IsSetFunctionFromTo I Q ω Y := ⟨hQ.1, hQ.2.1, fun i hi => by
-    obtain ⟨C, _, hiC⟩ := hQ.2.2 i hi
-    exact ⟨C, (hY C).mpr ⟨i, hiC⟩, hiC⟩⟩
-  have hy : M.CardinalLessOrEqual I Y ω := ZFC.surjection_bound_l I hZFC hQY (fun C hC => by
-    obtain ⟨i, hi⟩ := (hY C).mp hC
-    exact ⟨i, hQ.input_mem_of_pairMember hi, hi⟩)
+  have hy : M.CardinalLessOrEqual I Y ω := ZFC.surjection_bound_l I hZFC hQY hOnto
   have merge {i j C D : M.Domain} (hi : M.PairMember I i C Q) (hj : M.PairMember I j D Q) :
       ∃ k E, M.PairMember I k E Q ∧ M.MemberSubset C E ∧ M.MemberSubset D E := by
     rcases (hω.isOrdinal hZF).wellOrder.linear.compare i (hQ.input_mem_of_pairMember hi)

@@ -10,10 +10,8 @@ theorem successor_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w))
     (hg : Derives Γ (LookupTableRecursionSyntax.graph w h n))
     (hs : Derives Γ (LookupTableProgramSyntax.successorCase w h n i y)) : Derives Γ (LookupTableRecursiveSyntax.successorCase w n i y) := by
-  let B := LookupTableProgramSyntax.successorBody w h n i y
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ hs
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := LookupTableProgramSyntax.successorBody w h n i y in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ hs)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have hg2 : Derives Δ (LookupTableRecursionSyntax.graph w.castSucc.castSucc h.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, LookupTableRecursionSyntax.graph_rename]) (SyntaxRenameBinders.under_2 hg B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -28,10 +26,8 @@ theorem successor_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w))
     (hg : Derives Γ (LookupTableRecursionSyntax.graph w h n))
     (hs : Derives Γ (LookupTableRecursiveSyntax.successorCase w n i y)) : Derives Γ (LookupTableProgramSyntax.successorCase w h n i y) := by
-  let B := LookupTableRecursiveSyntax.successorBody w n i y
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply SyntaxRenameBinders.eliminate_2 B _ hs
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := LookupTableRecursiveSyntax.successorBody w n i y in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 B _ hs)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have hg2 : Derives Δ (LookupTableRecursionSyntax.graph w.castSucc.castSucc h.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, LookupTableRecursionSyntax.graph_rename]) (SyntaxRenameBinders.under_2 hg B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -45,11 +41,9 @@ theorem successor_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
 theorem successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h n i y : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hg : Derives Γ (LookupTableRecursionSyntax.graph w h n)) :
     Derives Γ ((LookupTableProgramSyntax.successorCase w h n i y).iff (LookupTableRecursiveSyntax.successorCase w n i y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact successor_forward (ZFContext.add hZ _) w h n i y (add hw _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact successor_backward (ZFContext.add hZ _) w h n i y (add hw _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact successor_forward (ZFContext.add hZ _) w h n i y (add hw _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
+  · exact successor_backward (ZFContext.add hZ _) w h n i y (add hw _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
 
 theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h n i y : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hg : Derives Γ (LookupTableRecursionSyntax.graph w h n)) :

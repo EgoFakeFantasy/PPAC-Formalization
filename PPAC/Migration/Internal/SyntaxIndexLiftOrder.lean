@@ -37,9 +37,8 @@ theorem predecessor_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   · exact .impE (.impE (add (OrdinalSyntax.transitiveSet_at a i k (.conjL ho)) _) (.hyp (Or.inl rfl))) (add hki _)
   · exact UnorderedPairLogic.mem_container_subst i a k (.hyp (Or.inl rfl)) (add hki _)
 
-theorem successor_injective {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i k l : Fin m)
-    (hw : Derives Γ (omega w)) (hk : Derives Γ (.mem k w))
-    (hi : Derives Γ (successor i k)) (hj : Derives Γ (successor i l)) : Derives Γ (.equal k l) := by
+family_theorem successor_injective {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i k l : Fin m)
+    ⟪omegaDepthSuccessor [hd => hk, d => k, hD => hi, D => i]⟫ (hj : Derives Γ (successor i l)) : Derives Γ (.equal k l) := by
   have ho := NaturalOrderBasic.ordinal hZ w k hw hk
   have ht := OrdinalTransitivity.to_canonical k (.conjL ho)
   exact OmegaStructureAlgebra.successor_injective i k l ht (NaturalOrderBasic.nonself hZ k) hi hj

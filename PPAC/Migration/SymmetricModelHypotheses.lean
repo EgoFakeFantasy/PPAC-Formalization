@@ -1,3 +1,4 @@
+import PPAC.Migration.ConstructionModelHypotheses
 import PPAC.Migration.ModelHypotheses
 import YesMetaZFC.Model.SetTheory.ProjectSemantics
 
@@ -429,3 +430,65 @@ model_hypotheses twoRationalCuts :=
   (hQ : Carrier w Q)
   (ha : Cut hM w Q a)
   (hb : Cut hM w Q b)
+
+model_hypotheses forcedAvailabilityMaps :=
+  (hObjMap : MapsTo (env (rho 4)) oi objects)
+  (hObj : ForcingEligibleFamily.Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
+    (fun j => env (rho j)) (env G) (env F) (env mul) g q bound labels E (env (rho 4)) objects)
+  (hS : ForcingEligibleMapFamily.Arrows (env (rho 0)) (env mul) (env (rho 4)) S)
+  (hMap : MapsTo S mi maps)
+  (hMaps : ForcingEligibleMapFamily.Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
+    (fun j => env (rho j)) (env G) (env F) (env mul) g q bound labels E S maps)
+
+model_hypotheses indexedGraphGroup :=
+  (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
+    (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+  (hG : ForcingLabelPermutations.Carrier I (env G))
+
+model_hypotheses supportedArrowAction :=
+  (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
+    (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+  (hG : ForcingLabelPermutations.Carrier (env I) (env G))
+  (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+
+model_hypotheses wordCardinalBound :=
+  (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
+  (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+  (hD : Small D mu)
+
+model_hypotheses coveringPresentation :=
+  (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
+    (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+  (hG : ForcingLabelPermutations.Carrier (env I) (env G))
+
+model_hypotheses assignedGraphExtension :=
+  (hArrows : ForcingEligibleMapFamily.Arrows (env (rho 0)) (env mul) (env diagrams) (env arrows))
+  (hMaps : MapsTo (env arrows) (env mapImage) (env maps))
+  (hMapFamily : ForcingLabelSystem.Maps (env objects) (env arrows) (env maps))
+  (hOldCode : ConstructionComponentCarrier.Code vertex oldRoot oldIndex oldIdeal)
+  (hOldVertex : ConstructionComponentVertices.Vertex (env (rho 0)) (env I) (env mul) (env q) oldRoot oldIndex oldIdeal)
+  (hExtension : ForcingDiagramOrder.Le (env (rho 0)) (env mul) commonRoot oldRoot)
+  (hdeSecond : ForcingPowerName.Subset e f)
+  (hSecond : Assigned hM env rho I G F mul q bound labels E w top K B zero Q families e vertexSecond otherLabel sigma)
+  (hOldCodeSecond : ConstructionComponentCarrier.Code vertexSecond oldRootSecond oldIndexSecond oldIdealSecond)
+  (hOldVertexSecond : ConstructionComponentVertices.Vertex (env (rho 0)) (env I) (env mul) (env q) oldRootSecond oldIndexSecond oldIdealSecond)
+  (hExtensionSecond : ForcingDiagramOrder.Le (env (rho 0)) (env mul) commonRoot oldRootSecond)
+  (hRecords : ForcingOrbitParameterFamily.Family hM env rho I K B w G F mul q bound labels E zero names high objects maps (families 0) (families 1) Q (env records))
+  (hProjections : ForcingAssignedParameters.Projections (env high) (env Q) (env records) (env (families 0)) (env (families 1)) (env (families 2)) (env (families 3)) (env (families 4)) (env (families 5)) (env (families 6)) (env (families 7)) (env (families 8)) (env (families 9)) (env (families 10)) (env (families 11)) (env (families 12)) (env (families 13)) (env (families 14)) (env (families 15)))
+  (hStrong : ForcingSupportSize.Injection (env (rho 0)) (env I) commonRoot)
+
+model_hypotheses diagramLabelMove :=
+  (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams)
+  (hObj : MapsTo diagrams objImage objects) (hObjects : ForcingLabelSystem.Objects D diagrams objects)
+  (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S) (hMaps : MapsTo S mapImage maps)
+
+model_hypotheses selectedRankEnvironment :=
+  (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
+  {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
+  {R : Formula (n+2)}
+
+model_hypotheses probeEvaluationStep :=
+  (hi : (Project.FirstOrderSemantics.reduct M).mem input W)
+  (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
+  (hmw : (Project.FirstOrderSemantics.reduct M).mem m w)
+  (hSucc : (Project.FirstOrderSemantics.reduct M).SuccessorOf m n)

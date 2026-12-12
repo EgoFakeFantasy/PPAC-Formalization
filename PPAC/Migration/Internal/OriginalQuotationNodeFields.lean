@@ -11,10 +11,8 @@ theorem tree_of_node {m} {Γ : Context m} (tag : Nat) (children : List Tree) (w 
     (xs : Fin children.length → Fin m) (hf : Derives Γ (fields children w xs))
     (ht : Derives Γ (SyntaxNumeralSyntax.numeral tag t)) (hn : Derives Γ (SyntaxNodeSyntax.node children.length w t xs n)) :
     Derives Γ (tree (.node tag children) w n) := by
-  let C := SyntaxNodeSyntax.nodeBody children.length w t xs n
-  let Δ := Context.add C (Context.image Formula.raise Γ)
-  apply SyntaxNodeSyntax.eliminate_node children.length w t xs n _ hn
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
+  obtain_objects 1, C := SyntaxNodeSyntax.nodeBody children.length w t xs n in Δ : Γ
+    via (SyntaxNodeSyntax.eliminate_node children.length w t xs n _ hn) recording hC
   move_facts (under · C) with [hf => hf1 : fields_rename, ht => ht1 : SyntaxNumeralSyntax.numeral_rename]
   have hp := OriginalQuotationForestFields.forest_of_fields children w.castSucc (Fin.last m) (fun i => (xs i).castSucc) hf1 (.conjL (.conjR hC))
   have ho := intro_tree tag children w.castSucc n.castSucc (Fin.last m) t.castSucc ht1 hp (.conjR (.conjR hC))
@@ -23,10 +21,8 @@ theorem tree_of_node {m} {Γ : Context m} (tag : Nat) (children : List Tree) (w 
 theorem tree_of_constructor {m} {Γ : Context m} (tag : Nat) (children : List Tree) (w n : Fin m)
     (xs : Fin children.length → Fin m) (hf : Derives Γ (fields children w xs))
     (hn : Derives Γ (SyntaxNodeSyntax.constructor children.length tag w xs n)) : Derives Γ (tree (.node tag children) w n) := by
-  let C := SyntaxNodeSyntax.constructorBody children.length tag w xs n
-  let Δ := Context.add C (Context.image Formula.raise Γ)
-  apply SyntaxNodeSyntax.eliminate_constructor children.length tag w xs n _ hn
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
+  obtain_objects 1, C := SyntaxNodeSyntax.constructorBody children.length tag w xs n in Δ : Γ
+    via (SyntaxNodeSyntax.eliminate_constructor children.length tag w xs n _ hn) recording hC
   have hf1 : Derives Δ (fields children w.castSucc (fun i => (xs i).castSucc)) := of_eq (fields_rename children w xs Fin.castSucc) (under hf C)
   have ho := tree_of_node tag children w.castSucc n.castSucc (Fin.last m) (fun i => (xs i).castSucc) hf1 (.conjL hC) (.conjR hC)
   exact of_eq (tree_rename (.node tag children) w n Fin.castSucc).symm ho
@@ -34,11 +30,9 @@ theorem tree_of_constructor {m} {Γ : Context m} (tag : Nat) (children : List Tr
 theorem tree_to_constructor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (children : List Tree) (w n : Fin m)
     (xs : Fin children.length → Fin m) (hw : Derives Γ (omega w)) (hf : Derives Γ (fields children w xs))
     (hn : Derives Γ (tree (.node tag children) w n)) : Derives Γ (SyntaxNodeSyntax.constructor children.length tag w xs n) := by
-  let C := OriginalTreeQuotationSyntax.nodeBody tag children w n
-  let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
   rw [tree] at hn
-  apply SyntaxRenameBinders.eliminate_2 C _ hn
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ C
+  with_zf hZ as hZ2 : obtain_objects 2, C := OriginalTreeQuotationSyntax.nodeBody tag children w n in Δ : Γ
+    via (SyntaxRenameBinders.eliminate_2 C _ hn)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw C)
   have hf2 : Derives Δ (fields children w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc)) := of_eq (by simp only [Formula.raise, fields_rename]) (SyntaxRenameBinders.under_2 hf C)
   have hC : Derives Δ C := .hyp (Or.inl rfl)

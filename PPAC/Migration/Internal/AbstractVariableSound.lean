@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.ObtainObjects
 import PPAC.Migration.Internal.ProjectionRawPairExpr
 import PPAC.Migration.Internal.FreeWeakenValueSyntax
 import PPAC.Migration.Internal.AbstractVariableValueSyntax
@@ -17,9 +18,7 @@ def freeHeadFields : Fin 5 → Expr 2 := HornRowFields.five (.literal 1) (.var 0
 
 def freeTailFields : Fin 5 → Expr 3 := HornRowFields.five (.literal 1) (.var 0) (.var 1) (varCode true (.succ (.var 2))) (varCode true (.var 2))
 
-theorem bound_preserved {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R idx : Fin m)
-    (env : Fin 3 → Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (environmentNat 3 w env)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
+model_theorem bound_preserved ⟪abstractVariableInput⟫ (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
     (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (hm : Derives Γ (HornRuleSyntax.matrix (boundIdentity 1 true) w r R env)) : Derives Γ (boundValue w (xs 1) idx (xs 3) (xs 4)) := by
   have hg : Derives Γ (graph (Expr.node (.literal 1) (List.ofFn boundIdentityFields)) w env r) := .conjL hm
@@ -45,9 +44,7 @@ theorem free_head {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R idx :
   have hy := HornVariableValue.graph_code hZ true (.var 0) w (xs 1) (xs 4) env hw hn h1 h4
   exact .disjL (.conjI hi hy)
 
-theorem free_tail {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R idx : Fin m)
-    (env : Fin 3 → Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (environmentNat 3 w env)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
+model_theorem free_tail ⟪abstractVariableInput⟫ (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
     (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (hm : Derives Γ (HornRuleSyntax.matrix freeAbstractTail w r R env)) : Derives Γ (freeValue w (xs 1) idx (xs 4)) := by
   have hg : Derives Γ (graph (Expr.node (.literal 1) (List.ofFn freeTailFields)) w env r) := .conjL hm
@@ -60,9 +57,7 @@ theorem free_tail {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R idx :
   have hy := HornVariableValue.graph_code hZ false (.var 2) w (env 2) (xs 4) env hw hn hv2 h4
   exact .disjR (intro_freeTail w idx (xs 4) (env 2) hs hy)
 
-theorem bound_shifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R idx : Fin m)
-    (env : Fin 3 → Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (environmentNat 3 w env)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
+model_theorem bound_shifted ⟪abstractVariableInput⟫ (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
     (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (hm : Derives Γ (HornRuleSyntax.matrix boundAbstract w r R env)) : Derives Γ (boundValue w (xs 1) idx (xs 3) (xs 4)) := by
   have hg : Derives Γ (graph (Expr.node (.literal 1) (List.ofFn boundAbstractFields)) w env r) := .conjL hm
@@ -70,8 +65,7 @@ theorem bound_shifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R i
   have h3 := HornRowFields.field_graph hZ 1 boundAbstractFields w r env xs 3 hw hn hg hc
   have h4 := HornRowFields.field_graph hZ 1 boundAbstractFields w r env xs 4 hw hn hg hc
   have hi := AbstractVariableIndex.index_graph hZ true (.var 2) w idx (xs 3) env hw hn h3 hv
-  obtain_object hB : B from (InsertExistence.exists_insert idx idx (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from (InsertExistence.exists_insert idx idx (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename, hi => hi1 : graph_rename,
     h4 => h41 : graph_rename]
   have hd1 : Derives Δ (.equal (env 0).castSucc (xs 1).castSucc) := under (eq_symm (.conjR h1)) B
@@ -90,10 +84,7 @@ theorem application_bound_preserved {m} {Γ : Context m} (hZ : ZFContext.Evidenc
     (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (ha : Derives Γ (application (boundIdentity 1 true) w r R)) : Derives Γ (boundValue w (xs 1) idx (xs 3) (xs 4)) := by
   let rule := (boundIdentity 1 true)
-  let B := body rule w r R
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornApplicationRules.eliminate_application rule w r R _ ha
-  have hZ1 := HornBinderRules.zf_body 3 hZ B
+  with_zf hZ as hZ1 : obtain_objects 3, B := body rule w r R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -105,10 +96,7 @@ theorem application_bound_shifted {m} {Γ : Context m} (hZ : ZFContext.Evidence 
     (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (ha : Derives Γ (application boundAbstract w r R)) : Derives Γ (boundValue w (xs 1) idx (xs 3) (xs 4)) := by
   let rule := boundAbstract
-  let B := body rule w r R
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornApplicationRules.eliminate_application rule w r R _ ha
-  have hZ1 := HornBinderRules.zf_body 3 hZ B
+  with_zf hZ as hZ1 : obtain_objects 3, B := body rule w r R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -120,10 +108,7 @@ theorem application_free_head {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (ha : Derives Γ (application freeAbstractHead w r R)) : Derives Γ (freeValue w (xs 1) idx (xs 4)) := by
   let rule := freeAbstractHead
-  let B := body rule w r R
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornApplicationRules.eliminate_application rule w r R _ ha
-  have hZ1 := HornBinderRules.zf_body 2 hZ B
+  with_zf hZ as hZ1 : obtain_objects 2, B := body rule w r R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 2 · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -135,10 +120,7 @@ theorem application_free_tail {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (ha : Derives Γ (application freeAbstractTail w r R)) : Derives Γ (freeValue w (xs 1) idx (xs 4)) := by
   let rule := freeAbstractTail
-  let B := body rule w r R
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornApplicationRules.eliminate_application rule w r R _ ha
-  have hZ1 := HornBinderRules.zf_body 3 hZ B
+  with_zf hZ as hZ1 : obtain_objects 3, B := body rule w r R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)

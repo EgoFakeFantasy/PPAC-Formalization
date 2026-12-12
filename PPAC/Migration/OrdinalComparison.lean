@@ -9,22 +9,14 @@ def comparison {m} (a b : Fin m) : Formula m :=
 
 derive_rename comparison {m k} (a b : Fin m) (ρ : Fin m → Fin k) by rfl
 
-theorem from_subset {m} {Γ : Context m} (a b : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
-    (hs : Derives Γ ((Source.SetLanguage.separation outsideMatrix).rename Fin.elim0))
-    (ha : Derives Γ (ordinal a)) (hb : Derives Γ (ordinal b))
+model_theorem from_subset ⟪ordinalComparisonAxioms⟫ (hb : Derives Γ (ordinal b))
     (hab : Derives Γ (subset a b)) : Derives Γ (comparison a b) := by
   have hc := OrdinalInitialSegment.initial_segment b a he hf hs hb (.conjL ha) hab
   apply Derives.disjE hc
   · exact .disjL (.hyp (Or.inl rfl))
   · exact .disjR (.disjL (.hyp (Or.inl rfl)))
 
-theorem compare {m} {Γ : Context m} (a b : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
-    (hs : Derives Γ ((Source.SetLanguage.separation outsideMatrix).rename Fin.elim0))
-    (ha : Derives Γ (ordinal a)) (hb : Derives Γ (ordinal b)) : Derives Γ (comparison a b) := by
+model_theorem compare ⟪ordinalComparisonAxioms⟫ (hb : Derives Γ (ordinal b)) : Derives Γ (comparison a b) := by
   apply Derives.classical
   let Δ := Context.add (comparison a b).neg Γ
   have hno : Derives Δ (comparison a b).neg := .hyp (Or.inl rfl)
@@ -52,17 +44,11 @@ theorem compare {m} {Γ : Context m} (a b : Fin m)
   · exact .impE (add hnu _) (.hyp (Or.inl rfl))
 
 /-- a⊆b当且仅当a=b或a∈b；前向确实调用已证初段定理。 -/
-theorem subset_iff {m} {Γ : Context m} (a b : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
-    (hs : Derives Γ ((Source.SetLanguage.separation outsideMatrix).rename Fin.elim0))
-    (ha : Derives Γ (ordinal a)) (hb : Derives Γ (ordinal b)) :
+model_theorem subset_iff ⟪ordinalComparisonAxioms⟫ (hb : Derives Γ (ordinal b)) :
     Derives Γ ((subset a b).iff ((Formula.equal a b).disj (.mem a b))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact OrdinalInitialSegment.initial_segment b a (add he _) (add hf _) (add hs _) (add hb _) (.conjL (add ha _)) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    apply Derives.disjE (Derives.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact OrdinalInitialSegment.initial_segment b a (add he _) (add hf _) (add hs _) (add hb _) (.conjL (add ha _)) (.hyp (Or.inl rfl))
+  · apply Derives.disjE (Derives.hyp (Or.inl rfl))
     · apply Derives.allI
       let E := (Formula.equal a b).disj (.mem a b)
       let Δ := Context.add (.equal a b) (Context.add E Γ)

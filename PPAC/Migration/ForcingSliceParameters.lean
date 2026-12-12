@@ -5,21 +5,16 @@ FunctionOn graph, external choice function, or new parameter-family engine. -/
 import PPAC.Migration.ForcingSliceGeometry
 
 namespace PPAC.Migration.ForcingSliceParameters
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args2 args3)
 open ForcingProductFamily (Presentation actionFormula)
 open ForcingProductSymmetry (orderFormula)
 open ForcingHS (HS)
 open ForcingSupportedNames (Supported)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
-universe u v
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v
 
 private theorem args3_map {a : Type v} {b : Type u} (g : a → b) (f X Y : a) :
     (fun j => g (args3 f X Y j)) = args3 (g f) (g X) (g Y) := by
@@ -155,9 +150,7 @@ theorem parameter_spec_iff {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin
 
 model_theorem parameter_exists (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F S mul top O f s A X Y : Fin k)
     ⟪presentationActionAndFilter⟫
-    (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top))
+    ⟪ForcingMapCalculus.mapPresentation⟫
     (hNames : ∀ j, HS actionFormula (fun a => env (rho a)) (env G) (env (rho 6)) (env F)
       (env (ForcingMapCalculus.five f s A X Y j)))
     (hFixed : ∀ j, Supported (fun a => env (rho a)) (env S) (env (ForcingMapCalculus.five f s A X Y j)))
@@ -192,22 +185,13 @@ model_theorem parameter_exists (hM : FirstOrder.Theory.Models M nativeZF) ⟪dia
 
 /-- The accepted raw-edge extensionality proof, verbatim, now consuming the
 existing Separated equation needed for source parameter functionality. -/
-private theorem separated_unique (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+private family_theorem separated_unique ⟪forcingLanguageAssignment [params => env]⟫
     {v : Fin n → M.Carrier .set} {P X name name' : M.Carrier .set} {phi : Formula (n+1)}
     (hn : ForcingNames.IsName P name) (hn' : ForcingNames.IsName P name')
     (hc : ForcingSeparation.Separated R H env v P X name phi)
     (hc' : ForcingSeparation.Separated R H env v P X name' phi) : name = name' := by
-  have hsub {a b : M.Carrier .set} (ha : ForcingNames.IsName P a)
-      (he : ∀ child p, PureKuratowski.PairMember M child p a → PureKuratowski.PairMember M child p b) :
-      ForcingPowerName.Subset a b := by
-    intro z hz
-    obtain ⟨child,p,hcode,_,_⟩ := ForcingNames.edges ha z hz
-    obtain ⟨z',hcode',hz'⟩ := he child p ⟨z,hcode,hz⟩
-    exact (KuratowskiZF.code_unique hM hcode hcode').symm ▸ hz'
-  exact (ModelTransfer.extensionality hM).eq_of_same_members name name' (fun z =>
-    ⟨hsub hn (fun child p he => (hc' child p).mpr ((hc child p).mp he)) z,
-      hsub hn' (fun child p he => (hc child p).mpr ((hc' child p).mp he)) z⟩)
+  exact ForcingNames.eq_of_edges hM hn hn' (fun child p =>
+    (hc child p).trans (hc' child p).symm)
 
 model_theorem parameter_unique (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F S mul top O f s A X Y : Fin k)
     {i : M.Carrier .set} {v v' : Fin 2 → M.Carrier .set}

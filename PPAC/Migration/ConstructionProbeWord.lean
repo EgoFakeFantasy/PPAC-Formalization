@@ -1,6 +1,5 @@
 /- Pinned ProbeWords.Word: the actual internal set of reduced Raw words.
 The source subtype is realized by native Separation, with no choice operation. -/
-import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeRawActionSyntax
 import PPAC.Migration.ConstructionProbeReduced
 
@@ -30,12 +29,8 @@ theorem exists_word_carrier (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Ca
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 6 :=
     { bound := Fin.cases w (Fin.cases D (Fin.cases S (Fin.cases mul (Fin.cases A (fun _ => b))))),
       free := fun _ => w }
-  obtain ⟨W,hW⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env R
-  refine ⟨W,fun q => (hW q).trans ?_⟩
-  have he : schema.denote env q ↔ Reduced w D S mul A b q :=
-    reduced_semantics hM (env.push q) 1 2 3 4 5 6 0
-  exact ⟨fun h => he.mp h.2,
-    fun h => ⟨(hR q).mpr (reduced_raw h),he.mpr h⟩⟩
+  exact ExactSeparation.bounded (ModelTransfer.project_models_iff.mp hM) schema env R
+    (fun q => reduced_semantics hM (env.push q) 1 2 3 4 5 6 0) (fun q h => (hR q).mpr (reduced_raw h))
 
 theorem word_raw {w D S mul A b W q : M.Carrier .set}
     (hW : WordCarrier w D S mul A b W)

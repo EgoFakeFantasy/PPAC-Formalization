@@ -1,62 +1,32 @@
 /- Internal presentation of the pinned ProductNames.Poset = WithTop Condition.
 The empty set codes top; {p} codes the original condition p. All carriers,
 empty sets and singletons are constructed inside arbitrary nativeZF models. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingProductAction
 
 namespace PPAC.Migration.ForcingWithTopCarrier
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
+ppac_model M in_universe u qualified_project source_formulas
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Empty (z : M.Carrier .set) : Prop := ∀ x, ¬ (Definitional.Project.FirstOrderSemantics.reduct M).mem x z
 
-def empty {m : Nat} (z : Fin m) : Formula m := .all (.neg (.mem (Fin.last m) z.castSucc))
-
-theorem empty_semantics {m : Nat} (env : Fin m → M.Carrier .set) (z : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (empty z) ↔ Empty (env z) := by
-  simp only [empty, Empty, Formula.Realize, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_model empty {m} (z) ↔ Empty in_model M at_env env using []
 
 def Single (z p : M.Carrier .set) : Prop :=
   ∀ x, (Definitional.Project.FirstOrderSemantics.reduct M).mem x z ↔ x = p
 
-def single {m : Nat} (z p : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) z.castSucc).iff (.equal (Fin.last m) p.castSucc))
-
-theorem single_semantics {m : Nat} (env : Fin m → M.Carrier .set) (z p : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (single z p) ↔
-      Single (env z) (env p) := by
-  simp only [single, Single, Source.Formula.iff, Formula.Realize, Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact ⟨fun h x => ⟨(h x).1, (h x).2⟩, fun h x => ⟨(h x).mp, (h x).mpr⟩⟩
+source_model single {m} (z p) ↔ Single in_model M at_env env using []
 
 def Element (P z : M.Carrier .set) : Prop := Empty z ∨
   ∃ p, (Definitional.Project.FirstOrderSemantics.reduct M).mem p P ∧ Single z p
 
-def element {m : Nat} (P z : Fin m) : Formula m :=
-  (empty z).disj (.ex ((Formula.mem (Fin.last m) P.castSucc).conj (single z.castSucc (Fin.last m))))
-
-theorem element_semantics {m : Nat} (env : Fin m → M.Carrier .set) (P z : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (element P z) ↔
-      Element (env P) (env z) := by
-  simp only [element, Element, Formula.Realize, empty_semantics (M := M), single_semantics (M := M),
-    Fin.lastCases_last, Fin.lastCases_castSucc]
+source_model element {m} (P z) ↔ Element in_model M at_env env
+  using [empty_semantics (M := M), single_semantics (M := M)]
 
 def Carrier (P W : M.Carrier .set) : Prop :=
   ∀ z, (Definitional.Project.FirstOrderSemantics.reduct M).mem z W ↔ Element P z
 
-def carrier {m : Nat} (P W : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) W.castSucc).iff (element P.castSucc (Fin.last m)))
-
-theorem carrier_semantics {m : Nat} (env : Fin m → M.Carrier .set) (P W : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (carrier P W) ↔
-      Carrier (env P) (env W) := by
-  simp only [carrier, Carrier, Source.Formula.iff, Formula.Realize, element_semantics (M := M),
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact ⟨fun h z => ⟨(h z).1, (h z).2⟩, fun h z => ⟨(h z).mp, (h z).mpr⟩⟩
+source_model carrier {m} (P W) ↔ Carrier in_model M at_env env using [element_semantics (M := M)]
 
 theorem single_nonempty {z p : M.Carrier .set} (h : Single z p) : ¬ Empty z :=
   fun he => he p ((h p).mpr rfl)

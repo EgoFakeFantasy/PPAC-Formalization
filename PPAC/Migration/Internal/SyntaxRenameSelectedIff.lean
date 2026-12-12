@@ -5,9 +5,7 @@ namespace PPAC.Migration.Internal.SyntaxRenameSelectedIff
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem source_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 11) (arity : Nat)
-    (w R S r s a b c d n q : Fin m) (xs : Fin arity → Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (SyntaxRenameOutputSyntax.input w R S a b c d n))
+model_theorem source_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 11) ⟪renamedAtomicInput⟫ (hi : Derives Γ (SyntaxRenameOutputSyntax.input w R S a b c d n))
     (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a c R)) (hs : Derives Γ (SyntaxMapCodeSyntax.encoded w s b d S))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor arity kind.val w xs n)) :
     Derives Γ ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q).iff

@@ -1,5 +1,4 @@
 import PPAC.Migration.ForcingSchemaSeparation
-import PPAC.Migration.ForcingCodeBinary
 import PPAC.Migration.ForcingCodeUnary
 import PPAC.Migration.Internal.HornExprConstructor
 import PPAC.Migration.Internal.HornExprExistence
@@ -71,8 +70,7 @@ theorem with_edges {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   carry_facts Θ via lift with [(of_eq (graph_rename _ _ _ _ s) (move (.conjR ha))) ⇒ hA : (graph left (p w) (p ∘ env) A) := (graph_rename _ _ _ _ t),
     (.conjR hb) ⇒ hB : (graph right (p w) (p ∘ env) B) := (graph_rename _ _ _ _ t)]
   have hU : Derives Θ (graph inner (p w) (p ∘ env) (u 0)) := .conjR hu
-  have hW := of_eq (omega_rename w p) (pass hw)
-  have hN := of_eq (environmentNat_rename 3 w env p) (pass hn)
+  move_facts pass with [hw => hW : omega_rename, hn => hN : environmentNat_rename]
   let children : Fin 2 → Expr 3 := fun i => if i.val = 0 then left else right
   have hbShape : body = .node (.literal 7) (List.ofFn children) := rfl
   have haShape : left = .node (.literal 9) (List.ofFn (fun _ : Fin 1 => inner)) := rfl

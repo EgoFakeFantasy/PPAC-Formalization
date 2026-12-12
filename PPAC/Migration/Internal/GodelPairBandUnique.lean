@@ -10,25 +10,16 @@ theorem not_lt {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p : Fin 
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hp : Derives Γ (.mem p w))
     (hA : Derives Γ (band w a p)) (hB : Derives Γ (band w b p)) (hab : Derives Γ (.mem a b)) : Derives Γ .bot := by
   have hs := Derives.impE (step_at w a (.conjL hw)) ha
-  obtain_object [change] S := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) a.castSucc) from hs in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ S
+  with_zf hZ as hZ1 : obtain_object [change] S := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) a.castSucc) from hs in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw S
   have hS : Derives Ξ S := .hyp (Or.inl rfl)
   have hv := mul_exists hZ1 w.castSucc (Fin.last m) (Fin.last m) hw1 (.conjL hS) (.conjL hS)
-  let V := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (product w.castSucc.castSucc (Fin.last m).castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-  let Ψ := Context.add V (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex V) at hv
-  apply Derives.exE (p := V) hv
-  have hZ2 : ZFContext.Evidence Ψ := ZFContext.under hZ1 V
+  with_zf hZ1 as hZ2 : obtain_object [change] V := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (product w.castSucc.castSucc (Fin.last m).castSucc (Fin.last m).castSucc (Fin.last (m+1))) from hv in Ψ : Ξ
   have hw2 : Derives Ψ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 V
   have hq := mul_exists hZ2 w.castSucc.castSucc b.castSucc.castSucc b.castSucc.castSucc hw2 (under (under hb S) V) (under (under hb S) V)
-  let Q := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
-    (product w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last (m+2)))
-  let Δ := Context.add Q (Context.image Formula.raise Ψ)
-  change Derives Ψ (.ex Q) at hq
-  apply Derives.exE (p := Q) hq
-  have hZ3 : ZFContext.Evidence Δ := ZFContext.under hZ2 Q
+  with_zf hZ2 as hZ3 : obtain_object [change] Q := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
+    (product w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last (m+2))) from hq in Δ : Ψ
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise.raise := under (under (under h S) V) Q
   have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
   have hS3 : Derives Δ ((Formula.mem (Fin.last m).castSucc.castSucc w.castSucc.castSucc.castSucc).conj

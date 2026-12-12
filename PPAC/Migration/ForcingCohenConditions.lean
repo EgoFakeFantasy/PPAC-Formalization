@@ -2,36 +2,22 @@
 graph under coordinatePerm. Reuse native PowerSet/Separation, the existing
 exact-image constructor and small_image. The general bound w specializes
 to internal omega; the value carrier specializes to internal 2. -/
+import PPAC.Migration.ProjectFromModel
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingCohenCoordinates
 
 namespace PPAC.Migration.ForcingCohenConditions
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingConditionGraphs
 open ForcingCohenCoordinates (Graph graph)
 open ForcingSupportSize (Small small)
 open ForcingStabilizerTransport (Image image)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Functional (p : M.Carrier .set) : Prop :=
   ∀ x y z, PureKuratowski.PairMember M x y p → PureKuratowski.PairMember M x z p → y = z
 
-def functional {m : Nat} (p : Fin m) : Formula m :=
-  .all (.all (.all ((Source.SetLanguage.edge p.castSucc.castSucc.castSucc
-    (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc).imp
-      ((Source.SetLanguage.edge p.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc
-        (Fin.last (m+2))).imp (.equal (Fin.last (m+1)).castSucc (Fin.last (m+2)))))))
-
-theorem functional_semantics {m : Nat} (env : Fin m → M.Carrier .set) (p : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (functional p) ↔ Functional (env p) := by
-  simp only [functional, Functional, Formula.Realize, KuratowskiZF.source_edge,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-  rfl
+source_model functional {m} (p) ↔ Functional in_model M at_env env using [KuratowskiZF.source_edge]
 
 def Condition (S w p : M.Carrier .set) : Prop :=
   (∀ z, (Definitional.Project.FirstOrderSemantics.reduct M).mem z p →
@@ -40,24 +26,15 @@ def Condition (S w p : M.Carrier .set) : Prop :=
 def condition {m : Nat} (S w p : Fin m) : Formula m :=
   (Source.SetLanguage.subset p S).conj ((functional p).conj (small p w))
 
-theorem condition_semantics {m : Nat} (env : Fin m → M.Carrier .set) (S w p : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (condition S w p) ↔
-      Condition (env S) (env w) (env p) := by
+source_readback condition_semantics {m : Nat} (env : Fin m → M.Carrier .set) (S w p : Fin m)
+    condition as_relation Condition in_model M at_env env on [S, w, p] := by
   simp only [condition, Condition, Formula.Realize, ForcingLabelPermutations.subset_semantics (M := M),
     functional_semantics (M := M), ForcingSupportSize.small_semantics (M := M)]
 
 def Carrier (S w X : M.Carrier .set) : Prop :=
   ∀ p, (Definitional.Project.FirstOrderSemantics.reduct M).mem p X ↔ Condition S w p
 
-def carrier {m : Nat} (S w X : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) X.castSucc).iff (condition S.castSucc w.castSucc (Fin.last m)))
-
-theorem carrier_semantics {m : Nat} (env : Fin m → M.Carrier .set) (S w X : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (carrier S w X) ↔
-      Carrier (env S) (env w) (env X) := by
-  simp only [carrier, Carrier, Source.Formula.iff, Formula.Realize, condition_semantics (M := M),
-    Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact ⟨fun h p => ⟨(h p).1, (h p).2⟩, fun h p => ⟨(h p).mp, (h p).mpr⟩⟩
+source_model carrier {m} (S w X) ↔ Carrier in_model M at_env env using [condition_semantics (M := M)]
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (S w : M.Carrier .set) :
     ∃ X, Carrier S w X := by
@@ -111,9 +88,8 @@ theorem exists_permute (hM : FirstOrder.Theory.Models M nativeZF) {C S w f g p :
   exact ⟨q, him, condition_image hM hf hg hgraph hp him⟩
 
 /-- Source image_subset_image_iff; reversed inclusion is Cohen's forcing order. -/
-theorem image_subset_iff {S g p q P Q : M.Carrier .set} (hg : Permutation S g)
-    (hp : ∀ x, (Definitional.Project.FirstOrderSemantics.reduct M).mem x p →
-      (Definitional.Project.FirstOrderSemantics.reduct M).mem x S)
+family_theorem image_subset_iff {S g p q P Q : M.Carrier .set} (hg : Permutation S g)
+    ⟪labelSetInAmbient [hJI => hp, J => p, I => S]⟫
     (hP : Image g p P) (hQ : Image g q Q) :
     (∀ y, (Definitional.Project.FirstOrderSemantics.reduct M).mem y P →
       (Definitional.Project.FirstOrderSemantics.reduct M).mem y Q) ↔

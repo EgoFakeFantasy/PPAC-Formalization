@@ -23,8 +23,7 @@ theorem functional_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head
     (hw : Derives Γ (omega w)) (hy : Derives Γ (step head w x y)) (hz : Derives Γ (step head w x z)) : Derives Γ (.equal y z) := by
   obtain_object P from hy in Ξ : Γ
   have hz1 : Derives Ξ (step head w.castSucc x.castSucc z.castSucc) := by simpa only [Formula.raise, step_rename] using under hz P
-  obtain_object hQ : Q from hz1 in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ P) Q
+  with_zf (ZFContext.under hZ P) as hZ2 : obtain_object hQ : Q from hz1 in Δ : Ξ
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw P) Q
   have hP : Derives Ξ P := .hyp (Or.inl rfl)
   carry_facts Δ via (under · Q) with [hP ⇒ hP2 normalize [P, Formula.raise, body_rename]]

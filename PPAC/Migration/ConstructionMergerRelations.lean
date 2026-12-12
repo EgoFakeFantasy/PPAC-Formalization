@@ -32,9 +32,8 @@ def Valid (n D mul P : M.Carrier .set) : Prop :=
   (∀ i x j y, CopyRel n D mul P i x j y → CopyRel n D mul P j y i x) ∧
   (∀ i x j y k z, CopyRel n D mul P i x j y → CopyRel n D mul P j y k z → CopyRel n D mul P i x k z)
 
-theorem rel_same_copy {n D mul P i x y : M.Carrier .set}
-    (hi : (Project.FirstOrderSemantics.reduct M).mem i n) (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y D) : CopyRel n D mul P i x i y ↔ x = y := by
+family_theorem rel_same_copy {n D mul P i x y : M.Carrier .set}
+    (hi : (Project.FirstOrderSemantics.reduct M).mem i n) ⟪twoOmegaMembers [w => D]⟫ : CopyRel n D mul P i x i y ↔ x = y := by
   constructor
   · rintro ⟨_,_,_,_,h⟩
     rcases h with ⟨_,h⟩ | ⟨hne,_⟩
@@ -42,9 +41,8 @@ theorem rel_same_copy {n D mul P i x y : M.Carrier .set}
     · exact (hne rfl).elim
   · exact fun h => ⟨hi,hx,hi,hy,Or.inl ⟨rfl,h⟩⟩
 
-theorem product_range {D mul e x y z : M.Carrier .set}
-    (hm : LeftCancelMonoid D mul e) (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
-    (hy : (Project.FirstOrderSemantics.reduct M).mem y D) (hp : Product mul x y z) :
+family_theorem product_range {D mul e x y z : M.Carrier .set}
+    (hm : LeftCancelMonoid D mul e) ⟪twoOmegaMembers [w => D]⟫ (hp : Product mul x y z) :
     (Project.FirstOrderSemantics.reduct M).mem z D := by
   obtain ⟨z',hz',hp'⟩ := (hm.2.1 x hx).1 y hy
   exact ((hm.2.1 x hx).2.1 y z' z hy hp' hp) ▸ hz'

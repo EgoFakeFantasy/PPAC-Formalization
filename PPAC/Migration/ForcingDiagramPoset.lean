@@ -1,20 +1,15 @@
 /- Pinned Diagrams.sub_one/sub_sub/index_unique and Diagram.PartialOrder.
 The multiplication and unit are internal sets. The exact source left-cancel
 monoid/conical assumptions remain explicit; stage 8 must construct them. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingDiagramOrder
 
 namespace PPAC.Migration.ForcingDiagramPoset
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project source_formulas
 open ForcingDiagramOrder (Product product product_semantics Sub sub sub_semantics Le le le_semantics LeftInjection leftInjection leftInjection_semantics)
 open ForcingSupportSize (Injection)
 open ForcingConditionGraphs
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Unit (D mul e : M.Carrier .set) : Prop :=
   (Definitional.Project.FirstOrderSemantics.reduct M).mem e D ∧
@@ -104,28 +99,24 @@ def leftCancelMonoid {m : Nat} (D mul e : Fin m) : Formula m :=
 def conical {m : Nat} (D mul e : Fin m) : Formula m :=
   .all (.all ((Formula.mem (Fin.last m).castSucc D.castSucc.castSucc).imp ((Formula.mem (Fin.last (m+1)) D.castSucc.castSucc).imp ((product mul.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) e.castSucc.castSucc).imp ((Formula.equal (Fin.last m).castSucc e.castSucc.castSucc).conj (.equal (Fin.last (m+1)) e.castSucc.castSucc))))))
 
-theorem unit_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul e : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (unit D mul e) ↔
-      Unit (env D) (env mul) (env e) := by
+source_readback unit_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul e : Fin m)
+    unit as_relation Unit in_model M at_env env on [D, mul, e] := by
   simp only [unit, Unit, Formula.Realize, Source.Formula.iff, product_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
   exact ⟨fun ⟨he,h⟩ => ⟨he,fun x hx y => ⟨⟨(h x hx y).1.1,(h x hx y).1.2⟩,⟨(h x hx y).2.1,(h x hx y).2.2⟩⟩⟩,
     fun ⟨he,h⟩ => ⟨he,fun x hx y => ⟨⟨(h x hx y).1.mp,(h x hx y).1.mpr⟩,⟨(h x hx y).2.mp,(h x hx y).2.mpr⟩⟩⟩⟩
 
-theorem associative_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (associative D mul) ↔
-      Associative (env D) (env mul) := by
+source_readback associative_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul : Fin m)
+    associative as_relation Associative in_model M at_env env on [D, mul] := by
   simp only [associative, Associative, Formula.Realize, Source.Formula.iff, product_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
   exact ⟨fun h a b c ab bc z ha hb hc hab hbc => ⟨(h a b c ab bc z ha hb hc hab hbc).1,(h a b c ab bc z ha hb hc hab hbc).2⟩,
     fun h a b c ab bc z ha hb hc hab hbc => ⟨(h a b c ab bc z ha hb hc hab hbc).mp,(h a b c ab bc z ha hb hc hab hbc).mpr⟩⟩
 
-theorem leftCancelMonoid_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul e : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (leftCancelMonoid D mul e) ↔
-      LeftCancelMonoid (env D) (env mul) (env e) := by
+source_readback leftCancelMonoid_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul e : Fin m)
+    leftCancelMonoid as_relation LeftCancelMonoid in_model M at_env env on [D, mul, e] := by
   simp only [leftCancelMonoid, LeftCancelMonoid, Formula.Realize, unit_semantics (M := M), associative_semantics (M := M), leftInjection_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem conical_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul e : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (conical D mul e) ↔
-      Conical (env D) (env mul) (env e) := by
+source_readback conical_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul e : Fin m)
+    conical as_relation Conical in_model M at_env env on [D, mul, e] := by
   simp only [conical, Conical, Formula.Realize, product_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
 
 end PPAC.Migration.ForcingDiagramPoset

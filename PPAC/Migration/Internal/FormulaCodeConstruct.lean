@@ -9,14 +9,11 @@ theorem actual_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : 
     (hw : Derives Γ (omega w)) (hi : Derives Γ (inputs k w xs)) (hl : Derives Γ (law k tag w xs b f)) :
     Derives Γ (typedFiber k tag w xs b f) := by
   have he := SyntaxConstructors.exists_unique hZ k tag w xs hw hi
-  let N := ((Formula.mem (Fin.last m) w.castSucc).conj
+  obtain_object N := ((Formula.mem (Fin.last m) w.castSucc).conj
     (constructor k tag w.castSucc (fun i => (xs i).castSucc) (Fin.last m))).conj
       (.all ((constructor k tag w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) (Fin.last (m+1))).imp
-        (.equal (Fin.last (m+1)) (Fin.last m).castSucc)))
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  apply Derives.exE (p := N) he
-  have hl1 : Derives Δ (law k tag w.castSucc (fun i => (xs i).castSucc) b.castSucc f.castSucc) := by
-    simpa only [Formula.raise, law_rename] using under hl N
+        (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) from he in Δ : Γ
+  move_facts (under · N) with [hl => hl1 : law_rename]
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   have ht := law_at k tag w.castSucc (fun i => (xs i).castSucc) b.castSucc f.castSucc (Fin.last m) hl1 (.conjR (.conjL hN))
   have hout : Derives Δ (typedFiber k tag w.castSucc (fun i => (xs i).castSucc) b.castSucc f.castSucc) := by
@@ -28,13 +25,10 @@ theorem actual_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : 
 
 theorem exists_of_fiber {m} {Γ : Context m} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (b f : Fin m)
     (he : Derives Γ (typedFiber k tag w xs b f)) : Derives Γ (typedExists k tag w xs b f) := by
-  let N := ((Formula.mem (Fin.last m) w.castSucc).conj
+  obtain_object hN : N := ((Formula.mem (Fin.last m) w.castSucc).conj
     (typedAt k tag w.castSucc (fun i => (xs i).castSucc) (Fin.last m) b.castSucc f.castSucc)).conj
       (.all ((constructor k tag w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) (Fin.last (m+1))).imp
-        (.equal (Fin.last (m+1)) (Fin.last m).castSucc)))
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  apply Derives.exE (p := N) he
-  have hN : Derives Δ N := .hyp (Or.inl rfl)
+        (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) from he in Δ : Γ
   have hout : Derives Δ (typedExists k tag w.castSucc (fun i => (xs i).castSucc) b.castSucc f.castSucc) := by
     apply Derives.exI (Fin.last m)
     simp only [Formula.instantiate, Formula.rename, typedAt_rename,

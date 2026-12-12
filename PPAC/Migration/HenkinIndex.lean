@@ -27,6 +27,44 @@ theorem sum_at {n} (v : Fin n → (V).Domain) (w r k d : Fin n) :
   rw [eq]
   rfl
 
+section
+include hM
+
+theorem sum_unique {w b free i j} (ow : ConstructibleParameters.omegaValue (V).mem w) (bw : (V).mem b w)
+    (l : Sum (M := M) w free b i) (r : Sum (M := M) w free b j) : i = j := by
+  let v : Fin 5 → (V).Domain := w ::: free ::: b ::: i ::: j ::: Fin.elim0
+  exact SourceInterpretation.read v (ZFArithmetic.add_unique (SourceInterpretation.zf hM v) 0 1 2 3 4
+    (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp bw)
+    (.hyp ((sum_at v 0 1 2 3).mpr l)) (.hyp ((sum_at v 0 1 2 4).mpr r)))
+
+theorem sum_comm {w a b y} (ow : ConstructibleParameters.omegaValue (V).mem w)
+    (aw : (V).mem a w) (bw : (V).mem b w) (hy : Sum (M := M) w a b y) : Sum (M := M) w b a y := by
+  let v := w ::: a ::: b ::: y ::: Fin.elim0
+  exact (sum_at v 0 2 1 3).mp (SourceInterpretation.read v (ZFArithmetic.add_commute (SourceInterpretation.zf hM v) 0 1 2 3
+    (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp aw) (.hyp bw) (.hyp ((sum_at v 0 1 2 3).mpr hy))))
+
+theorem sum_zero_right {w a z} (ow : ConstructibleParameters.omegaValue (V).mem w)
+    (aw : (V).mem a w) (ez : ∀ x, ¬ (V).mem x z) : Sum (M := M) w a z a := by
+  let v := w ::: a ::: z ::: Fin.elim0
+  exact (sum_at v 0 1 2 1).mp (SourceInterpretation.read v (ZFArithmetic.add_zero (SourceInterpretation.zf hM v) 0 1 2
+    (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp aw) (.hyp ez)))
+
+theorem sum_zero_left {w a z} (ow : ConstructibleParameters.omegaValue (V).mem w)
+    (aw : (V).mem a w) (zw : (V).mem z w) (ez : ∀ x, ¬ (V).mem x z) : Sum (M := M) w z a a :=
+  sum_comm hM ow aw zw (sum_zero_right hM ow aw ez)
+
+theorem sum_zero_left_of_typed {w a z p} (ow : ConstructibleParameters.omegaValue (V).mem w)
+    (ez : ∀ x, ¬ (V).mem x z) (ht : HenkinRebase.Typed (M := M) w a z p) : Sum (M := M) w z a a := by
+  have scopes := (SourceInterpretation.typed_guards ht).2
+  exact sum_zero_left hM ow scopes.1 scopes.2 ez
+
+theorem successor_mem_omega {w a A} (ow : ConstructibleParameters.omegaValue (V).mem w) (aw : (V).mem a w)
+    (su : (V).SuccessorOf A a) : (V).mem A w := by
+  let v := w ::: a ::: A ::: Fin.elim0
+  exact SourceInterpretation.read v (OmegaStructureAlgebra.successor_member 0 2 1 (ZFContext.arithmetic (SourceInterpretation.zf hM v)).base.extensionality
+    (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp aw) (.hyp ((HenkinRebase.succ_at hM v 2 1).mpr su)))
+end
+
 /-- At scope B the variable of permanent name r has index k precisely
 when the predecessor of B is r+k. -/
 def Index (w r B k : (V).Domain) := (V).mem k w ∧ ∃ d, (V).mem d w ∧ (V).SuccessorOf B d ∧ Sum (M := M) w r k d

@@ -8,9 +8,7 @@ import PPAC.Migration.ForcingOutsideCopies
 import PPAC.Migration.ForcingProbeDensity
 
 namespace PPAC.Migration.ForcingWitnessPlacement
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingConditionGraphs (Permutation CompositionGraph FunctionOn)
 open ForcingSupportSize (Injection Small)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
@@ -25,12 +23,9 @@ open ConstructionDiagramPlacements (FixesRange)
 open ConstructionDescentPlacement (ActualMoved)
 open ForcingCohenConditions (Condition)
 open ConstructionCohenCompatibility (Restricted Compatible)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 800000
-universe u v1 v2
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v1 v2
 
 /-- Exact source transported_name_supported; the support is the target range,
 not merely some member of the normal filter. -/

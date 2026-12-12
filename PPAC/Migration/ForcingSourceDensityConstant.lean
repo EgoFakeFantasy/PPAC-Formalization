@@ -1,7 +1,5 @@
 import PPAC.Migration.ForcingAtomicMono
 import PPAC.Migration.ForcingCodeUnary
-import PPAC.Migration.InternalProofImplication
-import PPAC.Migration.InternalProofBackground
 
 /-! The source nullary cases use the actual forcing compilation and its
 mixed output. The OpenAI falsum density branch needs the exact same falsum
@@ -21,19 +19,11 @@ private abbrev test : Formula 1 := OriginalAxiomCodeTest.test false
 private abbrev constant {m} (truth : Bool) (w N : Fin m) : Formula m :=
   constructor 0 (SyntaxAtomSyntax.nullaryTag truth) w Fin.elim0 N
 
-private theorem constant_rename {m l} (truth : Bool) (w N : Fin m) (ρ : Fin m → Fin l) :
-    (constant truth w N).rename ρ = constant truth (ρ w) (ρ N) := by
+derive_rename private constant {m l} (truth : Bool) (w N : Fin m) (ρ : Fin m → Fin l) by
   rw [constructor_rename]
   rfl
 
-private theorem constant_subst {m} {Γ : Context m} (truth : Bool) (w N M : Fin m)
-    (he : Derives Γ (.equal N M)) (hc : Derives Γ (constant truth w N)) :
-    Derives Γ (constant truth w M) := by
-  let P := constant truth w.castSucc (Fin.last m)
-  exact of_eq (by simp only [P, Formula.instantiate, constant_rename, Fin.lastCases_last,
-      Fin.lastCases_castSucc, id_eq])
-    (.eqSubst P he (of_eq (by simp only [P, Formula.instantiate, constant_rename, Fin.lastCases_last,
-      Fin.lastCases_castSucc, id_eq]) hc))
+object_subst_rule private constant_subst (truth : Bool) for constant (truth) [w N] along N => M using he hc
 
 /-- The source compiler's exact constant code survives the actual mixed query. -/
 theorem output_code {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool)

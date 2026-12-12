@@ -107,8 +107,7 @@ private theorem code_unique (hM : FirstOrder.Theory.Models M nativeZF) {z z' top
 
 /-- The source presentationPartial is a canonical graph, not a chosen
 representative. Its actual uniqueness allows a native ZF function image. -/
-model_theorem selected_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {v : Fin 7 → M.Carrier .set} {I K G F top one c hi X i graph graph' : M.Carrier .set}
+model_theorem selected_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} ⟪assignmentAndSevenParameters⟫ {I K G F top one c hi X i graph graph' : M.Carrier .set}
     (h : Selected R Hdom env v I K G F top one c hi X i graph)
     (h' : Selected R Hdom env v I K G F top one c hi X i graph') : graph = graph' := by
   obtain ⟨sigma,b,root,hRec,j,z,left,seed,hCenter,hZ,hLabel,hPair,hGraph,_⟩ := h

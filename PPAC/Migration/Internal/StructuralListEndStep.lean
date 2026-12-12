@@ -16,19 +16,11 @@ theorem code_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l y : F
     exact StructuralListEndRules.from_nil (ZFContext.add hZ N) w n l y (add hw N) (.hyp (Or.inl rfl)) (add hl N) (add hy N)
   · let P := StructuralListDecodeSyntax.tailCase w n
     let Γp := Context.add P Γ
-    let T := (valid w.castSucc (Fin.last m)).conj (StructuralListTraceSyntax.step w.castSucc (Fin.last m) n.castSucc)
-    let Ξ := Context.add T (Context.image Formula.raise Γp)
-    have htEx : Derives Γp (.ex T) := .hyp (Or.inl rfl)
-    apply Derives.exE (p := T) htEx
-    have hZ1 : ZFContext.Evidence Ξ := ZFContext.under (ZFContext.add hZ P) T
+    with_zf (ZFContext.add hZ P) as hZ1 : obtain_object T := (valid w.castSucc (Fin.last m)).conj (StructuralListTraceSyntax.step w.castSucc (Fin.last m) n.castSucc) from (show Derives Γp (.ex T) from .hyp (Or.inl rfl)) in Ξ : Γp
     have lift1 {q : Formula m} (hq : Derives Γ q) : Derives Ξ q.raise := under (add hq P) T
     have hT : Derives Ξ T := .hyp (Or.inl rfl)
     have htW := StructuralListValidity.range _ _ (.conjL hT)
-    let H := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (consCode w.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc)
-    let Δ := Context.add H (Context.image Formula.raise Ξ)
-    have hhEx : Derives Ξ (.ex H) := .conjR hT
-    apply Derives.exE (p := H) hhEx
-    have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 H
+    with_zf hZ1 as hZ2 : obtain_object H := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (consCode w.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc) from (show Derives Ξ (.ex H) from .conjR hT) in Δ : Ξ
     have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise := under (lift1 hq) H
     move_facts lift with [hw => hw2, hi => hi2 : earlier_rename, hl => hl2, hy => hy2 : iteration_rename]
     have hH : Derives Δ H := .hyp (Or.inl rfl)

@@ -124,8 +124,7 @@ structure ExistParts (order : Formula 42) (dom : Formula 41) (w z a A B C f j ra
   qMember : Guard (M := M) false order w A f (nodes 1) (nodes 2)
   qOrder : Guard (M := M) true order w A f (nodes 1) (nodes 3)
   rMember : Guard (M := M) false order w B f (nodes 1) (nodes 4)
-  reference : (V).Domain
-  reversed : (V).Domain
+  (reference reversed : (V).Domain)
   qTop : VariableCode (M := M) true w z reference
   reversedOrder : Guard (M := M) true (ForcingExistGuardsCode.reverseOrder order) w A f reference reversed
   rOrder : Rebind (M := M) w A f B j reversed (nodes 5)

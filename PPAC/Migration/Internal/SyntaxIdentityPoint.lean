@@ -11,9 +11,8 @@ theorem single_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat
     (w R S a b n : Fin m) (hw : Derives Γ (omega w)) (he : Derives Γ (earlier w n))
     (hr : Derives Γ (identityCode w a R)) (hs : Derives Γ (identityCode w b S))
     (hc : Derives Γ (singleCase tag advance w a b n)) : Derives Γ (self w R S a b n) := by
-  let B := singleCaseBody tag advance w a b n
-  let Δ := Context.add B (Context.image Formula.raise (Γ))
-  apply eliminate_single tag advance w a b n _ hc
+  obtain_objects 1, B := singleCaseBody tag advance w a b n in Δ : Γ
+    via (eliminate_single tag advance w a b n _ hc)
   move_facts (under · B) with [hw => hw1, he => he1 : earlier_rename, hr => hr1 : identityCode_rename,
     hs => hs1 : identityCode_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -24,9 +23,8 @@ theorem binary_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fi
     (w R S a b n : Fin m) (hw : Derives Γ (omega w)) (he : Derives Γ (earlier w n))
     (hr : Derives Γ (identityCode w a R)) (hs : Derives Γ (identityCode w b S))
     (hc : Derives Γ (binaryCase kind w a b n)) : Derives Γ (self w R S a b n) := by
-  let B := binaryCaseBody kind w a b n
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Γ)))
-  apply eliminate_binary kind w a b n _ hc
+  obtain_objects 2, B := binaryCaseBody kind w a b n in Δ : Γ
+    via (eliminate_binary kind w a b n _ hc)
   carry_facts Δ via (under_2 · B) with [hw ⇒ hw2 normalize [Formula.raise, omega_rename],
     he ⇒ he2 normalize [Formula.raise, earlier_rename], hr ⇒ hr2 normalize [Formula.raise, identityCode_rename],
     hs ⇒ hs2 normalize [Formula.raise, identityCode_rename]]
@@ -39,25 +37,12 @@ theorem from_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b n
     (hr : Derives Γ (identityCode w a R)) (hs : Derives Γ (identityCode w b S))
     (hc : Derives Γ (FormulaCodeSyntax.formulaCode w n a b)) : Derives Γ (self w R S a b n) := by
   have hrule := FormulaCodeRecursive.recursive_iff hZ w n a b hw
-  have hcases : Derives Γ ((allCases w n a b).imp (self w R S a b n)) := by
-    apply FormulaCodeCaseLogic.all_imp w n a b (self w R S a b n)
-    · apply Derives.impI
-      exact SyntaxIdentityAtomic.at_codes (ZFContext.add hZ _) w R S a b n (add hw _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact single_case (ZFContext.add hZ _) 4 false (Or.inl ⟨rfl,rfl⟩) w R S a b n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case (ZFContext.add hZ _) 0 w R S a b n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case (ZFContext.add hZ _) 1 w R S a b n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case (ZFContext.add hZ _) 2 w R S a b n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case (ZFContext.add hZ _) 3 w R S a b n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact single_case (ZFContext.add hZ _) 9 true (Or.inr (Or.inl ⟨rfl,rfl⟩)) w R S a b n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact single_case (ZFContext.add hZ _) 10 true (Or.inr (Or.inr ⟨rfl,rfl⟩)) w R S a b n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
-  exact .impE hcases (.conjR (.impE (.conjL hrule) hc))
+  apply FormulaCodeCaseLogic.eliminate w n a b (self w R S a b n) (.conjR (.impE (.conjL hrule) hc))
+  · exact SyntaxIdentityAtomic.at_codes (ZFContext.add hZ _) w R S a b n (add hw _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
+  · intro tag advance valid
+    exact single_case (ZFContext.add hZ _) tag advance valid w R S a b n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
+  · intro kind
+    exact binary_case (ZFContext.add hZ _) kind w R S a b n (add hw _) (add he _) (add hr _) (add hs _) (.hyp (Or.inl rfl))
 
 theorem property_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (earlier w n)) : Derives Γ (property w n) := by

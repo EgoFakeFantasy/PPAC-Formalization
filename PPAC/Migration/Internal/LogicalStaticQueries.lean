@@ -1,5 +1,4 @@
 import PPAC.Migration.Internal.LogicalInstantiateQueries
-import PPAC.Migration.Internal.HornApplicationBounds
 
 /-! 原零绑定界语法查询及任意固定有限查询合取；运行码全部属于对象层。 -/
 namespace PPAC.Migration.Internal.LogicalStaticQueries

@@ -6,10 +6,8 @@ open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax HornBinderSynta
 open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Automation
 
-theorem matrix_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3) (w b f n r R : Fin m) (env : Fin 3 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env)) (hi : Derives Γ (allIH w n))
-    (hs : Derives Γ (RestrictionSyntax.subset R w)) (hc : Derives Γ (PureSyntaxTrace.closed w R))
-    (hr : Derives Γ (PureSyntaxTrace.formulaRow w b f n r))
+model_theorem matrix_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3) (w b f n r R : Fin m) (env : Fin 3 → Fin m)
+    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env)) ⟪pureSyntaxInductionRow⟫
     (hm : Derives Γ (HornRuleSyntax.matrix (ObjectFormulaSyntax.unaryRule (tag kind) (advance kind)) w r R env)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w n b f) := by
   have hg : Derives Γ (graph (PureSyntaxFormulaGraph.head (0 : Fin 3) 1 (input kind)) w env r) := of_eq
@@ -23,12 +21,15 @@ theorem matrix_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : F
   have ht := Derives.impE (.conjR (known_iff hZ kind w (env 0) (env 1) (env 2) n hw hcode)) (.conjI hctx hx)
   exact PureSyntaxFormulaGraph.contexts_subst w b f (env 0) (env 1) n (eq_symm (.conjL hfields)) (eq_symm (.conjL (.conjR hfields))) ht
 
-theorem matrix_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3) (w n r R B p : Fin m) (env : Fin 3 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
-    (he : Derives Γ (SyntaxLogicalSyntax.singleCode (tag kind) w (env 2) n))
-    (hb : Derives Γ (graph (boundExpr (advance kind)) w env B))
-    (hr : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) n r))
-    (hp : Derives Γ (PureSyntaxTrace.formulaRow w B (env 1) (env 2) p))
+model_hypotheses unaryCompletionRow :=
+  (env : Fin 3 → Fin m)
+  (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
+  (he : Derives Γ (SyntaxLogicalSyntax.singleCode (tag kind) w (env 2) n))
+  (hb : Derives Γ (graph (boundExpr (advance kind)) w env B))
+  (hr : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) n r))
+  (hp : Derives Γ (PureSyntaxTrace.formulaRow w B (env 1) (env 2) p))
+
+model_theorem matrix_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3) (w n r R B p : Fin m) ⟪unaryCompletionRow⟫
     (hpm : Derives Γ (.mem p R)) :
     Derives Γ (HornRuleSyntax.matrix (ObjectFormulaSyntax.unaryRule (tag kind) (advance kind)) w r R env) := by
   have hi := Derives.impE (.conjR (input_iff hZ kind w n env hw hn)) he
@@ -38,12 +39,7 @@ theorem matrix_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind 
   exact .conjI (of_eq (congrArg (fun e => graph e w env r) (actual_head kind).symm) hg)
     (.conjI HornRuleSyntax.truth_proved (.conjI pp HornRuleSyntax.truth_proved))
 
-theorem application_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3) (w n r R B p : Fin m) (env : Fin 3 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
-    (he : Derives Γ (SyntaxLogicalSyntax.singleCode (tag kind) w (env 2) n))
-    (hb : Derives Γ (graph (boundExpr (advance kind)) w env B))
-    (hr : Derives Γ (PureSyntaxTrace.formulaRow w (env 0) (env 1) n r))
-    (hp : Derives Γ (PureSyntaxTrace.formulaRow w B (env 1) (env 2) p))
+model_theorem application_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3) (w n r R B p : Fin m) ⟪unaryCompletionRow⟫
     (hpm : Derives Γ (.mem p R)) :
     Derives Γ (HornApplicationSyntax.application (ObjectFormulaSyntax.unaryRule (tag kind) (advance kind)) w r R) := by
   have hm := matrix_complete hZ kind w n r R B p env hw hn he hb hr hp hpm
@@ -51,20 +47,16 @@ theorem application_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     HornExprBounds.variable_bound hZ (ObjectFormulaSyntax.unaryRule (tag kind) (advance kind)).head i (PureSyntaxRules.head_variables _ (rule_mem kind) i) w r env hw hn (.conjL hm))
   exact HornApplicationRules.intro_application _ w r R env hn hb hm
 
-theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3) (w b f n r R : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (allIH w n))
-    (hs : Derives Γ (RestrictionSyntax.subset R w)) (hc : Derives Γ (PureSyntaxTrace.closed w R))
-    (hr : Derives Γ (PureSyntaxTrace.formulaRow w b f n r))
+model_theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3) (w b f n r R : Fin m)
+    (hw : Derives Γ (omega w)) ⟪pureSyntaxInductionRow⟫
     (ha : Derives Γ (HornApplicationSyntax.application (ObjectFormulaSyntax.unaryRule (tag kind) (advance kind)) w r R)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w n b f) := by
-  let B := HornApplicationSyntax.body (ObjectFormulaSyntax.unaryRule (tag kind) (advance kind)) w r R
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornApplicationRules.eliminate_application (ObjectFormulaSyntax.unaryRule (tag kind) (advance kind)) w r R _ ha
-  move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hi => hi1 : allIH_rename,
+  apply HornApplicationRules.with_matrix hZ (ObjectFormulaSyntax.unaryRule (tag kind) (advance kind)) w r R hw ha
+  intro hZ1 hw1 lift hnEnv hmatrix
+  move_facts lift with [hi => hi1 : allIH_rename,
     hs => hs1 : RestrictionSyntax.subset_rename, hc => hc1 : PureSyntaxTrace.closed_rename,
     hr => hr1 : PureSyntaxTrace.formulaRow_rename]
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ht := matrix_sound (HornBinderRules.zf_body 3 hZ B) kind _ _ _ _ _ _ (slot 3) hw1 (.conjL hB) hi1 hs1 hc1 hr1 (.conjR (.conjR hB))
+  have ht := matrix_sound hZ1 kind _ _ _ _ _ _ (slot 3) hw1 hnEnv hi1 hs1 hc1 hr1 hmatrix
   exact of_eq (FormulaCodeSyntax.formulaCode_rename w n b f (old 3)).symm ht
 
 end PPAC.Migration.Internal.PureSyntaxUnaryRule

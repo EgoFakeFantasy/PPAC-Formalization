@@ -5,15 +5,8 @@ namespace PPAC.Migration.Internal.SyntaxVariableImagePoint
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax SyntaxRenameQuerySyntax SyntaxVariableImageSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem code_subst_index {m} {Γ : Context m} (bound : Bool) (w j q k : Fin m)
-    (he : Derives Γ (.equal j k)) (hc : Derives Γ (SyntaxVariableSyntax.code bound w j q)) :
-    Derives Γ (SyntaxVariableSyntax.code bound w k q) := by
-  let P := SyntaxVariableSyntax.code bound w.castSucc (Fin.last m) q.castSucc
-  have e0 : P.instantiate j = SyntaxVariableSyntax.code bound w j q := by
-    simp only [P, Formula.instantiate, SyntaxVariableSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate k = SyntaxVariableSyntax.code bound w k q := by
-    simp only [P, Formula.instantiate, SyntaxVariableSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hc))
+object_subst_rule code_subst_index (bound : Bool) for SyntaxVariableSyntax.code (bound)
+    [w j q] along j => k using he hc
 
 theorem target_type {m} {Γ : Context m} (bound : Bool) (w r c d i q : Fin m)
     (hv : Derives Γ (value bound w r c d i q)) : Derives Γ (SyntaxTermSyntax.term w c d q) := by
@@ -25,8 +18,7 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) 
     (hq : Derives Γ (value bound w r c d i q)) (hv : Derives Γ (value bound w r c d i v)) : Derives Γ (.equal q v) := by
   obtain_object B := body bound w r c d i q from hq in Ξ : Γ
   carry_facts Ξ via (under · B) with [hv ⇒ hv1 := (value_rename bound w r c d i v Fin.castSucc)]
-  obtain_object hA : A from hv1 in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ B) A
+  with_zf (ZFContext.under hZ B) as hZ2 : obtain_object hA : A from hv1 in Δ : Ξ
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw B) A)
   have hf2 : Derives Δ (functionOn r.castSucc.castSucc a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, functionOn_rename]) (under (under hf B) A)
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
@@ -41,15 +33,12 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) 
 theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w r a c d i : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (input bound w r a c d)) (hm : Derives Γ (.mem i a)) :
     Derives Γ (.ex (value bound w.castSucc r.castSucc c.castSucc d.castSucc i.castSucc (Fin.last m))) := by
-  obtain_object hT : T from (GraphProperties.output_exists r a i (.conjL (.conjR (.conjR hi))) hm) in Ξ : Γ
-  have hZ1 := ZFContext.under hZ T
+  with_zf hZ as hZ1 : obtain_object hT : T from (GraphProperties.output_exists r a i (.conjL (.conjR (.conjR hi))) hm) in Ξ : Γ
   move_facts (under · T) with [hw => hw1, hi => hi1 : input_rename]
   have hj := SyntaxIndexMapSyntax.edge_target w.castSucc r.castSucc a.castSucc (SyntaxTermSyntax.limit bound c.castSucc d.castSucc) i.castSucc (Fin.last m) (.conjR hi1) hT
-  let N := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+  obtain_object N := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
     ((SyntaxVariableSyntax.code bound w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).conj
-      (SyntaxTermSyntax.term w.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1))))
-  let Δ := Context.add N (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := N) (SyntaxTerms.exists_at hZ1 bound w.castSucc c.castSucc d.castSucc (Fin.last m) hw1 (.conjI (.conjL hi1) hj))
+      (SyntaxTermSyntax.term w.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)))) from (SyntaxTerms.exists_at hZ1 bound w.castSucc c.castSucc d.castSucc (Fin.last m) hw1 (.conjI (.conjL hi1) hj)) in Δ : Ξ
   have he2 : Derives Δ (edge r.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc) := of_eq (by simp only [T, Formula.raise, edge_rename]) (under hT N)
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   have hv := raised_coords% (intro_value bound) 2 (w r c d i) (Fin.last (m+1)) (Fin.last m).castSucc he2 (.conjL (.conjR hN)) (.conjR (.conjR hN))

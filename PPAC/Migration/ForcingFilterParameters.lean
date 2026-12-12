@@ -41,8 +41,7 @@ theorem append {w n f L} (ow : ConstructibleParameters.omegaValue (V).mem w) (nw
     have plus := ZFArithmetic.add_succ_backward (SourceInterpretation.zf hM v) 0 1 2 3 4 5
       (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp nw) (.hyp lw) sn
       (.hyp ((HenkinIndex.sum_at v 0 1 2 4).mpr sum)) (.hyp ((HenkinRebase.succ_at hM v 5 4).mpr s₂))
-    have num' := (num_at v (k+1) 3).mp (SourceInterpretation.read v
-      (SyntaxNumeralSyntax.intro_succ k 3 2 (.hyp ((num_at v k 2).mpr num)) sn))
+    have num' := HenkinAssignment.numeral_successor hM num s₁
     have preserve (i) (hi : (V).mem i b) (a) : (V).PairMember I i a h ↔ (V).PairMember I i a g := by
       have ne : i ≠ b := fun e => KP.mem_irrefl_d (ZF.modelsKP zf) b (e ▸ hi)
       exact ⟨fun hit => ((change_.2 i a).mp hit).elim (fun bad => False.elim (ne bad.1)) And.right,

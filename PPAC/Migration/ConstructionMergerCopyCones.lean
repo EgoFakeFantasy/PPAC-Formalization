@@ -2,7 +2,6 @@
 intersections / copies_hasConeJoins. Reuse the EXISTING generic left_mul_dvd_iff
 and old ConditionalJoins. The overlap relation itself is used, no closure.
 Consumer: original Merger Word conditional-join construction. -/
-import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerWordCancellation
 
 namespace PPAC.Migration.ConstructionMergerCopyCones

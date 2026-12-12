@@ -21,11 +21,9 @@ set_option maxHeartbeats 4000000
 
 /-- Expose the SAME retained witnesses as ExecutedCellPresentation.probe,
 also keeping the original TerminalTable/ConeLaws needed by the actual map. -/
-theorem source_presentation (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem source_presentation (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e zero mark a b node W G unit O gen : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hm : LeftCancelMonoid D mul e)
+    ⟪mappedProbeMonoid⟫
     (hmark : (Project.FirstOrderSemantics.reduct M).mem mark D) (hO : MapsTo D W O)
     (hSource : ConstructionOperationSource.Probe hM w D mul e zero mark a b node W G unit O gen) :
     ∃ factor terminal target S C projection I act E K P,

@@ -3,7 +3,6 @@ presentation lift into any internal monoid. Reuse existing graph composition,
 presented lift, extensionality, and the actual conservative simulation. -/
 import PPAC.Migration.ConstructionProbePresentedLift
 import PPAC.Migration.ConstructionProbeSimulation
-import PPAC.Migration.ConstructionProbeMappedPathSyntax
 
 namespace PPAC.Migration.ConstructionProbePushout
 ppac_model M in_universe u

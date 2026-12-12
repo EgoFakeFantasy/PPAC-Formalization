@@ -19,20 +19,16 @@ theorem code_iff_equal {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound 
     have ho := Derives.eqSubst F (eq_symm (.hyp (Or.inl rfl))) hs
     exact of_eq (by simp only [F, Formula.instantiate, SyntaxVariableSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) ho
 
-theorem bound_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w U V c e C t q i j : Fin m)
-    (hw : Derives Γ (omega w)) (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U))
-    (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w e V))
-    (ht : Derives Γ (SyntaxTermSyntax.term w c e t))
+model_theorem bound_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w U V c e C t q i j : Fin m)
+    (hw : Derives Γ (omega w)) ⟪shiftIdentityAndTerm⟫
     (hv : Derives Γ (SyntaxVariableSyntax.code true w i t)) (hj : Derives Γ (successor j i)) :
     Derives Γ ((SyntaxRenameTermSyntax.renamed w U V c e C e t q).iff (SyntaxVariableSyntax.code true w j q)) := by
   have hi := SyntaxTerms.member hZ true w c e t i hw hv ht
   have he := Derives.impE (.conjR (SyntaxFreeShiftGraph.edge_iff c U i j (SyntaxFreeShiftGraph.to_graph w c C U hU))) (.conjI hi hj)
   exact SyntaxRenameTermAtIndex.renamed_at hZ true w U V c e C e t q i j hw (.conjI (.conjL (.conjR hU)) (.conjL hV)) hi he hv
 
-theorem free_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w U V c e C t q i : Fin m)
-    (hw : Derives Γ (omega w)) (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U))
-    (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w e V))
-    (ht : Derives Γ (SyntaxTermSyntax.term w c e t))
+model_theorem free_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w U V c e C t q i : Fin m)
+    (hw : Derives Γ (omega w)) ⟪shiftIdentityAndTerm⟫
     (hv : Derives Γ (SyntaxVariableSyntax.code false w i t)) :
     Derives Γ ((SyntaxRenameTermSyntax.renamed w U V c e C e t q).iff (SyntaxVariableSyntax.code false w i q)) := by
   have hi := SyntaxTerms.member hZ false w c e t i hw hv ht

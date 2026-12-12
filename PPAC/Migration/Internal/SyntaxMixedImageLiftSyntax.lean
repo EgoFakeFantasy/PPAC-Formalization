@@ -8,22 +8,14 @@ def body {m} (w R S r s a b c d A C n k h : Fin m) : Formula (m+1) :=
   (SyntaxTermImagePushBoth.both w.castSucc R.castSucc S.castSucc c.castSucc d.castSucc C.castSucc d.castSucc r.castSucc s.castSucc a.castSucc b.castSucc (Fin.last m) h.castSucc).conj
     (SyntaxTermImagePrefixSyntax.prefixed w.castSucc (Fin.last m) a.castSucc C.castSucc d.castSucc n.castSucc A.castSucc k.castSucc)
 
-def lifted {m} (w R S r s a b c d A C n k h : Fin m) : Formula m := .ex (body w R S r s a b c d A C n k h)
+source_relation lifted {m j} (w R S r s a b c d A C n k h : Fin m) via ρ := .ex (body w R S r s a b c d A C n k h)
+  naturality_by simp only [lifted, body, Formula.rename, SyntaxTermImagePushBoth.both_rename, SyntaxTermImagePrefixSyntax.prefixed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def tail {m} (w R S r s a b c d A C n k : Fin m) : Formula m := .ex
-  (lifted w.castSucc R.castSucc S.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc n.castSucc k.castSucc (Fin.last m))
+source_relation tail {m j} (w R S r s a b c d A C n k : Fin m) via ρ :=
+  ⟪∃ x, lifted(w, R, S, r, s, a, b, c, d, A, C, n, k, x)⟫
 
-def existsPair {m} (w R S r s a b c d A C n : Fin m) : Formula m := .ex (tail w.castSucc R.castSucc S.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc n.castSucc (Fin.last m))
-
-theorem lifted_rename {m j} (w R S r s a b c d A C n k h : Fin m) (ρ : Fin m → Fin j) :
-    (lifted w R S r s a b c d A C n k h).rename ρ = lifted (ρ w) (ρ R) (ρ S) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ n) (ρ k) (ρ h) := by
-  simp only [lifted, body, Formula.rename, SyntaxTermImagePushBoth.both_rename, SyntaxTermImagePrefixSyntax.prefixed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename tail {m j} (w R S r s a b c d A C n k) with ρ using
-  [Formula.rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsPair {m j} (w R S r s a b c d A C n) with ρ using
-  [Formula.rename, tail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsPair {m j} (w R S r s a b c d A C n : Fin m) via ρ :=
+  ⟪∃ x, tail(w, R, S, r, s, a, b, c, d, A, C, n, x)⟫
 
 theorem intro_lifted {m} {Γ : Context m} (w R S r s a b c d A C n k h g : Fin m)
     (hb : Derives Γ (SyntaxTermImagePushBoth.both w R S c d C d r s a b g h)) (hp : Derives Γ (SyntaxTermImagePrefixSyntax.prefixed w g a C d n A k)) :

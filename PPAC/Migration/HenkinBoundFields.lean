@@ -131,8 +131,7 @@ theorem read_fixed {w R S a b c d j x y k} (ow : ConstructibleParameters.omegaVa
   let v := w ::: R ::: S ::: a ::: b ::: c ::: d ::: j ::: i ::: x ::: y ::: t ::: Fin.elim0
   let Γ := SourceInterpretation.valuation (V).mem v
   let zf := SourceInterpretation.zf hM v
-  have eq : i = j := SourceInterpretation.read v (SyntaxNumerals.unique zf k 8 7
-    (.hyp ((num_at v k 8).mpr nat)) (.hyp ((num_at v k 7).mpr index)))
+  have eq : i = j := HenkinAssignment.numeral_unique hM nat index
   subst i
   have om : Source.Derives Γ (OmegaSyntax.omega 0) := .hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)
   have vl : Source.Derives Γ (SyntaxVariableSyntax.code true 0 7 9) := .hyp ((variable_at v true 0 7 9).mpr vx)
@@ -147,7 +146,7 @@ theorem read_fixed {w R S a b c d j x y k} (ow : ConstructibleParameters.omegaVa
     (.hyp ((field_at v 0 1 7 11).mpr field))
   have vc : Source.Derives Γ (SyntaxVariableSyntax.code true 0 7 11) := .hyp ((variable_at v true 0 7 11).mpr vt)
   have small := SourceInterpretation.read v (SyntaxTerms.member zf true 0 5 6 11 7 om vc typ)
-  have jw := SourceInterpretation.read v (SyntaxNumerals.range zf k 0 7 om (.hyp ((num_at v k 7).mpr index)))
+  have jw := HenkinAssignment.numeral_mem_omega hM ow index
   exact ⟨j,jw,index,small,equal.symm ▸ vt⟩
 
 end PPAC.Migration.HenkinBoundFields

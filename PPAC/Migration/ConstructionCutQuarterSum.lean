@@ -49,9 +49,8 @@ theorem twice_ge (hM : FirstOrder.Theory.Models M nativeZF) {w one two three q r
   obtain ⟨s,hs⟩ := ConstructionFractionAddition.sum_exists hM hw ⟨a,b,hq⟩ ⟨a,b,hq⟩
   exact le_trans hM hw (ConstructionBasePointBound.sum_left_le hM hw hs) (twice_sum_equiv hM hw hd hr hs).1
 
-theorem times_comp (hM : FirstOrder.Theory.Models M nativeZF) {w n m k q r s : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hm : (Project.FirstOrderSemantics.reduct M).mem m w)
+model_theorem times_comp (hM : FirstOrder.Theory.Models M nativeZF) {w n m k q r s : M.Carrier .set}
+    ⟪omegaAndIndex⟫ (hm : (Project.FirstOrderSemantics.reduct M).mem m w)
     (hk : Mul hM n m k) (hr : Times hM w n q r) (hs : Times hM w m r s) : Times hM w k q s := by
   obtain ⟨a,b,an,hq,han,hr⟩ := hr
   obtain ⟨a',b',anm,hr',hanm,hs⟩ := hs
@@ -114,11 +113,14 @@ theorem double_value (hM : FirstOrder.Theory.Models M nativeZF) {w Q one two thr
       · exact useMax v hv huv (le_refl hM hw ((hQ v).mp (hc.1 v hv)))
       · exact useMax u hu (le_refl hM hw ((hQ u).mp (hc.1 u hu))) hvu
 
-theorem quarter_fourfold (hM : FirstOrder.Theory.Models M nativeZF) {w Q one two three four a c d e : M.Carrier .set}
+model_hypotheses mergerParameterBounds :=
+  (hf : (Project.FirstOrderSemantics.reduct M).SuccessorOf four three)
+  (hfw : (Project.FirstOrderSemantics.reduct M).mem four w)
+  (hUnit : Cut hM w Q unit)
+
+family_theorem quarter_fourfold (hM : FirstOrder.Theory.Models M nativeZF) {w Q one two three four a c d e : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (hd : Digits w one two three) (hf : (Project.FirstOrderSemantics.reduct M).SuccessorOf four three)
-    (hfw : (Project.FirstOrderSemantics.reduct M).mem four w)
-    (ha : Cut hM w Q a) (hc : Cut hM w Q c) (hdCut : Cut hM w Q d) (he : Cut hM w Q e)
+    (hd : Digits w one two three) ⟪mergerParameterBounds [hUnit => ha, unit => a]⟫ (hc : Cut hM w Q c) (hdCut : Cut hM w Q d) (he : Cut hM w Q e)
     (hquarter : Value hM w Q four a c) (hDouble : SumCut hM w Q c c d) (hFour : SumCut hM w Q d d e) : e = a := by
   have hdc := double_value hM hw hQ hd hc hDouble
   have hed := double_value hM hw hQ hd hdCut hFour

@@ -5,13 +5,13 @@ namespace PPAC.Migration.Internal.RawCodeShift
 open Source SourceAlgebra SourceLogic OmegaSyntax RawCodeProjectionSyntax RawCodeIterationTransport RawCodeShiftSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
+formula_proofs RawCodeShift.shift_equal {
 theorem shift_equal {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w a b r s y z : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hab : Derives Γ (step head w a b)) (hy : Derives Γ (iteration head w a s y))
     (hz : Derives Γ (iteration head w b r z)) : Derives Γ (.equal y z) := by
   have hu := exists_value hZ head w a r hw hr
-  obtain_object [change] U := iteration head w.castSucc a.castSucc r.castSucc (Fin.last m) from hu in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ U
+  with_zf hZ as hZ1 : obtain_object [change] U := iteration head w.castSucc a.castSucc r.castSucc (Fin.last m) from hu in Δ : Γ
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw U
   have hr1 : Derives Δ (.mem r.castSucc w.castSucc) := under hr U
   move_facts (under · U) with [hs => hs1 : successor_rename, hab => hab1 : step_rename, hy => hy1 : iteration_rename,
@@ -21,29 +21,32 @@ theorem shift_equal {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bo
   have hother := at_values head _ _ _ _ _ _ hc hU hz1
   have hnext := RawCodeProjectionRecursion.iteration_step hZ1 head _ _ _ _ _ _ hw1 hr1 hs1 hU hy1
   exact RawCodeProjection.functional_point hZ1 head _ _ _ _ hw1 hnext hother
+}
 
+formula_proofs RawCodeShift.shift_forward {
 theorem shift_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w a b r s y : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hab : Derives Γ (step head w a b)) (hy : Derives Γ (iteration head w a s y)) : Derives Γ (iteration head w b r y) := by
   have hz := exists_value hZ head w b r hw hr
-  obtain_object [change] Z := iteration head w.castSucc b.castSucc r.castSucc (Fin.last m) from hz in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ Z
+  with_zf hZ as hZ1 : obtain_object [change] Z := iteration head w.castSucc b.castSucc r.castSucc (Fin.last m) from hz in Δ : Γ
   move_facts (under · Z) with [hw => hw1, hs => hs1 : successor_rename, hab => hab1 : step_rename,
     hy => hy1 : iteration_rename]
   have hZval : Derives Δ Z := .hyp (Or.inl rfl)
   have heq := shift_equal hZ1 head _ _ _ _ _ _ _ hw1 (under hr Z) hs1 hab1 hy1 hZval
   close_raised [iteration_rename] from value_subst head _ _ _ _ _ (eq_symm heq) hZval
+}
 
+formula_proofs RawCodeShift.shift_backward {
 theorem shift_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w a b r s y : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hab : Derives Γ (step head w a b)) (hy : Derives Γ (iteration head w b r y)) : Derives Γ (iteration head w a s y) := by
   have hsW := OmegaStructureAlgebra.successor_member w s r (ZFContext.arithmetic hZ).base.extensionality hw hr hs
   have hz := exists_value hZ head w a s hw hsW
-  obtain_object [change] Z := iteration head w.castSucc a.castSucc s.castSucc (Fin.last m) from hz in Δ : Γ
-  have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ Z
+  with_zf hZ as hZ1 : obtain_object [change] Z := iteration head w.castSucc a.castSucc s.castSucc (Fin.last m) from hz in Δ : Γ
   move_facts (under · Z) with [hw => hw1, hs => hs1 : successor_rename, hab => hab1 : step_rename,
     hy => hy1 : iteration_rename]
   have hZval : Derives Δ Z := .hyp (Or.inl rfl)
   have heq := shift_equal hZ1 head _ _ _ _ _ _ _ hw1 (under hr Z) hs1 hab1 hZval hy1
   close_raised [iteration_rename] from value_subst head _ _ _ _ _ heq hZval
+}
 end PPAC.Migration.Internal.RawCodeShift

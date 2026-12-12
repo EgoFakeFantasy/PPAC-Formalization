@@ -1,3 +1,5 @@
+import PPAC.Migration.ObjectWitnessIntroduction
+import PPAC.Migration.ContextFrames
 import PPAC.Migration.ContextTransport
 import PPAC.Migration.ObtainObject
 import PPAC.Migration.MinimalPredicates
@@ -10,17 +12,13 @@ open ReplacementPredicates (paramsUp)
 theorem separated_inhabited {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m)
     (a c : Fin m) (hs : Derives Γ (separated p ρ a c)) (he : Derives Γ (has p ρ a)) :
     Derives Γ (inhabited c) := by
-  let X : Formula (m+1) := satisfying p (paramsUp ρ) a.castSucc (Fin.last m)
-  let Γx := Context.add X (Context.image Formula.raise Γ)
-  change Derives Γ (.ex X) at he
-  apply Derives.exE (p := X) he
+  obtain_object [change] X := (satisfying p (paramsUp ρ) a.castSucc (Fin.last m) : Formula (m+1)) from he in Γx : Γ
   carry_facts Γx via (under · X) with [hs ⇒ hs' : (separated p (paramsUp ρ) a.castSucc c.castSucc) by_simp [Formula.raise, separated_rename]]
   have hx : Derives Γx X := .hyp (Or.inl rfl)
   have hmem := Derives.impE (.conjR (specialize_separated p (paramsUp ρ)
     a.castSucc c.castSucc (Fin.last m) hs')) hx
   have hi : Derives Γx (inhabited c.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, Formula.rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hmem
+    supply_objects [(Fin.last m)] by_matrix [Formula.rename] using hmem
   simpa only [Formula.raise, inhabited_rename] using hi
 
 /-- 分离集的正则极小元满足原谓词，而且不存在界内满足者作为其成员。 -/
@@ -31,10 +29,7 @@ theorem transfer_minimal {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n 
   · exact .impE (.conjL (specialize_separated p ρ a c x hs)) (.conjL hx)
   · apply Derives.allI
     let Γ' := Context.image Formula.raise Γ
-    have hs' : Derives Γ' (separated p (paramsUp ρ) a.castSucc c.castSucc) := by
-      simpa only [Formula.raise, separated_rename] using Derives.rename Fin.castSucc hs
-    have hx' : Derives Γ' (setMinimal c.castSucc x.castSucc) := by
-      simpa only [Formula.raise, setMinimal_rename] using Derives.rename Fin.castSucc hx
+    raise_facts 1 with [hs => hs' : separated_rename, hx => hx' : setMinimal_rename]
     apply Derives.impI
     have hyc : Derives (Context.add (satisfying p (paramsUp ρ) a.castSucc (Fin.last m)) Γ')
         (.mem (Fin.last m) c.castSucc) :=
@@ -52,8 +47,6 @@ theorem minimal_from_regular {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fi
   have hx : Derives Γx X := .hyp (Or.inl rfl)
   have hm := transfer_minimal p (paramsUp ρ) a.castSucc c.castSucc (Fin.last m) hs' hx
   have he : Derives Γx (minimalExists p (paramsUp ρ) a.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, minimal_rename, paramsUp,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hm
+    supply_objects [(Fin.last m)] by_matrix [minimal_rename, paramsUp] using hm
   simpa only [Formula.raise, minimalExists_rename] using he
 end PPAC.Migration.MinimalLogic

@@ -47,6 +47,13 @@ theorem realize_rename (E : A → A → Prop) {n m : Nat} (p : Source.Formula n)
   | all p hp | ex p hp =>
       simp only [Source.Formula.rename, Source.Formula.Realize, hp, lift_assignment]
 
+/-- Reading a relation at selected coordinates only depends on the renamed
+matrix and the induced assignment, including repeated or permuted slots. -/
+theorem realize_coordinates (E : A → A → Prop) {n m : Nat} (v : Fin m → A) (r : Fin n → Fin m)
+    {p : Source.Formula n} {q : Source.Formula m} (move : p.rename r = q) :
+    Source.Formula.Realize E v q ↔ Source.Formula.Realize E (fun i => v (r i)) p := by
+  rw [← move, realize_rename]
+
 /-- In context (r,x,y), y belongs to x and no z in x precedes y by lt(r,z,y). -/
 def least (lt : Source.Formula 3) : Source.Formula 3 :=
   .conj (.mem 2 1) (.all ((Source.Formula.mem 3 1).imp

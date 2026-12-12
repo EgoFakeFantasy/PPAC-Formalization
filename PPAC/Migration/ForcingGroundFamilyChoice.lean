@@ -30,12 +30,7 @@ private model_theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v :
     ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (ht : ForcingWithTopCarrier.Empty t) (hc : Checked t x checked) :
     ForcingHS.HS actionFormula v G (v 6) F checked := by
-  have htW := (hp.2.2.2.2.2 t).mpr (Or.inl ht)
-  apply ForcingHSCheck.check_hs hM actionFormula v G (v 6) F t hF.1 htW ?_ x checked hc
-  intro pi hpi
-  obtain ⟨act,ha⟩ := ForcingProductFamily.exists_action hM hp ((hG pi).mp hpi)
-  exact ⟨act,(mapRel_action v pi act).mpr ha,(ForcingProductFamily.action_permutation ha).1,
-    Or.inl ⟨htW,ForcingProductFamily.top_fixed hp ht ha⟩⟩
+  exact ForcingLabelNames.checked_hs hM v hp hG hF ht hc
 
 private model_theorem app_input_congr ⟪applicationEnvironment⟫ {P p F x x' y : M.Carrier .set}
     ⟪preorderPresentation⟫ (he : Forces true R env P x x' p) :
@@ -48,11 +43,9 @@ private model_theorem app_input_congr ⟪applicationEnvironment⟫ {P p F x x' y
 
 /-- Exact source indexedGraph_choiceForFamily: full internal choice graph,
 including the source functionOn no-junk and unique-value conjuncts. -/
-model_theorem indexedGraph_choiceForFamily (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul t : Fin k)
+family_theorem indexedGraph_choiceForFamily (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul t : Fin k)
     {I K B w X f graph checkedX family p : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪indexedFailurePresentation [hp => hPres]⟫ (hF : ForcingNormalFilter.Normal I (env G) (env F))
     (ht : ForcingWithTopCarrier.Empty (env t))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hf : FunctionOn X f) (hChecked : Checked (env t) X checkedX)
@@ -196,9 +189,8 @@ model_theorem ground_family_choice ⟪modelWithDirectedChoice⟫ ⟪diagramAssig
     intro i hi
     obtain ⟨ci,hci⟩ := ForcingCheckName.exists_checked hM (env top) i
     have hCiHS := checked_hs hM v7 hPres hG hNormal ht hci
-    have hCiFixed : Supported v7 (env Hp) ci := by
-      intro pi _hpi act hAct
-      exact ForcingLabelNames.checked_fixed hM v7 hPres ht ((mapRel_action v7 pi act).mp hAct) hci
+    have hCiFixed : Supported v7 (env Hp) ci :=
+      ForcingOrdinalRoot.check_supported hM v7 hPres ht hci
     let other : Fin (k+1) → M.Carrier .set := Fin.cases ci env
     let ra : Fin 7 → Fin (k+1) := fun j => (rho j).succ
     let tuple : Fin 2 → Fin (k+1) := args2 family.succ 0

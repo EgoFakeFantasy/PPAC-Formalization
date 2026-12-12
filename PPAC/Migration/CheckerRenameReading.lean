@@ -20,11 +20,7 @@ private def LiftCode (w a b R da db L : (V).Domain) := Source.Formula.Realize (V
 private theorem lift_code_at {m} (v : Fin m → (V).Domain) (w a b R da db L : Fin m) :
     Source.Formula.Realize (V).mem v (SyntaxMapLiftSyntax.codedLift w a b R da db L) ↔
       LiftCode (M := M) (v w) (v a) (v b) (v R) (v da) (v db) (v L) := by
-  let r : Fin 7 → Fin m := w ::: a ::: b ::: R ::: da ::: db ::: L ::: Fin.elim0
-  have eq := SyntaxMapLiftSyntax.codedLift_rename (0 : Fin 7) 1 2 3 4 5 6 r
-  change _ = SyntaxMapLiftSyntax.codedLift w a b R da db L at eq
-  rw [← eq,DefinableMinimaChoice.realize_rename]
-  simp only [r,LiftCode,map_cons,map_nil]
+  read_tuple LiftCode ((V).mem, v) [w a b R da db L] using SyntaxMapLiftSyntax.codedLift_rename
 
 private theorem binder_view {m} (v : Fin m → (V).Domain) (all_ : Bool) (w R S a z b n q : Fin m)
     (row : Source.Formula.Realize (V).mem v

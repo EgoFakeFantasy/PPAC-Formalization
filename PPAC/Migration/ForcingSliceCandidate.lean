@@ -8,9 +8,7 @@ import PPAC.Migration.ForcingRootProbes
 import PPAC.Migration.ForcingNonwellorderableImage
 
 namespace PPAC.Migration.ForcingSliceCandidate
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args2 args3)
 open ForcingMapConditions (MapRel)
@@ -21,12 +19,9 @@ open ForcingProductSymmetry (orderFormula)
 open ForcingHS (HS)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingConcreteSystem (forcingRho)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 400000
-universe u v
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v
 
 private abbrev MapForce {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (G F mul : Fin k) (f X Y p : M.Carrier .set) (phi : Formula 3) : Prop :=
@@ -129,9 +124,8 @@ include hM hp hG hF ht hpre
 
 /-- Instantiate the EXISTING full wellorderable_image at the actual raw
 partGraph and its two actual piece names; no new wellorder construction. -/
-private theorem image_wellorderable {f X Y p : M.Carrier .set}
-    (hf : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) f)
-    (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) X)
+private model_theorem image_wellorderable {f X Y p : M.Carrier .set}
+    ⟪symmetricFunctionAndDomain⟫
     (hY : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) Y)
     (hpW : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
     (hSurj : MapForce env rho G F mul f X Y p (Source.SetLanguage.surjection 0 1 2))
@@ -195,11 +189,9 @@ private theorem member_raw {X p : M.Carrier .set}
 /-- Full source subset_image_surjection, at ACTUAL raw names and the ONE
 explicit default obtained below ONE condition. Reuse actual_reuse and the
 already accepted graph_surjection; no uniform choice of defaults. -/
-private theorem subset_surjection {f A target D d p : M.Carrier .set}
-    (hf : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) f)
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) A)
-    (hD : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) D)
-    (hd : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) d)
+private family_theorem subset_surjection {f A target D d p : M.Carrier .set}
+    ⟪symmetricFunctionAndDomain [hX => hA, X => A]⟫
+    ⟪symmetricFunctionAndDomain [hf => hD, f => D, hX => hd, X => d]⟫
     (hpW : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
     (hSurj : MapForce env rho G F mul f A target p (Source.SetLanguage.surjection 0 1 2))
     (hSub : ForcingPowerName.SubsetF (orderFormula (rho 0) mul) (domain rho G F) env (env (rho 6)) p D target)
@@ -277,8 +269,7 @@ end ExtraOperations
 
 /-- The already completed image classification on the SAME Core, transported
 only through the existing forcing congruence. No classification oracle. -/
-private theorem image_bijection (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (root : Fin 40 → Fin k)
+private family_theorem image_bijection ⟪forcingModelAssignment [n => k]⟫ (root : Fin 40 → Fin k)
     (hCore : ForcingConcreteSystem.Core hM (fun j => env (root j)))
     (hOutcome : ForcingConcreteSystem.Outcome (fun j => env (root j)))
     {f B p : M.Carrier .set}
@@ -362,11 +353,18 @@ private model_theorem wellordered_target ⟪modelWithDirectedChoice⟫ {k : Nat}
     simpa only [rr,he,ex,ey] using hForce
 
 
+model_hypotheses checkedSliceCandidate :=
+  (hO : ForcingCheckName.Checked (env (root 1)) (env O) (env checkedO))
+  (hCart : ForcingRelationGraph.Graph (orderFormula (coreRho root 0) (root 18)) ForcingCompletionGraph.trueRelation
+    env (coreRho root 6) (root 1) (root 37) checkedO (env Cart))
+  (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (coreRho root 6)))
+  (hs : MapForce env (coreRho root) (root 34) (root 35) (root 18) (env s) (env Cart) (env X) p (Source.SetLanguage.surjection 0 1 2))
+  (hf : MapForce env (coreRho root) (root 34) (root 35) (root 18) (env f) (env X) (env Y) p (Source.SetLanguage.surjection 0 1 2))
+
 /-- The SAME actual two-name parameter Q supplies all source piece equations.
 Construct the slice and part graphs, then return their full surjections to the
 original context. The input Cartesian NAME is retained literally. -/
-private theorem graphs (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (root : Fin 40 → Fin k)
+private family_theorem graphs ⟪forcingModelAssignment [n => k]⟫ (root : Fin 40 → Fin k)
     (S f s X Y O checkedO Cart : Fin k)
     (hCore : ForcingConcreteSystem.Core hM (fun j => env (root j)))
     (hS : ForcingConjugationGraph.Subgroup (env (root 27)) (env (root 34)) (env S))
@@ -377,12 +375,7 @@ private theorem graphs (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       (env (ForcingMapCalculus.five f s (root 37) X Y j)))
     {i p : M.Carrier .set} {v : Fin 2 → M.Carrier .set}
     (hi : (Project.FirstOrderSemantics.reduct M).mem i (env O))
-    (hO : ForcingCheckName.Checked (env (root 1)) (env O) (env checkedO))
-    (hCart : ForcingRelationGraph.Graph (orderFormula (coreRho root 0) (root 18)) ForcingCompletionGraph.trueRelation
-      env (coreRho root 6) (root 1) (root 37) checkedO (env Cart))
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (coreRho root 6)))
-    (hs : MapForce env (coreRho root) (root 34) (root 35) (root 18) (env s) (env Cart) (env X) p (Source.SetLanguage.surjection 0 1 2))
-    (hf : MapForce env (coreRho root) (root 34) (root 35) (root 18) (env f) (env X) (env Y) p (Source.SetLanguage.surjection 0 1 2))
+    ⟪checkedSliceCandidate⟫
     (hParam : ForcingUniformMaximum.ParameterSpec env
       (ForcingSliceParameters.parameterFormula (coreRho root) (root 34) (root 35) S (root 18) (root 1) O f s (root 37) X Y) i v) :
     ∃ Bi slice part,
@@ -524,29 +517,27 @@ private theorem graphs (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     have hLowBi := ((ForcingSliceGeometry.mem_Spart hM hpreLow hSP hq).mp hLow).1
     exact (ForcingSeparation.atomic_congr hRLow false (env (coreRho root 6)) nu Bi q).mpr hLowBi
 
+model_hypotheses sliceSelectionEnvironment :=
+  (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
+  (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+  (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+  (env : Fin k → M.Carrier .set) (root : Fin 40 → Fin k)
+  (S f s X Y O checkedO Cart : Fin k)
+  (hCore : ForcingConcreteSystem.Core hM (fun j => env (root j)))
+  (hS : ForcingConjugationGraph.Subgroup (env (root 27)) (env (root 34)) (env S))
+  (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env (root 35)))
+  (hNames : ∀ j, HS actionFormula (fun a => env (coreRho root a)) (env (root 34)) (env (coreRho root 6)) (env (root 35))
+    (env (ForcingMapCalculus.five f s (root 37) X Y j)))
+  (hFixed : ∀ j, ForcingSupportedNames.Supported (fun a => env (coreRho root a)) (env S)
+    (env (ForcingMapCalculus.five f s (root 37) X Y j)))
+
 /-- Pinned source SliceAssembly.slice_candidate:118–156. Both cases consume
 the actual parameter names; no candidate, default family or classification
 oracle is assumed. The only background Choice/order will be discharged in L. -/
-theorem slice_candidate (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
-    (env : Fin k → M.Carrier .set) (root : Fin 40 → Fin k)
-    (S f s X Y O checkedO Cart : Fin k)
-    (hCore : ForcingConcreteSystem.Core hM (fun j => env (root j)))
-    (hS : ForcingConjugationGraph.Subgroup (env (root 27)) (env (root 34)) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env (root 35)))
-    (hNames : ∀ j, HS actionFormula (fun a => env (coreRho root a)) (env (root 34)) (env (coreRho root 6)) (env (root 35))
-      (env (ForcingMapCalculus.five f s (root 37) X Y j)))
-    (hFixed : ∀ j, ForcingSupportedNames.Supported (fun a => env (coreRho root a)) (env S)
-      (env (ForcingMapCalculus.five f s (root 37) X Y j)))
+model_theorem slice_candidate ⟪sliceSelectionEnvironment⟫
     {i p : M.Carrier .set} {v : Fin 2 → M.Carrier .set}
     (hi : (Project.FirstOrderSemantics.reduct M).mem i (env O))
-    (hO : ForcingCheckName.Checked (env (root 1)) (env O) (env checkedO))
-    (hCart : ForcingRelationGraph.Graph (orderFormula (coreRho root 0) (root 18)) ForcingCompletionGraph.trueRelation
-      env (coreRho root 6) (root 1) (root 37) checkedO (env Cart))
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (coreRho root 6)))
-    (hs : MapForce env (coreRho root) (root 34) (root 35) (root 18) (env s) (env Cart) (env X) p (Source.SetLanguage.surjection 0 1 2))
-    (hf : MapForce env (coreRho root) (root 34) (root 35) (root 18) (env f) (env X) (env Y) p (Source.SetLanguage.surjection 0 1 2))
+    ⟪checkedSliceCandidate⟫
     (hParam : ForcingUniformMaximum.ParameterSpec env
       (ForcingSliceParameters.parameterFormula (coreRho root) (root 34) (root 35) S (root 18) (root 1) O f s (root 37) X Y) i v) :
     ForcingWellorderedTarget.Result env (coreRho root) (root 34) (root 35) (root 18) (v 1) (v 0) p := by
@@ -621,26 +612,10 @@ theorem slice_candidate (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 
 /-- The actual source existential injection, below every internal condition. -/
-theorem parameter_forces_exists (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
-    (env : Fin k → M.Carrier .set) (root : Fin 40 → Fin k)
-    (S f s X Y O checkedO Cart : Fin k)
-    (hCore : ForcingConcreteSystem.Core hM (fun j => env (root j)))
-    (hS : ForcingConjugationGraph.Subgroup (env (root 27)) (env (root 34)) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env (root 35)))
-    (hNames : ∀ j, HS actionFormula (fun a => env (coreRho root a)) (env (root 34)) (env (coreRho root 6)) (env (root 35))
-      (env (ForcingMapCalculus.five f s (root 37) X Y j)))
-    (hFixed : ∀ j, ForcingSupportedNames.Supported (fun a => env (coreRho root a)) (env S)
-      (env (ForcingMapCalculus.five f s (root 37) X Y j)))
+model_theorem parameter_forces_exists ⟪sliceSelectionEnvironment⟫
     {i p : M.Carrier .set} {v : Fin 2 → M.Carrier .set}
     (hi : (Project.FirstOrderSemantics.reduct M).mem i (env O))
-    (hO : ForcingCheckName.Checked (env (root 1)) (env O) (env checkedO))
-    (hCart : ForcingRelationGraph.Graph (orderFormula (coreRho root 0) (root 18)) ForcingCompletionGraph.trueRelation
-      env (coreRho root 6) (root 1) (root 37) checkedO (env Cart))
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (coreRho root 6)))
-    (hs : MapForce env (coreRho root) (root 34) (root 35) (root 18) (env s) (env Cart) (env X) p (Source.SetLanguage.surjection 0 1 2))
-    (hf : MapForce env (coreRho root) (root 34) (root 35) (root 18) (env f) (env X) (env Y) p (Source.SetLanguage.surjection 0 1 2))
+    ⟪checkedSliceCandidate⟫
     (hParam : ForcingUniformMaximum.ParameterSpec env
       (ForcingSliceParameters.parameterFormula (coreRho root) (root 34) (root 35) S (root 18) (root 1) O f s (root 37) X Y) i v) :
     Force (orderFormula (coreRho root 0) (root 18)) (domain (coreRho root) (root 34) (root 35)) env v
@@ -670,25 +645,9 @@ theorem parameter_forces_exists (hM : FirstOrder.Theory.Models M nativeZF) {k : 
 
 /-- All FOUR actual source inputs: totality, literal uniqueness, fixedness and
 forced injection existence. No parameter graph or candidate family is assumed. -/
-theorem uniform_inputs (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
-    (env : Fin k → M.Carrier .set) (root : Fin 40 → Fin k)
-    (S f s X Y O checkedO Cart : Fin k)
-    (hCore : ForcingConcreteSystem.Core hM (fun j => env (root j)))
-    (hS : ForcingConjugationGraph.Subgroup (env (root 27)) (env (root 34)) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env (root 35)))
-    (hNames : ∀ j, HS actionFormula (fun a => env (coreRho root a)) (env (root 34)) (env (coreRho root 6)) (env (root 35))
-      (env (ForcingMapCalculus.five f s (root 37) X Y j)))
-    (hFixed : ∀ j, ForcingSupportedNames.Supported (fun a => env (coreRho root a)) (env S)
-      (env (ForcingMapCalculus.five f s (root 37) X Y j)))
+model_theorem uniform_inputs ⟪sliceSelectionEnvironment⟫
     {p : M.Carrier .set}
-    (hO : ForcingCheckName.Checked (env (root 1)) (env O) (env checkedO))
-    (hCart : ForcingRelationGraph.Graph (orderFormula (coreRho root 0) (root 18)) ForcingCompletionGraph.trueRelation
-      env (coreRho root 6) (root 1) (root 37) checkedO (env Cart))
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (coreRho root 6)))
-    (hs : MapForce env (coreRho root) (root 34) (root 35) (root 18) (env s) (env Cart) (env X) p (Source.SetLanguage.surjection 0 1 2))
-    (hf : MapForce env (coreRho root) (root 34) (root 35) (root 18) (env f) (env X) (env Y) p (Source.SetLanguage.surjection 0 1 2)) :
+    ⟪checkedSliceCandidate⟫ :
     ForcingUniformMaximum.Inputs env (coreRho root) (root 34) (root 35) (root 18) (env S) p (env O)
       (ForcingSliceParameters.parameterFormula (coreRho root) (root 34) (root 35) S (root 18) (root 1) O f s (root 37) X Y)
       (Source.SetLanguage.injection 2 0 1) := by
@@ -711,25 +670,9 @@ theorem uniform_inputs (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- The existing uniform maximum constructs the actual set-coded candidate
 FUNCTION and its one common support, on ALL internal slice indices. -/
-theorem candidate_family (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
-    (env : Fin k → M.Carrier .set) (root : Fin 40 → Fin k)
-    (S f s X Y O checkedO Cart : Fin k)
-    (hCore : ForcingConcreteSystem.Core hM (fun j => env (root j)))
-    (hS : ForcingConjugationGraph.Subgroup (env (root 27)) (env (root 34)) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env (root 35)))
-    (hNames : ∀ j, HS actionFormula (fun a => env (coreRho root a)) (env (root 34)) (env (coreRho root 6)) (env (root 35))
-      (env (ForcingMapCalculus.five f s (root 37) X Y j)))
-    (hFixed : ∀ j, ForcingSupportedNames.Supported (fun a => env (coreRho root a)) (env S)
-      (env (ForcingMapCalculus.five f s (root 37) X Y j)))
+model_theorem candidate_family ⟪sliceSelectionEnvironment⟫
     {p : M.Carrier .set}
-    (hO : ForcingCheckName.Checked (env (root 1)) (env O) (env checkedO))
-    (hCart : ForcingRelationGraph.Graph (orderFormula (coreRho root 0) (root 18)) ForcingCompletionGraph.trueRelation
-      env (coreRho root 6) (root 1) (root 37) checkedO (env Cart))
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (coreRho root 6)))
-    (hs : MapForce env (coreRho root) (root 34) (root 35) (root 18) (env s) (env Cart) (env X) p (Source.SetLanguage.surjection 0 1 2))
-    (hf : MapForce env (coreRho root) (root 34) (root 35) (root 18) (env f) (env X) (env Y) p (Source.SetLanguage.surjection 0 1 2)) :
+    ⟪checkedSliceCandidate⟫ :
     ForcingUniformMaximum.Result env (coreRho root) (root 27) (root 34) (root 35) (root 18) p (env O)
       (ForcingSliceParameters.parameterFormula (coreRho root) (root 34) (root 35) S (root 18) (root 1) O f s (root 37) X Y)
       (Source.SetLanguage.injection 2 0 1) := by

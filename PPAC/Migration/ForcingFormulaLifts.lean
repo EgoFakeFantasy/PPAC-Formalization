@@ -18,18 +18,13 @@ private theorem four_map {α β : Type} (a b c d : α) (r : α → β) :
   refine Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) i
 private def src : Fin 4 → Fin 4 := four 0 1 2 0
 private def dst : Fin 4 → Fin 4 := four 1 2 3 3
-private def listsAt {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (e : Fin 4) : Formula m :=
+source_relation private listsAt {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (e : Fin 4) via r :=
   SyntaxMixedImageCodeSyntax.termLists w (a (src e)) (b (src e)) (a (dst e)) (b (dst e)) (R e) (S e)
-private theorem listsAt_rename {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (e : Fin 4) (r : Fin m → Fin l) :
-    (listsAt w a b R S e).rename r = listsAt (r w) (fun i => r (a i)) (fun i => r (b i)) (fun i => r (R i)) (fun i => r (S i)) e := by
-  simp only [listsAt, SyntaxMixedImageCodeSyntax.termLists_rename]
+  naturality_by simp only [listsAt, SyntaxMixedImageCodeSyntax.termLists_rename]
 
-def input {m} (w : Fin m) (a b R S : Fin 4 → Fin m) : Formula m :=
-  (ForcingTermDiagram.diagram w a b R S).conj ((listsAt w a b R S 0).conj
-    ((listsAt w a b R S 1).conj ((listsAt w a b R S 2).conj (listsAt w a b R S 3))))
+source_relation input {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) via r :=
+  ⟪ForcingTermDiagram.diagram(w, a, b, R, S) ∧ (listsAt(w, a, b, R, S, 0) ∧ (listsAt(w, a, b, R, S, 1) ∧ (listsAt(w, a, b, R, S, 2) ∧ listsAt(w, a, b, R, S, 3))))⟫
 
-derive_rename input {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (r : Fin m → Fin l) by
-  simp only [input, Formula.rename, ForcingTermDiagram.diagram_rename, listsAt_rename]
 private theorem input_lists {m} {Γ : Context m} (w : Fin m) (a b R S : Fin 4 → Fin m)
     (hi : Derives Γ (input w a b R S)) (e : Fin 4) : Derives Γ (listsAt w a b R S e) :=
   Fin.cases (.conjL (.conjR hi)) (Fin.cases (.conjL (.conjR (.conjR hi)))
@@ -44,20 +39,12 @@ private theorem input_natural {m} {Γ : Context m} (w : Fin m) (a b R S : Fin 4 
 
 attribute [local irreducible] input ForcingTermDiagram.diagram
 
-private def scopeData {m} (w : Fin m) (a A : Fin 4 → Fin m) : Formula m :=
-  ((Formula.mem (A 0) w).conj (successor (A 0) (a 0))).conj
-    (((Formula.mem (A 1) w).conj (successor (A 1) (a 1))).conj
-      (((Formula.mem (A 2) w).conj (successor (A 2) (a 2))).conj
-        ((Formula.mem (A 3) w).conj (successor (A 3) (a 3)))))
-private theorem scopeData_rename {m l} (w : Fin m) (a A : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (scopeData w a A).rename r = scopeData (r w) (fun i => r (a i)) (fun i => r (A i)) := by
-  simp only [scopeData, Formula.rename, successor_rename]
+source_relation private scopeData {m l} (w : Fin m) (a A : Fin 4 → Fin m) via r :=
+  ⟪(A @ 0 ∈ w ∧ successor(A @ 0, a @ 0)) ∧ ((A @ 1 ∈ w ∧ successor(A @ 1, a @ 1)) ∧ ((A @ 2 ∈ w ∧ successor(A @ 2, a @ 2)) ∧ (A @ 3 ∈ w ∧ successor(A @ 3, a @ 3))))⟫
 private def scopeBody {m} (w : Fin m) (a : Fin 4 → Fin m) : Formula (m+4) :=
   scopeData (old 4 w) (fun i => old 4 (a i)) (four (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3))
-private def existsScopes {m} (w : Fin m) (a : Fin 4 → Fin m) : Formula m := existsMany 4 (scopeBody w a)
-private theorem existsScopes_rename {m l} (w : Fin m) (a : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (existsScopes w a).rename r = existsScopes (r w) (fun i => r (a i)) := by
-  simp only [existsScopes, existsMany_rename, scopeBody, scopeData_rename, four_map, lift_old, lift_slot]
+source_relation private existsScopes {m l} (w : Fin m) (a : Fin 4 → Fin m) via r := existsMany 4 (scopeBody w a)
+  naturality_by simp only [existsScopes, existsMany_rename, scopeBody, scopeData_rename, four_map, lift_old, lift_slot]
 private theorem exists_scopes {m} {Γ : Context m} (w : Fin m) (a b R S : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (input w a b R S)) : Derives Γ (existsScopes w a) := by
   have he0 := OriginalBinderStepSyntax.successor_exists w (a 0) hw (input_natural w a b R S hi 0)
@@ -84,10 +71,8 @@ private def mapsBody {m} (w : Fin m) (a b A R S : Fin 4 → Fin m) : Formula (m+
   ForcingTermDiagram.lifts (old 8 w) (fun i => old 8 (a i)) (fun i => old 8 (b i)) (fun i => old 8 (A i))
     (fun i => old 8 (R i)) (fun i => old 8 (S i))
     (four (slot 8 0) (slot 8 2) (slot 8 4) (slot 8 6)) (four (slot 8 1) (slot 8 3) (slot 8 5) (slot 8 7))
-private def existsMaps {m} (w : Fin m) (a b A R S : Fin 4 → Fin m) : Formula m := existsMany 8 (mapsBody w a b A R S)
-private theorem existsMaps_rename {m l} (w : Fin m) (a b A R S : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (existsMaps w a b A R S).rename r = existsMaps (r w) (fun i => r (a i)) (fun i => r (b i)) (fun i => r (A i)) (fun i => r (R i)) (fun i => r (S i)) := by
-  simp only [existsMaps, existsMany_rename, mapsBody, ForcingTermDiagram.lifts_rename, four_map, lift_old, lift_slot]
+source_relation private existsMaps {m l} (w : Fin m) (a b A R S : Fin 4 → Fin m) via r := existsMany 8 (mapsBody w a b A R S)
+  naturality_by simp only [existsMaps, existsMany_rename, mapsBody, ForcingTermDiagram.lifts_rename, four_map, lift_old, lift_slot]
 private theorem under_lift_two {m} {Γ : Context m} {w R S a b c d A C K H : Fin m}
     (hp : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a b c d A C K H)) (B : Formula (m+2)) :
     Derives (Context.add B (raisedContext 2 Γ))
@@ -99,23 +84,20 @@ private theorem exists_maps {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
   have hs0_0 : Derives Γ (successor (A 0) (a 0)) := (hs 0)
   have hs0_1 : Derives Γ (successor (A 1) (a 1)) := (hs 1)
   have he0 := SyntaxCodedMixedBinderExistence.exists_pair hZ w (R 0) (S 0) (a 0) (b 0) (a 1) (b 1) (A 0) (A 1) hw (.conjI (input_lists w a b R S hi 0) (.conjI hs0_0 hs0_1))
-  obtain_objects 2, hE0 : E0 := SyntaxCodedMixedBinderSyntax.lifted w.castSucc.castSucc (R 0).castSucc.castSucc (S 0).castSucc.castSucc (a 0).castSucc.castSucc (b 0).castSucc.castSucc (a 1).castSucc.castSucc (b 1).castSucc.castSucc (A 0).castSucc.castSucc (A 1).castSucc.castSucc (slot 2 0 (m := m+0)) (slot 2 1 (m := m+0))
+  with_zf hZ as hZ1 : obtain_objects 2, hE0 : E0 := SyntaxCodedMixedBinderSyntax.lifted w.castSucc.castSucc (R 0).castSucc.castSucc (S 0).castSucc.castSucc (a 0).castSucc.castSucc (b 0).castSucc.castSucc (a 1).castSucc.castSucc (b 1).castSucc.castSucc (A 0).castSucc.castSucc (A 1).castSucc.castSucc (slot 2 0 (m := m+0)) (slot 2 1 (m := m+0))
     from he0 in Δ1 : Γ
-  have hZ1 := HornBinderRules.zf_body 2 hZ E0
   move_facts (HornBinderRules.under_body 2 · E0) with [hw => hw1, hi => hi1 : input_rename]
   have hs1_1 : Derives Δ1 (successor (A 1).castSucc.castSucc (a 1).castSucc.castSucc) := of_eq (by simp only [successor_rename]; rfl) (HornBinderRules.under_body 2 (hs 1) E0)
   have hs1_2 : Derives Δ1 (successor (A 2).castSucc.castSucc (a 2).castSucc.castSucc) := of_eq (by simp only [successor_rename]; rfl) (HornBinderRules.under_body 2 (hs 2) E0)
   have he1 := SyntaxCodedMixedBinderExistence.exists_pair hZ1 w.castSucc.castSucc (R 1).castSucc.castSucc (S 1).castSucc.castSucc (a 1).castSucc.castSucc (b 1).castSucc.castSucc (a 2).castSucc.castSucc (b 2).castSucc.castSucc (A 1).castSucc.castSucc (A 2).castSucc.castSucc hw1 (.conjI (input_lists w.castSucc.castSucc (fun i => (a i).castSucc.castSucc) (fun i => (b i).castSucc.castSucc) (fun i => (R i).castSucc.castSucc) (fun i => (S i).castSucc.castSucc) hi1 1) (.conjI hs1_1 hs1_2))
-  obtain_objects 2, hE1 : E1 := SyntaxCodedMixedBinderSyntax.lifted w.castSucc.castSucc.castSucc.castSucc (R 1).castSucc.castSucc.castSucc.castSucc (S 1).castSucc.castSucc.castSucc.castSucc (a 1).castSucc.castSucc.castSucc.castSucc (b 1).castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc (A 1).castSucc.castSucc.castSucc.castSucc (A 2).castSucc.castSucc.castSucc.castSucc (slot 2 0 (m := m+2)) (slot 2 1 (m := m+2))
+  with_zf hZ1 as hZ2 : obtain_objects 2, hE1 : E1 := SyntaxCodedMixedBinderSyntax.lifted w.castSucc.castSucc.castSucc.castSucc (R 1).castSucc.castSucc.castSucc.castSucc (S 1).castSucc.castSucc.castSucc.castSucc (a 1).castSucc.castSucc.castSucc.castSucc (b 1).castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc (A 1).castSucc.castSucc.castSucc.castSucc (A 2).castSucc.castSucc.castSucc.castSucc (slot 2 0 (m := m+2)) (slot 2 1 (m := m+2))
     from he1 in Δ2 : Δ1
-  have hZ2 := HornBinderRules.zf_body 2 hZ1 E1
   move_facts (HornBinderRules.under_body 2 · E1) with [hw1 => hw2, hi1 => hi2 : input_rename]
   have hs2_2 : Derives Δ2 (successor (A 2).castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [successor_rename]; rfl) (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 (hs 2) E0) E1)
   have hs2_3 : Derives Δ2 (successor (A 3).castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [successor_rename]; rfl) (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 (hs 3) E0) E1)
   have he2 := SyntaxCodedMixedBinderExistence.exists_pair hZ2 w.castSucc.castSucc.castSucc.castSucc (R 2).castSucc.castSucc.castSucc.castSucc (S 2).castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc (A 2).castSucc.castSucc.castSucc.castSucc (A 3).castSucc.castSucc.castSucc.castSucc hw2 (.conjI (input_lists w.castSucc.castSucc.castSucc.castSucc (fun i => (a i).castSucc.castSucc.castSucc.castSucc) (fun i => (b i).castSucc.castSucc.castSucc.castSucc) (fun i => (R i).castSucc.castSucc.castSucc.castSucc) (fun i => (S i).castSucc.castSucc.castSucc.castSucc) hi2 2) (.conjI hs2_2 hs2_3))
-  obtain_objects 2, hE2 : E2 := SyntaxCodedMixedBinderSyntax.lifted w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (R 2).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (S 2).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (A 2).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (A 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (slot 2 0 (m := m+4)) (slot 2 1 (m := m+4))
+  with_zf hZ2 as hZ3 : obtain_objects 2, hE2 : E2 := SyntaxCodedMixedBinderSyntax.lifted w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (R 2).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (S 2).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (A 2).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (A 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (slot 2 0 (m := m+4)) (slot 2 1 (m := m+4))
     from he2 in Δ3 : Δ2
-  have hZ3 := HornBinderRules.zf_body 2 hZ2 E2
   move_facts (HornBinderRules.under_body 2 · E2) with [hw2 => hw3, hi2 => hi3 : input_rename]
   have hs3_0 : Derives Δ3 (successor (A 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [successor_rename]; rfl) (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 (hs 0) E0) E1) E2)
   have hs3_3 : Derives Δ3 (successor (A 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [successor_rename]; rfl) (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 (hs 3) E0) E1) E2)
@@ -138,10 +120,8 @@ private def liftBody {m} (w : Fin m) (a b R S : Fin 4 → Fin m) : Formula (m+12
   ForcingTermDiagram.lifts (old 12 w) (fun i => old 12 (a i)) (fun i => old 12 (b i))
     (four (slot 12 0) (slot 12 1) (slot 12 2) (slot 12 3)) (fun i => old 12 (R i)) (fun i => old 12 (S i))
     (four (slot 12 4) (slot 12 6) (slot 12 8) (slot 12 10)) (four (slot 12 5) (slot 12 7) (slot 12 9) (slot 12 11))
-private def existsLifts {m} (w : Fin m) (a b R S : Fin 4 → Fin m) : Formula m := existsMany 12 (liftBody w a b R S)
-private theorem existsLifts_rename {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (existsLifts w a b R S).rename r = existsLifts (r w) (fun i => r (a i)) (fun i => r (b i)) (fun i => r (R i)) (fun i => r (S i)) := by
-  simp only [existsLifts, existsMany_rename, liftBody, ForcingTermDiagram.lifts_rename, four_map, lift_old, lift_slot]
+source_relation private existsLifts {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) via r := existsMany 12 (liftBody w a b R S)
+  naturality_by simp only [existsLifts, existsMany_rename, liftBody, ForcingTermDiagram.lifts_rename, four_map, lift_old, lift_slot]
 private theorem old_val {m} (n : Nat) (i : Fin m) : (old n i).val = i.val := by
   induction n with
   | zero => rfl
@@ -176,8 +156,7 @@ private theorem maps_after_scope {m} (w : Fin m) (a b R S : Fin 4 → Fin m) :
 
 private theorem exists_lifts {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (a b R S : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (input w a b R S)) : Derives Γ (existsLifts w a b R S) := by
-  obtain_objects 4, B := scopeBody w a from (exists_scopes w a b R S hw hi) in Δ : Γ
-  have hZ4 := HornBinderRules.zf_body 4 hZ B
+  with_zf hZ as hZ4 : obtain_objects 4, B := scopeBody w a from (exists_scopes w a b R S hw hi) in Δ : Γ
   move_facts (HornBinderRules.under_body 4 · B) with [hw => hw4, hi => hi4 : input_rename]
   let A : Fin 4 → Fin (m+4) := four (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -215,11 +194,8 @@ def frameBody {m} (w : Fin m) (a b R S : Fin 4 → Fin m) : Formula (m+12) :=
     (four (slot 12 0) (slot 12 1) (slot 12 2) (slot 12 3)) (fun i => old 12 (b i))
     (four (slot 12 4) (slot 12 6) (slot 12 8) (slot 12 10)) (four (slot 12 5) (slot 12 7) (slot 12 9) (slot 12 11)))
 
-def existsFrame {m} (w : Fin m) (a b R S : Fin 4 → Fin m) : Formula m := existsMany 12 (frameBody w a b R S)
-
-derive_rename existsFrame {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (r : Fin m → Fin l) by
-  simp only [existsFrame, existsMany_rename, frameBody, liftBody, Formula.rename, input_rename,
-    ForcingTermDiagram.lifts_rename, four_map, lift_old, lift_slot]
+source_relation existsFrame {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) via r := existsMany 12 (frameBody w a b R S)
+  naturality_by simp only [existsFrame, existsMany_rename, frameBody, liftBody, Formula.rename, input_rename, ForcingTermDiagram.lifts_rename, four_map, lift_old, lift_slot]
 
 /-- All shared scopes, lifted tables and lifted input are constructed in
 the object theory; no chosen-lift witness is a theorem premise. -/

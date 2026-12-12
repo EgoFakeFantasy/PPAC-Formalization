@@ -9,29 +9,20 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem lower_index_subst {m} {Γ : Context m} (w a b d p : Fin m) (he : Derives Γ (.equal b d))
     (hp : Derives Γ (lower w a b p)) : Derives Γ (lower w a d p) := by
-  have hi : Derives Γ ((lower w.castSucc a.castSucc (Fin.last m) p.castSucc).instantiate b) := by
-    simpa only [Formula.instantiate, lower_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hp
-  have ho := Derives.eqSubst (lower w.castSucc a.castSucc (Fin.last m) p.castSucc) he hi
-  simpa only [Formula.instantiate, lower_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hp at_matrix (lower w.castSucc a.castSucc (Fin.last m) p.castSucc) via [lower_rename]
 
 theorem upper_left_subst {m} {Γ : Context m} (w a c b p : Fin m) (he : Derives Γ (.equal a c))
     (hp : Derives Γ (upper w a b p)) : Derives Γ (upper w c b p) := by
-  have hi : Derives Γ ((upper w.castSucc (Fin.last m) b.castSucc p.castSucc).instantiate a) := by
-    simpa only [Formula.instantiate, upper_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hp
-  have ho := Derives.eqSubst (upper w.castSucc (Fin.last m) b.castSucc p.castSucc) he hi
-  simpa only [Formula.instantiate, upper_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hp at_matrix (upper w.castSucc (Fin.last m) b.castSucc p.castSucc) via [upper_rename]
 
 theorem lower_cancel {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c b p : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hc : Derives Γ (.mem c w)) (hb : Derives Γ (.mem b w))
     (hp : Derives Γ (lower w a b p)) (hr : Derives Γ (lower w c b p)) : Derives Γ (.equal a c) := by
-  let L := lowerWitness w a b p
-  let Ξ := Context.add L (Context.image Formula.raise Γ)
-  apply eliminate_lower w a b p _ hp
+  obtain_objects 1, L := lowerWitness w a b p in Ξ : Γ
+    via (eliminate_lower w a b p _ hp)
   have hr1 : Derives Ξ (lower w.castSucc c.castSucc b.castSucc p.castSucc) := by simpa only [Formula.raise, lower_rename] using under hr L
-  let R := lowerWitness w.castSucc c.castSucc b.castSucc p.castSucc
-  let Δ := Context.add R (Context.image Formula.raise Ξ)
-  apply eliminate_lower w.castSucc c.castSucc b.castSucc p.castSucc _ hr1
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ L) R
+  with_zf (ZFContext.under hZ L) as hZ2 : obtain_objects 1, R := lowerWitness w.castSucc c.castSucc b.castSucc p.castSucc in Δ : Ξ
+    via (eliminate_lower w.castSucc c.castSucc b.castSucc p.castSucc _ hr1)
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := under (under h L) R
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
   have hL : Derives Ξ L := .hyp (Or.inl rfl)
@@ -45,9 +36,8 @@ theorem lower_cancel {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c b 
 theorem upper_cancel {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b d p : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hd : Derives Γ (.mem d w))
     (hp : Derives Γ (upper w a b p)) (hr : Derives Γ (upper w a d p)) : Derives Γ (.equal b d) := by
-  let U := upperWitness w a b p
-  let Ξ := Context.add U (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_upper w a b p _ hp
+  obtain_objects 2, U := upperWitness w a b p in Ξ : Γ
+    via (eliminate_upper w a b p _ hp)
   carry_facts Ξ via (OrderedPairElimination.under_two · U) with [hr ⇒ hr2 normalize [Formula.raise, upper_rename]]
   let V := raised_coords% upperWitness 2 (w a d p)
   let Δ := Context.add V (Context.image Formula.raise (Context.image Formula.raise Ξ))
@@ -75,15 +65,12 @@ theorem upper_cancel {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b d 
 theorem mixed_disjoint {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b d p : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hd : Derives Γ (.mem d w))
     (hab : Derives Γ (.mem a b)) (hp : Derives Γ (lower w a b p)) (hr : Derives Γ (upper w b d p)) : Derives Γ .bot := by
-  let L := lowerWitness w a b p
-  let Ξ := Context.add L (Context.image Formula.raise Γ)
-  apply eliminate_lower w a b p _ hp
+  obtain_objects 1, L := lowerWitness w a b p in Ξ : Γ
+    via (eliminate_lower w a b p _ hp)
   have hr1 : Derives Ξ (upper w.castSucc b.castSucc d.castSucc p.castSucc) := by simpa only [Formula.raise, upper_rename] using under hr L
-  let U := upperWitness w.castSucc b.castSucc d.castSucc p.castSucc
-  let Δ := Context.add U (Context.image Formula.raise (Context.image Formula.raise Ξ))
-  apply eliminate_upper w.castSucc b.castSucc d.castSucc p.castSucc _ hr1
+  with_zf (ZFContext.under hZ L) as hZ3 : obtain_objects 2, U := upperWitness w.castSucc b.castSucc d.castSucc p.castSucc in Δ : Ξ
+    via (eliminate_upper w.castSucc b.castSucc d.castSucc p.castSucc _ hr1)
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise.raise := OrderedPairElimination.under_two (under h L) U
-  have hZ3 : ZFContext.Evidence Δ := ZFContext.under_two (ZFContext.under hZ L) U
   have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
   have hL : Derives Ξ L := .hyp (Or.inl rfl)
   have hL3 : Derives Δ ((product w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc).conj

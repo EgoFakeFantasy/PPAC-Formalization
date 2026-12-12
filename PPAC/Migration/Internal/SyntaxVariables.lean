@@ -8,18 +8,14 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem exists_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w i : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) : Derives Γ (existsCode bound w i) := by
   have hs := SyntaxNodes.exists_node hZ 0 w i Fin.elim0 hw hi (.eqRefl w)
-  obtain_object [change] S := (Formula.mem (Fin.last m) w.castSucc).conj (scalar w.castSucc i.castSucc (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object [change] S := (Formula.mem (Fin.last m) w.castSucc).conj (scalar w.castSucc i.castSucc (Fin.last m))
     from hs in Ξ : Γ
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ S
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw S
   have hS : Derives Ξ S := .hyp (Or.inl rfl)
   have hin : Derives Ξ (inputs 1 w.castSucc (fun _ => Fin.last m)) := .conjI (.conjL hS) (.eqRefl _)
   have hn := SyntaxConstructors.exists_constructor hZ1 1 (tag bound) _ _ hw1 hin
-  let N := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    (constructor 1 (tag bound) w.castSucc.castSucc (fun _ => (Fin.last m).castSucc) (Fin.last (m+1)))
-  let Δ := Context.add N (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex N) at hn
-  apply Derives.exE (p := N) hn
+  obtain_object [change] N := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
+    (constructor 1 (tag bound) w.castSucc.castSucc (fun _ => (Fin.last m).castSucc) (Fin.last (m+1))) from hn in Δ : Ξ
   have hs2 : Derives Δ (scalar w.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc) := by simpa only [S, Formula.raise, scalar_rename] using under (Derives.conjR hS) N
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   have hc := intro_code bound _ _ _ _ hs2 (.conjR hN)
@@ -31,14 +27,11 @@ theorem exists_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : B
 
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w i n r : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (code bound w i n)) (hr : Derives Γ (code bound w i r)) : Derives Γ (.equal n r) := by
-  let N := codeBody bound w i n
-  let Ξ := Context.add N (Context.image Formula.raise Γ)
-  apply eliminate_code bound w i n _ hn
+  obtain_objects 1, N := codeBody bound w i n in Ξ : Γ
+    via (eliminate_code bound w i n _ hn)
   have hr1 : Derives Ξ (code bound w.castSucc i.castSucc r.castSucc) := by simpa only [Formula.raise, code_rename] using under hr N
-  let R := codeBody bound w.castSucc i.castSucc r.castSucc
-  let Δ := Context.add R (Context.image Formula.raise Ξ)
-  apply eliminate_code bound w.castSucc i.castSucc r.castSucc _ hr1
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ N) R
+  with_zf (ZFContext.under hZ N) as hZ2 : obtain_objects 1, R := codeBody bound w.castSucc i.castSucc r.castSucc in Δ : Ξ
+    via (eliminate_code bound w.castSucc i.castSucc r.castSucc _ hr1)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw N) R
   have hN : Derives Ξ N := .hyp (Or.inl rfl)
   have hN2 : Derives Δ ((scalar w.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc).conj
@@ -51,14 +44,11 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) 
 
 theorem disjoint {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i j n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (code true w i n)) (hr : Derives Γ (code false w j n)) : Derives Γ .bot := by
-  let N := codeBody true w i n
-  let Ξ := Context.add N (Context.image Formula.raise Γ)
-  apply eliminate_code true w i n _ hn
+  obtain_objects 1, N := codeBody true w i n in Ξ : Γ
+    via (eliminate_code true w i n _ hn)
   have hr1 : Derives Ξ (code false w.castSucc j.castSucc n.castSucc) := by simpa only [Formula.raise, code_rename] using under hr N
-  let R := codeBody false w.castSucc j.castSucc n.castSucc
-  let Δ := Context.add R (Context.image Formula.raise Ξ)
-  apply eliminate_code false w.castSucc j.castSucc n.castSucc _ hr1
-  have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ N) R
+  with_zf (ZFContext.under hZ N) as hZ2 : obtain_objects 1, R := codeBody false w.castSucc j.castSucc n.castSucc in Δ : Ξ
+    via (eliminate_code false w.castSucc j.castSucc n.castSucc _ hr1)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw N) R
   have hN : Derives Ξ N := .hyp (Or.inl rfl)
   have hN2 : Derives Δ ((scalar w.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc).conj

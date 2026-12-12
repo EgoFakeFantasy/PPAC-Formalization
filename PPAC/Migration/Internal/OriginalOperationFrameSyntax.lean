@@ -57,11 +57,9 @@ def liftBody {m} (three : Bool) (w mode _depth P a b c I J _R S A C K H D : Fin 
     ((Formula.equal A.castSucc C.castSucc).conj ((Formula.equal H.castSucc S.castSucc).conj
       (frame three w.castSucc mode.castSucc D.castSucc P.castSucc A.castSucc b.castSucc c.castSucc (Fin.last m) J.castSucc K.castSucc S.castSucc)))
 
-def liftedFrame {m} (three : Bool) (w mode depth P a b c I J R S A C K H D : Fin m) : Formula m :=
+source_relation liftedFrame {m j} (three : Bool) (w mode depth P a b c I J R S A C K H D : Fin m) via ρ :=
   .ex (liftBody three w mode depth P a b c I J R S A C K H D)
-
-derive_rename liftedFrame {m j} (three : Bool) (w mode depth P a b c I J R S A C K H D : Fin m) (ρ : Fin m → Fin j) by
-  simp only [liftedFrame, liftBody, Formula.rename, SyntaxMapLiftSyntax.codedLift_rename, frame_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+  naturality_by simp only [liftedFrame, liftBody, Formula.rename, SyntaxMapLiftSyntax.codedLift_rename, frame_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_liftedFrame {m} {Γ : Context m} (three : Bool) (w mode depth P a b c I J R S A C K H D M : Fin m)
     (hl : Derives Γ (SyntaxMapLiftSyntax.codedLift w a a I A C M))

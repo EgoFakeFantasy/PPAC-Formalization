@@ -3,7 +3,7 @@ Raw evalHom. Native function construction supplies a total extension; on
 letters and cut values its equation is exactly offset + scale * value. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCutProduct
-import PPAC.Migration.ConstructionProbeHomEvaluationSyntax
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeHeightOperation
 ppac_model M in_universe u
@@ -104,40 +104,10 @@ model_theorem exists_operation (hM : FirstOrder.Theory.Models M nativeZF) {w Q R
     (hz : (Project.FirstOrderSemantics.reduct M).mem zero R) (N : M.Carrier .set) :
     ∃ J G, Representatives N N J ∧ MapsTo J R G ∧ Graph hM w Q R S zero O V N G := by
   obtain ⟨J,hJ⟩ := ConstructionProbeLetters.exists_representatives hM N N
-  let schema : Project.BinarySchema 7 := {
-    body := pairCase 2 3 4 5 6 7 8 1 0
-    freeClosed := pairCase_freeClosed _ _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 7 := {
-    bound := Fin.cases w (Fin.cases Q (Fin.cases R (Fin.cases S (Fin.cases zero (Fin.cases O (fun _ => V)))))),
-    free := fun _ => w }
-  have he (p y : M.Carrier .set) : schema.denote env p y ↔ ∃ s v,
-      PureKuratowski.Code M p s v ∧ Case hM w Q R S zero O V s v y :=
-    pairCase_semantics hM ((env.push p).push y) 2 3 4 5 6 7 8 1 0
-  obtain ⟨G,hG,hg⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := J) (target := R) (by
-      intro p hp
-      obtain ⟨s,v,_,_,hp⟩ := (hJ p).mp hp
-      obtain ⟨y,_,hy⟩ := case_total hM hw hQ hR hO hV hz s v
-      exact ⟨y,(he p y).mpr ⟨s,v,hp,hy⟩⟩) (by
-      intro p _ y z hy hzv
-      obtain ⟨s,v,hp,hy⟩ := (he p y).mp hy
-      obtain ⟨s',v',hp',hzv⟩ := (he p z).mp hzv
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-      exact case_unique hM hO hV hy hzv) (by
-      intro p y _ hy
-      obtain ⟨s,v,_,hy⟩ := (he p y).mp hy
-      exact case_range hM hw hQ hR hO hV hz hy)
-  refine ⟨J,G,hJ,(ForcingSupportSize.native_mapsTo hM J R G).mpr hG,?_⟩
-  intro s v y
-  constructor
-  · rintro ⟨p,hp,hpy⟩
-    obtain ⟨s',v',hs,hv,hp'⟩ := (hJ p).mp ((hg p y).mp hpy).1
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-    obtain ⟨s',v',hp',hy⟩ := (he p y).mp ((hg p y).mp hpy).2
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-    exact ⟨hs,hv,hy⟩
-  · rintro ⟨hs,hv,hy⟩
-    obtain ⟨p,hp⟩ := KuratowskiZF.exists_code hM s v
-    exact ⟨p,hp,(hg p y).mpr ⟨(hJ p).mpr ⟨s,v,hs,hv,hp⟩,(he p y).mpr ⟨s,v,hp,hy⟩⟩⟩
+  bind_model_schema schema env he := pairCase [w, Q, R, S, zero, O, V]
+    free_at w in_model M using hM (p y) => ∃ s v, PureKuratowski.Code M p s v ∧ Case hM w Q R S zero O V s v y
+  obtain ⟨G,hG,hGraph⟩ := DefinableOperation.bounded_binary_graph hM schema env he hJ
+    (fun s v _ _ => case_total hM hw hQ hR hO hV hz s v) (fun _ _ _ _ _ _ hc hd => case_unique hM hO hV hc hd)
+  exact ⟨J,G,hJ,hG,hGraph⟩
 
 end PPAC.Migration.ConstructionProbeHeightOperation

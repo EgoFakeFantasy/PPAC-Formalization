@@ -9,32 +9,26 @@ open YesMetaZFC.Automation.ObjectHorn (Expr)
 theorem premise_at {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e : Expr n) (w trace y : Fin m) (env : Fin n → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat n w env)) (hy : Derives Γ (graph e w env y)) :
     Derives Γ ((premise e w trace env).iff (.mem y trace)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := premise e w trace env
-    let R := (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (.mem (Fin.last m) trace.castSucc)
-    let Δ := Context.add R (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := R) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · let E := premise e w trace env
+    obtain_objects 1, R := (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (.mem (Fin.last m) trace.castSucc) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := R) (.hyp (Or.inl rfl)))
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ p.raise := under (add hp E) R
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hy => hy1 : graph_rename]
     have hR : Derives Δ R := .hyp (Or.inl rfl)
     have he := HornExprUnique.unique (ZFContext.under (ZFContext.add hZ E) R) e _ _ _ _ hw1 hn1 (.conjL hR) hy1
     exact mem_subst he (.conjR hR)
-  · apply Derives.impI
-    apply Derives.exI y
+  · apply Derives.exI y
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, graph_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI (add hy _) (.hyp (Or.inl rfl)))
 
-theorem guard_at {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e f : Expr n) (w a b : Fin m) (env : Fin n → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat n w env))
-    (ha : Derives Γ (graph e w env a)) (hb : Derives Γ (graph f w env b)) :
+family_theorem guard_at {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e f : Expr n) (w a b : Fin m) (env : Fin n → Fin m)
+    ⟪naturalHornEvaluation [hy => ha, y => a]⟫ (hb : Derives Γ (graph f w env b)) :
     Derives Γ ((guard e f w env).iff (.mem a b)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := guard e f w env
-    let R := (graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last m).castSucc).conj
-      ((graph f w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last (m+1))).conj (.mem (Fin.last m).castSucc (Fin.last (m+1))))
-    let Δ := Context.add R (Context.image Formula.raise (Context.image Formula.raise (Context.add E Γ)))
-    apply SyntaxRenameBinders.eliminate_2 R _ (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · let E := guard e f w env
+    obtain_objects 2, R := (graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last m).castSucc).conj
+      ((graph f w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last (m+1))).conj (.mem (Fin.last m).castSucc (Fin.last (m+1)))) in Δ : (Context.add E Γ)
+      via (SyntaxRenameBinders.eliminate_2 R _ (.hyp (Or.inl rfl)))
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ p.raise.raise := SyntaxRenameBinders.under_2 (add hp E) R
     move_facts lift with [hw => hw2, hn => hn2 : environmentNat_rename, ha => ha2 : graph_rename,
       hb => hb2 : graph_rename]
@@ -43,9 +37,7 @@ theorem guard_at {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e f : Expr
     have hea := HornExprUnique.unique hZ2 e _ _ _ _ hw2 hn2 (.conjL hR) ha2
     have heb := HornExprUnique.unique hZ2 f _ _ _ _ hw2 hn2 (.conjL (.conjR hR)) hb2
     exact UnorderedPairLogic.mem_container_subst _ _ _ heb (mem_subst hea (.conjR (.conjR hR)))
-  · apply Derives.impI
-    apply Derives.exI a
-    apply Derives.exI b
+  · supply_objects [a, b]
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, graph_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI (add ha _) (.conjI (add hb _) (.hyp (Or.inl rfl))))
 
 end PPAC.Migration.Internal.HornRuleValue

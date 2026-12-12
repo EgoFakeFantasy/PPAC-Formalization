@@ -2,6 +2,7 @@
 comparable diagram pairs. Use native Cartesian product, Separation, functional
 image and set-function constructors; consume the existing actual quotient and
 Obj restriction constructors. No external enumeration or choice of maps. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingEligibleFamily
 
 namespace PPAC.Migration.ForcingEligibleMapFamily
@@ -19,35 +20,15 @@ def Arrow (D mul diagrams z : M.Carrier .set) : Prop :=
     (Project.FirstOrderSemantics.reduct M).mem s diagrams ∧
     ForcingDiagramOrder.Le D mul s r ∧ PureKuratowski.Code M z r s
 
-def arrow {m : Nat} (D mul diagrams z : Fin m) : Formula m :=
-  .ex (.ex ((Formula.mem (Fin.last m).castSucc diagrams.castSucc.castSucc).conj
-    ((Formula.mem (Fin.last (m+1)) diagrams.castSucc.castSucc).conj
-      ((ForcingDiagramOrder.le D.castSucc.castSucc mul.castSucc.castSucc
-        (Fin.last (m+1)) (Fin.last m).castSucc).conj
-        (PairSyntax.ordered z.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))))))
-
-theorem arrow_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul diagrams z : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (arrow D mul diagrams z) ↔
-      Arrow (env D) (env mul) (env diagrams) (env z) := by
-  simp only [arrow,Arrow,Formula.Realize,ForcingDiagramOrder.le_semantics (M := M),
-    KuratowskiZF.source_code,Fin.lastCases_last,Fin.lastCases_castSucc]
+source_model arrow {m} (D mul diagrams z) ↔ Arrow in_model M at_env env
+  using [ForcingDiagramOrder.le_semantics (M := M), KuratowskiZF.source_code]
 
 def Arrows (D mul diagrams S : M.Carrier .set) : Prop :=
   ∀ z, (Project.FirstOrderSemantics.reduct M).mem z S ↔ Arrow D mul diagrams z
 
-def arrows {m : Nat} (D mul diagrams S : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) S.castSucc).iff
-    (arrow D.castSucc mul.castSucc diagrams.castSucc (Fin.last m)))
+source_model arrows {m} (D mul diagrams S) ↔ Arrows in_model M at_env env using [arrow_semantics (M := M)]
 
-theorem arrows_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul diagrams S : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (arrows D mul diagrams S) ↔
-      Arrows (env D) (env mul) (env diagrams) (env S) := by
-  simp only [arrows,Arrows,Source.Formula.iff,Formula.Realize,arrow_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h z => ⟨(h z).1,(h z).2⟩,fun h z => ⟨(h z).mp,(h z).mpr⟩⟩
-
-theorem exists_arrows (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (D mul diagrams : Fin k) :
+family_theorem exists_arrows ⟪forcingModelAssignment [n => k]⟫ (D mul diagrams : Fin k) :
     ∃ S, Arrows (env D) (env mul) (env diagrams) S := by
   obtain ⟨C,hC⟩ := ForcingCohenCoordinates.exists_cartesian hM (env diagrams) (env diagrams)
   let test := arrow D.castSucc mul.castSucc diagrams.castSucc (Fin.last k)
@@ -135,8 +116,7 @@ model_theorem exists_map_row (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagr
   exact ⟨a,r,s,Ar,Hr,Xr,Qr,pr,Or,As,Hs,Xs,Qs,ps,Os,f,hz,
     ⟨hAr,hHr,hXr,hpr,hQr,hPr,hOr⟩,⟨hAs,hHs,hXs,hps,hQs,hPs,hOs⟩,hf,hR,ha,hA⟩
 
-model_theorem map_row_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E z a b : M.Carrier .set}
+model_theorem map_row_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} ⟪assignmentAndSevenParameters⟫ {G F mul g q nameBound labels E z a b : M.Carrier .set}
     (ha : MapRow R Hdom env v G F mul g q nameBound labels E z a)
     (hb : MapRow R Hdom env v G F mul g q nameBound labels E z b) : a = b := by
   obtain ⟨r,s,Ar,Hr,Xr,Qr,pr,Or,As,Hs,Xs,Qs,ps,Os,f,hz,hDr,hDs,hf,hR,ha,hA⟩ := ha
@@ -247,8 +227,7 @@ def compatible {m : Nat} (objects maps : Fin m) : Formula m :=
     ((Source.SetLanguage.edge (up objects) s Os).imp ((PairSyntax.ordered z r s).imp
       ((Source.SetLanguage.edge (up maps) z a).imp (Source.SetLanguage.mapsTo a Or Os))))))))))
 
-model_theorem compatible_of_families ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E diagrams objects S maps : M.Carrier .set}
+model_theorem compatible_of_families ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} ⟪assignmentAndSevenParameters⟫ {G F mul g q nameBound labels E diagrams objects S maps : M.Carrier .set}
     (hObj : ForcingEligibleFamily.Family R Hdom env v G F mul g q nameBound labels E diagrams objects)
     (hMaps : Family R Hdom env v G F mul g q nameBound labels E S maps) : Compatible objects maps := by
   intro r s Or Os z a hr hs hz ha

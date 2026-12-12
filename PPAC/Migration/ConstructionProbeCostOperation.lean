@@ -1,10 +1,12 @@
 /- Pinned rawCost update, evaluated by the existing Raw fold on internal
 (word,cost) states. The cap is indexed by the CURRENT new word, not its
 letter or suffix. A total extension handles unused algebra inputs. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeGateCap
 import PPAC.Migration.ConstructionProbeHeightFold
 import PPAC.Migration.ConstructionCutMinimum
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionProbeCostOperation
 ppac_model M in_universe u
@@ -165,31 +167,20 @@ theorem exists_initial (hM : FirstOrder.Theory.Models M nativeZF) {D W R O C T :
     (hO : MapsTo D W O) (hC : MapsTo D R C) (hT : Representatives W R T) :
     ∃ F, MapsTo D T F ∧ ∀ x z, PureKuratowski.PairMember M x z F ↔
       (Project.FirstOrderSemantics.reduct M).mem x D ∧ Initial O C x z := by
-  let schema : Project.BinarySchema 2 := { body := initial 2 3 1 0, freeClosed := initial_freeClosed _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {
-    bound := Fin.cases O (fun _ => C), free := fun _ => D }
-  have he (x z : M.Carrier .set) : schema.denote env x z ↔ Initial O C x z :=
-    initial_semantics hM ((env.push x).push z) 2 3 1 0
-  obtain ⟨F,hF,hf⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := D) (target := T) (by
+  bind_model_schema schema env he := initial [O, C]
+    free_at D in_model M using hM (x z) => Initial O C x z
+  exact ConstructionValueGraphs.of_typed (D := D) (B := T) hM schema env he
+    (by
       intro x hx
       obtain ⟨q,hq,_⟩ := hO.1.2 x hx
       obtain ⟨c,hc,_⟩ := hC.1.2 x hx
       obtain ⟨z,hz⟩ := KuratowskiZF.exists_code hM q c
-      exact ⟨z,(he x z).mpr ⟨q,c,hq,hc,hz⟩⟩) (by
-      intro x _ z z' hz hz'
-      obtain ⟨q,c,hq,hc,hz⟩ := (he x z).mp hz
-      obtain ⟨q',c',hq',hc',hz'⟩ := (he x z').mp hz'
-      have he := ForcingConditionGraphs.function_unique hO.1 hq hq'
-      subst q'
-      have he := ForcingConditionGraphs.function_unique hC.1 hc hc'
-      subst c'
-      exact KuratowskiZF.code_unique hM hz hz') (by
-      intro x z _ hz
-      obtain ⟨q,c,hq,hc,hz⟩ := (he x z).mp hz
-      exact (hT z).mpr ⟨q,c,hO.2 x q hq,hC.2 x c hc,hz⟩)
-  exact ⟨F,(ForcingSupportSize.native_mapsTo hM D T F).mpr hF,
-    fun x z => (hf x z).trans (and_congr_right (fun _ => he x z))⟩
+      exact ⟨z,(hT z).mpr ⟨q,c,hO.2 x q hq,hC.2 x c hc,hz⟩,q,c,hq,hc,hz⟩)
+    (by
+      rintro x _ z z' ⟨q,c,hq,hc,hz⟩ ⟨q',c',hq',hc',hz'⟩
+      obtain rfl := ForcingConditionGraphs.function_unique hO.1 hq hq'
+      obtain rfl := ForcingConditionGraphs.function_unique hC.1 hc hc'
+      exact KuratowskiZF.code_unique hM hz hz')
 
 model_theorem exists_operation (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S W Q R Cap V default T : M.Carrier .set}
@@ -197,40 +188,10 @@ model_theorem exists_operation (hM : FirstOrder.Theory.Models M nativeZF)
     (hT : Representatives W R T) (hd : (Project.FirstOrderSemantics.reduct M).mem default T) (N : M.Carrier .set) :
     ∃ J G, Representatives N N J ∧ MapsTo J T G ∧ Graph hM w D S W Q R Cap V default N G := by
   obtain ⟨J,hJ⟩ := ConstructionProbeLetters.exists_representatives hM N N
-  let schema : Project.BinarySchema 9 := {
-    body := pairState 2 3 4 5 6 7 8 9 10 1 0
-    freeClosed := pairState_freeClosed _ _ _ _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 9 := {
-    bound := Fin.cases w (Fin.cases D (Fin.cases S (Fin.cases W (Fin.cases Q (Fin.cases R (Fin.cases Cap (Fin.cases V (fun _ => default))))))))
-    free := fun _ => w }
-  have he (p out : M.Carrier .set) : schema.denote env p out ↔ ∃ s z,
-      PureKuratowski.Code M p s z ∧ StateValue hM w D S W Q R Cap V default s z out :=
-    pairState_semantics hM ((env.push p).push out) 2 3 4 5 6 7 8 9 10 1 0
-  obtain ⟨G,hG,hg⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := J) (target := T) (by
-      intro p hp
-      obtain ⟨s,z,_,_,hp⟩ := (hJ p).mp hp
-      obtain ⟨out,_,ho⟩ := state_total hM hw hQ hR hCap hV hT hd s z
-      exact ⟨out,(he p out).mpr ⟨s,z,hp,ho⟩⟩) (by
-      intro p _ out out' ho ho'
-      obtain ⟨s,z,hp,ho⟩ := (he p out).mp ho
-      obtain ⟨s',z',hp',ho'⟩ := (he p out').mp ho'
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-      exact state_unique hM hw hCap hV ho ho') (by
-      intro p out _ ho
-      obtain ⟨s,z,_,ho⟩ := (he p out).mp ho
-      exact state_range hM hw hQ hR hCap hV hT hd ho)
-  refine ⟨J,G,hJ,(ForcingSupportSize.native_mapsTo hM J T G).mpr hG,?_⟩
-  intro s z out
-  constructor
-  · rintro ⟨p,hp,hpo⟩
-    obtain ⟨s',z',hs,hz,hp'⟩ := (hJ p).mp ((hg p out).mp hpo).1
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-    obtain ⟨s',z',hp',ho⟩ := (he p out).mp ((hg p out).mp hpo).2
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hp hp'
-    exact ⟨hs,hz,ho⟩
-  · rintro ⟨hs,hz,ho⟩
-    obtain ⟨p,hp⟩ := KuratowskiZF.exists_code hM s z
-    exact ⟨p,hp,(hg p out).mpr ⟨(hJ p).mpr ⟨s,z,hs,hz,hp⟩,(he p out).mpr ⟨s,z,hp,ho⟩⟩⟩
+  bind_model_schema schema env he := pairState [w, D, S, W, Q, R, Cap, V, default]
+    free_at w in_model M using hM (p out) => ∃ s z, PureKuratowski.Code M p s z ∧ StateValue hM w D S W Q R Cap V default s z out
+  obtain ⟨G,hG,hGraph⟩ := DefinableOperation.bounded_binary_graph hM schema env he hJ
+    (fun s v _ _ => state_total hM hw hQ hR hCap hV hT hd s v) (fun _ _ _ _ _ _ hc hd => state_unique hM hw hCap hV hc hd)
+  exact ⟨J,G,hJ,hG,hGraph⟩
 
 end PPAC.Migration.ConstructionProbeCostOperation

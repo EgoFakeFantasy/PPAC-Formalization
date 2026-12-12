@@ -3,8 +3,10 @@ The source snoc cost depends ONLY on prefix height, not prefix cost. Apply
 native function construction to existing Raw one-step decomposition directly;
 NO cost recursion/state fold is introduced. Heights and literal letter factor
 are the actual previously constructed functions on the SAME internal Word. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerWordHeights
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionMergerWordCosts
 ppac_model M in_universe u
@@ -25,10 +27,9 @@ project_model value {m} (w Q D S zero unit HL C B q y) ↔ Value hM
   using [source_encoding, source_edge, ConstructionProbeRaw.old, ConstructionProbeRaw.cons,
     ConstructionCutDifference.value, ConstructionCutAddition.sumCut, ConstructionCutProduct.value]
 
-theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q D S zero W R unit HL C B q y y' : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
+    ⟪omegaAndEmptySet⟫
     (hHL : MapsTo W R HL) (hC : MapsTo D R C) (hB : MapsTo S R B)
     (hy : Value hM w Q D S zero unit HL C B q y) (hy' : Value hM w Q D S zero unit HL C B q y') : y = y' := by
   rcases hy with ⟨x,hOld,hx⟩ | ⟨letter,pref,h,room,factor,hCons,hh,hDiff,hSum,hf,hProd⟩
@@ -75,9 +76,7 @@ model_theorem value_total (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem value_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q D S zero W R unit one u HL C B eighth q y : M.Carrier .set}
-    ⟪rationalCutCarrier⟫ (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u unit)
+    ⟪rationalCutCarrier⟫ ⟪fractionalWordCost⟫
     (hHL : MapsTo W R HL) (hB : MapsTo S R B)
     (hHB : ConstructionCutWeights.RangeBound unit HL) (hCB : ConstructionProbeGateCap.Bounds unit C)
     (hBB : ConstructionProbeGateCap.Bounds eighth B) (hEU : Subset eighth unit)
@@ -103,9 +102,7 @@ model_theorem exists_cost (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q D S zero W R unit HL C B one u eighth : M.Carrier .set}
     ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u unit)
+    ⟪fractionalWordCost⟫
     (hW : ConstructionProbeRaw.Carrier w D S W) (hHL : MapsTo W R HL) (hC : MapsTo D R C) (hB : MapsTo S R B)
     (hHB : ConstructionCutWeights.RangeBound unit HL) (hCB : ConstructionProbeGateCap.Bounds unit C)
     (hBB : ConstructionProbeGateCap.Bounds eighth B) (hEU : Subset eighth unit) :
@@ -113,28 +110,13 @@ model_theorem exists_cost (hM : FirstOrder.Theory.Models M nativeZF)
       (∀ q y, PureKuratowski.PairMember M q y CL ↔ (Project.FirstOrderSemantics.reduct M).mem q W ∧ Value hM w Q D S zero unit HL C B q y) ∧
       ConstructionProbeGateCap.Bounds unit CL := by
   have hUnit := ConstructionRealCuts.principal_cut hM hw hQ ((hQ u).mpr ⟨one,one,hu⟩) hunit
-  let schema : Project.BinarySchema 9 := {
-    body := value 2 3 4 5 6 7 8 9 10 1 0
-    freeClosed := value_freeClosed _ _ _ _ _ _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 9 := {
-    bound := Fin.cases w (Fin.cases Q (Fin.cases D (Fin.cases S (Fin.cases zero
-      (Fin.cases unit (Fin.cases HL (Fin.cases C (fun _ => B)))))))), free := fun _ => w }
-  have he (q y : M.Carrier .set) : schema.denote env q y ↔ Value hM w Q D S zero unit HL C B q y :=
-    value_semantics hM ((env.push q).push y) 2 3 4 5 6 7 8 9 10 1 0
-  obtain ⟨CL,hCL,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := W) (target := R) (by
-      intro q hq
-      obtain ⟨y,hy⟩ := value_total hM hw hz hzw hQ hR hUnit hW hHL hC hB hHB hq
-      exact ⟨y,(he q y).mpr hy⟩) (by
-      intro q _ y z hy hzv
-      exact value_unique hM hw hz hHL hC hB ((he _ _).mp hy) ((he _ _).mp hzv)) (by
-      intro q y _ hy
-      exact value_range hM hw hQ hR hUnit hC hB ((he _ _).mp hy))
-  have hMaps : MapsTo W R CL := (ForcingSupportSize.native_mapsTo hM W R CL).mpr hCL
-  have hEquations (q y) : PureKuratowski.PairMember M q y CL ↔
-      (Project.FirstOrderSemantics.reduct M).mem q W ∧ Value hM w Q D S zero unit HL C B q y :=
-    (hGraph q y).trans (and_congr_right (fun _ => he q y))
-  exact ⟨CL,hMaps,hEquations,fun q y hy => value_bounds hM hw hQ hR hu hone hunit hHL hB hHB hCB hBB hEU ((hEquations q y).mp hy).2⟩
+  bind_model_schema schema env he := value [w, Q, D, S, zero, unit, HL, C, B]
+    free_at w in_model M using hM (q y) => Value hM w Q D S zero unit HL C B q y
+  obtain ⟨CL,hMaps,edges⟩ := ConstructionValueGraphs.of_typed (D := W) (B := R) hM schema env he
+    (fun _ hq => (value_total hM hw hz hzw hQ hR hUnit hW hHL hC hB hHB hq).imp
+      fun _ h => ⟨value_range hM hw hQ hR hUnit hC hB h,h⟩)
+    (fun _ _ _ _ => value_unique hM hw hz hHL hC hB)
+  exact ⟨CL,hMaps,edges,fun q y h => value_bounds hM hw hQ hR hu hone hunit hHL hB hHB hCB hBB hEU ((edges q y).mp h).2⟩
 
 theorem cost_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q D S zero W unit HL C B CL x q y : M.Carrier .set}
@@ -153,10 +135,9 @@ theorem cost_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
   · intro hy
     exact (hGraph q y).mpr ⟨(hW q).mpr (ConstructionProbeRaw.old_raw hM hz hzw hOld),Or.inl ⟨x,hOld,hy⟩⟩
 
-theorem cost_snoc_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem cost_snoc_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q D S zero W unit HL C B CL letter pref q y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
+    ⟪omegaAndEmptySet⟫
     (hW : ConstructionProbeRaw.Carrier w D S W)
     (hGraph : ∀ q y, PureKuratowski.PairMember M q y CL ↔
       (Project.FirstOrderSemantics.reduct M).mem q W ∧ Value hM w Q D S zero unit HL C B q y)
@@ -180,9 +161,7 @@ model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W one u unit H C HD CD e : M.Carrier .set}
     ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u unit)
+    ⟪fractionalWordCost⟫
     (hW : ConstructionProbeRaw.Carrier w D S W)
     (hH : MapsTo D R H) (hC : MapsTo D R C)
     (hHD : MapsTo S R HD) (hCD : MapsTo S R CD)

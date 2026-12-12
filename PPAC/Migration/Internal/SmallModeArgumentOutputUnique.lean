@@ -7,6 +7,7 @@ namespace PPAC.Migration.Internal.SmallModeArgumentOutputUnique
 open Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
+formula_proofs OriginalArgumentOutputUnique.cons_case_against_nil {
 theorem cons_case_against_nil {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w mode depth parameter n q : Fin m) (hw : Derives Γ (omega w))
     (hn : Derives Γ (StructuralListSyntax.nilCode w n))
@@ -15,10 +16,10 @@ theorem cons_case_against_nil {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   move_facts (HornBinderRules.under_body 4 · C) with [hw => hw4, hn => hn4]
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   exact StructuralConsUnique.disjoint (HornBinderRules.zf_body 4 hZ C) (old 4 w) (slot 4 0) (slot 4 1) (old 4 n) hw4 hn4 (.conjL (.conjL hC))
+}
 
-theorem nil_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
-    (w mode depth parameter n q v : Fin m) (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral modeIndex mode))
+model_theorem nil_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
+    (w mode depth parameter n q v : Fin m) ⟪smallModeNumeral⟫
     (hd : Derives Γ (.mem depth w)) (hp : Derives Γ (.mem parameter w))
     (hn : Derives Γ (StructuralListSyntax.nilCode w n)) (hq : Derives Γ (StructuralListSyntax.nilCode w q))
     (hr : Derives Γ (OriginalTransformRowSyntax.run 2 w mode depth parameter n v)) : Derives Γ (.equal v q) := by
@@ -30,14 +31,10 @@ theorem nil_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex 
   · let E := OriginalArgumentCaseSyntax.consCase w mode depth parameter n v
     exact .botE (cons_case_against_nil (ZFContext.add hZ E) w mode depth parameter n v (add hw E) (add hn E) (.hyp (Or.inl rfl)))
 
-theorem cons_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
-    (w mode depth parameter ell c d n q h t H T v : Fin m) (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SyntaxNumeralSyntax.numeral modeIndex mode))
+model_theorem cons_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Nat) (hSmall : modeIndex < 4)
+    (w mode depth parameter ell c d n q h t H T v : Fin m) ⟪smallModeNumeral⟫
     (hd : Derives Γ (.mem depth w)) (hp : Derives Γ (.mem parameter w))
-    (hci : Derives Γ (StructuralListSyntax.consCode w h t n))
-    (hco : Derives Γ (StructuralListSyntax.consCode w H T q))
-    (hh : Derives Γ (OriginalNumericTermValueSyntax.value w mode depth parameter c d h H))
-    (ht : Derives Γ (OriginalArgumentValueSyntax.value w mode depth parameter ell c d t T))
+    ⟪consInputAndOutputValues⟫
     (hr : Derives Γ (OriginalTransformRowSyntax.run 2 w mode depth parameter n v)) : Derives Γ (.equal v q) := by
   have he := Derives.impE (.conjL (SmallModeArgumentsRun.run_iff hZ modeIndex hSmall w mode depth parameter n v hw hm hd hp)) hr
   apply Derives.disjE he

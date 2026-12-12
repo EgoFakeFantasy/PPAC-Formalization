@@ -15,10 +15,8 @@ theorem in_range_field_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
     Derives Γ ((returned w n i y).iff (StructuralListFieldSyntax.field w n i y)) := by
   have hiW := StructuralListTraceOrder.member_member hZ w i r hw (StructuralListLengthBasic.length_member w n r hl) hi
   have hh := StrictLookupDomainInduction.at_length hZ w n r i y hw hl hiW
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .conjR (.impE (add (.conjL hh) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (add (.conjR hh) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .conjR (.impE (add (.conjL hh) _) (.hyp (Or.inl rfl)))
+  · exact .impE (add (.conjR hh) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))
 
 end PPAC.Migration.Internal.StrictLookupValue

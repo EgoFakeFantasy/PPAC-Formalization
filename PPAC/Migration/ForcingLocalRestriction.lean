@@ -1,6 +1,7 @@
 /- Pinned LocalQuotients.LocalQuotient.restrict:485, restrict_ofName:494,
 restrict_refl:498 and restrict_restrict:503. Descend by the exact same
 representative through the native function constructor, without choosing one. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingLocalQuotient
 
 namespace PPAC.Migration.ForcingLocalRestriction
@@ -19,30 +20,13 @@ set_option maxHeartbeats 1600000
 def ImageClass (pr ps c d : M.Carrier .set) : Prop :=
   ∃ sigma, PureKuratowski.PairMember M sigma c pr ∧ PureKuratowski.PairMember M sigma d ps
 
-def imageClass {k : Nat} (pr ps c d : Fin k) : Formula k :=
-  .ex ((Source.SetLanguage.edge pr.castSucc (Fin.last k) c.castSucc).conj
-    (Source.SetLanguage.edge ps.castSucc (Fin.last k) d.castSucc))
-
-theorem imageClass_semantics {k : Nat} (env : Fin k → M.Carrier .set) (pr ps c d : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (imageClass pr ps c d) ↔
-      ImageClass (env pr) (env ps) (env c) (env d) := by
-  simp only [imageClass,ImageClass,Formula.Realize,KuratowskiZF.source_edge,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
+source_model imageClass {k} (pr ps c d) ↔ ImageClass in_model M at_env env using [KuratowskiZF.source_edge]
 
 def Restriction (pr ps f : M.Carrier .set) : Prop :=
   ∀ c d, PureKuratowski.PairMember M c d f ↔ ImageClass pr ps c d
 
-def restriction {k : Nat} (pr ps f : Fin k) : Formula k :=
-  .all (.all ((Source.SetLanguage.edge f.castSucc.castSucc (Fin.last k).castSucc (Fin.last (k+1))).iff
-    (imageClass pr.castSucc.castSucc ps.castSucc.castSucc (Fin.last k).castSucc (Fin.last (k+1)))))
-
-theorem restriction_semantics {k : Nat} (env : Fin k → M.Carrier .set) (pr ps f : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (restriction pr ps f) ↔
-      Restriction (env pr) (env ps) (env f) := by
-  simp only [restriction,Restriction,Source.Formula.iff,Formula.Realize,KuratowskiZF.source_edge,
-    imageClass_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h c d => ⟨(h c d).1,(h c d).2⟩,fun h c d => ⟨(h c d).mp,(h c d).mpr⟩⟩
+source_model restriction {k} (pr ps f) ↔ Restriction in_model M at_env env
+  using [KuratowskiZF.source_edge, imageClass_semantics (M := M)]
 
 model_theorem exists_restriction ⟪modelRelationArity⟫ {env : Fin k → M.Carrier .set} {W g r s X Y Q T pr ps : M.Carrier .set}
     (hXY : Subset X Y) (hpr : MapsTo X Q pr) (hps : MapsTo Y T ps)
@@ -127,9 +111,7 @@ theorem restrict_restrict {X Y Z Q T U pr ps pt f g h : M.Carrier .set}
 local atomic monotonicity gives well-definedness on the constructed classes. -/
 model_theorem actual_restriction (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e g r s G F nameBound J L HJ HL X Y Q T pr ps : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+    ⟪eligibleMonoidPresentation⟫
     (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
     (hr : ForcingSupportSize.Injection (env (rho 0)) I r)
     (hs : ForcingSupportSize.Injection (env (rho 0)) I s)

@@ -39,9 +39,7 @@ theorem range_unique {m} {Γ : Context m} (c d a h : Fin m)
     simpa only [Formula.raise, range_rename] using Derives.rename Fin.castSucc hd
   have hcz := range_at c.castSucc a.castSucc h.castSucc (Fin.last m) hc'
   have hdz := range_at d.castSucc a.castSucc h.castSucc (Fin.last m) hd'
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (.conjR (add hdz _)) (.impE (.conjL (add hcz _)) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (.conjR (add hcz _)) (.impE (.conjL (add hdz _)) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .impE (.conjR (add hdz _)) (.impE (.conjL (add hcz _)) (.hyp (Or.inl rfl)))
+  · exact .impE (.conjR (add hcz _)) (.impE (.conjL (add hdz _)) (.hyp (Or.inl rfl)))
 end PPAC.Migration.PowerValueCollection

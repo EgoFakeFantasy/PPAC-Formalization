@@ -4,6 +4,7 @@ formula-indexed omega induction and the existing binary Cut maximum.
 No internal choice function, new finite fold/recursor or standardness premise. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerCoordinateMargin
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionMergerUniformMargin
 ppac_model M in_universe u
@@ -59,20 +60,12 @@ theorem finite_uniform (hM : FirstOrder.Theory.Models M nativeZF)
         ClassBound D L A projection NC i z t bound) :
     ∃ bound total, Cut hM w Q bound ∧ SumCut hM w Q a bound total ∧ Strict total b ∧
       ∀ i, (Project.FirstOrderSemantics.reduct M).mem i n → ClassBound D L A projection NC i z t bound := by
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 12 := {
-    bound := Fin.cases w (Fin.cases Q (Fin.cases n (Fin.cases D (Fin.cases L (Fin.cases A
-      (Fin.cases projection (Fin.cases NC (Fin.cases z (Fin.cases t (Fin.cases a (fun _ => b))))))))))),
-    free := fun _ => w }
-  let schema : Project.UnarySchema 12 := {
-    body := stage 1 2 3 4 5 6 7 8 9 10 11 12 0
-    freeClosed := stage_freeClosed _ _ _ _ _ _ _ _ _ _ _ _ _ }
-  have he (k : M.Carrier .set) : schema.denote env k ↔ Stage hM w Q n D L A projection NC z t a b k :=
-    stage_semantics hM (env.push k) 1 2 3 4 5 6 7 8 9 10 11 12 0
+  bind_model_schema schema env he := stage [w, Q, n, D, L, A, projection, NC, z, t, a, b]
+    free_at w in_model M using hM (k) => Stage hM w Q n D L A projection NC z t a b k
   have hZF := ModelTransfer.project_models_iff.mp hM
   have hAll : ∀ k, (Project.FirstOrderSemantics.reduct M).mem k w → Stage hM w Q n D L A projection NC z t a b k := by
     apply hw.induction (Stage hM w Q n D L A projection NC z t a b)
-    · obtain ⟨B,hB⟩ := ZF.separation_exists_d hZF schema env w
-      exact ⟨B,fun k => (hB k).trans (and_congr_right (fun _ => he k))⟩
+    · exact ExactSeparation.restrict hZF schema env w he
     · intro k hk _
       obtain ⟨q,hq,_⟩ := ha.2.2.2
       have hZeroCut : Cut hM w Q zero := ⟨fun p hp => (hz p hp).elim,
@@ -117,26 +110,7 @@ model_theorem copies_uniform_margin (hM : FirstOrder.Theory.Models M nativeZF)
     ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hId : ForcingConditionGraphs.IdentityGraph R Id)
-    (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
-    (hMul : ConstructionCutProduct.Graph hM w Q R mulCut)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ j, (Project.FirstOrderSemantics.reduct M).mem j n)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u top)
-    (htwo : (Project.FirstOrderSemantics.reduct M).SuccessorOf two one)
-    (htwow : (Project.FirstOrderSemantics.reduct M).mem two w)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hc : ForcingDiagramPoset.Conical D mul e)
-    (hC : Representatives n D C) (hL : ConstructionMergerCopies.Copies n D mul P C L)
-    (hp : MapsTo C L projection) (hProj : ConstructionMergerCopies.Projection n D mul P C projection)
-    (hEq : ConstructionMergerCopies.EqualityLaw n D mul P projection)
-    (hCopy : ConstructionMergerAction.CopyLaw D mul projection A)
-    (hJ : Representatives n L J) (hCH : MapsTo J R CH) (hCC : MapsTo J R CC)
-    (hHeight : MapsTo D R Height) (hHB : ConstructionCutWeights.RangeBound top Height)
-    (hCost : MapsTo D R Cost) (hCB : ConstructionProbeGateCap.Bounds top Cost)
-    (hUniform : ConstructionProbeLetterIntervals.UniformMargins hM w Q D mul Height Cost)
-    (hGraph : ConstructionMergerCoordinates.Graph n L projection Height zero CH)
-    (hCoordC : ConstructionMergerCoordinates.Graph n L projection Cost top CC)
+    ⟪ConstructionMergerCoordinateMargin.copyWeights⟫
     (hEdge : PureKuratowski.PairMember M e unitHeight Height)
     (hCap : ConstructionCutDivision.Value hM w Q two unitHeight cap)
     (hNCGraph : ∀ d cd, PureKuratowski.PairMember M d cd NC ↔
@@ -184,17 +158,10 @@ theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF) {D L A NC R z t
     freeClosed := costMember_freeClosed _ _ _ _ _ _ _ }
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 6 := {
     bound := Fin.cases D (Fin.cases L (Fin.cases A (Fin.cases NC (Fin.cases z (fun _ => t))))), free := fun _ => D }
-  obtain ⟨f,hf⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) schema env R
-  have he (cd : M.Carrier .set) : schema.denote env cd ↔ CostMember D L A NC z t cd :=
-    costMember_semantics hM (env.push cd) 1 2 3 4 5 6 0
-  refine ⟨f,?_,fun cd hcd => ((hf cd).mp hcd).1⟩
-  intro cd
-  constructor
-  · exact fun hcd => (he cd).mp ((hf cd).mp hcd).2
-  · intro hcd
-    have hCopy := hcd
-    obtain ⟨d,_,hdc,_,_⟩ := hCopy
-    exact (hf cd).mpr ⟨hNC.2 d cd hdc,(he cd).mpr hcd⟩
+  apply ExactSeparation.bounded_subset (ModelTransfer.project_models_iff.mp hM) schema env R
+    (fun cd => costMember_semantics hM (env.push cd) 1 2 3 4 5 6 0)
+  rintro cd ⟨d,_,hd,_,_⟩
+  exact hNC.2 d cd hd
 
 /-- Construct the actual missed-cost supremum, not just a pointwise upper bound. -/
 model_theorem canonical_uniform (hM : FirstOrder.Theory.Models M nativeZF)

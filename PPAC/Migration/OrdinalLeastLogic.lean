@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceHypotheses
 import PPAC.Migration.OrdinalLeastSyntax
 
 /-! 成员极小的序数性质见证在所有内部候选序数中最小，且该最小序数唯一。 -/
@@ -6,26 +7,15 @@ open Source SourceAlgebra SourceLogic OrdinalSyntax OrdinalLeastSyntax
 open MinimalPredicates (pred pred_neg)
 open ReplacementPredicates (paramsUp)
 
-theorem least_of_minimal {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
+family_theorem least_of_minimal {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m) ⟪ordinalFamilyAxioms [c => a]⟫
     (hs : Derives Γ ((Source.SetLanguage.separation OrdinalDifference.outsideMatrix).rename Fin.elim0))
     (hm : Derives Γ (GlobalMinimalSyntax.minimal (matrix p) ρ a)) : Derives Γ (least p ρ a) := by
   have hp : Derives Γ (property p ρ a) := by
     simpa only [matrix_pred] using Derives.conjL hm
   apply Derives.conjI hp
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
-  have he' : Derives Δ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc he
-  have hf' : Derives Δ (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hf
-  have hs' : Derives Δ ((Source.SetLanguage.separation OrdinalDifference.outsideMatrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hs
-  have hm' : Derives Δ (GlobalMinimalSyntax.minimal (matrix p) (paramsUp ρ) a.castSucc) := by
-    simpa only [Formula.raise, GlobalMinimalSyntax.minimal_rename] using Derives.rename Fin.castSucc hm
-  have hp' : Derives Δ (property p (paramsUp ρ) a.castSucc) := by
-    simpa only [Formula.raise, property_rename] using Derives.rename Fin.castSucc hp
+  open_universals 1 in Δ : Γ
+  raise_facts 1 with [he => he' : closed_rename, hf => hf' : closed_rename, hs => hs' : closed_rename,
+    hm => hm' : GlobalMinimalSyntax.minimal_rename, hp => hp' : property_rename]
   assume_object P : property p (paramsUp ρ) (Fin.last m) in_context Ξ := Δ with_fact hP
   have hc := OrdinalComparison.compare a.castSucc (Fin.last m) (add he' P) (add hf' P) (add hs' P)
     (.conjL (add hp' P)) (.conjL hP)

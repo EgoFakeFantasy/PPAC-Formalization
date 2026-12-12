@@ -33,11 +33,9 @@ def result {m} (test : Formula 1) (kind : Fin 6) (w z code : Fin m) (env : Fin (
       ((empty (env 0)).imp (ProofTreeEntrySyntax.root test w code (env 1)))))
 derive_rename result {m l} (test : Formula 1) (kind : Fin 6) (w z code : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) (r : Fin m → Fin l) by
   simp only [result, Formula.rename, SyntaxNodeSyntax.constructor_rename, InternalMPProof.annotated_rename, empty_rename, ProofTreeEntryFacts.root_rename]
-def existsResult {m} (test : Formula 1) (kind : Fin 6) (w z : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) : Formula m := .ex
+source_relation existsResult {m l} (test : Formula 1) (kind : Fin 6) (w z : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) via r := .ex
   (result test kind w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc))
-derive_rename existsResult {m l} (test : Formula 1) (kind : Fin 6) (w z : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) (r : Fin m → Fin l) by
-  simp only [existsResult, Formula.rename, result_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
+  naturality_by simp only [existsResult, Formula.rename, result_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 private theorem header_one {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 6) (w code : Fin m)
     (env : Fin ((shape kind).extra+2) → Fin m) (hw : Derives Γ (omega w))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor ((shape kind).extra+2) (shape kind).tag w env code)) :
@@ -62,10 +60,9 @@ private theorem package {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test 
       (.conjI (add hn _) (.conjI (add hc _) (.conjI (.hyp (Or.inl rfl)) (.eqRefl _))))
   exact .conjI (ProofTreeConstructorFacts.range hZ _ _ w code env hw hc) (.conjI hc (.conjI ha hr))
 
-def logicalInput {m} (w z b F c : Fin m) : Formula m :=
+source_relation logicalInput {m l} (w z b F c : Fin m) via r :=
   (formulaCode w F z b).conj ((Formula.mem c w).conj (OriginalLogicalExprQuery.rowQuery 3 0 w (SetLanguage.args3 b c F)))
-derive_rename logicalInput {m l} (w z b F c) with r using
-  [Formula.rename, formulaCode_rename, OriginalLogicalExprQuery.rowQuery_rename, args3_map]
+  naturality_by simp only [logicalInput, Formula.rename, formulaCode_rename, OriginalLogicalExprQuery.rowQuery_rename, args3_map]
 private theorem logical_natural {m} {Γ : Context m} (w z b F c : Fin m) (hi : Derives Γ (logicalInput w z b F c)) :
     Derives Γ (environmentNat 3 w (SetLanguage.args3 b F c)) := by
   have hg := FormulaCodeProperties.guards w F z b (.conjL hi)
@@ -172,12 +169,8 @@ theorem logical {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formul
     Derives Γ (existsResult test 0 w z (SetLanguage.args3 b F c)) := by
   have hn := logical_natural w z b F c hi
   have hinputs := SyntaxForestSyntax.intro_inputs 3 w (SetLanguage.args3 b F c) (environmentNat_at w (SetLanguage.args3 b F c) hn)
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 3 0 w.castSucc (SetLanguage.args3 b.castSucc F.castSucc c.castSucc) (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex T) := of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, args3_map])
-    (SyntaxConstructors.exists_constructor hZ 3 0 w (SetLanguage.args3 b F c) hw hinputs)
-  apply Derives.exE (p := T) hex
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 3 0 w.castSucc (SetLanguage.args3 b.castSucc F.castSucc c.castSucc) (Fin.last m)) from (show Derives Γ (.ex T) from of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, args3_map])
+    (SyntaxConstructors.exists_constructor hZ 3 0 w (SetLanguage.args3 b F c) hw hinputs)) in Δ : Γ
   have hr := logical_payload (ZFContext.under hZ T) test w.castSucc z.castSucc b.castSucc F.castSucc c.castSucc (Fin.last m)
     (of_eq (omega_rename w Fin.castSucc) (under hw T)) (of_eq (empty_rename z Fin.castSucc) (under hz T))
     (of_eq (logicalInput_rename w z b F c Fin.castSucc) (under hi T)) (.conjR hT)
@@ -193,12 +186,8 @@ theorem strengthening {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : 
     Derives Γ (existsResult test 4 w z (SetLanguage.args3 b F p)) := by
   have hn := strengthening_natural hZ test w z b B F N p hw hi
   have hinputs := SyntaxForestSyntax.intro_inputs 3 w (SetLanguage.args3 b F p) (environmentNat_at w (SetLanguage.args3 b F p) hn)
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 3 4 w.castSucc (SetLanguage.args3 b.castSucc F.castSucc p.castSucc) (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex T) := of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, args3_map])
-    (SyntaxConstructors.exists_constructor hZ 3 4 w (SetLanguage.args3 b F p) hw hinputs)
-  apply Derives.exE (p := T) hex
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 3 4 w.castSucc (SetLanguage.args3 b.castSucc F.castSucc p.castSucc) (Fin.last m)) from (show Derives Γ (.ex T) from of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, args3_map])
+    (SyntaxConstructors.exists_constructor hZ 3 4 w (SetLanguage.args3 b F p) hw hinputs)) in Δ : Γ
   have hr := strengthening_payload (ZFContext.under hZ T) test w.castSucc z.castSucc b.castSucc B.castSucc F.castSucc N.castSucc p.castSucc (Fin.last m)
     (of_eq (omega_rename w Fin.castSucc) (under hw T)) (of_eq (empty_rename z Fin.castSucc) (under hz T))
     (of_eq (strengtheningInput_rename test w z b B F N p Fin.castSucc) (under hi T)) (.conjR hT)
@@ -214,12 +203,8 @@ theorem substitution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : F
     Derives Γ (existsResult test 5 w z (five b F a L p)) := by
   have hn := substitution_natural hZ test w z b a L F N p hw hi
   have hinputs := SyntaxForestSyntax.intro_inputs 5 w (five b F a L p) (environmentNat_at w (five b F a L p) hn)
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 5 5 w.castSucc (five b.castSucc F.castSucc a.castSucc L.castSucc p.castSucc) (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex T) := of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, five_map])
-    (SyntaxConstructors.exists_constructor hZ 5 5 w (five b F a L p) hw hinputs)
-  apply Derives.exE (p := T) hex
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 5 5 w.castSucc (five b.castSucc F.castSucc a.castSucc L.castSucc p.castSucc) (Fin.last m)) from (show Derives Γ (.ex T) from of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, five_map])
+    (SyntaxConstructors.exists_constructor hZ 5 5 w (five b F a L p) hw hinputs)) in Δ : Γ
   have hr := substitution_payload (ZFContext.under hZ T) test w.castSucc z.castSucc b.castSucc a.castSucc L.castSucc F.castSucc N.castSucc p.castSucc (Fin.last m)
     (of_eq (omega_rename w Fin.castSucc) (under hw T)) (of_eq (empty_rename z Fin.castSucc) (under hz T))
     (of_eq (substitutionInput_rename test w z b a L F N p Fin.castSucc) (under hi T)) (.conjR hT)
@@ -233,22 +218,16 @@ theorem substitution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : F
 source_relation forallInput {m l} (test : Formula 1) (w z b a B F G p : Fin m) via r :=
   ⟪SyntaxTopFormulaSyntax.abstracted(w, z, b, a, B, F, G) ∧ p ∈ w
     ∧ InternalMPProof.annotated(test, w, z, B, F, p)⟫
-private def forallParent {m} (test : Formula 1) (w z b U p : Fin m) : Formula m :=
+source_relation private forallParent {m l} (test : Formula 1) (w z b U p : Fin m) via r :=
   existsResult test 3 w z (SetLanguage.args3 b U p)
-private theorem forallParent_rename {m l} (test : Formula 1) (w z b U p : Fin m) (r : Fin m → Fin l) :
-    (forallParent test w z b U p).rename r = forallParent test (r w) (r z) (r b) (r U) (r p) :=
-  (existsResult_rename test 3 w z (SetLanguage.args3 b U p) r).trans
-    (congrArg (existsResult test 3 (r w) (r z)) (args3_map b U p r))
+  naturality_by exact (existsResult_rename test 3 w z (SetLanguage.args3 b U p) r).trans (congrArg
+    (existsResult test 3 (r w) (r z)) (args3_map b U p r))
 
-def forallResult {m} (test : Formula 1) (w z b G p : Fin m) : Formula m := .ex
+source_relation forallResult {m l} (test : Formula 1) (w z b G p : Fin m) via r := .ex
   ((SyntaxNodeSyntax.constructor 1 9 w.castSucc (fun _ : Fin 1 => G.castSucc) (Fin.last m)).conj
     (forallParent test w.castSucc z.castSucc b.castSucc (Fin.last m) p.castSucc))
-derive_rename forallResult {m l} (test : Formula 1) (w z b G p : Fin m) (r : Fin m → Fin l) by
-  simp only [forallResult, Formula.rename, SyntaxNodeSyntax.constructor_rename, forallParent_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-private theorem forallMatrix_rename {m l} (w z code : Fin m) (env : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (ProofForallNode.normalizedMatrix w z code env).rename r =
-      ProofForallNode.normalizedMatrix (r w) (r z) (r code) (fun i => r (env i)) := by
+  naturality_by simp only [forallResult, Formula.rename, SyntaxNodeSyntax.constructor_rename, forallParent_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename private ProofForallNode.normalizedMatrix {m l} (w z code : Fin m) (env : Fin 4 → Fin m) (r : Fin m → Fin l) as_law forallMatrix_rename by
   simp only [ProofForallNode.normalizedMatrix, Formula.rename, environmentNat_rename,
     ProofForallHead.normalized_rename, ProofForallSyntax.specification_rename]
 
@@ -291,13 +270,9 @@ private theorem forall_at_quantifier {m} {Γ : Context m} (hZ : ZFContext.Eviden
   have hUN := ProofTreeConstructorFacts.range hZ 1 9 w U (fun _ : Fin 1 => G) hw hu
   have hn : Derives Γ (environmentNat 3 w (SetLanguage.args3 b U p)) :=
     .conjI hb (.conjI hUN (.conjI (.conjL (.conjR hi)) HornRuleSyntax.truth_proved))
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxNodeSyntax.constructor 3 3 w.castSucc (SetLanguage.args3 b.castSucc U.castSucc p.castSucc) (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex T) := of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, args3_map])
-    (SyntaxConstructors.exists_constructor hZ 3 3 w (SetLanguage.args3 b U p) hw (SyntaxForestSyntax.intro_inputs 3 w _ (environmentNat_at w _ hn)))
-  apply Derives.exE (p := T) hex
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj
+    (SyntaxNodeSyntax.constructor 3 3 w.castSucc (SetLanguage.args3 b.castSucc U.castSucc p.castSucc) (Fin.last m)) from (show Derives Γ (.ex T) from of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, args3_map])
+    (SyntaxConstructors.exists_constructor hZ 3 3 w (SetLanguage.args3 b U p) hw (SyntaxForestSyntax.intro_inputs 3 w _ (environmentNat_at w _ hn)))) in Δ : Γ
   have hr := forall_payload (ZFContext.under hZ T) test w.castSucc z.castSucc b.castSucc a.castSucc B.castSucc F.castSucc G.castSucc p.castSucc U.castSucc (Fin.last m)
     (of_eq (omega_rename w Fin.castSucc) (under hw T)) (of_eq (empty_rename z Fin.castSucc) (under hz T))
     (of_eq (forallInput_rename test w z b a B F G p Fin.castSucc) (under hi T))
@@ -315,12 +290,8 @@ theorem forall_produce {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test :
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hi : Derives Γ (forallInput test w z b a B F G p)) :
     Derives Γ (forallResult test w z b G p) := by
   have hGN := SyntaxTopFormulaTyping.abstract_target_natural w z b a B F G (.conjL hi)
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 1 9 w.castSucc (fun _ : Fin 1 => G.castSucc) (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex T) := SyntaxConstructors.exists_constructor hZ 1 9 w (fun _ : Fin 1 => G) hw
-    (SyntaxForestSyntax.intro_inputs 1 w _ (fun _ => hGN))
-  apply Derives.exE (p := T) hex
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 1 9 w.castSucc (fun _ : Fin 1 => G.castSucc) (Fin.last m)) from (show Derives Γ (.ex T) from SyntaxConstructors.exists_constructor hZ 1 9 w (fun _ : Fin 1 => G) hw
+    (SyntaxForestSyntax.intro_inputs 1 w _ (fun _ => hGN))) in Δ : Γ
   have he := forall_at_quantifier (ZFContext.under hZ T) test w.castSucc z.castSucc b.castSucc a.castSucc B.castSucc F.castSucc G.castSucc p.castSucc (Fin.last m)
     (of_eq (omega_rename w Fin.castSucc) (under hw T)) (of_eq (empty_rename z Fin.castSucc) (under hz T))
     (of_eq (forallInput_rename test w z b a B F G p Fin.castSucc) (under hi T)) (.conjR hT)

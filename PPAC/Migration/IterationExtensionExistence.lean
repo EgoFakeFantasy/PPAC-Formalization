@@ -17,13 +17,9 @@ theorem eliminate_three {m} {Γ : Context m} (p : Formula (m+3)) (q : Formula m)
   · exact Or.inl hr
   · exact Or.inr ⟨s, Or.inr ⟨t, Or.inr ⟨u, hu, heu⟩, het⟩, hes⟩
 
-theorem with_union {m} {Γ : Context m} (f n s r v z a : Fin m)
-    (hp : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
-    (hu : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (track f s z a)) (hn : Derives Γ (transitive n)) (ht : Derives Γ (transitive s))
-    (hno : Derives Γ (Formula.mem n n).neg) (hsno : Derives Γ (Formula.mem s s).neg)
-    (hsn : Derives Γ (successor s n)) (hr : Derives Γ (edge f n r)) (hv : Derives Γ (unionOf v r)) :
+model_theorem with_union {m} {Γ : Context m} (f n s r v z a : Fin m)
+    ⟪iterationAxioms⟫
+    (hf : Derives Γ (track f s z a)) ⟪extensionPreservation⟫ (hr : Derives Γ (edge f n r)) (hv : Derives Γ (unionOf v r)) :
     Derives Γ (existsTrack s z a) := by
   have hext := GraphInsertExistence.exists_extension f s s v hp hu he (.conjL hf) hsno
   let W := GraphInsertSyntax.witness (Fin.last (m+2)) (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc
@@ -31,24 +27,14 @@ theorem with_union {m} {Γ : Context m} (f n s r v z a : Fin m)
   let Γw := Context.add W (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
   change Derives Γ (.ex (.ex (.ex W))) at hext
   apply eliminate_three W _ hext
-  have heW : Derives Γw (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using IterationBaseExistence.under_three he W
-  have hfW : Derives Γw (raised_coords% track 3 (f s z a)) := by
-    simpa only [Formula.raise, track_rename] using IterationBaseExistence.under_three hf W
-  have hnW : Derives Γw (transitive n.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, transitive_rename] using IterationBaseExistence.under_three hn W
-  have htW : Derives Γw (transitive s.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, transitive_rename] using IterationBaseExistence.under_three ht W
+  move_facts (IterationBaseExistence.under_three · W) with [he => heW : closed_rename, hf => hfW : track_rename,
+    hn => hnW : transitive_rename, ht => htW : transitive_rename]
   have hnoW : Derives Γw ((Formula.mem n.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc).neg) := by
     simpa only [Formula.raise, Formula.neg, Formula.rename] using IterationBaseExistence.under_three hno W
   have hsnoW : Derives Γw ((Formula.mem s.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc).neg) := by
     simpa only [Formula.raise, Formula.neg, Formula.rename] using IterationBaseExistence.under_three hsno W
-  have hsnW : Derives Γw (successor s.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using IterationBaseExistence.under_three hsn W
-  have hrW : Derives Γw (edge f.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, edge_rename] using IterationBaseExistence.under_three hr W
-  have hvW : Derives Γw (unionOf v.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using IterationBaseExistence.under_three hv W
+  move_facts (IterationBaseExistence.under_three · W) with [hsn => hsnW : successor_rename,
+    hr => hrW : edge_rename, hv => hvW : unionOf_rename]
   have hW : Derives Γw W := .hyp (Or.inl rfl)
   have hw := IterationExtension.witness_preserved (Fin.last (m+2)) (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc
     f.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc
@@ -57,13 +43,9 @@ theorem with_union {m} {Γ : Context m} (f n s r v z a : Fin m)
   close_raised [existsTrack_rename] from intro_track (Fin.last (m+2)) (Fin.last (m+1)).castSucc
     s.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc hw
 
-theorem with_value {m} {Γ : Context m} (f n s r z a : Fin m)
-    (hp : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
-    (hu : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (track f s z a)) (hn : Derives Γ (transitive n)) (ht : Derives Γ (transitive s))
-    (hno : Derives Γ (Formula.mem n n).neg) (hsno : Derives Γ (Formula.mem s s).neg)
-    (hsn : Derives Γ (successor s n)) (hr : Derives Γ (edge f n r)) : Derives Γ (existsTrack s z a) := by
+model_theorem with_value {m} {Γ : Context m} (f n s r z a : Fin m)
+    ⟪iterationAxioms⟫
+    (hf : Derives Γ (track f s z a)) ⟪extensionPreservation⟫ (hr : Derives Γ (edge f n r)) : Derives Γ (existsTrack s z a) := by
   have hv := union_instance r hu
   obtain_object [change] V := unionOf (Fin.last m) r.castSucc from hv in Γv : Γ
   move_facts (under · V) with [hp => hpV : closed_rename, hu => huV : closed_rename, he => heV : closed_rename,
@@ -75,13 +57,9 @@ theorem with_value {m} {Γ : Context m} (f n s r z a : Fin m)
   close_raised [existsTrack_rename] from with_union f.castSucc n.castSucc s.castSucc r.castSucc (Fin.last m) z.castSucc a.castSucc
     hpV huV heV hfV hnV htV hnoV hsnoV hsnV hrV hV
 
-theorem exists_successor {m} {Γ : Context m} (f n s z a : Fin m)
-    (hp : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
-    (hu : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (track f s z a)) (hn : Derives Γ (transitive n)) (ht : Derives Γ (transitive s))
-    (hno : Derives Γ (Formula.mem n n).neg) (hsno : Derives Γ (Formula.mem s s).neg)
-    (hsn : Derives Γ (successor s n)) : Derives Γ (existsTrack s z a) := by
+model_theorem exists_successor {m} {Γ : Context m} (f n s z a : Fin m)
+    ⟪iterationAxioms⟫
+    (hf : Derives Γ (track f s z a)) ⟪extensionPreservation⟫ : Derives Γ (existsTrack s z a) := by
   have hr := GraphProperties.output_exists f s n (.conjL hf) (InsertLogic.new_member s n n hsn)
   obtain_object [change] R := edge f.castSucc n.castSucc (Fin.last m) from hr in Γr : Γ
   move_facts (under · R) with [hp => hpR : closed_rename, hu => huR : closed_rename, he => heR : closed_rename,

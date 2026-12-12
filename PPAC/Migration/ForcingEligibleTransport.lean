@@ -24,16 +24,19 @@ open ForcingFormula (Force)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
 
+model_hypotheses ForcingEligibleTransport.nameTransport :=
+  (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+  (hG : ForcingLabelPermutations.Carrier I (env G)) (hNormal : ForcingNormalFilter.Normal I (env G) (env F))
+  (hpi : Permutation I pi)
+  (ha : ForcingProductFamily.Action (env (rho 0)) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)) pi a)
+  (hc : CohenPart (env (rho 1)) (env (rho 2)) (env (rho 3)) pi ac)
+  (hg : CohenFilter (env (rho 3)) g) (hImage : Image ac g gT)
+  (hr : Injection (env (rho 0)) I r) (hrT : Injection (env (rho 0)) I rT)
+  (hComp : CompositionGraph (env (rho 0)) pi r rT)
+
 model_theorem name_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w pi a ac g gT r rT labels E ET sigma sigmaT : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hNormal : ForcingNormalFilter.Normal I (env G) (env F))
-    (hpi : Permutation I pi)
-    (ha : ForcingProductFamily.Action (env (rho 0)) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)) pi a)
-    (hc : CohenPart (env (rho 1)) (env (rho 2)) (env (rho 3)) pi ac)
-    (hg : CohenFilter (env (rho 3)) g) (hImage : Image ac g gT)
-    (hr : Injection (env (rho 0)) I r) (hrT : Injection (env (rho 0)) I rT)
-    (hComp : CompositionGraph (env (rho 0)) pi r rT)
+    ⟪ForcingEligibleTransport.nameTransport⟫
     (hLabels : Action (env (rho 6)) a labels labels) (hE : Action (env (rho 6)) a E ET)
     (hs : Action (env (rho 6)) a sigma sigmaT) :
     EligibleName (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (env (rho 6)) gT rT labels ET sigmaT ↔
@@ -67,14 +70,7 @@ model_theorem name_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssi
 model_theorem class_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e pi a ac g gT r rT labels E ET X Y pr ps f x y : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hNormal : ForcingNormalFilter.Normal I (env G) (env F))
-    (hpi : Permutation I pi)
-    (ha : ForcingProductFamily.Action (env (rho 0)) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)) pi a)
-    (hc : CohenPart (env (rho 1)) (env (rho 2)) (env (rho 3)) pi ac)
-    (hg : CohenFilter (env (rho 3)) g) (hImage : Image ac g gT)
-    (hr : Injection (env (rho 0)) I r) (hrT : Injection (env (rho 0)) I rT)
-    (hComp : CompositionGraph (env (rho 0)) pi r rT)
+    ⟪ForcingEligibleTransport.nameTransport⟫
     (hLabels : Action (env (rho 6)) a labels labels) (hE : Action (env (rho 6)) a E ET)
     (hPr : ForcingLocalQuotient.Projection (orderFormula (rho 0) mul) env (env (rho 6)) g r X pr)
     (hPs : ForcingLocalQuotient.Projection (orderFormula (rho 0) mul) env (env (rho 6)) gT rT Y ps)
@@ -82,9 +78,7 @@ model_theorem class_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAss
     (hxy : PureKuratowski.PairMember M x y f) :
     Eligible (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (env (rho 6)) gT rT labels ET ps y ↔
       Eligible (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (env (rho 6)) g r labels E pr x := by
-  have hOrder : ForcingCohenOrderAction.OrderPreserving ac := by
-    obtain ⟨_,t,_,_,ht,_,_,hacg⟩ := hc
-    exact ForcingCohenOrderAction.graph_order hp.2.2.1 ht hacg
+  have hOrder := ForcingLocalTransport.part_order hp.2.2.1 hc
   have hgT := ForcingLocalTransport.filter_image (ForcingLocalTransport.part_permutation hc) hOrder hg hImage
   obtain ⟨sigma,tau,hsx,hAct,hty⟩ := (hGraph x y).mp hxy
   exact (ForcingEligibility.eligible_ofName hM env rho G F mul hm hp hgT hrT hPs hty).trans
@@ -92,8 +86,7 @@ model_theorem class_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAss
       (ForcingEligibility.eligible_ofName hM env rho G F mul hm hp hg hr hPr hsx).symm)
 
 /-- The original labelSet, rather than a postulated fixed class of labels. -/
-theorem literal_labels_fixed (hM : FirstOrder.Theory.Models M nativeZF)
-    {v : Fin 7 → M.Carrier .set} {I K B w G F mu pi inv c a ai labelMap top bit labels : M.Carrier .set}
+model_theorem literal_labels_fixed ⟪sevenPlaceModelAssignment⟫ {I K B w G F mu pi inv c a ai labelMap top bit labels : M.Carrier .set}
     (hData : ForcingProductCovariance.SystemData v I K B w G F mu pi inv c a ai)
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hSmall : ForcingSupportSize.Small w mu)
     (hNormal : ForcingNormalFilter.Normal I G F) (hLabelMap : ForcingConditionGraphs.FunctionOn K labelMap)
@@ -110,14 +103,7 @@ fixes q and E by their original support hypotheses. -/
 model_theorem object_bijection (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e pi a ac g gT r rT q qT labels E ET X Y pr ps f Q T V U : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hNormal : ForcingNormalFilter.Normal I (env G) (env F))
-    (hpi : Permutation I pi)
-    (ha : ForcingProductFamily.Action (env (rho 0)) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)) pi a)
-    (hc : CohenPart (env (rho 1)) (env (rho 2)) (env (rho 3)) pi ac)
-    (hg : CohenFilter (env (rho 3)) g) (hImage : Image ac g gT)
-    (hr : Injection (env (rho 0)) I r) (hrT : Injection (env (rho 0)) I rT)
-    (hComp : CompositionGraph (env (rho 0)) pi r rT)
+    ⟪ForcingEligibleTransport.nameTransport⟫
     (hq : Injection (env (rho 0)) I q) (hqT : CompositionGraph (env (rho 0)) pi q qT)
     (hLabels : Action (env (rho 6)) a labels labels) (hE : Action (env (rho 6)) a E ET)
     (hPr : ForcingLocalQuotient.Projection (orderFormula (rho 0) mul) env (env (rho 6)) g r X pr)
@@ -258,9 +244,7 @@ model_theorem assemble_app (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagram
     (fun y => (hRangeT y).trans (hAT y).symm)
   subst AT'
   obtain ⟨nf,hnf,hnGraph,hnOnto⟩ := ForcingLocalNameTransport.exists_graph hM hData hStable hArI hATImage hHr hHT hX hY
-  have hOrder : ForcingCohenOrderAction.OrderPreserving ac := by
-    obtain ⟨_,t,_,_,ht,_,_,hacg⟩ := hc
-    exact ForcingCohenOrderAction.graph_order hp.2.2.1 ht hacg
+  have hOrder := ForcingLocalTransport.part_order hp.2.2.1 hc
   have hgT := ForcingLocalTransport.filter_image (ForcingLocalTransport.part_permutation hc) hOrder hg hImage
   obtain ⟨f,hf,hGraph,hOnto⟩ := ForcingLocalQuotientTransport.exists_transport hM hnf.1 hnGraph hnOnto hpr hps hQ hT hPr hPs
     (ForcingLocalQuotient.equality_law hM env rho mul hm hp hg hr hPr)

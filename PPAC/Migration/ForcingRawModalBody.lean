@@ -1,3 +1,4 @@
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingRawGuardOpening
 import PPAC.Migration.ForcingRawNegTail
@@ -35,19 +36,11 @@ theorem nested_from_query {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma
     (hinner : Derives Gamma (binaryCode kind w O L I))
     (hq : Derives Gamma (substituted w D S a f z T X Y)) :
     Derives Gamma (nestedOutputs kind w D S a f z T M O L I Y) := by
-  let E := ForcingFormulaDiagram.binaryBody kind w D S a f z T M I Y
-  let Delta := Context.add E (raisedContext 2 Gamma)
-  apply HornBinderRules.eliminate_many 2 E _
-    (ForcingFormulaDiagram.binary_output hZ kind w D S a f z T X M I Y hw houter hq)
-  have he : Derives Delta E := .hyp (Or.inl rfl)
+  obtain_objects 2, he : E := ForcingFormulaDiagram.binaryBody kind w D S a f z T M I Y from (ForcingFormulaDiagram.binary_output hZ kind w D S a f z T X M I Y hw houter hq) in Delta : Gamma
   move_facts (HornBinderRules.under_body 2 · E) with [hw => hw2, hinner => hinner2 : binaryCode_rename]
-  let F := mapped_coords% (ForcingFormulaDiagram.binaryBody kind) [old 2] (w D S a f z T O L) (slot 2 1)
-  let Xi := Context.add F (raisedContext 2 Delta)
-  apply HornBinderRules.eliminate_many 2 F _
-    (ForcingFormulaDiagram.binary_output (HornBinderRules.zf_body 2 hZ E) kind
+  obtain_objects 2, hf : F := mapped_coords% (ForcingFormulaDiagram.binaryBody kind) [old 2] (w D S a f z T O L) (slot 2 1) from (ForcingFormulaDiagram.binary_output (HornBinderRules.zf_body 2 hZ E) kind
       (old 2 w) (old 2 D) (old 2 S) (old 2 a) (old 2 f) (old 2 z) (old 2 T)
-      (old 2 I) (old 2 O) (old 2 L) (slot 2 1) hw2 hinner2 (.conjR (.conjR he)))
-  have hf : Derives Xi F := .hyp (Or.inl rfl)
+      (old 2 I) (old 2 O) (old 2 L) (slot 2 1) hw2 hinner2 (.conjR (.conjR he))) in Xi : Delta
   have he4 := of_eq (mapped_coords% (ForcingFormulaDiagram.binaryData_rename kind) [old 2] (w D S a f z T M I Y)
     (slot 2 0) (slot 2 1) (old 2)) (HornBinderRules.under_body 2 he F)
   have out : Derives Xi (nestedOutputs kind (old 2 (old 2 w)) (old 2 (old 2 D)) (old 2 (old 2 S))
@@ -87,10 +80,7 @@ private theorem at_opened {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma
     (hp : Derives Gamma (ForcingFreshParentOpening.data w z a f alpha b A B t R S n x Parent v u))
     (hs : Derives Gamma (shell w n M O L I X)) :
     Derives Gamma (outputs w (u 7) (v 9) alpha f z B M O L I (u 8)) := by
-  have src := Derives.conjL hp
-  have hw := Derives.conjL src
-  have all := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR src)))))))
-  have raw := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hp))))))))
+  read_conjunction hp as ⟨src @ ⟨hw, _, _, _, _, _, _, all, _⟩, _, _, _, _, _, _, _, raw, _⟩
   have eq := SyntaxLogicalFields.single_fields hZ 9 w x X n hw all (.conjL hs)
   have hq := SyntaxMixedFormulaJudgmentSubst.subst_n w (u 7) (v 9) alpha f z B x (u 8) X eq raw
   exact from_query hZ w (u 7) (v 9) alpha f z B M O L I X (u 8) hw (.conjL (.conjR hs)) (.conjR (.conjR hs)) hq
@@ -116,13 +106,8 @@ theorem from_shell {k m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma) (Re
     (hm : Derives Gamma (ForcingGuardCode.compiled false Reln w alpha f head M))
     (ho : Derives Gamma (ForcingGuardCode.compiled true Reln w alpha f head O)) :
     Derives Gamma (guarded Reln w (u 7) (v 9) alpha f z B t head M O L I (u 8)) := by
-  let F := data (old 4 w) (old 4 (u 7)) (old 4 (v 9)) (old 4 alpha) (old 4 f) (old 4 z) (old 4 B)
-    (old 4 M) (old 4 O) (old 4 L) (old 4 I) (old 4 (u 8)) (slot 4)
-  let Delta := Context.add F (raisedContext 4 Gamma)
-  apply HornBinderRules.eliminate_many 4 F _
-    (at_opened hZ w z a f alpha b A B t R S n x Parent M O L I X v u hp hs)
-  have hF : Derives Delta F := .hyp (Or.inl rfl)
-  have hZ4 := HornBinderRules.zf_body 4 hZ F
+  with_zf hZ as hZ4 : obtain_objects 4, hF : F := data (old 4 w) (old 4 (u 7)) (old 4 (v 9)) (old 4 alpha) (old 4 f) (old 4 z) (old 4 B)
+    (old 4 M) (old 4 O) (old 4 L) (old 4 I) (old 4 (u 8)) (slot 4) from (at_opened hZ w z a f alpha b A B t R S n x Parent M O L I X v u hp hs) in Delta : Gamma
   move_facts (HornBinderRules.under_body 4 · F) with [hp => hp4 : ForcingFreshParentOpening.data_rename,
     hh => hh4 : SyntaxMixedImageHead.head_rename, hm => hm4 : ForcingGuardCode.compiled_rename,
     ho => ho4 : ForcingGuardCode.compiled_rename]
@@ -188,8 +173,7 @@ theorem from_negative {k m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
   obtain_objects 5, he : E := ForcingNegCode.body Reln w a alpha f j N n from (.conjR hc) in Delta : Gamma
   obtain_objects 4, hf : F := ForcingNegCode.shellBody (old 5 w) (old 5 a) (old 5 alpha) (old 5 f) (slot 5 3) (slot 5 4) (slot 5 2) (old 5 n)
     from (.conjR (.conjR (.conjR (.conjR he)))) in Xi : Delta
-  have hp1 := of_eq (ForcingFreshParentOpening.data_rename w z a f alpha b A B t R S n x Parent v u (old 5))
-    (HornBinderRules.under_body 5 hp E)
+  move_facts (HornBinderRules.under_body 5 · E) with [hp => hp1 : ForcingFreshParentOpening.data_rename]
   have hp2 := of_eq (mapped_coords% ForcingFreshParentOpening.data_rename [old 5] (w z a f alpha b A B t R S n x Parent)
     (fun i => old 5 (v i)) (fun i => old 5 (u i)) (old 4)) (HornBinderRules.under_body 4 hp1 F)
   have he2 : Derives Xi (ForcingNegCode.data Reln (old 4 (old 5 w)) (old 4 (old 5 a)) (old 4 (old 5 alpha)) (old 4 (old 5 f)) (old 4 (old 5 j))
@@ -225,12 +209,7 @@ theorem member_atom_at_index {m} {Gamma : Context m} (hZ : ZFContext.Evidence Ga
     (hq : Derives Gamma (substituted w D S a f c T q Y)) :
     Derives Gamma (ForcingMemberGuardOpening.result w P V Y) := by
   have hl := Derives.conjR (SyntaxMixedFormulaOutput.input_of_substituted hZ w D S a f c T q Y hw hq)
-  let E := ForcingFormulaAtoms.atomBody true w sym D S a f c T head carrier Y
-  let Delta := Context.add E (raisedContext 2 Gamma)
-  apply HornBinderRules.eliminate_many 2 E _
-    (ForcingFormulaAtoms.atom_output hZ true w sym D S a f c T q head carrier Y hw (.conjR (.conjR hsrc)) hq)
-  have he : Derives Delta E := .hyp (Or.inl rfl)
-  have hZ2 := HornBinderRules.zf_body 2 hZ E
+  with_zf hZ as hZ2 : obtain_objects 2, he : E := ForcingFormulaAtoms.atomBody true w sym D S a f c T head carrier Y from (ForcingFormulaAtoms.atom_output hZ true w sym D S a f c T q head carrier Y hw (.conjR (.conjR hsrc)) hq) in Delta : Gamma
   move_facts (HornBinderRules.under_body 2 · E) with [hw => hw2,
     hl => hl2 : SyntaxMixedImageCodeSyntax.termLists_rename, hhead => hh2 : SyntaxVariableSyntax.code_rename,
     hsrc => hc2 : ForcingMemberGuard.data_rename]

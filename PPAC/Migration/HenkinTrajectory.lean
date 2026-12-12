@@ -255,19 +255,15 @@ theorem run {w z F b₀ D₀} (ow : ConstructibleParameters.omegaValue (V).mem w
   obtain ⟨cube,cu⟩ := ZF.exists_cartesianProduct zf I w square
   let env : Env V 3 := ((⟨fun _ => w,fun _ => w⟩ : Env V 1).push z).push F
   let φ : Project.UnarySchema 3 := ⟨valid_m 3 2 1 0,valid_closed ..⟩
-  obtain ⟨P,cut⟩ := ZF.separation_exists_d zf φ env cube
-  have car (s) : (V).mem s P ↔ Valid (M := M) w z F s := by
-    have eqv := (cut s).trans (and_congr Iff.rfl (valid_at hM (env.push s) 3 2 1 0))
-    refine ⟨fun hs => (eqv.mp hs).2,fun hs => eqv.mpr ⟨?_,hs⟩⟩
-    obtain ⟨i,b,D,hi,⟨c,hc,hd⟩,st⟩ := hs
+  obtain ⟨P,car,sub⟩ := ExactSeparation.bounded_subset zf φ env cube (fun s => valid_at hM (env.push s) 3 2 1 0) (by
+    rintro s ⟨i,b,D,hi,⟨c,hc,hd⟩,st⟩
     have ⟨bn,dn⟩ := HenkinRebase.natural_fields hM st.1
-    exact (cu s).mpr ⟨i,hi,c,(sq c).mpr ⟨b,bn,D,dn,hd⟩,hc⟩
-  obtain ⟨idw,hid⟩ := Structure.Equinumerous.refl zf I w
-  have self : (V).CardinalLessOrEqual I w w := ⟨idw,hid.1⟩
-  have inf : (V).IsInfiniteCardinal I w w := ⟨ExistingCardinalBounds.omega_cardinal_l I zf hw,self⟩
+    exact (cu s).mpr ⟨i,hi,c,(sq c).mpr ⟨b,bn,D,dn,hd⟩,hc⟩)
+  have inf := ExistingCardinalBounds.omega_infinite_l I zf hw
+  have self := inf.2
   have squareSmall := ExistingCardinalBounds.infinite_product_l I zf hw inf self self sq
   obtain ⟨cubemap,hc⟩ := ExistingCardinalBounds.infinite_product_l I zf hw inf self squareSmall cu
-  obtain ⟨incl,hi⟩ := ZF.exists_inclusionInjection zf I (show (V).MemberSubset P cube from fun s hs => ((cut s).mp hs).1)
+  obtain ⟨incl,hi⟩ := ZF.exists_inclusionInjection zf I sub
   obtain ⟨J,inj⟩ := ZF.exists_compositionInjection zf I hi hc
   let link : Project.BinarySchema 3 := ⟨link_m 4 3 2 0 1,link_closed ..⟩
   obtain ⟨R,_,edges⟩ := ZF.exists_setRelationOn_of_denote zf I link env P

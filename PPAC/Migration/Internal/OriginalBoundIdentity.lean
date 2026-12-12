@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.ObtainObjects
 import PPAC.Migration.Internal.HornVariableExpr
 
 
@@ -12,15 +13,10 @@ open YesMetaZFC.Automation.ObjectSyntaxTransform (boundIdentity varCode)
 def fields (three : Bool) : Fin 5 → Expr 3 := HornRowFields.five (.literal (mode three)) (.var 0) (.var 1)
   (varCode false (.var 2)) (varCode false (.var 2))
 
-theorem application_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
-    (w r R : Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
+family_theorem application_identity ⟪originalIdentityTrace [idx => R]⟫
     (ha : Derives Γ (application (boundIdentity (mode three)) w r R)) : Derives Γ (.equal (xs 4) (xs 3)) := by
   let rule := boundIdentity (mode three)
-  let B := body rule w r R
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornApplicationRules.eliminate_application rule w r R _ ha
-  have hZ1 := HornBinderRules.zf_body 3 hZ B
+  with_zf hZ as hZ1 : obtain_objects 3, B := body rule w r R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hg : Derives Δ (graph (Expr.node (.literal 1) (List.ofFn (fields three))) (old 3 w) (slot 3) (old 3 r)) := .conjL (.conjR (.conjR hB))
@@ -29,21 +25,16 @@ theorem application_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
   have he := HornExprUnique.unique hZ1 (varCode false (.var 2)) _ _ _ _ hw1 (.conjL hB) houtput hinput
   simpa only [Formula.rename] using he
 
-theorem trace_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
-    (w r idx : Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral (mode three) (xs 0)))
+model_theorem trace_identity ⟪originalIdentityTrace⟫ (hm : Derives Γ (SyntaxNumeralSyntax.numeral (mode three) (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (ht : Derives Γ (HornLookupConditionSyntax.condition w r)) : Derives Γ (.equal (xs 4) (xs 3)) := by
-  obtain_object hB : B from ht in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from ht in Δ : Γ
   move_facts (under · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hm => hm1 : SyntaxNumeralSyntax.numeral_rename, hv => hv1 : SyntaxVariableSyntax.code_rename]
   have ha := OriginalVariableDispatch.closed_member_application hZ1 three true _ _ _ _ _ hw1 hc1 hm1 hv1 (.conjR (.conjR hB)) (.conjL (.conjR hB))
   exact application_identity hZ1 three _ _ _ _ hw1 hc1 ha
 
-theorem identity_trace {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
-    (w r idx : Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral (mode three) (xs 0)))
+model_theorem identity_trace ⟪originalIdentityTrace⟫ (hm : Derives Γ (SyntaxNumeralSyntax.numeral (mode three) (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3))) (he : Derives Γ (.equal (xs 4) (xs 3))) :
     Derives Γ (HornLookupConditionSyntax.condition w r) := by
   let env := OriginalLookupExpr.rowFields (xs 1) (xs 2) idx
@@ -65,15 +56,11 @@ theorem identity_trace {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three 
   have hall : ∀ i : Fin 3, i ∈ (boundIdentity (mode three)).head.variables := by cases three <;> decide
   exact OriginalScalarPositive.leaf_condition hZ (boundIdentity (mode three)) hmem rfl rfl hall w r env hw henv hh
 
-theorem trace_iff_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
-    (w r idx : Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral (mode three) (xs 0)))
+model_theorem trace_iff_identity ⟪originalIdentityTrace⟫ (hm : Derives Γ (SyntaxNumeralSyntax.numeral (mode three) (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3))) :
     Derives Γ ((HornLookupConditionSyntax.condition w r).iff (.equal (xs 4) (xs 3))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact trace_identity (ZFContext.add hZ _) three w r idx xs (add hw _) (add hc _) (add hm _) (add hv _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact identity_trace (ZFContext.add hZ _) three w r idx xs (add hw _) (add hc _) (add hm _) (add hv _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact trace_identity (ZFContext.add hZ _) three w r idx xs (add hw _) (add hc _) (add hm _) (add hv _) (.hyp (Or.inl rfl))
+  · exact identity_trace (ZFContext.add hZ _) three w r idx xs (add hw _) (add hc _) (add hm _) (add hv _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.OriginalBoundIdentity

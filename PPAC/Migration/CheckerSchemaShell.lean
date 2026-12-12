@@ -28,7 +28,7 @@ theorem fresh {w z b t u X} (ow : ConstructibleParameters.omegaValue (V).mem w) 
   have hw : Source.Derives (SourceInterpretation.valuation (V).mem v) (OmegaSyntax.omega 0) := .hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)
   have empty : Source.Derives (SourceInterpretation.valuation (V).mem v) (OmegaSyntax.empty 2) := .hyp ez
   have zw := SourceInterpretation.read v (OmegaStructureAlgebra.zero_member 0 2 (ZFContext.arithmetic zf).base.extensionality hw empty)
-  have neutral := (HenkinIndex.sum_at v 0 1 2 1).mp (SourceInterpretation.read v (ZFArithmetic.add_zero zf 0 1 2 hw (.hyp bw) empty))
+  have neutral := HenkinIndex.sum_zero_right hM ow bw ez
   obtain ⟨one,succ,nat⟩ := (ForcingSeparationTrace.source_omega hM v 0 ow).1.2 z zw
   exact ⟨b,z,one,(next_spec hM b).predecessor_mem,(up.2 b X).mpr (Or.inl ⟨rfl,rfl⟩),ez,succ,nat,bw,
     CheckerSubsetSlots.sum_succ hM ow bw zw neutral succ (next_spec hM b)⟩
@@ -37,8 +37,7 @@ theorem shift {w b t u X Y k} (ow : ConstructibleParameters.omegaValue (V).mem w
     (up : SetTheory.Internal.Senv_update_d I t b Y u) : Slot hM w (next hM b) u (k+1) X := by
   obtain ⟨p,j,d,pb,px,num,sj,dw,pw,sum⟩ := atX
   let v := w ::: d ::: j ::: Fin.elim0
-  have nd := (num_at v (k+1) 1).mp (SourceInterpretation.read v (SyntaxNumeralSyntax.intro_succ (Γ := SourceInterpretation.valuation (V).mem v) k 1 2
-    (.hyp ((num_at v k 2).mpr num)) (.hyp ((HenkinRebase.succ_at hM v 1 2).mpr sj))))
+  have nd := HenkinAssignment.numeral_successor hM num sj
   have hw := ForcingSeparationTrace.source_omega hM v 0 ow
   obtain ⟨D,sd,inD⟩ := hw.1.2 d dw
   have ne : p ≠ b := fun e => KP.mem_irrefl_d (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) b (e ▸ pb)
@@ -97,9 +96,7 @@ private theorem evaluate {w z c Q S} {holes : Fin 3 → (V).Domain} (ow : Constr
     obtain ⟨x,head,row⟩ := binder_value hM all_ (expr p) ow nat val
     have sd := next_spec hM b
     have child := HenkinQuotientTruth.quantified_body_type hM all_ ow sd head ty
-    let v := w ::: b ::: z ::: n ::: Fin.elim0
-    have bw : (V).mem b w := SourceInterpretation.read v (Source.Derives.conjL (Source.Derives.conjR
-      (FormulaCodeProperties.guards (Γ := SourceInterpretation.valuation (V).mem v) 0 3 1 2 (.hyp ((HenkinRebase.typed_at v 0 1 2 3).mpr ty)))))
+    have bw : (V).mem b w := (SourceInterpretation.typed_guards ty).2.1
     have point {X u} (xQ : (V).mem X Q) (changed : SetTheory.Internal.Senv_update_d I t b X u) :=
       ih row child (changed.function_l I fn bw xQ) (X ::: vals)
         (fun i => Fin.cases (fresh hM ow ez bw changed) (fun j => shift hM ow (slots j) changed) i)

@@ -16,6 +16,9 @@ def compatible {m} (bound : Bool) (w depth a b R S : Fin m) : Formula m := .all 
   (point bound w.castSucc.castSucc.castSucc depth.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc
     R.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)))))
 
+/-- The index represented by the mode coordinate of this operation frame. -/
+abbrev modeIndex : Nat := 1
+
 def frame {m} (w mode depth P a b c e R S : Fin m) : Formula m :=
   (SyntaxNumeralSyntax.numeral 1 mode).conj ((OriginalTermTraceSyntax.metadata w depth P).conj
     ((SyntaxMixedImageCodeSyntax.termLists w a b c e R S).conj

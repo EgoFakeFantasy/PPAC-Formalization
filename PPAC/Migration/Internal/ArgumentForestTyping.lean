@@ -34,8 +34,7 @@ theorem typed_of_list {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w l a b n)) : Derives Γ (typedInputs k w a b xs) := by
   apply intro_typed
   intro j
-  obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ j.val w hw) in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from (SyntaxNumerals.exists_numeral hZ j.val w hw) in Δ : Γ
   move_facts (under · B) with [hw => hw1, hl => hl1 : numeral_rename, hf => hf1 : forest_rename,
     hL => hL1 : SyntaxMixedImageCodeSyntax.termList_rename]
   have hIndex := SyntaxNumeralMembers.index_member hZ1 k j l.castSucc (Fin.last m) hl1 (.conjR hB)
@@ -48,10 +47,8 @@ theorem list_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat)
     (hl : Derives Γ (numeral k l)) (hc : Derives Γ (SyntaxTermSyntax.contexts w a b))
     (hf : Derives Γ (forest k w xs n)) :
     Derives Γ ((SyntaxMixedImageCodeSyntax.termList w l a b n).iff (typedInputs k w a b xs)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact typed_of_list (ZFContext.add hZ _) k w l a b n xs (add hw _) (add hl _) (add hf _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact list_of_forest (ZFContext.add hZ _) k w l a b n xs (add hw _) (add hl _) (add hc _) (add hf _) (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · exact typed_of_list (ZFContext.add hZ _) k w l a b n xs (add hw _) (add hl _) (add hf _) (.hyp (Or.inl rfl))
+  · exact list_of_forest (ZFContext.add hZ _) k w l a b n xs (add hw _) (add hl _) (add hc _) (add hf _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.ArgumentForestTyping

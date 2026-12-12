@@ -24,14 +24,12 @@ theorem no_head_no_tail {m} {Γ : Context m} (w n : Fin m) (hn : Derives Γ (has
 theorem successor_absurd {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r s y : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hn : Derives Γ (hasCons true w n).neg) (hy : Derives Γ (returned w n s y)) : Derives Γ .bot := by
-  obtain_object hZval : Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
+  with_zf hZ as hZ1 : obtain_object hZval : Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
     from (.conjL (.conjL hw)) in Δ : Γ
-  have hZ1 := ZFContext.under hZ Z
   move_facts (under · Z) with [hw => hw1, hs => hs1 : successor_rename, hy => hy1 : returned_rename]
   have hn1 : Derives Δ (hasCons true w.castSucc n.castSucc).neg := of_eq (by simp only [Formula.raise, Formula.neg, Formula.rename, hasCons_rename]) (under hn Z)
   have hStep : Derives Δ (step false w.castSucc n.castSucc (Fin.last m)) := .disjR (.conjI (no_head_no_tail w.castSucc n.castSucc hn1) (.conjR hZval))
-  obtain_object hT : T from hy1 in Ξ : Δ
-  have hZ2 := ZFContext.under hZ1 T
+  with_zf hZ1 as hZ2 : obtain_object hT : T from hy1 in Ξ : Δ
   move_facts (under · T) with [hw1 => hw2, hs1 => hs2 : successor_rename]
   have hr2 : Derives Ξ (.mem r.castSucc.castSucc w.castSucc.castSucc) := under (under hr Z) T
   have hz2 : Derives Ξ (empty (Fin.last m).castSucc) := of_eq (empty_rename (Fin.last m) Fin.castSucc) (under (.conjR hZval) T)
@@ -50,9 +48,8 @@ theorem point_absurd {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y 
     let hd := OmegaStructureAlgebra.decomposition_at w i
       (OmegaStructureInduction.decomposition w (ZFContext.separation (ZFContext.add hZ N) OmegaStructureSyntax.splitMatrix) (add hw N)) (add hi N)
     have hp := OmegaStructureAlgebra.nonzero_predecessor w i hd (Derives.hyp (Γ := Context.add N Γ) (Or.inl rfl))
-    let P := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m))
-    let Δ := Context.add P (Context.image Formula.raise (Context.add N Γ))
-    apply Derives.exE (p := P) hp
+    obtain_objects 1, P := (Formula.mem (Fin.last m) w.castSucc).conj (successor i.castSucc (Fin.last m)) in Δ : (Context.add N Γ)
+      via (Derives.exE (p := P) hp)
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add hw N) P)
     have hn1 : Derives Δ (hasCons true w.castSucc n.castSucc).neg := of_eq (by simp only [Formula.raise, Formula.neg, Formula.rename, hasCons_rename]) (under (add hn N) P)
     have hy1 : Derives Δ (returned w.castSucc n.castSucc i.castSucc y.castSucc) := of_eq (returned_rename w n i y Fin.castSucc) (under (add hy N) P)
@@ -64,9 +61,8 @@ theorem no_cons_rejected {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n 
     Derives Γ (rejected w n i) := by
   apply Derives.impI
   let C := hasOutput w n i
-  let Y := returned w.castSucc n.castSucc i.castSucc (Fin.last m)
-  let Δ := Context.add Y (Context.image Formula.raise (Context.add C Γ))
-  apply Derives.exE (p := Y) (.hyp (Or.inl rfl))
+  obtain_objects 1, Y := returned w.castSucc n.castSucc i.castSucc (Fin.last m) in Δ : (Context.add C Γ)
+    via (Derives.exE (p := Y) (.hyp (Or.inl rfl)))
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add hw C) Y)
   have hi1 : Derives Δ (.mem i.castSucc w.castSucc) := under (add hi C) Y
   have hn1 : Derives Δ (hasCons true w.castSucc n.castSucc).neg := of_eq (by simp only [Formula.raise, Formula.neg, Formula.rename, hasCons_rename]) (under (add hn C) Y)

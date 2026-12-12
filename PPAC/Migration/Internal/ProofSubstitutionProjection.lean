@@ -22,12 +22,10 @@ theorem formula_query_at_one {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
 theorem formula_query_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (env : Fin 6 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 6 w env)) :
     Derives Γ ((ProjectionExprQuery.query formulaProjection w env).iff (atOne w (env 4) (env 5))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := ProjectionExprQuery.query formulaProjection w env
-    let B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 1 (Fin.last m))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (SyntaxNumerals.exists_numeral (ZFContext.add hZ E) 1 w (add hw E))
+  apply Derives.conjImpI
+  · let E := ProjectionExprQuery.query formulaProjection w env
+    obtain_objects 1, B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 1 (Fin.last m)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (SyntaxNumerals.exists_numeral (ZFContext.add hZ E) 1 w (add hw E)))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hq : Derives Δ (ProjectionExprQuery.query formulaProjection w.castSucc (fun j => (env j).castSucc)) :=
@@ -35,12 +33,10 @@ theorem formula_query_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w :
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hf := Derives.impE (.conjL (formula_query_at_one (ZFContext.under (ZFContext.add hZ E) B) _ _ _ hw1 hn1 (.conjR hB))) hq
     exact of_eq (atOne_rename w (env 4) (env 5) Fin.castSucc).symm (intro_atOne _ _ _ _ (.conjR hB) hf)
-  · apply Derives.impI
-    let E := atOne w (env 4) (env 5)
-    let B := (SyntaxNumeralSyntax.numeral 1 (Fin.last m)).conj
-      (RawCodeFieldSyntax.field w.castSucc (env 4).castSucc (Fin.last m) (env 5).castSucc)
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+  · let E := atOne w (env 4) (env 5)
+    obtain_objects 1, B := (SyntaxNumeralSyntax.numeral 1 (Fin.last m)).conj
+      (RawCodeFieldSyntax.field w.castSucc (env 4).castSucc (Fin.last m) (env 5).castSucc) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)

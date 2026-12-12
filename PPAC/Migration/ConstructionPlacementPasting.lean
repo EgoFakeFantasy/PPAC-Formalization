@@ -2,6 +2,7 @@
 Retain BOTH exact intersections, pointwise fixed root, every prescribed edge
 and freshness outside the WHOLE source union. Reuse the original native graph
 constructor and already proved extend_permutation_off; no new graph backend. -/
+import PPAC.Migration.SmallCardinalBounds
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionPlacementExtensions
 
@@ -128,61 +129,50 @@ model_theorem extend_two_placements ⟪modelWithDirectedChoice⟫
   obtain ⟨U,f,hU,hf,hfa,hfb⟩ := paste_placements hM h
   have hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset U I :=
     fun x hx => ((hU x).mp hx).elim (h.1 x) (h.2.1 x)
-  have hSmall : Small U mu := (ForcingSupportSize.native_small hM U mu).mpr
-    (ExistingCardinalBounds.infinite_union_two_l pair hZF hw hMu
-      ((ForcingSupportSize.native_small hM A mu).mp hASmall)
-      ((ForcingSupportSize.native_small hM B mu).mp hBSmall) hU)
+  have hSmall : Small U mu := SmallCardinalBounds.union hM hw hMu hASmall hBSmall hU
   obtain ⟨p,hp,hExt,hAvoid⟩ := ConstructionPlacementExtensions.extend_permutation_off hM hChoice
     hw hMu hLarge hSub hvSub hKSub hSmall hv hK ((ForcingSupportSize.native_injection hM U I f).mp hf)
   exact ⟨U,p,hU,hp,fun x y hx haxy => hExt x y (hfa x y hx haxy),
     fun x y hx hbxy => hExt x y (hfb x y hx hbxy),hAvoid⟩
 
-def unionF {m : Nat} (U A B : Fin m) : Project.Formula 1 m :=
+model_formula unionF {m : Nat} (U A B : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound U.succ))
     (.disj (.mem (.bound 0) (.bound A.succ)) (.mem (.bound 0) (.bound B.succ))))
+  closed_by by
+    simp -implicitDefEqProofs [unionF,Definitional.Formula.FreeClosed]
 
-theorem unionF_freeClosed {m : Nat} (U A B : Fin m) : (unionF U A B).FreeClosed := by
-  simp -implicitDefEqProofs [unionF,Definitional.Formula.FreeClosed]
-
-def intersection {m : Nat} (A B root : Fin m) : Project.Formula 1 m :=
+model_formula intersection {m : Nat} (A B root : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound root.succ))
     (.conj (.mem (.bound 0) (.bound A.succ)) (.mem (.bound 0) (.bound B.succ))))
+  closed_by by
+    simp -implicitDefEqProofs [intersection,Definitional.Formula.FreeClosed]
 
-theorem intersection_freeClosed {m : Nat} (A B root : Fin m) : (intersection A B root).FreeClosed := by
-  simp -implicitDefEqProofs [intersection,Definitional.Formula.FreeClosed]
-
-def imageIntersection {m : Nat} (a A b B root : Fin m) : Project.Formula 1 m :=
+model_formula imageIntersection {m : Nat} (a A b B root : Fin m) : Project.Formula 1 m :=
   project_from ImageIntersection {m} (a A b B root) atom_rules [
     PairMember ↦ (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  closed_by by
+    simp -implicitDefEqProofs [imageIntersection,Definitional.Formula.FreeClosed,
+      Project.Formula.orderedPairMem_freeClosed]
 
-theorem imageIntersection_freeClosed {m : Nat} (a A b B root : Fin m) :
-    (imageIntersection a A b B root).FreeClosed := by
-  simp -implicitDefEqProofs [imageIntersection,Definitional.Formula.FreeClosed,
-    Project.Formula.orderedPairMem_freeClosed]
-
-def agreesOn {m : Nat} (S p a : Fin m) : Project.Formula 1 m :=
+model_formula agreesOn {m : Nat} (S p a : Fin m) : Project.Formula 1 m :=
   project_from AgreesOn {m} (S p a) atom_rules [
     PairMember ↦ (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  closed_by by
+    simp -implicitDefEqProofs [agreesOn,Definitional.Formula.FreeClosed,Project.Formula.orderedPairMem_freeClosed]
 
-theorem agreesOn_freeClosed {m : Nat} (S p a : Fin m) : (agreesOn S p a).FreeClosed := by
-  simp -implicitDefEqProofs [agreesOn,Definitional.Formula.FreeClosed,Project.Formula.orderedPairMem_freeClosed]
-
-def inputs {m : Nat} (I A B root a b : Fin m) : Project.Formula 1 m :=
+model_formula inputs {m : Nat} (I A B root a b : Fin m) : Project.Formula 1 m :=
   project_from Inputs {m} (I A B root a b) atom_rules [
     MemberSubset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
+  closed_by by
+    simp -implicitDefEqProofs [inputs,Definitional.Formula.FreeClosed,Project.Formula.subset,
+      intersection_freeClosed,ProjectSyntax.freeClosed,imageIntersection_freeClosed]
 
-theorem inputs_freeClosed {m : Nat} (I A B root a b : Fin m) : (inputs I A B root a b).FreeClosed := by
-  simp -implicitDefEqProofs [inputs,Definitional.Formula.FreeClosed,Project.Formula.subset,
-    intersection_freeClosed,ProjectSyntax.freeClosed,imageIntersection_freeClosed]
-
-def extended {m : Nat} (I A B v K a b U p : Fin m) : Project.Formula 1 m :=
+model_formula extended {m : Nat} (I A B v K a b U p : Fin m) : Project.Formula 1 m :=
   .conj (unionF U A B) (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I p))
     (.conj (agreesOn A p a) (.conj (agreesOn B p b) (ConstructionPlacementExtensions.avoids K p v U))))
-
-theorem extended_freeClosed {m : Nat} (I A B v K a b U p : Fin m) :
-    (extended I A B v K a b U p).FreeClosed := by
-  simp -implicitDefEqProofs [extended,Definitional.Formula.FreeClosed,unionF_freeClosed,
-    ProjectSyntax.freeClosed,agreesOn_freeClosed,ConstructionPlacementExtensions.avoids_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [extended,Definitional.Formula.FreeClosed,unionF_freeClosed,
+      ProjectSyntax.freeClosed,agreesOn_freeClosed,ConstructionPlacementExtensions.avoids_freeClosed]
 
 def constructionSentence : Project.Sentence where
   formula := Project.Formula.forallClosure 10

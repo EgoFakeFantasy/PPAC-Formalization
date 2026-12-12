@@ -34,13 +34,9 @@ theorem opened {w F m depth param a b R S c k ctx σ p n q} (ow : ConstructibleP
     obtain ⟨X,Y,hq,mx,my⟩ := HenkinMixedHeads.binary hM ow head mix
     exact .imp (ihl nt nd fr mx) (ihr nt nd fr my) hq (HenkinMixedHeads.typed mix)
   | ex sa _ body head _ ih =>
-    let v : Fin 2 → (V).Domain := w ::: depth ::: Fin.elim0
-    have dw := SourceInterpretation.read v (SyntaxNumerals.range (SourceInterpretation.zf hM v) k 0 1
-      (.hyp ((ConstructibleParameters.omega_at _ v 0).mpr ow)) (.hyp ((num_at v k 1).mpr nd)))
+    have dw := HenkinAssignment.numeral_mem_omega hM ow nd
     obtain ⟨D,su,Dw⟩ := (ForcingSeparationTrace.source_omega hM (fun _ : Fin 1 => w) 0 ow).1.2 depth dw
-    let e : Fin 2 → (V).Domain := depth ::: D ::: Fin.elim0
-    have ns := (num_at e (k+1) 1).mp (SourceInterpretation.read e (SyntaxNumeralSyntax.intro_succ
-      (Γ := SourceInterpretation.valuation (V).mem e) k 1 0 (.hyp ((num_at e k 0).mpr nd)) (.hyp ((HenkinRebase.succ_at hM e 1 0).mpr su))))
+    have ns := HenkinAssignment.numeral_successor hM nd su
     change Num (M := M) (k+1) D at ns
     obtain ⟨K,H,hl,cf⟩ := under_binder hM ow fr sa su
     obtain ⟨X,hX,mx⟩ := HenkinMixedHeads.existential hM ow head mix hl

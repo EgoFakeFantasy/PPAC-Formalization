@@ -13,21 +13,15 @@ theorem recursor_domain_subst {n m} {Γ : Context m} (q : Formula (n+3)) (τ : F
 
 theorem edge_graph_subst {m} {Γ : Context m} (f g r y : Fin m)
     (he : Derives Γ (.equal f g)) (hf : Derives Γ (edge f r y)) : Derives Γ (edge g r y) := by
-  have hi : Derives Γ ((edge (Fin.last m) r.castSucc y.castSucc).instantiate f) := by
-    simpa only [Formula.instantiate, edge_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hf
-  have hout := Derives.eqSubst (edge (Fin.last m) r.castSucc y.castSucc) he hi
-  simpa only [Formula.instantiate, edge_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hout
+  subst_object he in hf at_matrix (edge (Fin.last m) r.castSucc y.castSucc) via [edge_rename]
 
 theorem recursors_equal {n m} {Γ : Context m} (q : Formula (n+3)) (τ : Fin n → Fin m) (d f g : Fin m)
     (hall : Derives Γ (OrdinalRecursionExistenceSyntax.allUnique q τ)) (hd : Derives Γ (ordinal d))
     (hf : Derives Γ (OrdinalRecursionSyntax.recursor q τ f d)) (hg : Derives Γ (OrdinalRecursionSyntax.recursor q τ g d)) :
     Derives Γ (.equal f g) := by
   have hk := NaturalEvaluationExistence.fiber_at q τ d hall hd
-  let K := (OrdinalRecursionSyntax.recursor q (paramsUp τ) (Fin.last m) d.castSucc).conj
-    (OrdinalRecursionExistenceSyntax.uniqueAt q (paramsUp τ) d.castSucc (Fin.last m))
-  let Ξ := Context.add K (Context.image Formula.raise Γ)
-  change Derives Γ (.ex K) at hk
-  apply Derives.exE (p := K) hk
+  obtain_object [change] K := (OrdinalRecursionSyntax.recursor q (paramsUp τ) (Fin.last m) d.castSucc).conj
+    (OrdinalRecursionExistenceSyntax.uniqueAt q (paramsUp τ) d.castSucc (Fin.last m)) from hk in Ξ : Γ
   have hfK : Derives Ξ (OrdinalRecursionSyntax.recursor q (paramsUp τ) f.castSucc d.castSucc) := by
     simpa only [Formula.raise, OrdinalRecursionSyntax.recursor_rename, paramsUp] using under hf K
   have hgK : Derives Ξ (OrdinalRecursionSyntax.recursor q (paramsUp τ) g.castSucc d.castSucc) := by
@@ -59,9 +53,8 @@ theorem evaluation_unique {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n
     (hord : Derives Γ (.all ((Formula.mem (Fin.last m) w.castSucc).imp (ordinal (Fin.last m)))))
     (hall : Derives Γ (OrdinalRecursionExistenceSyntax.allUnique (matrix p) (extend ρ w a)))
     (hy : Derives Γ (evaluation p ρ w a r y)) (hz : Derives Γ (evaluation p ρ w a r z)) : Derives Γ (.equal y z) := by
-  let Y := witness p ρ w a r y
-  let Γy := Context.add Y (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_evaluation p ρ w a r y _ hy
+  obtain_objects 2, Y := witness p ρ w a r y in Γy : Γ
+    via (eliminate_evaluation p ρ w a r y _ hy)
   move_facts (OrderedPairElimination.under_two · Y) with [he => heY : closed_rename, hw => hwY]
   have hrY : Derives Γy (.mem r.castSucc.castSucc w.castSucc.castSucc) := OrderedPairElimination.under_two hr Y
   have hordY : Derives Γy (.all ((Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).imp (ordinal (Fin.last (m+2))))) := by
@@ -73,16 +66,13 @@ theorem evaluation_unique {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n
   have hY : Derives Γy Y := .hyp (Or.inl rfl)
   have hdW := OmegaStructureAlgebra.successor_member w.castSucc.castSucc (Fin.last m).castSucc r.castSucc.castSucc heY hwY hrY (.conjL (.conjL hY))
   have hdOrd := OmegaOrdinals.at_member w.castSucc.castSucc (Fin.last m).castSucc hordY hdW
-  let Z := witness p (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc r.castSucc.castSucc z.castSucc.castSucc
-  let Ξ := Context.add Z (Context.image Formula.raise (Context.image Formula.raise Γy))
-  apply eliminate_evaluation p (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc r.castSucc.castSucc z.castSucc.castSucc _ hzY
-  have heZ : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using OrderedPairElimination.under_two heY Z
+  obtain_objects 2, Z := witness p (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc r.castSucc.castSucc z.castSucc.castSucc in Ξ : Γy
+    via (eliminate_evaluation p (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc r.castSucc.castSucc z.castSucc.castSucc _ hzY)
+  move_facts (OrderedPairElimination.under_two · Z) with [heY => heZ : closed_rename]
   have hallZ : Derives Ξ (OrdinalRecursionExistenceSyntax.allUnique (matrix p) (extend (paramsUp (paramsUp (paramsUp (paramsUp ρ))))
       w.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc)) := by
     simpa only [Formula.raise, OrdinalRecursionExistenceSyntax.allUnique_rename, extend_rename, paramsUp] using OrderedPairElimination.under_two hallY Z
-  have hdOrdZ : Derives Ξ (ordinal (Fin.last m).castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two hdOrd Z
+  move_facts (OrderedPairElimination.under_two · Z) with [hdOrd => hdOrdZ : ordinal_rename]
   have hfZ : Derives Ξ (trace p (paramsUp (paramsUp (paramsUp (paramsUp ρ)))) w.castSucc.castSucc.castSucc.castSucc
       a.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc) := by
     simpa only [Formula.raise, trace_rename, paramsUp] using OrderedPairElimination.under_two (.conjL hY) Z

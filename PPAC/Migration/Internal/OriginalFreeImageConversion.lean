@@ -1,5 +1,4 @@
 import PPAC.Migration.Internal.OriginalLogicalFromInduction
-import PPAC.Migration.Internal.FreeSubstProgramBinder
 
 /-! 实际自由变量项像转换的列表必满足自由变量替换码合同，不额外限制原转换结果。 -/
 namespace PPAC.Migration.Internal.OriginalFreeImageConversion
@@ -9,12 +8,8 @@ open SyntaxRenameQuerySyntax (of_eq)
 theorem list_subst {m} {Γ : Context m} (w b c L S J : Fin m)
     (he : Derives Γ (.equal L S)) (hc : Derives Γ (SyntaxFreeSubstSyntax.codeConversion w b c L J)) :
     Derives Γ (SyntaxFreeSubstSyntax.codeConversion w b c S J) := by
-  let P := SyntaxFreeSubstSyntax.codeConversion w.castSucc b.castSucc c.castSucc (Fin.last m) J.castSucc
-  have hL : P.instantiate L = SyntaxFreeSubstSyntax.codeConversion w b c L J := by
-    simp only [P, Formula.instantiate, SyntaxFreeSubstSyntax.codeConversion_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have hS : P.instantiate S = SyntaxFreeSubstSyntax.codeConversion w b c S J := by
-    simp only [P, Formula.instantiate, SyntaxFreeSubstSyntax.codeConversion_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq hS (Derives.eqSubst P he (of_eq hL.symm hc))
+  subst_object he in hc at_matrix
+    (SyntaxFreeSubstSyntax.codeConversion w.castSucc b.castSucc c.castSucc (Fin.last m) J.castSucc) via [SyntaxFreeSubstSyntax.codeConversion_rename]
 
 theorem from_converted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w J S b a c : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (IndexTermImageCodeSyntax.converted false w J S b a c)) :

@@ -18,8 +18,7 @@ theorem progressive_negation {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fi
   have hm : Derives Δ (minimal p (paramsUp ρ) (Fin.last m)) :=
     .conjI (.hyp (Or.inl rfl)) (.hyp (Or.inr (Or.inl rfl)))
   have he : Derives Δ (minimalExists p (paramsUp ρ)) := by
-    apply Derives.exI (Fin.last m)
-    simpa only [Formula.instantiate, minimal_rename, paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hm
+    supply_objects [(Fin.last m)] by_matrix [minimal_rename, paramsUp] using hm
   exact .impE (add (add hno' _) _) he
 
 theorem minimal_exists {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m)
@@ -34,7 +33,6 @@ theorem minimal_exists {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n �
   have hall := SetInduction.all_holds p.neg ρ (add hs _) (add hf _) (add hc _) hp
   have hh' : Derives Δ (has p ρ) := add hh _
   obtain_object [change] X := pred p (paramsUp ρ) (Fin.last m) from hh' in Γx : Δ
-  have hallX : Derives Γx (SetInductionSyntax.holds p.neg (paramsUp ρ)) := by
-    simpa only [Formula.raise, SetInductionSyntax.holds_rename] using under hall X
+  move_facts (under · X) with [hall => hallX : SetInductionSyntax.holds_rename]
   exact .impE (SetInductionSyntax.holds_at p.neg (paramsUp ρ) (Fin.last m) hallX) (.hyp (Or.inl rfl))
 end PPAC.Migration.GlobalMinimal

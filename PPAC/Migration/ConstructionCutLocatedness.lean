@@ -27,11 +27,10 @@ theorem empty_le (hM : FirstOrder.Theory.Models M nativeZF) {w z q a b : M.Carri
     · exact (ha cb hlt).elim
   exact (le_iff_products hM hw hz hq had hcb).mpr hle
 
-def badIndex {m : Nat} (w n a k : Fin m) : Project.Formula 1 m :=
+model_formula badIndex {m : Nat} (w n a k : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (coordinates w.succ 0 k.succ n.succ) (.neg (.mem (.bound 0) (.bound a.succ))))
-
-theorem badIndex_freeClosed {m : Nat} (w n a k : Fin m) : (badIndex w n a k).FreeClosed := by
-  simp -implicitDefEqProofs [badIndex,Definitional.Formula.FreeClosed,coordinates_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [badIndex,Definitional.Formula.FreeClosed,coordinates_freeClosed]
 
 theorem badIndex_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat} (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
     (w n a k : Fin m) : Project.Formula.satisfies env (badIndex w n a k) ↔
@@ -42,9 +41,8 @@ theorem badIndex_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat} 
   rfl
 
 /-- An internal unit grid crosses every nonempty proper cut in one step. -/
-theorem grid_boundary (hM : FirstOrder.Theory.Models M nativeZF) {w Q a n one step : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hNonempty : ∃ q, (Project.FirstOrderSemantics.reduct M).mem q a)
+model_theorem grid_boundary (hM : FirstOrder.Theory.Models M nativeZF) {w Q a n one step : M.Carrier .set}
+    ⟪cutInOmegaCarrier⟫ (hNonempty : ∃ q, (Project.FirstOrderSemantics.reduct M).mem q a)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hstep : Coordinates w step one n) : ∃ q s,
       (Project.FirstOrderSemantics.reduct M).mem q a ∧
@@ -123,9 +121,8 @@ theorem smaller_unit (hM : FirstOrder.Theory.Models M nativeZF) {w delta a b : M
 
 /-- Actual inside/outside fraction codes separated by less than any prescribed
 positive fraction. All indices, the separated bad set and the step are internal. -/
-theorem small_boundary (hM : FirstOrder.Theory.Models M nativeZF) {w Q a delta num den : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hNonempty : ∃ q, (Project.FirstOrderSemantics.reduct M).mem q a)
+model_theorem small_boundary (hM : FirstOrder.Theory.Models M nativeZF) {w Q a delta num den : M.Carrier .set}
+    ⟪cutInOmegaCarrier⟫ (hNonempty : ∃ q, (Project.FirstOrderSemantics.reduct M).mem q a)
     (hd : Coordinates w delta num den) (hp : ∃ x, (Project.FirstOrderSemantics.reduct M).mem x num) :
     ∃ q step s, (Project.FirstOrderSemantics.reduct M).mem q a ∧
       ¬ (Project.FirstOrderSemantics.reduct M).mem s a ∧ Sum hM w q step s ∧ Lt hM w step delta := by

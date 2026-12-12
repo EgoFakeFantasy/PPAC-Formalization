@@ -2,10 +2,12 @@
 Internal finite sets are witnessed by an actual surjection from an internal
 natural ordinal. Union uses existing ZF ordinal addition and function graphs;
 the ZFC-only PureSequenceConcatenation wrapper is not assumed. -/
+import YesMetaZFC.SetTheory.Card.Cofinality.Comparison
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCellGeneration
 import PPAC.Migration.ExistingOrdinalImage
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Comparison
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionCellCoefficients
 ppac_model M in_universe u
@@ -43,10 +45,8 @@ theorem finite_bound (hM : FirstOrder.Theory.Models M nativeZF) {w S : M.Carrier
   obtain ⟨n,f,hn,hf,hs⟩ := hS
   have hZF := ModelTransfer.project_models_iff.mp hM
   let I := KuratowskiZF.interpretation hM
-  obtain ⟨ident,hIdent⟩ := ZF.exists_identityBijection hZF I n
   exact ⟨n,hn,(ForcingSupportSize.native_small hM S n).mpr
-    (ExistingOrdinalImage.ordinal_image_bound_l I hZF (hw.members_areOrdinals hZF n hn)
-      ⟨ident,hIdent.1⟩
+    (ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I (hw.members_areOrdinals hZF n hn)
       ((ForcingSupportSize.native_mapsTo hM n S f).mp hf) hs)⟩
 
 theorem finite_empty (hM : FirstOrder.Theory.Models M nativeZF) {w zero : M.Carrier .set}
@@ -111,14 +111,8 @@ theorem finite_union (hM : FirstOrder.Theory.Models M nativeZF) {w S T U : M.Car
     · exact hnO.wellOrder.linear.irrefl n (he ▸ hi) (he ▸ hi)
     · have hSelf := hnO.transitive i hi n hni
       exact hnO.wellOrder.linear.irrefl n hSelf hSelf
-  let schema : Project.BinarySchema 4 := {
-    body := concatValue 2 3 4 5 1 0
-    freeClosed := concatValue_freeClosed _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 := {
-    bound := Fin.cases n (Fin.cases m (Fin.cases f (fun _ => g)))
-    free := fun _ => w }
-  have he i x : schema.denote env i x ↔ ConcatValue hM n m f g i x :=
-    concatValue_semantics hM ((env.push i).push x) 2 3 4 5 1 0
+  bind_model_schema schema env he := concatValue [n, m, f, g]
+    free_at w in_model M using hM (i x) => ConcatValue hM n m f g i x
   obtain ⟨F,hF,hFG⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I schema env (source := len) (target := U) (by
     intro i hi
     rcases (hParts i).mp hi with hiN | ⟨j,hj,hAdd⟩
@@ -188,14 +182,9 @@ theorem finite_coefficients (hM : FirstOrder.Theory.Models M nativeZF)
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 8 := {
     bound := Fin.cases w (Fin.cases D (Fin.cases I (Fin.cases W (Fin.cases G (Fin.cases unit (Fin.cases O (fun _ => P)))))))
     free := fun _ => W }
-  obtain ⟨A,hA⟩ := ZF.separation_exists_d hZF schema env W
-  have hAiff y : (Project.FirstOrderSemantics.reduct M).mem y A ↔ Coefficients w D I W G unit O P y := by
-    have he : schema.denote env y ↔ Coefficients w D I W G unit O P y :=
-      coefficients_semantics hM (env.push y) 1 2 3 4 5 6 7 8 0
-    refine (hA y).trans ⟨fun h => he.mp h.2,?_⟩
-    intro h
-    obtain ⟨S,hSD,hFin,hC⟩ := h
-    exact ⟨hC.1,he.mpr ⟨S,hSD,hFin,hC⟩⟩
+  obtain ⟨A,hAiff⟩ := ExactSeparation.bounded hZF schema env W
+    (fun y => coefficients_semantics hM (env.push y) 1 2 3 4 5 6 7 8 0)
+    (fun _ ⟨_,_,_,hC⟩ => hC.1)
   have hSub : Submonoid W G unit A := by
     refine ⟨?_,?_,?_⟩
     · intro y hy

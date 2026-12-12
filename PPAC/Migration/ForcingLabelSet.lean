@@ -2,6 +2,7 @@
 Consumer: LocalQuotients.labelSet_subsetBound and localName_descent.
 Construct the actual set-indexed graph of labels, collect at the real top,
 and reuse collected HS/fixation. No supplied label family or rank cutoff. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingLabelNames
 
 namespace PPAC.Migration.ForcingLabelSet
@@ -60,32 +61,13 @@ def Entry (W I K c t b z : M.Carrier .set) : Prop :=
   ∃ child j, (Project.FirstOrderSemantics.reduct M).mem j I ∧ Label W K c t j b child ∧
     PureKuratowski.Code M z child t
 
-def entry {k : Nat} (W I K c t b z : Fin k) : Formula k :=
-  .ex (.ex ((Formula.mem (Fin.last (k+1)) I.castSucc.castSucc).conj
-    ((label W.castSucc.castSucc K.castSucc.castSucc c.castSucc.castSucc t.castSucc.castSucc
-      (Fin.last (k+1)) b.castSucc.castSucc (Fin.last k).castSucc).conj
-        (PairSyntax.ordered z.castSucc.castSucc (Fin.last k).castSucc t.castSucc.castSucc))))
-
-theorem entry_semantics {k : Nat} (env : Fin k → M.Carrier .set) (W I K c t b z : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (entry W I K c t b z) ↔
-      Entry (env W) (env I) (env K) (env c) (env t) (env b) (env z) := by
-  simp only [entry,Entry,Formula.Realize,ForcingLabelNames.label_semantics (M := M),KuratowskiZF.source_code,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
+source_model entry {k} (W I K c t b z) ↔ Entry in_model M at_env env
+  using [ForcingLabelNames.label_semantics (M := M), KuratowskiZF.source_code]
 
 def LabelSet (W I K c t b name : M.Carrier .set) : Prop :=
   ∀ z, (Project.FirstOrderSemantics.reduct M).mem z name ↔ Entry W I K c t b z
 
-def labelSet {k : Nat} (W I K c t b name : Fin k) : Formula k :=
-  .all ((Formula.mem (Fin.last k) name.castSucc).iff
-    (entry W.castSucc I.castSucc K.castSucc c.castSucc t.castSucc b.castSucc (Fin.last k)))
-
-theorem labelSet_semantics {k : Nat} (env : Fin k → M.Carrier .set) (W I K c t b name : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (labelSet W I K c t b name) ↔
-      LabelSet (env W) (env I) (env K) (env c) (env t) (env b) (env name) := by
-  simp only [labelSet,LabelSet,Source.Formula.iff,Formula.Realize,entry_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h z => ⟨(h z).1,(h z).2⟩,fun h z => ⟨(h z).mp,(h z).mpr⟩⟩
+source_model labelSet {k} (W I K c t b name) ↔ LabelSet in_model M at_env env using [entry_semantics (M := M)]
 
 theorem collected_iff {W I K c t b f name : M.Carrier .set}
     (hf : Family W I K c t b f) (ht : (Project.FirstOrderSemantics.reduct M).mem t W) :

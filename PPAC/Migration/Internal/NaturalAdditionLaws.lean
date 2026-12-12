@@ -5,9 +5,7 @@ namespace PPAC.Migration.Internal.NaturalAdditionLaws
 open Source SourceAlgebra SourceLogic GraphSyntax OmegaSyntax ReplacementPredicates NaturalAdditionSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem zero_value {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a z : Fin m)
-    (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hz : Derives Γ (empty z)) : Derives Γ (sum w a z a) := by
+family_theorem zero_value ⟪additiveCancellation [b => z]⟫ (ha : Derives Γ (.mem a w)) (hz : Derives Γ (empty z)) : Derives Γ (sum w a z a) := by
   have hzW := OmegaStructureAlgebra.zero_member w z hA.base.extensionality hw hz
   have hy := NaturalAdditionCore.exists_sum hA w a z hc hw ha hzW
   obtain_object [change] Y := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc a.castSucc z.castSucc (Fin.last m))
@@ -17,10 +15,9 @@ theorem zero_value {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w 
   have heq := NaturalRecursionLaws.evaluation_zero NaturalSuccessorStep.matrix (params w.castSucc) w.castSucc a.castSucc z.castSucc (Fin.last m) hzY (.conjR hY)
   simpa only [Formula.raise, sum_rename] using output_subst w.castSucc a.castSucc z.castSucc (Fin.last m) a.castSucc heq (.conjR hY)
 
-theorem successor_forward {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n s y z : Fin m)
+model_theorem successor_forward {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n s y z : Fin m)
     (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
-    (hs : Derives Γ (successor s n)) (hy : Derives Γ (sum w a n y)) (hz : Derives Γ (sum w a s z)) :
+    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) ⟪naturalSuccessor⟫ (hy : Derives Γ (sum w a n y)) (hz : Derives Γ (sum w a s z)) :
     Derives Γ (successor z y) := by
   have hyW := NaturalAdditionCore.closure w a n y hA.base.extensionality hw ha hy
   have hrel := NaturalEvaluationStep.evaluation_step hA NaturalSuccessorStep.matrix (params w) w a n s y z hw hn hs
@@ -29,10 +26,9 @@ theorem successor_forward {m} {Γ : Context m} (hA : ArithmeticContext.Evidence 
     simpa only [NaturalSuccessorStep.matrix_rel, params] using hrel
   exact NaturalSuccessorStep.on_natural w y z hyW hstep
 
-theorem successor_backward {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n s y z : Fin m)
+model_theorem successor_backward {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n s y z : Fin m)
     (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
-    (hs : Derives Γ (successor s n)) (hy : Derives Γ (sum w a n y)) (hz : Derives Γ (successor z y)) :
+    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) ⟪naturalSuccessor⟫ (hy : Derives Γ (sum w a n y)) (hz : Derives Γ (successor z y)) :
     Derives Γ (sum w a s z) := by
   have hsW := OmegaStructureAlgebra.successor_member w s n hA.base.extensionality hw hn hs
   have ht := NaturalAdditionCore.exists_sum hA w a s hc hw ha hsW

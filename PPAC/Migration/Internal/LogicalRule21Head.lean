@@ -9,16 +9,6 @@ open YesMetaZFC.Automation
 open YesMetaZFC.Automation.ObjectHorn (Expr)
 attribute [local irreducible] NaturalRecursionSyntax.matrix SyntaxNodeSyntax.constructor
 
-private def program : LogicalHeadNormalization.Program 5 0 7 :=
-  .bind ⟨21, [.arg 1, .arg 2]⟩ <|
-  .bind ⟨7, [.arg 3, .arg 4]⟩ <|
-  .bind ⟨9, [.prior 0]⟩ <|
-  .bind ⟨9, [.arg 3]⟩ <|
-  .bind ⟨9, [.arg 4]⟩ <|
-  .bind ⟨7, [.prior 1, .prior 0]⟩ <|
-  .bind ⟨7, [.prior 3, .prior 0]⟩ <|
-  .root ⟨0, [.arg 0, .prior 6, .prior 0]⟩
-
-derive_logical_head program for ObjectLogicalAxiom.rule21.head arity 5 witnesses 7
+derive_logical_head_from ObjectLogicalAxiom.rule21.head arity 5 witnesses 7
 
 end PPAC.Migration.Internal.LogicalRule21Head

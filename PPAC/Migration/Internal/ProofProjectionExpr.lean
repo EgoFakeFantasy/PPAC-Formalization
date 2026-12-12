@@ -27,16 +27,13 @@ theorem one_at {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input output
   rw [actual_expr]
   exact ProjectionExprQueryTyping.field_iff hZ (fields 1 input output) w p one y env hw hn hp ho hy
 
-theorem one_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input output : Expr a)
-    (w p y : Fin m) (env : Fin a → Fin m) (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat a w env))
-    (hp : Derives Γ (graph input w env p)) (hy : Derives Γ (graph output w env y)) :
+family_theorem one_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input output : Expr a)
+    (w p y : Fin m) (env : Fin a → Fin m) ⟪naturalHornEvaluation [n => a, hy => hp, e => input, y => p]⟫ (hy : Derives Γ (graph output w env y)) :
     Derives Γ ((ProjectionExprQuery.query (expr 1 input output) w env).iff (atOne w p y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := ProjectionExprQuery.query (expr 1 input output) w env
-    let B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 1 (Fin.last m))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (SyntaxNumerals.exists_numeral (ZFContext.add hZ E) 1 w (add hw E))
+  apply Derives.conjImpI
+  · let E := ProjectionExprQuery.query (expr 1 input output) w env
+    obtain_objects 1, B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 1 (Fin.last m)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (SyntaxNumerals.exists_numeral (ZFContext.add hZ E) 1 w (add hw E)))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hp => hp1 : graph_rename,
       hy => hy1 : graph_rename]
@@ -45,11 +42,9 @@ theorem one_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input outpu
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hf := Derives.impE (.conjL (one_at (ZFContext.under (ZFContext.add hZ E) B) input output _ _ _ _ _ hw1 hn1 (.conjR hB) hp1 hy1)) hq
     exact of_eq (atOne_rename w p y Fin.castSucc).symm (intro_atOne _ _ _ _ (.conjR hB) hf)
-  · apply Derives.impI
-    let E := atOne w p y
-    let B := (SyntaxNumeralSyntax.numeral 1 (Fin.last m)).conj (RawCodeFieldSyntax.field w.castSucc p.castSucc (Fin.last m) y.castSucc)
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+  · let E := atOne w p y
+    obtain_objects 1, B := (SyntaxNumeralSyntax.numeral 1 (Fin.last m)).conj (RawCodeFieldSyntax.field w.castSucc p.castSucc (Fin.last m) y.castSucc) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
     move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hp => hp1 : graph_rename,
       hy => hy1 : graph_rename]

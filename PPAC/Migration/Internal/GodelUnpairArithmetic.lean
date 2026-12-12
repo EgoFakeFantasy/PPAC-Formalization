@@ -11,30 +11,19 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem zero_below {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z a : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (ha : Derives Γ (.mem a w)) : Derives Γ (below z a) := by
   have hzW := OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic hZ).base.extensionality hw hz
-  apply Derives.disjE (NaturalOrderBasic.compare hZ w z a hw hzW ha)
-  · exact .disjL (.hyp (Or.inl rfl))
-  · apply Derives.disjE (.hyp (Or.inl rfl))
-    · exact .disjR (.hyp (Or.inl rfl))
-    · exact .botE (.impE (empty_at z a (add (add hz _) _)) (.hyp (Or.inl rfl)))
+  exact NaturalOrderBasic.below_of_not_reverse hZ w z a hw hzW ha (empty_at z a hz)
 
 theorem not_reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hab : Derives Γ (below a b)) : Derives Γ (Formula.mem b a).neg := by
   apply Derives.impI
   exact NaturalOrderBasic.below_not_reverse (ZFContext.add hZ _) w a b (add hw _) (add ha _) (add hab _) (.hyp (Or.inl rfl))
 
-theorem successor_base_subst {m} {Γ : Context m} (s a b : Fin m) (he : Derives Γ (.equal a b))
-    (hs : Derives Γ (successor s a)) : Derives Γ (successor s b) := by
-  have hi : Derives Γ ((successor s.castSucc (Fin.last m)).instantiate a) := by
-    simpa only [Formula.instantiate, successor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hs
-  have ho := Derives.eqSubst (successor s.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, successor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+object_subst_rule successor_base_subst for successor () [s a] along a => b using he hs
 
 theorem upper_right_subst {m} {Γ : Context m} (w a b d p : Fin m) (he : Derives Γ (.equal b d))
     (hp : Derives Γ (GodelPairSyntax.upper w a b p)) : Derives Γ (GodelPairSyntax.upper w a d p) := by
-  have hi : Derives Γ ((GodelPairSyntax.upper w.castSucc a.castSucc (Fin.last m) p.castSucc).instantiate b) := by
-    simpa only [Formula.instantiate, GodelPairSyntax.upper_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hp
-  have ho := Derives.eqSubst (GodelPairSyntax.upper w.castSucc a.castSucc (Fin.last m) p.castSucc) he hi
-  simpa only [Formula.instantiate, GodelPairSyntax.upper_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hp at_matrix
+    (GodelPairSyntax.upper w.castSucc a.castSucc (Fin.last m) p.castSucc) via [GodelPairSyntax.upper_rename]
 
 theorem square_advance {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a s q t p r : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hs : Derives Γ (successor s a))

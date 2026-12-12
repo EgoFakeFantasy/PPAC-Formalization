@@ -5,10 +5,13 @@ namespace PPAC.Migration.Internal.SyntaxRenameLogicalExistence
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax SyntaxRenameOutputSyntax SyntaxMapCodeSyntax SyntaxLogicalSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem single_exists_at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
-    (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
-    (w R S r s a b c d n x : Fin m)
-    (hw : Derives Γ (omega w)) (he : Derives Γ (earlier w n)) (hi : Derives Γ (input w R S a b c d n))
+model_hypotheses mixedLogicalUniqueness :=
+  {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
+  (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
+  (w R S a b c d n q v x : Fin m)
+  (hw : Derives Γ (omega w))
+
+family_theorem single_exists_at_graphs ⟪mixedLogicalUniqueness [a => r, b => s, c => a, d => b, n => c, q => d, v => n]⟫ (he : Derives Γ (earlier w n)) (hi : Derives Γ (input w R S a b c d n))
     (hr : Derives Γ (encoded w r a c R)) (hs : Derives Γ (encoded w s b d S))
     (hc : Derives Γ (singleCode tag w x n)) : Derives Γ (existsOutput w R S a b c d n) := by
   have hn := SyntaxRenameOutput.input_natural w R S a b c d n hi
@@ -24,10 +27,9 @@ theorem single_exists_at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have ho := SyntaxRenameLogicalConstruct.single_at_outputs (ZFContext.under hZ X) tag advance valid w.castSucc R.castSucc S.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc x.castSucc (Fin.last m) hw1 hi1 hr1 hs1 hc1 (.hyp (Or.inl rfl))
   exact of_eq (existsOutput_rename w R S a b c d n Fin.castSucc).symm ho
 
-theorem binary_exists_at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
+model_theorem binary_exists_at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
     (w R S r s a b c d n x y : Fin m)
-    (hw : Derives Γ (omega w)) (he : Derives Γ (earlier w n)) (hi : Derives Γ (input w R S a b c d n))
-    (hr : Derives Γ (encoded w r a c R)) (hs : Derives Γ (encoded w s b d S))
+    (hw : Derives Γ (omega w)) (he : Derives Γ (earlier w n)) ⟪typedRenamingInput⟫ (hs : Derives Γ (encoded w s b d S))
     (hc : Derives Γ (binaryCode kind w x y n)) : Derives Γ (existsOutput w R S a b c d n) := by
   have hn := SyntaxRenameOutput.input_natural w R S a b c d n hi
   have hb := SyntaxLogicalFields.binary_bounds hZ kind w x y n hw hc

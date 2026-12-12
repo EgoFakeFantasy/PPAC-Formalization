@@ -7,13 +7,11 @@ open SyntaxTermImageSyntax (imageMap imageMap_rename)
 open SyntaxTermSyntax (term term_rename contexts contexts_rename)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def outputsTyped {p m} (P : Formula (p+2)) (ρ : Fin p → Fin m) (w a c d : Fin m) : Formula m := .all (.all
+source_relation outputsTyped {p m k} (P : Formula (p+2)) (ρ : Fin p → Fin m) (w a c d : Fin m) via r := .all (.all
   (((Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj
     (rel P (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)))).imp
       (term w.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)))))
-
-derive_rename outputsTyped {p m k} (P : Formula (p+2)) (ρ : Fin p → Fin m) (w a c d : Fin m) (r : Fin m → Fin k) by
-  simp only [outputsTyped, Formula.rename, rel_rename, term_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+  naturality_by simp only [outputsTyped, Formula.rename, rel_rename, term_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem outputs_at {p m} {Γ : Context m} (P : Formula (p+2)) (ρ : Fin p → Fin m) (w a c d i q : Fin m)
     (ht : Derives Γ (outputsTyped P ρ w a c d)) :

@@ -1,6 +1,7 @@
 /- Pinned QuotientTransport.LocalQuotient.transportEquiv and transport_restrict.
 Descend the actual name action through the existing native class projections.
 The target uses the moved Cohen filter and moved supporting diagram. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingLocalNameTransport
 import PPAC.Migration.ForcingLocalRestriction
 
@@ -17,31 +18,14 @@ set_option maxHeartbeats 3000000
 def ImageClass (W a pr ps c d : M.Carrier .set) : Prop :=
   ∃ sigma tau, PureKuratowski.PairMember M sigma c pr ∧ Action W a sigma tau ∧ PureKuratowski.PairMember M tau d ps
 
-def imageClass {k : Nat} (W a pr ps c d : Fin k) : Formula k :=
-  .ex (.ex ((Source.SetLanguage.edge pr.castSucc.castSucc (Fin.last k).castSucc c.castSucc.castSucc).conj
-    ((ForcingStabilizer.action W.castSucc.castSucc a.castSucc.castSucc (Fin.last k).castSucc (Fin.last (k+1))).conj
-      (Source.SetLanguage.edge ps.castSucc.castSucc (Fin.last (k+1)) d.castSucc.castSucc))))
-
-theorem imageClass_semantics {k : Nat} (env : Fin k → M.Carrier .set) (W a pr ps c d : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (imageClass W a pr ps c d) ↔
-      ImageClass (env W) (env a) (env pr) (env ps) (env c) (env d) := by
-  simp only [imageClass,ImageClass,Formula.Realize,KuratowskiZF.source_edge,ForcingStabilizer.action_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
+source_model imageClass {k} (W a pr ps c d) ↔ ImageClass in_model M at_env env
+  using [KuratowskiZF.source_edge, ForcingStabilizer.action_semantics (M := M)]
 
 def Graph (W a pr ps f : M.Carrier .set) : Prop :=
   ∀ c d, PureKuratowski.PairMember M c d f ↔ ImageClass W a pr ps c d
 
-def graph {k : Nat} (W a pr ps f : Fin k) : Formula k :=
-  .all (.all ((Source.SetLanguage.edge f.castSucc.castSucc (Fin.last k).castSucc (Fin.last (k+1))).iff
-    (imageClass W.castSucc.castSucc a.castSucc.castSucc pr.castSucc.castSucc ps.castSucc.castSucc (Fin.last k).castSucc (Fin.last (k+1)))))
-
-theorem graph_semantics {k : Nat} (env : Fin k → M.Carrier .set) (W a pr ps f : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (graph W a pr ps f) ↔
-      Graph (env W) (env a) (env pr) (env ps) (env f) := by
-  simp only [graph,Graph,Source.Formula.iff,Formula.Realize,KuratowskiZF.source_edge,imageClass_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h c d => ⟨(h c d).1,(h c d).2⟩,fun h c d => ⟨(h c d).mp,(h c d).mpr⟩⟩
+source_model graph {k} (W a pr ps f) ↔ Graph in_model M at_env env
+  using [KuratowskiZF.source_edge, imageClass_semantics (M := M)]
 
 /-- Reuse the native function constructor and existing exact projections.
 The relation quantifies over all representatives and never selects one. -/

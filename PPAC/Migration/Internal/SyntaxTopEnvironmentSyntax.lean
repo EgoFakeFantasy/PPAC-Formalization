@@ -20,7 +20,8 @@ source_relation instantiateData {m k} (w a b A t f g u : Fin m) via ρ :=
 def instantiateBody {m} (w a b A t f g : Fin m) : Formula (m+1) :=
   instantiateData w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc f.castSucc g.castSucc (Fin.last m)
 
-def instantiateEnv {m} (w a b A t f g : Fin m) : Formula m := .ex (instantiateBody w a b A t f g)
+source_relation instantiateEnv {m k} (w a b A t f g : Fin m) via ρ := .ex (instantiateBody w a b A t f g)
+  naturality_by simp only [instantiateEnv, instantiateBody, Formula.rename, instantiateData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 source_relation abstractData {m k} (w a b A B f g u z n : Fin m) via ρ :=
   ⟪shifted(true, w, a, A, b, f) ∧ identity(false, w, A, b, u) ∧ SyntaxMixedImageHead.head(w, A, b, z, n)
@@ -31,14 +32,8 @@ def abstractBody {m} (w a b A B f g : Fin m) : Formula (m+3) :=
     A.castSucc.castSucc.castSucc B.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc g.castSucc.castSucc.castSucc
     (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2))
 
-def abstractEnv {m} (w a b A B f g : Fin m) : Formula m := .ex (.ex (.ex (abstractBody w a b A B f g)))
-
-theorem instantiateEnv_rename {m k} (w a b A t f g : Fin m) (ρ : Fin m → Fin k) :
-    (instantiateEnv w a b A t f g).rename ρ = instantiateEnv (ρ w) (ρ a) (ρ b) (ρ A) (ρ t) (ρ f) (ρ g) := by
-  simp only [instantiateEnv, instantiateBody, Formula.rename, instantiateData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename abstractEnv {m k} (w a b A B f g) with ρ using
-  [abstractBody, Formula.rename, abstractData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation abstractEnv {m k} (w a b A B f g : Fin m) via ρ := .ex (.ex (.ex (abstractBody w a b A B f g)))
+  naturality_by simp only [abstractEnv, abstractBody, Formula.rename, abstractData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 source_relation existsInstantiate {m k} (w a b A t : Fin m) via ρ :=
   ⟪∃ x x1, instantiateEnv(w, a, b, A, t, x, x1)⟫
@@ -53,23 +48,19 @@ theorem intro_instantiate {m} {Γ : Context m} (w a b A t f g u : Fin m)
 
 theorem intro_abstract {m} {Γ : Context m} (w a b A B f g u z n : Fin m)
     (hh : Derives Γ (abstractData w a b A B f g u z n)) : Derives Γ (abstractEnv w a b A B f g) := by
-  apply Derives.exI u
-  apply Derives.exI z
-  apply Derives.exI n
+  supply_objects [u, z, n]
   exact of_eq (by simp only [abstractBody, Formula.instantiate, abstractData_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hh
 
 theorem intro_instantiate_pair {m} {Γ : Context m} (w a b A t f g : Fin m)
     (hh : Derives Γ (instantiateEnv w a b A t f g)) : Derives Γ (existsInstantiate w a b A t) := by
-  apply Derives.exI f
-  apply Derives.exI g
+  supply_objects [f, g]
   exact of_eq (by simp only [Formula.instantiate, instantiateEnv_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hh
 
 theorem intro_abstract_pair {m} {Γ : Context m} (w a b A B f g : Fin m)
     (hh : Derives Γ (abstractEnv w a b A B f g)) : Derives Γ (existsAbstract w a b A B) := by
-  apply Derives.exI f
-  apply Derives.exI g
+  supply_objects [f, g]
   exact of_eq (by simp only [Formula.instantiate, abstractEnv_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hh
 
@@ -80,9 +71,6 @@ theorem eliminate_abstract {m} {Γ : Context m} (w a b A B f g : Fin m) (P : For
   apply Derives.exE he
   apply Derives.exE (.hyp (Or.inl rfl))
   apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro p (hp | ⟨s1, ⟨s2, hs, h2⟩, h1⟩)
-  · exact Or.inl hp
-  · exact Or.inr ⟨s1, Or.inr ⟨s2, Or.inr hs, h2⟩, h1⟩
+  weaken_witnesses 2 using hc
 
 end PPAC.Migration.Internal.SyntaxTopEnvironmentSyntax

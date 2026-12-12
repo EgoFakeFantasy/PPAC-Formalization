@@ -1,5 +1,4 @@
 import PPAC.Migration.Internal.InstantiateOperationFrameSyntax
-import PPAC.Migration.Internal.SyntaxCodedMixedBinderTyping
 
 /-! 原mode2深度与独立源／目标后继的实际对象几何；不预先识别两后继。 -/
 namespace PPAC.Migration.Internal.InstantiateBinderGeometry

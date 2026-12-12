@@ -1,6 +1,5 @@
 /- Object-language history, evaluation and exact pinned Raw.eval equations.
 The native recursive-sequence schema is reused without adding a proof kernel. -/
-import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeEvaluation
 
 namespace PPAC.Migration.ConstructionProbeEvaluationSyntax

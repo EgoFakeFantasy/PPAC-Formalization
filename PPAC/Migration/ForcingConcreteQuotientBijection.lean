@@ -65,6 +65,30 @@ theorem restricted_fixed_subset (hM : FirstOrder.Theory.Models M nativeZF)
   have hd0Self : PureKuratowski.PairMember M d0 d0 ac := hd0Eq ▸ hd0'
   exact (ForcingCohenOrderAction.graph_order hp.2.2.1 ht hacg d' d0 movedD d0 hMoved hd0Self).mpr hd0d'
 
+model_hypotheses ForcingConcreteQuotientBijection.boundWitnesses :=
+  (hbNe : env b ≠ env one)
+  (hEf : ForcingSupportedNames.Supported (fun i => env (rho i)) (env Hp) (env E))
+  (hs : Injection (env (rho 0)) (env I) (env s))
+  (hSub : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env s) (env b) (env p))
+  (hd : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d))
+  (hSupp : ForcingLocalRecordPullback.Supported (env (rho 0)) (env s) (env d))
+  (hRestr : ConstructionCohenCompatibility.Restricted (env Ap) (env d) (env d0))
+  (hz : ForcingSupportingRoot.Code (env z) (env d) (env s))
+  (hj : ConstructionPlacementTriple.ImageAt (env s) (env (rho 0)) (env j))
+
+model_hypotheses ForcingConcreteQuotientBijection.quotientBound :=
+  (hpI : Injection (env (rho 0)) (env I) (env p))
+  (hSubq : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env q) (env mark) (env p))
+  (hAp : ForcingSupportedNames.Range (env (rho 0)) (env p) (env Ap))
+  (hHp : ForcingLabelPermutations.Fixing (env G) (env Ap) (env Hp))
+  (hXP : ForcingLocalNames.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env Hp) (env XP))
+  (hb : (Project.FirstOrderSemantics.reduct M).mem (env b) (env (rho 0)))
+  (hEnum : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo (KuratowskiZF.interpretation hM) (env enum) (env ordinal) (env XP))
+  (hList : ForcingCollectedName.Collected ForcingPowerName.trueTest Fin.elim0 (env ordinal) (env enum) (env (rho 6)) (env list))
+  (hTwo : ∃ o, (Project.FirstOrderSemantics.reduct M).IsOrdinalOne o ∧ (Project.FirstOrderSemantics.reduct M).SuccessorOf (env B) o)
+  (hKLeMu : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) (env K) (env mu))
+  (hParameters : ConstructionConcreteCardinals.Parameters hM (env w) (env Power) (env continuum) (env mu))
+
 /-- Pinned ConcreteQuotients.preliminary_ordinalCount:339-353 and
 quotient_bijection_above:387-397: discharge AllCounts for every orbit record. -/
 model_theorem all_counts ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
@@ -94,27 +118,9 @@ model_theorem all_counts ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
     (hd0 : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d0))
     (hEHS : ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env E))
-    (hpI : Injection (env (rho 0)) (env I) (env p))
-    (hSubq : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env q) (env mark) (env p))
-    (hAp : ForcingSupportedNames.Range (env (rho 0)) (env p) (env Ap))
-    (hHp : ForcingLabelPermutations.Fixing (env G) (env Ap) (env Hp))
-    (hXP : ForcingLocalNames.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env Hp) (env XP))
-    (hb : (Project.FirstOrderSemantics.reduct M).mem (env b) (env (rho 0)))
-    (hEnum : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo (KuratowskiZF.interpretation hM) (env enum) (env ordinal) (env XP))
-    (hList : ForcingCollectedName.Collected ForcingPowerName.trueTest Fin.elim0 (env ordinal) (env enum) (env (rho 6)) (env list))
-    (hTwo : ∃ o, (Project.FirstOrderSemantics.reduct M).IsOrdinalOne o ∧ (Project.FirstOrderSemantics.reduct M).SuccessorOf (env B) o)
-    (hKLeMu : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) (env K) (env mu))
-    (hParameters : ConstructionConcreteCardinals.Parameters hM (env w) (env Power) (env continuum) (env mu))
+    ⟪ForcingConcreteQuotientBijection.quotientBound⟫
     (hAllIdeals : ConstructionIdealProbes.AllIdeals (env mu) (env history) (env kappa))
-    (hbNe : env b ≠ env one)
-    (hEf : ForcingSupportedNames.Supported (fun i => env (rho i)) (env Hp) (env E))
-    (hs : Injection (env (rho 0)) (env I) (env s))
-    (hSub : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env s) (env b) (env p))
-    (hd : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d))
-    (hSupp : ForcingLocalRecordPullback.Supported (env (rho 0)) (env s) (env d))
-    (hRestr : ConstructionCohenCompatibility.Restricted (env Ap) (env d) (env d0))
-    (hz : ForcingSupportingRoot.Code (env z) (env d) (env s))
-    (hj : ConstructionPlacementTriple.ImageAt (env s) (env (rho 0)) (env j))
+    ⟪ForcingConcreteQuotientBijection.boundWitnesses⟫
     (hSigma : ForcingRelationClassMove.Value (orderFormula (rho 0) mul) (domain rho G F) env (fun i => env (rho i))
       (env G) (env F) (env I) (env K) (env labelMap) (env top) (env bit) (env labels) (env E) (env j) (env sigma))
     (hOut : ForcingOutsideLocal.Outside (orderFormula (rho 0) mul) env (env (rho 6)) (env z) (env sigma) (env list)) :
@@ -132,9 +138,7 @@ model_theorem all_counts ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
   have hrEq : r' = r :=
     ForcingConditionGraphs.function_unique hProjections.2.2.2.2.2.2.2.2.2.1.1 hr' hFields.2.2.2.2.2.2.2.2.2.1
   subst selection' labelSet' r'
-  obtain ⟨root',hRootEdge',hChain'⟩ := hChains.2 a chain hChainEdge
-  have hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) root (env vertices) chain :=
-    ForcingConditionGraphs.function_unique hReps.1.1 hRootEdge' hRootEdge ▸ hChain'
+  have hChain := ForcingOrbitChains.chain_at_root hChains hReps.1.1 hRootEdge hChainEdge
   obtain ⟨hrI,hSuba,hIdeal⟩ := ForcingTailGroup.root_vertex hChain hRoot
   obtain ⟨t,_,hae⟩ := (hm.2.1 rootIndex hIdeal.2.1).1 (env mark) hMark
   have hSubp : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) r t (env p) :=
@@ -242,38 +246,11 @@ model_theorem quotient_bijection_above ⟪modelWithDirectedChoice⟫ ⟪diagramA
     (hR : ConstructionRealCuts.CutCarrier hM (env w) (env Qcuts) (env Rcuts))
     (hTopCut : ConstructionRealCuts.Cut hM (env w) (env Qcuts) (env realTop))
     (hObjFields : ConstructionRoundFields.ObjectFields hM (env w) (env Qcuts) (env Rcuts) (env realTop) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C))
-    (hMark : (Project.FirstOrderSemantics.reduct M).mem (env mark) (env (rho 0)))
-    (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
-    (hd0 : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d0))
-    (hz0 : ForcingSupportingRoot.Code (env z0) (env d0) (env q))
-    (hEHS : ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env E))
-    (hName : ForcingQuotientName.Quotient env rho G F mul I K labelMap top bit labels E (env name))
-    (hUncountable : ¬ ForcingSupportSize.Small (env K) (env w))
-    (hCoding : Injection (env K) (env groundValues) (env labelMap))
-    (hLo : (Project.FirstOrderSemantics.reduct M).mem (env lo) (env B))
-    (hBit : (Project.FirstOrderSemantics.reduct M).mem (env bit) (env B))
+    ⟪ForcingAssignedGraphBijection.graphCardinality⟫
     (hBits : env lo ≠ env bit)
-    (hpI : Injection (env (rho 0)) (env I) (env p))
-    (hSubq : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env q) (env mark) (env p))
-    (hAp : ForcingSupportedNames.Range (env (rho 0)) (env p) (env Ap))
-    (hHp : ForcingLabelPermutations.Fixing (env G) (env Ap) (env Hp))
-    (hXP : ForcingLocalNames.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env Hp) (env XP))
-    (hb : (Project.FirstOrderSemantics.reduct M).mem (env b) (env (rho 0)))
-    (hEnum : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo (KuratowskiZF.interpretation hM) (env enum) (env ordinal) (env XP))
-    (hList : ForcingCollectedName.Collected ForcingPowerName.trueTest Fin.elim0 (env ordinal) (env enum) (env (rho 6)) (env list))
-    (hTwo : ∃ o, (Project.FirstOrderSemantics.reduct M).IsOrdinalOne o ∧ (Project.FirstOrderSemantics.reduct M).SuccessorOf (env B) o)
-    (hKLeMu : (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual (KuratowskiZF.interpretation hM) (env K) (env mu))
-    (hParameters : ConstructionConcreteCardinals.Parameters hM (env w) (env Power) (env continuum) (env mu))
+    ⟪ForcingConcreteQuotientBijection.quotientBound⟫
     (hAllIdeals : ConstructionIdealProbes.AllIdeals (env mu) (env history) (env kappa))
-    (hbNe : env b ≠ env one)
-    (hEf : ForcingSupportedNames.Supported (fun i => env (rho i)) (env Hp) (env E))
-    (hs : Injection (env (rho 0)) (env I) (env s))
-    (hSub : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env s) (env b) (env p))
-    (hd : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d))
-    (hSupp : ForcingLocalRecordPullback.Supported (env (rho 0)) (env s) (env d))
-    (hRestr : ConstructionCohenCompatibility.Restricted (env Ap) (env d) (env d0))
-    (hz : ForcingSupportingRoot.Code (env z) (env d) (env s))
-    (hj : ConstructionPlacementTriple.ImageAt (env s) (env (rho 0)) (env j))
+    ⟪ForcingConcreteQuotientBijection.boundWitnesses⟫
     (hSigma : ForcingRelationClassMove.Value (orderFormula (rho 0) mul) (domain rho G F) env (fun i => env (rho i))
       (env G) (env F) (env I) (env K) (env labelMap) (env top) (env bit) (env labels) (env E) (env j) (env sigma))
     (hOut : ForcingOutsideLocal.Outside (orderFormula (rho 0) mul) env (env (rho 6)) (env z) (env sigma) (env list)) :

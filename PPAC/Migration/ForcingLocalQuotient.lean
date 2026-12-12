@@ -2,7 +2,9 @@
 Reuse the already adopted MergerCopies/LabelSet pattern: native Separation,
 functional image and exact function graph. No representative choice or
 host Quotient is used for the object collection. -/
+import PPAC.Migration.ClassQuotient
 import PPAC.Migration.ForcingLocalAtomic
+import PPAC.Migration.DefinableOperation
 
 namespace PPAC.Migration.ForcingLocalQuotient
 ppac_model M in_universe u
@@ -36,8 +38,7 @@ theorem eqClass_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
     paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   exact ⟨fun h x => ⟨(h x).1,(h x).2⟩,fun h x => ⟨(h x).mp,(h x).mpr⟩⟩
 
-theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (R : Formula (k+2)) (env : Fin k → M.Carrier .set) (W g r X sigma : M.Carrier .set) :
+family_theorem exists_class ⟪binaryRelationModelAssignment [n => k, params => env]⟫ (W g r X sigma : M.Carrier .set) :
     ∃ cls, Class R env W g r X sigma cls := by
   let params : Fin (k+4) → M.Carrier .set := Fin.addCases env (Fin.cases W (Fin.cases g (args2 r sigma)))
   let up : Fin k → Fin (k+4) := Fin.castAdd 4
@@ -103,8 +104,7 @@ theorem projection_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
 
 /-- The native functional image is the exact quotient carrier; the existing
 native function constructor retains the exact representative-to-class graph. -/
-theorem exists_quotient (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (R : Formula (k+2)) (env : Fin k → M.Carrier .set) (W g r X : M.Carrier .set) :
+family_theorem exists_quotient ⟪binaryRelationModelAssignment [n => k, params => env]⟫ (W g r X : M.Carrier .set) :
     ∃ Q f, MapsTo X Q f ∧ Classes R env W g r X Q ∧ Projection R env W g r X f := by
   let params : Fin (k+4) → M.Carrier .set := Fin.addCases env (Fin.cases W (Fin.cases g (args2 r X)))
   let up : Fin k → Fin (k+4) := Fin.castAdd 4
@@ -123,26 +123,9 @@ theorem exists_quotient (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       Fin.lastCases_last,Fin.lastCases_castSucc,Fin.addCases_left,Fin.addCases_right,
       Fin.cases_zero]
     rfl
-  have ht : ∀ sigma, (Project.FirstOrderSemantics.reduct M).mem sigma X →
-      ∃ cls, (ProjectSyntax.binary query).denote penv sigma cls := by
-    intro sigma _
-    obtain ⟨cls,hcls⟩ := exists_class hM R env W g r X sigma
-    exact ⟨cls,(hRel sigma cls).mpr hcls⟩
-  have hu : ∀ sigma c d, (ProjectSyntax.binary query).denote penv sigma c →
-      (ProjectSyntax.binary query).denote penv sigma d → c = d := by
-    intro sigma c d hc hd
-    exact class_unique hM ((hRel sigma c).mp hc) ((hRel sigma d).mp hd)
-  obtain ⟨Q,hQ⟩ := ZF.exists_functionalImage (ModelTransfer.project_models_iff.mp hM)
-    (ProjectSyntax.binary query) penv X ht hu
-  obtain ⟨f,hf,he⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) (ProjectSyntax.binary query) penv (source := X) (target := Q)
-    ht (fun sigma _ c d hc hd => hu sigma c d hc hd)
-    (fun sigma cls hs hc => (hQ cls).mpr ⟨sigma,hs,hc⟩)
-  refine ⟨Q,f,(ForcingSupportSize.native_mapsTo hM X Q f).mpr hf,?_,?_⟩
-  · intro cls
-    exact (hQ cls).trans ⟨fun ⟨sigma,hs,hc⟩ => ⟨sigma,hs,(hRel sigma cls).mp hc⟩,
-      fun ⟨sigma,hs,hc⟩ => ⟨sigma,hs,(hRel sigma cls).mpr hc⟩⟩
-  · exact fun sigma cls => (he sigma cls).trans (and_congr Iff.rfl (hRel sigma cls))
+  let op : DefinableOperation (M := M) X (Class R env W g r X) :=
+    ⟨_,(ProjectSyntax.binary query),penv,hRel,fun x _ => exists_class hM R env W g r X x,fun _ _ _ _ => class_unique hM⟩
+  exact op.image_graph hM
 
 theorem projection_onto {k : Nat} {R : Formula (k+2)} {env : Fin k → M.Carrier .set}
     {W g r X Q f cls : M.Carrier .set}
@@ -154,26 +137,16 @@ theorem projection_onto {k : Nat} {R : Formula (k+2)} {env : Fin k → M.Carrier
 
 model_theorem class_eq_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e g r X sigma tau c d : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+    ⟪eligibleMonoidPresentation⟫
     (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
     (hr : ForcingSupportSize.Injection (env (rho 0)) I r)
     (ht : (Project.FirstOrderSemantics.reduct M).mem tau X)
     (hc : Class (orderFormula (rho 0) mul) env (env (rho 6)) g r X sigma c)
     (hd : Class (orderFormula (rho 0) mul) env (env (rho 6)) g r X tau d) :
     c = d ↔ EqG (orderFormula (rho 0) mul) env (env (rho 6)) g r sigma tau := by
-  constructor
-  · intro he
-    have hself := (hd tau).mpr ⟨ht,ForcingLocalAtomic.eqG_refl hM env rho mul hm hp hg hr tau⟩
-    exact ((hc tau).mp (he.symm ▸ hself)).2
-  · intro he
-    apply (ModelTransfer.extensionality hM).eq_of_same_members
-    intro upsilon
-    rw [hc upsilon,hd upsilon]
-    exact and_congr_right fun _ => ⟨
-      fun h => ForcingLocalAtomic.eqG_trans hM env rho mul hm hp hg hr (ForcingLocalAtomic.eqG_symm hM he) h,
-      fun h => ForcingLocalAtomic.eqG_trans hM env rho mul hm hp hg hr he h⟩
+  exact ClassQuotient.eq_iff hM (R := EqG (orderFormula (rho 0) mul) env (env (rho 6)) g r) ht
+    (ForcingLocalAtomic.eqG_refl hM env rho mul hm hp hg hr tau) (fun {_a _b} h => ForcingLocalAtomic.eqG_symm hM h)
+    (fun {_a _b _c} h g => ForcingLocalAtomic.eqG_trans hM env rho mul hm hp hg hr h g) hc hd
 
 def EqualityLaw {k : Nat} (R : Formula (k+2)) (env : Fin k → M.Carrier .set)
     (W g r f : M.Carrier .set) : Prop :=
@@ -193,17 +166,13 @@ def equalityLaw {k m : Nat} (R : Formula (k+2)) (rho : Fin k → Fin m)
 
 model_theorem equality_law (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e g r X f : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+    ⟪eligibleMonoidPresentation⟫
     (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
     (hr : ForcingSupportSize.Injection (env (rho 0)) I r)
     (hf : Projection (orderFormula (rho 0) mul) env (env (rho 6)) g r X f) :
     EqualityLaw (orderFormula (rho 0) mul) env (env (rho 6)) g r f := by
-  intro sigma tau c d hc hd
-  obtain ⟨_,hc⟩ := (hf sigma c).mp hc
-  obtain ⟨ht,hd⟩ := (hf tau d).mp hd
-  exact class_eq_iff hM env rho mul hm hp hg hr ht hc hd
+  exact ClassQuotient.projection_kernel (R := EqG (orderFormula (rho 0) mul) env (env (rho 6)) g r) hf
+    (fun {_a _b _c _d} ht hc hd => class_eq_iff hM env rho mul hm hp hg hr ht hc hd)
 
 def result {k : Nat} (rho : Fin 7 → Fin k) (mul g r G F nameBound H : Fin k) : Formula k :=
   let R := orderFormula (rho 0) mul

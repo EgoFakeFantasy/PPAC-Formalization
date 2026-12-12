@@ -1,5 +1,6 @@
 /- Pinned ProbeWords.Word generators, their reductions and exact old gate.
 Use the existing actual Word multiplication and native function graph constructor. -/
+import PPAC.Migration.ConstructionValueGraphs
 import PPAC.Migration.ConstructionProbeOldEmbedding
 
 namespace PPAC.Migration.ConstructionProbeGenerator
@@ -49,23 +50,15 @@ model_theorem exists_generator_graph (hM : FirstOrder.Theory.Models M nativeZF)
     bound := Fin.cases w (Fin.cases D (Fin.cases S (fun _ => unit))), free := fun _ => w }
   have he (s q : M.Carrier .set) : schema.denote env s q ↔ Cons w D S s unit q :=
     cons_semantics hM ((env.push s).push q) 2 3 4 1 5 0
-  obtain ⟨K,hK,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := S) (target := W) (by
-      intro s hs
-      obtain ⟨q,hq⟩ := exists_cons hM hw hs (old_raw hM hz hzw hUnit)
-      exact ⟨q,(he s q).mpr hq⟩) (by
-      intro s _ q r hq hr
-      exact cons_unique hM hw ((he s q).mp hq) ((he s r).mp hr)) (by
-      intro s q _ hq
-      exact generator_word hM hw hz hzw hc hW hb hne hUnit ((he s q).mp hq))
-  refine ⟨K,(ForcingSupportSize.native_mapsTo hM S W K).mpr hK,fun s q => ?_⟩
-  exact (hgraph s q).trans ⟨fun h => (he s q).mp h.2,fun h => ⟨cons_letter h,(he s q).mpr h⟩⟩
+  obtain ⟨K,hK,edges⟩ := ConstructionValueGraphs.of_typed (D := S) (B := W) hM schema env he
+    (fun _ hs => (exists_cons hM hw hs (old_raw hM hz hzw hUnit)).imp
+      fun _ h => ⟨generator_word hM hw hz hzw hc hW hb hne hUnit h,h⟩)
+    (fun _ _ _ _ => cons_unique hM hw)
+  exact ⟨K,hK,fun s q => (edges s q).trans ⟨And.right,fun h => ⟨cons_letter h,h⟩⟩⟩
 
 model_theorem generator_mul_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen input y : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪probeGeneratorPresentation⟫ (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hgen : Cons w D S s unit gen) (hgW : (Project.FirstOrderSemantics.reduct M).mem gen W)
     (hi : (Project.FirstOrderSemantics.reduct M).mem input W) :
     Product G gen input y ↔ LetterAct w D S zero mul A b W E s input y := by
@@ -83,9 +76,7 @@ model_theorem generator_mul_iff (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem generator_mul_b (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen z ob oz : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪probeGeneratorPresentation⟫ (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hgen : Cons w D S s unit gen) (hgW : (Project.FirstOrderSemantics.reduct M).mem gen W)
     (hzE : PureKuratowski.PairMember M s z E) (hob : Old zero D b ob) (hoz : Old zero D z oz) :
     Product G gen ob oz := by
@@ -100,9 +91,7 @@ model_theorem generator_mul_b (hM : FirstOrder.Theory.Models M nativeZF)
 
 model_theorem generator_mul_of_not_headDiv (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen input y : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪probeGeneratorPresentation⟫ (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hgen : Cons w D S s unit gen) (hgW : (Project.FirstOrderSemantics.reduct M).mem gen W)
     (hi : (Project.FirstOrderSemantics.reduct M).mem input W)
     (hnot : ¬ HeadDiv w D S zero mul A b input) (hy : Cons w D S s input y) :
@@ -113,9 +102,7 @@ model_theorem generator_mul_of_not_headDiv (hM : FirstOrder.Theory.Models M nati
 /-- The source calculation used by Path.probe_transition. -/
 model_theorem old_mul_generator (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit x ox s t gs gt : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪cellDescentPresentation⟫
     (hx : Old zero D x ox) (hgs : Cons w D S s unit gs) (hgt : Cons w D S t unit gt)
     (hsW : (Project.FirstOrderSemantics.reduct M).mem gs W) (hact : Product A x s t) :
     Product G ox gs gt :=
@@ -135,9 +122,7 @@ theorem exit_dvd_of_letterAct_eq_old {w D S zero mul A b W E e I s z input y oy 
 
 model_theorem generator_dvd_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen z y oy : M.Carrier .set}
-    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
+    ⟪omegaZeroAndMonoid⟫ ⟪probeGeneratorPresentation⟫ (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hgen : Cons w D S s unit gen) (hgW : (Project.FirstOrderSemantics.reduct M).mem gen W)
     (hzE : PureKuratowski.PairMember M s z E) (hy : Old zero D y oy) :
     Divides W G gen oy ↔ Divides D mul z y := by

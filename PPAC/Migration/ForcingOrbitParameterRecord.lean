@@ -25,7 +25,7 @@ def Record (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ForcingOrbitCodeParameters.Data hM (Fin.cases labelSet (Fin.cases U (Fin.cases index (Fin.cases r env)))) (fun j => up (rho j)) (up I) (up G) (up F) (up mul) (up q) (up bound) (up labels) (up E) (up root) (up w) (up chain) (up names) 3 0 codes order group support fixing ranks selection rankBound tab ∧
     ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env root) (env chain) (env K) (env zero) germGroup quotient projection reps N X detector J (env high) (env B) (env (rho 1)) (env (rho 2)) patternCarrier patternOrder selectorDomain selector
 
-def record {k n : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero root chain names high objects maps : Fin k)
+model_formula record {k n : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero root chain names high objects maps : Fin k)
     (base : Fin k → Fin n) (output : Fin n) : Project.Formula 1 n :=
   let lift : Fin k → Fin (k+4) := fun j => j.succ.succ.succ.succ
   let up : Fin n → Fin (n+28) := fun j => j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
@@ -38,14 +38,11 @@ def record {k n : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E
     (.conj (ForcingComponentFibers.vertexFiber (up (base (rho 0))) (up (base mul)) (up (base objects)) (up (base maps)) (up (base root)) 24)
     (.conj (ForcingOrbitCodeParameters.data (fun j => lift (rho j)) (lift I) (lift G) (lift F) (lift mul) (lift q) (lift bound) (lift labels) (lift E) (lift root) (lift w) (lift chain) (lift names) 3 0 localMap 23 22 21 20 19 18 17 16 15)
     (ConstructionConcreteSelector.resultFormula (up (base w)) (up (base (rho 0))) (up (base I)) (up (base mul)) (up (base q)) (up (base root)) (up (base chain)) (up (base K)) (up (base zero)) 14 13 12 11 10 9 8 7 (up (base high)) (up (base B)) (up (base (rho 1))) (up (base (rho 2))) 6 5 4 3))))))))))))))))))))))))))))))))))))
-
-theorem record_freeClosed {k n : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero root chain names high objects maps : Fin k)
-    (base : Fin k → Fin n) (output : Fin n) :
-    (record rho I K B w G F mul q bound labels E zero root chain names high objects maps base output).FreeClosed := by
-  simp -implicitDefEqProofs [record,Definitional.Formula.FreeClosed,
-    ConstructionRoundSelection.pack_freeClosed,ConstructionComponentCarrier.code_freeClosed,
-    ForcingComponentFibers.vertexFiber_freeClosed,ForcingOrbitCodeParameters.data_freeClosed,
-    ConstructionConcreteSelector.resultFormula_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [record,Definitional.Formula.FreeClosed,
+      ConstructionRoundSelection.pack_freeClosed,ConstructionComponentCarrier.code_freeClosed,
+      ForcingComponentFibers.vertexFiber_freeClosed,ForcingOrbitCodeParameters.data_freeClosed,
+      ConstructionConcreteSelector.resultFormula_freeClosed]
 
 theorem record_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) n) (rho : Fin 7 → Fin k)
@@ -63,6 +60,13 @@ theorem record_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     ConstructionConcreteSelector.resultFormula_semantics hM,hMap]
   rfl
 
+model_hypotheses ForcingOrbitParameterRecord.highOrbit :=
+  (hctx : ConstructionSaturationIterationCases.Context hM (env w) (env Q) (env values) (env groundTop) (env w) (env seedMul) (env seedUnit) (env seedMark) (env seedH) (env seedC) (env zero) (env ordinalOne) (env u) (env seedK) (env mu) (env stageBound))
+  (hrec : ConstructionSaturationIteration.Recursive hM (env w) (env Q) (env values) (env groundTop) (env w) (env seedMul) (env seedUnit) (env seedMark) (env seedH) (env seedC) (env zero) (env ordinalOne) (env seedK) (env mu) (env stageBound) (env stageBound) (env history))
+  (hindex : ConstructionSaturationIndex.Data hM (env w) (env mu) (env K) (env stageBound))
+  (hf : ConstructionTowerTransitions.Matrix (env stageBound) (env history) (env zero) (env P) (env outerF))
+  (hHigh : (Project.FirstOrderSemantics.reduct M).SuccessorOf (env high) (env zero))
+
 model_theorem construct ⟪orderedModelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (I K B w G F mul one mu history mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names high diagrams objImage objects maps Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF : Fin k)
     ⟪diagramActionAndFilter⟫
     ⟪omegaAndHartogsCardinal⟫
@@ -75,11 +79,7 @@ model_theorem construct ⟪orderedModelWithDirectedChoice⟫ ⟪diagramAssignmen
     (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
     (hDiagrams : ForcingDiagramCarrier.Carrier (env (rho 0)) (env I) (env diagrams))
     (hObj : ForcingSupportSize.MapsTo (env diagrams) (env objImage) (env objects))
-    (hctx : ConstructionSaturationIterationCases.Context hM (env w) (env Q) (env values) (env groundTop) (env w) (env seedMul) (env seedUnit) (env seedMark) (env seedH) (env seedC) (env zero) (env ordinalOne) (env u) (env seedK) (env mu) (env stageBound))
-    (hrec : ConstructionSaturationIteration.Recursive hM (env w) (env Q) (env values) (env groundTop) (env w) (env seedMul) (env seedUnit) (env seedMark) (env seedH) (env seedC) (env zero) (env ordinalOne) (env seedK) (env mu) (env stageBound) (env stageBound) (env history))
-    (hindex : ConstructionSaturationIndex.Data hM (env w) (env mu) (env K) (env stageBound))
-    (hf : ConstructionTowerTransitions.Matrix (env stageBound) (env history) (env zero) (env P) (env outerF))
-    (hHigh : (Project.FirstOrderSemantics.reduct M).SuccessorOf (env high) (env zero))
+    ⟪ForcingOrbitParameterRecord.highOrbit⟫
     (hBits : (Project.FirstOrderSemantics.reduct M).SuccessorOf (env B) (env high))
     (hCoords : ForcingCohenCoordinates.Cartesian (env I) (env K) (env (rho 1)))
     (hSpace : ForcingCohenCoordinates.Cartesian (env (rho 1)) (env B) (env (rho 2))) :

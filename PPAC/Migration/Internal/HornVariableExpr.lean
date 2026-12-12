@@ -12,9 +12,8 @@ def expression {n} (bound : Bool) (e : Expr n) : Expr n :=
 theorem code_graph {m n} {Γ : Context m} (bound : Bool) (e : Expr n) (w idx y : Fin m) (env : Fin n → Fin m)
     (hi : Derives Γ (graph e w env idx)) (hc : Derives Γ (SyntaxVariableSyntax.code bound w idx y)) :
     Derives Γ (graph (expression bound e) w env y) := by
-  let B := SyntaxVariableSyntax.codeBody bound w idx y
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply SyntaxVariableSyntax.eliminate_code bound w idx y _ hc
+  obtain_objects 1, B := SyntaxVariableSyntax.codeBody bound w idx y in Δ : Γ
+    via (SyntaxVariableSyntax.eliminate_code bound w idx y _ hc)
   have hi1 : Derives Δ (graph e w.castSucc (fun i => (env i).castSucc) idx.castSucc) := of_eq (graph_rename e w idx env Fin.castSucc) (under hi B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hs := HornExprForest.node_graph 0 e Fin.elim0 w.castSucc idx.castSucc (Fin.last m) (fun i => (env i).castSucc) Fin.elim0 hi1 (fun i => Fin.elim0 i) (.conjL hB)

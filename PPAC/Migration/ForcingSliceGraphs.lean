@@ -6,9 +6,7 @@ import PPAC.Migration.ForcingSliceGeometry
 import PPAC.Migration.ForcingCompletionGraph
 
 namespace PPAC.Migration.ForcingSliceGraphs
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args2 args3)
 open ForcingMapConditions (MapRel)
@@ -22,12 +20,9 @@ open ForcingHS (HS)
 open ForcingSupportedNames (Supported)
 open ForcingRelationGraphForcing (Holds)
 open ForcingSliceGeometry (four sliceFormula BPredicate)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
-universe u v
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v
 
 private theorem four_map {a : Type v} {b : Type u} (g : a → b) (s A X ci : a) :
     (fun j => g (four s A X ci j)) = four (g s) (g A) (g X) (g ci) := by
@@ -59,16 +54,12 @@ model_theorem B_subset (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssi
 
 /-- The actual i-th slice graph, under EXACTLY the source mapsTo premise
 for s. No surjectivity of the whole presentation is required here. -/
-model_theorem sliceGraph_surjection (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
+family_theorem sliceGraph_surjection (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F S mul top s A X O checkedO i ci Bi Cart p : Fin k)
     ⟪presentationActionAndFilter⟫
-    (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top))
+    ⟪ForcingMapCalculus.mapPresentation⟫
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
-    (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
-    (hBi : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Bi))
+    ⟪fixedCompletionNames [hX0 => hBi, x0 => Bi]⟫
     (hFixs : Supported (fun j => env (rho j)) (env S) (env s))
     (hFixA : Supported (fun j => env (rho j)) (env S) (env A))
     (hFixX : Supported (fun j => env (rho j)) (env S) (env X))
@@ -96,9 +87,8 @@ model_theorem sliceGraph_surjection (hM : FirstOrder.Theory.Models M nativeZF) �
   let v7 : Fin 7 → M.Carrier .set := fun j => env (rho j)
   have hCheckOHS := ForcingSectionInjection.checked_hs hM v7 hPres hG hF ht hO
   have hCiHS := ForcingSectionInjection.checked_hs hM v7 hPres hG hF ht hCi
-  have hFixCi : Supported v7 (env S) (env ci) := by
-    intro pi _hpi act hAct
-    exact ForcingLabelNames.checked_fixed hM v7 hPres ht ((mapRel_action _ _ _).mp hAct) hCi
+  have hFixCi : Supported v7 (env S) (env ci) :=
+    ForcingOrdinalRoot.check_supported hM v7 hPres ht hCi
   have hFixed (j : Fin 4) : Supported v7 (env S) (env (four s A X ci j)) :=
     Fin.cases hFixs (Fin.cases hFixA (Fin.cases hFixX (Fin.cases hFixCi (fun t => Fin.elim0 t)))) j
   have hMove : ForcingRelationGraphSupport.Moves Q env rho G F S := by
@@ -193,16 +183,12 @@ model_theorem part_semantics (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagr
 
 /-- Source restriction graph is actually collected. Totality and onto use
 the already constructed piece equations; unique values use ONLY f on X. -/
-model_theorem partGraph_surjection (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
+family_theorem partGraph_surjection (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F S mul top O f s A X Y i ci Bi Yi Si p : Fin k)
     ⟪presentationActionAndFilter⟫
-    (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top))
+    ⟪ForcingMapCalculus.mapPresentation⟫
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
-    (hY : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
-    (hYi : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Yi))
+    ⟪fixedCompletionNames [hA => hX, A => X, hX => hY, X => Y, hX0 => hYi, x0 => Yi]⟫
     (hSi : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Si))
     (hFixf : Supported (fun j => env (rho j)) (env S) (env f))
     (hFixYi : Supported (fun j => env (rho j)) (env S) (env Yi))

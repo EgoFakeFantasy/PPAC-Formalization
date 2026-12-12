@@ -1,3 +1,4 @@
+import PPAC.Migration.ObjectConjunction
 
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingRelationGuardFormula
@@ -46,14 +47,11 @@ private theorem lifted_guard_term {m} {Γ : Context m} (hZ : ZFContext.Evidence 
   have hx := SyntaxCodedMixedTermTyping.source_type w B F t f a f x u (.conjL hPath)
   apply Derives.disjE (.conjR hx)
   · let E := SyntaxTermSyntax.branch true w t x
-    let Q := SyntaxTermSyntax.branchWitness true w t x
-    let Δ := Context.add Q (Context.image Formula.raise (Context.add E Γ))
-    apply SyntaxTermSyntax.eliminate_branch true w t x out (.hyp (Or.inl rfl))
-    have hQ : Derives Δ Q := .hyp (Or.inl rfl)
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_objects 1, Q := SyntaxTermSyntax.branchWitness true w t x in Δ : (Context.add E Γ)
+      via (SyntaxTermSyntax.eliminate_branch true w t x out (.hyp (Or.inl rfl))) recording hQ
     let r := Fin.castSucc (n := m)
     let i := Fin.last m
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ (P.rename r) := under (add h E) Q
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) Q
     move_facts lift with [hw => hw1, hz => hz1 : empty_rename, ht => ht1 : SyntaxNumeralSyntax.numeral_rename]
     have hi := Derives.impE (.conjL (SyntaxNumeralMembers.member_iff hZ1 1 (r t) i ht1)) (.conjL hQ)
     have hi0 : Derives Δ (empty i) :=
@@ -61,46 +59,32 @@ private theorem lifted_guard_term {m} {Γ : Context m} (hZ : ZFContext.Evidence 
     have ei := OmegaUniversal.empty_unique i (r z) (ZFContext.arithmetic hZ1).base.extensionality hi0 hz1
     have hx1 := SyntaxVariableImagePoint.code_subst_index true (r w) i (r x) (r z) ei (.conjR hQ)
     have path := of_eq (ForcingRelationImages.guardPath_rename w t f a c d B F K H V H x u q y r) (lift hPath)
-    have p0 := Derives.conjL path
-    have p1 := Derives.conjL (.conjR path)
-    have p2 := Derives.conjR (.conjR path)
-    have L0 := Derives.conjL (SyntaxCodedMixedTermTyping.input_of_substituted (r w) (r B) (r F) (r t) (r f) (r a) (r f) (r x) (r u) p0)
-    have L1 := Derives.conjL (SyntaxCodedMixedTermTyping.input_of_substituted (r w) (r K) (r H) (r a) (r f) (r c) (r d) (r u) (r q) p1)
-    have L2 := Derives.conjL (SyntaxCodedMixedTermTyping.input_of_substituted (r w) (r V) (r H) (r t) (r f) (r c) (r d) (r x) (r y) p2)
-    have f0 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ1 true (r w) (r B) (r F) (r t) (r f) (r a) (r f) (r x) (r u) (r z) hw1 L0 hx1)) p0
-    have f2 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ1 true (r w) (r V) (r H) (r t) (r f) (r c) (r d) (r x) (r y) (r z) hw1 L2 hx1)) p2
+    read_conjunction path as ⟨p0, p1, p2⟩
+    have f0 := SyntaxCodedMixedTermFields.field_of_substituted hZ1 true hw1 hx1 p0
+    have f2 := SyntaxCodedMixedTermFields.field_of_substituted hZ1 true hw1 hx1 p2
     have e0 := Derives.impE (.conjL (SyntaxForestFieldValues.field_at hZ1 1 (r w) (fun _ => r head) (r B) 0 (r z) (r u)
       hw1 (of_eq (SyntaxForestSyntax.forest_rename 1 w (fun _ => head) B r) (lift hB)) hz1)) (.conjR f0)
     have e2 := Derives.impE (.conjL (SyntaxForestFieldValues.field_at hZ1 1 (r w) (fun _ => r P) (r V) 0 (r z) (r y)
       hw1 (of_eq (SyntaxForestSyntax.forest_rename 1 w (fun _ => P) V r) (lift hV)) hz1)) (.conjR f2)
     have p1' := SyntaxMixedFormulaAtomicSubst.term_source (r w) (r K) (r H) (r a) (r f) (r c) (r d) (r u) (r q) (r head) e0 p1
-    have f1 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ1 true (r w) (r K) (r H) (r a) (r f) (r c) (r d) (r head) (r q) (r z) hw1 L1
-      (of_eq (SyntaxVariableSyntax.code_rename true w z head r) (lift hh)))) p1'
+    have f1 := SyntaxCodedMixedTermFields.field_of_substituted hZ1 true hw1 (of_eq (SyntaxVariableSyntax.code_rename true w z head r) (lift hh)) p1'
     have hzW := OmegaStructureAlgebra.zero_member (r w) (r z) (ZFContext.arithmetic hZ1).base.extensionality hw1 hz1
     have e1 := StructuralListFieldValues.unique hZ1 (r w) (r K) (r z) (r q) (r P) hw1 hzW
       (.conjR f1) (of_eq (StructuralListFieldSyntax.field_rename w K z P r) (lift hK))
     exact eq_trans e1 (eq_symm e2)
   · let E := SyntaxTermSyntax.branch false w f x
-    let Q := SyntaxTermSyntax.branchWitness false w f x
-    let Δ := Context.add Q (Context.image Formula.raise (Context.add E Γ))
-    apply SyntaxTermSyntax.eliminate_branch false w f x out (.hyp (Or.inl rfl))
-    have hQ : Derives Δ Q := .hyp (Or.inl rfl)
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_objects 1, Q := SyntaxTermSyntax.branchWitness false w f x in Δ : (Context.add E Γ)
+      via (SyntaxTermSyntax.eliminate_branch false w f x out (.hyp (Or.inl rfl))) recording hQ
     let r := Fin.castSucc (n := m)
     let i := Fin.last m
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ (P.rename r) := under (add h E) Q
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) Q
     move_facts lift with [hw => hw1, hPath => path : ForcingRelationImages.guardPath_rename]
-    have p0 := Derives.conjL path
-    have p1 := Derives.conjL (.conjR path)
-    have p2 := Derives.conjR (.conjR path)
-    have L0 := Derives.conjL (SyntaxCodedMixedTermTyping.input_of_substituted (r w) (r B) (r F) (r t) (r f) (r a) (r f) (r x) (r u) p0)
-    have L1 := Derives.conjL (SyntaxCodedMixedTermTyping.input_of_substituted (r w) (r K) (r H) (r a) (r f) (r c) (r d) (r u) (r q) p1)
-    have L2 := Derives.conjL (SyntaxCodedMixedTermTyping.input_of_substituted (r w) (r V) (r H) (r t) (r f) (r c) (r d) (r x) (r y) p2)
-    have f0 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ1 false (r w) (r B) (r F) (r t) (r f) (r a) (r f) (r x) (r u) i hw1 L0 (.conjR hQ))) p0
+    read_conjunction path as ⟨p0, p1, p2⟩
+    have f0 := SyntaxCodedMixedTermFields.field_of_substituted hZ1 false hw1 (.conjR hQ) p0
     have hu := ForcingMemberGuard.identity_field hZ1 (r w) (r a) (r f) (r F) i (r u)
       (of_eq (ForcingAtomicCode.identityImages_rename w a f F r) (lift hF)) (.conjL f0) (.conjR f0)
-    have f1 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ1 false (r w) (r K) (r H) (r a) (r f) (r c) (r d) (r u) (r q) i hw1 L1 hu)) p1
-    have f2 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ1 false (r w) (r V) (r H) (r t) (r f) (r c) (r d) (r x) (r y) i hw1 L2 (.conjR hQ))) p2
+    have f1 := SyntaxCodedMixedTermFields.field_of_substituted hZ1 false hw1 hu p1
+    have f2 := SyntaxCodedMixedTermFields.field_of_substituted hZ1 false hw1 (.conjR hQ) p2
     have hfW := Derives.conjR (.conjL (SyntaxCodedMixedTermTyping.source_type (r w) (r B) (r F) (r t) (r f) (r a) (r f) (r x) (r u) p0))
     have hiW := StructuralListTraceOrder.member_member hZ1 (r w) i (r f) hw1 hfW (.conjL f0)
     exact StructuralListFieldValues.unique hZ1 (r w) (r H) i (r q) (r y) hw1 hiW (.conjR f1) (.conjR f2)
@@ -116,10 +100,7 @@ private theorem lifted_guard_query {k m} {Γ : Context m} (hZ : ZFContext.Eviden
     (hV : Derives Γ (SyntaxForestSyntax.forest 1 w (fun _ => P) V))
     (hY : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w K H a f c d q Y)) :
     Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w V H (v 0) f c d (v 1) Y) := by
-  have ht := Derives.conjL hm
-  have hB := Derives.conjL (.conjR (.conjR hm))
-  have hF := Derives.conjL (.conjR (.conjR (.conjR (.conjR hm))))
-  have h0 := Derives.conjR (.conjR (.conjR (.conjR (.conjR hm))))
+  read_conjunction hm as ⟨ht, _, hB, _, hF, h0⟩
   have hS := Derives.conjL (.conjR (FormulaCodeProperties.guards w (v 1) (v 0) f (.conjR (.conjL (.conjR hm)))))
   have hf := Derives.conjR (.conjR (FormulaCodeProperties.guards w (v 1) (v 0) f (.conjR (.conjL (.conjR hm)))))
   have hH := Derives.conjR (.conjR (SyntaxMixedFormulaOutput.input_of_substituted hZ w K H a f c d q Y hw hY))
@@ -164,10 +145,8 @@ theorem from_lifted_at {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have existsV := SyntaxForests.exists_forest hZ1 1 (r w) (fun _ => r P) hw1 (.conjI hN (.eqRefl (r w)))
   let liftedResult := result order R (r w) (r c) (r f) (r d) (r P) (r H) (r a) (r head) (r q) (r Y)
   have hResult : Derives Δ liftedResult := by
-    let E := (Formula.mem (Fin.last (m+4)) (r w).castSucc).conj
-      (SyntaxForestSyntax.forest 1 (r w).castSucc (fun _ => (r P).castSucc) (Fin.last (m+4)))
-    let Ξ := Context.add E (Context.image Formula.raise Δ)
-    apply Derives.exE (p := E) existsV
+    obtain_object E := (Formula.mem (Fin.last (m+4)) (r w).castSucc).conj
+      (SyntaxForestSyntax.forest 1 (r w).castSucc (fun _ => (r P).castSucc) (Fin.last (m+4))) from existsV in Ξ : Δ
     let s := Fin.castSucc ∘ r
     let V := Fin.last (m+4)
     have hE : Derives Ξ E := .hyp (Or.inl rfl)

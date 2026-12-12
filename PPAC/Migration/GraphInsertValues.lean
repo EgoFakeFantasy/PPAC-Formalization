@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceDerivationHypotheses
 import PPAC.Migration.GraphInsertEntries
 
 /-! 新输入不在旧定义域时，扩展保持旧值并给出新点唯一值。 -/
@@ -10,10 +11,8 @@ theorem old_value {m} {Γ : Context m} (g f d p x y a b : Fin m)
     (hp : Derives Γ (ordered p x y)) (ha : Derives Γ (.mem a d)) (hv : Derives Γ (valueAt f a b)) :
     Derives Γ (valueAt g a b) := by
   apply Derives.conjI (old_edge g f p a b hg (.conjL hv))
-  apply Derives.allI
-  let Γ' := Context.image Formula.raise Γ
-  have he' : Derives Γ' (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc he
+  open_universals 1 in Γ' : Γ
+  raise_facts 1 with [he => he' : closed_rename]
   have hn' : Derives Γ' (Formula.mem x.castSucc d.castSucc).neg := Derives.rename Fin.castSucc hn
   carry_facts Γ' via (Derives.rename Fin.castSucc) with [hg ⇒ hg' normalize [Formula.raise, insert_rename],
     hp ⇒ hp' normalize [Formula.raise, ordered_rename]]
@@ -29,17 +28,12 @@ theorem old_value {m} {Γ : Context m} (g f d p x y a b : Fin m)
         (Context.add E Γ')) (.equal a.castSucc x.castSucc) := .conjL (.hyp (Or.inl rfl))
     exact .botE (.impE (add (add hn' E) _) (mem_subst hax (add (add ha' E) _)))
 
-theorem new_value {m} {Γ : Context m} (g f d p x y : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (functionOn f d)) (hn : Derives Γ (Formula.mem x d).neg)
+model_theorem new_value {m} {Γ : Context m} (g f d p x y : Fin m)
+    ⟪extensionalFunctionGraph⟫ (hn : Derives Γ (Formula.mem x d).neg)
     (hg : Derives Γ (insert g f p)) (hp : Derives Γ (ordered p x y)) : Derives Γ (valueAt g x y) := by
   apply Derives.conjI (new_edge g f p x y hg hp)
-  apply Derives.allI
-  let Γ' := Context.image Formula.raise Γ
-  have he' : Derives Γ' (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc he
-  have hf' : Derives Γ' (functionOn f.castSucc d.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using Derives.rename Fin.castSucc hf
+  open_universals 1 in Γ' : Γ
+  raise_facts 1 with [he => he' : closed_rename, hf => hf' : functionOn_rename]
   have hn' : Derives Γ' (Formula.mem x.castSucc d.castSucc).neg := Derives.rename Fin.castSucc hn
   carry_facts Γ' via (Derives.rename Fin.castSucc) with [hg ⇒ hg' normalize [Formula.raise, insert_rename],
     hp ⇒ hp' normalize [Formula.raise, ordered_rename]]
@@ -52,9 +46,8 @@ theorem new_value {m} {Γ : Context m} (g f d p x y : Fin m)
       (domain_of_edge f.castSucc d.castSucc x.castSucc (Fin.last m) (add (add he' E) _) (add (add hf' E) _) (.hyp (Or.inl rfl))))
   · exact .conjR (.hyp (Or.inl rfl))
 
-theorem old_total {m} {Γ : Context m} (g f d p x y a : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (functionOn f d)) (hn : Derives Γ (Formula.mem x d).neg)
+model_theorem old_total {m} {Γ : Context m} (g f d p x y a : Fin m)
+    ⟪extensionalFunctionGraph⟫ (hn : Derives Γ (Formula.mem x d).neg)
     (hg : Derives Γ (insert g f p)) (hp : Derives Γ (ordered p x y)) (ha : Derives Γ (.mem a d)) :
     Derives Γ (valueExists g a) := by
   have hv := Derives.impE (total_at f d a (.conjR hf)) ha

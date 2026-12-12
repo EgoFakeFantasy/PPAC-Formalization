@@ -20,36 +20,30 @@ theorem constant_matrix_iff_head {m} {Γ : Context m} (tag : Nat) (w r : Fin m) 
 theorem binary_matrix_iff_graphs {m} {Γ : Context m} (tag kind : Nat) (w r : Fin m) (env : Fin 7 → Fin m) :
     Derives Γ ((tracedMatrix (binary tag kind) w r env).iff
       ((graph (binary tag kind).head w env r).conj ((tracedPremise (OriginalFormulaExpr.binaryLeft kind) w env).conj (tracedPremise (OriginalFormulaExpr.binaryRight kind) w env)))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    have hE : Derives (Context.add (tracedMatrix (binary tag kind) w r env) Γ) (tracedMatrix (binary tag kind) w r env) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · have hE : Derives (Context.add (tracedMatrix (binary tag kind) w r env) Γ) (tracedMatrix (binary tag kind) w r env) := .hyp (Or.inl rfl)
     have hp := Derives.conjR (Derives.conjR hE)
     exact .conjI (.conjL hE) (.conjI (.conjL hp) (.conjL (.conjR hp)))
-  · apply Derives.impI
-    have hE : Derives (Context.add ((graph (binary tag kind).head w env r).conj ((tracedPremise (OriginalFormulaExpr.binaryLeft kind) w env).conj (tracedPremise (OriginalFormulaExpr.binaryRight kind) w env))) Γ)
+  · have hE : Derives (Context.add ((graph (binary tag kind).head w env r).conj ((tracedPremise (OriginalFormulaExpr.binaryLeft kind) w env).conj (tracedPremise (OriginalFormulaExpr.binaryRight kind) w env))) Γ)
       ((graph (binary tag kind).head w env r).conj ((tracedPremise (OriginalFormulaExpr.binaryLeft kind) w env).conj (tracedPremise (OriginalFormulaExpr.binaryRight kind) w env))) := .hyp (Or.inl rfl)
     exact .conjI (.conjL hE) (.conjI HornRuleSyntax.truth_proved (.conjI (.conjL (.conjR hE)) (.conjI (.conjR (.conjR hE)) HornRuleSyntax.truth_proved)))
 
 theorem unary_matrix_iff_graphs {m} {Γ : Context m} (tag : Nat) (binder : Bool) (w r : Fin m) (env : Fin 5 → Fin m) :
     Derives Γ ((tracedMatrix (unary tag binder) w r env).iff ((graph (unary tag binder).head w env r).conj (tracedPremise (OriginalFormulaExpr.unaryChild binder) w env))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    have hE : Derives (Context.add (tracedMatrix (unary tag binder) w r env) Γ) (tracedMatrix (unary tag binder) w r env) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · have hE : Derives (Context.add (tracedMatrix (unary tag binder) w r env) Γ) (tracedMatrix (unary tag binder) w r env) := .hyp (Or.inl rfl)
     exact .conjI (.conjL hE) (.conjL (.conjR (.conjR hE)))
-  · apply Derives.impI
-    have hE : Derives (Context.add ((graph (unary tag binder).head w env r).conj (tracedPremise (OriginalFormulaExpr.unaryChild binder) w env)) Γ)
+  · have hE : Derives (Context.add ((graph (unary tag binder).head w env r).conj (tracedPremise (OriginalFormulaExpr.unaryChild binder) w env)) Γ)
       ((graph (unary tag binder).head w env r).conj (tracedPremise (OriginalFormulaExpr.unaryChild binder) w env)) := .hyp (Or.inl rfl)
     exact .conjI (.conjL hE) (.conjI HornRuleSyntax.truth_proved (.conjI (.conjR hE) HornRuleSyntax.truth_proved))
 
 theorem application_matrix_iff_graphs {m} {Γ : Context m} (w r : Fin m) (env : Fin 6 → Fin m) :
     Derives Γ ((tracedMatrix (YesMetaZFC.Automation.ObjectSyntaxTransform.application 3) w r env).iff
       ((graph (YesMetaZFC.Automation.ObjectSyntaxTransform.application 3).head w env r).conj (tracedPremise OriginalFormulaExpr.applicationChild w env))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    have hE : Derives (Context.add (tracedMatrix (YesMetaZFC.Automation.ObjectSyntaxTransform.application 3) w r env) Γ) (tracedMatrix (YesMetaZFC.Automation.ObjectSyntaxTransform.application 3) w r env) := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · have hE : Derives (Context.add (tracedMatrix (YesMetaZFC.Automation.ObjectSyntaxTransform.application 3) w r env) Γ) (tracedMatrix (YesMetaZFC.Automation.ObjectSyntaxTransform.application 3) w r env) := .hyp (Or.inl rfl)
     exact .conjI (.conjL hE) (.conjL (.conjR (.conjR hE)))
-  · apply Derives.impI
-    have hE : Derives (Context.add ((graph (YesMetaZFC.Automation.ObjectSyntaxTransform.application 3).head w env r).conj (tracedPremise OriginalFormulaExpr.applicationChild w env)) Γ)
+  · have hE : Derives (Context.add ((graph (YesMetaZFC.Automation.ObjectSyntaxTransform.application 3).head w env r).conj (tracedPremise OriginalFormulaExpr.applicationChild w env)) Γ)
       ((graph (YesMetaZFC.Automation.ObjectSyntaxTransform.application 3).head w env r).conj (tracedPremise OriginalFormulaExpr.applicationChild w env)) := .hyp (Or.inl rfl)
     exact .conjI (.conjL hE) (.conjI HornRuleSyntax.truth_proved (.conjI (.conjR hE) HornRuleSyntax.truth_proved))
 

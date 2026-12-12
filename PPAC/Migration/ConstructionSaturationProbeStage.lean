@@ -27,22 +27,9 @@ theorem parameters (hM : FirstOrder.Theory.Models M nativeZF)
   let rawM := Project.FirstOrderSemantics.reduct M
   let I := KuratowskiZF.interpretation hM
   have hNative := (ForcingSupportSize.native_mapsTo hM w N node).mp hNode
-  obtain ⟨range,hRange⟩ := ZF.exists_range_of_setFunction hZF I hNative.1 hNative.2.1
-  have hRangeSub : rawM.MemberSubset range N := by
-    intro x hx
-    obtain ⟨i,hix⟩ := (hRange x).mp hx
-    exact hNative.output_mem_of_pairMember hix
-  have hToRange : rawM.IsSetFunctionFromTo I node w range :=
-    ⟨hNative.1,hNative.2.1,fun i hi => by
-      obtain ⟨x,_,hix⟩ := hNative.2.2 i hi
-      exact ⟨x,(hRange x).mpr ⟨i,hix⟩,hix⟩⟩
-  obtain ⟨id,hId⟩ := ZF.exists_identityBijection hZF I w
-  have hInfinite : rawM.IsInfiniteCardinal I w w :=
-    ⟨ExistingCardinalBounds.omega_cardinal_l I hZF hw,id,hId.1⟩
-  have hRangeSmall := ExistingOrdinalImage.ordinal_image_bound_l I hZF hInfinite.1.1
-    ⟨id,hId.1⟩ hToRange (fun x hx => by
-      obtain ⟨i,hix⟩ := (hRange x).mp hx
-      exact ⟨i,hNative.input_mem_of_pairMember hix,hix⟩)
+  have hInfinite := ExistingCardinalBounds.omega_infinite_l I hZF hw
+  obtain ⟨range,hRange,hRangeSub,hRangeSmall⟩ := ExistingOrdinalImage.exists_bounded_range I hZF
+    hInfinite.1.1 hInfinite.2 hNative
   obtain ⟨z,_,hzw⟩ := hw.1.1
   have single_small {x S} (hS : ∀ v, rawM.mem v S ↔ v = x) : rawM.CardinalLessOrEqual I S w := by
     obtain ⟨f,hf,_⟩ := ZF.exists_constantFunction hZF I (source := S) hzw
@@ -104,15 +91,18 @@ def ProbeStage (w zero history F kappa a b node : M.Carrier .set) : Prop :=
     NodeMap node0 leg node ∧ Path w D mul e zero a0 node0 ∧
     (Project.FirstOrderSemantics.reduct M).mem b0 D ∧ b0 ≠ e
 
-theorem probe_stage (hM : FirstOrder.Theory.Models M nativeZF)
+model_hypotheses saturationProbeInputs :=
+  (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
+  (hB : (Project.FirstOrderSemantics.reduct M).IsOrdinal B)
+  (hV : Valid hM w Q R top D mul e mark H C B history)
+  (hCover : ConstructionSaturationCover.Covered w history F kappa)
+  (hF : ConstructionTowerTransitions.Matrix B history zero P F)
+  (hk : (Project.FirstOrderSemantics.reduct M).mem kappa B)
+
+model_theorem probe_stage (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C B history F P zero kappa
       N mulN eN markN HN CN incoming base a b node : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hB : (Project.FirstOrderSemantics.reduct M).IsOrdinal B)
-    (hV : Valid hM w Q R top D mul e mark H C B history)
-    (hCover : ConstructionSaturationCover.Covered w history F kappa)
-    (hF : ConstructionTowerTransitions.Matrix B history zero P F)
-    (hk : (Project.FirstOrderSemantics.reduct M).mem kappa B)
+    ⟪saturationProbeInputs⟫
     (hRow : Row history kappa N mulN eN markN HN CN incoming base kappa)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b N) (hne : b ≠ eN)
     (hPath : Path w N mulN eN zero a node) : ProbeStage w zero history F kappa a b node := by

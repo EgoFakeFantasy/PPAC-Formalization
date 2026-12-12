@@ -63,12 +63,10 @@ theorem agree {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth pa
   move_facts (HornBinderRules.under_body 2 · A) with [hw => hw2,
     hL => hL2 : SyntaxMixedImageCodeSyntax.termList_rename, hp => hp2 : OriginalNumericTermValueSyntax.promise_rename,
     hq => hq2 : fields_rename, hr => hr2 : fields_rename]
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := field (old 2 w) (old 2 q) (slot 2 0) (slot 2 1)
+  apply Derives.conjImpI
+  · let E := field (old 2 w) (old 2 q) (slot 2 0) (slot 2 1)
     exact field_forward (ZFContext.add hZ2 E) (old 2 w) (old 2 mode) (old 2 depth) (old 2 parameter) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 k) (old 2 n) (old 2 q) (old 2 r) (slot 2 0) (slot 2 1) (add hw2 E) (add hL2 E) (add hp2 E) (add hq2 E) (add hr2 E) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    let E := field (old 2 w) (old 2 r) (slot 2 0) (slot 2 1)
+  · let E := field (old 2 w) (old 2 r) (slot 2 0) (slot 2 1)
     exact field_forward (ZFContext.add hZ2 E) (old 2 w) (old 2 mode) (old 2 depth) (old 2 parameter) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 k) (old 2 n) (old 2 r) (old 2 q) (slot 2 0) (slot 2 1) (add hw2 E) (add hL2 E) (add hp2 E) (add hr2 E) (add hq2 E) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 
 theorem outputs_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth parameter a b c d k n q r : Fin m)

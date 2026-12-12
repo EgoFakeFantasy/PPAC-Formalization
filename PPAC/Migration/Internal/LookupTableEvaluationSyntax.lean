@@ -23,8 +23,7 @@ theorem existsValue_rename {m k} (w n : Fin m) (s : Fin m → Fin k) : (existsVa
 
 theorem intro_value {m} {Γ : Context m} (w s f n y : Fin m) (hs : Derives Γ (successor s n))
     (hf : Derives Γ (graph w f s)) (hy : Derives Γ (edge f n y)) : Derives Γ (evaluation w n y) := by
-  apply Derives.exI s
-  apply Derives.exI f
+  supply_objects [s, f]
   simp only [Formula.instantiate, data_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI hs (.conjI hf hy)
 
@@ -36,10 +35,7 @@ theorem eliminate_value {m} {Γ : Context m} (w n y : Fin m) (q : Formula m) (hy
   change Derives Γ (.ex (.ex (witnesses w n y))) at hy
   apply Derives.exE hy
   apply Derives.exE (p := witnesses w n y) (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro q (hq | ⟨t, ht, he⟩)
-  · exact Or.inl hq
-  · exact Or.inr ⟨t, Or.inr ht, he⟩
+  weaken_witnesses 1 using hc
 
 theorem intro_exists {m} {Γ : Context m} (w n y : Fin m) (hy : Derives Γ (evaluation w n y)) : Derives Γ (existsValue w n) := by
   apply Derives.exI y

@@ -15,10 +15,7 @@ theorem nonself {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (a : Fin m) : 
 
 theorem below_subst_left {m} {Γ : Context m} (a b c : Fin m) (he : Derives Γ (.equal a b))
     (hl : Derives Γ (below a c)) : Derives Γ (below b c) := by
-  have hi : Derives Γ ((below (Fin.last m) c.castSucc).instantiate a) := by
-    simpa only [Formula.instantiate, below_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hl
-  have ho := Derives.eqSubst (below (Fin.last m) c.castSucc) he hi
-  simpa only [Formula.instantiate, below_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hl at_matrix (below (Fin.last m) c.castSucc) via [below_rename]
 
 theorem member_successor {m} {Γ : Context m} (a b s : Fin m) (hs : Derives Γ (successor s b))
     (ha : Derives Γ (.mem a s)) : Derives Γ (below a b) := by
@@ -67,4 +64,23 @@ theorem compare {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m
     Derives Γ (OrdinalComparison.comparison a b) :=
   OrdinalComparison.compare a b (ZFContext.arithmetic hZ).base.extensionality (ZFContext.arithmetic hZ).base.foundation
     (ZFContext.separation hZ OrdinalDifference.outsideMatrix) (ordinal hZ w a hw ha) (ordinal hZ w b hw hb)
+
+/-- In the internal ordinal order, ruling out the reverse strict comparison gives ≤. -/
+theorem below_of_not_reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m)
+    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w))
+    (exclude : Derives Γ (Formula.mem b a).neg) : Derives Γ (below a b) := by
+  apply Derives.disjE (compare hZ w a b hw ha hb)
+  · exact .disjL (.hyp (Or.inl rfl))
+  · apply Derives.disjE (.hyp (Or.inl rfl))
+    · exact .disjR (.hyp (Or.inl rfl))
+    · exact .botE (.impE (add (add exclude _) _) (.hyp (Or.inl rfl)))
+
+theorem successor_below_of_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b s : Fin m)
+    (hw : Derives Γ (omega w)) (hsW : Derives Γ (.mem s w)) (hb : Derives Γ (.mem b w))
+    (hs : Derives Γ (successor s a)) (hab : Derives Γ (.mem a b)) : Derives Γ (below s b) := by
+  apply below_of_not_reverse hZ w s b hw hsW hb
+  apply Derives.impI
+  exact below_not_reverse (ZFContext.add hZ _) w b a (add hw _) (add hb _)
+    (member_successor b a s (add hs _) (.hyp (Or.inl rfl))) (add hab _)
+
 end PPAC.Migration.Internal.NaturalOrderBasic

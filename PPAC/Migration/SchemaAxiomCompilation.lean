@@ -66,8 +66,7 @@ private theorem at_coded_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (ha : Derives Γ (FormulaCodeSyntax.formulaCode w a (sourceScope site scopes) z)) :
     Derives Γ (existsRenamed site w count z scopes a) := by
   have hzW := OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic hZ).base.extensionality hw hz
-  obtain_object hS : S from (SyntaxIdentityCode.exists_code hZ w z hw hzW) in Δ : Γ
-  have hZ1 := ZFContext.under hZ S
+  with_zf hZ as hZ1 : obtain_object hS : S from (SyntaxIdentityCode.exists_code hZ w z hw hzW) in Δ : Γ
   move_facts (under · S) with [hw => hw1, hc => hc1 : codedState_rename]
   have ha1 : Derives Δ (FormulaCodeSyntax.formulaCode w.castSucc a.castSucc (sourceScope site (fun i => (scopes i).castSucc)) z.castSucc) := by
     simpa only [Formula.raise,FormulaCodeSyntax.formulaCode_rename,sourceScope_map] using under ha S
@@ -78,15 +77,12 @@ private theorem at_coded_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hs : Derives Δ (SchemaIndexRenameSystem.system site w.castSucc count.castSucc z.castSucc
       (fun i => (scopes i).castSucc) g.castSucc R.castSucc (Fin.last m)) := .conjI hc1 (.conjI hS hl)
   have he := SchemaIndexRenameSystem.law_at site w.castSucc (fun i => (scopes i).castSucc) R.castSucc (Fin.last m) z.castSucc a.castSucc hl ha1
-  let Y := (SyntaxRenameJudgmentSyntax.renamed w.castSucc.castSucc R.castSucc.castSucc (Fin.last m).castSucc
+  obtain_object hY : Y := (SyntaxRenameJudgmentSyntax.renamed w.castSucc.castSucc R.castSucc.castSucc (Fin.last m).castSucc
     (sourceScope site (fun i => (scopes i).castSucc)).castSucc z.castSucc.castSucc
     (targetScope site (fun i => (scopes i).castSucc)).castSucc z.castSucc.castSucc a.castSucc.castSucc (Fin.last (m+1))).conj
       (SyntaxRenameOutputSyntax.uniqueOutput w.castSucc.castSucc R.castSucc.castSucc (Fin.last m).castSucc
         (sourceScope site (fun i => (scopes i).castSucc)).castSucc z.castSucc.castSucc
-        (targetScope site (fun i => (scopes i).castSucc)).castSucc z.castSucc.castSucc a.castSucc.castSucc (Fin.last (m+1)))
-  let Ξ := Context.add Y (Context.image Formula.raise Δ)
-  apply Derives.exE (p := Y) he
-  have hY : Derives Ξ Y := .hyp (Or.inl rfl)
+        (targetScope site (fun i => (scopes i).castSucc)).castSucc z.castSucc.castSucc a.castSucc.castSucc (Fin.last (m+1))) from he in Ξ : Δ
   have hs2 : Derives Ξ (SchemaIndexRenameSystem.system site w.castSucc.castSucc count.castSucc.castSucc z.castSucc.castSucc
       (fun i => (scopes i).castSucc.castSucc) g.castSucc.castSucc R.castSucc.castSucc (Fin.last m).castSucc) := by
     simpa only [Formula.raise,SchemaIndexRenameSystem.system_rename] using under hs Y
@@ -165,22 +161,16 @@ theorem exists_compiled {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (site 
     (hz : Derives Γ (empty z)) (hc : Derives Γ (chain count scopes))
     (ha : Derives Γ (ProjectSourceCodeSyntax.sourceCode w body (sourceScope site scopes) z)) :
     Derives Γ (existsCompiled site w count z body scopes) := by
-  let C := (ProjectCompilerCodeSyntax.compiled w.castSucc body.castSucc (sourceScope site scopes).castSucc (Fin.last m)).conj
-    (FormulaCodeSyntax.formulaCode w.castSucc (Fin.last m) (sourceScope site scopes).castSucc z.castSucc)
-  let Δ := Context.add C (Context.image Formula.raise Γ)
-  apply Derives.exE (p := C) (ProjectCompilerComplete.typed_output_exists hZ w body (sourceScope site scopes) z z hw hz ha)
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
+  obtain_object hC : C := (ProjectCompilerCodeSyntax.compiled w.castSucc body.castSucc (sourceScope site scopes).castSucc (Fin.last m)).conj
+    (FormulaCodeSyntax.formulaCode w.castSucc (Fin.last m) (sourceScope site scopes).castSucc z.castSucc) from (ProjectCompilerComplete.typed_output_exists hZ w body (sourceScope site scopes) z z hw hz ha) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw C)
   have hn1 := under hn C
   move_facts (under · C) with [hz => hz1 : empty_rename, hc => hc1 : chain_rename]
   have ht : Derives Δ (FormulaCodeSyntax.formulaCode w.castSucc (Fin.last m) (sourceScope site (fun i => (scopes i).castSucc)) z.castSucc) := by
     simpa only [sourceScope_map] using Derives.conjR hC
   have he := exists_renamed (ZFContext.under hZ C) site w.castSucc count.castSucc z.castSucc (Fin.last m) (fun i => (scopes i).castSucc) hw1 hn1 hz1 hc1 ht
-  let Y := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (renamedMatrix site w.castSucc.castSucc count.castSucc.castSucc z.castSucc.castSucc
-    (fun i => (scopes i).castSucc.castSucc) (Fin.last m).castSucc (Fin.last (m+1)))
-  let Ξ := Context.add Y (Context.image Formula.raise Δ)
-  apply Derives.exE (p := Y) he
-  have hY : Derives Ξ Y := .hyp (Or.inl rfl)
+  obtain_object hY : Y := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (renamedMatrix site w.castSucc.castSucc count.castSucc.castSucc z.castSucc.castSucc
+    (fun i => (scopes i).castSucc.castSucc) (Fin.last m).castSucc (Fin.last (m+1))) from he in Ξ : Δ
   have hC2 : Derives Ξ ((ProjectCompilerCodeSyntax.compiled w.castSucc.castSucc body.castSucc.castSucc
       (sourceScope site scopes).castSucc.castSucc (Fin.last m).castSucc).conj
     (FormulaCodeSyntax.formulaCode w.castSucc.castSucc (Fin.last m).castSucc (sourceScope site scopes).castSucc.castSucc z.castSucc.castSucc)) := by
@@ -245,11 +235,8 @@ private theorem finish_schema {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     change Derives Γ ((Source.Formula.mem x w).conj ((Source.Formula.mem y w).conj
       ((Source.Formula.mem y w).conj (Formula.bot.imp Formula.bot))))
     exact .conjI hxW (.conjI hyW (.conjI hyW (.impI (.hyp (Or.inl rfl)))))
-  let O := (Source.Formula.mem (Fin.last m) w.castSucc).conj
-    (SchemaAxiomAssembly.assembled collection w.castSucc count.castSucc (fun i => (v i).castSucc) (Fin.last m))
-  let Δ := Context.add O (Context.image Formula.raise Γ)
-  apply Derives.exE (p := O) (SchemaAxiomAssembly.output_exists hZ collection w count v hw hn hv)
-  have hO : Derives Δ O := .hyp (Or.inl rfl)
+  obtain_object hO : O := (Source.Formula.mem (Fin.last m) w.castSucc).conj
+    (SchemaAxiomAssembly.assembled collection w.castSucc count.castSucc (fun i => (v i).castSucc) (Fin.last m)) from (SchemaAxiomAssembly.output_exists hZ collection w count v hw hn hv) in Δ : Γ
   have hx1 := of_eq (compiledMatrix_rename (firstSite collection) w count z body x scopes Fin.castSucc) (under hx O)
   have hy1 : Derives Δ (if collection then compiledMatrix 2 w.castSucc count.castSucc z.castSucc body.castSucc y.castSucc
       (fun i => (scopes i).castSucc) else Formula.equal y.castSucc x.castSucc) := by
@@ -288,11 +275,8 @@ private theorem after_first {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (c
   | true =>
     have ha2 : Derives Γ (ProjectSourceCodeSyntax.sourceCode w body (sourceScope 2 scopes) z) := by
       exact ha
-    let Y := (Source.Formula.mem (Fin.last m) w.castSucc).conj
-      (compiledMatrix 2 w.castSucc count.castSucc z.castSucc body.castSucc (Fin.last m) (fun i => (scopes i).castSucc))
-    let Δ := Context.add Y (Context.image Formula.raise Γ)
-    apply Derives.exE (p := Y) (exists_compiled hZ 2 w count z body scopes hw hn hz hc ha2)
-    have hY : Derives Δ Y := .hyp (Or.inl rfl)
+    obtain_object hY : Y := (Source.Formula.mem (Fin.last m) w.castSucc).conj
+      (compiledMatrix 2 w.castSucc count.castSucc z.castSucc body.castSucc (Fin.last m) (fun i => (scopes i).castSucc)) from (exists_compiled hZ 2 w count z body scopes hw hn hz hc ha2) in Δ : Γ
     have hx1 := of_eq (compiledMatrix_rename (firstSite true) w count z body x scopes Fin.castSucc) (under hx Y)
     have ho := finish_schema (ZFContext.under hZ Y) true w.castSucc count.castSucc z.castSucc body.castSucc x.castSucc (Fin.last m)
       (fun i => (scopes i).castSucc) (of_eq (omega_rename w Fin.castSucc) (under hw Y))
@@ -306,11 +290,8 @@ theorem schema_output_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (hn : Derives Γ (Source.Formula.mem count w)) (hz : Derives Γ (empty z)) (hc : Derives Γ (chain count scopes))
     (ha : Derives Γ (ProjectSourceCodeSyntax.sourceCode w body (sourceScope (firstSite collection) scopes) z)) :
     Derives Γ (existsSchema collection w count z body scopes) := by
-  let X := (Source.Formula.mem (Fin.last m) w.castSucc).conj
-    (compiledMatrix (firstSite collection) w.castSucc count.castSucc z.castSucc body.castSucc (Fin.last m) (fun i => (scopes i).castSucc))
-  let Δ := Context.add X (Context.image Formula.raise Γ)
-  apply Derives.exE (p := X) (exists_compiled hZ (firstSite collection) w count z body scopes hw hn hz hc ha)
-  have hX : Derives Δ X := .hyp (Or.inl rfl)
+  obtain_object hX : X := (Source.Formula.mem (Fin.last m) w.castSucc).conj
+    (compiledMatrix (firstSite collection) w.castSucc count.castSucc z.castSucc body.castSucc (Fin.last m) (fun i => (scopes i).castSucc)) from (exists_compiled hZ (firstSite collection) w count z body scopes hw hn hz hc ha) in Δ : Γ
   have ho := after_first (ZFContext.under hZ X) collection w.castSucc count.castSucc z.castSucc body.castSucc (Fin.last m)
     (fun i => (scopes i).castSucc) (of_eq (omega_rename w Fin.castSucc) (under hw X)) (under hn X)
     (of_eq (empty_rename z Fin.castSucc) (under hz X)) (of_eq (chain_rename count scopes Fin.castSucc) (under hc X))

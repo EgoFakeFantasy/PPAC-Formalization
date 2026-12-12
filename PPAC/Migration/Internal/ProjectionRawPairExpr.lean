@@ -21,8 +21,7 @@ theorem head_tail {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bo
     (hx : Derives Γ (graph (rawPair tag first rest) w env x)) :
     Derives Γ (RawCodeProjectionSyntax.step head w x (if head then env first else env rest)) := by
   have he := GodelPairCore.exists_code hZ w (env first) (env rest) hw (environmentNat_at w env hn first) (environmentNat_at w env hn rest)
-  obtain_object hB : B from he in Δ : Γ
-  have hZ1 := ZFContext.under hZ B
+  with_zf hZ as hZ1 : obtain_object hB : B from he in Δ : Γ
   move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename, hx => hx1 : graph_rename]
   have hv (j : Fin a) : Derives Δ (graph (.var j) w.castSucc (fun i => (env i).castSucc) (env j).castSucc) := .conjI (environmentNat_at _ _ hn1 j) (.eqRefl _)
   have hp := intro_pair (.var first) (.var rest) w.castSucc (Fin.last m) (env first).castSucc (env rest).castSucc (fun i => (env i).castSucc)
@@ -36,16 +35,12 @@ theorem head_tail {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bo
 theorem successor_variable_iff {m a} {Γ : Context m} (j : Fin a) (w s : Fin m) (env : Fin a → Fin m)
     (hn : Derives Γ (environmentNat a w env)) :
     Derives Γ ((graph (.succ (.var j)) w env s).iff (successor s (env j))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := graph (.succ (.var j)) w env s
-    let B := (graph (.var j) w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (successor s.castSucc (Fin.last m))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (.hyp (Or.inl rfl))
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
+  apply Derives.conjImpI
+  · let E := graph (.succ (.var j)) w env s
+    obtain_objects 1, B := (graph (.var j) w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (successor s.castSucc (Fin.last m)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (.hyp (Or.inl rfl))) recording hB
     have ho := GodelUnpairArithmetic.successor_base_subst s.castSucc (Fin.last m) (env j).castSucc (.conjR (.conjL hB)) (.conjR hB)
     exact of_eq (successor_rename s (env j) Fin.castSucc).symm ho
-  · apply Derives.impI
-    exact intro_succ (.var j) w s (env j) env (.conjI (add (environmentNat_at w env hn j) _) (.eqRefl _)) (.hyp (Or.inl rfl))
+  · exact intro_succ (.var j) w s (env j) env (.conjI (add (environmentNat_at w env hn j) _) (.eqRefl _)) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.ProjectionRawPairExpr

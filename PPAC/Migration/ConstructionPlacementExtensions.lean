@@ -2,6 +2,7 @@
 Reuse cardinal_of_set, infinite_union_two_l, native function/range/composition
 constructors and Cantor--Bernstein. The infinite budget and large-label
 hypotheses are EXACTLY those of the actual finite-overlap placement consumer. -/
+import PPAC.Migration.SmallCardinalBounds
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionPlacementFreshness
 
@@ -37,10 +38,7 @@ model_theorem complement_equinumerous ⟪modelWithDirectedChoice⟫
       exact hx.elim (hSub x) (fun hc => ((hC x).mp hc).1)
   have hCNot : ¬ Small C mu := by
     intro hc
-    exact hLarge ((ForcingSupportSize.native_small hM I mu).mpr
-      (ExistingCardinalBounds.infinite_union_two_l pair hZF hw hMu
-        ((ForcingSupportSize.native_small hM A mu).mp hA)
-        ((ForcingSupportSize.native_small hM C mu).mp hc) hUnion))
+    exact hLarge (SmallCardinalBounds.union hM hw hMu hA hc hUnion)
   obtain ⟨c,hc⟩ := ConstructionConcreteCardinals.cardinal_of_set hM hChoice C
   obtain ⟨cToC,hCToC⟩ := hc.2
   obtain ⟨CtoC,hCtoC⟩ := ZF.exists_inverseBijection hZF pair hCToC
@@ -137,18 +135,7 @@ model_theorem extend_permutation ⟪modelWithDirectedChoice⟫
     ∃ p, ForcingConditionGraphs.Permutation I p ∧ Extends f p := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let pair := KuratowskiZF.interpretation hM
-  obtain ⟨T,hT⟩ := ZF.exists_range_of_setFunction hZF pair hf.1.1 hf.1.2.1
-  have hBij : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo pair f S T := by
-    refine ⟨⟨⟨hf.1.1,hf.1.2.1,fun x hx => ?_⟩,hf.2⟩,fun y hy => ?_⟩
-    · obtain ⟨y,_,hxy⟩ := hf.1.2.2 x hx
-      exact ⟨y,(hT y).mpr ⟨x,hxy⟩,hxy⟩
-    · obtain ⟨x,hxy⟩ := (hT y).mp hy
-      exact ⟨x,hf.1.input_mem_of_pairMember hxy,hxy⟩
-  have hTSub : (Project.FirstOrderSemantics.reduct M).MemberSubset T I := by
-    intro y hy
-    obtain ⟨x,hxy⟩ := (hT y).mp hy
-    exact hf.1.output_mem_of_pairMember hxy
-  obtain ⟨inverse,hInverse⟩ := ZF.exists_inverseBijection hZF pair hBij
+  obtain ⟨T,inverse,hT,hTSub,hBij,hInverse,_⟩ := SetFunctionRange.exists_inverse hZF hf
   obtain ⟨toMu,hToMu⟩ := (ForcingSupportSize.native_small hM S mu).mp hS
   have hTSmall : Small T mu := (ForcingSupportSize.native_small hM T mu).mpr
     (ZF.exists_compositionInjection hZF pair hInverse.1 hToMu)
@@ -203,18 +190,7 @@ model_theorem extend_permutation_off ⟪modelWithDirectedChoice⟫
     ∃ p, ForcingConditionGraphs.Permutation I p ∧ Extends f p ∧ Avoids K p v S := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let pair := KuratowskiZF.interpretation hM
-  obtain ⟨T,hT⟩ := ZF.exists_range_of_setFunction hZF pair hf.1.1 hf.1.2.1
-  have hBij : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo pair f S T := by
-    refine ⟨⟨⟨hf.1.1,hf.1.2.1,fun x hx => ?_⟩,hf.2⟩,fun y hy => ?_⟩
-    · obtain ⟨y,_,hxy⟩ := hf.1.2.2 x hx
-      exact ⟨y,(hT y).mpr ⟨x,hxy⟩,hxy⟩
-    · obtain ⟨x,hxy⟩ := (hT y).mp hy
-      exact ⟨x,hf.1.input_mem_of_pairMember hxy,hxy⟩
-  have hTSub : (Project.FirstOrderSemantics.reduct M).MemberSubset T I := by
-    intro y hy
-    obtain ⟨x,hxy⟩ := (hT y).mp hy
-    exact hf.1.output_mem_of_pairMember hxy
-  obtain ⟨inverse,hInverse⟩ := ZF.exists_inverseBijection hZF pair hBij
+  obtain ⟨T,inverse,hT,hTSub,_,hInverse,_⟩ := SetFunctionRange.exists_inverse hZF hf
   obtain ⟨toMu,hToMu⟩ := (ForcingSupportSize.native_small hM S mu).mp hS
   have hTSmall := ZF.exists_compositionInjection hZF pair hInverse.1 hToMu
   obtain ⟨B,hB⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) K T
@@ -252,10 +228,7 @@ model_theorem extend_permutation_off ⟪modelWithDirectedChoice⟫
       ((hB z).mpr (Or.inr ((hT z).mpr ⟨x,hx⟩))))
   have hUSub : (Project.FirstOrderSemantics.reduct M).MemberSubset U I :=
     fun x hx => ((hU x).mp hx).elim (hSSub x) (hVSub x)
-  have hUSmall : Small U mu := (ForcingSupportSize.native_small hM U mu).mpr
-    (ExistingCardinalBounds.infinite_union_two_l pair hZF hw hMu
-      ((ForcingSupportSize.native_small hM S mu).mp hS)
-      ((ForcingSupportSize.native_small hM v mu).mp hv) hU)
+  have hUSmall : Small U mu := SmallCardinalBounds.union hM hw hMu hS hv hU
   obtain ⟨p,hp,hExt⟩ := extend_permutation hM hChoice hw hMu hLarge hUSub hUSmall hq
   refine ⟨p,hp,fun x y hxy => hExt x y ((hEdges x y).mpr (Or.inl hxy)),?_⟩
   intro x y hx hn hxy hyK
@@ -264,22 +237,20 @@ model_theorem extend_permutation_off ⟪modelWithDirectedChoice⟫
   have hyz := ForcingConditionGraphs.function_unique hp.1.1 hxy hpz
   exact ((hD z).mp hz).2 ((hB z).mpr (Or.inl (hyz ▸ hyK)))
 
-def extendsF {m : Nat} (f p : Fin m) : Project.Formula 1 m :=
+model_formula extendsF {m : Nat} (f p : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.imp
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 1) (.bound 0) (.bound f.succ.succ))
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 1) (.bound 0) (.bound p.succ.succ))))
+  closed_by by
+    simp -implicitDefEqProofs [extendsF,Definitional.Formula.FreeClosed,Project.Formula.orderedPairMem_freeClosed]
 
-theorem extendsF_freeClosed {m : Nat} (f p : Fin m) : (extendsF f p).FreeClosed := by
-  simp -implicitDefEqProofs [extendsF,Definitional.Formula.FreeClosed,Project.Formula.orderedPairMem_freeClosed]
-
-def avoids {m : Nat} (K p v S : Fin m) : Project.Formula 1 m :=
+model_formula avoids {m : Nat} (K p v S : Fin m) : Project.Formula 1 m :=
   project_from Avoids {m} (K p v S) atom_rules [
     PairMember ↦ (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  closed_by by
+    simp -implicitDefEqProofs [avoids,Definitional.Formula.FreeClosed,Project.Formula.orderedPairMem_freeClosed]
 
-theorem avoids_freeClosed {m : Nat} (K p v S : Fin m) : (avoids K p v S).FreeClosed := by
-  simp -implicitDefEqProofs [avoids,Definitional.Formula.FreeClosed,Project.Formula.orderedPairMem_freeClosed]
-
-def placement {m : Nat} (I S v K f mu : Fin m) : Project.Formula 1 m :=
+model_formula placement {m : Nat} (I S v K f mu : Fin m) : Project.Formula 1 m :=
   .imp (Project.Formula.subset (.bound S) (.bound I))
     (.imp (Project.Formula.subset (.bound v) (.bound I))
       (.imp (Project.Formula.subset (.bound K) (.bound I))
@@ -289,10 +260,9 @@ def placement {m : Nat} (I S v K f mu : Fin m) : Project.Formula 1 m :=
               (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection f S I))
                 (.existsE (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I.succ 0))
                   (.conj (extendsF f.succ 0) (avoids K.succ 0 v.succ S.succ))))))))))
-
-theorem placement_freeClosed {m : Nat} (I S v K f mu : Fin m) : (placement I S v K f mu).FreeClosed := by
-  simp -implicitDefEqProofs [placement,Definitional.Formula.FreeClosed,Project.Formula.subset,
-    ProjectSyntax.freeClosed,extendsF_freeClosed,avoids_freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [placement,Definitional.Formula.FreeClosed,Project.Formula.subset,
+      ProjectSyntax.freeClosed,extendsF_freeClosed,avoids_freeClosed]
 
 def constructionSentence : Project.Sentence where
   formula := Project.Formula.forallClosure 7

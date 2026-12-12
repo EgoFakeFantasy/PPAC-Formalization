@@ -1,6 +1,4 @@
 import PPAC.Migration.Internal.SyntaxVariableImageFields
-import PPAC.Migration.Internal.SyntaxIdentityUnique
-import PPAC.Migration.Internal.SyntaxFreeShiftFiber
 
 /-! 实际恒等/后移变量项码表；隐藏索引图见证属于对象量词。 -/
 namespace PPAC.Migration.Internal.SyntaxVariableTableSyntax
@@ -13,33 +11,21 @@ def identityBody {m} (bound : Bool) (w c d f : Fin m) : Formula (m+1) :=
   (identityMap w.castSucc (limit bound c.castSucc d.castSucc) (Fin.last m)).conj
     (mapped bound w.castSucc (Fin.last m) (limit bound c.castSucc d.castSucc) c.castSucc d.castSucc f.castSucc)
 
-def identity {m} (bound : Bool) (w c d f : Fin m) : Formula m := .ex (identityBody bound w c d f)
+source_relation identity {m k} (bound : Bool) (w c d f : Fin m) via ρ := .ex (identityBody bound w c d f)
+  naturality_by simp only [identity, identityBody, Formula.rename, identityMap_rename, mapped_rename, limit_map, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 def shiftedBody {m} (bound : Bool) (w a c d f : Fin m) : Formula (m+1) :=
   (shiftMap w.castSucc a.castSucc (limit bound c.castSucc d.castSucc) (Fin.last m)).conj
     (mapped bound w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc f.castSucc)
 
-def shifted {m} (bound : Bool) (w a c d f : Fin m) : Formula m := .ex (shiftedBody bound w a c d f)
+source_relation shifted {m k} (bound : Bool) (w a c d f : Fin m) via ρ := .ex (shiftedBody bound w a c d f)
+  naturality_by simp only [shifted, shiftedBody, Formula.rename, shiftMap_rename, mapped_rename, limit_map, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def existsIdentity {m} (bound : Bool) (w c d : Fin m) : Formula m := .ex
-  (identity bound w.castSucc c.castSucc d.castSucc (Fin.last m))
+source_relation existsIdentity {m k} (bound : Bool) (w c d : Fin m) via ρ :=
+  ⟪∃ x, identity(bound, w, c, d, x)⟫
 
-def existsShifted {m} (bound : Bool) (w a c d : Fin m) : Formula m := .ex
-  (shifted bound w.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m))
-
-derive_rename identity {m k} (bound : Bool) (w c d f : Fin m) (ρ : Fin m → Fin k) by
-  simp only [identity, identityBody, Formula.rename, identityMap_rename, mapped_rename, limit_map,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename shifted {m k} (bound : Bool) (w a c d f : Fin m) (ρ : Fin m → Fin k) by
-  simp only [shifted, shiftedBody, Formula.rename, shiftMap_rename, mapped_rename, limit_map,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsIdentity {m k} (bound : Bool) (w c d : Fin m) (ρ : Fin m → Fin k) by
-  simp only [existsIdentity, Formula.rename, identity_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsShifted {m k} (bound : Bool) (w a c d : Fin m) (ρ : Fin m → Fin k) by
-  simp only [existsShifted, Formula.rename, shifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsShifted {m k} (bound : Bool) (w a c d : Fin m) via ρ :=
+  ⟪∃ x, shifted(bound, w, a, c, d, x)⟫
 
 theorem intro_identity {m} {Γ : Context m} (bound : Bool) (w c d f r : Fin m)
     (hr : Derives Γ (identityMap w (limit bound c d) r))

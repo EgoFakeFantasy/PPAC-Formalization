@@ -1,5 +1,4 @@
 import PPAC.Migration.ForcingCollectionSeeds
-import PPAC.Migration.ForcingCohenCoordinates
 import PPAC.Migration.ForcingSeparationConstructible
 
 /-! The actual entry witnessing a forced membership supplies an index in the

@@ -22,7 +22,7 @@ def Bundle {k : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
   ForcingComponentGluing.Classes (v 0) I mul q objects maps P Q ∧
   ForcingComponentGluing.Projection (v 0) I mul q objects maps P gluePr
 
-def bundle {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
+model_formula bundle {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
     (base : Fin k → Fin m) (rho : Fin 7 → Fin m) (I G F mul g q bound labels E root objImage objects S mapImage maps P Q gluePr : Fin m) : Project.Formula 1 m :=
   (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo objects (rho 4) objImage))
     (.conj (ProjectSyntax.encode id (ForcingEligibleFamily.family R Hdom base rho G F mul g q bound labels E (rho 4) objects))
@@ -33,12 +33,9 @@ def bundle {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo gluePr P Q))
     (.conj (ForcingComponentGluing.classes (rho 0) I mul q objects maps P Q)
     (ForcingComponentGluing.projection (rho 0) I mul q objects maps P gluePr)))))))))
-
-theorem bundle_freeClosed {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
-    (base : Fin k → Fin m) (rho : Fin 7 → Fin m) (I G F mul g q bound labels E root objImage objects S mapImage maps P Q gluePr : Fin m) :
-    (bundle R Hdom base rho I G F mul g q bound labels E root objImage objects S mapImage maps P Q gluePr).FreeClosed := by
-  simp [bundle,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ForcingComponentGluing.component_freeClosed,ForcingComponentGluing.classes_freeClosed,ForcingComponentGluing.projection_freeClosed]
+  closed_by by
+    simp [bundle,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
+      ForcingComponentGluing.component_freeClosed,ForcingComponentGluing.classes_freeClosed,ForcingComponentGluing.projection_freeClosed]
 
 theorem bundle_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (R : Formula (k+2)) (Hdom : Formula (k+1))
@@ -140,18 +137,15 @@ theorem works_mono {k : Nat} {R : Formula (k+2)} {Hdom : Formula (k+1)}
   fun f hf hef => h f hf (fun z hz => hef z (hde z hz))
 
 
-def represented {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
+model_formula represented {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
     (base : Fin k → Fin m) (rho : Fin 7 → Fin m) (I G F mul q bound labels E root w chain d a : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ForcingPrincipalFilter.principal (rho 3).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ d.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9)
     (.conj (bundle R Hdom (fun j => (base j).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (fun j => (rho j).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) I.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ G.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9 q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ bound.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ labels.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ E.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ root.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 7 6 5 4 3 2 1)
       (.conj (.mem (.bound 0) (.bound 2))
         (ForcingTailCodes.represents R Hdom (fun j => (base j).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (fun j => (rho j).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) I.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ G.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9 q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ bound.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ labels.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ E.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 7 4 root.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 1 w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ a.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 0))))))))))))))
-
-theorem represented_freeClosed {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
-    (base : Fin k → Fin m) (rho : Fin 7 → Fin m) (I G F mul q bound labels E root w chain d a : Fin m) :
-    (represented R Hdom base rho I G F mul q bound labels E root w chain d a).FreeClosed := by
-  simp [represented,Definitional.Formula.FreeClosed,ForcingPrincipalFilter.principal_freeClosed,
-    bundle_freeClosed,ForcingTailCodes.represents_freeClosed]
+  closed_by by
+    simp [represented,Definitional.Formula.FreeClosed,ForcingPrincipalFilter.principal_freeClosed,
+      bundle_freeClosed,ForcingTailCodes.represents_freeClosed]
 
 theorem represented_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (R : Formula (k+2)) (Hdom : Formula (k+1))
@@ -163,16 +157,13 @@ theorem represented_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : 
     bundle_semantics hM,ForcingTailCodes.represents_semantics hM]
   rfl
 
-def works {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
+model_formula works {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
     (base : Fin k → Fin m) (rho : Fin 7 → Fin m) (I G F mul q bound labels E root w chain d a : Fin m) : Project.Formula 1 m :=
   .forallE (.imp (.mem (.bound 0) (.bound (rho 3).succ))
     (.imp (Project.Formula.subset (.bound d.succ) (.bound 0))
       (represented R Hdom (fun j => (base j).succ) (fun j => (rho j).succ) I.succ G.succ F.succ mul.succ q.succ bound.succ labels.succ E.succ root.succ w.succ chain.succ 0 a.succ)))
-
-theorem works_freeClosed {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
-    (base : Fin k → Fin m) (rho : Fin 7 → Fin m) (I G F mul q bound labels E root w chain d a : Fin m) :
-    (works R Hdom base rho I G F mul q bound labels E root w chain d a).FreeClosed := by
-  simp [works,Definitional.Formula.FreeClosed,represented_freeClosed]
+  closed_by by
+    simp [works,Definitional.Formula.FreeClosed,represented_freeClosed]
 
 theorem works_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (R : Formula (k+2)) (Hdom : Formula (k+1))

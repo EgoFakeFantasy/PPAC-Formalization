@@ -15,9 +15,8 @@ theorem nullary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool)
   have heq := OriginalTreeQuotationUnique.tree_unique hZ (leaf (SyntaxAtomSyntax.nullaryTag truth)) w q n hw hq hn
   exact .impE (.conjR (SyntaxMixedFormulaEndpoints.nullary_iff hZ truth w R S a b c d n q hw hi hc)) heq
 
-theorem equality {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (left right targetLeft targetRight : Tree)
-    (w R S a b c d n q x y X Y : Fin m) (hw : Derives Γ (omega w))
-    (hi : Derives Γ (SyntaxMixedFormulaOutputSyntax.input w R S a b c d n))
+model_theorem equality {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (left right targetLeft targetRight : Tree)
+    (w R S a b c d n q x y X Y : Fin m) ⟪mixedFormulaQuotationInput⟫
     (hn : Derives Γ (tree (.node 3 [left,right]) w n)) (hq : Derives Γ (tree (.node 3 [targetLeft,targetRight]) w q))
     (hx : Derives Γ (tree left w x)) (hy : Derives Γ (tree right w y))
     (hX : Derives Γ (tree targetLeft w X)) (hY : Derives Γ (tree targetRight w Y))
@@ -30,9 +29,8 @@ theorem equality {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (left right t
   have hd := OriginalQuotationNodeFields.tree_to_constructor hZ 3 [targetLeft,targetRight] w q (SyntaxAtomSyntax.two X Y) hw hF hq
   exact .impE (.conjR (SyntaxMixedFormulaEndpoints.equality_iff hZ w R S a b c d n q x y X Y hw hi hc hd)) (.conjI hsx hsy)
 
-theorem membership {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (left right targetLeft targetRight : Tree)
-    (w R S a b c d n q s x y X Y : Fin m) (hw : Derives Γ (omega w))
-    (hi : Derives Γ (SyntaxMixedFormulaOutputSyntax.input w R S a b c d n))
+model_theorem membership {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (left right targetLeft targetRight : Tree)
+    (w R S a b c d n q s x y X Y : Fin m) ⟪mixedFormulaQuotationInput⟫
     (hn : Derives Γ (tree (.node 2 [leaf 0,left,right]) w n)) (hq : Derives Γ (tree (.node 2 [leaf 0,targetLeft,targetRight]) w q))
     (hs : Derives Γ (tree (leaf 0) w s)) (hx : Derives Γ (tree left w x)) (hy : Derives Γ (tree right w y))
     (hX : Derives Γ (tree targetLeft w X)) (hY : Derives Γ (tree targetRight w Y))

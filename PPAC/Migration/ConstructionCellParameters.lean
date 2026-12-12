@@ -2,6 +2,7 @@
 Merger.parameters/countable:321-334. Consumer: actual Attachment dependency
 graph construction/countability, then selected successor and global tower.
 Use native graphs and existing donor countable-image/product/union bounds. -/
+import PPAC.Migration.SmallCardinalBounds
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionAttachmentDependencies
 import PPAC.Migration.ConstructionCellPreimage
@@ -32,21 +33,9 @@ theorem range_small (hM : FirstOrder.Theory.Models M nativeZF)
   have hZF := ModelTransfer.project_models_iff.mp hM
   let pair := KuratowskiZF.interpretation hM
   have hn := (ForcingSupportSize.native_mapsTo hM I D f).mp hf
-  obtain ⟨R,hR⟩ := ZF.exists_range_of_setFunction hZF pair hn.1 hn.2.1
-  have hr : Range I f R := fun z => ⟨fun hz => by
-      obtain ⟨i,hiz⟩ := (hR z).mp hz
-      exact ⟨i,hn.input_mem_of_pairMember hiz,hiz⟩,
-    fun ⟨i,_,hiz⟩ => (hR z).mpr ⟨i,hiz⟩⟩
-  have hToR : (Project.FirstOrderSemantics.reduct M).IsSetFunctionFromTo pair f I R :=
-    ⟨hn.1,hn.2.1,fun i hi => by
-      obtain ⟨z,_,hiz⟩ := hn.2.2 i hi
-      exact ⟨z,(hr z).mpr ⟨i,hi,hiz⟩,hiz⟩⟩
-  refine ⟨R,hr,?_,(ForcingSupportSize.native_small hM R w).mpr
-    (ExistingOrdinalImage.ordinal_image_bound_l pair hZF (hw.isOrdinal hZF)
-      ((ForcingSupportSize.native_small hM I w).mp hI) hToR (fun z hz => (hr z).mp hz))⟩
-  intro z hz
-  obtain ⟨i,_,hiz⟩ := (hr z).mp hz
-  exact hf.2 i z hiz
+  obtain ⟨R,hR,hSub,hSmall⟩ := ExistingOrdinalImage.exists_bounded_range pair hZF (hw.isOrdinal hZF)
+    ((ForcingSupportSize.native_small hM I w).mp hI) hn
+  exact ⟨R,SetFunctionRange.read hn hR,hSub,(ForcingSupportSize.native_small hM R w).mpr hSmall⟩
 
 def ProbeParameters (a b d node parameters : M.Carrier .set) : Prop := ∀ z,
   (Project.FirstOrderSemantics.reduct M).mem z parameters ↔
@@ -66,12 +55,10 @@ model_formula_contract probeParameters {m} (a b d node parameters) ↔ ProbePara
       GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
     rfl
 
-theorem exists_probe_parameters (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem exists_probe_parameters (hM : FirstOrder.Theory.Models M nativeZF)
     {w D a b d node : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hn : MapsTo w D node)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a D)
-    (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hd : (Project.FirstOrderSemantics.reduct M).mem d D) :
+    ⟪probeConeMembership [hx => ha, x => a, hy => hb, y => b, hj => hd, j => d]⟫ :
     ∃ parameters, ProbeParameters a b d node parameters ∧ Subset parameters D ∧ Small parameters w := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   have hKP := ZF.modelsKP hZF
@@ -234,34 +221,26 @@ theorem exists_merger_parameters (hM : FirstOrder.Theory.Models M nativeZF)
   have hZF := ModelTransfer.project_models_iff.mp hM
   let pair := KuratowskiZF.interpretation hM
   obtain ⟨B,hB⟩ := ZF.exists_cartesianProduct hZF pair n n
-  have hww := (ForcingSupportSize.native_small hM w w).mp (omega_small hM w)
-  have hInf : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal pair w w :=
-    ⟨ExistingCardinalBounds.omega_cardinal_l pair hZF hw,hww⟩
-  have hnSmall := (ForcingSupportSize.native_small hM n w).mp (nat_small hM hw hn)
-  have hBSmall := (ForcingSupportSize.native_small hM B w).mpr
-    (ExistingCardinalBounds.infinite_product_l pair hZF hw hInf hnSmall hnSmall hB)
+  have hInf := ExistingCardinalBounds.omega_infinite_l pair hZF hw
+  have hnSmall := nat_small hM hw hn
+  have hBSmall := SmallCardinalBounds.product hM hw hInf hnSmall hnSmall hB
   obtain ⟨F,hF,hFG⟩ := exists_coordinate_graph hM true hP he hB
   obtain ⟨G,hG,hGG⟩ := exists_coordinate_graph hM false hP he hB
   obtain ⟨R,hR,_,hRS⟩ := range_small hM hw hF hBSmall
   obtain ⟨S,hS,_,hSS⟩ := range_small hM hw hG hBSmall
   obtain ⟨U,hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) R S
-  have hUS := (ForcingSupportSize.native_small hM U w).mpr
-    (ExistingCardinalBounds.infinite_union_two_l pair hZF hw hInf
-      ((ForcingSupportSize.native_small hM R w).mp hRS) ((ForcingSupportSize.native_small hM S w).mp hSS) hU)
+  have hUS := SmallCardinalBounds.union hM hw hInf hRS hSS hU
   let schema : Project.UnarySchema 1 := {
     body := mergerMember 1 0
     freeClosed := mergerMember_freeClosed .. }
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 1 := {bound := fun _ => P,free := fun _ => D}
-  obtain ⟨parameters,hParam⟩ := ZF.separation_exists_d hZF schema env D
-  have hp z : (Project.FirstOrderSemantics.reduct M).mem z parameters ↔ MergerMember P z := by
-    have hm := mergerMember_semantics hM (env.push z) 1 0
-    refine (hParam z).trans ⟨fun h => hm.mp h.2,?_⟩
-    intro h
-    obtain ⟨i,j,a,b,hStart,hz⟩ := h
-    have hab := hP.1 i j a b hStart
-    refine ⟨hz.elim (fun heq => heq.symm ▸ hab.2.2.1) (fun heq => heq.symm ▸ hab.2.2.2),?_⟩
-    exact hm.mpr ⟨i,j,a,b,hStart,hz⟩
-  refine ⟨parameters,hp,fun z hz => ((hParam z).mp hz).1,ForcingSupportSize.small_subset hM (B := U) ?_ hUS⟩
+  have read (z : M.Carrier .set) : schema.denote env z ↔ MergerMember P z :=
+    mergerMember_semantics hM (env.push z) 1 0
+  obtain ⟨parameters,hp,hSub⟩ := ExactSeparation.bounded_subset hZF schema env D read (by
+      rintro z ⟨i,j,a,b,hStart,hz⟩
+      have hab := hP.1 i j a b hStart
+      exact hz.elim (fun heq => heq.symm ▸ hab.2.2.1) (fun heq => heq.symm ▸ hab.2.2.2))
+  refine ⟨parameters,hp,hSub,ForcingSupportSize.small_subset hM (B := U) ?_ hUS⟩
   intro z hz
   obtain ⟨i,j,a,b,hStart,hz⟩ := (hp z).mp hz
   have hab := hP.1 i j a b hStart

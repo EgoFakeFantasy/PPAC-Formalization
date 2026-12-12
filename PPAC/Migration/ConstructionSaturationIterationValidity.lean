@@ -38,9 +38,6 @@ model_theorem recursive_valid_small ⟪orderedModelWithDirectedChoice⟫
     (hRec : Recursive hM w Q R top D mul e mark H C zero one K mu lengthBound length history)
     (hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset length lengthBound) :
     Valid hM w Q R top D mul e mark H C length history ∧ AllSmall length history mu := by
-  let rawM := Project.FirstOrderSemantics.reduct M
-  let I := KuratowskiZF.interpretation hM
-  have hZF := ModelTransfer.project_models_iff.mp hM
   let property : M.Carrier .set → Prop := Correct hM w Q R top D mul e mark H C zero one K mu lengthBound
   let schema : Project.UnarySchema 15 := {
     body := correct 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 0
@@ -48,61 +45,18 @@ model_theorem recursive_valid_small ⟪orderedModelWithDirectedChoice⟫
   let env := ConstructionSaturationIteration.operatorEnv w Q R top D mul e mark H C zero one K mu lengthBound
   have he (index) : schema.denote env index ↔ property index :=
     correct_semantics hM (env.push index) 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 0
-  have hAll : property length := by
-    apply hRec.1.1.induction property
-    · obtain ⟨bad,hBad⟩ := ZF.separation_exists_d hZF schema.neg env length
-      refine ⟨bad,fun index => (hBad index).trans (and_congr_right fun _ => ?_)⟩
-      simp only [Project.UnarySchema.neg,Project.Formula.satisfies_neg_iff]
-      exact not_congr (he index)
-    · intro current hCurrent hPrevious seq hSequence hSubset
-      have hFn := ConstructionTowerIterationValidity.function_of_sequence hM hSequence.1
-      have hCover : ∀ i, rawM.mem i current →
-          ∃ next segment, rawM.SuccessorOf next i ∧
-            Valid hM w Q R top D mul e mark H C next segment ∧ AllSmall next segment mu ∧
-            rawM.IsRestrictionOf I segment seq next := by
-        intro i hi
-        obtain ⟨value,hv,_⟩ := hFn.2 i hi
-        obtain ⟨prior,hRestriction,hOp⟩ := hSequence.2 i hi value hv
-        have hPriorRec := Structure.IsRecursiveSequence.restriction hSequence hi hRestriction
-        have hPriorSub : rawM.MemberSubset i lengthBound :=
-          fun x hx => hSubset x (hCurrent.transitive i hi x hx)
-        have hPrior := hPrevious i hi prior hPriorRec hPriorSub
-        have hGood : Good hM w Q R top D mul e mark H C mu lengthBound prior i :=
-          ⟨hCurrent.mem hi,hSubset i hi,hPrior.1,hPrior.2⟩
-        obtain ⟨next,segment,hAppend,hValid,hSmall⟩ :=
-          (ConstructionSaturationIteration.valid_step hM hOrder hChoice hCtx hGood hOp).2
-        have hSucc := hAppend.1
-        have hGraph := hAppend.2.2
-        have hPrefixRel : rawM.IsSetRelation I segment := by
-          intro p hp
-          obtain ⟨x,y,_,hc⟩ := hValid.1.1.1 p hp
-          exact ⟨x,y,hc⟩
-        have hPrefixRestriction : rawM.IsRestrictionOf I segment seq next := by
-          refine ⟨hPrefixRel,fun j v => ?_⟩
-          constructor
-          · intro hjv
-            rcases (hGraph j v).mp hjv with hjv | ⟨rfl,rfl⟩
-            · obtain ⟨hj,hv0⟩ := (hRestriction.2 j v).mp hjv
-              exact ⟨(hSucc j).mpr (Or.inl hj),hv0⟩
-            · exact ⟨hSucc.predecessor_mem,hv⟩
-          · rintro ⟨hj,hjv⟩
-            apply (hGraph j v).mpr
-            rcases (hSucc j).mp hj with hj | he
-            · exact Or.inl ((hRestriction.2 j v).mpr ⟨hj,hjv⟩)
-            · have ej := (ModelTransfer.extensionality hM).eq_of_same_members j i he
-              subst j
-              exact Or.inr ⟨rfl,ForcingConditionGraphs.function_unique hFn hjv hv⟩
-        exact ⟨next,segment,hSucc,hValid,hSmall,hPrefixRestriction⟩
-      refine ⟨ConstructionTowerIterationValidity.valid_of_cover hM hCurrent hFn (fun i hi => ?_),?_⟩
-      · obtain ⟨next,segment,hs,hV,_,hr⟩ := hCover i hi
-        exact ⟨next,segment,hs,hV,hr⟩
-      · intro i hi N hN
-        obtain ⟨next,segment,hs,_,hSmall,hr⟩ := hCover i hi
-        obtain ⟨A,m,v,a,U,V,L,f,time,⟨code,hCode,hPack⟩,he⟩ := hN
-        have hSegmentRow : Row segment i A m v a U V L f time :=
-          ⟨code,(hr.2 i code).mpr ⟨hs.predecessor_mem,hCode⟩,hPack⟩
-        exact hSmall i hs.predecessor_mem N ⟨A,m,v,a,U,V,L,f,time,hSegmentRow,he⟩
-  exact hAll history hRec hSub
+  refine ConstructionTowerIterationValidity.recursive_cover_induction hM schema env
+    (invariant := fun i s => Valid hM w Q R top D mul e mark H C i s ∧ AllSmall i s mu) he
+    (fun hOrd hi hPrior hop =>
+      (ConstructionSaturationIteration.valid_step hM hOrder hChoice hCtx ⟨hOrd,hi,hPrior.1,hPrior.2⟩ hop).2)
+    (fun hOrd hFn hCover => ?_) hRec hSub
+  refine ⟨ConstructionTowerIterationValidity.valid_of_cover hM hOrd hFn (fun i hi => ?_),?_⟩
+  · obtain ⟨next,segment,hs,hV,hr⟩ := hCover i hi
+    exact ⟨next,segment,hs,hV.1,hr⟩
+  · intro i hi N hN
+    obtain ⟨next,segment,hs,hV,hr⟩ := hCover i hi
+    exact hV.2 i hs.predecessor_mem N
+      ((ConstructionTowerIterationValidity.field_restriction_iff hM 0 hr hs.predecessor_mem).mpr hN)
 
 model_theorem exists_valid ⟪orderedModelWithDirectedChoice⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u K mu lengthBound) :

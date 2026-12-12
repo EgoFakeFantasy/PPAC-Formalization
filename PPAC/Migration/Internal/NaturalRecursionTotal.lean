@@ -14,17 +14,14 @@ theorem pred_intro {m} {Γ : Context m} (w x t : Fin m)
 
 theorem pred_of_step {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w x h y : Fin m)
     (hs : Derives Γ (stepAt p ρ w x h y)) : Derives Γ (OmegaStructureSyntax.predecessor w x) := by
-  let W := stepWitness p ρ w x h y
-  let Ξ := Context.add W (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_step p ρ w x h y _ hs
-  have hW : Derives Ξ W := .hyp (Or.inl rfl)
+  obtain_objects 2, W := stepWitness p ρ w x h y in Ξ : Γ
+    via (eliminate_step p ρ w x h y _ hs) recording hW
   have hout := pred_intro w.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc (.conjL (.conjL hW)) (.conjR (.conjL hW))
   simpa only [Formula.raise, OmegaStructureSyntax.predecessor_rename] using hout
 
 theorem intro_value {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a x h y : Fin m)
     (hy : Derives Γ (operation p ρ w a x h y)) : Derives Γ (hasOperation p ρ w a x h) := by
-  apply Derives.exI y
-  simpa only [Formula.instantiate, operation_rename, paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hy
+  supply_objects [y] by_matrix [operation_rename, paramsUp] using hy
 
 theorem value_at_predecessor {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a x h t : Fin m)
     (ht : Derives Γ (.mem t w)) (hs : Derives Γ (successor x t))
@@ -70,9 +67,7 @@ theorem exists_operation {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n 
 theorem operator_total {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a : Fin m)
     (ht : Derives Γ (relationTotal p ρ)) :
     Derives Γ (OrdinalRecursionTotal.total (matrix p) (extend ρ w a)) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
+  open_universals 2 in Δ : Γ
   have ht' : Derives Δ (relationTotal p (paramsUp (paramsUp ρ))) := by
     simpa only [Formula.raise, relationTotal_rename, paramsUp] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc ht)
   assume_object M with_fact hM

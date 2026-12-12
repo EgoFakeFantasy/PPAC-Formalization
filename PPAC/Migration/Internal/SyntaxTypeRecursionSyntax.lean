@@ -4,6 +4,7 @@ import PPAC.Migration.Internal.SyntaxTypeStateMembership
 namespace PPAC.Migration.Internal.SyntaxTypeRecursionSyntax
 open Source SourceAlgebra SourceLogic SyntaxAtomSyntax SyntaxTypeStateSyntax SyntaxContextCarrierSyntax
 
+formula_proofs SyntaxTypeRecursionSyntax.graph_formulas {
 def matrix : Formula (2+3) :=
   state (0 : Fin 2).castSucc.castSucc.castSucc (1 : Fin 2).castSucc.castSucc.castSucc
     (Fin.last 2).castSucc.castSucc (Fin.last 3).castSucc (Fin.last 4)
@@ -20,4 +21,6 @@ derive_rename graph {m k} (w c f d) with r using [OrdinalRecursionSyntax.recurso
 
 derive_rename graphExists {m k} (w c d) with r using
   [Formula.rename, graph_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+}
+
 end PPAC.Migration.Internal.SyntaxTypeRecursionSyntax

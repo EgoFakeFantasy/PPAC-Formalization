@@ -52,6 +52,22 @@ theorem stabilizes_inverse (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨hi,hFix,V,hV,ForcingComponentRebase.common_symm
     (ForcingComponentMove.move_common hM hi hFix hV hBack hCommon)⟩
 
+/-- A stabilizing coordinate permutation carries any vertex of the root's
+component to a vertex in that same component. Retain the moved root for its fiber. -/
+theorem move_in_component (hM : FirstOrder.Theory.Models M nativeZF)
+    {D I mul one q root v pi : M.Carrier .set} (hm : ForcingDiagramPoset.LeftCancelMonoid D mul one)
+    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul) (h : Stabilizes D I mul q root pi)
+    (common : ConstructionComponentCofinal.EncodedCommon D I mul q root v) :
+    ∃ u s, Move D I mul q pi v u ∧ Move D I mul q pi root s ∧
+      ConstructionComponentCofinal.EncodedCommon D I mul q root s ∧ ConstructionComponentCofinal.EncodedCommon D I mul q root u := by
+  have vertex : ConstructionComponentCarrier.EncodedVertex D I mul q v := by
+    obtain ⟨_,_,_,r,a,U,_,code,_,valid,_⟩ := common
+    exact ⟨r,a,U,code,valid⟩
+  obtain ⟨u,move⟩ := ForcingComponentMove.exists_move hM h.1 h.2.1 vertex
+  obtain ⟨s,rootMove,same⟩ := h.2.2
+  exact ⟨u,s,move,rootMove,same,(ForcingComponentRebase.common_iff hM hm hJ same).mpr
+    (ForcingComponentMove.move_common hM h.1 h.2.1 rootMove move common)⟩
+
 theorem stabilizes_composition (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul unit q root pi sigma product : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul unit)

@@ -9,16 +9,13 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem drop_member {m} {Γ : Context m} (P Q R : Formula m) (hp : Derives Γ P)
     (he : Derives Γ ((P.conj Q).iff R)) : Derives Γ (Q.iff R) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjL he) _) (.conjI (add hp _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .conjR (.impE (add (.conjR he) _) (.hyp (Or.inl rfl)))
+  apply Derives.conjImpI
+  · exact .impE (add (.conjL he) _) (.conjI (add hp _) (.hyp (Or.inl rfl)))
+  · exact .conjR (.impE (add (.conjR he) _) (.hyp (Or.inl rfl)))
 
-theorem zero_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d A C K H U V z n q : Fin m)
+family_theorem zero_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d A C K H U V z n q : Fin m)
     (hw : Derives Γ (omega w)) (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a b c d A C K H))
-    (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U)) (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w d V))
-    (hh : Derives Γ (SyntaxMixedImageHead.head w C d z n)) :
+    ⟪shiftIdentityAndMixedHead [hHead => hh]⟫ :
     Derives Γ (((Formula.mem z A).conj (StructuralListFieldSyntax.field w K z q)).iff
       (OriginalTreeQuotationSyntax.tree (.node 0 [leaf 0]) w q)) := by
   have hz := OriginalQuotationVariableFields.tree_of_variable true 0 w z n (.conjL hh) (.conjL (.conjR hh))

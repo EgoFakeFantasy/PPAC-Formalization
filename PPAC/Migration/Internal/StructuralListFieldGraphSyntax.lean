@@ -20,8 +20,5 @@ theorem law_at {m} {Γ : Context m} (w n l g i y : Fin m) (hg : Derives Γ (edge
 
 theorem graph_domain_subst {m} {Γ : Context m} (w n l k g : Fin m) (he : Derives Γ (.equal l k))
     (hg : Derives Γ (graph w n l g)) : Derives Γ (graph w n k g) := by
-  have hi : Derives Γ ((graph w.castSucc n.castSucc (Fin.last m) g.castSucc).instantiate l) := by
-    simpa only [Formula.instantiate, graph_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hg
-  have ho := Derives.eqSubst (graph w.castSucc n.castSucc (Fin.last m) g.castSucc) he hi
-  simpa only [Formula.instantiate, graph_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+  subst_object he in hg at_matrix (graph w.castSucc n.castSucc (Fin.last m) g.castSucc) via [graph_rename]
 end PPAC.Migration.Internal.StructuralListFieldGraphSyntax

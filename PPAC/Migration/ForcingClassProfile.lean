@@ -51,8 +51,7 @@ model_theorem classFromLocal (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagr
   exact ⟨x,(hDR.2.2.2.2.2.2 x).mpr ⟨hDR.2.2.2.1.2 sigma x hx,hrq,sigma,hx,helR⟩,hx⟩
 
 /-- Actual restriction edge from two projections of the SAME raw name. -/
-model_theorem map_of_same_name ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {v : Fin 7 → M.Carrier .set} {G F mul g q bound labels E diagrams objects S maps s r OS OR
+model_theorem map_of_same_name ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} ⟪assignmentAndSevenParameters⟫ {G F mul g q bound labels E diagrams objects S maps s r OS OR
       As Hs XS QS ps Ar Hr XR QR pr sigma x y z a : M.Carrier .set}
     (hObj : ForcingEligibleFamily.Family R Hdom env v G F mul g q bound labels E diagrams objects)
     (hMaps : ForcingEligibleMapFamily.Family R Hdom env v G F mul g q bound labels E S maps)
@@ -75,9 +74,7 @@ model_theorem outside_not_eqG_common ⟪modelWithDirectedChoice⟫ ⟪diagramAss
     ⟪activeDiagramSystem⟫ ⟪intersectionPlacement⟫
     (hn0 : ForcingLocalNames.LocalName (fun i => env (rho i)) (env G) (env F) nameBound fixing0 sigma0)
     (hn1 : ForcingLocalNames.LocalName (fun i => env (rho i)) (env G) (env F) nameBound fixing1 sigma1)
-    (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c t b labels)
-    (hBound : ForcingLabelBound.LabelBound (env (rho 6)) I K c t b nameBound)
+    ⟪classProfileBounds⟫
     (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
     (hXP : ForcingLocalNames.Carrier (fun i => env (rho i)) (env G) (env F) nameBound fixingP XP)
     (hEnum : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo (KuratowskiZF.interpretation hM) enum ordinal XP)
@@ -97,7 +94,33 @@ model_theorem outside_not_eqG_common ⟪modelWithDirectedChoice⟫ ⟪diagramAss
   have hd0g := hg.2.2.1 d d0 hdg ((hpres.2.2.1 d0).mpr hd0) (fun t ht => ((hRestr0 t).mp ht).1)
   exact ForcingOutsideLocal.not_eqG hM env rho mul hm hpres hg hs0 hdOut hzOut hXP hEnum hList hn hout ⟨d0,z0,hd0g,hz0,he0⟩
 
-model_theorem classFromLocal_profile ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
+model_hypotheses ForcingClassProfile.outsideProfile :=
+  (he : (Project.FirstOrderSemantics.reduct M).mem e (env (rho 0)))
+  (hmD : (Project.FirstOrderSemantics.reduct M).mem m (env (rho 0)))
+  (hb : (Project.FirstOrderSemantics.reduct M).mem b (env (rho 0)))
+  (hae : Product (env mul) a e t) (hmb : Product (env mul) m b t)
+  (hSuba : Sub (env (rho 0)) (env mul) r a q)
+  (hSubm : Sub (env (rho 0)) (env mul) r m sm) (hSubp : Sub (env (rho 0)) (env mul) r t p)
+  (hn : ForcingLocalNames.LocalName (fun j => env (rho j)) (env G) (env F) bound Hm sigma)
+  (hel : ForcingEligibility.EligibleName (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (env (rho 6)) g sm labels E sigma)
+  (hEnum : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo (KuratowskiZF.interpretation hM) enum ordinal XP)
+  (hList : ForcingCollectedName.Collected trueTest Fin.elim0 ordinal enum (env (rho 6)) list)
+  (hd : (Project.FirstOrderSemantics.reduct M).mem d g) (hz : Code z d sm)
+  (hout : ForcingOutsideLocal.Outside (orderFormula (rho 0) mul) env (env (rho 6)) z sigma list)
+
+model_hypotheses localClassProfile :=
+  (hSys : ForcingEligibleSystem.System (env (rho 0)) objects maps)
+  (hr : PureKuratowski.PairMember M r Or objects) (hP : PureKuratowski.PairMember M p OP objects)
+  (hSm : PureKuratowski.PairMember M sm Om objects)
+  (hDP : Data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j))
+    (env G) (env F) (env mul) g q bound labels E p Ap Hp XP QP prP OP)
+  (hDM : Data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j))
+    (env G) (env F) (env mul) g q bound labels E sm Am Hm XM QM prM Om)
+  (hDR : Data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j))
+    (env G) (env F) (env mul) g q bound labels E r Ar Hr XR QR prR Or)
+  (hq : Injection (env (rho 0)) I q)
+
+family_theorem classFromLocal_profile ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {w mu history kappa one mark H C incoming base I K B c top bit labels bound g q E oi objects S mi maps
       r p sm Or OP Om Ap Hp XP QP prP Am Hm XM QM prM Ar Hr XR QR prR ordinal enum list d z sigma xr a e m b t U : M.Carrier .set}
     ⟪infiniteOmegaCardinal⟫
@@ -107,39 +130,11 @@ model_theorem classFromLocal_profile ⟪modelWithDirectedChoice⟫ ⟪diagramAss
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
-    (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty top)
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c top bit labels)
-    (hBound : ForcingLabelBound.LabelBound (env (rho 6)) I K c top bit bound)
+    ⟪classProfileBounds [t => top, b => bit, nameBound => bound]⟫
     (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
-    (hObj : MapsTo (env (rho 4)) oi objects)
-    (hObjFamily : ForcingEligibleFamily.Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
-      (fun j => env (rho j)) (env G) (env F) (env mul) g q bound labels E (env (rho 4)) objects)
-    (hArrows : ForcingEligibleMapFamily.Arrows (env (rho 0)) (env mul) (env (rho 4)) S)
-    (hMaps : MapsTo S mi maps)
-    (hMapFamily : ForcingEligibleMapFamily.Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
-      (fun j => env (rho j)) (env G) (env F) (env mul) g q bound labels E S maps)
-    (hSys : ForcingEligibleSystem.System (env (rho 0)) objects maps)
-    (hr : PureKuratowski.PairMember M r Or objects) (hP : PureKuratowski.PairMember M p OP objects)
-    (hSm : PureKuratowski.PairMember M sm Om objects)
-    (hDP : Data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j))
-      (env G) (env F) (env mul) g q bound labels E p Ap Hp XP QP prP OP)
-    (hDM : Data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j))
-      (env G) (env F) (env mul) g q bound labels E sm Am Hm XM QM prM Om)
-    (hDR : Data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j))
-      (env G) (env F) (env mul) g q bound labels E r Ar Hr XR QR prR Or)
-    (hq : Injection (env (rho 0)) I q)
-    (he : (Project.FirstOrderSemantics.reduct M).mem e (env (rho 0)))
-    (hmD : (Project.FirstOrderSemantics.reduct M).mem m (env (rho 0)))
-    (hb : (Project.FirstOrderSemantics.reduct M).mem b (env (rho 0)))
-    (hae : Product (env mul) a e t) (hmb : Product (env mul) m b t)
-    (hSuba : Sub (env (rho 0)) (env mul) r a q)
-    (hSubm : Sub (env (rho 0)) (env mul) r m sm) (hSubp : Sub (env (rho 0)) (env mul) r t p)
-    (hn : ForcingLocalNames.LocalName (fun j => env (rho j)) (env G) (env F) bound Hm sigma)
-    (hel : ForcingEligibility.EligibleName (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (env (rho 6)) g sm labels E sigma)
-    (hEnum : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo (KuratowskiZF.interpretation hM) enum ordinal XP)
-    (hList : ForcingCollectedName.Collected trueTest Fin.elim0 ordinal enum (env (rho 6)) list)
-    (hd : (Project.FirstOrderSemantics.reduct M).mem d g) (hz : Code z d sm)
-    (hout : ForcingOutsideLocal.Outside (orderFormula (rho 0) mul) env (env (rho 6)) z sigma list)
+    ⟪forcedAvailabilityMaps [hObjMap => hObj, hObj => hObjFamily, hS => hArrows, hMap => hMaps, hMaps => hMapFamily]⟫
+    ⟪localClassProfile⟫
+    ⟪ForcingClassProfile.outsideProfile⟫
     (hGeom : Geometry (env (rho 0)) (env mul) a m t U)
     (hxr : PureKuratowski.PairMember M sigma xr prR) :
     ForcingSystemAvailability.Carrier (env (rho 0)) (env mul) objects maps r xr a U := by
@@ -181,7 +176,7 @@ model_theorem classFromLocal_profile ⟪modelWithDirectedChoice⟫ ⟪diagramAss
       hpI hmI hnI hrI hmp hnp hInter hrm ⟨n,hnD,hSubn⟩ hDM.1 hDN.1 hDP.1 hDM.2.1 hDN.2.1 hDP.2.1 hn hnTau
       hc ht hLabels hBound hg hDP.2.2.1 hEnum hList hd hz hout hEq
 
-model_theorem construct ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
+family_theorem construct ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {w mu history kappa one mark H C incoming base I K B c top bit labels bound g q E oi objects S mi maps
       r p sm Or OP Om Ap Hp XP QP prP Am Hm XM QM prM Ar Hr XR QR prR ordinal enum list d z sigma a e m b t U : M.Carrier .set}
     ⟪infiniteOmegaCardinal⟫
@@ -191,40 +186,12 @@ model_theorem construct ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
-    (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty top)
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c top bit labels)
-    (hBound : ForcingLabelBound.LabelBound (env (rho 6)) I K c top bit bound)
+    ⟪classProfileBounds [t => top, b => bit, nameBound => bound]⟫
     (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
-    (hObj : MapsTo (env (rho 4)) oi objects)
-    (hObjFamily : ForcingEligibleFamily.Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
-      (fun j => env (rho j)) (env G) (env F) (env mul) g q bound labels E (env (rho 4)) objects)
-    (hArrows : ForcingEligibleMapFamily.Arrows (env (rho 0)) (env mul) (env (rho 4)) S)
-    (hMaps : MapsTo S mi maps)
-    (hMapFamily : ForcingEligibleMapFamily.Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
-      (fun j => env (rho j)) (env G) (env F) (env mul) g q bound labels E S maps)
-    (hSys : ForcingEligibleSystem.System (env (rho 0)) objects maps)
-    (hr : PureKuratowski.PairMember M r Or objects) (hP : PureKuratowski.PairMember M p OP objects)
-    (hSm : PureKuratowski.PairMember M sm Om objects)
-    (hDP : Data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j))
-      (env G) (env F) (env mul) g q bound labels E p Ap Hp XP QP prP OP)
-    (hDM : Data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j))
-      (env G) (env F) (env mul) g q bound labels E sm Am Hm XM QM prM Om)
-    (hDR : Data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j))
-      (env G) (env F) (env mul) g q bound labels E r Ar Hr XR QR prR Or)
-    (hq : Injection (env (rho 0)) I q)
+    ⟪forcedAvailabilityMaps [hObjMap => hObj, hObj => hObjFamily, hS => hArrows, hMap => hMaps, hMaps => hMapFamily]⟫
+    ⟪localClassProfile⟫
     (ha : (Project.FirstOrderSemantics.reduct M).mem a (env (rho 0)))
-    (he : (Project.FirstOrderSemantics.reduct M).mem e (env (rho 0)))
-    (hmD : (Project.FirstOrderSemantics.reduct M).mem m (env (rho 0)))
-    (hb : (Project.FirstOrderSemantics.reduct M).mem b (env (rho 0)))
-    (hae : Product (env mul) a e t) (hmb : Product (env mul) m b t)
-    (hSuba : Sub (env (rho 0)) (env mul) r a q)
-    (hSubm : Sub (env (rho 0)) (env mul) r m sm) (hSubp : Sub (env (rho 0)) (env mul) r t p)
-    (hn : ForcingLocalNames.LocalName (fun j => env (rho j)) (env G) (env F) bound Hm sigma)
-    (hel : ForcingEligibility.EligibleName (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (env (rho 6)) g sm labels E sigma)
-    (hEnum : (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo (KuratowskiZF.interpretation hM) enum ordinal XP)
-    (hList : ForcingCollectedName.Collected trueTest Fin.elim0 ordinal enum (env (rho 6)) list)
-    (hd : (Project.FirstOrderSemantics.reduct M).mem d g) (hz : Code z d sm)
-    (hout : ForcingOutsideLocal.Outside (orderFormula (rho 0) mul) env (env (rho 6)) z sigma list)
+    ⟪ForcingClassProfile.outsideProfile⟫
     (hGeom : Geometry (env (rho 0)) (env mul) a m t U) :
     ∃ xr, (Project.FirstOrderSemantics.reduct M).mem xr Or ∧ PureKuratowski.PairMember M sigma xr prR ∧
       ForcingSystemAvailability.Carrier (env (rho 0)) (env mul) objects maps r xr a U := by

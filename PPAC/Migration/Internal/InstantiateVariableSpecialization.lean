@@ -8,10 +8,8 @@ open SyntaxRenameQuerySyntax (of_eq)
 
 theorem tail_not_at_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d i y : Fin m)
     (he : Derives Γ (.equal i d)) (ht : Derives Γ (boundTail w d i y)) : Derives Γ .bot := by
-  let B := (successor i.castSucc (Fin.last m)).conj ((Formula.mem d.castSucc i.castSucc).conj
-    (SyntaxVariableSyntax.code true w.castSucc (Fin.last m) y.castSucc))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) ht
+  obtain_object B := (successor i.castSucc (Fin.last m)).conj ((Formula.mem d.castSucc i.castSucc).conj
+    (SyntaxVariableSyntax.code true w.castSucc (Fin.last m) y.castSucc)) from ht in Δ : Γ
   have he1 : Derives Δ (.equal i.castSucc d.castSucc) := under he B
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hn := NaturalOrderBasic.nonself (ZFContext.under hZ B) d.castSucc
@@ -43,10 +41,9 @@ theorem below_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d P i x y
       · exact .botE (.impE (add (add (add (NaturalOrderBasic.nonself hZ d) E) _) _)
           (mem_subst (.conjL (.hyp (Or.inl rfl))) (add (add (add hi E) _) _)))
       · let F := boundTail w d i y
-        let B := (successor i.castSucc (Fin.last m)).conj ((Formula.mem d.castSucc i.castSucc).conj
-          (SyntaxVariableSyntax.code true w.castSucc (Fin.last m) y.castSucc))
-        let Δ := Context.add B (Context.image Formula.raise (Context.add F (Context.add (((Formula.equal i d).conj (.equal y P)).disj (boundTail w d i y)) (Context.add E Γ))))
-        apply Derives.exE (p := B) (.hyp (Or.inl rfl))
+        obtain_objects 1, B := (successor i.castSucc (Fin.last m)).conj ((Formula.mem d.castSucc i.castSucc).conj
+          (SyntaxVariableSyntax.code true w.castSucc (Fin.last m) y.castSucc)) in Δ : (Context.add F (Context.add (((Formula.equal i d).conj (.equal y P)).disj (boundTail w d i y)) (Context.add E Γ)))
+          via (Derives.exE (p := B) (.hyp (Or.inl rfl)))
         have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add (add (add hw E) _) F) B)
         have hd1 : Derives Δ (.mem d.castSucc w.castSucc) := under (add (add (add hd E) _) F) B
         have hi1 : Derives Δ (.mem i.castSucc d.castSucc) := under (add (add (add hi E) _) F) B

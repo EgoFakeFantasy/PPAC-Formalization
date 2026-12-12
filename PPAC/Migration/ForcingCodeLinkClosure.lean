@@ -11,12 +11,15 @@ open ForcingTailCodes (ChainCode At Entry Represents)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
 
+model_hypotheses linkedCodeChain :=
+  (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
+  (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
+  (hChain : Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
+
 model_theorem working_linked_at ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq zero root vertices chain names : Fin k) (vertex d a : M.Carrier .set)
     ⟪assignedDiagramAndLabels⟫
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
-    (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
-    (hChain : Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
+    ⟪linkedCodeChain⟫
     (hd : (Project.FirstOrderSemantics.reduct M).mem d (env (rho 3)))
     (_ha : ChainCode (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) a)
     (hWorks : ForcingPersistentWorks.Works (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
@@ -39,9 +42,7 @@ model_theorem working_linked_at ⟪modelWithDirectedChoice⟫ ⟪diagramAssignme
 model_theorem working_linked_over ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq zero root vertices chain names vertex : Fin k) (d a : M.Carrier .set)
     ⟪assignedDiagramAndLabels⟫
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
-    (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
-    (hChain : Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
+    ⟪linkedCodeChain⟫
     (hd : (Project.FirstOrderSemantics.reduct M).mem d (env (rho 3)))
     (_ha : ChainCode (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) a)
     (hWorks : ForcingPersistentWorks.Works (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env

@@ -86,9 +86,7 @@ def atomicBody (equality : Bool) : Source.Formula 43 :=
 def hsBody : Source.Formula 41 := ForcingPairUnion.domain ForcingConcreteSystem.forcingRho 34 35
 
 structure GroundData (A : Type u) where
-  carrier : A
-  relation : A
-  filter : A
+  (carrier relation filter : A)
   params : Fin 40 → A
 
 abbrev Ground (n : Nat) := GroundData (Fin n)
@@ -202,9 +200,7 @@ theorem makeClass {n} (g : Ground n) (env : SetTheory.Env V n) (a : (V).Domain) 
       isHS hM (g.map env.bound) y ∧ meetsAtom hM (g.map env.bound) true a y := by
     simp only [test,Project.UnarySchema.denote,Project.Formula.satisfies_conj_iff,atHS hM,atAtom hM,up_map]
     rfl
-  obtain ⟨C, hC⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hM) test
-    (env.push a) (env.bound g.carrier)
-  exact ⟨C,fun y => (hC y).trans (and_congr Iff.rfl (atTest y))⟩
+  exact ExactSeparation.restrict (ModelTransfer.project_models_iff.mp hM) test (env.push a) (env.bound g.carrier) atTest
 
 /-- In the outer ZF universe, form the set of precisely the represented
 classes and its membership graph, using the original two atomic formulas. -/
@@ -216,16 +212,8 @@ theorem build {n} (g : Ground n) (env : SetTheory.Env V n)
   have zf := ModelTransfer.project_models_iff.mp hM
   obtain ⟨power, hp⟩ := ZF.exists_powerSet zf (env.bound g.carrier)
   let test : Project.UnarySchema n := ⟨represented g.up 0, represented_freeClosed ..⟩
-  obtain ⟨Q, hQ⟩ := ZF.separation_exists_d zf test env power
-  have carrier (C : (V).Domain) : (V).mem C Q ↔ hasRep hM (g.map env.bound) C := by
-    have correct : test.denote env C ↔ hasRep hM (g.map env.bound) C :=
-      atRep hM (env.push C) g.up 0
-    constructor
-    · exact fun inside => correct.mp ((hQ C).mp inside).2
-    · intro rep
-      have inTest := correct.mpr rep
-      obtain ⟨a,_,_,read⟩ := rep
-      exact (hQ C).mpr ⟨(hp C).mpr (fun y hy => ((read y).mp hy).1), inTest⟩
+  obtain ⟨Q,carrier⟩ := ExactSeparation.bounded zf test env power (fun C => atRep hM (env.push C) g.up 0)
+    (fun C ⟨a,_,_,read⟩ => (hp C).mpr (fun y hy => ((read y).mp hy).1))
   obtain ⟨a,ha,hsA⟩ := inhabited
   obtain ⟨C,representedA⟩ := makeClass hM g env a
   let edge : Project.BinarySchema n := ⟨quotientMem g.up.up 1 0, quotientMem_freeClosed ..⟩
@@ -514,10 +502,8 @@ theorem makePoset {n} (env : SetTheory.Env V n) (g : Ground n) :
   let zf := ModelTransfer.project_models_iff.mp hM
   let s := g.map env.bound
   let test : Project.UnarySchema n := ⟨conditionAt g.up 0,conditionAt_freeClosed ..⟩
-  obtain ⟨P,hP⟩ := ZF.separation_exists_d zf test env s.carrier
-  have cond p : (V).mem p P ↔ condition hM s p := by
-    have c : test.denote env p ↔ condition hM s p := atCondition hM (env.push p) g.up 0
-    exact ⟨fun h => c.mp ((hP p).mp h).2,fun h => (hP p).mpr ⟨h.1,c.mpr h⟩⟩
+  obtain ⟨P,cond⟩ := ExactSeparation.bounded zf test env s.carrier
+    (fun p => atCondition hM (env.push p) g.up 0) (fun _ h => h.1)
   let edge : Project.BinarySchema n := ⟨belowAt g.up.up 1 0,belowAt_freeClosed ..⟩
   obtain ⟨R,_,edges⟩ := ZF.exists_setRelationOn_of_denote zf (KuratowskiZF.interpretation hM) edge env P
   exact ⟨P,R,cond,fun p q => (edges p q).trans (and_congr Iff.rfl (and_congr Iff.rfl
@@ -941,23 +927,9 @@ theorem quotient_source_truth {m} (g : Ground m) (env : SetTheory.Env V m)
 /-- All entries, including the program, root and operand numbers, are
 variables of the object language. -/
 structure AtomInput (n : Nat) where
-  omega : Fin n
-  model : Fin n
-  carrier : Fin n
-  edges : Fin n
-  code : Fin n
-  length : Fin n
-  program : Fin n
-  root : Fin n
-  node : Fin n
-  left : Fin n
-  right : Fin n
-  space : Fin n
-  assignment : Fin n
-  nameA : Fin n
-  nameB : Fin n
-  classA : Fin n
-  classB : Fin n
+  (omega model carrier edges code length : Fin n)
+  (program root node left right space : Fin n)
+  (assignment nameA nameB classA classB : Fin n)
 
 
 def AssignmentReps (s : GroundData (V).Domain) (names classes : (V).Domain) : Prop :=

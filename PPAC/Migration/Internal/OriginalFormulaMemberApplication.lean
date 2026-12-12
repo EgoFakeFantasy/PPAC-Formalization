@@ -10,10 +10,8 @@ open SyntaxNodeSyntax SyntaxForestSyntax SyntaxAtomSyntax
 theorem scalar_at_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w zero s : Fin m) (hz : Derives Γ (SyntaxNumeralSyntax.numeral 0 zero))
     (hs : Derives Γ (zeroScalar w s)) : Derives Γ (scalar w zero s) := by
-  let B := constructorBody 0 0 w Fin.elim0 s
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply eliminate_constructor 0 0 w Fin.elim0 s _ hs
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 1, B := constructorBody 0 0 w Fin.elim0 s in Δ : Γ
+    via (eliminate_constructor 0 0 w Fin.elim0 s _ hs) recording hB
   have hz1 : Derives Δ (SyntaxNumeralSyntax.numeral 0 zero.castSucc) := of_eq (SyntaxNumeralSyntax.numeral_rename 0 zero Fin.castSucc) (under hz B)
   have he := SyntaxNumerals.unique (ZFContext.under hZ B) 0 (Fin.last m) zero.castSucc (.conjL hB) hz1
   have ho := tag_subst 0 w.castSucc (Fin.last m) zero.castSucc Fin.elim0 s.castSucc he (.conjR hB)

@@ -1,3 +1,4 @@
+import PPAC.Migration.ModelRelationSchema
 /- Pinned MonoidRounds.Round.step and ConstructionIteration.structureWithTime.
 The original chosen successor becomes a definable unique COMPLETE tuple in
 the SAME internal L, using its existing set-like Jensen order. Both original
@@ -65,13 +66,7 @@ def Picked (hM : FirstOrder.Theory.Models M nativeZF)
 model_theorem candidate_exists (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top zero one u D mul e mark H C N mulN eN markN HN CN f request : M.Carrier .set}
     ⟪omegaWithZero⟫
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (htop : ConstructionRealCuts.Principal hM w Q u top)
-    (hObjD : ObjectFields hM w Q R top D mul e mark H C)
-    (hObjN : ObjectFields hM w Q R top N mulN eN markN HN CN)
-    (hf : MapFields hM w Q D N mul mulN e eN mark markN H C HN CN f)
+    ⟪ConstructionRoundFresh.freshMap⟫
     (hq : Request w D mul e zero one request) :
     ∃ output, Candidate hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request output := by
   rcases hq with ⟨a,b,node,hCode,hb,hne,hPath⟩ | ⟨n,P,hCode,hn,hnp,hP,hValid⟩
@@ -87,12 +82,9 @@ model_theorem candidate_exists (hM : FirstOrder.Theory.Models M nativeZF)
 infer_project_model pack {m} (W G e mark H C O base roots output) ↔ Pack
 
 
-def done {m : Nat} (w D mul zero one request W G mark O base roots : Fin m) : Project.Formula 1 m :=
+model_formula done {m : Nat} (w D mul zero one request W G mark O base roots : Fin m) : Project.Formula 1 m :=
   ConstructionRoundFresh.completed w D mul zero one request W G mark O base roots
-
-theorem done_freeClosed {m : Nat} (w D mul zero one request W G mark O base roots : Fin m) :
-    (done w D mul zero one request W G mark O base roots).FreeClosed :=
-  ConstructionRoundFresh.completed_freeClosed _ _ _ _ _ _ _ _ _ _ _ _
+  closed_by ConstructionRoundFresh.completed_freeClosed _ _ _ _ _ _ _ _ _ _ _ _
 
 model_theorem done_semantics ⟪modelFormulaEnvironment⟫
     (w D mul zero one request W G mark O base roots : Fin m) :
@@ -116,19 +108,29 @@ certify_project_model picked {m} (w Q R top zero one D mul e mark H C N mulN eN 
     extensional_eq]
 
 
+/-- Pick a least candidate in the model's strict order, or the fixed default
+when no candidate exists. The predicate need not define an internal set. -/
+def LeastOrDefault {α : Type _} (r : α → α → Prop) (P : α → Prop) (fallback x : α) : Prop :=
+  (P x ∧ ∀ y, P y → ¬ r y x) ∨ (¬ ∃ y, P y) ∧ x = fallback
+
+theorem leastOrDefault_unique {α : Type _} {r : α → α → Prop} {P : α → Prop} {fallback x y : α}
+    (tri : ∀ a b, a = b ∨ r a b ∨ r b a)
+    (hx : LeastOrDefault r P fallback x) (hy : LeastOrDefault r P fallback y) : x = y := by
+  rcases hx with ⟨hx, mx⟩ | ⟨none, rfl⟩
+  · rcases hy with ⟨hy, my⟩ | ⟨none, _⟩
+    · rcases tri x y with same | less | greater
+      · exact same
+      · exact (my x hx less).elim
+      · exact (mx y hy greater).elim
+    · exact (none ⟨x, hx⟩).elim
+  · rcases hy with ⟨hy, _⟩ | ⟨_, rfl⟩
+    · exact (none ⟨y, hy⟩).elim
+    · rfl
+
 model_theorem picked_unique ⟪constructibleOrderModel⟫
     {w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request x y : M.Carrier .set}
-    (hx : Picked hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request x) (hy : Picked hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request y) : x = y := by
-  rcases hx with ⟨hx,hxmin⟩ | ⟨hnx,rfl⟩
-  · rcases hy with ⟨hy,hymin⟩ | ⟨hny,_⟩
-    · rcases hOrder.2.2.1 x y with he | hxy | hyx
-      · exact he
-      · exact False.elim (hymin x hx hxy)
-      · exact False.elim (hxmin y hy hyx)
-    · exact False.elim (hny ⟨x,hx⟩)
-  · rcases hy with ⟨hy,_⟩ | ⟨_,rfl⟩
-    · exact False.elim (hnx ⟨y,hy⟩)
-    · rfl
+    (hx : Picked hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request x) (hy : Picked hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request y) : x = y :=
+  leastOrDefault_unique (P := Candidate hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request) (fallback := zero) hOrder.2.2.1 hx hy
 
 
 /-- Factor the EXISTING bounded-initial-segment minimum argument so that
@@ -162,31 +164,34 @@ model_theorem least_denote ⟪constructibleOrderModel⟫
   · exact hOrder.1 output (hOrder.2.1 output other output hForward hlt)
 
 
+/-- The definable least-candidate argument uses the original set initial segment
+in `least_denote`, also when the ambient candidate class is proper. -/
+model_theorem leastOrDefault_total ⟪constructibleOrderModel⟫ {n : Nat}
+    (schema : Project.UnarySchema n) (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) n)
+    (fallback : M.Carrier .set) {P : M.Carrier .set → Prop}
+    (read : ∀ x, schema.denote env x ↔ P x) :
+    ∃ x, LeastOrDefault (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)) P fallback x ∧
+      ∀ y, LeastOrDefault (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)) P fallback y → y = x := by
+  classical
+  let r := InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)
+  suffices pick : ∃ x, LeastOrDefault r P fallback x by
+    obtain ⟨x, hx⟩ := pick
+    exact ⟨x, hx, fun _ hy => leastOrDefault_unique hOrder.2.2.1 hy hx⟩
+  by_cases someCandidate : ∃ x, P x
+  · obtain ⟨a, ha⟩ := someCandidate
+    obtain ⟨x, hx, least⟩ := least_denote hM hOrder schema env ⟨a, (read a).mpr ha⟩
+    exact ⟨x, Or.inl ⟨(read x).mp hx, fun y hy => least y ((read y).mpr hy)⟩⟩
+  · exact ⟨fallback, Or.inr ⟨someCandidate, rfl⟩⟩
+
 /-- Total even on invalid stage/input data. Separation is applied only to
 a set initial segment plus ONE existing candidate, never to a proper class. -/
 model_theorem picked_total ⟪constructibleOrderModel⟫
     (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request : M.Carrier .set) :
     ∃ output, Picked hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request output ∧
       ∀ other, Picked hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request other → other = output := by
-  classical
-  let rawM := Project.FirstOrderSemantics.reduct M
-  let schema : Project.UnarySchema 20 := {
-    body := candidate (0 : Fin 20).succ (1 : Fin 20).succ (2 : Fin 20).succ (3 : Fin 20).succ (4 : Fin 20).succ (5 : Fin 20).succ (6 : Fin 20).succ (7 : Fin 20).succ (8 : Fin 20).succ (9 : Fin 20).succ (10 : Fin 20).succ (11 : Fin 20).succ (12 : Fin 20).succ (13 : Fin 20).succ (14 : Fin 20).succ (15 : Fin 20).succ (16 : Fin 20).succ (17 : Fin 20).succ (18 : Fin 20).succ (19 : Fin 20).succ (0 : Fin 21)
-    freeClosed := candidate_freeClosed .. }
-  let env : SetTheory.Env rawM 20 := { bound := Fin.cases w (Fin.cases Q (Fin.cases R (Fin.cases top (Fin.cases zero (Fin.cases one (Fin.cases D (Fin.cases mul (Fin.cases e (Fin.cases mark (Fin.cases H (Fin.cases C (Fin.cases N (Fin.cases mulN (Fin.cases eN (Fin.cases markN (Fin.cases HN (Fin.cases CN (Fin.cases f (fun _ => request))))))))))))))))))), free := fun _ => zero }
-  have he (output) : schema.denote env output ↔ Candidate hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request output := by
-    exact candidate_semantics hM (env.push output) (0 : Fin 20).succ (1 : Fin 20).succ (2 : Fin 20).succ (3 : Fin 20).succ (4 : Fin 20).succ (5 : Fin 20).succ (6 : Fin 20).succ (7 : Fin 20).succ (8 : Fin 20).succ (9 : Fin 20).succ (10 : Fin 20).succ (11 : Fin 20).succ (12 : Fin 20).succ (13 : Fin 20).succ (14 : Fin 20).succ (15 : Fin 20).succ (16 : Fin 20).succ (17 : Fin 20).succ (18 : Fin 20).succ (19 : Fin 20).succ (0 : Fin 21)
-  by_cases hn : ∃ output, Candidate hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request output
-  · obtain ⟨output,hOutput,hMin⟩ := least_denote hM hOrder schema env
-      (by obtain ⟨output,hOutput⟩ := hn; exact ⟨output,(he output).mpr hOutput⟩)
-    have hCandidate := (he output).mp hOutput
-    have hNoPrior : ∀ other, Candidate hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request other →
-        ¬ InnerModel.Js_lt_d (M := rawM) other output :=
-      fun other hOther => hMin other ((he other).mpr hOther)
-    have hPick : Picked hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request output := Or.inl ⟨hCandidate,hNoPrior⟩
-    exact ⟨output,hPick,fun other hOther => picked_unique hM hOrder hOther hPick⟩
-  · have hPick : Picked hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request zero := Or.inr ⟨hn,rfl⟩
-    exact ⟨zero,hPick,fun other hOther => picked_unique hM hOrder hOther hPick⟩
+  bind_model_schema schema env read := candidate [w, Q, R, top, zero, one, D, mul, e, mark, H, C, N, mulN, eN, markN, HN, CN, f, request]
+    free_at zero in_model M using hM (x) => Candidate hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request x
+  exact leastOrDefault_total hM hOrder schema env zero read
 
 theorem picked_is_candidate (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request output : M.Carrier .set}

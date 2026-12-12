@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.LogicalHeadContracts
 import PPAC.Migration.Internal.ProofLogicalSyntax
 
 /-! 逻辑证明节点的两个实际三字段头、查询行码EX和全部赋值界。 -/
@@ -9,22 +10,14 @@ open YesMetaZFC.Automation.ObjectHorn (Expr)
 
 theorem head_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w row : Fin m) (env : Fin 3 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env)) :
-    Derives Γ ((graph ObjectProofNode.logicalShape.head w env row).iff (SyntaxNodeSyntax.constructor 3 0 w (headFields env) row)) := by
-  exact HornExprConstructor.constructor_iff hZ 3 0 (fun i : Fin 3 => Expr.var i) w row env (headFields env) hw hn
-    (fun i => .conjI (environmentNat_at w env hn i) (.eqRefl _))
+    Derives Γ ((graph ObjectProofNode.logicalShape.head w env row).iff (SyntaxNodeSyntax.constructor 3 0 w (headFields env) row)) :=
+  (logical_head_program% ObjectProofNode.logicalShape.head : LogicalHeadNormalization.Program 3 0 0).head_iff hZ w row env hw hn
 
 theorem query_constructor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (env : Fin 3 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env)) :
-    Derives Γ ((bundle w env).iff (OriginalLogicalExprQuery.rowQuery 3 0 w (queryFields env))) := by
-  let es : Fin 3 → Expr 3 := Fin.cases (.var 0) (Fin.cases (.var 2) (Fin.cases (.var 1) Fin.elim0))
-  have he : queryExpr = Expr.node (.literal 0) (List.ofFn es) := rfl
-  change Derives Γ ((OriginalLogicalExprQuery.query queryExpr w env).iff _)
-  rw [he]
-  apply OriginalLogicalExprQuery.constructor_query_iff hZ 3 0 es w env (queryFields env) hw hn
-  intro i
-  refine Fin.cases (.conjI (environmentNat_at w env hn 0) (.eqRefl _)) (fun j => ?_) i
-  refine Fin.cases (.conjI (environmentNat_at w env hn 2) (.eqRefl _)) (fun k => ?_) j
-  exact Fin.cases (.conjI (environmentNat_at w env hn 1) (.eqRefl _)) (fun q => Fin.elim0 q) k
+    Derives Γ ((bundle w env).iff (OriginalLogicalExprQuery.rowQuery 3 0 w (queryFields env))) :=
+  (logical_head_program% queryExpr : LogicalHeadNormalization.Program 3 0 0).query_iff hZ w env
+    (LogicalOriginalNodeSyntax.table w.castSucc (Fin.last m)) hw hn
 
 theorem query_normalized_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m) (env : Fin 3 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env)) (hz : Derives Γ (empty z)) :

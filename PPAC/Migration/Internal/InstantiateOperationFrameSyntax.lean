@@ -36,6 +36,9 @@ theorem closedParameter_free {m} {Γ : Context m} (w e P : Fin m)
 source_relation contextsAtDepth {m l} (depth a b c e : Fin m) via ρ :=
   ⟪OmegaSyntax.successor(a, depth) ∧ c = depth ∧ e = b⟫
 
+/-- The index represented by the mode coordinate of this operation frame. -/
+abbrev modeIndex : Nat := 2
+
 def frame {m} (w mode depth P a b c e R S : Fin m) : Formula m :=
   (SyntaxNumeralSyntax.numeral 2 mode).conj ((OriginalTermTraceSyntax.metadata w depth P).conj
     ((closedParameter w e P).conj ((SyntaxMixedImageCodeSyntax.termLists w a b c e R S).conj

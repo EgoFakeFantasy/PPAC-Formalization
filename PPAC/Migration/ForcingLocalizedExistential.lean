@@ -6,9 +6,7 @@ import PPAC.Migration.ForcingWitnessPlacement
 import PPAC.Migration.ConstructionDiagramCoverage
 
 namespace PPAC.Migration.ForcingLocalizedExistential
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingFormula (Force)
 open ForcingProductSymmetry (orderFormula orderFormula_semantics)
@@ -19,14 +17,11 @@ open ForcingSupportedNames (Range Supported)
 open ForcingSupportingRoot (Code)
 open ForcingCohenConditions (Condition)
 open ConstructionCohenCompatibility (Restricted Compatible)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 1200000
-universe u v1 v2
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+universe v1 v2
 
-private theorem force_reindex {k l n : Nat} (env : Fin k → M.Carrier .set) (other : Fin l → M.Carrier .set)
+theorem force_reindex {k l n : Nat} (env : Fin k → M.Carrier .set) (other : Fin l → M.Carrier .set)
     (up : Fin k → Fin l) (he : ∀ j, other (up j) = env j) (rho : Fin 7 → Fin k) (G F mul : Fin k)
     (phi : Formula n) (v : Fin n → M.Carrier .set) (p : M.Carrier .set) :
     Force (orderFormula (rho 0) mul) (domain rho G F) env v (env (rho 6)) p phi ↔

@@ -28,25 +28,22 @@ theorem correct_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z
 theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 2 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) (hz : Derives Γ (empty (ρ 1))) : Derives Γ (OmegaInductionSyntax.base RawCodeGetZeroSyntax.matrix ρ) := by
   simp only [OmegaInductionSyntax.base, RawCodeGetZeroSyntax.matrix_pred, paramsUp]
-  assume_object [1] B in_context Δ
-  move_facts (under · B) with [hw => hw1, hz => hz1 : empty_rename]
-  exact correct_zero (ZFContext.under hZ B) _ _ _ hw1 hz1 (.hyp (Or.inl rfl))
+  refine OmegaInduction.zero_case fun carry zero => ?_
+  move_facts carry with [hw => hw1, hz => hz1 : empty_rename]
+  exact correct_zero (ZFContext.under hZ _) _ _ _ hw1 hz1 zero
 
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 2 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) (hz : Derives Γ (empty (ρ 1))) : Derives Γ (OmegaInductionSyntax.step RawCodeGetZeroSyntax.matrix ρ (ρ 0)) := by
   simp only [OmegaInductionSyntax.step, RawCodeGetZeroSyntax.matrix_pred, paramsUp]
-  assume_object [2] M
-  assume_object C
-  assume_object S in_context Δ
-  have hZ2 := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) M) C) S
-  have lift {P : Formula m} (hp : Derives Γ P) : Derives Δ P.raise.raise := add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hp)) M) C) S
-  move_facts lift with [hw => hw2, hz => hz2 : empty_rename]
-  exact correct_successor hZ2 _ _ _ _ hw2 hz2 (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inl rfl)) (.hyp (Or.inr (Or.inl rfl)))
+  apply ZFContext.successor_clause hZ
+  intro Δ frame carry member previous next
+  move_facts carry with [hw => hw2, hz => hz2 : empty_rename]
+  exact correct_successor frame _ _ _ _ hw2 hz2 member next previous
 
 theorem all_correct {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 2 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) (hz : Derives Γ (empty (ρ 1))) :
     Derives Γ (.all ((Formula.mem (Fin.last m) (ρ 0).castSucc).imp (correct (ρ 0).castSucc (ρ 1).castSucc (Fin.last m)))) := by
-  have hh := OmegaInduction.induction_on_omega RawCodeGetZeroSyntax.matrix ρ (ρ 0) (ZFContext.separation hZ RawCodeGetZeroSyntax.matrix) hw (base hZ ρ hw hz) (step hZ ρ hw hz)
+  have hh := ZFArithmetic.induction hZ _ _ _ hw (base hZ ρ hw hz) (step hZ ρ hw hz)
   simpa only [OmegaInductionSyntax.holds, RawCodeGetZeroSyntax.matrix_pred, paramsUp] using hh
 
 theorem all_indices {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m)
@@ -61,9 +58,7 @@ theorem all_indices {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin
 
 theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z i : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hi : Derives Γ (.mem i w)) : Derives Γ (correct w z i) := by
-  have ht : Derives Γ ((Formula.mem i w).imp (correct w z i)) := by
-    simpa only [Formula.instantiate, Formula.rename, correct_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.allE i (all_indices hZ w z hw hz)
-  exact .impE ht hi
+  exact omega_instance% hi from (all_indices hZ w z hw hz) with [correct_rename]
 
 theorem sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z i y : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hi : Derives Γ (.mem i w)) (hy : Derives Γ (get w z i y)) : Derives Γ (empty y) :=
@@ -71,15 +66,11 @@ theorem sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z i y : Fin m
 
 theorem checked_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z i y : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hi : Derives Γ (.mem i w)) : Derives Γ ((get w z i y).iff (empty y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact sound (ZFContext.add hZ _) w z i y (add hw _) (add hz _) (add hi _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    let E := empty y
-    let B := (Formula.mem (Fin.last m) w.castSucc).conj (get w.castSucc z.castSucc i.castSucc (Fin.last m))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) (RawCodeGetValues.exists_value (ZFContext.add hZ E) w z i (add hw E) (add hi E))
-    have hZ1 := ZFContext.under (ZFContext.add hZ E) B
+  apply Derives.conjImpI
+  · exact sound (ZFContext.add hZ _) w z i y (add hw _) (add hz _) (add hi _) (.hyp (Or.inl rfl))
+  · let E := empty y
+    with_zf (ZFContext.add hZ E) as hZ1 : obtain_objects 1, B := (Formula.mem (Fin.last m) w.castSucc).conj (get w.castSucc z.castSucc i.castSucc (Fin.last m)) in Δ : (Context.add E Γ)
+      via (Derives.exE (p := B) (RawCodeGetValues.exists_value (ZFContext.add hZ E) w z i (add hw E) (add hi E)))
     have lift {P : Formula m} (hp : Derives Γ P) : Derives Δ P.raise := under (add hp E) B
     move_facts lift with [hw => hw1, hz => hz1 : empty_rename]
     have hy1 : Derives Δ (empty y.castSucc) := by simpa only [E, Formula.raise, empty_rename] using under (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl)) B

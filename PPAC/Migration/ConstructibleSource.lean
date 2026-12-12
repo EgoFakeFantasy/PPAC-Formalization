@@ -2,7 +2,6 @@
 Reuse existing ProjectDecode, normalization derivations, original soundness,
 actual L model, and source/native ZF replay. No new syntax/Sat/kernel backend. -/
 import PPAC.Companion.YesMetaZFC.SetTheory.InnerModel.Jensen.ZF.Choice
-import PPAC.Migration.GodelDefRecursion
 
 
 namespace PPAC.Migration.ConstructibleSource

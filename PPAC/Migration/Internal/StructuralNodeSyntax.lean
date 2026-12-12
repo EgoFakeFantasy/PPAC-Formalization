@@ -6,15 +6,9 @@ open Source SourceAlgebra SourceLogic OmegaSyntax
 
 def rawWitness {m} (w tag payload n : Fin m) : Formula (m+1) :=
   (GodelPairSyntax.code w.castSucc tag.castSucc payload.castSucc (Fin.last m)).conj (successor n.castSucc (Fin.last m))
-def raw {m} (w tag payload n : Fin m) : Formula m := .ex (rawWitness w tag payload n)
-def existsRaw {m} (w tag payload : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (raw w.castSucc tag.castSucc payload.castSucc (Fin.last m)))
-
-theorem raw_rename {m k} (w tag payload n : Fin m) (r : Fin m → Fin k) :
-    (raw w tag payload n).rename r = raw (r w) (r tag) (r payload) (r n) := by
-  simp only [raw, rawWitness, Formula.rename, GodelPairSyntax.code_rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-derive_rename existsRaw {m k} (w tag payload) with r using
-  [Formula.rename, raw_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation raw {m k} (w tag payload n : Fin m) via r := .ex (rawWitness w tag payload n)
+  naturality_by simp only [raw, rawWitness, Formula.rename, GodelPairSyntax.code_rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsRaw {m k} (w tag payload : Fin m) via r := ⟪∃ x, (x ∈ w ∧ raw(w, tag, payload, x))⟫
 
 theorem intro_raw {m} {Γ : Context m} (w tag payload n q : Fin m)
     (hq : Derives Γ (GodelPairSyntax.code w tag payload q)) (hn : Derives Γ (successor n q)) : Derives Γ (raw w tag payload n) := by
@@ -32,10 +26,5 @@ theorem intro_existsRaw {m} {Γ : Context m} (w tag payload n : Fin m) (hn : Der
   simp only [Formula.instantiate, Formula.rename, raw_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI hn hr
 
-theorem output_subst {m} {Γ : Context m} (w tag payload n p : Fin m) (he : Derives Γ (.equal n p))
-    (hn : Derives Γ (raw w tag payload n)) : Derives Γ (raw w tag payload p) := by
-  have hi : Derives Γ ((raw w.castSucc tag.castSucc payload.castSucc (Fin.last m)).instantiate n) := by
-    simpa only [Formula.instantiate, raw_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hn
-  have ho := Derives.eqSubst (raw w.castSucc tag.castSucc payload.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, raw_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
+object_subst_rule output_subst for raw () [w tag payload n] along n => p using he hn
 end PPAC.Migration.Internal.StructuralNodeSyntax

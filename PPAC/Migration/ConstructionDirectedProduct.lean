@@ -1,9 +1,11 @@
+import PPAC.Migration.DefinableBinaryOperation
 /- Pinned DirectLimit.mul_def / ConservativeLimit.of.map_mul and actual
 multiplication used by DirectLimits:32-60. SAME common-future carrier and
 projection. Well-definedness follows from original stage map_mul plus
 common-future equality; NO transition injectivity or chosen representatives. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedMonoidData
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionDirectedProduct
 ppac_model M in_universe u
@@ -129,38 +131,14 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     (hEq : EqualityLaw J E Domains F projection) :
     ∃ B G, ConstructionProbeLetters.Representatives L L B ∧ MapsTo B L G ∧ Graph J Domains Muls projection G := by
   obtain ⟨B,hB⟩ := ConstructionProbeLetters.exists_representatives hM L L
-  let schema : Project.BinarySchema 4 := {
-    body := pairValue 2 3 4 5 1 0
-    freeClosed := pairValue_freeClosed _ _ _ _ _ _ }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 4 := {
-    bound := Fin.cases J (Fin.cases Domains (Fin.cases Muls (fun _ => projection))), free := fun _ => J }
-  have he (p c) : schema.denote env p c ↔ ∃ a b, PureKuratowski.Code M p a b ∧ Value J Domains Muls projection a b c :=
-    pairValue_semantics hM ((env.push p).push c) 2 3 4 5 1 0
-  obtain ⟨G,hG,hGraph⟩ := ZF.exists_setFunctionFromTo_of_denote (ModelTransfer.project_models_iff.mp hM)
-    (KuratowskiZF.interpretation hM) schema env (source := B) (target := L) (by
-      intro p hpB
-      obtain ⟨a,b,ha,hb,hcode⟩ := (hB p).mp hpB
-      obtain ⟨c,_,hc⟩ := value_total hM hFam hE hT hC hp hL hP hEq ha hb
-      exact ⟨c,(he p c).mpr ⟨a,b,hcode,hc⟩⟩) (by
-      intro p _ c d hc hd
-      obtain ⟨a,b,hcode,hc⟩ := (he p c).mp hc
-      obtain ⟨a',b',hcode',hd⟩ := (he p d).mp hd
-      obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-      exact value_unique hM hFam hE hT hHom hC hp hEq hc hd) (by
-      intro p c _ hc
-      obtain ⟨_,_,_,hc⟩ := (he p c).mp hc
-      exact (value_members hp hc).2.2)
-  refine ⟨B,G,hB,(ForcingSupportSize.native_mapsTo hM B L G).mpr hG,?_⟩
-  intro a b c
-  constructor
-  · rintro ⟨p,hcode,hpc⟩
-    obtain ⟨a',b',hcode',hv⟩ := (he p c).mp ((hGraph p c).mp hpc).2
-    obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-    exact hv
-  · intro hv
-    obtain ⟨ha,hb,_⟩ := value_members hp hv
-    obtain ⟨p,hcode⟩ := KuratowskiZF.exists_code hM a b
-    exact ⟨p,hcode,(hGraph p c).mpr ⟨(hB p).mpr ⟨a,b,ha,hb,hcode⟩,(he p c).mpr ⟨a,b,hcode,hv⟩⟩⟩
+  bind_model_schema schema env he := pairValue [J, Domains, Muls, projection]
+    free_at J in_model M using hM (p c) => ∃ a b, PureKuratowski.Code M p a b ∧ Value J Domains Muls projection a b c
+  obtain ⟨G,hG,table⟩ := DefinableOperation.binary_graph hM schema env he hB (by
+    intro a b ha hb
+    obtain ⟨c,_,hc⟩ := value_total hM hFam hE hT hC hp hL hP hEq ha hb
+    exact ⟨c,hc⟩) (fun _ _ _ _ => value_unique hM hFam hE hT hHom hC hp hEq)
+    (fun _ _ _ => value_members hp)
+  exact ⟨B,G,hB,hG,table⟩
 
 infer_project_model graph {m} (J Domains Muls projection G) ↔ Graph
 

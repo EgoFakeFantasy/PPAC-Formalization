@@ -14,19 +14,14 @@ open ConstructionRequestCarrier (WellFormed)
 open ConstructionMergerPrescriptionMap (Graph Mapped)
 set_option maxRecDepth 8192
 
-theorem prescription_small (hM : FirstOrder.Theory.Models M nativeZF)
-    {w n N P : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
+family_theorem prescription_small ⟪fractionalFactorCarrier [a => n, b => N, p => P, ha => hn]⟫
     (hWell : WellFormed n N P) (hP : Prescription n N P) : Small P w := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let rawM := Project.FirstOrderSemantics.reduct M
   let I := KuratowskiZF.interpretation hM
-  have hWC := ExistingCardinalBounds.omega_cardinal_l I hZF hw
-  obtain ⟨id,hId⟩ := ZF.exists_identityBijection hZF I w
-  have hWI : rawM.IsInfiniteCardinal I w w := ⟨hWC,id,hId.1⟩
+  have hWI := ExistingCardinalBounds.omega_infinite_l I hZF hw
   obtain ⟨WW,hWW⟩ := ZF.exists_cartesianProduct hZF I w w
-  have hWWsmall := ExistingCardinalBounds.infinite_product_l I hZF hw hWI ⟨id,hId.1⟩ ⟨id,hId.1⟩ hWW
+  have hWWsmall := ExistingCardinalBounds.infinite_product_l I hZF hw hWI hWI.2 hWI.2 hWW
   let schema : Project.BinarySchema 0 := {
     body := .existsE (PureKuratowskiProject.code (.bound 2) (.bound 1) (.bound 0))
     freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,PureKuratowskiProject.code] }
@@ -50,7 +45,7 @@ theorem prescription_small (hM : FirstOrder.Theory.Models M nativeZF)
       obtain ⟨ab,hcode⟩ := (he row key).mp hkey
       obtain ⟨i,j,a,b,ij,ab',hc,hij,hab,hi,hj,_,_⟩ := hWell row hrow
       have ek := (PureKuratowski.code_injective hcode hc).1
-      exact ek.symm ▸ (hWW ij).mpr ⟨i,hWC.1.transitive n hn i hi,j,hWC.1.transitive n hn j hj,hij⟩)
+      exact ek.symm ▸ (hWW ij).mpr ⟨i,hWI.1.1.transitive n hn i hi,j,hWI.1.1.transitive n hn j hj,hij⟩)
   have hInjection : rawM.IsSetInjectionFromTo I index P WW := by
     refine ⟨hIndex,?_⟩
     intro row row' key hr hr'
@@ -123,10 +118,7 @@ theorem component_function (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨f,(ForcingSupportSize.native_mapsTo hM P N f).mpr hf,
     fun row value => (hGraph row value).trans (and_congr_right fun _ => he row value)⟩
 
-theorem parameters (hM : FirstOrder.Theory.Models M nativeZF)
-    {w n N P : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
+family_theorem parameters ⟪fractionalFactorCarrier [a => n, b => N, p => P, ha => hn]⟫
     (hWell : WellFormed n N P) (hP : Prescription n N P) :
     ∃ S, (Project.FirstOrderSemantics.reduct M).MemberSubset S N ∧ Small S w ∧
       ∀ i j a b, Start P i j a b →
@@ -135,26 +127,18 @@ theorem parameters (hM : FirstOrder.Theory.Models M nativeZF)
   let rawM := Project.FirstOrderSemantics.reduct M
   let I := KuratowskiZF.interpretation hM
   have hSmall := prescription_small hM hw hn hWell hP
-  have hWC := ExistingCardinalBounds.omega_cardinal_l I hZF hw
+  have hWI := ExistingCardinalBounds.omega_infinite_l I hZF hw
   have image (right : Bool) : ∃ f R, MapsTo P N f ∧
       (∀ row value, PureKuratowski.PairMember M row value f ↔ rawM.mem row P ∧ Component right row value) ∧
       rawM.IsRangeOf I R f ∧ rawM.CardinalLessOrEqual I R w := by
     obtain ⟨f,hf,hGraph⟩ := component_function hM right hWell
     have hNative := (ForcingSupportSize.native_mapsTo hM P N f).mp hf
-    obtain ⟨R,hR⟩ := ZF.exists_range_of_setFunction hZF I hNative.1 hNative.2.1
-    have hToR : rawM.IsSetFunctionFromTo I f P R := ⟨hNative.1,hNative.2.1,fun row hrow => by
-      obtain ⟨x,_,hx⟩ := hNative.2.2 row hrow
-      exact ⟨x,(hR x).mpr ⟨row,hx⟩,hx⟩⟩
-    have hRSmall := ExistingOrdinalImage.ordinal_image_bound_l I hZF hWC.1
-      ((ForcingSupportSize.native_small hM P w).mp hSmall) hToR (fun x hx => by
-        obtain ⟨row,hrx⟩ := (hR x).mp hx
-        exact ⟨row,hNative.input_mem_of_pairMember hrx,hrx⟩)
+    obtain ⟨R,hR,_,hRSmall⟩ := ExistingOrdinalImage.exists_bounded_range I hZF hWI.1.1
+      ((ForcingSupportSize.native_small hM P w).mp hSmall) hNative
     exact ⟨f,R,hf,hGraph,hR,hRSmall⟩
   obtain ⟨left,RL,hLeft,hLeftGraph,hRL,hRLSmall⟩ := image false
   obtain ⟨right,RR,hRight,hRightGraph,hRR,hRRSmall⟩ := image true
   obtain ⟨S,hS⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) RL RR
-  obtain ⟨id,hId⟩ := ZF.exists_identityBijection hZF I w
-  have hWI : rawM.IsInfiniteCardinal I w w := ⟨hWC,id,hId.1⟩
   refine ⟨S,?_,(ForcingSupportSize.native_small hM S w).mpr
     (ExistingCardinalBounds.infinite_union_two_l I hZF hw hWI hRLSmall hRRSmall hS),?_⟩
   · intro x hx

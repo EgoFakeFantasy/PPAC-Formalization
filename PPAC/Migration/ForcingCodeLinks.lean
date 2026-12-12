@@ -45,19 +45,14 @@ private theorem arrow_data {D I mul q vertex target n r index U : M.Carrier .set
   obtain ⟨rfl,rfl,rfl⟩ := ConstructionComponentCarrier.code_injective hc hc'
   exact ⟨s,b,V,hs,hr,hv,ha⟩
 
-private theorem join (hM : FirstOrder.Theory.Models M nativeZF) {w n l : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hl : (Project.FirstOrderSemantics.reduct M).mem l w) :
+private model_theorem join ⟪codeLinkOmega⟫ (hl : (Project.FirstOrderSemantics.reduct M).mem l w) :
     ∃ j, (Project.FirstOrderSemantics.reduct M).mem j w ∧ NatLe n j ∧ NatLe l j := by
   rcases ConstructionFractionOrder.nat_compare hM hw hn hl with he | hnl | hln
   · exact ⟨l,hl,Or.inl he,Or.inl rfl⟩
   · exact ⟨l,hl,Or.inr hnl,Or.inl rfl⟩
   · exact ⟨n,hn,Or.inl rfl,Or.inr hln⟩
 
-private model_theorem eq_restrict (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
-    {I K B w one d r s sigma tau : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+private model_theorem eq_restrict (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ ⟪codeLinkMonoid⟫
     (hd : (Project.FirstOrderSemantics.reduct M).mem d (env (rho 3))) (hr : Injection (env (rho 0)) I r)
     (hle : ForcingDiagramOrder.Le (env (rho 0)) (env mul) r s)
     (h : EqF (orderFormula (rho 0) mul) env (env (rho 6)) d s sigma tau) :

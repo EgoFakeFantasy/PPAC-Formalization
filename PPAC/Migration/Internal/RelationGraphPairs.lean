@@ -7,17 +7,10 @@ open Source SourceAlgebra SourceLogic PairSyntax GraphSyntax ReplacementPredicat
 theorem pair_unique {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Formula (n+2)) (ρ : Fin n → Fin m)
     (d x p q : Fin m) (ht : Derives Γ (total P ρ d)) (hx : Derives Γ (.mem x d))
     (hp : Derives Γ (entry P ρ x p)) (hq : Derives Γ (entry P ρ x q)) : Derives Γ (.equal p q) := by
-  let Y := (rel P (paramsUp ρ) x.castSucc (Fin.last m)).conj (ordered p.castSucc x.castSucc (Fin.last m))
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hp
-  apply Derives.exE hp
+  obtain_object [change] Y := (rel P (paramsUp ρ) x.castSucc (Fin.last m)).conj (ordered p.castSucc x.castSucc (Fin.last m)) from hp in Ξ : Γ
   carry_facts Ξ via (under · Y) with [hq ⇒ hq1 : (entry P (paramsUp ρ) x.castSucc q.castSucc) by_simp [Formula.raise, entry_rename, paramsUp]]
-  let Z := (rel P (paramsUp (paramsUp ρ)) x.castSucc.castSucc (Fin.last (m+1))).conj
-    (ordered q.castSucc.castSucc x.castSucc.castSucc (Fin.last (m+1)))
-  let Δ := Context.add Z (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex Z) at hq1
-  apply Derives.exE hq1
-  have hZ2 := ZFContext.under (ZFContext.under hZ Y) Z
+  with_zf (ZFContext.under hZ Y) as hZ2 : obtain_object [change] Z := (rel P (paramsUp (paramsUp ρ)) x.castSucc.castSucc (Fin.last (m+1))).conj
+    (ordered q.castSucc.castSucc x.castSucc.castSucc (Fin.last (m+1))) from hq1 in Δ : Ξ
   have ht2 : Derives Δ (total P (paramsUp (paramsUp ρ)) d.castSucc.castSucc) := by
     simpa only [Formula.raise, total_rename, paramsUp] using under (under ht Y) Z
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
@@ -34,35 +27,24 @@ theorem exists_entry {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Fo
     (d x : Fin m) (ht : Derives Γ (total P ρ d)) (hx : Derives Γ (.mem x d)) :
     Derives Γ (hasValue (entryMatrix P) ρ x) := by
   have he := ReplacementFromCollection.fiber_value P ρ x (.impE (specialize_total P ρ d x ht) hx)
-  let Y := rel P (paramsUp ρ) x.castSucc (Fin.last m)
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at he
-  apply Derives.exE he
+  obtain_object [change] Y := rel P (paramsUp ρ) x.castSucc (Fin.last m) from he in Ξ : Γ
   have hp := OrderedPairExistence.exists_pair x.castSucc (Fin.last m) (ZFContext.arithmetic (ZFContext.under hZ Y)).base.pairing
-  let O := ordered (Fin.last (m+1)) x.castSucc.castSucc (Fin.last m).castSucc
-  let Δ := Context.add O (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex O) at hp
-  apply Derives.exE hp
+  obtain_object [change] O := ordered (Fin.last (m+1)) x.castSucc.castSucc (Fin.last m).castSucc from hp in Δ : Ξ
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have hY2 : Derives Δ (rel P (paramsUp (paramsUp ρ)) x.castSucc.castSucc (Fin.last m).castSucc) := by
     simpa only [Y, Formula.raise, rel_rename, paramsUp] using under hY O
   have hO : Derives Δ O := .hyp (Or.inl rfl)
   have he2 := intro_entry P _ x.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc hY2 hO
   have ho : Derives Δ (hasValue (entryMatrix P) (paramsUp (paramsUp ρ)) x.castSucc.castSucc) := by
-    apply Derives.exI (Fin.last (m+1))
-    simpa only [Formula.instantiate, rel_rename, entryMatrix_rel, entry_rename, paramsUp,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using he2
+    supply_objects [(Fin.last (m+1))] by_matrix [rel_rename, entryMatrix_rel, entry_rename, paramsUp] using he2
   simpa only [Formula.raise, hasValue_rename, paramsUp] using ho
 
 theorem entry_fiber {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Formula (n+2)) (ρ : Fin n → Fin m)
     (d x : Fin m) (ht : Derives Γ (total P ρ d)) (hx : Derives Γ (.mem x d)) :
     Derives Γ (fiber (entryMatrix P) ρ x) := by
   have he := exists_entry hZ P ρ d x ht hx
-  let E := entry P (paramsUp ρ) x.castSucc (Fin.last m)
-  let Ξ := Context.add E (Context.image Formula.raise Γ)
   simp only [hasValue, entryMatrix_rel] at he
-  apply Derives.exE he
-  have hZ1 := ZFContext.under hZ E
+  with_zf hZ as hZ1 : obtain_object E := entry P (paramsUp ρ) x.castSucc (Fin.last m) from he in Ξ : Γ
   have ht1 : Derives Ξ (total P (paramsUp ρ) d.castSucc) := by simpa only [Formula.raise, total_rename, paramsUp] using under ht E
   have hE : Derives Ξ E := .hyp (Or.inl rfl)
   have hu : Derives Ξ (unique (entryMatrix P) (paramsUp ρ) x.castSucc (Fin.last m)) := by

@@ -2,7 +2,6 @@
 Bind every law to the SAME actual internal object and map families. All local
 quotient/eligibility mathematics is reused; Data uniqueness aligns witnesses.
 The certificate uses the existing internal L, without object Choice in nativeZF. -/
-import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingEligibleMapFamily
 
 namespace PPAC.Migration.ForcingEligibleSystem
@@ -14,8 +13,7 @@ open ForcingProductSymmetry (orderFormula)
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
 
-model_theorem map_data ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E diagrams objects S maps r s Or Os z a : M.Carrier .set}
+model_theorem map_data ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} ⟪assignmentAndSevenParameters⟫ {G F mul g q nameBound labels E diagrams objects S maps r s Or Os z a : M.Carrier .set}
     (hObj : ForcingEligibleFamily.Family R Hdom env v G F mul g q nameBound labels E diagrams objects)
     (hMaps : ForcingEligibleMapFamily.Family R Hdom env v G F mul g q nameBound labels E S maps)
     (hr : PureKuratowski.PairMember M r Or objects) (hs : PureKuratowski.PairMember M s Os objects)
@@ -76,8 +74,7 @@ def System (D objects maps : M.Carrier .set) : Prop :=
   ForcingEligibleMapFamily.Compatible objects maps ∧ Identity objects maps ∧
     Composition objects maps ∧ Injective objects maps ∧ Intersection D objects maps
 
-model_theorem identity_of_families ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E diagrams objects S maps : M.Carrier .set}
+model_theorem identity_of_families ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} ⟪assignmentAndSevenParameters⟫ {G F mul g q nameBound labels E diagrams objects S maps : M.Carrier .set}
     (hObj : ForcingEligibleFamily.Family R Hdom env v G F mul g q nameBound labels E diagrams objects)
     (hMaps : ForcingEligibleMapFamily.Family R Hdom env v G F mul g q nameBound labels E S maps) : Identity objects maps := by
   intro r Or z a hr hz ha
@@ -87,8 +84,7 @@ model_theorem identity_of_families ⟪modelRelationArity⟫ {Hdom : Formula (k+1
   exact ForcingEligibleRestriction.restrict_refl
     (ForcingLocalRestriction.restrict_refl hpr hQr hPr hR) (fun x hx => ((hOr x).mp hx).1) hA
 
-model_theorem composition_of_families ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E diagrams objects S maps : M.Carrier .set}
+model_theorem composition_of_families ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} ⟪assignmentAndSevenParameters⟫ {G F mul g q nameBound labels E diagrams objects S maps : M.Carrier .set}
     (hObj : ForcingEligibleFamily.Family R Hdom env v G F mul g q nameBound labels E diagrams objects)
     (hS : ForcingEligibleMapFamily.Arrows (v 0) mul diagrams S)
     (hMaps : ForcingEligibleMapFamily.Family R Hdom env v G F mul g q nameBound labels E S maps) : Composition objects maps := by
@@ -114,19 +110,20 @@ model_theorem composition_of_families ⟪modelRelationArity⟫ {Hdom : Formula (
     (ForcingLocalRestriction.restrict_restrict hXY hYZ hpr hps hpt hf12 h01 h12 h02)
     (fun x hx => ((hOr x).mp hx).1) hA01 hA12 hA02 ha
 
-model_theorem system_of_families ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
+model_hypotheses forcedProductPresentation :=
+  (hp : ForcingProductFamily.Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
+    (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+  (hG : ForcingLabelPermutations.Carrier I (env G))
+
+family_theorem system_of_families ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {w mu history kappa e mark H C incoming base I K B c t b labels nameBound g q Aq fixingQ E objects S maps : M.Carrier .set}
     ⟪infiniteOmegaCardinal⟫
     (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
     (hD : Small (env (rho 0)) mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
     (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) e mark H C incoming base kappa)
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hpres : ForcingProductFamily.Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hFilter : ForcingSupportFilter.Filter I (env G) mu (env F))
-    (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c t b labels)
-    (hBound : ForcingLabelBound.LabelBound (env (rho 6)) I K c t b nameBound)
+    ⟪forcedProductPresentation [hp => hpres]⟫ (hFilter : ForcingSupportFilter.Filter I (env G) mu (env F))
+    ⟪classProfileBounds⟫
     (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
     (hq : Injection (env (rho 0)) I q)
     (hRangeQ : ForcingSupportedNames.Range (env (rho 0)) q Aq)

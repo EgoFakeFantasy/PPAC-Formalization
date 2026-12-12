@@ -40,10 +40,13 @@ private theorem types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z b A
   have hU := Derives.impE (.conjR (FormulaCodeKnownLogical.forall_iff hZ w z b F U hw hu)) (.conjI (.conjL (.conjL henv)) hs)
   exact .conjI hU hN
 
-private theorem at_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w z b A F t N U I c row : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hi : Derives Γ (SyntaxTopFormulaSyntax.instantiated w z b A t F N))
-    (hu : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w F U))
+model_hypotheses quantifierProofRow :=
+  (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+  (hi : Derives Γ (SyntaxTopFormulaSyntax.instantiated w z b A t F N))
+  (hu : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w F U))
+
+private model_theorem at_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w z b A F t N U I c row : Fin m)
+    ⟪quantifierProofRow⟫
     (hI : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two U N) I))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 2 20 w (SyntaxAtomSyntax.two F t) c))
     (hr : Derives Γ (SyntaxNodeSyntax.constructor 3 0 w (SetLanguage.args3 b c I) row)) :
@@ -79,10 +82,8 @@ private theorem at_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test :
   exact InternalProofTemplates.logical_proof test w z b I c
     (InternalProofOperations.logical hZ test w z b I c hw hz (.conjI hIT (.conjI hcN hquery)))
 
-private theorem at_certificate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w z b A F t N U I c : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hi : Derives Γ (SyntaxTopFormulaSyntax.instantiated w z b A t F N))
-    (hu : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w F U))
+private model_theorem at_certificate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w z b A F t N U I c : Fin m)
+    ⟪quantifierProofRow⟫
     (hI : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two U N) I))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 2 20 w (SyntaxAtomSyntax.two F t) c)) :
     Derives Γ (proved test w z b I) := by
@@ -92,11 +93,7 @@ private theorem at_certificate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hcN := ProofTreeConstructorFacts.range hZ 2 20 w c (SyntaxAtomSyntax.two F t) hw hc
   have hinputs := SyntaxForestSyntax.intro_inputs 3 w (SetLanguage.args3 b c I)
     (fun i => Fin.cases (.conjR hctx) (fun i => Fin.cases hcN (fun i => Fin.cases hIN (fun e => Fin.elim0 e) i) i) i)
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 3 0 w.castSucc (SetLanguage.args3 b.castSucc c.castSucc I.castSucc) (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex E) := of_eq (by simp only [E, SyntaxNodeSyntax.existsConstructor]; rfl) (SyntaxConstructors.exists_constructor hZ 3 0 w (SetLanguage.args3 b c I) hw hinputs)
-  apply Derives.exE (p := E) hex
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 3 0 w.castSucc (SetLanguage.args3 b.castSucc c.castSucc I.castSucc) (Fin.last m)) from (show Derives Γ (.ex E) from of_eq (by simp only [E, SyntaxNodeSyntax.existsConstructor]; rfl) (SyntaxConstructors.exists_constructor hZ 3 0 w (SetLanguage.args3 b c I) hw hinputs)) in Δ : Γ
   have out := at_row (ZFContext.under hZ E) test w.castSucc z.castSucc b.castSucc A.castSucc F.castSucc t.castSucc N.castSucc U.castSucc I.castSucc c.castSucc (Fin.last m)
     (of_eq (omega_rename w Fin.castSucc) (under hw E)) (of_eq (empty_rename z Fin.castSucc) (under hz E))
     (of_eq (SyntaxTopFormulaSyntax.instantiated_rename w z b A t F N Fin.castSucc) (under hi E))
@@ -107,21 +104,15 @@ private theorem at_certificate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 
 /-- Generate the ORIGINAL rule20 axiom proof with its complete actual queries.
 Neither an axiom certificate nor a proof of the implication is supplied. -/
-theorem universal_axiom {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w z b A F t N U I : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hi : Derives Γ (SyntaxTopFormulaSyntax.instantiated w z b A t F N))
-    (hu : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w F U))
+model_theorem universal_axiom {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w z b A F t N U I : Fin m)
+    ⟪quantifierProofRow⟫
     (hI : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two U N) I)) :
     Derives Γ (proved test w z b I) := by
   have hFN := SyntaxTopFormulaTyping.instantiate_source_natural w z b A t F N hi
   have hTN := SyntaxTerms.range hZ w z b t hw (.conjL (SyntaxTopFormulaTyping.instantiate_environment w z b A t F N hi))
   have hinputs := SyntaxForestSyntax.intro_inputs 2 w (SyntaxAtomSyntax.two F t)
     (fun i => Fin.cases hFN (fun i => Fin.cases hTN (fun e => Fin.elim0 e) i) i)
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 2 20 w.castSucc (SyntaxAtomSyntax.two F.castSucc t.castSucc) (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex E) := of_eq (by simp only [E, SyntaxNodeSyntax.existsConstructor, SyntaxAtomSyntax.two_map]) (SyntaxConstructors.exists_constructor hZ 2 20 w (SyntaxAtomSyntax.two F t) hw hinputs)
-  apply Derives.exE (p := E) hex
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 2 20 w.castSucc (SyntaxAtomSyntax.two F.castSucc t.castSucc) (Fin.last m)) from (show Derives Γ (.ex E) from of_eq (by simp only [E, SyntaxNodeSyntax.existsConstructor, SyntaxAtomSyntax.two_map]) (SyntaxConstructors.exists_constructor hZ 2 20 w (SyntaxAtomSyntax.two F t) hw hinputs)) in Δ : Γ
   have out := at_certificate (ZFContext.under hZ E) test w.castSucc z.castSucc b.castSucc A.castSucc F.castSucc t.castSucc N.castSucc U.castSucc I.castSucc (Fin.last m)
     (of_eq (omega_rename w Fin.castSucc) (under hw E)) (of_eq (empty_rename z Fin.castSucc) (under hz E))
     (of_eq (SyntaxTopFormulaSyntax.instantiated_rename w z b A t F N Fin.castSucc) (under hi E))
@@ -131,21 +122,15 @@ theorem universal_axiom {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test 
 
 /-- Actual universal elimination: construct the rule20 axiom and a genuine MP
 parent. Every term, formula, scope and proof code may be internally nonstandard. -/
-theorem eliminate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w z b A F t N U : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hi : Derives Γ (SyntaxTopFormulaSyntax.instantiated w z b A t F N))
-    (hu : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w F U))
+model_theorem eliminate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w z b A F t N U : Fin m)
+    ⟪quantifierProofRow⟫
     (hp : Derives Γ (proved test w z b U)) : Derives Γ (proved test w z b N) := by
   have hT := types hZ w z b A F t N U hw hi hu
   have hUN := Derives.conjL (FormulaCodeProperties.guards w U z b (.conjL hT))
   have hNN := Derives.conjL (FormulaCodeProperties.guards w N z b (.conjR hT))
   have hinputs := SyntaxForestSyntax.intro_inputs 2 w (SyntaxAtomSyntax.two U N)
     (fun i => Fin.cases hUN (fun i => Fin.cases hNN (fun e => Fin.elim0 e) i) i)
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two U.castSucc N.castSucc) (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex E) := of_eq (by simp only [E, SyntaxNodeSyntax.existsConstructor, SyntaxAtomSyntax.two_map]) (SyntaxConstructors.exists_constructor hZ 2 7 w (SyntaxAtomSyntax.two U N) hw hinputs)
-  apply Derives.exE (p := E) hex
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two U.castSucc N.castSucc) (Fin.last m)) from (show Derives Γ (.ex E) from of_eq (by simp only [E, SyntaxNodeSyntax.existsConstructor, SyntaxAtomSyntax.two_map]) (SyntaxConstructors.exists_constructor hZ 2 7 w (SyntaxAtomSyntax.two U N) hw hinputs)) in Δ : Γ
   move_facts (under · E) with [hw => hw1, hz => hz1 : empty_rename]
   have hZ1 := ZFContext.under hZ E
   move_facts (under · E) with [hi => hi1, hu => hu1 : SyntaxLogicalSyntax.singleCode_rename]
@@ -156,11 +141,8 @@ theorem eliminate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Form
     (of_eq (proved_rename test w z b U Fin.castSucc) (under hp E)) haxiom
   exact of_eq (proved_rename test w z b N Fin.castSucc).symm hout
 
-private def instanceData {m} (test : Formula 1) (w z b F t A N : Fin m) : Formula m :=
-  (successor A z).conj ((SyntaxTopFormulaSyntax.instantiated w z b A t F N).conj (proved test w z b N))
-private theorem instanceData_rename {m l} (test : Formula 1) (w z b F t A N : Fin m) (r : Fin m → Fin l) :
-    (instanceData test w z b F t A N).rename r = instanceData test (r w) (r z) (r b) (r F) (r t) (r A) (r N) := by
-  simp only [instanceData, Formula.rename, successor_rename, SyntaxTopFormulaSyntax.instantiated_rename, proved_rename]
+source_relation private instanceData {m l} (test : Formula 1) (w z b F t A N : Fin m) via r :=
+  ⟪successor(A, z) ∧ (SyntaxTopFormulaSyntax.instantiated(w, z, b, A, t, F, N) ∧ proved(test, w, z, b, N))⟫
 private def instanceBody {m} (test : Formula 1) (w z b F t : Fin m) : Formula (m+2) :=
   instanceData test (old 2 w) (old 2 z) (old 2 b) (old 2 F) (old 2 t) (slot 2 0) (slot 2 1)
 
@@ -212,10 +194,8 @@ theorem instantiate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Fo
 /-- Preserve a COMMON actual background formula: from a proof of B→forall F
 construct B→instance F. No proof or truth of B is assumed. Reuse the existing
 original K/S implication composition, not a new deduction backend. -/
-theorem guarded_eliminate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w z b A F term N U B I K : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hi : Derives Γ (SyntaxTopFormulaSyntax.instantiated w z b A term F N))
-    (hu : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w F U)) (hB : Derives Γ (formulaCode w B z b))
+family_theorem guarded_eliminate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w z b A F term N U B I K : Fin m)
+    ⟪quantifierProofRow [t => term]⟫ (hB : Derives Γ (formulaCode w B z b))
     (hI : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two B U) I))
     (hK : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two B N) K))
     (hp : Derives Γ (proved test w z b I)) : Derives Γ (proved test w z b K) := by
@@ -224,12 +204,8 @@ theorem guarded_eliminate {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tes
   have hNN := Derives.conjL (FormulaCodeProperties.guards w N z b (.conjR hT))
   have hinputs := SyntaxForestSyntax.intro_inputs 2 w (SyntaxAtomSyntax.two U N)
     (fun i => Fin.cases hUN (fun i => Fin.cases hNN (fun e => Fin.elim0 e) i) i)
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two U.castSucc N.castSucc) (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex E) := of_eq (by simp only [E, SyntaxNodeSyntax.existsConstructor, SyntaxAtomSyntax.two_map])
-    (SyntaxConstructors.exists_constructor hZ 2 7 w (SyntaxAtomSyntax.two U N) hw hinputs)
-  apply Derives.exE (p := E) hex
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two U.castSucc N.castSucc) (Fin.last m)) from (show Derives Γ (.ex E) from of_eq (by simp only [E, SyntaxNodeSyntax.existsConstructor, SyntaxAtomSyntax.two_map])
+    (SyntaxConstructors.exists_constructor hZ 2 7 w (SyntaxAtomSyntax.two U N) hw hinputs)) in Δ : Γ
   move_facts (under · E) with [hw => hw1, hz => hz1 : empty_rename]
   have hZ1 := ZFContext.under hZ E
   have haxiom := raised_coords% (universal_axiom hZ1 test) 1 (w z b A F term N U) (Fin.last m) hw1 hz1

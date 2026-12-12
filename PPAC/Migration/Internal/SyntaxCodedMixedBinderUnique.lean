@@ -19,16 +19,12 @@ theorem from_states {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b
 theorem unique_pair {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d A C K H U V : Fin m)
     (hw : Derives Γ (omega w)) (hl : Derives Γ (lifted w R S a b c d A C K H))
     (hL : Derives Γ (lifted w R S a b c d A C U V)) : Derives Γ ((Formula.equal K U).conj (Formula.equal H V)) := by
-  let B := body w R S a b c d A C K H
-  let Ξ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
-  apply SyntaxRenameBinders.eliminate_4 B _ hl
-  have hZ4 := SyntaxRenameBinders.zf_under_4 hZ B
+  with_zf hZ as hZ4 : obtain_objects 4, B := body w R S a b c d A C K H in Ξ : Γ
+    via (SyntaxRenameBinders.eliminate_4 B _ hl)
   have hw4 : Derives Ξ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_4 hw B)
   have hL4 : Derives Ξ (raised_coords% lifted 4 (w R S a b c d A C U V)) := of_eq (by simp only [Formula.raise, lifted_rename]) (SyntaxRenameBinders.under_4 hL B)
-  let D := raised_coords% body 4 (w R S a b c d A C U V)
-  let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Ξ))))
-  apply SyntaxRenameBinders.eliminate_4 D _ hL4
-  have hZ8 := SyntaxRenameBinders.zf_under_4 hZ4 D
+  with_zf hZ4 as hZ8 : obtain_objects 4, D := raised_coords% body 4 (w R S a b c d A C U V) in Δ : Ξ
+    via (SyntaxRenameBinders.eliminate_4 D _ hL4)
   have hw8 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_4 hw4 D)
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have hb8 : Derives Δ (raised_coords% state 8 (w R S a b c d A C K H)

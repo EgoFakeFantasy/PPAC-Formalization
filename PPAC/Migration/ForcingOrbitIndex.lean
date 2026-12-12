@@ -12,10 +12,7 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
 
 model_theorem orbitAssignment_index (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices orbitQuotient orbitProjection orbitReps orbitIndex vertexIndex : Fin k) (d vertex label tau : M.Carrier .set)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
+    ⟪ForcingGermCorrected.assignedChain⟫
     (hq : Injection (env (rho 0)) (env I) (env q))
     (hGerm : ConstructionGermCosets.Carrier (env (rho 0)) (env I) (env mul) (env q) (env root) (env germGroup))
     (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))

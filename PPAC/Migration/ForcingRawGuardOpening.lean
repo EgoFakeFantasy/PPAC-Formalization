@@ -1,3 +1,5 @@
+import PPAC.Migration.ForcingSubstitutionComposition
+import PPAC.Migration.ObjectConjunction
 import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingFreshParentOpening
 import PPAC.Migration.ForcingGuardOpening
@@ -78,37 +80,27 @@ private theorem variable_point {m} {Gamma : Context m} (bound : Bool)
     (h : Inputs Gamma w z t A f T head B I D S P V x u y o) (i : Fin m)
     (hi : Derives Gamma (.mem i (SyntaxTermSyntax.limit bound t f)))
     (hc : Derives Gamma (SyntaxVariableSyntax.code bound w i x)) : Derives Gamma (.equal y o) := by
-  have first := Derives.conjL h.hp
-  have second := Derives.conjL (.conjR h.hp)
-  have direct := Derives.conjR (.conjR h.hp)
-  have firstLists := Derives.conjL (SyntaxCodedMixedTermTyping.input_of_substituted w B I t f A f x u first)
-  have directLists := Derives.conjL (SyntaxCodedMixedTermTyping.input_of_substituted w V S t f z T x o direct)
+  read_conjunction h.hp as ⟨first, second, direct⟩
   cases bound with
   | true =>
     have below := Derives.impE (.conjL (SyntaxNumeralMembers.member_iff h.zf 1 t i h.ht)) hi
     have emptyi := Derives.disjE below (.botE (.hyp (Or.inl rfl))) (.hyp (Or.inl rfl))
     have iz := OmegaUniversal.empty_unique i z (ZFContext.arithmetic h.zf).base.extensionality emptyi h.hz
     have code := SyntaxVariableImagePoint.code_subst_index true w i x z iz hc
-    have field0 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h.zf true
-      w B I t f A f x u z h.hw firstLists code)) first
+    have field0 := SyntaxCodedMixedTermFields.field_of_substituted h.zf true h.hw code first
     have uh := Derives.impE (.conjL (SyntaxForestFieldValues.field_at h.zf 1 w (fun _ => head) B 0 z u h.hw h.bound h.hz)) (.conjR field0)
     have second' := SyntaxMixedFormulaAtomicSubst.term_source w D S A f z T u y head uh second
-    have field1 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h.zf true
-      w D S A f z T head y z h.hw h.lists h.head)) second'
+    have field1 := SyntaxCodedMixedTermFields.field_of_substituted h.zf true h.hw h.head second'
     have yz := OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic h.zf).base.extensionality h.hw h.hz
     have yp := StructuralListFieldValues.unique h.zf w D z y P h.hw yz (.conjR field1) h.zero
-    have field2 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h.zf true
-      w V S t f z T x o z h.hw directLists code)) direct
+    have field2 := SyntaxCodedMixedTermFields.field_of_substituted h.zf true h.hw code direct
     have op := Derives.impE (.conjL (SyntaxForestFieldValues.field_at h.zf 1 w (fun _ => P) V 0 z o h.hw h.direct h.hz)) (.conjR field2)
     exact eq_trans yp (eq_symm op)
   | false =>
-    have field0 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h.zf false
-      w B I t f A f x u i h.hw firstLists hc)) first
+    have field0 := SyntaxCodedMixedTermFields.field_of_substituted h.zf false h.hw hc first
     have cu := ForcingMemberGuard.identity_field h.zf w A f I i u h.identity (.conjL field0) (.conjR field0)
-    have field1 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h.zf false
-      w D S A f z T u y i h.hw h.lists cu)) second
-    have field2 := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field h.zf false
-      w V S t f z T x o i h.hw directLists hc)) direct
+    have field1 := SyntaxCodedMixedTermFields.field_of_substituted h.zf false h.hw cu second
+    have field2 := SyntaxCodedMixedTermFields.field_of_substituted h.zf false h.hw hc direct
     exact StructuralListFieldValues.unique h.zf w S i y o h.hw
       (SyntaxVariableDecode.index_natural false w i x hc) (.conjR field1) (.conjR field2)
 
@@ -130,96 +122,23 @@ theorem term {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
     have hE : Derives (Context.add E (Context.image Formula.raise Gamma)) E := .hyp (Or.inl rfl)
     exact variable_point true (h.in_body E) (Fin.last m) (.conjL hE) (.conjR hE)
 
-private def four {alpha : Type} (a b c d : alpha) : Fin 4 → alpha :=
-  Fin.cases a (Fin.cases b (Fin.cases c (fun _ => d)))
-
-theorem term_diagram {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
-    (w z t A f T head B I D S P V It Jf R0 S0 : Fin m)
-    (hf : Derives Gamma (frame w z t A f T head B I D S P V))
-    (hi : Derives Gamma (SyntaxIdentityMapSyntax.identityCode w t It))
-    (hj : Derives Gamma (SyntaxIdentityMapSyntax.identityCode w f Jf))
-    (he : Derives Gamma (IndexTermImageCodeSyntax.environment w It Jf R0 S0 t f t f)) :
-    Derives Gamma (ForcingTermDiagram.diagram w (four t t A z) (four f f f T) (four R0 B D V) (four S0 I S S)) := by
-  apply OriginalUniversalBlock.intro_many 5
-  assume_object E in_context Delta with_fact hE
-  have hZ5 := HornBinderRules.zf_body 5 hZ E
-  have hf5 := of_eq (frame_rename w z t A f T head B I D S P V (old 5)) (HornBinderRules.under_body 5 hf E)
-  have hw5 := Derives.conjL hf5
-  have eq := mapped_coords% (ForcingBinderFormula.identity_term_output hZ5) [old 5] (w t f It Jf R0 S0) (slot 5 0) (slot 5 1) hw5
-    (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w t It (old 5)) (HornBinderRules.under_body 5 hi E))
-    (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w f Jf (old 5)) (HornBinderRules.under_body 5 hj E))
-    (of_eq (IndexTermImageCodeSyntax.environment_rename w It Jf R0 S0 t f t f (old 5)) (HornBinderRules.under_body 5 he E))
-    (.conjL hE)
-  have first := mapped_coords% SyntaxMixedFormulaAtomicSubst.term_source [old 5] (w B I t f A f) (slot 5 1) (slot 5 2) (slot 5 0) (eq_symm eq)
-    (.conjL (.conjR hE))
-  exact mapped_coords% (term hZ5) [old 5] (w z t A f T head B I D S P V)
-    (slot 5 0) (slot 5 2) (slot 5 3) (slot 5 4) hf5
-    (.conjI first (.conjI (.conjL (.conjR (.conjR hE))) (.conjR (.conjR (.conjR hE)))))
-
 source_relation formulaPath {m l} (w t A f z T B I D S V n q Y O : Fin m) via rho :=
   ⟪SyntaxMixedFormulaJudgmentSyntax.substituted(w, B, I, t, f, A, f, n, q)
     ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, D, S, A, f, z, T, q, Y)
     ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, V, S, t, f, z, T, n, O)⟫
 
-private theorem at_identity {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
-    (w z t A f T head B I D S P V It Jf R0 S0 n q Y O : Fin m)
-    (hf : Derives Gamma (frame w z t A f T head B I D S P V))
-    (hi : Derives Gamma (SyntaxIdentityMapSyntax.identityCode w t It))
-    (hj : Derives Gamma (SyntaxIdentityMapSyntax.identityCode w f Jf))
-    (he : Derives Gamma (IndexTermImageCodeSyntax.environment w It Jf R0 S0 t f t f))
-    (hp : Derives Gamma (formulaPath w t A f z T B I D S V n q Y O)) : Derives Gamma (.equal Y O) := by
-  have hw := Derives.conjL hf
-  have h0 := Derives.conjL hp
-  have ht := SyntaxMixedFormulaJudgmentTyping.source_type hZ w B I t f A f n q hw h0
-  have hid := SyntaxIdentityInduction.reflexive hZ w It Jf t f n hw hi hj ht
-  have hId := Derives.impE (.conjL (IndexFormulaRenameBridge.rename_iff hZ w It Jf R0 S0 t f t f n n hw he)) hid
-  exact ForcingFormulaInduction.cancel hZ w (four t t A z) (four f f f T) (four R0 B D V) (four S0 I S S)
-    n n q Y O hw (term_diagram hZ w z t A f T head B I D S P V It Jf R0 S0 hf hi hj he)
-    hId h0 (.conjL (.conjR hp)) (.conjR (.conjR hp))
-
-private theorem at_codes {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
-    (w z t A f T head B I D S P V It Jf n q Y O : Fin m)
-    (hf : Derives Gamma (frame w z t A f T head B I D S P V))
-    (hi : Derives Gamma (SyntaxIdentityMapSyntax.identityCode w t It))
-    (hj : Derives Gamma (SyntaxIdentityMapSyntax.identityCode w f Jf))
-    (hp : Derives Gamma (formulaPath w t A f z T B I D S V n q Y O)) : Derives Gamma (.equal Y O) := by
-  let E := IndexTermImageCodeSyntax.environment (old 2 w) (old 2 It) (old 2 Jf) (slot 2 0) (slot 2 1)
-    (old 2 t) (old 2 f) (old 2 t) (old 2 f)
-  let Delta := Context.add E (raisedContext 2 Gamma)
-  apply HornBinderRules.eliminate_many 2 E _ (IndexTermImageEnvironment.exists_environment hZ w It Jf t f t f (.conjL hf)
-    (SyntaxIdentityCode.map_code w t It hi) (SyntaxIdentityCode.map_code w f Jf hj))
-  have hE : Derives Delta E := .hyp (Or.inl rfl)
-  exact at_identity (HornBinderRules.zf_body 2 hZ E) (old 2 w) (old 2 z) (old 2 t) (old 2 A) (old 2 f) (old 2 T)
-    (old 2 head) (old 2 B) (old 2 I) (old 2 D) (old 2 S) (old 2 P) (old 2 V) (old 2 It) (old 2 Jf)
-    (slot 2 0) (slot 2 1) (old 2 n) (old 2 q) (old 2 Y) (old 2 O)
-    (of_eq (frame_rename w z t A f T head B I D S P V (old 2)) (HornBinderRules.under_body 2 hf E))
-    (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w t It (old 2)) (HornBinderRules.under_body 2 hi E))
-    (of_eq (SyntaxIdentityMapSyntax.identityCode_rename w f Jf (old 2)) (HornBinderRules.under_body 2 hj E)) hE
-    (of_eq (formulaPath_rename w t A f z T B I D S V n q Y O (old 2)) (HornBinderRules.under_body 2 hp E))
-
-/-- ALL internal formulas. The four identity witnesses are internally
-generated; the EXISTING complete four-path formula cancellation is called. -/
+/-- Cancel the two actual substitutions against the direct path, using
+    the field comparison for each term in the extended context. -/
 theorem formula {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
     (w z t A f T head B I D S P V n q Y O : Fin m)
     (hf : Derives Gamma (frame w z t A f T head B I D S P V))
     (hp : Derives Gamma (formulaPath w t A f z T B I D S V n q Y O)) : Derives Gamma (.equal Y O) := by
-  have hw := Derives.conjL hf
-  have tN := SyntaxNumerals.range hZ 1 w t hw (.conjL (.conjR (.conjR hf)))
-  obtain_object hE : E from (SyntaxIdentityCode.exists_code hZ w t hw tN) in Delta : Gamma
-  have hZ1 := ZFContext.under hZ E
-  move_facts (SourceLogic.under · E) with [hf => hf1 : frame_rename, hp => hp1 : formulaPath_rename]
-  have hw1 := Derives.conjL hf1
-  have type1 := raised_coords% (SyntaxMixedFormulaJudgmentTyping.source_type hZ1) 1 (w B I t f A f n q) hw1 (.conjL hp1)
-  have fN := Derives.conjR (.conjR (FormulaCodeProperties.guards w.castSucc n.castSucc t.castSucc f.castSucc type1))
-  obtain_object hF : F from (SyntaxIdentityCode.exists_code hZ1 w.castSucc f.castSucc hw1 fN) in Xi : Delta
-  have out := at_codes (ZFContext.under hZ1 F) w.castSucc.castSucc z.castSucc.castSucc t.castSucc.castSucc
-    A.castSucc.castSucc f.castSucc.castSucc T.castSucc.castSucc head.castSucc.castSucc B.castSucc.castSucc I.castSucc.castSucc
-    D.castSucc.castSucc S.castSucc.castSucc P.castSucc.castSucc V.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    n.castSucc.castSucc q.castSucc.castSucc Y.castSucc.castSucc O.castSucc.castSucc
-    (of_eq (frame_rename _ _ _ _ _ _ _ _ _ _ _ _ _ Fin.castSucc) (SourceLogic.under hf1 F))
-    (of_eq (SyntaxIdentityMapSyntax.identityCode_rename _ _ _ Fin.castSucc) (SourceLogic.under hE F)) hF
-    (of_eq (formulaPath_rename _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ Fin.castSucc) (SourceLogic.under hp1 F))
-  exact out
+  read_conjunction hp as ⟨first, second, direct⟩
+  apply ForcingQueryComposition.cancel_two_instantiation_steps hZ w T t f A f z B I D S V S
+    n q Y O (.conjL hf) first second direct
+  intro l Δ r x u y o zf carry first second direct
+  exact term zf (r w) (r z) (r t) (r A) (r f) (r T) (r head) (r B) (r I) (r D) (r S) (r P) (r V)
+    x u y o (of_eq (frame_rename _ _ _ _ _ _ _ _ _ _ _ _ _ r) (carry hf)) (.conjI first (.conjI second direct))
 
 private theorem at_bound_map {k m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
     (order : Bool) (Reln : Source.Formula (k+2)) (w z A f T D S P head q Y V : Fin m) (v : Fin 4 → Fin m)
@@ -239,11 +158,8 @@ private theorem at_bound_map {k m} {Gamma : Context m} (hZ : ZFContext.Evidence 
     hw (.conjL hm) (.conjL hp) (fun _ => hp) hv
   have htN := Derives.conjR (.conjL (.conjR hm))
   have he := SyntaxMixedFormulaOutputInduction.actual_exists hZ w V S (v 0) f z T (v 1) hw (.conjI htN (.conjI htV (.conjR hl)))
-  let E := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc V.castSucc S.castSucc (v 0).castSucc
-    f.castSucc z.castSucc T.castSucc (v 1).castSucc (Fin.last m)
-  let Delta := Context.add E (Context.image Formula.raise Gamma)
-  apply Derives.exE (p := E) he
-  have hE : Derives Delta E := .hyp (Or.inl rfl)
+  obtain_object hE : E := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc V.castSucc S.castSucc (v 0).castSucc
+    f.castSucc z.castSucc T.castSucc (v 1).castSucc (Fin.last m) from he in Delta : Gamma
   move_facts (SourceLogic.under · E) with [hf => hf1 : frame_rename, hm => hm1 : ForcingGuardCode.matrix_rename,
     hq => hq1 : SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
   have hfirst := Derives.conjR (.conjR (.conjR (.conjR (.conjR hm1))))
@@ -268,11 +184,8 @@ theorem from_matrix {k m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
     (hq : Derives Gamma (SyntaxMixedFormulaJudgmentSyntax.substituted w D S A f z T q Y)) :
     Derives Gamma (ForcingGuardOpening.direct w z f T P S (v 0) (v 1) Y) := by
   have he := SyntaxForests.exists_forest hZ 1 w (fun _ => P) hw (.conjI (SyntaxTerms.range hZ w z T P hw hp) (.eqRefl w))
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxForestSyntax.forest 1 w.castSucc (fun _ => P.castSucc) (Fin.last m))
-  let Delta := Context.add E (Context.image Formula.raise Gamma)
-  apply Derives.exE (p := E) he
-  have hE : Derives Delta E := .hyp (Or.inl rfl)
+  obtain_object hE : E := (Formula.mem (Fin.last m) w.castSucc).conj
+    (SyntaxForestSyntax.forest 1 w.castSucc (fun _ => P.castSucc) (Fin.last m)) from he in Delta : Gamma
   have out := at_bound_map (ZFContext.under hZ E) order Reln w.castSucc z.castSucc A.castSucc f.castSucc T.castSucc
     D.castSucc S.castSucc P.castSucc head.castSucc q.castSucc Y.castSucc (Fin.last m) (fun i => (v i).castSucc)
     (of_eq (omega_rename w Fin.castSucc) (SourceLogic.under hw E))
@@ -306,12 +219,7 @@ theorem from_compiled {k m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
   have hc := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hi))))))
   obtain_objects 4, hE : E := ForcingGuardCode.body order Reln w A f head q from hc in Delta : Gamma
   have h := of_eq (compilerInput_rename order Reln w z A f T D S P head q Y (old 4)) (HornBinderRules.under_body 4 hi E)
-  have h1 := Derives.conjR h
-  have h2 := Derives.conjR h1
-  have h3 := Derives.conjR h2
-  have h4 := Derives.conjR h3
-  have h5 := Derives.conjR h4
-  have h6 := Derives.conjR h5
+  read_conjunction h as ⟨_, h1 @ ⟨_, h2 @ ⟨_, h3 @ ⟨_, h4 @ ⟨_, h5 @ ⟨_, h6⟩⟩⟩⟩⟩⟩
   have out := from_matrix (HornBinderRules.zf_body 4 hZ E) order Reln (old 4 w) (old 4 z) (old 4 A) (old 4 f)
     (old 4 T) (old 4 D) (old 4 S) (old 4 P) (old 4 head) (old 4 q) (old 4 Y) (slot 4)
     (.conjL h) (.conjL h1) (.conjL h2) (.conjL h3) (.conjL h4) (.conjL h5) hE (.conjR h6)
@@ -339,13 +247,7 @@ theorem from_opened {k m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
     (v : Fin 10 → Fin m) (u : Fin 9 → Fin m)
     (hi : Derives Gamma (openedInput order Reln w z a f alpha b A B t R S n x Parent own head q Y v u)) :
     Derives Gamma (ForcingGuardOpening.result order Reln w z f B t (v 9) alpha head q Y) := by
-  have hop := Derives.conjL hi
-  have source := Derives.conjL hop
-  have hw := Derives.conjL source
-  have hz := Derives.conjL (.conjR source)
-  have hs := Derives.conjL (.conjR (.conjR source))
-  have ht := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR source))))))
-  have images := Derives.conjL (.conjR hop)
+  read_conjunction hi as ⟨hop @ ⟨source @ ⟨hw, hz, hs, _, _, _, ht, _⟩, images, _⟩, _⟩
   have lists := SyntaxMixedImageCodePairs.term_lists w (v 6) (v 7) a f z B (v 8) (v 9)
     (.conjR (.conjR (.conjR (.conjR images))))
   have cons := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hop)))))))

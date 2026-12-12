@@ -20,16 +20,14 @@ theorem dispatch_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat)
     Derives Γ ((originalStep w row trace).iff (lookupStep w row trace)) := by
   change Derives Γ (((application lookupHead w row trace).disj ((application lookupTail w row trace).disj (step remaining w row trace))).iff
     ((application lookupHead w row trace).disj (application lookupTail w row trace)))
-  apply Derives.conjI
-  · apply Derives.impI
-    apply Derives.disjE (.hyp (Or.inl rfl))
+  apply Derives.conjImpI
+  · apply Derives.disjE (.hyp (Or.inl rfl))
     · exact .disjL (.hyp (Or.inl rfl))
     · apply Derives.disjE (.hyp (Or.inl rfl))
       · exact .disjR (.hyp (Or.inl rfl))
       · exact .botE (remaining_rejected (ZFContext.add (ZFContext.add (ZFContext.add hZ _) _) _) k w row trace xs
           (add (add (add hw _) _) _) (add (add (add hc _) _) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    apply Derives.disjE (.hyp (Or.inl rfl))
+  · apply Derives.disjE (.hyp (Or.inl rfl))
     · exact .disjL (.hyp (Or.inl rfl))
     · exact .disjR (.disjL (.hyp (Or.inl rfl)))
 

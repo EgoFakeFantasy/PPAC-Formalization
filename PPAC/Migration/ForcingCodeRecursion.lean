@@ -28,14 +28,11 @@ private theorem rowParams_map {m l} (w z f j n h : Fin m) (r : Fin m → Fin l) 
   refine Fin.lastCases rfl (fun a => ?_) b
   simpa only [rowParams, Fin.lastCases_castSucc] using congrFun (params_map w z f j r) a
 
-private def rowData {k m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n h t : Fin m) (v : Fin 5 → Fin m) : Formula m :=
+source_relation private rowData {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n h t : Fin m) (v : Fin 5 → Fin m) via r :=
   (ForcingCodeStep.state w (v 0) f (v 4) t).conj
     ((successor (v 1) (v 0)).conj ((successor (v 2) (v 1)).conj ((successor (v 3) (v 2)).conj
       (ForcingCodeStep.stepFor φ R H w z f j (v 0) (v 1) (v 2) (v 3) h n (v 4)))))
-private theorem rowData_rename {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n h t : Fin m)
-    (v : Fin 5 → Fin m) (r : Fin m → Fin l) :
-    (rowData φ R H w z f j n h t v).rename r = rowData φ R H (r w) (r z) (r f) (r j) (r n) (r h) (r t) (fun i => r (v i)) := by
-  simp only [rowData, Formula.rename, ForcingCodeStep.state_rename, successor_rename, ForcingCodeStep.stepFor_rename]
+  naturality_by simp only [rowData, Formula.rename, ForcingCodeStep.state_rename, successor_rename, ForcingCodeStep.stepFor_rename]
 private def rowBody {k m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n h t : Fin m) : Formula (m+5) :=
   rowData φ R H (old 5 w) (old 5 z) (old 5 f) (old 5 j) (old 5 n) (old 5 h) (old 5 t) (slot 5)
 def rowFor {k m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n h t : Fin m) : Formula m :=
@@ -136,8 +133,7 @@ theorem graph_renameFor {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.F
   simp only [graphFor, OrdinalRecursionSyntax.recursor_rename, params_map]
 def existsGraphFor {k m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n : Fin m) : Formula m := .ex
   (graphFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) n.castSucc)
-private theorem existsGraph_rename {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n : Fin m) (r : Fin m → Fin l) :
-    (existsGraphFor φ R H w z f j n).rename r = existsGraphFor φ R H (r w) (r z) (r f) (r j) (r n) := by
+derive_rename private existsGraphFor {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n : Fin m) (r : Fin m → Fin l) as_law existsGraph_rename by
   simp only [existsGraphFor, Formula.rename, graph_renameFor, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem all_uniqueFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
@@ -164,14 +160,10 @@ theorem at_ordinalFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) 
 
 theorem exists_graphFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
     (w z f j n : Fin m) (hn : Derives Γ (OrdinalSyntax.ordinal n)) : Derives Γ (existsGraphFor φ R H w z f j n) := by
-  let T := (graphFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) n.castSucc).conj
-    (OrdinalRecursionExistenceSyntax.uniqueAt (matrix φ R H) (params w.castSucc z.castSucc f.castSucc j.castSucc) n.castSucc (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
   have he := at_ordinalFor φ hZ R H w z f j n hn
   have hmap : paramsUp (params w z f j) = params w.castSucc z.castSucc f.castSucc j.castSucc := params_map w z f j Fin.castSucc
-  have heT : Derives Γ (.ex T) := by simpa only [T, OrdinalRecursionExistenceSyntax.fiber, graphFor, hmap] using he
-  apply Derives.exE (p := T) heT
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := (graphFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) n.castSucc).conj
+    (OrdinalRecursionExistenceSyntax.uniqueAt (matrix φ R H) (params w.castSucc z.castSucc f.castSucc j.castSucc) n.castSucc (Fin.last m)) from (show Derives Γ (.ex T) from by simpa only [T, OrdinalRecursionExistenceSyntax.fiber, graphFor, hmap] using he) in Δ : Γ
   have ho : Derives Δ (existsGraphFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, graph_renameFor, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjL hT)
@@ -199,20 +191,16 @@ theorem intro_evaluationFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templat
 
 private theorem value_history_subst {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n h t v : Fin m)
     (he : Derives Γ (.equal h t)) (hv : Derives Γ (valueFor φ R H w z f j n h v)) : Derives Γ (valueFor φ R H w z f j n t v) := by
-  let P := valueFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc (Fin.last m) v.castSucc
-  exact of_eq (by simp only [P, Formula.instantiate, value_renameFor, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (.eqSubst P he (of_eq (by simp only [P, Formula.instantiate, value_renameFor, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hv))
+  subst_object he in hv at_matrix
+    (valueFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc (Fin.last m) v.castSucc) via [value_renameFor]
 
 theorem evaluation_uniqueFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
     (w z f j n v u : Fin m) (hn : Derives Γ (OrdinalSyntax.ordinal n))
     (hv : Derives Γ (evaluationFor φ R H w z f j n v)) (hu : Derives Γ (evaluationFor φ R H w z f j n u)) : Derives Γ (.equal v u) := by
   obtain_object hG : G from hv in Δ : Γ
   have hu1 := of_eq (evaluation_renameFor φ R H w z f j n u Fin.castSucc) (under hu G)
-  let T := (raised_coords% (graphFor φ R H) 2 (w z f j) (Fin.last (m+1)) n.castSucc.castSucc).conj
-    (raised_coords% (valueFor φ R H) 2 (w z f j n) (Fin.last (m+1)) u.castSucc.castSucc)
-  let Ξ := Context.add T (Context.image Formula.raise Δ)
-  apply Derives.exE (p := T) hu1
-  have hT : Derives Ξ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := (raised_coords% (graphFor φ R H) 2 (w z f j) (Fin.last (m+1)) n.castSucc.castSucc).conj
+    (raised_coords% (valueFor φ R H) 2 (w z f j n) (Fin.last (m+1)) u.castSucc.castSucc) from hu1 in Ξ : Δ
   have hG2 : Derives Ξ ((raised_coords% (graphFor φ R H) 2 (w z f j) (Fin.last m).castSucc n.castSucc.castSucc).conj (raised_coords% (valueFor φ R H) 2 (w z f j n) (Fin.last m).castSucc v.castSucc.castSucc)) :=
     of_eq (by simp only [G, Formula.rename, graph_renameFor, value_renameFor]) (under hG T)
   have hn2 : Derives Ξ (OrdinalSyntax.ordinal n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, OrdinalSyntax.ordinal_rename]) (under (under hn G) T)
@@ -230,13 +218,9 @@ theorem edge_evaluationFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Template
   have hno := OrdinalRestriction.member d n hd hn
   have hsub := OrdinalTransitivity.subset_of_member d n (.conjL hd) hn
   have hh := Derives.impE (Derives.impE (OrdinalRecursionSyntax.equations_at (matrix φ R H) (params w z f j) g d n v (.conjR hg)) hn) he
-  let T := (RestrictionSyntax.restrict (Fin.last m) g.castSucc n.castSucc).conj
-    (valueFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc (Fin.last m) v.castSucc)
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  have hhT : Derives Γ (.ex T) := by
-    exact of_eq (by simp only [T, OrdinalRecursionSyntax.history, matrix_operator, paramsUp]; rfl) hh
-  apply Derives.exE (p := T) hhT
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := (RestrictionSyntax.restrict (Fin.last m) g.castSucc n.castSucc).conj
+    (valueFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc (Fin.last m) v.castSucc) from (show Derives Γ (.ex T) from by
+    exact of_eq (by simp only [T, OrdinalRecursionSyntax.history, matrix_operator, paramsUp]; rfl) hh) in Δ : Γ
   have hno1 := of_eq (OrdinalSyntax.ordinal_rename n Fin.castSucc) (under hno T)
   have hsub1 := of_eq (RestrictionSyntax.subset_rename n d Fin.castSucc) (under hsub T)
   have hg1 := of_eq (graph_renameFor φ R H w z f j g d Fin.castSucc) (under hg T)
@@ -277,11 +261,8 @@ theorem intro_compiledFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates
 theorem read_to_compiledFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
     (w z f j g d a n Q : Fin m) (hd : Derives Γ (OrdinalSyntax.ordinal d)) (hn : Derives Γ (.mem n d))
     (hg : Derives Γ (graphFor φ R H w z f j g d)) (hc : Derives Γ (ForcingCodeStep.read w g n a f Q)) : Derives Γ (compiledFor φ R H w z f j a n Q) := by
-  let T := (GraphSyntax.edge (old 2 g) (old 2 n) (slot 2 0)).conj
-    ((Formula.mem (slot 2 1) (slot 2 0)).conj (ForcingCodeStep.state (old 2 w) (old 2 a) (old 2 f) (old 2 Q) (slot 2 1)))
-  let Δ := Context.add T (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 T _ hc
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_objects 2, hT : T := (GraphSyntax.edge (old 2 g) (old 2 n) (slot 2 0)).conj
+    ((Formula.mem (slot 2 1) (slot 2 0)).conj (ForcingCodeStep.state (old 2 w) (old 2 a) (old 2 f) (old 2 Q) (slot 2 1))) from hc in Δ : Γ
   have hd2 := of_eq (OrdinalSyntax.ordinal_rename d (old 2)) (HornBinderRules.under_body 2 hd T)
   have hn2 := HornBinderRules.under_body 2 hn T
   have hg2 := of_eq (graph_renameFor φ R H w z f j g d (old 2)) (HornBinderRules.under_body 2 hg T)
@@ -293,11 +274,8 @@ theorem read_to_compiledFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templat
 theorem compiled_to_readFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
     (w z f j g d a n Q : Fin m) (hd : Derives Γ (OrdinalSyntax.ordinal d)) (hn : Derives Γ (.mem n d))
     (hg : Derives Γ (graphFor φ R H w z f j g d)) (hc : Derives Γ (compiledFor φ R H w z f j a n Q)) : Derives Γ (ForcingCodeStep.read w g n a f Q) := by
-  let T := (evaluationFor φ R H (old 2 w) (old 2 z) (old 2 f) (old 2 j) (old 2 n) (slot 2 0)).conj
-    ((Formula.mem (slot 2 1) (slot 2 0)).conj (ForcingCodeStep.state (old 2 w) (old 2 a) (old 2 f) (old 2 Q) (slot 2 1)))
-  let Δ := Context.add T (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 T _ hc
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_objects 2, hT : T := (evaluationFor φ R H (old 2 w) (old 2 z) (old 2 f) (old 2 j) (old 2 n) (slot 2 0)).conj
+    ((Formula.mem (slot 2 1) (slot 2 0)).conj (ForcingCodeStep.state (old 2 w) (old 2 a) (old 2 f) (old 2 Q) (slot 2 1))) from hc in Δ : Γ
   have hd2 := of_eq (OrdinalSyntax.ordinal_rename d (old 2)) (HornBinderRules.under_body 2 hd T)
   have hn2 := HornBinderRules.under_body 2 hn T
   have hg2 := of_eq (graph_renameFor φ R H w z f j g d (old 2)) (HornBinderRules.under_body 2 hg T)
@@ -308,11 +286,8 @@ theorem compiled_to_readFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templat
 
 theorem target_typeFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a n Q : Fin m)
     (hc : Derives Γ (compiledFor φ R H w z f j a n Q)) : Derives Γ (FormulaCodeSyntax.formulaCode w Q a f) := by
-  let T := (evaluationFor φ R H (old 2 w) (old 2 z) (old 2 f) (old 2 j) (old 2 n) (slot 2 0)).conj
-    ((Formula.mem (slot 2 1) (slot 2 0)).conj (ForcingCodeStep.state (old 2 w) (old 2 a) (old 2 f) (old 2 Q) (slot 2 1)))
-  let Δ := Context.add T (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 T _ hc
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_objects 2, hT : T := (evaluationFor φ R H (old 2 w) (old 2 z) (old 2 f) (old 2 j) (old 2 n) (slot 2 0)).conj
+    ((Formula.mem (slot 2 1) (slot 2 0)).conj (ForcingCodeStep.state (old 2 w) (old 2 a) (old 2 f) (old 2 Q) (slot 2 1))) from hc in Δ : Γ
   exact of_eq (FormulaCodeSyntax.formulaCode_rename w Q a f (old 2)).symm (.conjR (.conjR (.conjR hT)))
 
 abbrev row {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n h t : Fin m) : Formula m :=

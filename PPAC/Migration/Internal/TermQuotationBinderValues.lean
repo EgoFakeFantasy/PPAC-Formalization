@@ -6,18 +6,16 @@ open Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-source_theorem bound_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+family_theorem bound_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (bs fs : List (PureSyntaxQuotation.Tm bound free)) (j : Fin bs.length) (w R S a b c d A C K H U V z n i v q : Fin m)
-    (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bs.length a))
+    ⟪omegaBoundQuotation [bound => bs]⟫
     ⟪termQuotationBinderEnvironment⟫
     (hj : Derives Γ (SyntaxNumeralSyntax.numeral j.val v))
     (hi : Derives Γ (successor i v)) :
     Derives Γ (((Formula.mem i A).conj (StructuralListFieldSyntax.field w K i q)).iff
       (PureQuotationSyntax.term ((bs.get j).weakenBound YesMetaZFC.SetTheory.SetSort.set) w q)) := by
   have hex := OriginalTreeQuotationExistence.tree_exists hZ (PureSyntaxQuotation.termTree (bs.get j)) w hw
-  obtain_object hP : P from hex in Δ : Γ
-  have hZ1 := ZFContext.under hZ P
+  with_zf hZ as hZ1 : obtain_object hP : P from hex in Δ : Γ
   move_facts (under · P) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename,
     hc => hc1 : SyntaxNumeralSyntax.numeral_rename, hd => hd1 : SyntaxNumeralSyntax.numeral_rename,
     he => he1 : TermQuotationEnvironmentSyntax.environment_rename,
@@ -27,17 +25,15 @@ source_theorem bound_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {boun
   have ho := raised_coords% (TermQuotationBinderFields.bound_at_code hZ1 bs fs j) 1 (w R S a b c d A C K H U V z n i v) (Fin.last m) q.castSucc hw1 ha1 hc1 hd1 he1 hl1 hU1 hV1 hh1 hj1 hi1 (.conjR hP)
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, StructuralListFieldSyntax.field_rename, PureQuotationSyntax.term_rename]) ho
 
-source_theorem free_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+family_theorem free_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (bs fs : List (PureSyntaxQuotation.Tm bound free)) (j : Fin fs.length) (w R S a b c d A C K H U V z n v q : Fin m)
-    (hw : Derives Γ (omega w))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral fs.length b))
+    ⟪omegaBoundQuotation [ha => hb, bound => fs, a => b]⟫
     ⟪termQuotationBinderEnvironment⟫
     (hj : Derives Γ (SyntaxNumeralSyntax.numeral j.val v)) :
     Derives Γ (((Formula.mem v b).conj (StructuralListFieldSyntax.field w H v q)).iff
       (PureQuotationSyntax.term ((fs.get j).weakenBound YesMetaZFC.SetTheory.SetSort.set) w q)) := by
   have hex := OriginalTreeQuotationExistence.tree_exists hZ (PureSyntaxQuotation.termTree (fs.get j)) w hw
-  obtain_object hP : P from hex in Δ : Γ
-  have hZ1 := ZFContext.under hZ P
+  with_zf hZ as hZ1 : obtain_object hP : P from hex in Δ : Γ
   move_facts (under · P) with [hw => hw1, hb => hb1 : SyntaxNumeralSyntax.numeral_rename,
     hc => hc1 : SyntaxNumeralSyntax.numeral_rename, hd => hd1 : SyntaxNumeralSyntax.numeral_rename,
     he => he1 : TermQuotationEnvironmentSyntax.environment_rename,
@@ -47,18 +43,15 @@ source_theorem free_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound
   have ho := raised_coords% (TermQuotationBinderFields.free_at_code hZ1 bs fs j) 1 (w R S a b c d A C K H U V z n v) (Fin.last m) q.castSucc hw1 hb1 hc1 hd1 he1 hl1 hU1 hV1 hh1 hj1 (.conjR hP)
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, StructuralListFieldSyntax.field_rename, PureQuotationSyntax.term_rename]) ho
 
-source_theorem bound_at_numeral {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
+family_theorem bound_at_numeral {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (bs fs : List (PureSyntaxQuotation.Tm bound free)) (j : Fin bs.length) (w R S a b c d A C K H U V z n i q : Fin m)
-    (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral bs.length a))
+    ⟪omegaBoundQuotation [bound => bs]⟫
     ⟪termQuotationBinderEnvironment⟫
     (hi : Derives Γ (SyntaxNumeralSyntax.numeral (j.val+1) i)) :
     Derives Γ (((Formula.mem i A).conj (StructuralListFieldSyntax.field w K i q)).iff
       (PureQuotationSyntax.term ((bs.get j).weakenBound YesMetaZFC.SetTheory.SetSort.set) w q)) := by
-  let I := (SyntaxNumeralSyntax.numeral j.val (Fin.last m)).conj (successor i.castSucc (Fin.last m))
-  let Δ := Context.add I (Context.image Formula.raise Γ)
-  apply SyntaxNumeralSyntax.eliminate_succ j.val i _ hi
-  have hZ1 := ZFContext.under hZ I
+  with_zf hZ as hZ1 : obtain_objects 1, I := (SyntaxNumeralSyntax.numeral j.val (Fin.last m)).conj (successor i.castSucc (Fin.last m)) in Δ : Γ
+    via (SyntaxNumeralSyntax.eliminate_succ j.val i _ hi)
   move_facts (under · I) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename,
     hc => hc1 : SyntaxNumeralSyntax.numeral_rename, hd => hd1 : SyntaxNumeralSyntax.numeral_rename,
     he => he1 : TermQuotationEnvironmentSyntax.environment_rename,
@@ -68,10 +61,9 @@ source_theorem bound_at_numeral {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have ho := raised_coords% (bound_iff hZ1 bs fs j) 1 (w R S a b c d A C K H U V z n i) (Fin.last m) q.castSucc hw1 ha1 hc1 hd1 he1 hl1 hU1 hV1 hh1 (.conjL hI) (.conjR hI)
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, StructuralListFieldSyntax.field_rename, PureQuotationSyntax.term_rename]) ho
 
-theorem zero_at_numeral {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d A C K H U V z n i q : Fin m)
+family_theorem zero_at_numeral {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d A C K H U V z n i q : Fin m)
     (hw : Derives Γ (omega w)) (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a b c d A C K H))
-    (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U)) (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w d V))
-    (hh : Derives Γ (SyntaxMixedImageHead.head w C d z n)) (hi : Derives Γ (SyntaxNumeralSyntax.numeral 0 i)) :
+    ⟪shiftIdentityAndMixedHead [hHead => hh]⟫ (hi : Derives Γ (SyntaxNumeralSyntax.numeral 0 i)) :
     Derives Γ ((StructuralListFieldSyntax.field w K i q).iff
       (OriginalTreeQuotationSyntax.tree (.node 0 [YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.NatPacket.leaf 0]) w q)) := by
   have heq := OmegaUniversal.empty_unique z i (ZFContext.arithmetic hZ).base.extensionality (.conjL hh) hi

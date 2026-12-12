@@ -89,12 +89,10 @@ theorem rawPattern_eq (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨f,hf,_⟩ := hP.1.1.2 delta hd
     exact compare delta hd f e ((hP.2 delta f).mp hf).2 hAt ▸ hf
 
-theorem at_transfer (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem at_transfer (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q root chain H N X K C B alpha A Seq E det p R U pr c P : M.Carrier .set}
     (hX : Cartesian N w X) (hC : Cartesian I K C) (hDet : MapsTo X I det)
-    (hH : ConstructionGermCosets.Carrier D I mul q root H) (hU : MapsTo C B U)
-    (hAlpha : (Project.FirstOrderSemantics.reduct M).MemberSubset alpha K)
-    (hA : Space alpha B A) (hSeq : Space w A Seq) (hpr : MapsTo Seq E pr)
+    (hH : ConstructionGermCosets.Carrier D I mul q root H) ⟪germPatternInputs [hR => hU, R => U]⟫ (hSeq : Space w A Seq) (hpr : MapsTo Seq E pr)
     (hExact : ConstructionGermEventual.Exact w pr) (hComplete : Complete w H N det alpha p)
     (hExtendR : (Project.FirstOrderSemantics.reduct M).MemberSubset p R)
     (hExtendU : (Project.FirstOrderSemantics.reduct M).MemberSubset p U)
@@ -107,12 +105,10 @@ theorem at_transfer (hM : FirstOrder.Theory.Models M nativeZF)
   subst Q
   exact ⟨g,hg,hClass,hQ⟩
 
-theorem pattern_preserved (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem pattern_preserved (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F : M.Carrier .set}
     (hX : Cartesian N w X) (hC : Cartesian I K C) (hDet : MapsTo X I det)
-    (hH : ConstructionGermCosets.Carrier D I mul q root H) (hR : MapsTo C B R) (hU : MapsTo C B U)
-    (hAlpha : (Project.FirstOrderSemantics.reduct M).MemberSubset alpha K)
-    (hA : Space alpha B A) (hSeq : Space w A Seq) (hpr : MapsTo Seq E pr)
+    (hH : ConstructionGermCosets.Carrier D I mul q root H) (hR : MapsTo C B R) ⟪germPatternInputs [hR => hU, R => U]⟫ (hSeq : Space w A Seq) (hpr : MapsTo Seq E pr)
     (hExact : ConstructionGermEventual.Exact w pr) (hComplete : Complete w H N det alpha p)
     (hExtendR : (Project.FirstOrderSemantics.reduct M).MemberSubset p R)
     (hExtendU : (Project.FirstOrderSemantics.reduct M).MemberSubset p U)
@@ -122,12 +118,10 @@ theorem pattern_preserved (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨at_transfer hM hX hC hDet hH hU hAlpha hA hSeq hpr hExact hComplete hExtendR hExtendU,
     at_transfer hM hX hC hDet hH hR hAlpha hA hSeq hpr hExact hComplete hExtendU hExtendR⟩
 
-theorem pattern_eq (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem pattern_eq (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F Q : M.Carrier .set}
     (hX : Cartesian N w X) (hC : Cartesian I K C) (hDet : MapsTo X I det)
-    (hH : ConstructionGermCosets.Carrier D I mul q root H) (hR : MapsTo C B R) (hU : MapsTo C B U)
-    (hAlpha : (Project.FirstOrderSemantics.reduct M).MemberSubset alpha K)
-    (hA : Space alpha B A) (hSeq : Space w A Seq) (hpr : MapsTo Seq E pr)
+    (hH : ConstructionGermCosets.Carrier D I mul q root H) (hR : MapsTo C B R) ⟪germPatternInputs [hR => hU, R => U]⟫ (hSeq : Space w A Seq) (hpr : MapsTo Seq E pr)
     (hExact : ConstructionGermEventual.Exact w pr) (hComplete : Complete w H N det alpha p)
     (hExtendR : (Project.FirstOrderSemantics.reduct M).MemberSubset p R)
     (hExtendU : (Project.FirstOrderSemantics.reduct M).MemberSubset p U)

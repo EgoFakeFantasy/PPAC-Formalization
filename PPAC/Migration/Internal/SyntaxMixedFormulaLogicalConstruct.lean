@@ -31,11 +31,7 @@ theorem single_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag
   have hb := SyntaxLogicalFields.single_bound hZ tag w x n hw hc
   have hI : Derives Γ (SyntaxForestSyntax.inputs 1 w (fun _ => X)) := .conjI hxN (.eqRefl w)
   have he := SyntaxConstructors.exists_constructor hZ 1 tag w (fun _ => X) hw hI
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj (singleCode tag w.castSucc X.castSucc (Fin.last m))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex Q) := of_eq (by simp only [Q, SyntaxNodeSyntax.existsConstructor, singleCode]) he
-  apply Derives.exE (p := Q) hex
-  have hZ1 := ZFContext.under hZ Q
+  with_zf hZ as hZ1 : obtain_object Q := (Formula.mem (Fin.last m) w.castSucc).conj (singleCode tag w.castSucc X.castSucc (Fin.last m)) from (show Derives Γ (.ex Q) from of_eq (by simp only [Q, SyntaxNodeSyntax.existsConstructor, singleCode]) he) in Δ : Γ
   move_facts (under · Q) with [hw => hw1, hi => hi1 : input_rename, hc => hc1 : singleCode_rename,
     hctx => hctx1 : SyntaxTermSyntax.contexts_rename, hx => hx1 : SyntaxMixedFormulaRecursiveSyntax.check_rename]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
@@ -66,11 +62,7 @@ theorem binary_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kin
   have hb := SyntaxLogicalFields.binary_bounds hZ kind w x y n hw hc
   have hI : Derives Γ (SyntaxForestSyntax.inputs 2 w (SyntaxAtomSyntax.two X Y)) := .conjI hxN (.conjI hyN (.eqRefl w))
   have he := SyntaxConstructors.exists_constructor hZ 2 (binaryTag kind) w (SyntaxAtomSyntax.two X Y) hw hI
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj (binaryCode kind w.castSucc X.castSucc Y.castSucc (Fin.last m))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  have hex : Derives Γ (.ex Q) := of_eq (by simp only [Q, SyntaxNodeSyntax.existsConstructor, binaryCode, SyntaxAtomSyntax.two_map]) he
-  apply Derives.exE (p := Q) hex
-  have hZ1 := ZFContext.under hZ Q
+  with_zf hZ as hZ1 : obtain_object Q := (Formula.mem (Fin.last m) w.castSucc).conj (binaryCode kind w.castSucc X.castSucc Y.castSucc (Fin.last m)) from (show Derives Γ (.ex Q) from of_eq (by simp only [Q, SyntaxNodeSyntax.existsConstructor, binaryCode, SyntaxAtomSyntax.two_map]) he) in Δ : Γ
   move_facts (under · Q) with [hw => hw1, hi => hi1 : input_rename, hc => hc1 : binaryCode_rename,
     hctx => hctx1 : SyntaxTermSyntax.contexts_rename, hx => hx1 : SyntaxMixedFormulaJudgmentSyntax.substituted_rename,
     hy => hy1 : SyntaxMixedFormulaJudgmentSyntax.substituted_rename]

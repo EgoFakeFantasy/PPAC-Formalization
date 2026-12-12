@@ -7,10 +7,8 @@ open SyntaxRenameQuerySyntax (of_eq)
 
 theorem output_subst {m} {Γ : Context m} (w mode depth parameter k c d n q v : Fin m)
     (he : Derives Γ (.equal q v)) (hv : Derives Γ (value w mode depth parameter k c d n q)) : Derives Γ (value w mode depth parameter k c d n v) := by
-  let P := raised_coords% value 1 (w mode depth parameter k c d n) (Fin.last m)
-  have h0 : P.instantiate q = value w mode depth parameter k c d n q := by simp only [P, Formula.instantiate, value_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate v = value w mode depth parameter k c d n v := by simp only [P, Formula.instantiate, value_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hv))
+  subst_object he in hv at_matrix
+    (raised_coords% value 1 (w mode depth parameter k c d n) (Fin.last m)) via [value_rename]
 
 theorem at_run {m} {Γ : Context m} (w mode depth parameter k c d n q : Fin m)
     (hf : Derives Γ (fiber w mode depth parameter k c d n))

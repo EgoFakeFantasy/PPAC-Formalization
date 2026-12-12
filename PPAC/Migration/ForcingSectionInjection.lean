@@ -5,9 +5,7 @@ import PPAC.Migration.ForcingUniformMaximum
 import PPAC.Migration.ForcingIndexedImage
 
 namespace PPAC.Migration.ForcingSectionInjection
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args2 args3)
 open ForcingMapConditions (MapRel)
@@ -21,21 +19,9 @@ open ForcingRelationGraphForcing (Holds)
 open ForcingCheckName (Checked)
 open ForcingHS (HS)
 open ForcingSupportedNames (Supported)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 200000
-universe u v
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
-
-private model_theorem app_congr ⟪applicationEnvironment⟫
-    {P p f g x x' y y' : M.Carrier .set} ⟪preorderPresentation⟫
-    (hf : Forces true R env P f g p) (hx : Forces true R env P x x' p) (hy : Forces true R env P y y' p)
-    (hh : Force R H env (args3 f x y) P p (Source.SetLanguage.edge 0 1 2)) :
-    Force R H env (args3 g x' y') P p (Source.SetLanguage.edge 0 1 2) := by
-  apply (ForcingFormula.tuple_congr hM hpre (Source.SetLanguage.edge 0 1 2) _ _ p hp ?_).mp hh
-  intro j
-  exact Fin.cases hf (Fin.cases hx (Fin.cases hy (fun i => Fin.elim0 i))) j
+universe v
 
 
 def Part {k : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (env : Fin k → M.Carrier .set)
@@ -122,18 +108,14 @@ theorem relation_semantics {k : Nat} (env : Fin k → M.Carrier .set) (R : Formu
 model_theorem mono {k : Nat} {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
     {P A choices top J Y p q y z : M.Carrier .set} ⟪preorderPresentation⟫ (hq : (Project.FirstOrderSemantics.reduct M).mem q P)
     (hqp : MapRel R env q p) (h : Union R H env P A choices top J Y p y z) : Union R H env P A choices top J Y q y z := by
-  intro r hr hrq
-  exact h r hr (hpre.2 r q p hr hq hp hrq hqp)
+  exact ForcingAtomicBasic.DenseBelow.restrict hpre hp hq hqp h
 
 theorem regular {k : Nat} {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
     {P A choices top J Y p y z : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
     (h : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p → ∃ r,
       (Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R env r q ∧ Union R H env P A choices top J Y r y z) :
     Union R H env P A choices top J Y p y z := by
-  intro q hq hqp
-  obtain ⟨r,hr,hrq,hRel⟩ := h q hq hqp
-  obtain ⟨s,hs,hsr,i,hi,nu,hNu,ci,hCi,hPart⟩ := hRel r hr (hpre.1 r hr)
-  exact ⟨s,hs,hpre.2 s r q hs hr hq hsr hrq,i,hi,nu,hNu,ci,hCi,hPart⟩
+  exact ForcingAtomicBasic.DenseBelow.flatten hpre h
 
 model_theorem congruent ⟪applicationEnvironment⟫
     {P A choices top J Y p y z y' z' : M.Carrier .set} ⟪preorderPresentation⟫
@@ -196,11 +178,8 @@ model_theorem one ⟪applicationEnvironment⟫
     (hz : Union R H env P A choices top J Y q y z) (hw : Union R H env P A choices top J Y q y w) :
     Forces true R env P z w q := by
   apply ForcingAtomicBasic.eq_of_dense hM hpre hq
-  intro r hr hrq
-  obtain ⟨s,hs,hsr,i,hi,nu,hNu,ci,hCi,hPart⟩ := hz r hr hrq
-  have hsq := hpre.2 s r q hs hr hq hsr hrq
-  obtain ⟨t,htP,hts,j,_hj,mu,hMu,cj,hCj,hPart'⟩ := hw s hs hsq
-  have htq := hpre.2 t s q htP hs hq hts hsq
+  apply ForcingAtomicBasic.DenseBelow.compare hpre hq hz hw
+  rintro s hs ⟨i,hi,nu,hNu,ci,hCi,hPart⟩ t htP hts htq ⟨j,_hj,mu,hMu,cj,hCj,hPart'⟩
   have htp := hpre.2 t q p htP hq hp htq hqp
   have hcEq := ForcingKernelImage.mapsTo_unique_reuse hM hpre hp htP htp hJ hy (hCheck i ci hCi) (hCheck j cj hCj)
     (ForcingAtomicBasic.mem_mono hM hpre htP hts hPart.1)
@@ -210,8 +189,8 @@ model_theorem one ⟪applicationEnvironment⟫
   obtain ⟨chosen,_hChosen,hUnique⟩ := hChoices.2 i hi
   have hnuMu := (hUnique nu hNu).trans (hUnique mu hMu).symm
   cases hnuMu
-  exact ⟨t,htP,hpre.2 t s r htP hs hr hts hsr,ForcingAtomicLaws.eq_trans hM hpre
-    (ForcingAtomicBasic.eq_mono hM hpre htP hts hPart.2.2) (ForcingAtomicBasic.eq_symm hM hPart'.2.2)⟩
+  exact ForcingAtomicLaws.eq_trans hM hpre
+    (ForcingAtomicBasic.eq_mono hM hpre htP hts hPart.2.2) (ForcingAtomicBasic.eq_symm hM hPart'.2.2)
 
 model_theorem injective ⟪applicationEnvironment⟫
     {P A choices top f X Y J p q y z x : M.Carrier .set}
@@ -224,25 +203,22 @@ model_theorem injective ⟪applicationEnvironment⟫
     Forces true R env P y z q := by
   have hValue := (sections_iff hM hpre hp).mp hSections
   apply ForcingAtomicBasic.eq_of_dense hM hpre hq
-  intro r hr hrq
-  obtain ⟨s,hs,hsr,i,hi,nu,hNu,ci,hCi,hPart⟩ := hY r hr hrq
-  have hsq := hpre.2 s r q hs hr hq hsr hrq
-  obtain ⟨t,ht,hts,j,hj,mu,hMu,cj,hCj,hPart'⟩ := hZ s hs hsq
-  have htq := hpre.2 t s q ht hs hq hts hsq
+  apply ForcingAtomicBasic.DenseBelow.compare hpre hq hY hZ
+  rintro s hs ⟨i,hi,nu,hNu,ci,hCi,hPart⟩ t ht hts htq ⟨j,hj,mu,hMu,cj,hCj,hPart'⟩
   have htp := hpre.2 t q p ht hq hp htq hqp
   have hys := hValue i hi nu hNu ci hCi y hy t ht htp
     (ForcingAtomicBasic.mem_mono hM hpre ht hts hPart.1)
     (ForcingFormula.mono hM hpre _ _ hs ht hts hPart.2.1)
   have hzs := hValue j hj mu hMu cj hCj z hz t ht htp hPart'.1 hPart'.2.1
   have hEqXNu := ForcingAtomicBasic.eq_mono hM hpre ht hts hPart.2.2
-  have hxy := app_congr hM hpre ht (ForcingAtomicBasic.eq_refl hM hpre f t ht)
+  have hxy := ForcingMapCalculus.app_congr hM hpre ht (ForcingAtomicBasic.eq_refl hM hpre f t ht)
     (ForcingAtomicBasic.eq_symm hM hEqXNu) (ForcingAtomicBasic.eq_refl hM hpre y t ht) hys.2
-  have hxz := app_congr hM hpre ht (ForcingAtomicBasic.eq_refl hM hpre f t ht)
+  have hxz := ForcingMapCalculus.app_congr hM hpre ht (ForcingAtomicBasic.eq_refl hM hpre f t ht)
     (ForcingAtomicBasic.eq_symm hM hPart'.2.2) (ForcingAtomicBasic.eq_refl hM hpre z t ht) hzs.2
   have hxX : Forces false R env P x X t :=
     (ForcingFormula.tuple_congr (H := H) hM hpre (.mem (0 : Fin 2) 1) (args2 x X) (args2 mu X) t ht
       (fun a => Fin.cases hPart'.2.2 (Fin.cases (ForcingAtomicBasic.eq_refl hM hpre X t ht) (fun b => Fin.elim0 b)) a)).mpr hzs.1
-  exact ⟨t,ht,hpre.2 t s r ht hs hr hts hsr,ForcingKernelImage.mapsTo_unique_reuse hM hpre hp ht htp hf hx hy hz hxX hxy hxz⟩
+  exact ForcingKernelImage.mapsTo_unique_reuse hM hpre hp ht htp hf hx hy hz hxX hxy hxz
 
 model_theorem total ⟪applicationEnvironment⟫
     {P A choices top f X Y J checkedA p q y r : M.Carrier .set}
@@ -266,7 +242,7 @@ model_theorem total ⟪applicationEnvironment⟫
   have htq := hpre.2 t r q htP hr hq htr hrq
   have htp := hpre.2 t q p htP hq hp htq hqp
   have htyY := ForcingAtomicBasic.mem_mono hM hpre htP htq hyY
-  have htyi := app_congr hM hpre htP (ForcingAtomicBasic.eq_refl hM hpre J t htP)
+  have htyi := ForcingMapCalculus.app_congr hM hpre htP (ForcingAtomicBasic.eq_refl hM hpre J t htP)
     (ForcingAtomicBasic.eq_refl hM hpre y t htP) hEq (ForcingFormula.mono hM hpre _ _ hs htP hts hyj)
   have hValue := (sections_iff hM hpre hp).mp hSections i hi nu hNu ci hCi y hy t htP htp htyY htyi
   refine ⟨t,htP,htr,nu,hFamily i nu hi hNu,hValue.1,?_⟩
@@ -330,13 +306,8 @@ model_theorem move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignme
 model_theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F t x checked : M.Carrier .set}
     ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
-    (ht : ForcingWithTopCarrier.Empty t) (hc : Checked t x checked) : HS actionFormula v G (v 6) F checked := by
-  have htW := (hp.2.2.2.2.2 t).mpr (Or.inl ht)
-  apply ForcingHSCheck.check_hs hM actionFormula v G (v 6) F t hF.1 htW ?_ x checked hc
-  intro pi hpi
-  obtain ⟨act,ha⟩ := ForcingProductFamily.exists_action hM hp ((hG pi).mp hpi)
-  exact ⟨act,(mapRel_action v pi act).mpr ha,(ForcingProductFamily.action_permutation ha).1,
-    Or.inl ⟨htW,ForcingProductFamily.top_fixed hp ht ha⟩⟩
+    (ht : ForcingWithTopCarrier.Empty t) (hc : Checked t x checked) : HS actionFormula v G (v 6) F checked :=
+  ForcingLabelNames.checked_hs hM v hp hG hF ht hc
 
 
 /-- Source section_injection_of_uniform. The exact original family input
@@ -344,9 +315,7 @@ is an INTERNAL FunctionOn graph, with source hs equivalent to Sections. -/
 model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F S mul top f X Y J A checkedA choices p : Fin k)
     ⟪presentationActionAndFilter⟫
-    (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top))
+    ⟪ForcingMapCalculus.mapPresentation⟫
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hX : HS actionFormula (fun a => env (rho a)) (env G) (env (rho 6)) (env F) (env X))
     (hY : HS actionFormula (fun a => env (rho a)) (env G) (env (rho 6)) (env F) (env Y))
@@ -401,9 +370,7 @@ model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAss
     intro a y z _ha _hy _hz hDense
     apply (relation_semantics env R H (rho 6) A choices top J Y a y z).mpr
     apply regular hpre
-    intro b hb hba
-    obtain ⟨c,hc,hcb,hRel⟩ := hDense b hb hba
-    exact ⟨c,hc,hcb,(relation_semantics env R H (rho 6) A choices top J Y c y z).mp hRel⟩
+    exact ForcingAtomicBasic.DenseBelow.map hDense (fun c hc hRel => (relation_semantics env R H (rho 6) A choices top J Y c y z).mp hRel)
   have hDomain (nu : M.Carrier .set)
       (hNu : HS (ForcingRelationGraphApplication.actionAt rho) env (env G) W (env F) nu) : Predicate H env nu :=
     (domain_semantics env rho G F nu).mpr ((ForcingRelationGraphApplication.hs_actionAt env rho _ _ _ _).mp hNu)

@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.ObtainObjects
 import PPAC.Migration.Internal.OriginalInstantiatePositive
 import PPAC.Migration.Internal.InstantiateVariableValueSyntax
 import PPAC.Migration.Internal.FreeWeakenValueSyntax
@@ -18,9 +19,7 @@ def boundPredecessorFields : Fin 5 → Expr 3 := HornRowFields.five (.literal 2)
 
 def freeIdentityFields : Fin 5 → Expr 3 := HornRowFields.five (.literal 2) (.var 0) (.var 1) (varCode true (.var 2)) (varCode true (.var 2))
 
-theorem bound_preserved {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R idx : Fin m)
-    (env : Fin 3 → Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (environmentNat 3 w env)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
+model_theorem bound_preserved ⟪abstractVariableInput⟫ (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
     (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (hm : Derives Γ (HornRuleSyntax.matrix (boundIdentity 2 true) w r R env)) : Derives Γ (boundValue w (xs 1) (xs 2) idx (xs 3) (xs 4)) := by
   have hg : Derives Γ (graph (Expr.node (.literal 1) (List.ofFn boundIdentityFields)) w env r) := .conjL hm
@@ -53,9 +52,7 @@ theorem successor_from_variable_graph {m a} {Γ : Context m} (j : Fin a) (w idx 
   have hs := FreeWeakenValueSyntax.successor_input_subst idx.castSucc (Fin.last m) (env j).castSucc (.conjR (.conjL hB)) (.conjR hB)
   exact of_eq (successor_rename idx (env j) Fin.castSucc).symm hs
 
-theorem bound_predecessor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R idx : Fin m)
-    (env : Fin 3 → Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (environmentNat 3 w env)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
+model_theorem bound_predecessor ⟪abstractVariableInput⟫ (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
     (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (hm : Derives Γ (HornRuleSyntax.matrix boundPredecessor w r R env)) : Derives Γ (boundValue w (xs 1) (xs 2) idx (xs 3) (xs 4)) := by
   have hg : Derives Γ (graph (Expr.node (.literal 1) (List.ofFn boundPredecessorFields)) w env r) := .conjL hm
@@ -70,9 +67,7 @@ theorem bound_predecessor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r
   have hy := HornVariableValue.graph_code hZ true (.var 2) w (env 2) (xs 4) env hw hn hk h4
   exact .disjR (.disjR (intro_boundTail w (xs 1) idx (xs 4) (env 2) hs hd hy))
 
-theorem free_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R idx : Fin m)
-    (env : Fin 3 → Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (environmentNat 3 w env)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
+model_theorem free_identity ⟪abstractVariableInput⟫ (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
     (_hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (hm : Derives Γ (HornRuleSyntax.matrix freeIdentity w r R env)) : Derives Γ (.equal (xs 4) (xs 3)) := by
   have hg : Derives Γ (graph (Expr.node (.literal 1) (List.ofFn freeIdentityFields)) w env r) := .conjL hm
@@ -85,10 +80,7 @@ theorem application_bound_preserved {m} {Γ : Context m} (hZ : ZFContext.Evidenc
     (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (ha : Derives Γ (application (boundIdentity 2 true) w r R)) : Derives Γ (boundValue w (xs 1) (xs 2) idx (xs 3) (xs 4)) := by
   let rule := (boundIdentity 2 true)
-  let B := body rule w r R
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornApplicationRules.eliminate_application rule w r R _ ha
-  have hZ1 := HornBinderRules.zf_body 3 hZ B
+  with_zf hZ as hZ1 : obtain_objects 3, B := body rule w r R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -100,10 +92,7 @@ theorem application_bound_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (ha : Derives Γ (application boundPoint w r R)) : Derives Γ (boundValue w (xs 1) (xs 2) idx (xs 3) (xs 4)) := by
   let rule := boundPoint
-  let B := body rule w r R
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornApplicationRules.eliminate_application rule w r R _ ha
-  have hZ1 := HornBinderRules.zf_body 2 hZ B
+  with_zf hZ as hZ1 : obtain_objects 2, B := body rule w r R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 2 · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -115,10 +104,7 @@ theorem application_bound_predecessor {m} {Γ : Context m} (hZ : ZFContext.Evide
     (hv : Derives Γ (SyntaxVariableSyntax.code true w idx (xs 3)))
     (ha : Derives Γ (application boundPredecessor w r R)) : Derives Γ (boundValue w (xs 1) (xs 2) idx (xs 3) (xs 4)) := by
   let rule := boundPredecessor
-  let B := body rule w r R
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornApplicationRules.eliminate_application rule w r R _ ha
-  have hZ1 := HornBinderRules.zf_body 3 hZ B
+  with_zf hZ as hZ1 : obtain_objects 3, B := body rule w r R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -130,10 +116,7 @@ theorem application_free_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence 
     (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (ha : Derives Γ (application freeIdentity w r R)) : Derives Γ (.equal (xs 4) (xs 3)) := by
   let rule := freeIdentity
-  let B := body rule w r R
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornApplicationRules.eliminate_application rule w r R _ ha
-  have hZ1 := HornBinderRules.zf_body 3 hZ B
+  with_zf hZ as hZ1 : obtain_objects 3, B := body rule w r R from ha in Δ : Γ
   move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
     hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)

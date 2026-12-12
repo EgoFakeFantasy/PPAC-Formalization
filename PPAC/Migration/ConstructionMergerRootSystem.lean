@@ -21,12 +21,11 @@ open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo)
 set_option maxRecDepth 8192
 
-def disjointAt {m : Nat} (W G x y z : Fin m) : Project.Formula 1 m :=
+model_formula disjointAt {m : Nat} (W G x y z : Fin m) : Project.Formula 1 m :=
   .neg (.conj (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W G x z))
     (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W G y z)))
-
-theorem disjointAt_freeClosed {m : Nat} (W G x y z : Fin m) : (disjointAt W G x y z).FreeClosed := by
-  simp -implicitDefEqProofs [disjointAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  closed_by by
+    simp -implicitDefEqProofs [disjointAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
 model_theorem disjointAt_semantics ⟪modelFormulaEnvironment⟫ (W G x y z : Fin m) :
     Project.Formula.satisfies env (disjointAt W G x y z) ↔

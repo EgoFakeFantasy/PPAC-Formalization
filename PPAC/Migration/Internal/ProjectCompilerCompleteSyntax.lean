@@ -39,12 +39,6 @@ theorem at_correct {m} {Γ : Context m} (w n b f z : Fin m) (hc : Derives Γ (co
 
 source_relation allIH {m j} (w n : Fin m) via σ := ⟪∀ u, u ∈ n → correct(w, u)⟫
 
-theorem below_correct {m} {Γ : Context m} (w n x : Fin m)
-    (hI : Derives Γ (allIH w n)) (hx : Derives Γ (.mem x n)) : Derives Γ (correct w x) := by
-  have ha := Derives.allE x hI
-  have hr : Derives Γ ((Formula.mem x n).imp (correct w x)) :=
-    of_eq (by simp only [Formula.instantiate, Formula.rename, correct_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) ha
-  exact .impE hr hx
+use_formula_proofs ProjectCompilerTypingSyntax.below_correct []
 
 end PPAC.Migration.Internal.ProjectCompilerCompleteSyntax

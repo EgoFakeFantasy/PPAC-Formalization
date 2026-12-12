@@ -12,10 +12,8 @@ theorem single_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : 
     (hi : Derives Γ (earlier w n))
     (hc : Derives Γ (SyntaxRenameRecursiveSyntax.single tag advance w I J a b c d n q)) :
     Derives Γ (SyntaxMixedFormulaRecursiveSyntax.single tag advance w R S a b c d n q) := by
-  let B := SyntaxRenameRecursiveSyntax.singleBody tag advance w I J a b c d n q
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_2 B _ hc
-  have hZ2 := zf_under_2 hZ B
+  with_zf hZ as hZ2 : obtain_objects 2, B := SyntaxRenameRecursiveSyntax.singleBody tag advance w I J a b c d n q in Δ : Γ
+    via (eliminate_2 B _ hc)
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_2 hw B)
   have he2 : Derives Δ (raised_coords% IndexTermImageCodeSyntax.environment 2 (w I J R S a b c d)) := of_eq (by simp only [Formula.raise, IndexTermImageCodeSyntax.environment_rename]) (under_2 he B)
   have hi2 : Derives Δ (earlier w.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (under_2 hi B)
@@ -29,9 +27,8 @@ theorem binary_forward {m} {Γ : Context m} (kind : Fin 4) (w I J R S a b c d n 
     (hi : Derives Γ (earlier w n))
     (hc : Derives Γ (SyntaxRenameRecursiveSyntax.binary kind w I J a b c d n q)) :
     Derives Γ (SyntaxMixedFormulaRecursiveSyntax.binary kind w R S a b c d n q) := by
-  let B := SyntaxRenameRecursiveSyntax.binaryBody kind w I J a b c d n q
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
-  apply eliminate_4 B _ hc
+  obtain_objects 4, B := SyntaxRenameRecursiveSyntax.binaryBody kind w I J a b c d n q in Δ : Γ
+    via (eliminate_4 B _ hc)
   have he4 : Derives Δ (raised_coords% IndexTermImageCodeSyntax.environment 4 (w I J R S a b c d)) := of_eq (by simp only [Formula.raise, IndexTermImageCodeSyntax.environment_rename]) (under_4 he B)
   have hi4 : Derives Δ (earlier w.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (under_4 hi B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)

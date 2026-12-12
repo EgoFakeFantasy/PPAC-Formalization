@@ -16,15 +16,13 @@ open ConstructionMergerFiniteWeights (HeightValue CostValue)
 open ForcingSupportSize (MapsTo)
 set_option maxRecDepth 8192
 
-theorem half_strict (hM : FirstOrder.Theory.Models M nativeZF)
+family_theorem half_strict (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q one two a cap : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hQ : ConstructionFractionOrder.Carrier w Q)
     (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (htwo : (Project.FirstOrderSemantics.reduct M).SuccessorOf two one)
-    (htwow : (Project.FirstOrderSemantics.reduct M).mem two w)
-    (ha : Cut hM w Q a) (haN : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p a)
+    ⟪mergerParameterBounds [hf => htwo, four => two, three => one, hfw => htwow, hUnit => ha, unit => a]⟫ (haN : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p a)
     (hCap : ConstructionCutDivision.Value hM w Q two a cap) : Strict cap a := by
   have hcp := ConstructionCutDivision.value_cut hw hQ htwow ⟨one,htwo.predecessor_mem⟩ ha hCap
   have hcpN := (ConstructionCutDivision.nonempty_iff hw hQ htwow ⟨one,htwo.predecessor_mem⟩ ha hCap).mpr haN
@@ -44,31 +42,34 @@ def CoordinateBound (hM : FirstOrder.Theory.Models M nativeZF)
     CostValue hM w Q n R mulCut Id top cap CC d cd → Reaches D A d t → ¬ Reaches D A d z →
     HasRep projection i d → Subset cd bound
 
+model_hypotheses ConstructionMergerCoordinateMargin.copyWeights :=
+  (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
+  (hMul : ConstructionCutProduct.Graph hM w Q R mulCut)
+  (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ j, (Project.FirstOrderSemantics.reduct M).mem j n)
+  (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
+  (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
+  (hu : ConstructionFractionOrder.Coordinates w u one one)
+  (hunit : ConstructionRealCuts.Principal hM w Q u top)
+  (htwo : (Project.FirstOrderSemantics.reduct M).SuccessorOf two one)
+  (htwow : (Project.FirstOrderSemantics.reduct M).mem two w)
+  (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hc : ForcingDiagramPoset.Conical D mul e)
+  (hC : Representatives n D C) (hL : ConstructionMergerCopies.Copies n D mul P C L)
+  (hp : MapsTo C L projection) (hProj : ConstructionMergerCopies.Projection n D mul P C projection)
+  (hEq : ConstructionMergerCopies.EqualityLaw n D mul P projection)
+  (hCopy : ConstructionMergerAction.CopyLaw D mul projection A)
+  (hJ : Representatives n L J) (hCH : MapsTo J R CH) (hCC : MapsTo J R CC)
+  (hHeight : MapsTo D R Height) (hHB : ConstructionCutWeights.RangeBound top Height)
+  (hCost : MapsTo D R Cost) (hCB : ConstructionProbeGateCap.Bounds top Cost)
+  (hUniform : ConstructionProbeLetterIntervals.UniformMargins hM w Q D mul Height Cost)
+  (hGraph : ConstructionMergerCoordinates.Graph n L projection Height zero CH)
+  (hCoordC : ConstructionMergerCoordinates.Graph n L projection Cost top CC)
+
 model_theorem copies_coordinate_margin (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add mulCut Id n CH CC D mul e P C L projection A Height Cost top J one u two unitHeight cap z t a b i : M.Carrier .set}
     ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hId : ForcingConditionGraphs.IdentityGraph R Id)
-    (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
-    (hMul : ConstructionCutProduct.Graph hM w Q R mulCut)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ j, (Project.FirstOrderSemantics.reduct M).mem j n)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hu : ConstructionFractionOrder.Coordinates w u one one)
-    (hunit : ConstructionRealCuts.Principal hM w Q u top)
-    (htwo : (Project.FirstOrderSemantics.reduct M).SuccessorOf two one)
-    (htwow : (Project.FirstOrderSemantics.reduct M).mem two w)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hc : ForcingDiagramPoset.Conical D mul e)
-    (hC : Representatives n D C) (hL : ConstructionMergerCopies.Copies n D mul P C L)
-    (hp : MapsTo C L projection) (hProj : ConstructionMergerCopies.Projection n D mul P C projection)
-    (hEq : ConstructionMergerCopies.EqualityLaw n D mul P projection)
-    (hCopy : ConstructionMergerAction.CopyLaw D mul projection A)
-    (hJ : Representatives n L J) (hCH : MapsTo J R CH) (hCC : MapsTo J R CC)
-    (hHeight : MapsTo D R Height) (hHB : ConstructionCutWeights.RangeBound top Height)
-    (hCost : MapsTo D R Cost) (hCB : ConstructionProbeGateCap.Bounds top Cost)
-    (hUniform : ConstructionProbeLetterIntervals.UniformMargins hM w Q D mul Height Cost)
-    (hGraph : ConstructionMergerCoordinates.Graph n L projection Height zero CH)
-    (hCoordC : ConstructionMergerCoordinates.Graph n L projection Cost top CC)
+    ⟪ConstructionMergerCoordinateMargin.copyWeights⟫
     (hEdge : PureKuratowski.PairMember M e unitHeight Height)
     (hCap : ConstructionCutDivision.Value hM w Q two unitHeight cap)
     (hzL : (Project.FirstOrderSemantics.reduct M).mem z L) (htL : (Project.FirstOrderSemantics.reduct M).mem t L)

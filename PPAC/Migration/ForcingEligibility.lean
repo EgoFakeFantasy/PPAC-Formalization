@@ -66,9 +66,7 @@ theorem eligibleName_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
 
 model_theorem eligibleName_transport (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e g r labels E sigma tau : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+    ⟪eligibleMonoidPresentation⟫
     (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
     (hr : ForcingSupportSize.Injection (env (rho 0)) I r)
     (he : EqG (orderFormula (rho 0) mul) env (env (rho 6)) g r sigma tau)
@@ -99,9 +97,7 @@ model_theorem eligibleName_transport (hM : FirstOrder.Theory.Models M nativeZF) 
 
 model_theorem eligibleName_restrict (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e g r s labels E sigma : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+    ⟪eligibleMonoidPresentation⟫
     (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
     (hr : ForcingSupportSize.Injection (env (rho 0)) I r)
     (hs : ForcingSupportSize.Injection (env (rho 0)) I s)
@@ -138,9 +134,7 @@ theorem eligible_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
 
 model_theorem eligible_ofName (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e g r labels E X pr sigma cls : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+    ⟪eligibleMonoidPresentation⟫
     (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
     (hr : ForcingSupportSize.Injection (env (rho 0)) I r)
     (hPr : Projection (orderFormula (rho 0) mul) env (env (rho 6)) g r X pr)
@@ -155,9 +149,7 @@ model_theorem eligible_ofName (hM : FirstOrder.Theory.Models M nativeZF) ⟪diag
 
 model_theorem eligible_restrict (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e g r s labels E X pr ps f x y : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+    ⟪eligibleMonoidPresentation⟫
     (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
     (hr : ForcingSupportSize.Injection (env (rho 0)) I r)
     (hs : ForcingSupportSize.Injection (env (rho 0)) I s)

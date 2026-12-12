@@ -17,23 +17,11 @@ private model_theorem at_of_arrow_eq ⟪modelWithDirectedChoice⟫ ⟪diagramAss
     {w mu history kappa one mark H C incoming base I K B g q bound labels E
       oi objects S mi maps root source Q gluePr r a U vertex n sigma tau b : M.Carrier .set}
     ⟪infiniteOmegaCardinal⟫
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
-    (hSmall : ForcingSupportSize.Small (env (rho 0)) mu)
-    (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
-    (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) one mark H C incoming base kappa)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
+    ⟪ForcingForcedAvailability.forcedAvailability⟫
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
+    ⟪forcedProductPresentation⟫ (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
     (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
-    (hObjMap : MapsTo (env (rho 4)) oi objects)
-    (hObj : ForcingEligibleFamily.Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
-      (fun j => env (rho j)) (env G) (env F) (env mul) g q bound labels E (env (rho 4)) objects)
-    (hS : ForcingEligibleMapFamily.Arrows (env (rho 0)) (env mul) (env (rho 4)) S)
-    (hMap : MapsTo S mi maps)
-    (hMaps : ForcingEligibleMapFamily.Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
-      (fun j => env (rho j)) (env G) (env F) (env mul) g q bound labels E S maps)
+    ⟪forcedAvailabilityMaps⟫
     (hSys : ForcingEligibleSystem.System (env (rho 0)) objects maps)
     (hAll : ForcingComponentGluing.AllFiberMaps (env (rho 0)) I (env mul) q objects maps root Q gluePr)
     (hComm : ForcingComponentGluing.Commuting (env (rho 0)) I (env mul) q objects maps Q gluePr)

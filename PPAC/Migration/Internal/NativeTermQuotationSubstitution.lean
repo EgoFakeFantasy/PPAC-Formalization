@@ -5,10 +5,9 @@ namespace PPAC.Migration.Internal.NativeTermQuotationSubstitution
 open Source SourceAlgebra SourceLogic OmegaSyntax NativeSubstitutionSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem term_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {sb sf tb tf : PureSyntaxQuotation.Ctx}
+family_theorem term_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {sb sf tb tf : PureSyntaxQuotation.Ctx}
     (σ : Mapping sb tb tf) (τ : Mapping sf tb tf) {sort : YesMetaZFC.SetTheory.SetSort}
-    (input : PureSyntaxQuotation.Tm sb sf sort) (w R S a b c d n q : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral sb.length a)) (hb : Derives Γ (SyntaxNumeralSyntax.numeral sf.length b))
+    (input : PureSyntaxQuotation.Tm sb sf sort) (w R S a b c d n q : Fin m) ⟪omegaBoundQuotation [bound => sb]⟫ (hb : Derives Γ (SyntaxNumeralSyntax.numeral sf.length b))
     (he : Derives Γ (environment σ τ w a b c d R S)) (hn : Derives Γ (PureQuotationSyntax.term input w n)) :
     Derives Γ ((SyntaxCodedMixedTermSyntax.substituted w R S a b c d n q).iff
       (PureQuotationSyntax.term (input.substituteMapped σ τ) w q)) := by

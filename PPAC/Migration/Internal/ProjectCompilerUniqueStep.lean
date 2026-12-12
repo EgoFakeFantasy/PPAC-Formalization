@@ -13,9 +13,8 @@ theorem outputs_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hrC := Derives.impE (.conjL (ProjectCompilerRecursive.recursive_iff hZ w n b r hw)) hr
   obtain_object hS : S := ProjectCompilerRecursiveSyntax.body w n b q from (.conjR (.conjR hqC)) in Ξ : Γ
   have hr1 := of_eq (ProjectCompilerRecursiveSyntax.criterion_rename w n b r Fin.castSucc) (under hrC S)
-  obtain_object hT : T := ProjectCompilerRecursiveSyntax.body w.castSucc n.castSucc b.castSucc r.castSucc
+  with_zf (ZFContext.under hZ S) as hZ2 : obtain_object hT : T := ProjectCompilerRecursiveSyntax.body w.castSucc n.castSucc b.castSucc r.castSucc
     from (.conjR (.conjR hr1)) in Δ : Ξ
-  have hZ2 := ZFContext.under (ZFContext.under hZ S) T
   carry_facts Δ via (under · T) with [(under hw S) ⇒ hw2 normalize [Formula.raise, omega_rename] ,
     (under hI S) ⇒ hI2 normalize [Formula.raise, allIH_rename]]
   have hz2 := of_eq (empty_rename (Fin.last m) Fin.castSucc) (under (.conjL hS) T)

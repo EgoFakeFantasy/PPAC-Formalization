@@ -1,9 +1,11 @@
+import PPAC.Migration.DefinableOperation
 /- Pinned CellReorder.Subobject.Square.union. Collect the unique local
 pushout lifts by the existing native functional-image/function constructors,
 then consume the SAME actual-union lift. All target monoids remain internal
 and arbitrary. Consumer: future_cut's limit branch. -/
 import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSubobjectUnion
+import PPAC.Migration.ModelRelationSchema
 
 namespace PPAC.Migration.ConstructionUnionPushout
 ppac_model M in_universe u
@@ -128,18 +130,28 @@ theorem local_exists (hM : FirstOrder.Theory.Models M nativeZF)
     exact (hOtherB x y hx).trans ((hbrEq x y).trans ⟨And.right,fun h => ⟨hx,h⟩⟩).symm
   · exact node_of_agree hIc hc.1 hOtherC
 
-theorem local_unique {K Bs Ds BMs DMs C e Q GQ uQ b c i l r : M.Carrier .set}
+/-- Read a local lift at the SAME stage and multiplication graphs. -/
+theorem local_at {K Bs Ds BMs DMs C e Q GQ uQ b c i lift Bi Di GBi GDi : M.Carrier .set}
     (hBs : FunctionOn K Bs) (hDs : FunctionOn K Ds) (hBM : FunctionOn K BMs) (hDM : FunctionOn K DMs)
-    (hl : LocalLift Bs Ds BMs DMs C e Q GQ uQ b c i l)
-    (hr : LocalLift Bs Ds BMs DMs C e Q GQ uQ b c i r) : l = r := by
-  obtain ⟨Bi,Di,GBi,GDi,hBi,hDi,hGBi,hGDi,hL,hLB,hLC,_⟩ := hl
-  obtain ⟨Bj,Dj,GBj,GDj,hBj,hDj,hGBj,hGDj,_,_,_,hUnique⟩ := hr
+    (hl : LocalLift Bs Ds BMs DMs C e Q GQ uQ b c i lift)
+    (hBi : PureKuratowski.PairMember M i Bi Bs) (hDi : PureKuratowski.PairMember M i Di Ds)
+    (hGBi : PureKuratowski.PairMember M i GBi BMs) (hGDi : PureKuratowski.PairMember M i GDi DMs) :
+    Hom Di Q GDi GQ e uQ lift ∧ Agree Bi lift b ∧ Agree C lift c ∧
+    ∀ other, Hom Di Q GDi GQ e uQ other → Agree Bi other b → Agree C other c → other = lift := by
+  obtain ⟨Bj,Dj,GBj,GDj,hBj,hDj,hGBj,hGDj,hRest⟩ := hl
   have eB := function_unique hBs hBi hBj
   have eD := function_unique hDs hDi hDj
   have eGB := function_unique hBM hGBi hGBj
   have eGD := function_unique hDM hGDi hGDj
   subst Bj Dj GBj GDj
-  exact hUnique l hL hLB hLC
+  exact hRest
+
+theorem local_unique {K Bs Ds BMs DMs C e Q GQ uQ b c i l r : M.Carrier .set}
+    (hBs : FunctionOn K Bs) (hDs : FunctionOn K Ds) (hBM : FunctionOn K BMs) (hDM : FunctionOn K DMs)
+    (hl : LocalLift Bs Ds BMs DMs C e Q GQ uQ b c i l)
+    (hr : LocalLift Bs Ds BMs DMs C e Q GQ uQ b c i r) : l = r := by
+  obtain ⟨Bi,Di,GBi,GDi,hBi,hDi,hGBi,hGDi,hL,hLB,hLC,_⟩ := hl
+  exact (local_at hBs hDs hBM hDM hr hBi hDi hGBi hGDi).2.2.2 l hL hLB hLC
 
 def agree {m : Nat} (D f g : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (.mem (.bound 1) (.bound D.succ.succ)) (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ 1 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge g.succ.succ 1 0))))))
@@ -164,44 +176,14 @@ theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
     (hQ : Representatives Q Q J) (hGQ : MapsTo J Q GQ) (hUnit : Unit Q GQ uQ) (hAssoc : Associative Q GQ)
     (hb : Hom B Q GB GQ e uQ b) (hc : Hom C Q GC GQ e uQ c) (hComm : SquareComm ia ia b c) :
     ∃ Legs, LiftFamily K Bs Ds BMs DMs C e Q GQ uQ b c Legs := by
-  let schema : Project.BinarySchema 11 := {
-    body := localLift 2 3 4 5 6 7 8 9 10 11 12 1 0
-    freeClosed := localLift_freeClosed .. }
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 11 := {
-    bound := Fin.cases Bs (Fin.cases Ds (Fin.cases BMs (Fin.cases DMs (Fin.cases C
-      (Fin.cases e (Fin.cases Q (Fin.cases GQ (Fin.cases uQ (Fin.cases b (fun _ => c))))))))))
-    free := fun _ => K }
-  have he i lift : schema.denote env i lift ↔ LocalLift Bs Ds BMs DMs C e Q GQ uQ b c i lift :=
-    localLift_semantics hM ((env.push i).push lift) 2 3 4 5 6 7 8 9 10 11 12 1 0
-  have htotal : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i K → ∃ lift, schema.denote env i lift := by
-    intro i hi
-    obtain ⟨lift,hl⟩ := local_exists hM hF hBs hB hGB hIa hIc hQ hGQ hUnit hAssoc hb hc hComm hi
-    exact ⟨lift,(he i lift).mpr hl⟩
-  have hunique : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i K → ∀ l r,
-      schema.denote env i l → schema.denote env i r → l = r :=
-    fun _ _ _ _ hl hr => local_unique hF.1 hF.2.1 hF.2.2.1 hF.2.2.2.1 ((he _ _).mp hl) ((he _ _).mp hr)
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨images,himages⟩ := ZF.exists_functionalImageOn hZF schema env K htotal hunique
-  obtain ⟨Legs,hLegs,hgraph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (KuratowskiZF.interpretation hM)
-    schema env htotal hunique (fun i lift hi hl => (himages lift).mpr ⟨i,hi,hl⟩)
-  exact ⟨Legs,((ForcingSupportSize.native_mapsTo hM K images Legs).mpr hLegs).1,
-    fun i lift => (hgraph i lift).trans (and_congr_right fun _ => he i lift)⟩
-
-/-- Read a local lift at the SAME stage and multiplication graphs. -/
-theorem local_at {K Bs Ds BMs DMs C e Q GQ uQ b c i lift Bi Di GBi GDi : M.Carrier .set}
-    (hBs : FunctionOn K Bs) (hDs : FunctionOn K Ds) (hBM : FunctionOn K BMs) (hDM : FunctionOn K DMs)
-    (hl : LocalLift Bs Ds BMs DMs C e Q GQ uQ b c i lift)
-    (hBi : PureKuratowski.PairMember M i Bi Bs) (hDi : PureKuratowski.PairMember M i Di Ds)
-    (hGBi : PureKuratowski.PairMember M i GBi BMs) (hGDi : PureKuratowski.PairMember M i GDi DMs) :
-    Hom Di Q GDi GQ e uQ lift ∧ Agree Bi lift b ∧ Agree C lift c ∧
-    ∀ other, Hom Di Q GDi GQ e uQ other → Agree Bi other b → Agree C other c → other = lift := by
-  obtain ⟨Bj,Dj,GBj,GDj,hBj,hDj,hGBj,hGDj,hRest⟩ := hl
-  have eB := function_unique hBs hBi hBj
-  have eD := function_unique hDs hDi hDj
-  have eGB := function_unique hBM hGBi hGBj
-  have eGD := function_unique hDM hGDi hGDj
-  subst Bj Dj GBj GDj
-  exact hRest
+  bind_model_schema schema env he := localLift [Bs, Ds, BMs, DMs, C, e, Q, GQ, uQ, b, c]
+    free_at K in_model M using hM (i lift) => LocalLift Bs Ds BMs DMs C e Q GQ uQ b c i lift
+  let op : DefinableOperation (M := M) K (LocalLift Bs Ds BMs DMs C e Q GQ uQ b c) := by
+    refine ⟨_,schema,env,he,?_,?_⟩
+    · intro i hi
+      exact local_exists hM hF hBs hB hGB hIa hIc hQ hGQ hUnit hAssoc hb hc hComm hi
+    · exact fun _ _ _ _ hl hr => local_unique hF.1 hF.2.1 hF.2.2.1 hF.2.2.2.1 hl hr
+  exact op.graph_on hM
 
 theorem family_cocone {K Bs Ds BMs DMs A C GC GV e ia ic Q GQ uQ b c Legs : M.Carrier .set}
     (hF : Family K Bs Ds BMs DMs A C GC GV e ia ic)

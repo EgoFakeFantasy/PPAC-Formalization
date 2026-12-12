@@ -12,14 +12,8 @@ theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) :
     MinimalPredicates.pred inductionMatrix ρ x = functional (ρ 0) x := by
   simp only [inductionMatrix, MinimalPredicates.pred, functional_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
-    Derives Γ (SetInductionSyntax.progressive inductionMatrix (fun _ : Fin 1 => w)) := by
-  simp only [SetInductionSyntax.progressive, SetInductionSyntax.below, matrix_pred, paramsUp]
-  apply Derives.allI
-  apply Derives.impI
-  let I := allIH w.castSucc (Fin.last m)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw I)
-  exact ProjectCompilerUniqueStep.from_induction (ZFContext.under hZ I) w.castSucc (Fin.last m) hw1 (.hyp (Or.inl rfl))
+use_formula_proofs ProjectCompilerTyping.progressive [
+  ProjectCompilerTypingStep => ProjectCompilerUniqueStep]
 
 theorem all_functional {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (.all (functional w.castSucc (Fin.last m))) := by

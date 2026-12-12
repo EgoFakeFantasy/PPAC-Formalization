@@ -15,11 +15,7 @@ def Accepts (w cert n : (V).Domain) := Source.Formula.Realize (V).mem
 
 theorem accepts_at {m} (v : Fin m → (V).Domain) (w cert n : Fin m) :
     Source.Formula.Realize (V).mem v (OriginalAxiomCodeTest.table true w cert n) ↔ Accepts (M := M) (v w) (v cert) (v n) := by
-  let r : Fin 3 → Fin m := w ::: cert ::: n ::: Fin.elim0
-  have e := OriginalAxiomCodeTest.table_rename true (0 : Fin 3) 1 2 r
-  change _ = OriginalAxiomCodeTest.table true w cert n at e
-  rw [← e,DefinableMinimaChoice.realize_rename]
-  simp only [r,Accepts,map_cons,map_nil]
+  read_tuple Accepts ((V).mem, v) [w cert n] using (OriginalAxiomCodeTest.table_rename true)
 
 /-- The original fixed and schematic axiom certificates use the same model
 code and the same evaluator on the entire assignment space. -/

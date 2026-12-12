@@ -6,11 +6,9 @@ open Source SourceAlgebra SourceLogic GraphSyntax OmegaSyntax ReplacementPredica
 open NaturalRecursionSyntax NaturalEvaluationSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def range {n m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (b : Fin m) : Formula m := .all (.all
+source_relation range {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (b : Fin m) via r := .all (.all
   ((rel p (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1))).imp (.mem (Fin.last (m+1)) b.castSucc.castSucc)))
-
-derive_rename range {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (b : Fin m) (r : Fin m → Fin k) by
-  simp only [range, Formula.rename, rel_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+  naturality_by simp only [range, Formula.rename, rel_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem range_at {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (b x y : Fin m)
     (hr : Derives Γ (range p ρ b)) : Derives Γ ((rel p ρ x y).imp (.mem y b)) := by
@@ -23,9 +21,8 @@ theorem operation_range {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n �
     (hy : Derives Γ (operation p ρ w a x h y)) : Derives Γ (.mem y b) := by
   apply Derives.disjE hy
   · let S := stepAt p ρ w x h y
-    let W := stepWitness p ρ w x h y
-    let Ξ := Context.add W (Context.image Formula.raise (Context.image Formula.raise (Context.add S Γ)))
-    apply eliminate_step p ρ w x h y _ (Derives.hyp (Or.inl rfl))
+    obtain_objects 2, W := stepWitness p ρ w x h y in Ξ : (Context.add S Γ)
+      via (eliminate_step p ρ w x h y _ (Derives.hyp (Or.inl rfl)))
     have hrW : Derives Ξ (range p (paramsUp (paramsUp ρ)) b.castSucc.castSucc) := by
       simpa only [Formula.raise, range_rename, paramsUp] using OrderedPairElimination.under_two (add hr S) W
     have hW : Derives Ξ W := .hyp (Or.inl rfl)
@@ -37,11 +34,8 @@ theorem trace_range {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → F
     (hf : Derives Γ (trace p ρ w a r d f)) (hy : Derives Γ (edge f r y)) : Derives Γ (.mem y b) := by
   have hrd := InsertLogic.new_member d r r (.conjL hf)
   have hh := Derives.impE (Derives.impE (OrdinalRecursionSyntax.equations_at (matrix p) (extend ρ w a) f d r y (.conjR (.conjR hf))) hrd) hy
-  let H := (RestrictionSyntax.restrict (Fin.last m) f.castSucc r.castSucc).conj
-    (OrdinalRecursionSyntax.operator (matrix p) (paramsUp (extend ρ w a)) r.castSucc (Fin.last m) y.castSucc)
-  let Ξ := Context.add H (Context.image Formula.raise Γ)
-  change Derives Γ (.ex H) at hh
-  apply Derives.exE (p := H) hh
+  obtain_object [change] H := (RestrictionSyntax.restrict (Fin.last m) f.castSucc r.castSucc).conj
+    (OrdinalRecursionSyntax.operator (matrix p) (paramsUp (extend ρ w a)) r.castSucc (Fin.last m) y.castSucc) from hh in Ξ : Γ
   have haH : Derives Ξ (.mem a.castSucc b.castSucc) := under ha H
   carry_facts Ξ via (under · H) with [hr ⇒ hrH : (range p (paramsUp ρ) b.castSucc) by_simp [Formula.raise, range_rename, paramsUp]]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
@@ -52,9 +46,8 @@ theorem trace_range {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → F
 theorem evaluation_range {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a r y b : Fin m)
     (ha : Derives Γ (.mem a b)) (hr : Derives Γ (range p ρ b))
     (hy : Derives Γ (evaluation p ρ w a r y)) : Derives Γ (.mem y b) := by
-  let Y := witness p ρ w a r y
-  let Ξ := Context.add Y (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_evaluation p ρ w a r y _ hy
+  obtain_objects 2, Y := witness p ρ w a r y in Ξ : Γ
+    via (eliminate_evaluation p ρ w a r y _ hy)
   have haY : Derives Ξ (.mem a.castSucc.castSucc b.castSucc.castSucc) := OrderedPairElimination.under_two ha Y
   have hrY : Derives Ξ (range p (paramsUp (paramsUp ρ)) b.castSucc.castSucc) := by
     simpa only [Formula.raise, range_rename, paramsUp] using OrderedPairElimination.under_two hr Y

@@ -44,24 +44,16 @@ theorem covered {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m
     (ht : Derives Γ (ReplacementPredicates.total (matrix p) ρ a))
     (hr : Derives Γ (range p ρ c a)) (hb : Derives Γ (OrdinalStrictBound.strictUpper c b))
     (heq : Derives Γ (HierarchyMemberSyntax.membership b v)) : Derives Γ (ReplacementPredicates.covered p ρ a v) := by
-  apply Derives.allI
-  let Δ := Context.image Formula.raise Γ
-  have ht' : Derives Δ (ReplacementPredicates.total (matrix p) (paramsUp ρ) a.castSucc) := by
-    simpa only [Formula.raise, ReplacementPredicates.total_rename] using Derives.rename Fin.castSucc ht
-  have hr' : Derives Δ (range p (paramsUp ρ) c.castSucc a.castSucc) := by
-    simpa only [Formula.raise, range_rename] using Derives.rename Fin.castSucc hr
-  have hb' : Derives Δ (OrdinalStrictBound.strictUpper c.castSucc b.castSucc) := by
-    simpa only [Formula.raise, OrdinalStrictBound.strictUpper_rename] using Derives.rename Fin.castSucc hb
-  have heq' : Derives Δ (HierarchyMemberSyntax.membership b.castSucc v.castSucc) := by
-    simpa only [Formula.raise, HierarchyMemberSyntax.membership_rename] using Derives.rename Fin.castSucc heq
+  open_universals 1 in Δ : Γ
+  raise_facts 1 with [ht => ht' : ReplacementPredicates.total_rename, hr => hr' : range_rename,
+    hb => hb' : OrdinalStrictBound.strictUpper_rename,
+    heq => heq' : HierarchyMemberSyntax.membership_rename]
   apply Derives.impI
   exact input_bounded p (paramsUp ρ) c.castSucc a.castSucc b.castSucc v.castSucc (Fin.last m)
     (add ht' _) (add hr' _) (add hb' _) (add heq' _) (.hyp (Or.inl rfl))
 
-theorem collects_from_range {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (c a : Fin m)
-    (hBound : Derives Γ (ObjectOrdinalUnion.strictSentence.rename Fin.elim0))
-    (hEx : Derives Γ (ObjectCumulativeHierarchy.existenceSentence.rename Fin.elim0))
-    (hMem : Derives Γ (ObjectHierarchyAlgebra.membershipSentence.rename Fin.elim0))
+model_theorem collects_from_range {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (c a : Fin m)
+    ⟪replacementCollectionFrame⟫
     (ht : Derives Γ (ReplacementPredicates.total (matrix p) ρ a)) (hr : Derives Γ (range p ρ c a)) :
     Derives Γ (ReplacementPredicates.collects p ρ a) := by
   have hx := LayerCoverClosedInstances.strict_bound c hBound (WitnessRankCollection.ordinals p ρ c a hr)

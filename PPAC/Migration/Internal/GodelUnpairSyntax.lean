@@ -16,8 +16,7 @@ theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.p
 
 theorem intro_preimage {m} {Γ : Context m} (w p a b : Fin m) (ha : Derives Γ (.mem a w))
     (hb : Derives Γ (.mem b w)) (hp : Derives Γ (code w a b p)) : Derives Γ (preimage w p) := by
-  apply Derives.exI a
-  apply Derives.exI b
+  supply_objects [a, b]
   simp only [Formula.instantiate, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI (.conjI ha hb) hp
 
@@ -27,8 +26,5 @@ theorem eliminate_preimage {m} {Γ : Context m} (w p : Fin m) (r : Formula m) (h
   change Derives Γ (.ex (.ex _)) at hp
   apply Derives.exE hp
   apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro r (hr | ⟨s, hs, he⟩)
-  · exact Or.inl hr
-  · exact Or.inr ⟨s, Or.inr hs, he⟩
+  weaken_witnesses 1 using hc
 end PPAC.Migration.Internal.GodelUnpairSyntax

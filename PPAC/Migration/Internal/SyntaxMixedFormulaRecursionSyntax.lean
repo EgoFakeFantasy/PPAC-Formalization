@@ -4,22 +4,7 @@ import PPAC.Migration.Internal.SyntaxMixedFormulaOperatorMembership
 namespace PPAC.Migration.Internal.SyntaxMixedFormulaRecursionSyntax
 open Source SourceAlgebra SourceLogic SyntaxMixedFormulaOperatorSyntax
 
-def one {m} (w : Fin m) : Fin 1 → Fin m := fun _ => w
-
-theorem one_map {m k} (w : Fin m) (ρ : Fin m → Fin k) : (fun i => ρ (one w i)) = one (ρ w) := rfl
-
-def matrix : Formula (1+3) := value (0 : Fin 1).castSucc.castSucc.castSucc
-  (Fin.last 1).castSucc.castSucc (Fin.last 2).castSucc (Fin.last 3)
-
-def recursors {m} (w : Fin m) : Formula m := OrdinalRecursionExistenceSyntax.allUnique matrix (one w)
-
-def graph {m} (w f d : Fin m) : Formula m := OrdinalRecursionSyntax.recursor matrix (one w) f d
-
-def graphExists {m} (w d : Fin m) : Formula m := .ex (graph w.castSucc (Fin.last m) d.castSucc)
-
-theorem matrix_operator {m} (ρ : Fin 1 → Fin m) (n h v : Fin m) :
-    OrdinalRecursionSyntax.operator matrix ρ n h v = value (ρ 0) n h v := by
-  simp only [OrdinalRecursionSyntax.operator, matrix, value_rename, Fin.lastCases_castSucc, Fin.lastCases_last]
+use_formula_proofs RecursionSyntax.one []
 
 derive_rename graph {m k} (w f d) with ρ using [OrdinalRecursionSyntax.recursor_rename, one_map]
 
