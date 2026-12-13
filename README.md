@@ -1,5 +1,7 @@
 # PPAC on YesMetaZFC
 
+[中文](README.md) | [English](README.en.md)
+
 本仓库把 OpenAI 关于分割原理（PP）与选择公理（AC）的对称力迫证明迁移到 YesMetaZFC 的纯集合语言。设 $U = \mathrm{ZF}+\mathrm{PP}+\mathrm{AC}_{\mathrm{wo}}+\neg\mathrm{AC}$。最终对象句为 $\mathrm{Con}(\mathrm{ZF})\to\mathrm{Con}(U)$。
 
 ```lean
